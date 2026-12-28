@@ -610,3 +610,135 @@
   output:
     # 20 × $58 = $1,160, below the $1,200 bill with no copay.
     va_ccsp: 1_160
+
+- name: One home's payable days leave the attendance of every other home in place.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &working_parent
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      child1: &older_child
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        immigration_status: CITIZEN
+      sibling1: &younger_child
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 8
+        immigration_status: CITIZEN
+      parent2: *working_parent
+      child2: {<<: *older_child, va_ccsp_reimbursable_days: 12}
+      sibling2: {<<: *younger_child, va_ccsp_reimbursable_days: 9}
+      parent3: *working_parent
+      child3: {<<: *older_child, va_ccsp_reimbursable_days: 10}
+      sibling3: *younger_child
+      parent4: {<<: *working_parent, va_ccsp_reimbursable_days: -1}
+      child4: {<<: *older_child, va_ccsp_reimbursable_days: -1}
+      sibling4: {<<: *younger_child, va_ccsp_reimbursable_days: -1}
+      parent5: *working_parent
+      child5: {<<: *older_child, va_ccsp_reimbursable_days: 0}
+      sibling5: *younger_child
+    tax_units:
+      none_entered: {members: [parent1, child1, sibling1]}
+      both_entered: {members: [parent2, child2, sibling2]}
+      one_entered: {members: [parent3, child3, sibling3]}
+      default_entered: {members: [parent4, child4, sibling4]}
+      zero_entered: {members: [parent5, child5, sibling5]}
+    spm_units:
+      none_entered: {members: [parent1, child1, sibling1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      both_entered: {members: [parent2, child2, sibling2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      one_entered: {members: [parent3, child3, sibling3], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      default_entered: {members: [parent4, child4, sibling4], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      zero_entered: {members: [parent5, child5, sibling5], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      none_entered: {members: [parent1, child1, sibling1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      both_entered: {members: [parent2, child2, sibling2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      one_entered: {members: [parent3, child3, sibling3], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      default_entered: {members: [parent4, child4, sibling4], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      zero_entered: {members: [parent5, child5, sibling5], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # $30 a day, a $1,000 bill a month and no copay without income.
+    # No entry: 12 × (10 + 8) × $30 = $6,480.
+    # A yearly entry holds for each month: 12 × (12 + 9) × $30 = $7,560.
+    # The child without an entry keeps 8 attended days: $6,480.
+    # -1 is no entry. Zero is one: 12 × 8 × $30 = $2,880.
+    va_ccsp: [6_480, 7_560, 6_480, 6_480, 2_880]
+
+- name: Payable days entered for January count for January only, whatever other homes enter.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &january_parent
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      child1: &january_child
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 18
+        immigration_status: CITIZEN
+        va_ccsp_reimbursable_days: {2024-01: 20}
+      parent2: *january_parent
+      child2: {<<: *january_child, va_ccsp_reimbursable_days: -1}
+      parent3: *january_parent
+      child3: {<<: *january_child, va_ccsp_reimbursable_days: 20}
+      parent4: *january_parent
+      child4:
+        <<: *january_child
+        va_ccsp_reimbursable_days: {2024-01: 19, 2024-02: 19, 2024-03: 19, 2024-04: 19, 2024-05: 19, 2024-06: 19,
+                                    2024-07: 19, 2024-08: 19, 2024-09: 19, 2024-10: 19, 2024-11: 19, 2024-12: 19}
+    tax_units:
+      january: {members: [parent1, child1]}
+      default: {members: [parent2, child2]}
+      year: {members: [parent3, child3]}
+      each_month: {members: [parent4, child4]}
+    spm_units:
+      january: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      default: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      year: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      each_month: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      january: {members: [parent1, child1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      default: {members: [parent2, child2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      year: {members: [parent3, child3], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      each_month: {members: [parent4, child4], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # January 20 × $30 = $600, then 11 × 18 × $30 = $5,940.
+    # No entry: 12 × 18 × $30 = $6,480. 20 for the year: 12 × 20 × $30 = $7,200.
+    # 19 in each month: 12 × 19 × $30 = $6,840.
+    va_ccsp: [6_540, 6_480, 7_200, 6_840]
+
+- name: Payable days for January stay in January beside a home that enters the year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &year_parent
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      child1: &year_child
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 18
+        immigration_status: CITIZEN
+        va_ccsp_reimbursable_days: {2024-01: 20}
+      parent2: *year_parent
+      child2: {<<: *year_child, va_ccsp_reimbursable_days: 20}
+    tax_units:
+      january: {members: [parent1, child1]}
+      year: {members: [parent2, child2]}
+    spm_units:
+      january: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      year: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      january: {members: [parent1, child1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      year: {members: [parent2, child2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # January 20 × $30 = $600, then 11 × 18 × $30 = $5,940. The year: 12 × 20 × $30 = $7,200.
+    va_ccsp: [6_540, 7_200]

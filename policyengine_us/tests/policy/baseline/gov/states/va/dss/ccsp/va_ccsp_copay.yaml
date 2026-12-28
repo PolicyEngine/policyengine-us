@@ -371,3 +371,32 @@
       2026-04: 10
       2026-05: 10
       2026-06: 10
+
+- name: Payable days in one home don't decide whether another home owes the fee.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered: &child_in_care
+        va_ccsp_child_eligible: true
+        childcare_attending_days_per_month: 10
+        va_ccsp_reimbursable_days: 12
+      attending:
+        va_ccsp_child_eligible: true
+        childcare_attending_days_per_month: 10
+      entered_zero: {<<: *child_in_care, va_ccsp_reimbursable_days: 0}
+      at_home:
+        va_ccsp_child_eligible: true
+    households:
+      first: {members: [entered], state_code: VA}
+      second: {members: [attending], state_code: VA}
+      third: {members: [entered_zero], state_code: VA}
+      fourth: {members: [at_home], state_code: VA}
+    spm_units:
+      first: {members: [entered], spm_unit_fpg: 24000, va_ccsp_countable_income: 1200}
+      second: {members: [attending], spm_unit_fpg: 24000, va_ccsp_countable_income: 1200}
+      third: {members: [entered_zero], spm_unit_fpg: 24000, va_ccsp_countable_income: 1200}
+      fourth: {members: [at_home], spm_unit_fpg: 24000, va_ccsp_countable_income: 1200}
+  output:
+    # $5 for the child in paid care, below 5% × $1,200 = $60.
+    va_ccsp_copay: [5, 5, 0, 0]

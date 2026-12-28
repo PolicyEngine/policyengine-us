@@ -6,13 +6,17 @@ class va_ccsp_reimbursable_days(Variable):
     entity = Person
     label = "Virginia CCSP reimbursable days in the month"
     documentation = (
-        "Total payable days, including attendance and any authorized "
-        "reimbursable absences or provider closures. Defaults to average monthly "
-        "attendance. If anyone enters reimbursable days for a month, everyone "
-        "else in the simulation without an entry reads zero days that month."
+        "Total payable days in one month, including attendance and any "
+        "authorized reimbursable absences or provider closures. The default of "
+        "-1 means no entry, and the program then counts the person's average "
+        "monthly attendance. A number entered for a year holds for each month. "
+        "A number entered for one month counts for that month only."
     )
     definition_period = MONTH
     unit = "days"
+    # A yearly entry holds for each month and is not divided by twelve.
+    quantity_type = STOCK
+    default_value = -1
     defined_for = StateCode.VA
     reference = (
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section80/",
@@ -20,5 +24,13 @@ class va_ccsp_reimbursable_days(Variable):
         "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=85",
     )
 
-    def formula(person, period, parameters):
-        return person("childcare_attending_days_per_month", period.this_year)
+    # Read each month's entry without carrying it on to later months.
+    def calculate_output(simulation, variable_name, period):
+        return simulation.calculate(variable_name, period)
+
+
+def payable_days(person, period):
+    """Each person's entered days, or average attendance without an entry."""
+    entered = person("va_ccsp_reimbursable_days", period)
+    attended = person("childcare_attending_days_per_month", period.this_year)
+    return where(entered >= 0, entered, attended)

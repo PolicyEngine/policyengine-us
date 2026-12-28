@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.ccsp.va_ccsp_reimbursable_days import (
+    payable_days,
+)
 
 
 class va_ccsp_copay(Variable):
@@ -43,7 +46,7 @@ def _family_copay(spm_unit, period, parameters, countable_income):
     # Count eligible children in paid care, capped at max_children.
     person = spm_unit.members
     eligible_child = person("va_ccsp_child_eligible", period)
-    in_paid_care = person("va_ccsp_reimbursable_days", period) > 0
+    in_paid_care = payable_days(person, period) > 0
     # Out-of-state care has no payable rate and cannot add a copay.
     in_paid_care &= person("va_ccsp_daily_mrr", period) > 0
     n_eligible_children = spm_unit.sum(eligible_child & in_paid_care)

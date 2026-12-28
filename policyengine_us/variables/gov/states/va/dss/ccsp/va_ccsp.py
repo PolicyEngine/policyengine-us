@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.ccsp.va_ccsp_reimbursable_days import (
+    payable_days,
+)
 
 
 class va_ccsp(Variable):
@@ -30,7 +33,7 @@ def _payment(spm_unit, period, eligible_child):
     copay = spm_unit("va_ccsp_copay", period)
     person = spm_unit.members
     daily_mrr = person("va_ccsp_daily_mrr", period)
-    reimbursable_days = max_(person("va_ccsp_reimbursable_days", period), 0)
+    reimbursable_days = max_(payable_days(person, period), 0)
     monthly_mrr = spm_unit.sum(daily_mrr * reimbursable_days * eligible_child)
     capped_expenses = min_(expenses, monthly_mrr)
     return max_(capped_expenses - copay, 0)
