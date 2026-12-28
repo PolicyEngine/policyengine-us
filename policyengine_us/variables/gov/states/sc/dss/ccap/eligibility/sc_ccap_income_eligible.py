@@ -35,18 +35,17 @@ class sc_ccap_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.sc.dss.ccap.income
         countable_income = spm_unit("sc_ccap_countable_income", period)
-        median = spm_unit("hhs_smi", period)
+        state = spm_unit.household("state_code_str", period)
+        # Entries for the family and for protective services count from 2025.
         if period.start.year < 2025:
-            return countable_income <= median * p.smi_rate
-        size = spm_unit("sc_ccap_family_size", period)
-        state = spm_unit.household("state_code_str", period.this_year)
-        adjusted = smi(size, state, period.this_year, parameters) / MONTHS_IN_YEAR
-        _, exempt, _ = protective_category(spm_unit, period)
-        return exempt | where(
-            size < spm_unit("spm_unit_size", period.this_year),
-            countable_income <= adjusted * p.smi_rate,
-            countable_income <= median * p.smi_rate,
-        )
+            size = spm_unit("spm_unit_size", period)
+            exempt = False
+        else:
+            size = spm_unit("sc_ccap_family_size", period)
+            _, exempt, _ = protective_category(spm_unit, period)
+        # The state median income changes each October, so read the month's.
+        monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
+        return exempt | (countable_income <= monthly_smi * p.smi_rate)
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.sc.dss.ccap.income

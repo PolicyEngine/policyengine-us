@@ -1,0 +1,131 @@
+# A 5-year-old in kindergarten has the School Age care level. Exhibit 5 of the
+# provider contract (Form DEL-SR 20) lists Preschool 5 as 60 to under 72 months
+# and School Age as "In School". The model assumes that children of 5 are in
+# school, so only an entered value shows it. Without one, a 5-year-old has the
+# Preschool 5 level.
+#
+# Miami-Dade, licensed or exempt provider, 4 hours a day (part time), 20 days a
+# month. Preschool 5 is $26.25 a day and School Age $16.75. The family of 3 has
+# $2,500 a month, below 150% of the poverty guideline, so it has no copay.
+
+- name: Kindergarten entered for the year gives a 5-year-old the school-age rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 5, is_in_k12_school: true, immigration_status: CITIZEN, childcare_hours_per_day: 4, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $16.75 * 20 * 12
+    fl_sr: 4_020
+    # ($335 - $300) * 12
+    fl_sr_payment_above_bill: 420
+    childcare_expenses: 0
+    household_child_care_subsidies: 3_600
+
+- name: Without a school entry a 5-year-old keeps the Preschool 5 rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 5, immigration_status: CITIZEN, childcare_hours_per_day: 4, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $26.25 * 20 * 12
+    fl_sr: 6_300
+    # ($525 - $300) * 12
+    fl_sr_payment_above_bill: 2_700
+    childcare_expenses: 0
+    household_child_care_subsidies: 3_600
+
+- name: A 4-year-old with the same care keeps the Preschool 4 rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 4, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $26.25 * 20 * 12
+    fl_sr: 6_300
+    household_child_care_subsidies: 3_600
+
+- name: A 5-year-old who starts kindergarten in August changes rates in August.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40}
+      child:
+        age: 5
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        fl_sr_school_enrollment: {"2026-08": OTHER_SCHOOL, "2026-09": OTHER_SCHOOL, "2026-10": OTHER_SCHOOL, "2026-11": OTHER_SCHOOL, "2026-12": OTHER_SCHOOL}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $26.25 * 20 = $525 in 7 months and $16.75 * 20 = $335 in 5 months
+    fl_sr: {"2026-07": 525, "2026-08": 335, "2026": 5_350}
+
+- name: Only an entered school year moves a 5-year-old, and no other age moves.
+  period: 2026-01
+  input:
+    people:
+      in_kindergarten: {age: 5, is_in_k12_school: true}
+      not_in_school: {age: 5, is_in_k12_school: false}
+      left_out: {age: 5}
+      four: {age: 4, is_in_k12_school: true}
+      six: {age: 6, is_in_k12_school: false}
+    households:
+      household:
+        members: [in_kindergarten, not_in_school, left_out, four, six]
+        state_code: FL
+  output:
+    fl_sr_care_level: [SCHOOL_AGE, PRESCHOOL_5, PRESCHOOL_5, PRESCHOOL_4, SCHOOL_AGE]
+
+# policyengine.org fills in the default of fl_sr_school_enrollment for everybody
+# and leaves is_in_k12_school blank, because the model has a formula for it.
+- name: The default enrollment entered for everybody reads as no entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40, fl_sr_school_enrollment: NONE}
+      partner: {age: 28, weekly_hours_worked_before_lsr: 40, fl_sr_school_enrollment: NONE}
+      child: {age: 5, immigration_status: CITIZEN, childcare_hours_per_day: 4, childcare_attending_days_per_month: 20, fl_sr_school_enrollment: NONE}
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      family: {members: [parent, partner, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $26.25 * 20 * 12
+    fl_sr: 6_300
