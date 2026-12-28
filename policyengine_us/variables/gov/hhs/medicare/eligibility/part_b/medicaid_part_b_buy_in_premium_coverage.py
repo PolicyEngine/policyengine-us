@@ -72,9 +72,8 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
                 period,
                 {"medicaid_part_b_buy_in_premium_coverage": np.zeros(person.count)},
             ) as branch:
-                keeps_buy_in = declines_msp & branch.calculate(
-                    "medicaid_enrolled", period
-                )
+                branch_person = branch.populations["person"]
+                keeps_buy_in = declines_msp & branch_person("medicaid_enrolled", period)
         # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
         # month while the person receives SSI.
         monthly_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
