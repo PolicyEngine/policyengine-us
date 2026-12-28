@@ -44,12 +44,7 @@ class mn_homestead_credit_refund_eligible(Variable):
             max_(tax_unit("mn_homestead_credit_refund_household_income", period), 0)
             + 0.5
         )
-        property_tax = tax_unit(
-            "mn_homestead_credit_refund_qualified_property_taxes", period
-        )
-        taxes_available = tax_unit(
-            "mn_homestead_credit_refund_property_taxes_available", period
-        )
+        property_tax = tax_unit("mn_homestead_credit_refund_property_taxes", period)
         claimants = tax_unit.members("is_tax_unit_head_or_spouse", period)
         claimant_is_tax_unit_dependent = tax_unit.any(
             claimants & tax_unit.members("is_tax_unit_dependent", period)
@@ -61,8 +56,7 @@ class mn_homestead_credit_refund_eligible(Variable):
             claimant_is_tax_unit_dependent | claimant_is_dependent_elsewhere
         )
         return (
-            taxes_available
-            & (property_tax > 0)
+            (property_tax > 0)
             & ~claimant_is_dependent
             & (p.max_refund.calc(household_income) > 0)
         )

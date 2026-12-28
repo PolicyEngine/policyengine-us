@@ -163,6 +163,7 @@ CASH_PAYMENTS = [
     # Property tax and rent refunds paid outside the income tax.
     ("co_ptc_rebate", "tax_unit", "CO", 2026),
     ("mn_homestead_credit_refund", "tax_unit", "MN", 2026),
+    ("mn_special_refund", "tax_unit", "MN", 2025),
     ("mt_property_tax_rebate", "tax_unit", "MT", 2024),
     ("nd_renters_refund", "tax_unit", "ND", 2026),
     ("pa_property_tax_or_rent_rebate", "tax_unit", "PA", 2026),

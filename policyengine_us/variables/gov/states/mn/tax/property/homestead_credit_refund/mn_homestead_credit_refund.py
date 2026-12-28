@@ -10,7 +10,8 @@ def _round_worksheet_product(dollars, rates):
     rounded = np.floor(product + 0.5)
     half_dollar = np.floor(product) + 0.5
     # Float conversion and multiplication can move products around a tie.
-    # Use exact decimal arithmetic within two floating-point steps of the tie.
+    # Use the shortest decimal representing each stored rate near a tie.
+    # This is exact for the published two- and three-decimal rates.
     near_tie = np.abs(product - half_dollar) <= 2 * np.abs(np.spacing(half_dollar))
     rounded[near_tie] = [
         floor(Fraction(str(amount)) * Fraction(str(rate)) + Fraction(1, 2))
@@ -62,8 +63,7 @@ class mn_homestead_credit_refund(Variable):
             + 0.5
         )
         qualified_tax = np.floor(
-            tax_unit("mn_homestead_credit_refund_qualified_property_taxes", period)
-            + 0.5
+            tax_unit("mn_homestead_credit_refund_property_taxes", period) + 0.5
         )
         special_refund = tax_unit("mn_special_refund", period)
         property_tax = max_(qualified_tax - special_refund, 0)

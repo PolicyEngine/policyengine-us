@@ -522,3 +522,43 @@
     # Round to $2,901, leaving $724. $724 x 58% = $419.92, rounded to $420.
     # $420 plus the rounded 14.88% increase of $62 gives $482.
     mn_homestead_credit_refund: 482
+
+- name: Only the tax unit reporting a qualified bill overrides paid taxes
+  period: 2025
+  input:
+    state_code: [MN, MN]
+    real_estate_taxes: [3_000, 1_000]
+    mn_homestead_credit_refund_household_income: [40_000, 50_000]
+    mn_homestead_credit_refund_qualified_property_taxes: [-1, 4_000]
+  output:
+    # The first table refund is $1,496 plus $223.
+    mn_homestead_credit_refund: [1_719, 2_344]
+    mn_special_refund: [0, 0]
+
+- name: The qualified bill also overrides higher paid taxes
+  period: 2025
+  input:
+    state_code: MN
+    real_estate_taxes: 9_000
+    mn_homestead_credit_refund_household_income: 50_000
+    mn_homestead_credit_refund_qualified_property_taxes: 4_000
+  output:
+    mn_homestead_credit_refund: 2_344
+
+- name: Paid taxes alone use the 2025 table and increase
+  period: 2025
+  input:
+    state_code: MN
+    real_estate_taxes: 3_000
+    mn_homestead_credit_refund_household_income: 40_000
+  output:
+    mn_homestead_credit_refund: 1_719
+
+- name: Paid taxes alone use the 2026 schedule without the increase
+  period: 2026
+  input:
+    state_code: MN
+    real_estate_taxes: 3_000
+    mn_homestead_credit_refund_household_income: 40_000
+  output:
+    mn_homestead_credit_refund: 1_508
