@@ -983,3 +983,40 @@
       married:
         # $1,180 - $20 = $1,160, below the adult standard of $1,233.94.
         ca_wdp_eligible: true
+
+- name: Support paid to a dependent student with a younger sibling belongs to the student
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income: 30000
+        child_support_received: 24000
+        meets_ssi_disability_criteria: true
+      sibling:
+        age: 8
+        is_tax_unit_dependent: true
+      mother:
+        age: 45
+        is_tax_unit_head: true
+    marital_units:
+      first:
+        members: [student]
+      second:
+        members: [sibling]
+      third:
+        members: [mother]
+    tax_units:
+      family:
+        members: [mother, student, sibling]
+    households:
+      home:
+        members: [mother, student, sibling]
+        state_code: CA
+  output:
+    people:
+      student:
+        # $2,000 * 2/3 - $20 = $1,313.33 exceeds the $1,233.94 adult level.
+        ca_wdp_eligible: false

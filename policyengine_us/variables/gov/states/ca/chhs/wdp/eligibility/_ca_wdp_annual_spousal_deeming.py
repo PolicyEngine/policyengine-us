@@ -120,22 +120,19 @@ def _support_for_children(person, period, is_child):
     It is unearned income "to the child", not to the adult who receives it
     (POMS SI 00830.420 B.1).
     """
+    linked = linked_child_count(person, period, is_child) > 0
     has_child = (
         person.tax_unit.any(is_child)
         | (_total_on_spouses_other_return(person, period, is_child) > 0)
-        | (linked_child_count(person, period, is_child) > 0)
+        | linked
     )
     support = max_(0, _in_cents(person, period, ["child_support_received"]))
     # A student can be both a child on MC 338 B and a parent. Do not
-    # count the student as their own child on a separate return.
-    student_parent = (
-        is_child
-        & ~person("is_child", period)
-        & (
-            (person.tax_unit.sum(is_child) > 1)
-            | (linked_child_count(person, period, is_child) > 0)
-        )
+    # count the student or a sibling on a parent's return as their child.
+    own_return = person("is_tax_unit_head", period) & (
+        person.tax_unit.sum(is_child) > 1
     )
+    student_parent = is_child & ~person("is_child", period) & (own_return | linked)
     return where((has_child & ~is_child) | student_parent, support, 0)
 
 
