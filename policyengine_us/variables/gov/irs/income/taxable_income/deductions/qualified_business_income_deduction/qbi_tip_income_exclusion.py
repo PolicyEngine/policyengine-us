@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.deductions.tip_income.tip_income_deduction import (
     qualified_tips,
     self_employment_tip_amounts,
+    tips_outside_excluded_employer,
 )
 
 
@@ -20,7 +21,7 @@ class qbi_tip_income_exclusion(Variable):
     def formula(person, period, parameters):
         if not parameters(period).gov.irs.deductions.tip_income.in_effect:
             return 0
-        tips = person("tip_income", period)
+        tips = tips_outside_excluded_employer(person, period)
         if not np.any(tips > 0):
             return 0
 

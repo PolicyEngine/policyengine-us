@@ -662,3 +662,104 @@
       c: {members: [above], filing_status: SINGLE, adjusted_gross_income: 151_000.01}
   output:
     qualified_business_income: [200, 300, 300]
+
+- name: An excluded employer's tips leave only the business tips in both rules
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    treasury_tipped_occupation_code: 802
+    tipped_employer_is_sstb: true
+    employment_income: 10_000
+    self_employment_income: 20_000
+    tip_income: 9_000
+    self_employment_tip_income: 3_000
+  output:
+    # The job's 6,000 don't count (26 U.S.C. 224(d)(2)(B)). The business paid 3,000.
+    tip_income_deduction: 3_000
+    qbi_tip_income_exclusion: 3_000
+    # Half of self-employment tax: 20,000 x 92.35% x 15.3% / 2 = 1,412.955.
+    # QBI = 20,000 - 1,412.955 - 3,000 = 15,587.045.
+    qualified_business_income: 15_587.05
+
+- name: Entries at their default values change nothing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      driver: &all_defaults
+        age: 40
+        self_employment_income: 5_000
+        tip_income: 1_800
+        treasury_tipped_occupation_code: 802
+        # The rest is what the website stores for a blank entry.
+        self_employment_tip_income: -1
+        reported_qualified_business_tips: -1
+        tipped_employer_is_sstb: false
+        business_is_sstb: false
+        business_is_qualified: true
+        is_self_employed: false
+        ssn_card_type: CITIZEN
+        farm_operations_income: 0
+        partnership_income: 0
+        s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        rental_income: 0
+        farm_rent_income: 0
+        estate_income: 0
+        self_employment_income_without_material_participation: 0
+        rental_income_without_material_participation: 0
+        passive_partnership_s_corp_income: 0
+        passive_estate_income: 0
+        eitc_passive_income_also_in_earned_income: 0
+        self_employed_health_insurance_plan_business: UNSPECIFIED
+        self_employment_income_would_be_qualified: true
+        sstb_self_employment_income_would_be_qualified: true
+        farm_operations_income_would_be_qualified: true
+        partnership_s_corp_income_would_be_qualified: true
+        rental_income_would_be_qualified: true
+        farm_rent_income_would_be_qualified: true
+        estate_income_would_be_qualified: false
+      two_jobs: {<<: *all_defaults, employment_income: 20_000}
+    tax_units:
+      first: {members: [driver]}
+      second: {members: [two_jobs]}
+    households:
+      first: {members: [driver]}
+      second: {members: [two_jobs]}
+  output:
+    # As with blank entries: 5,000 - 353.24 - 1,800, and 5,000 - 353.24 because
+    # wages of 20,000 cover all the tips.
+    tip_income_deduction: [1_800, 1_800]
+    qbi_tip_income_exclusion: [1_800, 0]
+    qualified_business_income: [2_846.76, 4_646.76]
+
+- name: Tips of a business with a loss still come off another business's profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      totals: &losing_driver
+        age: 40
+        self_employment_income: -1_000  # The driving business paid the tips.
+        farm_operations_income: 5_000
+        tip_income: 500
+        treasury_tipped_occupation_code: 802
+      after_limits:
+        <<: *losing_driver
+        self_employment_tip_income: 500
+        reported_qualified_business_tips: 0
+    tax_units:
+      first: {members: [totals]}
+      second: {members: [after_limits]}
+    households:
+      first: {members: [totals]}
+      second: {members: [after_limits]}
+  output:
+    # Section 224(c) allows no deduction for tips of a business with a loss, so by
+    # law QBI is -1,000 + 5,000 - 282.59 = 3,717.41. From totals alone the model
+    # can't see which business paid them. The first person's 500 count against the
+    # farm's profit in both rules. That is the model's present result, not the law.
+    # The second person enters that no tips remain after each business's own limit.
+    tip_income_deduction: [500, 0]
+    qualified_business_income: [3_217.41, 3_717.41]
