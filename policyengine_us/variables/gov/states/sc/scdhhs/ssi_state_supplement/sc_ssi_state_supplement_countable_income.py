@@ -37,13 +37,25 @@ class sc_ssi_state_supplement_countable_income(Variable):
             return income
 
         # MPPM 403.05 budgets each applicant's own income.
-        earned_income = person("ssi_earned_income", period)
+        # A marital amount belongs to the resident only outside a couple's
+        # budget. All-zero months may be padding for another person's input.
+        individual = ~person("ssi_couple_computation_applies", period)
+        year = period.this_year
+        earned_income = where(
+            individual & (add(person, year, ["ssi_marital_earned_income"]) != 0),
+            person("ssi_marital_earned_income", period),
+            person("ssi_earned_income", period),
+        )
         student_exclusion = person(
-            "ssi_blind_or_disabled_working_student_exclusion", period
+            "ssi_blind_or_disabled_working_student_exclusion_monthly", period
         )
         # MPPM 403.05.02 excludes in-kind support, Aid and Attendance,
         # recoupments and garnishments from the resident's own income.
-        unearned_income = person("ssi_unearned_income", period)
+        unearned_income = where(
+            individual & (add(person, year, ["ssi_marital_unearned_income"]) != 0),
+            person("ssi_marital_unearned_income", period),
+            person("ssi_unearned_income", period),
+        )
         va_aid = min_(
             max_(person("sc_ssi_state_supplement_va_aid_and_attendance", period), 0),
             max_(person("veterans_benefits", period), 0),
