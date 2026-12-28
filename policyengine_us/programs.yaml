@@ -46,6 +46,32 @@ programs:
     verified_years: "2024-2025"
     notes: Uses claimant-supplied qualified net expenses on the standard tax path and the model's single-state geography.
 
+  - id: co_dac
+    name: Colorado DAC
+    full_name: Colorado Disability Assistance Credit
+    category: Taxes
+    agency: Colorado Department of Revenue
+    status: partial
+    coverage: Colorado
+    variable: co_dac
+    parameter_prefix: gov.states.co.tax.income.credits.disability_assistance
+    verified_years: "2025-2026"
+    notes: >-
+      Uses reported disability and residence facts. A credit election waives the rebate.
+      Years after 2026 use the last verified schedule pending annual indexing.
+
+  - id: mn_special_refund
+    name: Minnesota Special Property Tax Refund
+    full_name: Minnesota Special Property Tax Refund for Homeowners
+    category: Taxes
+    agency: Minnesota Department of Revenue
+    status: complete
+    coverage: Minnesota
+    variable: mn_special_refund
+    parameter_prefix: gov.states.mn.tax.property.special_refund
+    verified_years: "2025"
+    notes: Uses reported tax bills and homestead facts to calculate Minnesota Schedule M1PR-SR.
+
   - id: payroll_taxes
     name: Payroll taxes
     full_name: Payroll taxes
@@ -1353,7 +1379,7 @@ programs:
         variable: ar_liheap_cooling
         parameter_prefix: gov.states.ar.ee.aeo.liheap
         verified_years: "2025-2027"
-        notes: FY2025-FY2027 summer regular benefit from the Electricity matrix, paid once per summer on the electric bill or, for unsubsidized renters, through utilities included in rent. Summer crisis and equipment are out of scope.
+        notes: FY2025-FY2027 summer regular benefit from the Electricity matrix, paid once per summer on a positive electric bill or through utilities included in unsubsidized rent. The bill also requires a reported cooling cost for public or assisted housing or a household with an 18-year-old high school student who has positive earnings. Summer crisis and equipment are out of scope.
       - state: AZ
         status: partial
         name: Arizona LIHEAP
@@ -1401,7 +1427,7 @@ programs:
         variable: ga_liheap_cooling
         parameter_prefix: gov.states.ga.dfcs.liheap
         verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test. Crisis cooling and air-conditioner purchase are out of scope.
+        notes: FY2025-FY2026 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test. A positive electric bill counts even with a housing allowance, as do reported cooling costs or unsubsidized rent including all utilities. Crisis cooling and air-conditioner purchase are out of scope.
       - state: HI
         status: partial
         name: Hawaii LIHEAP
@@ -1548,7 +1574,7 @@ programs:
         variable: la_liheap_cooling
         parameter_prefix: gov.states.la.lhc.liheap
         verified_years: "2026"
-        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with cooling costs or utilities included in rent. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
+        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with a positive electric bill, reported cooling costs or utilities included in rent. Subsidized households still need positive total energy cost, and their bill counts alone only with a positive utility allowance that is below the electric bill when no counted member is 60 or older, or with any positive allowance when every adult is 60 or older. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
       - state: MD
         status: partial
         name: Maryland MEAP
@@ -1626,8 +1652,8 @@ programs:
         full_name: Nebraska Low Income Home Energy Assistance Program
         variable: ne_liheap
         parameter_prefix: gov.states.ne.dhhs.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating, with the single-family and multifamily schedules and the earned-income disregard. Cooling is a separate entry; crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating, with the single-family and multifamily schedules and the earned-income disregard. Income follows the SNAP rules of 475 NAC 3, plus strike pay, railroad retirement, trust and estate income, paid leave, and active partnership and S-corporation profits. Passive shares count as unearned. Roomer and boarder payments reported as rent remain unearned because costs and reporting are unknown. Gains on business equipment and farm loss offsets are not modeled, because the inputs don't separate depreciation or tie a gain to a business. Not modeled, for lack of an input - a striker's income before the strike, business gains reported on Schedule D, rent from property a member manages 20 hours a week or more (counted as unearned), foster care, guardianship and adoption payments, the 49% expense disregard for a business without a tax return, automatic depreciation adjustments, and guaranteed income because the payer is unknown. Cooling is a separate entry; crisis and weatherization assistance are out of scope.
       - state: NE
         status: partial
         name: Nebraska LIHEAP cooling
@@ -1635,7 +1661,7 @@ programs:
         variable: ne_liheap_cooling
         parameter_prefix: gov.states.ne.dhhs.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older or a child under 6 receiving ADC. The medical-statement route of 476 NAC 2-003(C) is modeled through has_medical_need_for_cooling. The prior-air-conditioner route of 2-003(D), crisis assistance and air conditioner purchase or repair are out of scope.
+        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older or a child under 6 receiving ADC. The medical-statement route of 476 NAC 2-003(C) is modeled through has_medical_need_for_cooling. The prior-air-conditioner route of 2-003(D), crisis assistance and air conditioner purchase or repair are out of scope. Income is counted as in the heating entry, with the same items not modeled.
       - state: NH
         status: partial
         name: New Hampshire FAP
@@ -1729,7 +1755,7 @@ programs:
         full_name: Texas Comprehensive Energy Assistance Program
         variable: tx_ceap
         parameter_prefix: gov.states.tx.tdhca.ceap
-        notes: Models the Utility Assistance benefit, which also covers cooling bills under one yearly cap, with the 150% FPG income limit and the benefit maximums by poverty band confirmed in the FY2026 and FY2027 state plans, the alternative 60% SMI limit from the FY2024 state plan (applied through 2024), categorical eligibility through TANF enrollment, SNAP eligibility, and SSI receipt, and the six-bill limit for households without a Vulnerable Population member (10 TAC 6.309(i)(1)(C)). Not modeled - net rather than gross gambling winnings, the Medicare premium deduction from counted Social Security, and the exclusion of means-tested veterans' pensions from counted income (10 TAC 6.4(c))
+        notes: Models the Utility Assistance benefit, which also covers cooling bills under one yearly cap, with the 150% FPG income limit and the benefit maximums by poverty band confirmed in the FY2026 and FY2027 state plans, the alternative 60% SMI limit from the FY2024 state plan (applied through 2024), categorical eligibility through TANF enrollment, SNAP receipt, and SSI receipt, and the six-bill limit for households without a Vulnerable Population member (10 TAC 6.309(i)(1)(C)). The plan counts SNAP received when the state decides, and the month of the decision isn't an entry - a household with SNAP in every month qualifies, one with SNAP in no month doesn't qualify through it, and one with SNAP in some months qualifies if it is SNAP-eligible in December. Not modeled - net rather than gross gambling winnings, the Medicare premium deduction from counted Social Security, and the exclusion of means-tested veterans' pensions from counted income (10 TAC 6.4(c))
       - state: UT
         status: partial
         name: Utah HEAT
@@ -2488,8 +2514,8 @@ programs:
     coverage: CT
     variable: ct_covered_connecticut
     parameter_prefix: gov.states.ct.dss.covered_connecticut
-    verified_start_year: 2026
-    notes: Premium axis only; cost-sharing, dental, and NEMT not modeled
+    verified_start_year: 2023
+    notes: Premium axis only; coverage before 2023 (parents and caretakers from July 2021, so also in all of 2022, and other adults from July 2022), cost-sharing, dental, and NEMT not modeled
 
   - id: ct_temporary_premium_assistance
     name: Connecticut Temporary Premium Assistance
@@ -2723,7 +2749,7 @@ programs:
     coverage: IL
     variable: il_scretd_deferral_amount
     parameter_prefix: gov.states.il.idor.scretd
-    notes: Deferral amount is a loan, not a benefit
+    notes: Deferral amount is a loan, not a benefit. The limit of 80% of home equity applies only if home_equity is entered, and earlier deferrals aren't counted
 
   - id: il_ipass_assist
     name: Illinois I-PASS Assist

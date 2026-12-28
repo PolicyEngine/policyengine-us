@@ -19,7 +19,7 @@ class or_erdc_income_eligible(Variable):
             "or_erdc_expanded_child_welfare_eligible", period
         )
         countable_income = spm_unit("or_erdc_countable_income", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("or_erdc_filing_group_size", period)
         capped_size = clip(size, 2, p.max_group_size)
         state_group = spm_unit.household("state_group_str", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
@@ -31,7 +31,11 @@ class or_erdc_income_eligible(Variable):
             fpg(capped_size, state_group, limit_date, parameters) / MONTHS_IN_YEAR
         )
         monthly_smi = smi(capped_size, state, limit_date, parameters) / MONTHS_IN_YEAR
-        enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
+        person = spm_unit.members
+        enrolled = spm_unit.any(
+            person("or_erdc_filing_group_member", period)
+            & person("is_enrolled_in_ccdf", period.this_year)
+        )
         initial_limit = np.ceil(monthly_fpg * p.income.fpl_rate.initial)
         ongoing_limit = max_(
             np.ceil(monthly_fpg * p.income.fpl_rate.ongoing),

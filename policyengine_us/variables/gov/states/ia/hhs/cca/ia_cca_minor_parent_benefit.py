@@ -14,6 +14,7 @@ from policyengine_us.variables.gov.states.ia.hhs.cca.copay.ia_cca_exit_fee_level
 from policyengine_us.variables.gov.states.ia.hhs.cca.copay.ia_cca_sliding_fee_level import (
     SLIDING_FEE_LEVELS,
 )
+from policyengine_us.variables.gov.states.ia.hhs.cca.ia_cca_smi import annual_smi_cap
 
 
 def fee_at_income(income, size, thresholds, fees, levels):
@@ -52,7 +53,8 @@ class ia_cca_minor_parent_benefit(Variable):
         is_disabled = person("is_disabled", year)
         special_needs = spm_unit.any(in_care & is_disabled)
         enrolled = spm_unit("ia_cca_enrolled", period)
-        size = clip(spm_unit.sum(in_family), 1, 13).astype(int)
+        size = max_(spm_unit.sum(in_family), 1).astype(int)
+        fee_column = min_(size, 13)
 
         # Each parent of the child in care needs full-time school or enough
         # hours of work: fewer if the family includes a special needs child
@@ -71,11 +73,10 @@ class ia_cca_minor_parent_benefit(Variable):
             spm_unit, period, is_parent, spm_unit.project(min_hours)
         )
 
-        # The 85% median income cap is above these limits for families of this
-        # size.
         income = spm_unit.sum(
             yearly_income(person, period, parameters, is_parent) * in_family
         )
+        within_smi = income <= annual_smi_cap(spm_unit, period, parameters, size)
         income_eligible, basic_care_eligible = [
             is_within_fpg_limit(
                 spm_unit,
@@ -85,11 +86,13 @@ class ia_cca_minor_parent_benefit(Variable):
                 size,
                 income_limit_rate(spm_unit, period, parameters, has_special_needs),
             )
+            & (enrolled | within_smi)
             for has_special_needs in (special_needs, False)
         ]
-        in_exit_tier = enrolled & ~is_within_fpg_limit(
+        within_plus = is_within_fpg_limit(
             spm_unit, period, parameters, income, size, p.income.fpl_rate.plus_basic
         )
+        in_exit_tier = enrolled & ~(within_plus & within_smi)
 
         # Between the two income limits, only a child with special needs gets
         # aid. Families eligible without regard to income have no limit.
@@ -107,7 +110,7 @@ class ia_cca_minor_parent_benefit(Variable):
         }
         unit_fee = fee_at_income(
             monthly_income,
-            size,
+            fee_column,
             sliding.income_thresholds,
             unit_fees,
             SLIDING_FEE_LEVELS,
@@ -116,7 +119,11 @@ class ia_cca_minor_parent_benefit(Variable):
         charge = person("pre_subsidy_childcare_expenses", period) * in_care
         exit_shares = [
             fee_at_income(
-                monthly_income, size, thresholds, p.copay.exit.fee_pct, EXIT_FEE_LEVELS
+                monthly_income,
+                fee_column,
+                thresholds,
+                p.copay.exit.fee_pct,
+                EXIT_FEE_LEVELS,
             )
             for thresholds in (
                 p.copay.exit.income_thresholds_special_needs,

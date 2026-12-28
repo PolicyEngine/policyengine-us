@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_unit_member import (
+    _receives_ssi,
+)
 
 
 class wy_power_payment_standard(Variable):
@@ -19,18 +22,31 @@ class wy_power_payment_standard(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wy.dfs.power.payment_standard
         unit_size = spm_unit("spm_unit_size", period.this_year)
-        capped_size = min_(unit_size, p.max_unit_size)
+        member = spm_unit.members("wy_power_unit_member", period)
+        excluded = spm_unit.sum(~member)
+        unit_size = unit_size - excluded
+        capped_size = clip(unit_size, 1, p.max_unit_size).astype(int)
         # Section 905(B)(1)(b), code R, puts units in government-subsidized
         # housing on the shelter-disqualified schedule even if they pay rent.
         in_subsidized_housing = spm_unit(
             "receives_housing_assistance", period.this_year
         )
-        shelter_qualified = (
-            spm_unit("wy_power_shelter_qualified", period) & ~in_subsidized_housing
+        qualified = spm_unit("wy_power_shelter_qualified", period)
+        # A change within this unit identifies a monthly shelter schedule.
+        mixed = np.any(
+            [
+                spm_unit("wy_power_shelter_qualified", month) != qualified
+                for month in period.this_year.get_subperiods(MONTH)
+            ],
+            axis=0,
         )
+        # Code S applies when the unit excludes an SSI recipient.
+        has_ssi = spm_unit.any(_receives_ssi(spm_unit.members, period))
+        shelter_qualified = qualified & (mixed | ~in_subsidized_housing) & ~has_ssi
         # Per Table II: Sizes 7-12 have same payment standard
-        return where(
+        standard = where(
             shelter_qualified,
             p.shelter_qualified[capped_size],
             p.shelter_disqualified[capped_size],
         )
+        return where(unit_size > 0, standard, 0)
