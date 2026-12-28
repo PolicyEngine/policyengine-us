@@ -117,6 +117,10 @@ def medicaid_parent_indices(person, period):
             person, period
         )
         family = person.family.reference_entity.members_entity_id
+        # A child's claimant may be an aunt in a different family from
+        # the named parent. A count cannot bridge those family groups.
+        named = np.where(first >= 0, first, second)
+        missing &= family == family[named]
         age = person("age", period)
         adult = person("is_adult", period)
         child = person("medicaid_non_filer_child_age_eligible", period)

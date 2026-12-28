@@ -2282,6 +2282,9 @@
 # $39,000 + $4,992 is exactly the three-person limit. One cent more fails.
 - name: Ohio counts a uniquely reported second parent and both wages for an insured child
   period: 2026
+  # Float32 wage sums can differ by a fraction of a cent from the annual total.
+  # Eligibility still has to change exactly one cent above the limit.
+  absolute_error_margin: 0.01
   input:
     people:
       employer_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
