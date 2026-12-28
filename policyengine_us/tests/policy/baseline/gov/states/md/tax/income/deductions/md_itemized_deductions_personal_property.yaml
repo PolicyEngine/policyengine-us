@@ -1,0 +1,67 @@
+# Md. Tax-General 10-218(b)(3) takes only "taxes on income" off the federal
+# itemized deductions, so real estate and personal property taxes (federal
+# Schedule A lines 5b and 5c) stay in, up to the federal SALT cap:
+# https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-218&enactments=false
+
+- name: Maryland keeps personal property taxes
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 42, employment_income: 120_000, charitable_cash_donations: 30_000, real_estate_taxes: 8_000}
+    households:
+      home: {members: [filer], state_code: MD}
+    tax_units:
+      return:
+        members: [filer]
+        personal_property_taxes: 1_500
+        state_withheld_income_tax: 5_000
+        local_income_tax: 3_000
+        state_sales_tax: 1_000
+        local_sales_tax: 0
+  output:
+    # The federal SALT cap of 10,000 holds 8,000 + 1,500 = 9,500 of property
+    # taxes. 30,000 + 9,500.
+    md_itemized_deductions: 39_500
+
+- name: Maryland keeps property taxes only up to the SALT cap
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 42, employment_income: 120_000, charitable_cash_donations: 30_000, real_estate_taxes: 8_000}
+    households:
+      home: {members: [filer], state_code: MD}
+    tax_units:
+      return:
+        members: [filer]
+        personal_property_taxes: 3_000
+        state_withheld_income_tax: 5_000
+        local_income_tax: 3_000
+        state_sales_tax: 1_000
+        local_sales_tax: 0
+  output:
+    # 8,000 + 3,000 = 11,000, above the cap of 10,000. 30,000 + 10,000.
+    md_itemized_deductions: 40_000
+
+- name: Maryland keeps personal property taxes beside an elected sales tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 42, employment_income: 120_000, charitable_cash_donations: 30_000, real_estate_taxes: 8_000}
+    households:
+      home: {members: [filer], state_code: MD}
+    tax_units:
+      return:
+        members: [filer]
+        personal_property_taxes: 1_500
+        state_and_local_tax_election: SALES_TAX
+        state_withheld_income_tax: 5_000
+        local_income_tax: 3_000
+        state_sales_tax: 1_000
+        local_sales_tax: 0
+  output:
+    # No tax on income was deducted federally, so nothing comes off:
+    # 30,000 + 1,000 + 8,000 + 1,500.
+    md_itemized_deductions: 40_500

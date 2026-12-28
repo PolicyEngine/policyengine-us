@@ -8,7 +8,11 @@ class ct_c4k_payment_rate(Variable):
     definition_period = MONTH
     defined_for = "ct_c4k_eligible_child"
     label = "Connecticut Care 4 Kids weekly payment rate per child"
-    reference = "https://www.ctoec.org/care-4-kids-regulations/#rates"
+    reference = (
+        "https://www.ctoec.org/care-4-kids-regulations/#rates",
+        "https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_17bSubtitle_17b-749Section_17b-749-13/",
+        "https://www.ctoec.org/forms-documents/naeyc-accreditation-and-transmittal-12-2025.pdf#page=1",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ct.oec.c4k
@@ -34,8 +38,13 @@ class ct_c4k_payment_rate(Variable):
             default=p.rate.center[care_level][region][age_group],
         )
 
-        is_disabled = person("is_disabled", period.this_year)
-        special_needs_add = where(is_disabled, p.special_needs_supplement, 0)
+        # The state pays the supplement only after it approves the request.
+        has_supplement = person("is_disabled", period.this_year) & person(
+            "ct_c4k_special_needs_supplement_approved", period
+        )
+        supplement = where(has_supplement, p.special_needs_supplement, 0)
         is_accredited = person("ct_c4k_provider_accredited", period)
-        accreditation_add = where(is_accredited, p.accreditation_bonus, 0)
-        return weekly_rate * (1 + special_needs_add + accreditation_add)
+        bonus = where(is_accredited, p.accreditation_bonus[provider_type], 0)
+        # 17b-749-13(d)(1) takes the bonus from the payment that already holds
+        # the supplement.
+        return weekly_rate * (1 + supplement) * (1 + bonus)

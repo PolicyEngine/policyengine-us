@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -16,7 +17,6 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        is_caretaker = person("or_erdc_caretaker", period)
         # OAR 414-175-0023(5) sets hours from the caretaker's allowable child
         # care need. We proxy that need with work hours before labor supply
         # responses (avoiding a circular dependency), and with the fewest school
@@ -46,16 +46,19 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
             return lowest_hours(work_hours, counted & ~(several & unable_to_care))
 
         filer_hours = lowest_able_hours(filer)
+        # The age limits have no value before the first modeled year, so the
+        # caretakers of an eligible child can't be told.
+        if period.start.year < FIRST_MODELED_YEAR:
+            return filer_hours
+        is_caretaker = person("or_erdc_caretaker", period)
 
         # The same guide also counts class hours (p. 435) and study time
         # (p. 438). It adds study time to the need before the need is rounded up
         # to 20 or 40 hours. OAR 414-175-0023(5)(a)(D) adds it to the 20 or 40
         # hours, and we follow the guide. Class hours aren't entries, but full
-        # time and part time have a fewest number of hours. These count for a tax
-        # filer who works. When
-        # somebody works, they also count for a part-time student who isn't a
-        # filer or has a disability. A filer without a disability who studies
-        # and reports no work hours still has none.
+        # time and part time each imply a minimum. A student filer who
+        # doesn't work and has no disability can overlap school hours with
+        # another caretaker's work in the same filing group.
         p = parameters(period).gov.states["or"].delc.erdc
         full_time = person("is_full_time_college_student", year)
         part_time = person("is_part_time_college_student", year) & ~full_time
@@ -63,7 +66,16 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
             full_time * p.hours.school.full_time + part_time * p.hours.school.part_time
         )
         somebody_works = unit.any(works & (filer | is_caretaker))
-        school_counts = (filer & works & (full_time | part_time)) | (
+        working_caretaker = unit.any(is_caretaker & works)
+        # Don't backdate this allowance before OAR 414-175-0023 took effect.
+        school_only = (
+            (period.start >= (2023, 7, 1))
+            & is_caretaker
+            & ~unable_to_care
+            & (work_hours == 0)
+            & working_caretaker
+        )
+        school_counts = (filer & (works | school_only) & (full_time | part_time)) | (
             part_time & (~filer | unable_to_care) & somebody_works
         )
         weekly_hours = work_hours + school_counts * school_hours

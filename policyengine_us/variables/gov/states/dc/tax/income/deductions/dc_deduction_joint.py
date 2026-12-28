@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.tax.income.deductions.dc_investment_interest_deduction import (
+    dc_federal_itemization,
     dc_investment_interest_adjustment,
 )
 
@@ -18,17 +19,8 @@ def dc_itemizes(tax_unit, period):
         in_dc = tax_unit.household("state_code", period) == StateCode.DC
         interest_adjustment = where(in_dc, interest_adjustment, 0)
         if np.any(interest_adjustment != 0):
-            # Infer the federal election with allowable Schedule A interest.
-            interest = tax_unit("interest_deduction", period)
-            overrides = {"interest_deduction": interest + interest_adjustment}
-            subtotal = "total_itemized_taxable_income_deductions"
-            if has_input_for_period(simulation, subtotal, period):
-                overrides[subtotal] = tax_unit(subtotal, period) + interest_adjustment
-            federal_return = get_override_branch(
-                simulation,
-                "dc_federal_itemization",
-                period,
-                overrides,
+            federal_return = dc_federal_itemization(
+                tax_unit, period, interest_adjustment
             )
             itemizes = federal_return.calculate("tax_unit_itemizes", period)
         else:
@@ -44,7 +36,7 @@ class dc_deduction_joint(Variable):
         "DC follows a supplied federal deduction election. When inferring the "
         "election, a supplied total_itemized_taxable_income_deductions is "
         "assumed to be before section 68 and to include the same interest as "
-        "interest_deduction."
+        "interest_deduction unless the total is smaller than that interest."
     )
     unit = USD
     definition_period = YEAR

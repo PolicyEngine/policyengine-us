@@ -13,6 +13,30 @@ from policyengine_us.variables.gov.states.wa.dcyf.wccc.payment.wa_wccc_provider_
 )
 
 
+def has_part_time_activity(person, period, full_time_hours):
+    """Whether a head or spouse on the child's return has too few work hours.
+
+    Two parents get care only while their activities overlap, so one parent
+    with entered hours below the limit is enough. Hours that are blank or zero
+    say nothing, and study, school and disability are other approved reasons.
+    """
+    year = period.this_year
+    hours = person("weekly_hours_worked_before_lsr", year)
+    other_activity = (
+        person("is_full_time_student", year)
+        | person("is_in_k12_school", year)
+        | person("wa_wccc_high_school_parent", period)
+        | person("is_disabled", year)
+    )
+    below = (
+        person("is_tax_unit_head_or_spouse", year)
+        & (hours > 0)
+        & (hours * WEEKS_IN_YEAR < full_time_hours * MONTHS_IN_YEAR)
+        & ~other_activity
+    )
+    return person.tax_unit.any(below)
+
+
 class wa_wccc_max_monthly_reimbursement(Variable):
     value_type = float
     entity = Person
@@ -47,6 +71,15 @@ class wa_wccc_max_monthly_reimbursement(Variable):
                 + max_(partial, 0) * daily.PARTIAL_DAY
             )
 
+        # WAC 110-15-0190(7): below 110 hours of activity a month, the units are
+        # the days of care. Without entered days, half and partial days count
+        # once for each weekday instead of the full-time package.
+        part_time = has_part_time_activity(
+            person, period, units.full_time_activity_hours
+        )
+        days = person("childcare_attending_days_per_month", period.this_year)
+        part_time_days = part_time & (days > 0)
+
         center_region = person.household("wa_wccc_center_region", period)
         center_age = person("wa_wccc_center_age_group", period)
         center_days = where(is_full_day, units.center_full_days, units.center_half_days)
@@ -56,14 +89,20 @@ class wa_wccc_max_monthly_reimbursement(Variable):
             & is_full_day
             & (center_age == WAWCCCCenterAgeGroup.SCHOOL_AGE)
         )
-        center_monthly = where(
-            scheduled,
-            schedule_amount(center_rates),
-            where(
+        center_monthly = select(
+            [
+                scheduled,
+                part_time_days,
+                part_time & ~is_full_day,
                 summer_center,
+            ],
+            [
+                schedule_amount(center_rates),
+                center_rates[day_type] * days,
+                center_rates[day_type] * units.center_full_days,
                 center_rates.HALF_DAY * units.center_summer_half_days,
-                center_rates[day_type] * center_days,
-            ),
+            ],
+            default=center_rates[day_type] * center_days,
         )
 
         family_home_region = person.household("wa_wccc_region", period)
@@ -83,14 +122,18 @@ class wa_wccc_max_monthly_reimbursement(Variable):
             + family_home_rates.FULL_DAY
             * units.family_home_full_days_in_partial_day_unit
         )
-        family_home_monthly = where(
-            is_full_time_partial_day,
-            partial_package,
-            family_home_rates[day_type] * units.family_home_full_days,
-        )
-
-        family_home_monthly = where(
-            scheduled, schedule_amount(family_home_rates), family_home_monthly
+        family_home_monthly = select(
+            [
+                scheduled,
+                part_time_days,
+                is_full_time_partial_day & ~part_time,
+            ],
+            [
+                schedule_amount(family_home_rates),
+                family_home_rates[day_type] * days,
+                partial_package,
+            ],
+            default=family_home_rates[day_type] * units.family_home_full_days,
         )
 
         authorized_hours = person("wa_wccc_authorized_hours", period)

@@ -2366,3 +2366,28 @@
       third: {members: [g, h, i], state_code: {2026: OR}}
   output:
     or_child_care_subsidies: [0, 11_820, 12_000]
+
+- name: An explicit spouse identifies the younger student on a joint return.
+  # Ages alone select the relative of 27. With the spouse of 22,
+  # $4,500 for three exceeds $4,442 through February but falls below
+  # $4,554 in March. After a $15 copay, 10 x ($800 - $15) = $7,850.
+  period: 2026
+  input:
+    people:
+      worker0: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student0: {age: {2026: 22}, is_full_time_college_student: {2026: true}, employment_income: {2026: 28_800}, weekly_hours_worked_before_lsr: {2026: 35}, is_tax_unit_spouse: {2026: true}}
+      child0: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      relative0: {age: {2026: 27}}
+    tax_units:
+      worker0: {members: [worker0, student0, child0, relative0], filing_status: {2026: JOINT}}
+    marital_units:
+      worker0: {members: [worker0]}
+      student0: {members: [student0]}
+      child0: {members: [child0]}
+      relative0: {members: [relative0]}
+    spm_units:
+      explicit0: {members: [worker0, student0, child0, relative0]}
+    households:
+      explicit0: {members: [worker0, student0, child0, relative0], state_code: {2026: OR}}
+  output:
+    or_child_care_subsidies: 7_850

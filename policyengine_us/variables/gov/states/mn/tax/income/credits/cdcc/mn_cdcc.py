@@ -54,7 +54,7 @@ class mn_cdcc(Variable):
         # Line 2
         capped_expenses = min_(
             maximum_eligible_expenses,
-            tax_unit("min_head_spouse_earned", period),
+            tax_unit("cdcc_credit_earned_income_limit", period),
         )
         # calculate pre-phaseout credit amount
         # Line 5

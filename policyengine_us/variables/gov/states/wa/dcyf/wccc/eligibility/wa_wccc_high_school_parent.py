@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     PARENT_AGE_GAP,
 )
@@ -32,6 +33,20 @@ class wa_wccc_high_school_parent(Variable):
         p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.income
         parent = person("is_parent", year)
         age = person("age", year)
+        fallback = ~person.spm_unit.any(parent) & person(
+            "is_tax_unit_head_or_spouse", year
+        )
+        caregiver = parent | fallback
+        # Impute high school from K-12 attendance starting at typical ninth
+        # grade age. This is not a statutory minimum. Callers can supply
+        # wa_wccc_high_school_parent directly when actual status is known.
+        typical_ninth_grade_age = 14
+        k12 = person("is_in_k12_school", year)
+        secondary = person("is_in_secondary_school", year)
+        high_school = k12 & ((age >= typical_ninth_grade_age) | secondary)
+        if period.start.year < FIRST_MODELED_YEAR:
+            # Child eligibility and equivalency age limits are unavailable.
+            return caregiver & high_school
         # Without tax roles a grown child can look like a parent's spouse.
         spouse = person("ssi_co_resident_spouse_index", year)
         spouse_of_parent = (
@@ -45,16 +60,6 @@ class wa_wccc_high_school_parent(Variable):
         claiming_head = person("is_tax_unit_head", year) & person.tax_unit.any(
             child & missing_parent
         )
-        fallback = ~person.spm_unit.any(parent) & person(
-            "is_tax_unit_head_or_spouse", year
-        )
-        caregiver = parent | spouse_of_parent | claiming_head | fallback
-        # Impute high school from K-12 attendance starting at typical ninth
-        # grade age. This is not a statutory minimum. Callers can supply
-        # wa_wccc_high_school_parent directly when actual status is known.
-        typical_ninth_grade_age = 14
-        k12 = person("is_in_k12_school", year)
-        secondary = person("is_in_secondary_school", year)
-        high_school = k12 & ((age >= typical_ninth_grade_age) | secondary)
+        caregiver = caregiver | spouse_of_parent | claiming_head
         equivalency = ~k12 & secondary & (age <= p.equivalency_age_limit)
         return caregiver & (high_school | equivalency)
