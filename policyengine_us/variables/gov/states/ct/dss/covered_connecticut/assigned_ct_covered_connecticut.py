@@ -10,20 +10,31 @@ class assigned_ct_covered_connecticut(Variable):
     defined_for = StateCode.CT
     reference = (
         "https://www.cga.ct.gov/current/pub/chap_368dd.htm#sec_19a-754c",
+        # C.G.S. 19a-754c(b)(1)(A)(iv) and (C)(v), 2023 revision: a silver plan.
+        "https://www.cga.ct.gov/2023/pub/chap_368dd.htm#sec_19a-754c",
         # PDF pages 706-707
         "https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00068-R00SB-00001-PA.PDF#page=706",
+        # Who gets Temporary Premium Assistance in 2026 and 2027.
+        "https://help.accesshealthct.com/en_US/premium-assistance",
     )
     documentation = (
-        "Covered Connecticut premium assistance for a tax unit that takes up "
-        "Marketplace coverage, and zero otherwise. C.G.S. 19a-754c(b)(1) "
-        "covers people who are receiving coverage under a qualified health "
-        "plan offered through the exchange, so an eligible tax unit that does "
-        "not enroll gets nothing. Take-up is effective_takes_up_aca, as in "
-        "assigned_aca_ptc. The rule that the plan be a silver plan is not "
-        "modeled."
+        "C.G.S. 19a-754c(b)(1) requires enrollment in a silver Marketplace "
+        "plan. Take-up is effective_takes_up_aca, as in assigned_aca_ptc. "
+        "In 2026 and 2027 the model still pays for a bronze plan. "
+        "This is a known model limitation. The statute has no bronze exception. "
+        "Temporary Premium Assistance would pay nearly as much, but the model "
+        "excludes tax units eligible for Covered Connecticut from that aid."
     )
 
     def formula(tax_unit, period, parameters):
-        return tax_unit("ct_covered_connecticut", period) * tax_unit(
-            "effective_takes_up_aca", period
+        plan = tax_unit("selected_marketplace_plan_category", period)
+        silver = plan == plan.possible_values.SILVER
+        # Known model limitation in 2026 and 2027. The bronze payment stays
+        # because the model blocks similar Temporary Premium Assistance.
+        # The statute still requires silver coverage.
+        tpa = parameters(period).gov.states.ct.ahct.temporary_premium_assistance
+        return (
+            tax_unit("ct_covered_connecticut", period)
+            * tax_unit("effective_takes_up_aca", period)
+            * (silver | tpa.in_effect)
         )

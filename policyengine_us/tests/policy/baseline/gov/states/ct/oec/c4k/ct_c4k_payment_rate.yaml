@@ -88,8 +88,8 @@
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
-    # 376 * 1.15 = 432.40
-    ct_c4k_payment_rate: 432.40
+    # 376 * 1.25 = 470.00
+    ct_c4k_payment_rate: 470.00
 
 - name: Case 7, center, full-time, preschool, accreditation bonus.
   period: 2025-01
@@ -104,8 +104,8 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 259 * 1.05 = 271.95
-    ct_c4k_payment_rate: 271.95
+    # Accredited center, 25% from July 2023: 259 * 1.25 = 323.75
+    ct_c4k_payment_rate: 323.75
 
 - name: Case 8, center, full-time, infant/toddler, special needs AND accreditation.
   period: 2025-01
@@ -120,8 +120,9 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 284 * (1 + 0.15 + 0.05) = 284 * 1.20 = 340.80
-    ct_c4k_payment_rate: 340.80
+    # The 25% for an accredited center is worked out on the rate with the 25%
+    # supplement in it: 284 * 1.25 * 1.25 = 443.75
+    ct_c4k_payment_rate: 443.75
 
 - name: Case 9, recreational, full-time, preschool, Southwest.
   period: 2025-01
@@ -241,8 +242,9 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 291 * (1 + 0.15 + 0.05) = 291 * 1.20 = 349.20
-    ct_c4k_payment_rate: 349.20
+    # Accredited family home, 12.5% from July 2023, on the rate with the
+    # supplement in it: 291 * 1.25 * 1.125 = 409.22
+    ct_c4k_payment_rate: 409.22
 
 - name: Case 17, relative, full-time, special needs only.
   period: 2025-01
@@ -257,8 +259,8 @@
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
-    # 245 * 1.15 = 281.75
-    ct_c4k_payment_rate: 281.75
+    # 245 * 1.25 = 306.25
+    ct_c4k_payment_rate: 306.25
 
 - name: Case 18, center, half-time, infant/toddler, Southwest.
   period: 2025-01
