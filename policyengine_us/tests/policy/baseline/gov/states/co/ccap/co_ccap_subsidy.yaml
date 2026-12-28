@@ -556,3 +556,87 @@
       # Only the younger child reports a December age. The older child's
       # annual age of 13 still excludes that child's bill.
       2026-12: 758.53
+
+- name: Pay only for the eligible child in a mixed-status family
+  period: 2026-10
+  input:
+    people:
+      adult:
+        age: {"2026": 35}
+        employment_income: {"2026": 12000}
+        immigration_status: {"2026": UNDOCUMENTED}
+      citizen:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        childcare_hours_per_day: {"2026": 8}
+        childcare_attending_days_per_month: {"2026": 20}
+        pre_subsidy_childcare_expenses: {"2026": 12000}
+      undocumented:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": UNDOCUMENTED}
+        childcare_hours_per_day: {"2026": 8}
+        childcare_attending_days_per_month: {"2026": 20}
+        pre_subsidy_childcare_expenses: {"2026": 6000}
+    spm_units:
+      family:
+        members: [adult, citizen, undocumented]
+        spm_unit_assets: {"2026": 0}
+        co_ccap_is_in_entry_process: {"2026-10": false}
+        co_ccap_is_in_re_determination_process: {"2026-10": true}
+    households:
+      home:
+        members: [adult, citizen, undocumented]
+        state_code: {"2026": CO}
+        county: {"2026": DENVER_COUNTY_CO}
+  output:
+    co_ccap_child_eligible: [false, true, false]
+    co_ccap_eligible_children: 1
+    co_ccap_parent_fee: 10
+    # The eligible child incurs $12,000 / 12 = $1,000 per month. The family
+    # pays $1,000 × 1% = $10. The sibling's $6,000 / 12 = $500 is excluded.
+    co_ccap_subsidy: 990
+
+- name: A closed case ends the January approval, which otherwise continues
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_closed: &parent
+        age: 35
+        employment_income: 12_000
+      child_closed: &child
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+      parent_open: *parent
+      child_open:
+        <<: *child
+        co_ccap_child_has_authorized_care: {2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false}
+    spm_units:
+      closed: &family
+        members: [parent_closed, child_closed]
+        co_ccap_is_in_entry_process: {2026-01: true, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      open:
+        <<: *family
+        members: [parent_open, child_open]
+    households:
+      home_closed: {members: [parent_closed, child_closed], state_code: CO, county: DENVER_COUNTY_CO}
+      home_open: {members: [parent_open, child_open], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    # Each family pays 1% of $1,000 toward $1,000 of monthly care, which is
+    # below Denver's $50.61 x 20 = $1,012.20.
+    co_ccap_subsidy:
+      2026-01: [990, 990]
+      2026-06: [990, 990]
+      # The first family's authorized care ended in June and both review flags
+      # are false, so the county closed its case (section 3.114(A)). The second
+      # family reports no closure and stays eligible for 12 months (3.125(Q)).
+      2026-07: [0, 990]
+      2026-12: [0, 990]
+    # 6 x $990 and 12 x $990.
+    co_child_care_subsidies: [5_940, 11_880]
