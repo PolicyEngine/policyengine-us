@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_left_out_for_school,
     get_wa_ssi_applies,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
@@ -27,7 +28,9 @@ class wa_sfa_eligible(Variable):
         # nonqualified status (WAC 388-400-0010(2)(a)-(b)). Somebody on SSI isn't
         # in the unit (WAC 388-408-0020(1)(d)), so that person's status doesn't count.
         person = spm_unit.members
-        in_unit = ~get_wa_ssi_applies(person, period, parameters)
+        in_unit = ~get_wa_ssi_applies(
+            person, period, parameters
+        ) & ~get_wa_left_out_for_school(person, period, parameters)
         has_sfa_eligible_immigrant = spm_unit.any(
             person("wa_sfa_immigration_status_eligible", period) & in_unit
         )

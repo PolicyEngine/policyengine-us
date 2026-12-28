@@ -4,6 +4,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
     get_wa_income_left_out,
+    get_wa_left_out_for_school,
     get_wa_left_out_for_ssi,
     get_wa_on_ssi,
     get_wa_parent_on_ssi_is_open,
@@ -557,9 +558,11 @@ def _wa_cash_income_eligible(
     # An entered total can be a loss, which doesn't offset another person's
     # earnings (WAC 388-450-0085(4)).
     member_earnings = max_(_person_gross_earned_f64(person, period, parameters), 0)
-    earnings_exempt = student_earnings_exempt | get_wa_ssi_income_left_out(
-        person, period, parameters
-    )
+    # WAC 388-450-0165(1)(a) includes the excluded student in the gross test.
+    earnings_exempt = (
+        student_earnings_exempt
+        & ~get_wa_left_out_for_school(person, period, parameters)
+    ) | get_wa_ssi_income_left_out(person, period, parameters)
     support_off = _support_off_gross_earnings(spm_unit, period, parameters)
     gross_earned = np.round(
         max_(
