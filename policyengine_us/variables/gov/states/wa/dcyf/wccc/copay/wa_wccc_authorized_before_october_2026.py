@@ -1,0 +1,11 @@
+from policyengine_us.model_api import *
+
+
+class wa_wccc_authorized_before_october_2026(Variable):
+    value_type = bool
+    entity = SPMUnit
+    definition_period = MONTH
+    defined_for = StateCode.WA
+    label = "Current Washington WCCC authorization began before October 2026"
+    # ESSB 5752, section 7(2), printed page 9.
+    reference = "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5752-S.SL.pdf"

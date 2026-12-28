@@ -18,13 +18,15 @@ class dc_ccsp_income_test_waived(Variable):
         age = person("age_in_month", period)
         is_disabled = person("is_disabled", period)
         # parent is disabled # income waived
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        has_disabled_parent = spm_unit.any(is_head_or_spouse & is_disabled)
+        caregiver = person("is_tax_unit_head_or_spouse", period) | person(
+            "dc_ccsp_caregiver", period
+        )
+        has_disabled_parent = spm_unit.any(caregiver & is_disabled)
         # child is homeless # income waived
         is_homeless = spm_unit.household("is_homeless", period)
         # parent is teen parent (age <= 19) # income waived
         is_teen_parent = age <= p.teen_parent
-        has_teen_parent = spm_unit.any(is_head_or_spouse & is_teen_parent)
+        has_teen_parent = spm_unit.any(caregiver & is_teen_parent)
         # Manual 2.4.2.1: a qualifying child's court or CFSA protective
         # supervision waives income, activity, and copayment requirements.
         eligible_child = person("dc_ccsp_eligible_child", period)

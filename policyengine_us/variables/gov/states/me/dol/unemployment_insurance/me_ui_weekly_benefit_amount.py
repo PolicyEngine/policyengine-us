@@ -14,12 +14,13 @@ class me_ui_weekly_benefit_amount(Variable):
     - A claim whose start day is blank, zero or after the end of the period.
     - A claim that can have been filed before or after a new maximum. The inputs
       don't show the filing day, which can be up to 34 days after the start.
-    - A claim that meets the base-period minimums of January 1, which the model
-      tests, but misses those of a possible filing day. The law can pay it
-      nothing.
+    - A claim that meets January 1's base-period minimums but misses those of
+      some, though not all, possible filing days.
     In the last two cases a couple keeps the whole result of January 1. The other
     filer's claim takes that maximum too, every dependent below the age limits
     counts, and me_ui passes no allowance to the spouse.
+    If every filing day rules out an otherwise qualifying claim, its displayed
+    rate stays at January 1's amount without affecting the other filer.
     """
 
     value_type = float
@@ -57,12 +58,15 @@ def claim_rate(person, period, parameters):
     days = np.asarray(person("unemployment_insurance_benefit_year_start_day", period))
     if not days.any():
         return january, np.zeros(person.count, dtype=bool)
+    high = person("me_ui_high_quarter_wages", period)
     second = person("me_ui_second_high_quarter_wages", period)
     total = person("me_ui_base_period_wages", period)
 
     def meets_minimums(eligibility):
-        return (second >= eligibility.two_quarter_wage_minimum) & (
-            total >= eligibility.base_period_wage_minimum
+        return (
+            (high >= eligibility.two_quarter_wage_minimum)
+            & (second >= eligibility.two_quarter_wage_minimum)
+            & (total >= eligibility.base_period_wage_minimum)
         )
 
     def rate_on_day(tree, undated):
@@ -70,10 +74,10 @@ def claim_rate(person, period, parameters):
             return np.full(person.count, np.nan)
         ui = tree.gov.states.me.dol.unemployment_insurance
         due_nothing = meets_minimums(p.eligibility) & ~meets_minimums(ui.eligibility)
-        return where(due_nothing, np.nan, weekly_amount(person, period, ui.wba))
+        return where(due_nothing, 0, weekly_amount(person, period, ui.wba))
 
-    # Not a number if the possible filing days give different rates, or if the
-    # claim misses the minimums of one of them.
+    # Zero agrees with zero across filing days. A mix of zero and a positive
+    # rate returns NaN, just like two different positive rates.
     rate = meets_at_start(
         person,
         period,
@@ -92,4 +96,4 @@ def claim_rate(person, period, parameters):
     claims_weeks = person("weeks_unemployed", period) > p.waiting_weeks
     couple_keeps = person.tax_unit.any(filer & claims_weeks & keeps_january)
     keeps_january = keeps_january | (filer & couple_keeps)
-    return where(dated & ~keeps_january, rate, january), keeps_january
+    return where(dated & ~keeps_january & (rate > 0), rate, january), keeps_january
