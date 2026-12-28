@@ -180,7 +180,7 @@ class nj_ui(Variable):
 
     The maximum weekly rate, base-week amount and alternative earnings
     threshold follow the calendar year the benefit year began. For starts
-    before 2024 the model keeps the simulated year's schedule.
+    before 2015 the model keeps the simulated year's schedule.
 
     P.L.2026, c.47, approved and effective July 22, 2026, changed the
     § 43:21-19(m)(2) exclusion of county board of elections pay mid-year; no
