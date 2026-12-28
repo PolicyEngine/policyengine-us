@@ -1,0 +1,65 @@
+# Spouses who file separately on the same D.C. return can't claim the Form
+# D-2440 exclusion ("If you are married or registered domestic partners, you
+# are filing a joint return"), so their separate tax must be the same whether
+# or not a spouse retired on total disability. In each case couple a has that
+# flag and couple b does not.
+- name: The $10,000 exclusion is refigured without Form D-2440
+  # Line 10 of Form D-2440: 5,200 - (19,000 - 15,000) = 1,200, for couple a.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 10_000
+        total_disability_payments: 5_200
+        retired_on_total_disability: true
+        is_permanently_and_totally_disabled: true
+        ssi: 0
+        dc_other_additions: 25_000
+      a_spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        employment_income: 9_000
+        ssi: 0
+        dc_other_additions: 25_000
+      b_head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 10_000
+        total_disability_payments: 5_200
+        retired_on_total_disability: false
+        is_permanently_and_totally_disabled: true
+        ssi: 0
+        dc_other_additions: 25_000
+      b_spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        employment_income: 9_000
+        ssi: 0
+        dc_other_additions: 25_000
+    tax_units:
+      a:
+        members: [a_head, a_spouse]
+      b:
+        members: [b_head, b_spouse]
+    households:
+      a:
+        members: [a_head, a_spouse]
+        state_code: DC
+      b:
+        members: [b_head, b_spouse]
+        state_code: DC
+  output:
+    dc_disability_exclusion: [1_200, 0, 0, 0]
+    # Jointly, 10,000 of wages less 1,200 leaves 8,800 for couple a.
+    dc_disabled_exclusion_subtraction: [8_800, 0, 10_000, 0]
+    # Separately the 1,200 comes back and the other exclusion rises by 1,200.
+    dc_separate_disability_exclusion_adjustment: [0, 0, 0, 0]
+    # Joint: 19,000 + 50,000 - 10,000 - 30,000 = 29,000.
+    # 400 + 6% of 19,000 = 1,540.
+    dc_income_tax_before_credits_joint: [1_540, 1_540]
+    # Separately the same 29,000 has two 4% bands: 800 + 6% of 9,000 = 1,340.
+    dc_income_tax_before_credits_indiv: [1_340, 1_340]
+    dc_income_tax_before_credits: [1_340, 1_340]

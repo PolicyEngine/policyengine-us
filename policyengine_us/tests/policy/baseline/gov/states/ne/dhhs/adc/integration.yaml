@@ -2,12 +2,14 @@
 # These tests verify the FULL calculation pipeline with all intermediate values.
 #
 # Gap Budgeting Methodology:
-#   Step 1: Net Earned Income = Gross Earned * (1 - disregard_rate)
-#           - Initial applicants: 20% disregard (countable = 80%)
-#           - Ongoing recipients: 50% disregard (countable = 50%)
+#   Step 1: Compare countable earnings with the need standard for applicants.
+#           - Initial applicant screen: 20% disregard
+#           - Ongoing eligibility and payment after LB607: 50% disregard
 #   Step 2: Gap = Need Standard - Net Earned Income
 #   Step 3: Benefit = min(Gap, Payment Standard)
 #   Step 4: Final Benefit = Benefit - Unearned Income
+#
+# The need test below follows current 468 NAC 3-001 (PDF p. 35).
 #
 # Income Standards (July 2023):
 #   Size 2: Need Standard = $843, Payment Standard = $463.65
@@ -16,8 +18,7 @@
 #
 # NOTE: Most tests model ONGOING recipients (is_tanf_enrolled: true)
 #       who receive the 50% earned income disregard.
-#       Case 8 models an INITIAL applicant (is_tanf_enrolled: false)
-#       who receives the 20% earned income disregard.
+#       Case 8 applies the initial applicant screen before calculating payment.
 
 - name: Case 1, family of 3 with no income receives maximum benefit.
   period: 2024-01
@@ -264,7 +265,7 @@
 # Pattern: family of 3, no income, ongoing recipient (is_tanf_enrolled: true).
 # Benefit = Payment Standard = Need Standard * 0.55
 
-- name: Case 8, initial applicant with earned income receives benefit with 20% disregard.
+- name: Case 8, initial applicant uses the 50 percent disregard in the payment budget.
   period: 2024-01
   absolute_error_margin: 0.5
   input:
@@ -294,9 +295,10 @@
     # After 20% disregard: $600 * 0.80 = $480
     ne_adc_income_eligible: true
     ne_adc_eligible: true
-    ne_adc: 523
-    # Gap = $1,003 - $480 = $523
-    # Benefit = min($523, $551.65) = $523
+    # Payment counts $600 × 50% = $300. The maximum is min($703, $551.65).
+    ne_adc_maximum_benefit: 551.65
+    # With zero unearned income, the model returns $551.65 before grant rounding.
+    ne_adc: 551.65
 
 - name: Case 9, family of 3 with no income in 2016 uses 2015 values.
   period: 2016-01
@@ -467,3 +469,294 @@
     ne_adc: 587
     # Gap = $1,067 - $0 = $1,067
     # Benefit = min($1,067, $586.85) = $586.85
+
+- name: Case 14, applicant payment uses half of earnings.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 10800
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 720
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 447
+    ne_adc: 447
+
+- name: Case 15, applicant payment reaches the cap.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 7200
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 480
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 493.35
+    ne_adc: 493.35
+
+- name: Case 16, earnings just below the entry limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 13452
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 896.8
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 336.5
+    ne_adc: 336.5
+
+- name: Case 17, earnings exactly at the entry limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 13455
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 897
+    ne_adc_income_eligible: false
+    ne_adc_maximum_benefit: 336.375
+    ne_adc: 0
+
+- name: Case 18, high wages fail the entry test.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 20400
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 1360
+    ne_adc_income_eligible: false
+    ne_adc_maximum_benefit: 47
+    ne_adc: 0
+
+- name: Case 19, enrolled family with high wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 20400
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 850
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 47
+    ne_adc: 47
+
+- name: Case 20, enrolled family with ordinary wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 10800
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 450
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 447
+    ne_adc: 447
+
+- name: Case 21, applicant without income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 0
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 0
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 493.35
+    ne_adc: 493.35
+
+- name: Case 22, pension reduces payment after the earnings test.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income_before_lsr: 12000
+        pension_income: 1200
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 800
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 397
+    ne_adc: 297
+
+- name: Case 23, three-person applicant household with no assets.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 7200
+      child: {age: 10}
+      sibling: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+        spm_unit_cash_assets: 0
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child, sibling], state_code: NE}
+  output:
+    ne_adc_countable_earned_income: 480
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 551.65
+    ne_adc: 551.65
+
+- name: Case 24, one disregard before LB607.
+  period: 2015-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2015: 30}
+        employment_income_before_lsr: {2015: 10800}
+      child: {age: {2015: 10}}
+      sibling: {age: {2015: 8}}
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+        spm_unit_cash_assets: {2015: 0}
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child, sibling], state_code: {2015: NE}}
+  output:
+    ne_adc_countable_earned_income: 720
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 73
+    ne_adc: 73
+
+- name: Case 25, first full month under LB607.
+  period: 2015-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2015: 30}
+        employment_income_before_lsr: {2015: 10800}
+      child: {age: {2015: 10}}
+      sibling: {age: {2015: 8}}
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+        spm_unit_cash_assets: {2015: 0}
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child, sibling], state_code: {2015: NE}}
+  output:
+    ne_adc_countable_earned_income: 720
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 343
+    ne_adc: 343
+
+- name: Case 26, December 2026 three-person applicant household.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 12000}
+      child: {age: {2026: 3}}
+      sibling: {age: {2026: 7}}
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+        spm_unit_cash_assets: {2026: 0}
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child, sibling], state_code: {2026: NE}}
+  output:
+    ne_adc_countable_earned_income: 800
+    ne_adc_income_eligible: true
+    ne_adc_maximum_benefit: 567
+    ne_adc: 567

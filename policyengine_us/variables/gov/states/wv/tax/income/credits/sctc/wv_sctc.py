@@ -10,8 +10,8 @@ class wv_sctc(Variable):
     definition_period = YEAR
     reference = "https://code.wvlegislature.gov/11-21-21/"
 
-    def formula(tax_unit, period, parameters):
-        wv_taxable_property_value = tax_unit("wv_taxable_property_value", period)
-        p = parameters(period).gov.states.wv.tax.income.credits.sctc
-
-        return min_(wv_taxable_property_value, p.max_amount)
+    def formula(tax_unit, period):
+        # W. Va. Code §11-21-21(a)(2) and (b)(2)(B) award the taxes paid
+        # on the covered homestead assessment, as reported on SCTC-A.
+        taxes_paid = tax_unit("wv_sctc_property_tax_paid_on_covered_value", period)
+        return max_(taxes_paid, 0)

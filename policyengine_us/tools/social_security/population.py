@@ -74,8 +74,13 @@ def _disability_proxy_year(parameters, year, scenario):
     return max(1983, year - 1)
 
 
-def _record_basis(person, period, parameters, component):
-    """Resolve supplied record information before any labelled age proxy."""
+def _record_basis(person, period, parameters, component, rows=None):
+    """Resolve supplied record information before any labelled age proxy.
+
+    ``rows``, if given, limits the inference to those records. The others are
+    treated as having no reported amount, so no per-record check or inference
+    runs for them.
+    """
     prefix = f"social_security_{component}"
     year = period.start.year
     amounts = person(f"{prefix}_reported", period)
@@ -87,6 +92,8 @@ def _record_basis(person, period, parameters, component):
             "Reported Social Security benefits must be finite and nonnegative"
         )
     positive = reported & (amounts > 0)
+    if rows is not None:
+        positive = positive & np.asarray(rows, dtype=bool)
     n = len(amounts)
     if not np.any(positive):
         return dict(
@@ -297,8 +304,12 @@ def _record_basis(person, period, parameters, component):
     )
 
 
-def reported_pia_ratio_output(person, period, parameters, component, field):
-    """Named Person diagnostics and factor using one unreformed source basis."""
+def reported_pia_ratio_output(person, period, parameters, component, field, rows=None):
+    """Named Person diagnostics and factor using one unreformed source basis.
+
+    ``rows``, if given, limits the inference to those records. The others get
+    the value of a record with no reported amount: factor 1, zero diagnostics.
+    """
     if field == "factor":
         year = period.start.year
         custom = any(
@@ -319,7 +330,7 @@ def reported_pia_ratio_output(person, period, parameters, component, field):
                     "Reported Social Security benefits must be finite and nonnegative"
                 )
             return np.ones(len(amount))
-    basis = _record_basis(person, period, parameters, component)
+    basis = _record_basis(person, period, parameters, component, rows)
     if field in basis and field != "claiming_adjustment":
         return basis[field]
     if field == "claiming_adjustment":

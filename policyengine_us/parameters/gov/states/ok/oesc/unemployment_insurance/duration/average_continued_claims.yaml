@@ -1,0 +1,27 @@
+description: Oklahoma sets the maximum weeks of Unemployment Insurance benefits for claims filed in a calendar year from this weekly average of continued claims over the 13 file weeks beginning with the first file week ending in July of the prior year.
+
+# 40 O.S. 1-231(A): the average of the Continued Claims column of the
+# Commission's weekly claims data (not seasonally adjusted), keyed by its
+# "Filed week ended" column, over 13 file weeks; each value is the 13-week
+# sum divided by 13, to the hundredth. 1-231(B) applies the average to claims
+# submitted during the following calendar year, from January 1, 2025.
+# 2025: file weeks ending July 6 to September 28, 2024; 134,938 / 13.
+# 2026: file weeks ending July 5 to September 27, 2025; 148,905 / 13.
+# 2027: file weeks ending July 4 to September 26, 2026; 137,758 / 13.
+# Figures as the Commission's spreadsheet stood on December 9, 2026.
+values:
+  2025-01-01: 10_379.85
+  2026-01-01: 11_454.23
+  2027-01-01: 10_596.77
+
+metadata:
+  unit: claim
+  period: year
+  label: Oklahoma UI average weekly continued claims
+  reference:
+    - title: "40 O.S. § 1-231 #page 53-54"
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=53
+    - title: Oklahoma Employment Security Commission, Oklahoma Unemployment Insurance Weekly Claims Data
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/documents/labor-market/ok-weekly-claims-unemployment-insurance-nsa.xlsx
+    - title: Oklahoma Employment Security Commission, Initial and Continued Claims Data
+      href: https://oklahoma.gov/oesc/labor-market/claims-data.html

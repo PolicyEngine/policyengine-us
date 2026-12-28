@@ -8,9 +8,19 @@ class ny_ccap_family_share(Variable):
     label = "New York CCAP monthly family share"
     unit = USD
     defined_for = StateCode.NY
+    documentation = (
+        "The monthly family share paid by the household, net of the city "
+        "copayment subsidy. From September 2026, New York City pays the "
+        "assessed family share for ACS vouchers and NYCPS Extended Day "
+        "and Year contracted seats. The model treats NYC CCAP benefits "
+        "as assistance through these covered arrangements. The city subsidy "
+        "does not change the statewide assessed share or cover tuition "
+        "above the authorized payment."
+    )
     reference = (
         "https://ocfs.ny.gov/programs/childcare/regulations/415-Child-Care-Services.pdf#page=19",
         "https://ocfs.ny.gov/main/policies/external/2023/adm/23-OCFS-ADM-18.pdf#page=3",
+        "https://portal.311.nyc.gov/article/?kanumber=KA-03118",
     )
 
     def formula(spm_unit, period, parameters):
@@ -33,4 +43,10 @@ class ny_ccap_family_share(Variable):
             0,
         )
         exempt = spm_unit("ny_ccap_family_share_exempt", period)
-        return where(exempt, 0, income_based_share)
+        household_share = where(exempt, 0, income_based_share)
+        if p.nyc_family_share_subsidy_in_effect:
+            # NYC311, Family Copay: from September 2026 the city pays the
+            # assessed copayment to the provider for covered NYC CCAP care.
+            nyc = spm_unit.household("in_nyc", period.this_year)
+            household_share = where(nyc, 0, household_share)
+        return household_share

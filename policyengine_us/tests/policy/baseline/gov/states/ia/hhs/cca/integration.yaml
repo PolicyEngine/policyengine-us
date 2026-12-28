@@ -332,10 +332,10 @@
     ia_cca_max_rate: [0, 36.25, 36.25, 36.25]
     # Family of 4; income 2_000/mo <= Level A (2_470, family 4) -> copay 0.
     ia_cca_copay: 0
-    # Per-child ceiling = 36.25 * monthly_units(30) = 36.25 * 26.0 = 942.50;
-    # each expense 12_000/yr -> 1_000/mo > ceiling -> capped to 942.50 per child;
-    # 3 children -> 2_827.50. Benefit = 2_827.50 - 0 = 2_827.50
-    ia_cca: 2_827.50
+    # The rate is one amount for all of the family's children (Employees' Manual
+    # 13-G, page 106). Each child has 26 units a month: 36.25 * 26 = 942.50.
+    # The expenses of 3 * 1_000 a month are above it. Benefit = 942.50 - 0 = 942.50
+    ia_cca: 942.50
 
 # === Case 7: In-home with only two children — rate gated off, no benefit ===
 - name: Case 7, in-home with only two children pays no in-home benefit.

@@ -1,0 +1,26 @@
+# SDCL 61-6-8: floor(lesser of one-third BPW and 26 * WBA).
+- name: Base-period wage share binds and rounds down
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 10_000}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # WBA = 200; min(10,000 / 3 = 3,333.33, 26 * 200 = 5,200) -> 3,333.
+        sd_ui_maximum_benefit_amount: 3_333
+
+- name: Twenty-six WBA cap binds
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 30_000}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # min(30,000 / 3 = 10,000, 26 * 200 = 5,200) = 5,200.
+        sd_ui_maximum_benefit_amount: 5_200

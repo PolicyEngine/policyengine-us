@@ -1,0 +1,103 @@
+# Qualified business income with the owners' draw reform on. The draw's part of
+# the deductible SE tax reduces the pass-through income that bore it. Synthetic
+# caps follow owners_draw.yaml; q = 0.9235 and HI on the draw defaults off.
+# Expected values are hand-computed.
+
+- name: The draw's tax reduces S corporation income
+  period: 2027
+  absolute_error_margin: 0.02
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  input:
+    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.irs.payroll.social_security.cap: 200_000
+    gov.simulation.aime_lookback_years: 0
+    employment_income: 50_000
+    s_corp_income: 100_000
+  output:
+    # 100,000 x 0.9235 x 12.4% / 2.
+    self_employment_tax_ald_person: 5_725.70
+    qualified_business_income: 94_274.30
+    sstb_qualified_business_income: 0
+    passive_qualified_business_income: 0
+
+- name: A service business and an S corporation split the tax by profit
+  period: 2027
+  absolute_error_margin: 0.02
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  input:
+    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.irs.payroll.social_security.cap: 200_000
+    gov.simulation.aime_lookback_years: 0
+    sstb_self_employment_income: 40_000
+    s_corp_income: 60_000
+  output:
+    # (40,000 x 15.3% + 60,000 x 12.4%) x 0.9235 / 2 = 6,261.33, split 40/60.
+    self_employment_tax_ald_person: 6_261.33
+    qualified_business_income: 56_243.20
+    sstb_qualified_business_income: 37_495.47
+
+- name: The draw's tax doesn't use up the plan business's earnings
+  period: 2027
+  absolute_error_margin: 0.02
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  input:
+    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.irs.payroll.social_security.cap: 200_000
+    gov.simulation.aime_lookback_years: 0
+    self_employment_income: 10_000
+    s_corp_income: 170_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_premiums: 5_000
+  output:
+    # 706.4775 + 170,000 x 0.9235 x 12.4% / 2 = 10,440.17, more than the
+    # Schedule C profit. The plan business bears 10/180 of it, so the 5,000 is
+    # deductible and reduces its income: 180,000 - 10,440.17 - 5,000.
+    self_employment_tax_ald_person: 10_440.17
+    self_employed_health_insurance_ald_person: 5_000
+    qualified_business_income: 164_559.83
+
+- name: A draw whose tax isn't deductible reduces no income
+  period: 2027
+  absolute_error_margin: 0.02
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  input:
+    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.contrib.ssa.owners_draw.half_seca_deduction: false
+    gov.irs.payroll.social_security.cap: 200_000
+    gov.simulation.aime_lookback_years: 0
+    sstb_self_employment_income: 40_000
+    s_corp_income: 60_000
+  output:
+    # 40,000 x 0.9235 x 15.3% / 2, all from the service business.
+    self_employment_tax_ald_person: 2_825.91
+    qualified_business_income: 60_000
+    sstb_qualified_business_income: 37_174.09
+
+- name: A business that is not qualified has no QBI under the reform
+  period: 2027
+  absolute_error_margin: 0.02
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  input:
+    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.irs.payroll.social_security.cap: 200_000
+    gov.simulation.aime_lookback_years: 0
+    employment_income: 50_000
+    s_corp_income: 100_000
+    passive_partnership_s_corp_income: 40_000
+    business_is_qualified: false
+  output:
+    # The draw is still taxed: (100,000 - 40,000) x 0.9235 x 12.4% / 2.
+    self_employment_tax_ald_person: 3_435.42
+    qualified_business_income: 0
+    passive_qualified_business_income: 0
+    qualified_business_income_deduction: 0
