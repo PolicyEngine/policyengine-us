@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
     MNMSALivingArrangement,
+    effective_arrangement,
     unsettled_amounts,
 )
 
@@ -20,7 +21,7 @@ class mn_msa_assistance_standard(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mn.dhs.msa.assistance_standard
         unsettled = (
-            person("mn_msa_living_arrangement", period)
+            effective_arrangement(person, period)
             == MNMSALivingArrangement.UNSETTLED
         )
         held = unsettled_amounts(period, parameters).assistance_standard

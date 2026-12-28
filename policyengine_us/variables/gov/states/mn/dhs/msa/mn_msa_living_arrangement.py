@@ -3,6 +3,7 @@ from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_spouse_index,
 )
 
 
@@ -30,6 +31,16 @@ class MNMSALivingArrangement(Enum):
         return (arrangement == cls.COUPLE_LIVING_ALONE_PRE_1994) | (
             arrangement == cls.COUPLE_LIVING_WITH_OTHERS_PRE_1994
         )
+
+
+def effective_arrangement(person, period):
+    """Use a co-resident spouse's couple entry for an unsettled person."""
+    own = person("mn_msa_living_arrangement", period)
+    spouse = _ssi_spouse_index(person, period)
+    other = own[max_(spouse, 0)]
+    LA = own.possible_values
+    share = (spouse >= 0) & (own == LA.UNSETTLED) & LA.is_couple(other)
+    return where(share, other, own)
 
 
 def has_entry_up_to(person, period):
@@ -77,10 +88,11 @@ class mn_msa_living_arrangement(Variable):
     possible_values = MNMSALivingArrangement
     # Without any entry, the formula reads the arrangement from the household.
     # The default is for people without an entry in a simulation that has one.
-    # The formula doesn't run for them, so their aid stays as it was.
+    # A spouse's couple entry can still settle their payment.
     default_value = MNMSALivingArrangement.UNSETTLED
     documentation = (
-        "An entered arrangement counts from its month until the next entry. "
+        "An entered arrangement counts from its month until the next entry, "
+        "even one for somebody else in the simulation. "
         "Without an entry for the month or an earlier one, spouses who live "
         "together are a couple if both are aged, blind or disabled, both are "
         "citizens or qualified noncitizens, and neither is in a Medicaid "
@@ -113,10 +125,10 @@ class mn_msa_living_arrangement(Variable):
         "COUPLE_LIVING_WITH_OTHERS for anyone else, or put people who eat "
         "together into one SPM unit. "
         "An entry for one person turns the formula off for "
-        "everyone in the simulation from that month on. People without an "
-        "entry, married couples included, are UNSETTLED then and keep the "
-        "earlier amounts, so enter everyone's arrangement for the same "
-        "months. "
+        "everyone in the simulation from that month on. For payment, an "
+        "UNSETTLED person takes a co-resident spouse's couple arrangement, "
+        "including a pre-1994 arrangement. An individual entry never carries "
+        "over. Other UNSETTLED people keep the earlier amounts. "
         "Set mn_msa_received_since_before_1994 for both spouses if they "
         "received MSA before January 1, 1994 and their eligibility has never "
         "been terminated for a full calendar month."

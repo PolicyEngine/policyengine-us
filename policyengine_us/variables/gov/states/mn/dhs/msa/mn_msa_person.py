@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
+    effective_arrangement,
+)
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
 )
@@ -61,7 +64,7 @@ class mn_msa_person(Variable):
         # ssi_amount_if_eligible holds the couple rate instead.
         # While the arrangement is unsettled, that rate and the recipient's other
         # income still count, so that the aid stays as it was (unsettled_amounts).
-        unsettled = person("mn_msa_living_arrangement", period) == LA.UNSETTLED
+        unsettled = effective_arrangement(person, period) == LA.UNSETTLED
         ssi_fbr = where(
             person("is_ssi_spousal_deeming_applies_monthly", period) & ~unsettled,
             ssi_living_arrangement_amount(
