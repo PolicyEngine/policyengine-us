@@ -76,12 +76,28 @@ def _ak_ssp_cash_budgets(person, period, parameters):
     )
     # 7 AAC 40.060(a) and 40.330(b)(2) use 20 CFR 416.1163(d)(1)
     # outside SSI income standards. Compare before whole-dollar rounding.
-    exclude = (
-        include_spouse
-        & ~person("is_ssi_spousal_deeming_applies_monthly", period)
-        & (own >= rate)
+    deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
+    exclude = include_spouse & ~deeming & (own >= rate)
+
+    # 7 AAC 40.320(a)(4) also disregards the SSI reduction due to shelter.
+    # With deeming, SSI cannot exceed the award on the claimant's cash alone.
+    restore = (
+        one_eligible
+        & (person("ssi_in_kind_support_and_maintenance_monthly", period) > 0)
+        & person("is_ssi_eligible", period)
+        & person("takes_up_ssi_if_eligible", year)
     )
-    return where(exclude, own, combined), where(exclude, rate + (combined - own), 0)
+    individual = rate - own
+    cash_ssi = where(
+        deeming,
+        min_(individual, person("ssi_amount_if_eligible", period) - combined),
+        individual,
+    )
+    reduction = max_(0, max_(0, cash_ssi) - max_(0, person("uncapped_ssi", period)))
+    return (
+        where(exclude, own, combined) + where(restore, reduction, 0),
+        where(exclude, rate + (combined - own), 0),
+    )
 
 
 class ak_ssp_countable_income(Variable):
