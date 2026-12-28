@@ -14,7 +14,7 @@ class ma_ccfa_fpg(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        size = spm_unit("ma_ccfa_family_size", period.this_year)
+        size = spm_unit("ma_ccfa_family_size_in_month", period)
         capped_size = min_(size, 12)
         state_group = spm_unit.household("state_group_str", period.this_year)
         # Each fiscal year's Parent Fee Table (October through September)

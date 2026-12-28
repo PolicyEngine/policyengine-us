@@ -16,12 +16,13 @@ OTHER_PARENT_AGE_GAP = 15
 CARRIED_OVER = ("own_children_in_household", "person_id", "parent_1_id", "parent_2_id")
 
 
-def own_entry(person, name, year):
+def own_entry(person, name, year, day):
     """Each person's own newest entry for a yearly input, and who has one.
 
     Core fills in the people whom a household's entries leave out, so only the
     entries tell a blank from an entered 0. A data file has no such entries:
-    there every row counts as entered.
+    there every row counts as entered. A child count is read as it stands on
+    ``day``, the first day of a month in ``year``.
     """
     simulation = person.simulation
     value, entered = person(name, year), person.filled_array(False)
@@ -55,21 +56,31 @@ def own_entry(person, name, year):
     # The newest year up to this one comes last and replaces the others. Core doesn't
     # read an entry for a later month of the year itself. Here it counts for a person
     # who has no other for that year, so it comes before one from January.
-    for entry in sorted(
-        inputs,
+    inputs.sort(
         key=lambda x: (
             x.start.year <= last,
             x.start.year,
             x.start <= year.start,
             x.start,
-        ),
-    ):
+        )
+    )
+    if name == "own_children_in_household":
+        # A child count for a later month decides from that month on. For the months
+        # before, the newest count that began by then holds. Only a person without
+        # one has the earliest later count for them.
+        began = [entry for entry in inputs if entry.start <= day]
+        later = [entry for entry in inputs if entry.start > day]
+        later.sort(key=lambda x: x.start, reverse=True)
+        inputs = later + sorted(began, key=lambda x: x.start)
+    for entry in inputs:
         stored, key = person(name, entry), (entry.start, entry.size)
-        own = np.resize([key in dates for dates in starts], person.count)
-        if not own.any() or np.any(stored[~own]):
-            # An array that was set for everybody, as in a data file or after the
-            # calculation was built. Core stores 0 for people without an entry.
-            own = person.filled_array(True)
+        own = person.filled_array(True)
+        if starts:
+            own = np.resize([key in dates for dates in starts], person.count)
+            # Core stores 0 for people without an entry. So another value shows an
+            # array that was set for everybody after the calculation was built. Each
+            # home has to show it by itself, or another home would change its result.
+            own = own | person.household.any(~own & (stored != 0))
         value = where(own, stored, value)
         entered = entered | own
     return value, entered
@@ -107,11 +118,11 @@ class OwnEntries:
     from ``person`` itself.
     """
 
-    def __init__(self, person, year):
+    def __init__(self, person, year, day):
         self.person = person
         self.values, self.entered = {}, {}
         for name in (*CARRIED_OVER, "is_parent"):
-            self.values[name], self.entered[name] = own_entry(person, name, year)
+            self.values[name], self.entered[name] = own_entry(person, name, year, day)
         # Without an entry, the model numbers the rows, and a row number can be
         # somebody's entered ID. Beside somebody with an ID, a person without one has
         # none here. If nobody in the home has one, the place in the home is the ID.
@@ -200,6 +211,52 @@ def may_be_other_parent(person, year, child, identified):
     )
 
 
+def counted_parents(person, year, day):
+    """Who counts as a parent in ``year``, with the child counts as of ``day``."""
+    person = OwnEntries(person, year, day)
+    dependent = person("is_tax_unit_dependent", year)
+    child = dependent & person("is_child", year)
+    parent = (linked_child_count(person, year, child) > 0) | unlinked_parent(
+        person, year
+    )
+    # An is_parent input in another household can mask this child count.
+    parent |= person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
+    filer = person("is_tax_unit_head_or_spouse", year) & ~dependent
+    caregiver = parent | (filer & person.tax_unit.any(child))
+
+    # A spouse can file separately but must live in the same SPM unit.
+    marital_unit = person.marital_unit
+    unit_id = person.spm_unit.reference_entity.members_entity_id
+    couple = (marital_unit.nb_persons() == 2) & (
+        marital_unit.min(unit_id) == marital_unit.max(unit_id)
+    )
+    spouse = couple & ~dependent & marital_unit.any(caregiver & ~dependent)
+    identified = caregiver | spouse
+    # Somebody with a spouse of their own here isn't the known parent's partner.
+    files_alone = filer & ~couple & (person.tax_unit.sum(filer) == 1)
+    possible = files_alone & may_be_other_parent(person, year, child, identified)
+    # A child has at most one other parent, and no entry says which of several.
+    other = possible & (person.spm_unit.sum(possible) == 1)
+    return where(person.spm_unit.any(parent), identified | other, filer)
+
+
+def child_count_changes(person, year):
+    """Whether somebody's child count starts in a month after January of ``year``.
+
+    An entered ma_ccfa_is_parent holds for the whole year instead.
+    """
+    simulation = person.simulation
+
+    def starts(name):
+        holder = simulation.get_holder(name)
+        return [x.start for x in holder.get_input_periods(simulation.branch_name)]
+
+    later = [year.start < x <= year.stop for x in starts("own_children_in_household")]
+    return any(later) and year.start not in starts("ma_ccfa_is_parent")
+
+
 class ma_ccfa_is_parent(Variable):
     value_type = bool
     entity = Person
@@ -222,8 +279,12 @@ class ma_ccfa_is_parent(Variable):
         "the model reads each 0 as a blank. "
         "A grandparent known only by a child count still counts as a parent. "
         "A child count or parent ID holds for later years until the same person "
-        "has a newer one. In the year itself, an entry for the whole year or "
-        "from January goes before one for a later month. An is_parent entry "
+        "has a newer one. A child count for a later month of the year counts from "
+        "that month on, and for the months before only if the person has no "
+        "earlier count. This yearly answer is the one for January, and "
+        "ma_ccfa_is_parent_in_month has the one for each month. A parent ID for a "
+        "later month holds for the whole year, but one for the whole year or from "
+        "January goes before it. An is_parent entry "
         "holds for its own year only, and a person_id for every year. Beside "
         "others with a person_id, a parent ID can't name a person who has none."
     )
@@ -236,30 +297,4 @@ class ma_ccfa_is_parent(Variable):
     )
 
     def formula(person, period, parameters):
-        person = OwnEntries(person, period)
-        dependent = person("is_tax_unit_dependent", period)
-        child = dependent & person("is_child", period)
-        parent = (linked_child_count(person, period, child) > 0) | unlinked_parent(
-            person, period
-        )
-        # An is_parent input in another household can mask this child count.
-        parent |= person("own_children_in_household", period) > linked_child_count(
-            person, period
-        )
-        filer = person("is_tax_unit_head_or_spouse", period) & ~dependent
-        caregiver = parent | (filer & person.tax_unit.any(child))
-
-        # A spouse can file separately but must live in the same SPM unit.
-        marital_unit = person.marital_unit
-        unit_id = person.spm_unit.reference_entity.members_entity_id
-        couple = (marital_unit.nb_persons() == 2) & (
-            marital_unit.min(unit_id) == marital_unit.max(unit_id)
-        )
-        spouse = couple & ~dependent & marital_unit.any(caregiver & ~dependent)
-        identified = caregiver | spouse
-        # Somebody with a spouse of their own here isn't the known parent's partner.
-        files_alone = filer & ~couple & (person.tax_unit.sum(filer) == 1)
-        possible = files_alone & may_be_other_parent(person, period, child, identified)
-        # A child has at most one other parent, and no entry says which of several.
-        other = possible & (person.spm_unit.sum(possible) == 1)
-        return where(person.spm_unit.any(parent), identified | other, filer)
+        return counted_parents(person, period, period.start)
