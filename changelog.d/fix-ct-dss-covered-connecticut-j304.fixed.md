@@ -1,0 +1,1 @@
+Enable Covered Connecticut premium assistance for the full calendar years 2023 through 2025, and pay it only for members who meet the statute's age, family and Medicaid rules and, outside 2026 and 2027, only with a silver plan.

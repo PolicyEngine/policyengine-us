@@ -1,14 +1,28 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
 
 
 class tx_ceap_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Eligible for Texas Comprehensive Energy Assistance Program (CEAP)"
+    documentation = (
+        "A household that receives SNAP when the state decides qualifies "
+        "whatever its income. The month of the decision isn't an entry. A "
+        "household with reported SNAP receipt or a modeled SNAP payment in "
+        "every month of the year therefore qualifies, and one without any "
+        "doesn't qualify through SNAP. For one that receives SNAP in some "
+        "months only, December's SNAP eligibility decides, without Texas's "
+        "rule on zero allotments."
+    )
     definition_period = YEAR
     defined_for = StateCode.TX
     reference = (
-        "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=9",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap94-subchapII-sec8624.pdf#page=1",
+        # FY 2024 State Plan, PDF pages 7 and 9.
+        "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=7",
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/docs/25-LIHEAP-Plan-DRAFT_0.pdf",
         "https://liheapch.acf.gov/docs/2026/state-plans/TX_Plan_2026.pdf#page=9",
         "https://liheapch.acf.gov/docs/2027/state-plans/TX_Plan_2027.pdf#page=9",
@@ -36,7 +50,45 @@ class tx_ceap_eligible(Variable):
         # Categorical eligibility per 42 USC 8624(b)(2)(A)
         # and FY 2024 State Plan Section 1.4
         tanf = spm_unit("is_tanf_enrolled", period.first_month)
-        snap = spm_unit("is_snap_eligible", period)
+        # SNAP counts when the household receives it at the decision, whose
+        # month isn't an entry. Receipt in every month settles it, and so does
+        # receipt in none.
+        first_month = period.first_month
+        simulation = spm_unit.simulation
+        reports = simulation.get_holder("receives_snap").get_input_periods(
+            simulation.branch_name
+        )
+        monthly_snap = []
+        for month in period.get_subperiods(MONTH):
+            received = np.round(spm_unit("snap", month), 2) > 0
+            # A yearly report covers all twelve months. Ignore carried values.
+            report_period = month if month in reports else period
+            if report_period in reports:
+                report = spm_unit("receives_snap", report_period)
+                # If anyone in the run has a yearly entry, Core stores another
+                # household's January entry for the later months too. Read each
+                # household's own entry for the month, or else for the year.
+                entries = entered_values(spm_unit, "receives_snap", month)
+                if entries is not None and any(e is not None for e in entries):
+                    report = np.array(
+                        [str(e).lower() in ("true", "1", "1.0") for e in entries]
+                    )
+                received = received | report
+            monthly_snap.append(received)
+
+        # For partial years, keep an entered December decision. Otherwise
+        # use December eligibility before Texas's zero-allotment rule.
+        december = first_month.offset(11)
+        december_eligible = spm_unit("is_snap_eligible", december)
+        if not has_input_for_period(simulation, "is_snap_eligible", december):
+            december_eligible = where(
+                spm_unit("tx_snap_meets_allotment_requirement", december),
+                december_eligible,
+                spm_unit("is_snap_eligible_before_allotment_requirement", december),
+            )
+        snap = np.all(monthly_snap, axis=0) | (
+            np.any(monthly_snap, axis=0) & december_eligible
+        )
         # SSI categorical eligibility means receipt of SSI payments, so use
         # the computed benefit or the reported-receipt flag. is_ssi_eligible
         # omits the SSI income test and would qualify high-income households.
@@ -45,7 +97,6 @@ class tx_ceap_eligible(Variable):
         # receives_ssi is a monthly flag: read each month explicitly rather
         # than requesting an annual aggregate, which would cache a summed value
         # under the annual key and change what other formulas read.
-        first_month = period.first_month
         monthly_receipt = [
             person("receives_ssi", first_month.offset(month_offset))
             for month_offset in range(12)
