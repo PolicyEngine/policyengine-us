@@ -22,7 +22,7 @@ class de_poc_age_group(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.de.dss.poc
-        age = person("age", period.this_year)
+        age = person("age_in_month", period)
         base_group = p.age_group.calc(age)
         hours_per_day = person("childcare_hours_per_day", period.this_year)
         school_age = DEPOCAgeGroup.SCHOOL_AGE_FULL_TIME.index
