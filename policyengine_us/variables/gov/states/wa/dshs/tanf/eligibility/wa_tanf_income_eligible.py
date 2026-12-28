@@ -535,13 +535,8 @@ def get_wa_ssi_deduction_from_adults(
     family_earned = _after_earned_income_disregards(
         spm_unit.sum(earnings), period, parameters
     )
-    # When status reduces the standard, let the difference cover wages
-    # counted only because a minor's school attendance was not entered.
-    for_status = person.spm_unit.any(
-        get_wa_left_out_for_status(person, period, parameters)
-    )
     adults_earned = _after_earned_income_disregards(
-        spm_unit.sum(where(is_child & is_minor & ~for_status, 0, earnings)),
+        spm_unit.sum(where(is_child & is_minor, 0, earnings)),
         period,
         parameters,
     )

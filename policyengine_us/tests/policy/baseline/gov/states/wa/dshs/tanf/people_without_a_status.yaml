@@ -269,9 +269,10 @@
       family_1: {members: [parent_1, child_1, younger_1], state_code: {2026: WA}}
       family_2: {members: [parent_2, child_2, younger_2], state_code: {2026: WA}}
   output:
-    # Without school entered, keep $570 - ($250 - $136) = $456.
+    # WAC 388-450-0162(2)(a) counts the child’s wages against the child-only
+    # standard. Without school, pay $570 - ($1,000 - $500) / 2 = $320.
     # With school entered, exempt all wages and pay $570.
-    wa_tanf: [456, 570]
+    wa_tanf: [320, 570]
 
 - name: Only the child with temporary protected status receives SFA
   period: 2026-11
