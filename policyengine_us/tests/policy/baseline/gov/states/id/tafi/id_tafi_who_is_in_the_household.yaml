@@ -355,3 +355,106 @@
   output:
     # Two people get $309 less 60% of $200 monthly wages, or $189.
     id_tafi: {2025-01: 189, 2026-07: 189}
+
+- name: The father reports the child who names only the mother
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      father:
+        age: {2026: 36}
+        person_id: {2026: 3}
+        own_children_in_household: {2026: 1}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+    families:
+      home: {members: [mother, father, child]}
+    spm_units:
+      home: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: {2026: ID}}
+  output:
+    # Sections 101.02 and 100.04 include the father and bar the grant from July.
+    id_tafi: {2026-06: 309, 2026-07: 0}
+
+- name: A companion reports no children and receives AABD
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      companion:
+        age: {2026: 36}
+        person_id: {2026: 3}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+    families:
+      home: {members: [mother, companion, child]}
+    spm_units:
+      home: {members: [mother, companion, child]}
+    households:
+      home: {members: [mother, companion, child], state_code: {2026: ID}}
+  output:
+    # Section 101 excludes the companion when the mother lives with the child.
+    id_tafi: {2026-06: 309, 2026-07: 309}
+
+- name: A grandmother reports no children and receives AABD
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      grandmother:
+        age: {2026: 67}
+        person_id: {2026: 3}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+    families:
+      home: {members: [mother, grandmother, child]}
+    spm_units:
+      home: {members: [mother, grandmother, child]}
+    households:
+      home: {members: [mother, grandmother, child], state_code: {2026: ID}}
+  output:
+    # Section 101 excludes the grandmother when the mother lives with the child.
+    id_tafi: {2026-06: 309, 2026-07: 309}
+
+- name: The child names both unmarried parents
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      father:
+        age: {2026: 36}
+        person_id: {2026: 3}
+        own_children_in_household: {2026: 1}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+        parent_2_id: {2026: 3}
+    families:
+      home: {members: [mother, father, child]}
+    spm_units:
+      home: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: {2026: ID}}
+  output:
+    # Sections 101.02 and 100.04 include the father and bar the grant from July.
+    id_tafi: {2026-06: 309, 2026-07: 0}

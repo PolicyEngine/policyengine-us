@@ -8,6 +8,7 @@ from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_caretaker_
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
+    linked_child_count,
 )
 
 
@@ -43,6 +44,12 @@ def _aabd_members(person, period, children, pregnancy, age_limit):
     )
     resolved = person.spm_unit.any(children) & ~person.spm_unit.any(children & ~linked)
     parent = is_parent_of_child_in_spm_unit(person, period.this_year, children)
+    # A child who names one parent may live with the other one, too.
+    year = period.this_year
+    one_id = (person("parent_1_id", year) != 0) ^ (person("parent_2_id", year) != 0)
+    parent |= person.spm_unit.any(children & one_id) & (
+        person("own_children_in_household", year) > linked_child_count(person, year)
+    )
     spouse = (
         (person.marital_unit.nb_persons() == 2)
         & (person.marital_unit.min(units) == person.marital_unit.max(units))
