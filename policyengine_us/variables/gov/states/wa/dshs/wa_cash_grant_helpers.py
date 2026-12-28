@@ -111,7 +111,8 @@ def _get_grant_for_everybody(spm_unit, period, parameters):
             savings, spm_unit("spm_unit_cash_assets", year)
         )
         limit = parameters(period).gov.states.wa.dshs.tanf.resource_limit
-        grant = where(all_savings <= limit, grant, 0)
+        # Compare whole cents, because one of the two amounts is in single precision.
+        grant = where(np.round(all_savings, 2) <= limit, grant, 0)
     return grant
 
 

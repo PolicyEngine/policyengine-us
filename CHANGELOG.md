@@ -1,3 +1,39 @@
+## [2.289.0] - 2026-12-28
+
+### Added
+
+- Count reported family Medicaid coverage for the months before and during a family’s extension when a parent’s or caretaker’s earnings or hours rise. Pay the premium tax credit, CHIP and the Basic Health Program only for the other months when enrollee counts agree.
+
+### Fixed
+
+- Minnesota child care assistance now applies yearly provider hours, attendance days and qualifying hours in every month and excludes fully billed months when allocating remaining annual expenses.
+- Tennessee child care aid now honors an assigned bill. In Davidson County in 2025, assigning a $20,000 bill to a four-year-old with a three-year-old in free care reduces yearly aid from $20,000 to $10,816. With an eight-year-old in free care, aid on a $9,000 bill rises from $8,608 to $9,000. A disabled 18-year-old living with a spouse and no caretaker no longer receives $2,703.30 in 2025 or $1,813.20 in 2026 on a $3,000 shared bill. Correcting weekly copay rounding reduces 2026 aid by $51.60 for a lone parent earning $30,960 with one child in full-time care.
+- Iowa Child Care Assistance now uses completed ages for children's earnings, counts the correct family and income limits for teen parents, and updates poverty limits in July. Families can report weekly half days of in-home care when schedules differ, raising annual aid from $3,770 to $11,310 for three children each in care on a separate day.
+- Correct Indiana energy assistance points and electric payments for program years 2021, 2023 and 2024. Allow applications to specify each resident's role and countable income for the most recent three months.
+- New Jersey unemployment benefits now use the original claim year's rates and deduct benefits already paid from the claim maximum. A 2024 maximum-rate claim with 20 weeks paid and 20 more requested in 2025 pays $5,124 in 2025 instead of $17,500.
+  Weeks reported only for a past year no longer generate another New Jersey unemployment payment.
+- Indiana now counts only the filer's and spouse's federal civil service pensions, caps the deduction at $8,000 per person in 2015, and excludes deductible amounts from estimated withholding. For a 2026 itemizer with $60,000 in wages and a $15,363.57 deductible pension, estimated annual withholding falls by $453.23 and modeled federal tax rises by $99.71. Enter total Indiana withholding if pension tax was withheld voluntarily.
+- Oregon ERDC now counts school hours when a parent who files taxes studies without working and another caretaker in the filing group works. In 2026, two parents with one four-year-old, one earning $2,100 a month in 35 hours a week and the other studying full time, receive $9,600 instead of $0 for $800 a month of area A certified center care. Class hours aren't a separate input. Families who know when work and classes overlap can enter the weekly overlap in `or_erdc_caretaker_weekly_need_hours`.
+
+
+## [2.288.1] - 2026-12-28
+
+### Fixed
+
+- Illinois TANF now uses parent links to leave grown siblings out of the filing unit and count an excluded spouse’s own ineligible minor children in the initial employment deduction.
+- Wisconsin Works now tests co-resident spouses and co-parents across SPM units for a single grant, recognizes children with missing parent links, and uses the reported participant’s hours. Reported state SSI payments and marriage now affect eligibility, and weekly hours can be calculated before September 1997.
+- Nebraska families can keep the refundable child tax credit when the Child Care Subsidy covers the full bill. The subsidy now combines annual income before applying monthly limits and includes a minor parent’s spouse and the parents’ other children. A verified pregnancy in the minor parent’s family no longer raises the limit when only the other family has a covered bill.
+- Lower Delaware combined separate income tax for one-child couples when sharing property tax within each spouse’s limit reduces tax after credits.
+- New York now counts pension payments received before age 59½ only in the year entered. With $20,000 in annual pension income and $10,000 of early payments entered only for 2024, the 2025 exclusion rises from $8,163.11 to $20,000. Early payments now reduce only the recipient’s own income when a beneficiary share is entered. For a survivor with a full share, $16,000 inherited and $11,000 entered as early payments, the 2025 exclusion rises from $5,000 to $16,000 and state income tax falls from $75 to $0.
+- Use individual child care charges to limit qualifying expenses, allocate unsubsidized bills between tax returns, and calculate New York State and City care credits when the charges account for the bill.
+  A charge entered on a parent who pays still counts as the family's bill.
+- Apply New York’s 250% poverty guideline limit for annual Basic Health eligibility in 2024. Count dependents only with the family that claims them, preserve cents in their income, and limit deductible business losses.
+- Florida Temporary Cash Assistance now divides annual net rent left after monthly tenant reports among the unreported months, avoiding double counting and preserving explicit zero reports.
+- Counted the oldest child for the teen parent factor of Illinois's early childhood programs when the child's parent ids name only the absent parent, if the entries allow it. An adult entered as not a parent, and a child less than 12 years younger, no longer lead to an estimated first birth.
+- Added an optional input for the trade of a tipped worker's employer, so that the federal deduction for tips leaves out tips from a specified service employer and still counts those from the worker's own business.
+- Add the 2027 Social Security Substantial Gainful Activity (SGA) monthly limits of $1,770 for non-blind individuals and $2,950 for blind individuals effective January 1, 2027.
+
+
 ## [2.288.0] - 2026-12-28
 
 ### Added
