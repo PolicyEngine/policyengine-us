@@ -41,7 +41,7 @@ class ga_pathways_eligible(Variable):
             return person.filled_array(False)
         year = period.this_year
         medicaid = parameters(period).gov.hhs.medicaid.eligibility.categories
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         adult = medicaid.adult.age_range.calc(age).astype(bool)
         size = person("medicaid_household_size", year)
         listed_limit = p.income_limit.calc(size)

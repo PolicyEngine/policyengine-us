@@ -30,7 +30,7 @@ class ga_pathways_caregiver_qualifies(Variable):
 
     def formula_2025_10(person, period, parameters):
         p = parameters(period).gov.states.ga.dch.medicaid.pathways
-        under_age = person("monthly_age", period) < p.caregiver_child_age_limit
+        under_age = person("age_in_month", period) < p.caregiver_child_age_limit
         # Candidate: us-ga:medicaid-pathways-caregiver-child-chip until registered.
         enrolled = person("receives_medicaid", period.this_year) | person(
             "has_chip_health_coverage_at_interview", period.this_year
