@@ -178,7 +178,11 @@ class is_medically_needy_for_medicaid(Variable):
 
 def _pa_couple_passes_in_other_groups(person, period, parameters):
     """Whether Pennsylvania's supplement-only group or Healthy Horizons takes a
-    spouse on the couple's combined income and resources."""
+    spouse on the couple's combined income and resources.
+
+    After a move into a personal care home pa_ssp counts each spouse alone, so the
+    supplement group has a couple's result only for spouses split by a
+    domiciliary care home."""
     # A float32 residual at the combined standard is not a payment.
     supplement_payable = np.logical_or.reduce(
         [

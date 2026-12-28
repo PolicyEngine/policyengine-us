@@ -102,7 +102,7 @@
   period: 2026
   input:
     people:
-      mover: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_300, pa_ssp_care_home: {2026-06: PERSONAL_CARE, 2026-07: PERSONAL_CARE, 2026-08: PERSONAL_CARE, 2026-09: PERSONAL_CARE, 2026-10: PERSONAL_CARE, 2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
+      mover: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_300, pa_ssp_care_home: {2026-05: NONE, 2026-06: PERSONAL_CARE, 2026-07: PERSONAL_CARE, 2026-08: PERSONAL_CARE, 2026-09: PERSONAL_CARE, 2026-10: PERSONAL_CARE, 2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
       at_home: {age: 70, taxable_private_pension_income: 4_800}
     marital_units:
       m1: {members: [mover, at_home]}

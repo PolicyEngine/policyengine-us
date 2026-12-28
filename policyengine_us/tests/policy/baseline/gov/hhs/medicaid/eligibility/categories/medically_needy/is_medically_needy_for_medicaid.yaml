@@ -2143,8 +2143,8 @@
     people:
       resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, pa_ssp_care_home: PERSONAL_CARE}
       at_home: {age: 70, taxable_private_pension_income: 16_800}
-      # 2,280 - 1,833.33 = 446.67 is above the couple's 442.
-      low_costs_resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 22_000, pa_ssp_care_home: PERSONAL_CARE}
+      # 880 + 1,380 - 1,800 = 460 is above the couple's 442.
+      low_costs_resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 21_600, pa_ssp_care_home: PERSONAL_CARE}
       low_costs_at_home: {age: 70, taxable_private_pension_income: 16_800}
       # Savings above 2,400 are too much for one person, whoever owes the costs.
       savings_resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, pa_ssp_care_home: PERSONAL_CARE}
@@ -2177,9 +2177,13 @@
   input:
     people:
       # Alone 1,780 - 1,400 = 380 <= 425 only if this spouse owes the costs. The
-      # couple: 2,080 is below the supplement's 1,491 + 1,357.40 = 2,848.40.
-      supplement_payer: {age: 70, taxable_private_pension_income: 21_600, pa_ssp_care_home: PERSONAL_CARE}
-      supplement_patient: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, pa_ssp_care_home: PERSONAL_CARE}
+      # couple: 2,080 is below the supplement's 1,491 + (1,347.40 + 33.30) / 2 = 2,181.35.
+      supplement_payer: {age: 70, taxable_private_pension_income: 21_600, pa_ssp_care_home: DOMICILIARY_CARE}
+      supplement_patient: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800}
+      # In a personal care home the supplement counts each spouse alone, so the couple
+      # has no result to keep: 1,780 > 1,633.30 and 1,780 + 280 - 1,400 = 660 > 442.
+      personal_care_payer: {age: 70, taxable_private_pension_income: 21_600, pa_ssp_care_home: PERSONAL_CARE}
+      personal_care_patient: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, pa_ssp_care_home: PERSONAL_CARE}
       # Wages of 3,100 a month: (3,100 - 85) / 2 = 1,507.50. Gross wages are above
       # the supplement group's 3 * 994 = 2,982. The couple is within 1,803.33.
       horizons_payer: {age: 70, employment_income: 37_200}
@@ -2189,27 +2193,30 @@
       gross_patient: {age: 70, taxable_private_pension_income: 2_400, other_medical_expenses: 18_000, pa_ssp_care_home: PERSONAL_CARE}
     marital_units:
       m1: {members: [supplement_payer, supplement_patient]}
-      m2: {members: [horizons_payer, horizons_patient]}
-      m3: {members: [gross_payer, gross_patient]}
+      m2: {members: [personal_care_payer, personal_care_patient]}
+      m3: {members: [horizons_payer, horizons_patient]}
+      m4: {members: [gross_payer, gross_patient]}
     tax_units:
       t1: {members: [supplement_payer, supplement_patient]}
-      t2: {members: [horizons_payer, horizons_patient]}
-      t3: {members: [gross_payer, gross_patient]}
+      t2: {members: [personal_care_payer, personal_care_patient]}
+      t3: {members: [horizons_payer, horizons_patient]}
+      t4: {members: [gross_payer, gross_patient]}
     households:
       h1: {members: [supplement_payer, supplement_patient], state_code: PA}
-      h2: {members: [horizons_payer, horizons_patient], state_code: PA}
-      h3: {members: [gross_payer, gross_patient], state_code: PA}
+      h2: {members: [personal_care_payer, personal_care_patient], state_code: PA}
+      h3: {members: [horizons_payer, horizons_patient], state_code: PA}
+      h4: {members: [gross_payer, gross_patient], state_code: PA}
   output:
-    medicaid_category: [MEDICALLY_NEEDY, SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT]
+    medicaid_category: [MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT]
 
 - name: Pennsylvania follows the entry of who owes the other spouse's medical costs
   period: 2026
   input:
     people:
       # The first family of the case above. Here only the patient owes the costs.
-      payer_1: {age: 70, taxable_private_pension_income: 21_600, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: PERSONAL_CARE}
-      patient_1: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, medicaid_medically_needy_medical_expenses: 16_800, pa_ssp_care_home: PERSONAL_CARE}
-      # Here the other spouse is held responsible for them: 1,780 - 1,400 = 380.
+      payer_1: {age: 70, taxable_private_pension_income: 21_600, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: DOMICILIARY_CARE}
+      patient_1: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, medicaid_medically_needy_medical_expenses: 16_800}
+      # The second family. The other spouse is held responsible: 1,780 - 1,400 = 380.
       payer_2: {age: 70, taxable_private_pension_income: 21_600, medicaid_medically_needy_medical_expenses: 16_800, pa_ssp_care_home: PERSONAL_CARE}
       patient_2: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: PERSONAL_CARE}
     marital_units:

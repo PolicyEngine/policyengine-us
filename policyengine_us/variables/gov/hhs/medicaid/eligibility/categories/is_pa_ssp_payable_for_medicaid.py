@@ -29,8 +29,9 @@ class is_pa_ssp_payable_for_medicaid(Variable):
     Whether a Pennsylvania supplement is payable. pa_ssp answers this for
     everyone except spouses who count as individuals because of a care home
     (pa_ssp_spouse_is_individual). Their own income and resources decide.
-    pa_ssp and ssi still pay such a couple as a couple all year unless
-    ssi_claim_is_joint is set to false (see pa_ssp_living_arrangement).
+    pa_ssp and ssi count spouses one by one too after a move into a personal care
+    home. Spouses split only by a domiciliary care home are still paid as a couple
+    unless ssi_claim_is_joint is set to false.
     """
 
     def formula(person, period, parameters):

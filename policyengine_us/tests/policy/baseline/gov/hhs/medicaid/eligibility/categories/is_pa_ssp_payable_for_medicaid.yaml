@@ -7,6 +7,7 @@
         age: 72
         taxable_private_pension_income: 20_400
         pa_ssp_care_home: &from_june
+          2026-05: NONE
           2026-06: PERSONAL_CARE
           2026-07: PERSONAL_CARE
           2026-08: PERSONAL_CARE

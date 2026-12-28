@@ -22842,12 +22842,13 @@ candidates:
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_pa_ssp_payable_for_medicaid.py
     - policyengine_us/variables/gov/states/pa/dhs/ssp/pa_ssp_spouse_is_individual.py
-    - policyengine_us/variables/gov/states/pa/dhs/ssp/pa_ssp_living_arrangement.py
+    - policyengine_us/variables/gov/states/pa/dhs/ssp/pa_ssp_personal_care_separation.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11645
+    - https://github.com/PolicyEngine/policyengine-us/pull/11414
   state: unreviewed
-  note: SSA administers the personal care home supplement under 55 Pa. Code §299.1(c)(2), so the Medicaid test follows
-    POMS. The amounts in pa_ssp and ssi follow POMS only when ssi_claim_is_joint is entered as false.
+  note: SSA administers the personal care home supplement under 55 Pa. Code §299.1(c)(2), so the Medicaid test and the
+    amounts in pa_ssp and ssi follow POMS.
 - id: us-pa:ssp-supplement-for-personal-needs
   program: ssi-state-supplement
   years:
