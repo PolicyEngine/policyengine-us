@@ -30,7 +30,13 @@ def countable_sources(spm_unit, period, p):
     )
     minor = person("age_in_month", period) < p.student_earned_income_exclusion.age_limit
     # DSSM 11003.9.2–3. Use tax dependency to identify adult children.
-    included = minor | ~person("is_tax_unit_dependent", year)
+    # Without tax units, Core can infer a single return across households.
+    # Only infer dependency within the filer's own family budget.
+    unit = spm_unit.members_entity_id
+    filer_unit = person.tax_unit.max(where(person("is_tax_unit_head", year), unit, -1))
+    dependent = person("is_tax_unit_dependent", year)
+    same_budget = (unit == filer_unit) | reported(person, "is_tax_unit_dependent", year)
+    included = minor | ~(dependent & same_budget)
     referred = person("de_poc_dfs_referred_child", period)
     ordinary = person("de_poc_eligible_child", period) & ~referred
     # A mixed household still needs the ordinary child's income test.
