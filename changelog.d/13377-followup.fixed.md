@@ -1,0 +1,1 @@
+Washington's senior and disabled property tax exemption now adds back deducted losses and early withdrawal penalties and counts dependent claimants and reported spouses or domestic partners. Texas Lifeline now recognizes qualifying preschool lunches and reported free lunch approvals, worth $42 a year.
