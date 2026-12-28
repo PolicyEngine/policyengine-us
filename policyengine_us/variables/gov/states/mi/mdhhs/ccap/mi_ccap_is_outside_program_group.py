@@ -45,10 +45,12 @@ class mi_ccap_is_outside_program_group(Variable):
         child = (age < 18) | in_care
         has_parent = np.zeros(person.count, dtype=bool)
         parent = np.zeros(person.count, dtype=bool)
+        care_parent = np.zeros(person.count, dtype=bool)
         for index in (first, second):
             valid = (index >= 0) & (unit_id[index] == unit_id) & (age[index] >= 18)
             has_parent |= valid
             parent[index[child & valid]] = True
+            care_parent[index[in_care & valid]] = True
 
         # A parent or grown child of a group parent can still be needed
         # as a parent in their own right.
@@ -70,4 +72,15 @@ class mi_ccap_is_outside_program_group(Variable):
         outside_relative = (
             ~unit.any(child & ~has_parent) & ~parent & relative & (own <= linked)
         )
-        return ~child & (older_sibling | outside_relative)
+        leaves = ~child & (older_sibling | outside_relative)
+
+        # Leaving out one relative while another stays with their income can
+        # move the group further from BEM 205 than counting everyone. So
+        # nobody leaves unless each adult who stays is a parent or stepparent
+        # of a child in care. Without parent links, the head and spouse of the
+        # child's tax unit stand for the parents.
+        care_parent |= person("is_tax_unit_head_or_spouse", year) & (
+            person.tax_unit.any(in_care & ~has_parent)
+        )
+        unexplained = ~child & ~leaves & ~person.marital_unit.any(care_parent)
+        return leaves & ~unit.any(unexplained)
