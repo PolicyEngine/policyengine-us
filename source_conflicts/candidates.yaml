@@ -4979,6 +4979,9 @@ candidates:
   - kind: guidance
     citation: DHSS TANF web page, eligibility
     url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  - kind: regulation
+    citation: 45 CFR § 260.30, definition of minor child
+    url: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-260/subpart-A/section-260.30
   readings:
     statute: Section 505(1) grants assistance with respect to a child or children under the age of 18.
     other: The Department also accepts an 18-year-old secondary school student who will graduate before age 19, and it
@@ -9352,7 +9355,10 @@ candidates:
     adopted effective 09/30/2013 set no age in 17-1717-10(a)(1), which required that the child be "enrolled in
     Medicaid", but 17-1717-1 described the group as caretakers "living with a child under age nineteen"; the 11/10/2016
     amendment put "under age nineteen years" in 17-1717-10(a). The model applies 19 from 2014 and tests enrollment
-    on January 1, retaining the requirement for 2016 and dropping it from 2017. Case 12 of is_parent_for_medicaid_nfc.yaml
+    on January 1, retaining the requirement for 2016 and dropping it from 2017.
+    Because the list of covered categories starts in 2015, is_parent_for_medicaid_nfc.py first tests the child''s
+    own coverage in 2015 and keeps the parent group without that test in 2014.
+    Case 12 of is_parent_for_medicaid_nfc.yaml
     pins this reading.'
 - id: us-il:medicaid-parent-student-option
   program: medicaid
@@ -9652,7 +9658,10 @@ candidates:
     (pull request 11889) and the plain age follows the state text, 19 (pull request 12047). Only
     the current texts were read (the rule as last amended effective 09/21/2024, and FMA 201-1 effective 07/01/2016), and
     the model applies the same reading to every year from 2014. ARM 37.82.701(1)(k) also requires that the child be
-    eligible for Medicaid. The parent group tests eligibility independently of enrollment. Case 14 of
+    eligible for Medicaid. The parent group tests eligibility independently of enrollment.
+    Because the list of covered categories starts in 2015, is_parent_for_medicaid_nfc.py first tests the child''s
+    own coverage in 2015 and keeps the parent group without that test in 2014.
+    Case 14 of
     is_parent_for_medicaid_nfc.yaml pins this reading.'
 - id: us-nj:property-tax-credit-separate-filer-half
   program: income-tax
@@ -11748,6 +11757,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Uses the couple standard for income. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ma:ccfa-parent-fee-cap
+  program: child-care-assistance
+  years:
+    from: 2025
+    to: 2027
+    type: calendar
+  question: Does the Child Care Financial Assistance parent fee stop at 7% of family income?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 15D, section 2(e)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15D/Section2
+  - kind: instructions
+    citation: EEC FY2026 Parent Fee Table, Parent Fee Chart, rows 7, 11 and 36
+    url: https://www.mass.gov/doc/parent-fee-chart-fy2026/download
+  - kind: instructions
+    citation: EEC FY2027 Parent Fee Table, Parent Fee Chart, rows 7, 11 and 38
+    url: https://www.mass.gov/doc/fy27-parent-fee-chart/download
+  readings:
+    statute: The family fee cannot exceed 7% of total family income.
+    other: Step 4 multiplies gross monthly income above the poverty guideline by the fee level percentage to determine the actual fee. The published calculation can exceed 7% of total income.
+  example: For a family of two with $7,500 in monthly income and one child in full-time care in January 2026, the FY2026 table gives ($7,500 - $1,763) times 14.8%, or $849.08. The statutory cap is $525.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ma/eec/ccfa/copay/maximum_income_share.yaml
+    - policyengine_us/variables/gov/states/ma/eec/ccfa/copay/ma_ccfa_total_copay.py
+    prs: []
+  state: ruled
 - id: us-ma:circuit-breaker-snap-income
   program: income-tax
   years:
@@ -42578,7 +42615,7 @@ candidates:
   readings:
     statute: The percentages reach zero a few dollars before the limit for filers with children and set no minimum.
     instructions: The last band of each year's table prints $1 for every number of children.
-  example: In 2025, a parent of one child with an adjusted gross income of $32,897 gets $1 by the table and $0 by the percentages. Without a CalEITC, a child under 6 brings no Young Child Tax Credit of up to $1,189.
+  example: In 2025, a parent of one child with an adjusted gross income of $32,897 gets $1 by the table and $0 by the percentages. A filer with positive earned income and a child under 6 cannot receive the Young Child Tax Credit of up to $1,189 without a CalEITC.
   pe_us:
     follows: conflicting-source
     code:
