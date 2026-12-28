@@ -514,6 +514,12 @@ NO_RAILROAD_INCOME = {
     _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
     _STATES + "ia/dhs/fip/income/unearned.yaml": IA_FIP,
+    _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
+        "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
+        "only the Social Security-equivalent share of tier 1, which has no input "
+        "on main. The formula divides medicaid_magi_person's Social Security "
+        "between spouses, so it has that variable's gap in FEDERAL_GAPS."
+    ),
     _STATES + "in/fssa/ccdf/income/sources.yaml": UNRESOLVED,
     _STATES + "ma/dta/tcap/gross_income/unearned.yaml": SSI_RECEIPT,
     _STATES + "me/dhhs/tanf/income/sources/unearned.yaml": ME_TANF,
@@ -534,17 +540,15 @@ NO_RAILROAD_INCOME = {
     # PAO-44(2)(b) names SSI, "Social Security Survivor Benefits (SSA) or Social
     # Security Disability Insurance (SSDI)" for a child in kinship care.
     _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,
-    # RCW 84.36.383(7)(g) counts Social Security and railroad retirement benefits
-    # that AGI leaves out. PolicyEngine/policyengine-us#10696 splits out the
-    # tax-free railroad amounts and adds them to this list.
-    _STATES + "wa/dor/property_tax_exemption/senior_disabled/income/sources.yaml": (
-        "Main has no tax-free railroad amount for this list to add."
-    ),
     _STATES + "wy/dfs/power/income/sources/unearned.yaml": SSI_RECEIPT,
     "variables/gov/local/ca/cc/ga/eligibility/"
     "ca_cc_general_assistance_eligible_person.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
+    # 20 CFR 416.1161(a)(24) leaves out the impairment-related work expenses of an
+    # ineligible spouse or parent who "receives disability benefits under title II
+    # of the Act".
+    _STATE_CODE + "ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py": SIGNAL,
     _STATE_CODE + "dc/dhs/ccsp/eligibility/qualified_activity_or_need/"
     "dc_ccsp_qualified_need_eligible.py": SIGNAL,
     # Schedule IQD, item (b): "Social Security Disability Income assistance or
@@ -565,15 +569,28 @@ NO_RAILROAD_INCOME = {
     # (mn_mfip_gross_unearned_income, an R1 row).
     _STATE_CODE + "mn/dcyf/mfip/income/unearned/"
     "mn_mfip_rsdi_income_exclusion.py": SOCIAL_SECURITY_ONLY,
+    # The TANF manual, page 207 of the PDF, takes eligibility for "RSDI or SSI benefits
+    # based on disability or blindness" as proof of incapacity.
+    _STATE_CODE + "ms/dhs/tanf/eligibility/"
+    "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
+    # Reads the disability benefit only to infer that a parent is incapacitated.
+    _STATE_CODE + "nd/dhs/tanf/eligibility/"
+    "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/"
     "wa_pte_retired_due_to_disability.py": SIGNAL,
+    _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
+    "wa_pte_tax_exempt_social_security.py": (
+        "RCW 84.36.383(7)(g) also counts untaxed railroad benefits. "
+        "The model has no separate amount for them yet."
+    ),
     # Reads the disability benefit only to infer retirement due to disability.
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
     "wa_pte_reported_tier.py": SIGNAL,
+    _STATE_CODE + "wi/dcf/works/wi_works_receives_ssdi.py": SIGNAL,
     _STATE_CODE + "wi/dhs/ssp/wi_ssp_countable_for_hud.py": SIGNAL,
     # WHEAP Manual 3.2.2.4 counts a non-citizen who receives FoodShare or "any
     # form of monthly Social Security income" as an eligible household member.
@@ -812,10 +829,19 @@ FEDERAL_GAPS = {
     # gross income. On main, the list names taxable_social_security and omits
     # the railroad amount.
     # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    # The school meal income list names social_security and no railroad amount.
+    "school_meal_fpg_ratio": "School meal income ratio: TX Lifeline free lunch test",
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
-    "filer_tax_exempt_social_security": "Filer tax-exempt Social Security: IL SCRETD",
+    # RCW 84.36.383(7)(g) also counts railroad retirement benefits that AGI leaves
+    # out. PolicyEngine/policyengine-us#10696 splits out the tax-free amounts.
+    "filer_tax_exempt_social_security": (
+        "Filer tax-exempt Social Security: IL SCRETD, WA exemption income"
+    ),
+    "tax_unit_social_security_for_taxability": "Filer benefits for WA exemption income",
+    "tax_unit_taxable_social_security": "Taxable benefits for WA exemption income",
     "adjusted_gross_income": "AGI: CA CVRP normal rebate, IL SCRETD, WA exemption income",
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
+    "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
     # Under IRC 36B(d)(2)(B)(iii), taxpayers add their untaxed Social Security
@@ -824,10 +850,16 @@ FEDERAL_GAPS = {
     # PolicyEngine/policyengine-us#10696 adds the taxable amounts to AGI and the
     # untaxed Social Security-equivalent amount to the MAGI additions list.
     "medicaid_magi": "MAGI: Colorado CHP+, Healthy Michigan, Montana HELP",
+    "medicaid_magi_person": "Person MAGI: IL FPP",
+    "dependent_tax_exempt_social_security": "Dependent's untaxed benefits: IL FPP",
+    # IL FPP reads the list to see which additions medicaid_magi_person divides.
+    "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",
     # CA CCHIP and RI postpartum coverage also reach medicaid_income_level
     # through medicaid_income_eligible, a helper in its module.
     "medicaid_income_level": "MAGI ratio: AR, CO, IL, OR and WA programs",
+    # The amount that medicaid_income_level divides by the poverty guideline.
+    "medicaid_household_income": "MAGI amount: Covered Connecticut",
     # 42 CFR 457.315(a) gives CHIP the same household income, over the poverty
     # guideline for CHIP's household size.
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",

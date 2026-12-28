@@ -69,3 +69,36 @@
     nd_tanf_is_minor_parent: [false, true, false]
     # ($1,000 - $270) * 50% = $365.
     nd_tanf_countable_earned_income_person: [0, 365, 0]
+
+- name: A mother of 17 who may live without an adult is the caretaker.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother
+        age: {2026: 17}
+        is_mother: {2026: true}
+        tanf_gross_earned_income: 1_000
+        child_support_expense: {2026: 1_200}
+        nd_tanf_minor_caretaker_may_live_apart: true
+      baby1: {age: {2026: 0}}
+      # No word on whether she may live without an adult.
+      mother2: {<<: *mother, nd_tanf_minor_caretaker_may_live_apart: false}
+      baby2: {age: {2026: 0}}
+    spm_units:
+      with_entry: {members: [mother1, baby1]}
+      without_entry: {members: [mother2, baby2]}
+    tax_units:
+      return_1: {members: [mother1, baby1]}
+      return_2: {members: [mother2, baby2]}
+    households:
+      home_1: {members: [mother1, baby1], state_code: {2026: ND}}
+      home_2: {members: [mother2, baby2], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [true, false, true, false]
+    # A minor who lives with her child and no parent of her own is the caretaker
+    # (N.D.A.C. 75-02-01.2-31(1)(b) and (7)), if she has good cause to live there
+    # (subsections 9 and 10): $739 for one caretaker and one child. She deducts the
+    # $100 of support that she pays: $739 - ($365 - $100) = $474.
+    # Without good cause she gets nothing. The entries leave that open in the second
+    # home, so the standard is $536 for two children: $536 - $365 = $171.
+    nd_tanf: [474, 171]
