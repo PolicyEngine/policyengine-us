@@ -860,3 +860,79 @@
     va_tanf_gross_income: [973.99, 974, 974.01, 820.2375, 820.25, 820.2625]
     va_tanf_countable_earned_income: [461.992, 462, 462.008, 488.99, 489, 489.01]
     va_tanf_income_eligibility: [true, true, false, true, false, false]
+
+- name: A 17-year-old part-time college student's wages do not count
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &college_family
+    people:
+      parent: &college_parent {age: 36, is_household_head: true}
+      student: &college_student
+        age: 17
+        is_in_k12_school: false
+        is_part_time_college_student: true
+        employment_income_before_lsr: 8_400
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home:
+        members: [parent, student]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # 22VAC40-295-50(D) covers a student under 18 and names no kind of school.
+    # None of the $8,400 / 12 = $700 counts. The two-person grant is $489.
+    va_tanf_gross_income: 0
+    va_tanf_countable_earned_income: 0
+    va_tanf: 489
+
+- name: A 17-year-old who has left school has countable wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *college_family
+    people:
+      parent: *college_parent
+      student:
+        <<: *college_student
+        is_part_time_college_student: false
+  output:
+    # $8,400 / 12 = $700 gross. ($700 - $209) * 0.8 = $392.80.
+    va_tanf_gross_income: 700
+    va_tanf_countable_earned_income: 392.80
+    # $489 - $392.80 = $96.20, rounded down to $96.
+    va_tanf: 96
+
+- name: An 18-year-old part-time college student has countable wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *college_family
+    people:
+      parent: *college_parent
+      student:
+        <<: *college_student
+        age: 18
+  output:
+    # At 18 all wages count. $8,400 / 12 = $700 gross.
+    va_tanf_gross_income: 700
+    va_tanf_countable_earned_income: 392.80
+
+- name: A 17-year-old part-time college student's business loss does not lower the parent's wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *college_family
+    people:
+      parent: {<<: *college_parent, employment_income_before_lsr: 8_400}
+      student:
+        <<: *college_student
+        employment_income_before_lsr: 0
+        self_employment_income_before_lsr: -2_400
+  output:
+    # The student's earnings do not count, whether a gain or a loss.
+    # Parent: $8,400 / 12 = $700 gross. ($700 - $209) * 0.8 = $392.80.
+    va_tanf_gross_income: 700
+    va_tanf_countable_earned_income: 392.80
+    # $489 - $392.80 = $96.20, rounded down to $96.
+    va_tanf: 96
