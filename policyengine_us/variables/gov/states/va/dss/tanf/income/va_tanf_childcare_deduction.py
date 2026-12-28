@@ -5,11 +5,12 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def care_payer_status(person, period, part_time, inferred_part_time):
+def care_payer_status(person, period, part_time, inferred_part_time, hours_entered):
     payer_id = person("va_tanf_dependent_care_payer_id", period)
     payer_supplied = payer_id != 0
+    payer_hours = np.zeros(person.count, dtype=bool)
     if not np.any(payer_supplied):
-        return inferred_part_time, np.ones(person.count, dtype=bool)
+        return inferred_part_time, np.ones(person.count, dtype=bool), payer_hours
 
     person_id = person("person_id", period.this_year)
     own_row = np.arange(person.count)
@@ -24,10 +25,12 @@ def care_payer_status(person, period, part_time, inferred_part_time):
         )
         matches += match
         payer_part_time |= match & part_time[member]
+        payer_hours |= match & hours_entered[member]
 
     return (
         where(payer_supplied, payer_part_time, inferred_part_time),
         ~payer_supplied | (matches == 1),
+        payer_hours & (matches == 1),
     )
 
 
@@ -62,9 +65,10 @@ class va_tanf_childcare_deduction(Variable):
         )
         dependent = person("is_tax_unit_dependent", period)
         eligible = person("va_tanf_is_dependent_child", period) & ~incapacitated_adult
-        child = eligible & dependent
+        # A minor filing with a dependent of their own can be a caretaker.
         separate = eligible & ~person.tax_unit.any(dependent)
-        adult = ~(child | separate | incapacitated_adult)
+        child = (eligible & dependent) | separate
+        adult = ~(child | incapacitated_adult)
 
         monthly_hours = person("va_tanf_dependent_care_monthly_hours", period)
         weekly_hours = person("weekly_hours_worked_before_lsr", year)
@@ -75,8 +79,8 @@ class va_tanf_childcare_deduction(Variable):
             & (weekly_hours < getattr(p, "full_time_weekly_hours", 0)),
         )
         potential_caretaker = adult & ~dependent
-        parent = potential_caretaker & is_parent_of_any(person, year, child | separate)
-        same_return = potential_caretaker & person.tax_unit.any(child | separate)
+        parent = potential_caretaker & is_parent_of_any(person, year, child)
+        same_return = potential_caretaker & person.tax_unit.any(child)
         caretaker = where(
             spm_unit.project(spm_unit.any(parent)),
             parent,
@@ -94,8 +98,9 @@ class va_tanf_childcare_deduction(Variable):
         any_part_time = spm_unit.any(worker & part_time)
         mixed_workers = any_part_time & spm_unit.any(worker & ~(caretaker & part_time))
         inferred_part_time = spm_unit.project(any_part_time & ~mixed_workers)
-        use_part_time, valid_payer = care_payer_status(
-            person, period, part_time, inferred_part_time
+        hours_entered = (monthly_hours >= 0) | (weekly_hours > 0)
+        use_part_time, valid_payer, payer_hours = care_payer_status(
+            person, period, part_time, inferred_part_time, hours_entered
         )
         full_time_cap = p.full_time.calc(age)
         cap = where(
@@ -134,8 +139,16 @@ class va_tanf_childcare_deduction(Variable):
         has_cost = (child & (child_cost > 0)) | (incapacitated_adult & (adult_cost > 0))
         missing_payer = person("va_tanf_dependent_care_payer_id", period) == 0
         ambiguous = mixed_workers & spm_unit.any(has_cost & missing_payer)
+        # For a child on a separate return, keep the previous unit deduction
+        # until both the allocation of costs and the payer's hours are known.
+        costs_known = (spm_unit.sum(child) == 1) | ~spm_unit.any(child & ~itemized)
+        workers_known = ~spm_unit.any(worker & ~hours_entered) & ~mixed_workers
+        hours_known = where(missing_payer, spm_unit.project(workers_known), payer_hours)
+        unresolved = spm_unit.any(separate) & (
+            ~costs_known | spm_unit.any(has_cost & ~hours_known)
+        )
         return where(
-            ambiguous,
+            ambiguous | unresolved,
             pooled_deduction(
                 spm_unit, period, full_time_cap, dependent | incapacitated_adult
             ),
