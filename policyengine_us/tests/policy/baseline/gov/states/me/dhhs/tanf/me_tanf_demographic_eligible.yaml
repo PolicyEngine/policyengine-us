@@ -175,7 +175,7 @@
       partner: {age: 24}
       parent: {age: 45}
       pupil_parent: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
-      grandparent: {age: 70}
+      grandparent: {age: 60}
       pupil_grandparent: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
       parent_own: {age: 45}
       pupil_own: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
@@ -364,7 +364,7 @@
     people:
       parent: {age: 45, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true}
       pupil_parent: {age: 20, is_tax_unit_dependent: false, is_in_secondary_school: true, is_full_time_student: true}
-      grandparent: {age: 70, is_tax_unit_dependent: true, is_grandparent_of_filer_or_spouse: true}
+      grandparent: {age: 60, is_tax_unit_dependent: true, is_grandparent_of_filer_or_spouse: true}
       pupil_grandparent: {age: 20, is_tax_unit_dependent: false, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true}
       other: {age: 45, is_tax_unit_dependent: true}
       pupil_other: {age: 20, is_tax_unit_dependent: false, is_in_secondary_school: true, is_full_time_student: true}
