@@ -1,34 +1,36 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
+from policyengine_us.variables.gov.ed.pell_grant.sai.eligibility_type._external_claim import (
+    children_claimed_elsewhere,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    group_member_indices,
     has_parent_ids,
     linked_child_count,
     possible_parent,
 )
 
 
-def lives_with_child_claimed_from_elsewhere(person, period):
-    """Whether each person's own qualifying child lives with them, and no filer
-    of the return that claims the child lives in that household."""
-    dependent = person("is_tax_unit_dependent", period)
-    household = person.household.reference_entity.members_entity_id
-    claimant_at_home = np.zeros(person.count, dtype=bool)
-    for member in group_member_indices(person.tax_unit):
-        claimant_at_home |= (
-            (member >= 0) & ~dependent[member] & (household[member] == household)
-        )
-    # IRC 152(c)(3): under 19, a student under 24, or disabled at any age.
-    qualifying_age = person("is_qualifying_child_dependent", period) | person(
-        "is_permanently_and_totally_disabled", period
+def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
+    """Does a qualifying child claimed outside the home belong to this filer?"""
+    children, candidates, alternatives = children_claimed_elsewhere(
+        person, period, year, parameters
     )
-    children = dependent & qualifying_age & ~claimant_at_home
-    # A child without parent IDs belongs to a parent who has recorded a child that
-    # no ID names, as with own_children_in_household.
-    children_without_ids = children & ~has_parent_ids(person, period)
-    return (linked_child_count(person, period, children) > 0) | (
-        possible_parent(person, period)
-        & (person.household.sum(children_without_ids) > 0)
+    has_ids = has_parent_ids(person, period)
+    without_ids = possible_parent(person, period) & person.household.any(
+        children & ~has_ids
+    )
+    # A child naming only an absent parent must belong to the filer if no
+    # other child could explain the count. Do not count a named child twice.
+    linked = linked_child_count(person, period)
+    other_children = person.household.sum(alternatives) - linked_child_count(
+        person, period, alternatives
+    )
+    unexplained = person("own_children_in_household", period) > linked + other_children
+    one_absent_parent = unexplained & person.household.any(candidates & has_ids)
+    return (
+        (linked_child_count(person, period, children) > 0)
+        | without_ids
+        | one_absent_parent
     )
 
 
@@ -61,9 +63,6 @@ class pell_grant_household_type(Variable):
     def formula(person, period, parameters):
         dependent = person("is_tax_unit_dependent", period)
         joint = person.tax_unit("tax_unit_is_joint", period)
-        home_parent = person.tax_unit.any(
-            ~dependent & lives_with_child_claimed_from_elsewhere(person, period)
-        )
 
         def meets_filing_condition(year):
             # A single parent was a head of household, a surviving spouse or
@@ -97,6 +96,12 @@ class pell_grant_household_type(Variable):
             # keeps up the home isn't an input, so assume that the parent does when no
             # one who claims the child lives there. An entered status stays as entered.
             if not has_input_for_period(person.simulation, "filing_status", year):
+                home_parent = person.tax_unit.any(
+                    ~dependent
+                    & lives_with_child_claimed_from_elsewhere(
+                        person, period, year, parameters
+                    )
+                )
                 meets = meets | ((filing_status == status.SINGLE) & home_parent)
             return meets
 
