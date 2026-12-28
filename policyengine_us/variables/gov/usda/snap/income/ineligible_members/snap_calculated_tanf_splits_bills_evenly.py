@@ -12,8 +12,8 @@ class snap_calculated_tanf_splits_bills_evenly(Variable):
         "model calculates. In most states the model counts a noncitizen there who "
         "can't get federal assistance, so that TANF is too large and SNAP too small. "
         "If this member pays a bill, an even split counts more of the bill than this "
-        "member's own share and offsets a part of that. TANF that is entered changes "
-        "nothing."
+        "member's own share and offsets a part of that. An entered tanf that differs "
+        "from the amount that the model calculates changes nothing."
     )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)",

@@ -294,10 +294,10 @@
   output:
     # $1,265 x 3/4.
     snap_counted_housing_cost: 948.75
-    # The model's $438 is the amount for four. $1,190 - $238 + $438 - $209 = $1,181.
-    # $948.75 - $591 = $357.75. $1,181 - $357.75 = $823.25; $785 - $247 = $538. By law it's
-    # $561, with $387 for the other three.
-    snap: 538
+    # The model's TANF leaves this parent out: $387 is the amount for the other three.
+    # $1,190 - $238 + $387 - $209 = $1,130. $948.75 - $565 = $383.75.
+    # $1,130 - $383.75 = $746.25; $785 - $224 = $561.
+    snap: 561
 
 - name: Illinois counts half of the rent of a mother with Temporary Protected Status, because the model's TANF leaves her out.
   period: 2026-01

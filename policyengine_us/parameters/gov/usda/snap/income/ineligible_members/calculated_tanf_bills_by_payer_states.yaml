@@ -6,8 +6,8 @@ values:
   # In these states the even split would miss its aim or do about as much harm as good.
   # The amount leaves these members out, counts only one parent (Alaska), doesn't
   # depend on the family's size (Wisconsin) or is only a little larger with one more
-  # member (Tennessee and Wyoming). California's amount is the eligible members' part
-  # of the amount for the whole family.
+  # member (Wyoming). California's amount is the eligible members' part of the amount
+  # for the whole family.
   # A state belongs on this list as soon as its amount leaves these members out.
   2018-01-01:
     - AK

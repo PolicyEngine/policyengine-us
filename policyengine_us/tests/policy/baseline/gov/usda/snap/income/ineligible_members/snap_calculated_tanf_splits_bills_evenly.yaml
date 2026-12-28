@@ -202,7 +202,7 @@
   output:
     snap_calculated_tanf_splits_bills_evenly: false
 
-- name: Nothing changes in Tennessee, where the calculated TANF is only a little larger with the mother.
+- name: Nothing changes in Tennessee, where the calculated TANF has no part for the mother with TPS.
   period: 2026-01
   input:
     people:
