@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_ex
     deductible_child_care,
     stepparent_pays_child_care,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 # Amounts are stored in single precision, so an exact dollar can land a few
@@ -51,8 +54,11 @@ def _support_paid(spm_unit, period, parameters):
     paid = add(person, period, ["child_support_expense", "alimony_expense"])
     is_caretaker = person("nd_tanf_is_caretaker", period)
     qualifies = person("is_person_demographic_tanf_eligible", period)
+    minor_parent = person("nd_tanf_is_minor_parent", period)
     left_out = (
         person("nd_tanf_receives_ssi", period)
+        # 400-19-55-30-05 excludes a minor parent's parents.
+        | (linked_child_count(person, period.this_year, minor_parent) > 0)
         | person("nd_tanf_is_left_out_child", period)
         # nd_tanf_stepparent_income takes off what a stepparent pays.
         | person("nd_tanf_is_stepparent", period)
