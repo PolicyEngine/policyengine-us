@@ -136,6 +136,14 @@ class ak_ccap_family_member(Variable):
     value_type = bool
     entity = Person
     label = "Member of the Alaska CCAP family"
+    documentation = (
+        "Alaska counts parents, their spouses and their children under 18. "
+        "Parents who share a minor child count together. Name both parents "
+        "if both live in the home. A blank ID is unknown, though an own-child "
+        "count can identify a second parent. If any eligible child lacks an "
+        "ID linking them to an adult in the SPM unit, everyone in it counts. "
+        "Months after an 18th birthday during certification are not modeled."
+    )
     definition_period = MONTH
     defined_for = StateCode.AK
     reference = "https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=195"
