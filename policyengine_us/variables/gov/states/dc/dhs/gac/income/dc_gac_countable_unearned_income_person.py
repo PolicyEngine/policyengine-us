@@ -30,4 +30,8 @@ class dc_gac_countable_unearned_income_person(Variable):
                 person, period, parameters
             )
         )
-        return max_(income_excluding_rental_losses, 0) + recurring_compensation
+        # The shared TANF list does not include railroad annuities.
+        railroad = person("railroad_benefits_excluding_lump_sums", period)
+        return (
+            max_(income_excluding_rental_losses, 0) + recurring_compensation + railroad
+        )
