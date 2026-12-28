@@ -501,3 +501,359 @@
       2026-04: 362
       2026-05: 239
       2026-06: 194
+
+- name: Eleven pension entries leave the annual pension intact
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 14328
+    ssi_marital_unearned_income:
+      2026-01: 1204
+      2026-02: 1204
+      2026-03: 1204
+      2026-04: 1204
+      2026-05: 1204
+      2026-06: 1204
+      2026-07: 1204
+      2026-08: 1204
+      2026-09: 1204
+      2026-10: 1204
+      2026-11: 1204
+  output:
+    # 12 x ($1,356 - ($14,328 / 12 - $20)) = $2,184.
+    ak_ssp: 2184
+
+- name: Six months of pension entries alone
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 14400
+    ssi_marital_unearned_income:
+      2026-01: 1100
+      2026-02: 1100
+      2026-03: 1100
+      2026-04: 1100
+      2026-05: 1100
+      2026-06: 1100
+  output:
+    # 12 x ($1,356 - ($1,200 - $20)) = $2,112.
+    ak_ssp: 2112
+
+- name: Annual pension alone exceeds the standard
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 17520
+  output:
+    # $17,520 / 12 - $20 = $1,440 exceeds $1,356.
+    ak_ssp: 0
+
+- name: January through June pension entries leave a later household alone
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        pension_income: 14400
+        ssi_marital_unearned_income:
+          2026-01: 1100
+          2026-02: 1100
+          2026-03: 1100
+          2026-04: 1100
+          2026-05: 1100
+          2026-06: 1100
+      annual:
+        age: 70
+        pension_income: 17520
+    households:
+      first: {members: [first], state_code: AK}
+      annual: {members: [annual], state_code: AK}
+    tax_units:
+      first: {members: [first]}
+      annual: {members: [annual]}
+    marital_units:
+      first: {members: [first]}
+      annual: {members: [annual]}
+  output:
+    # Monthly payments are $176 and $0.
+    ak_ssp: [2112, 0]
+
+- name: June through December pension entries leave an earlier household alone
+  period: 2026
+  input:
+    people:
+      annual:
+        age: 70
+        pension_income: 17520
+      last:
+        age: 70
+        pension_income: 14400
+        ssi_marital_unearned_income:
+          2026-06: 1100
+          2026-07: 1100
+          2026-08: 1100
+          2026-09: 1100
+          2026-10: 1100
+          2026-11: 1100
+          2026-12: 1100
+    households:
+      annual: {members: [annual], state_code: AK}
+      last: {members: [last], state_code: AK}
+    tax_units:
+      annual: {members: [annual]}
+      last: {members: [last]}
+    marital_units:
+      annual: {members: [annual]}
+      last: {members: [last]}
+  output:
+    # Monthly payments are $0 and $176.
+    ak_ssp: [0, 2112]
+
+- name: A later January through June pension series leaves an earlier household alone
+  period: 2026
+  input:
+    people:
+      annual:
+        age: 70
+        pension_income: 17520
+      first:
+        age: 70
+        pension_income: 14400
+        ssi_marital_unearned_income:
+          2026-01: 1100
+          2026-02: 1100
+          2026-03: 1100
+          2026-04: 1100
+          2026-05: 1100
+          2026-06: 1100
+    households:
+      annual: {members: [annual], state_code: AK}
+      first: {members: [first], state_code: AK}
+    tax_units:
+      annual: {members: [annual]}
+      first: {members: [first]}
+    marital_units:
+      annual: {members: [annual]}
+      first: {members: [first]}
+  output:
+    # The annual pension still pays $0 and the partial series pays 12 x $176.
+    ak_ssp: [0, 2112]
+
+- name: An earlier June through December pension series leaves a later household alone
+  period: 2026
+  input:
+    people:
+      last:
+        age: 70
+        pension_income: 14400
+        ssi_marital_unearned_income:
+          2026-06: 1100
+          2026-07: 1100
+          2026-08: 1100
+          2026-09: 1100
+          2026-10: 1100
+          2026-11: 1100
+          2026-12: 1100
+      annual:
+        age: 70
+        pension_income: 17520
+    households:
+      last: {members: [last], state_code: AK}
+      annual: {members: [annual], state_code: AK}
+    tax_units:
+      last: {members: [last]}
+      annual: {members: [annual]}
+    marital_units:
+      last: {members: [last]}
+      annual: {members: [annual]}
+  output:
+    # The partial series pays 12 x $176 and the annual pension pays $0.
+    ak_ssp: [2112, 0]
+
+- name: Only complete pension schedules replace annual amounts across households
+  period: 2026
+  input:
+    people:
+      last:
+        age: 70
+        pension_income: 14400
+        ssi_marital_unearned_income:
+          2026-06: 1100
+          2026-07: 1100
+          2026-08: 1100
+          2026-09: 1100
+          2026-10: 1100
+          2026-11: 1100
+          2026-12: 1100
+      annual:
+        age: 70
+        pension_income: 17520
+      full:
+        age: 70
+        pension_income: 17520
+        ssi_marital_unearned_income:
+          2026-01: 1220
+          2026-02: 1220
+          2026-03: 1220
+          2026-04: 1220
+          2026-05: 1220
+          2026-06: 1220
+          2026-07: 1700
+          2026-08: 1700
+          2026-09: 1700
+          2026-10: 1700
+          2026-11: 1700
+          2026-12: 1700
+      first:
+        age: 70
+        pension_income: 14400
+        ssi_marital_unearned_income:
+          2026-01: 1100
+          2026-02: 1100
+          2026-03: 1100
+          2026-04: 1100
+          2026-05: 1100
+          2026-06: 1100
+      partial:
+        age: 70
+        pension_income: 14400
+        ssi_marital_unearned_income:
+          2026-01: 2400
+          2026-02: 2400
+          2026-03: 2400
+          2026-04: 2400
+          2026-05: 2400
+          2026-06: 2400
+      zeros:
+        age: 70
+        pension_income: 14400
+        ssi_marital_unearned_income:
+          2026-01: 2400
+          2026-02: 2400
+          2026-03: 2400
+          2026-04: 2400
+          2026-05: 2400
+          2026-06: 2400
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    households:
+      last: {members: [last], state_code: AK}
+      annual: {members: [annual], state_code: AK}
+      full: {members: [full], state_code: AK}
+      first: {members: [first], state_code: AK}
+      partial: {members: [partial], state_code: AK}
+      zeros: {members: [zeros], state_code: AK}
+    tax_units:
+      last: {members: [last]}
+      annual: {members: [annual]}
+      full: {members: [full]}
+      first: {members: [first]}
+      partial: {members: [partial]}
+      zeros: {members: [zeros]}
+    marital_units:
+      last: {members: [last]}
+      annual: {members: [annual]}
+      full: {members: [full]}
+      first: {members: [first]}
+      partial: {members: [partial]}
+      zeros: {members: [zeros]}
+  output:
+    # Six x $156 for full. Only explicit zero months give six x $362.
+    ak_ssp: [2112, 0, 936, 2112, 2112, 2172]
+
+- name: Business earnings use the annual average despite complete monthly totals
+  period: 2026
+  input:
+    people:
+      business:
+        age: 70
+        pension_income: 1440
+        self_employment_income: 31212
+        ssi_marital_earned_income:
+          2026-01: 3101
+          2026-02: 3101
+          2026-03: 3101
+          2026-04: 3101
+          2026-05: 3101
+          2026-06: 3101
+          2026-07: 2101
+          2026-08: 2101
+          2026-09: 2101
+          2026-10: 2101
+          2026-11: 2101
+          2026-12: 2101
+      specified:
+        age: 70
+        pension_income: 1440
+        sstb_self_employment_income: 31212
+        ssi_marital_earned_income:
+          2026-01: 3101
+          2026-02: 3101
+          2026-03: 3101
+          2026-04: 3101
+          2026-05: 3101
+          2026-06: 3101
+          2026-07: 2101
+          2026-08: 2101
+          2026-09: 2101
+          2026-10: 2101
+          2026-11: 2101
+          2026-12: 2101
+      mixed:
+        age: 70
+        pension_income: 1440
+        employment_income: 12000
+        self_employment_income: 19212
+        ssi_marital_earned_income:
+          2026-01: 3101
+          2026-02: 3101
+          2026-03: 3101
+          2026-04: 3101
+          2026-05: 3101
+          2026-06: 3101
+          2026-07: 2101
+          2026-08: 2101
+          2026-09: 2101
+          2026-10: 2101
+          2026-11: 2101
+          2026-12: 2101
+    households:
+      business: {members: [business], state_code: AK}
+      specified: {members: [specified], state_code: AK}
+      mixed: {members: [mixed], state_code: AK}
+    tax_units:
+      business: {members: [business]}
+      specified: {members: [specified]}
+      mixed: {members: [mixed]}
+    marital_units:
+      business: {members: [business]}
+      specified: {members: [specified]}
+      mixed: {members: [mixed]}
+  output:
+    # $100 + ($2,601 - $65) / 2 = $1,368. Mixed totals retain six x $238.
+    ak_ssp: [0, 0, 1428]
+
+- name: Wages reported only from July keep the annual average
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 1440
+    employment_income: 31212
+    ssi_marital_earned_income:
+      2026-07: 2101
+      2026-08: 2101
+      2026-09: 2101
+      2026-10: 2101
+      2026-11: 2101
+      2026-12: 2101
+  output:
+    # $1,368 exceeds $1,356 in every month.
+    ak_ssp: 0
