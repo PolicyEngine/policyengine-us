@@ -26286,6 +26286,35 @@ candidates:
   note: The US + core session decided on December 25, 2026 to count wages at 18 under 22VAC40-295-50(D).
     Chapter 376 changed child eligibility only. The regulation already recognized some 18-year-olds as
     children in 22VAC40-295-10 and expressly limited the earnings disregard to students under 18.
+- id: us-va:tanf-student-earnings-school-level
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Does Virginia TANF disregard the earnings of a college student who is under 18?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(D)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Sections 305.1 and 305.3, PDF pages 31-33 and 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=31
+  readings:
+    statute: No statute settles it. The regulation disregards the earned income of a student under 18 who is not the
+      head of household. It names no kind of school.
+    other: Section 305.1 disregards the earnings only of a full-time or part-time student in a secondary school or
+      a vocational or technical school of secondary equivalency. Section 305.3 disregards the earnings of any
+      eligible child who is a student.
+  example: In January 2026, a parent in Arlington lives with a 17-year-old who finished high school, attends college
+    part-time and earns $700 a month. The family gets $489 under the regulation and $96 under Section 305.1.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_is_qualifying_student.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: unreviewed
+  note: PolicyEngine follows the regulation for full-time and part-time college students alike.
 - id: us-va:tanf-student-earnings-without-relative
   program: tanf
   years:
