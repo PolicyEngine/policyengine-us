@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    from_income_year,
+    worksheet_step,
+)
 
 
 class pell_grant_primary_income(Variable):
@@ -46,6 +49,10 @@ class pell_grant_primary_income(Variable):
             excludable_income = add(
                 tax_unit, year, p.sai.income.excludable_income_sources
             )
-            return agi + untaxed_income + foreign_income_exclusion - excludable_income
+            return worksheet_step(
+                tax_unit,
+                period,
+                agi + untaxed_income + foreign_income_exclusion - excludable_income,
+            )
 
         return from_income_year(tax_unit, period, amount)

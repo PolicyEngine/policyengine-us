@@ -103,3 +103,16 @@
   output:
     # (1,000 - 7,040) x 50% = -3,020; 2023-24 EFC Formula line 44 enters zero.
     pell_grant_dependent_contribution: 0
+
+- name: Case 11, both parts are in whole dollars with the second preceding tax year.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    pell_grant_dependent_available_income: [14_000, 14_000]
+    pell_grant_dependent_allowances: [12_027, 12_027]
+    pell_grant_countable_assets: [123, 123]
+    pell_grant_simplified_formula_applies: [false, false]
+    pell_grant_uses_second_preceding_tax_year: [true, false]
+  output:
+    # 1,973 x 50% = 986.50, so 987. 123 x 20% = 24.60, so 25.
+    pell_grant_dependent_contribution: [1_012, 1_011.1]
