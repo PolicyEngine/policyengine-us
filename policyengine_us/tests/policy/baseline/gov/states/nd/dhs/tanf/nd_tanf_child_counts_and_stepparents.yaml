@@ -190,3 +190,155 @@
     # Known overpayment of 12 x $1,175 instead of the niece alone at 12 x $366.
     # Enter parent ids to distinguish the children.
     nd_tanf: 14100
+
+- name: A true monthly entry overrides the second id only in its own family.
+  period: 2026
+  input:
+    people:
+      mother_entered: {age: 30, person_id: 1}
+      husband_entered: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child_entered: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      mother_unanswered: {age: 30, person_id: 1}
+      husband_unanswered: {age: 32, person_id: 2}
+      child_unanswered: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      entered: {members: [mother_entered, husband_entered, child_entered]}
+      unanswered: {members: [mother_unanswered, husband_unanswered, child_unanswered]}
+    tax_units:
+      entered: {members: [mother_entered, husband_entered, child_entered]}
+      unanswered: {members: [mother_unanswered, husband_unanswered, child_unanswered]}
+    households:
+      entered: {members: [mother_entered, husband_entered, child_entered], state_code: ND}
+      unanswered: {members: [mother_unanswered, husband_unanswered, child_unanswered], state_code: ND}
+  output:
+    # 12 x $739 for the mother and child. The other return still shows two able parents.
+    nd_tanf: [8868, 0]
+
+- name: Nobody supplies a stepparent entry.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child]}
+    tax_units:
+      family: {members: [mother, husband, child]}
+    households:
+      family: {members: [mother, husband, child], state_code: ND}
+  output:
+    # The ids alone show two able parents.
+    nd_tanf: 0
+
+- name: A false entry leaves the two parent ids in force.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child]}
+    tax_units:
+      family: {members: [mother, husband, child]}
+    households:
+      family: {members: [mother, husband, child], state_code: ND}
+  output:
+    # The child does not meet the deprivation requirement.
+    nd_tanf: 0
+
+- name: A named stepchild does not raise the stepparent allowance in either id slot.
+  period: 2026
+  input:
+    people:
+      mother_lower: {age: 30, person_id: 1}
+      husband_lower: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, employment_income_before_lsr: 12000}
+      child_lower: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      mother_higher: {age: 30, person_id: 1}
+      husband_higher: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month, employment_income_before_lsr: 14400}
+      child_higher: {age: 8, person_id: 3, parent_1_id: 2, parent_2_id: 1}
+    spm_units:
+      lower: {members: [mother_lower, husband_lower, child_lower]}
+      higher: {members: [mother_higher, husband_higher, child_higher]}
+    tax_units:
+      lower: {members: [mother_lower, husband_lower, child_lower]}
+      higher: {members: [mother_higher, husband_higher, child_higher]}
+    households:
+      lower: {members: [mother_lower, husband_lower, child_lower], state_code: ND}
+      higher: {members: [mother_higher, husband_higher, child_higher], state_code: ND}
+  output:
+    # After 27% and $523, $207 or $353 counts. Pay 12 x ($739 - $207 or $353).
+    nd_tanf: [6384, 4632]
+
+- name: Two stepchildren both name the couple.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child, younger]}
+    tax_units:
+      family: {members: [mother, husband, child, younger]}
+    households:
+      family: {members: [mother, husband, child, younger], state_code: ND}
+  output:
+    # One caretaker and two eligible children receive 12 x $962.
+    nd_tanf: 11544
+
+- name: A shared child entered as left out stays out.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2, nd_tanf_is_left_out_child: *each_month}
+    spm_units:
+      family: {members: [mother, husband, child, younger]}
+    tax_units:
+      family: {members: [mother, husband, child, younger]}
+    households:
+      family: {members: [mother, husband, child, younger], state_code: ND}
+  output:
+    # Only the mother and stepchild receive 12 x $739.
+    nd_tanf: 8868
+
+- name: The absent parent id distinguishes the stepchild from a shared child.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child, younger]}
+    tax_units:
+      family: {members: [mother, husband, child, younger]}
+    households:
+      family: {members: [mother, husband, child, younger], state_code: ND}
+  output:
+    # The shared child still has two able parents. Pay 12 x $739.
+    nd_tanf: 8868
+
+- name: An unlinked stepchild beside a shared child keeps the shared child out.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 8, person_id: 3}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child, younger]}
+    tax_units:
+      family: {members: [mother, husband, child, younger]}
+    households:
+      family: {members: [mother, husband, child, younger], state_code: ND}
+  output:
+    # The two ids identify the shared child. Only the mother and stepchild get 12 x $739.
+    nd_tanf: 8868
