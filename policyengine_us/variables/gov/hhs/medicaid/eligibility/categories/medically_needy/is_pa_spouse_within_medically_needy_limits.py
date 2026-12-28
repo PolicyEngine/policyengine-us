@@ -58,17 +58,14 @@ def pa_spouse_within_medically_needy_limits(
         # These costs hold the Part B premium only if no Medicare Savings
         # Program pays it, and those programs still test both spouses. Count
         # the premium as for one person: a program pays it below 135% of the
-        # poverty guideline, rounded up to a dollar a month. Its resource limit
-        # is above the one used here.
+        # annual poverty guideline, as in is_qi_eligible. Its resource
+        # limit is above the one used here.
         state_group = person.household("state_group_str", year)
         program_rate = p.medicare.savings_programs.eligibility.income.qi.fpl_limit
-        program_limit = np.ceil(
-            np.round(
-                program_rate * fpg(1, state_group, year, parameters) / MONTHS_IN_YEAR,
-                2,
-            )
+        program_limit = np.round(
+            program_rate * fpg(1, state_group, year, parameters), 2
         )
-        program_pays = (income < program_limit * MONTHS_IN_YEAR) & person(
+        program_pays = (income < program_limit) & person(
             "is_federal_medicaid_immigration_status_eligible", year
         )
         own_premium = person("medicare_part_b_enrolled", year) * max_(

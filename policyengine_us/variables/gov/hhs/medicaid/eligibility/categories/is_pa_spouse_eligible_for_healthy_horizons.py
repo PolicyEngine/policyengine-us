@@ -15,6 +15,7 @@ class is_pa_spouse_eligible_for_healthy_horizons(Variable):
     definition_period = MONTH
     defined_for = StateCode.PA
     reference = (
+        "https://uscode.house.gov/us/usc/t42/s1396a/#m",
         "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(iii)",
         "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter140/s140.232.html",
         "http://services.dpw.state.pa.us/oimpolicymanuals/ma/319_Healthy_Horizons/319_3_What_Is_the_Healthy_Horizons_Family.htm",
@@ -40,18 +41,19 @@ class is_pa_spouse_eligible_for_healthy_horizons(Variable):
         )
         if income is None:
             income = pa_ssp_own_countable_income(person, period, parameters)
+        else:
+            # Only entered amounts are in cents. Halving earnings can leave half cents.
+            income = np.round(income.astype(float), 2)
         state_group = person.household("state_group_str", year)
-        # Handbook 319, Appendix A rounds a month's limit up to a dollar: in
-        # 2025, $15,650 a year is $1,305 a month.
+        # 42 USC 1396a(m)(2)(A) caps income at the annual guideline.
+        # Handbook 319 prints $1,305 a month in 2025, above $15,650 a year.
         guideline = fpg(1, state_group, year, parameters)
-        monthly_limit = np.ceil(
-            np.round(p.income.limit.individual.PA * guideline / MONTHS_IN_YEAR, 2)
-        )
+        income_limit = np.round(p.income.limit.individual.PA * guideline, 2)
         # Handbook 319.5: not eligible while resources "are more than the
         # resource limit", so an amount equal to the limit is within it.
         resources = np.round(person("ssi_countable_resources", year).astype(float), 2)
         return (
             individual
-            & (income <= monthly_limit * MONTHS_IN_YEAR)
+            & (income <= income_limit)
             & (resources <= p.assets.limit.individual.PA)
         )

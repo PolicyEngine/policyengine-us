@@ -30438,8 +30438,10 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_to_nearest.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_down.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_pa_spouse_eligible_for_healthy_horizons.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11890
+    - https://github.com/PolicyEngine/policyengine-us/pull/13571
   state: ruled
   note: 'PE-US keeps these states false in rounds_monthly_limit_up.yaml and rounds_monthly_limit_to_nearest.yaml, so
     their limit is the share of the annual guideline to the cent. Ruled 2026-12-09: the exact cap is the default where a
