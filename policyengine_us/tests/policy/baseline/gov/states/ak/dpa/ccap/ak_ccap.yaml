@@ -1,6 +1,13 @@
 # 7 AAC 41.013 and CCAP manual §§4070-3 D, 4070-4 A.
 # Monthly award = lesser of the bill and authorized care, less the family copay.
 # Annual bills are $8,400 per child unless specified otherwise.
+# The state's schedules set the income limits and the copay, in whole dollars. 2022 cases:
+# https://health.alaska.gov/media/4heb442z/ccap-family-income-contributions-schedule-201908.pdf#page=1
+# 2024 to 2026 cases:
+# https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
+# Case 6:
+# https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=3
+# Case 5 keeps the federal median: a certification from 2026 could still be running.
 - name: Case 1, Adult sibling no longer raises the income limit.
   period: 2022-01
   absolute_error_margin: 0.01
@@ -55,7 +62,8 @@
       home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, true]
-    ak_ccap: 298.9036
+    # 8% × $5,013.71 = $401.10, rounded to $401. $700 - $401.
+    ak_ccap: 299
 
 - name: Case 3, Jobless adult sibling leaves the family.
   period: 2026-01
@@ -83,7 +91,8 @@
       home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, false]
-    ak_ccap: 550
+    # 6% × $3,000 = $180. $700 - $180.
+    ak_ccap: 520
 
 - name: Case 4, Adult sibling named by a baby still counts.
   period: 2026-01
@@ -118,7 +127,8 @@
       home: {members: [parent, child, other, baby], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, true, true]
-    ak_ccap: 1200
+    # 6% × $4,000 = $240. $1,400 - $240.
+    ak_ccap: 1160
 
 - name: Case 5, Excluded adult pension and unrelated adult.
   period: 2027-01
@@ -150,7 +160,7 @@
     ak_ccap_family_member: [true, true, false, false]
     ak_ccap: 550
 
-- name: Case 6, Excluded wages leave a parent above the limit.
+- name: Case 6, Excluded wages don't raise the copay.
   period: 2027-01
   absolute_error_margin: 0.01
   input:
@@ -178,7 +188,8 @@
       home: {members: [parent, child, other, relative], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, false, false]
-    ak_ccap: 0
+    # $7,000 is within the 2027 limit of $7,655. 7% × $7,000 = $490. $700 - $490.
+    ak_ccap: 210
 
 - name: Case 7, Excluded child support cannot reduce parent income.
   period: 2025-01
@@ -210,11 +221,8 @@
     ak_ccap_family_member: [true, true, false, false]
     ak_ccap: 0
 
-# Older limit discrepancy (#11508) for both cases below. The model uses
-# $70,304 instead of the printed $60,144. At $60,000, $8,400 - 0.08 × $60,000
-# = $3,600. At $66,000 the model subtracts 9% of
-# earnings and pays $2,460, although the printed limit would give zero.
-- name: Case 8, Below the printed limit the parent pays eight percent.
+# The two cases below lie on either side of the limit for two people, $5,012 a month.
+- name: Case 8, Below the printed limit the parent pays nine percent.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -240,9 +248,10 @@
       home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, false]
-    ak_ccap: 300
+    # 9% × $5,000 = $450. $700 - $450.
+    ak_ccap: 250
 
-- name: Case 9, Above the printed limit the model still pays.
+- name: Case 9, Above the printed limit the parent gets no aid.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -268,7 +277,8 @@
       home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, false]
-    ak_ccap: 205
+    # $5,500 is above $5,012.
+    ak_ccap: 0
 
 - name: Case 10, Common minor brings in both parents.
   period: 2022-01
@@ -327,7 +337,8 @@
       home: {members: [parent, child, other, shared], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, false, false]
-    ak_ccap: 520
+    # 7% × $3,000 = $210. $700 - $210.
+    ak_ccap: 490
 
 - name: Case 12, Own child count identifies the missing parent.
   period: 2024-01
@@ -383,7 +394,8 @@
       home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, false]
-    ak_ccap: 565
+    # 6% × $2,700 = $162. $700 - $162.
+    ak_ccap: 538
 
 - name: Case 14, One own child cannot account for two younger generations.
   period: 2024-01
@@ -411,7 +423,8 @@
       home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, false]
-    ak_ccap: 565
+    # 6% × $2,700 = $162. $700 - $162.
+    ak_ccap: 538
 
 - name: Case 15, Unresolved nonzero ID identifies an absent parent.
   period: 2024-01
@@ -440,7 +453,8 @@
       home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, false]
-    ak_ccap: 565
+    # 6% × $2,700 = $162. $700 - $162.
+    ak_ccap: 538
 
 - name: Case 16, Inactive single daughter and baby form a separate family.
   period: 2025-01
@@ -474,9 +488,10 @@
       home: {members: [parent, child, other, baby], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, false, false]
-    # Only the school-age child receives care. $650 - 6% × ($40,000 / 12).
+    # Only the school-age child receives care.
     ak_ccap_benefit_per_child: [0, 650, 0, 0]
-    ak_ccap: 450
+    # 7% × $3,333.33 = $233.33, rounded to $233. $650 - $233.
+    ak_ccap: 417
 
 - name: Case 17, Working daughter remains a named parent.
   period: 2025-01
@@ -510,7 +525,8 @@
       home: {members: [parent, child, other, baby], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, true, true]
-    ak_ccap: 433.3333
+    # 6% × $4,333.33 = $260. $650 - $260.
+    ak_ccap: 390
 
 - name: Case 18, Federal activity fallback retains both generations.
   period: 2025-01
@@ -544,7 +560,8 @@
       home: {members: [parent, child, other, baby], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true, true, true]
-    ak_ccap: 516.6667
+    # 5% × $3,333.33 = $166.67, rounded to $167. $650 - $167.
+    ak_ccap: 483
 
 - name: Case 19, parent links and own-child counts stay in their own household.
   period: 2024-01
@@ -606,4 +623,5 @@
       home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     ak_ccap_family_member: [true, true]
-    ak_ccap: 520
+    # 7% × $3,000 = $210. $700 - $210.
+    ak_ccap: 490
