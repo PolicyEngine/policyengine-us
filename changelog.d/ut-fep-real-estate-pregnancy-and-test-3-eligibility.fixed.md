@@ -1,0 +1,1 @@
+Corrected Utah Family Employment Program eligibility by counting monthly nonexempt equity by assistance unit, using verified due dates and school completion, and applying the income deductions for each test.
