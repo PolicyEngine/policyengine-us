@@ -1,1 +1,1 @@
-Exclude school-attending dependent children's earnings from Idaho TAFI, round grants for families with earned income down to whole dollars, and withhold payments below $10.
+Idaho TAFI leaves out the wages of a dependent child under 18 who goes to school, pays whole dollars to families with wages, and pays nothing below $10 a month. For a teenager who left school enter `is_in_k12_school` as false, and for one who was married enter `id_tafi_child_has_married` as true. Without that entry the aid can be up to $3,708 a year too high.
