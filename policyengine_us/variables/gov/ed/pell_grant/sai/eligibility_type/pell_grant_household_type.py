@@ -56,11 +56,10 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
             & (parent != first)
             & (parent != second)
         )
-    one_absent_parent &= count > linked + other_children
-    return (
-        (linked_child_count(person, period, children) > 0)
-        | without_ids
-        | one_absent_parent
+    # A younger filer can explain the count even when neither parent is named.
+    unexplained = count > linked + other_children
+    return (linked_child_count(person, period, children) > 0) | (
+        unexplained & (without_ids | one_absent_parent)
     )
 
 
