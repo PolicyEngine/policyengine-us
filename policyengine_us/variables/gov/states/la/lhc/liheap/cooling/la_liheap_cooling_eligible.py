@@ -34,10 +34,26 @@ class la_liheap_cooling_eligible(Variable):
         # hud_utility_allowance has no Louisiana schedule and is zero unless
         # supplied. Without one, a subsidized household's bill may be covered by
         # an allowance that the model does not know, so it does not count alone.
-        allowance_supplied = spm_unit.household("hud_utility_allowance", period) > 0
-        pays_electric_bill = (
-            spm_unit("pre_subsidy_electricity_expense", period) > 0
-        ) & (~subsidized | allowance_supplied)
+        # Section 4.1 C.1 (page 46) compares the allowance with the bill of the
+        # same utility, so other fuel bills do not help to pass. It exempts
+        # applicants aged 60 or older. The model does not know who applies, so
+        # when adults on both sides of 60 live together, the bill does not
+        # count alone (issue 13431).
+        p = parameters(period).gov.states.la.lhc.liheap
+        person = spm_unit.members
+        age = person("age", period)
+        older = spm_unit.any(
+            person("is_citizen_or_legal_immigrant", period) & (age >= p.elderly_age)
+        )
+        younger_adult = spm_unit.any(
+            person("is_adult", period) & (age < p.elderly_age)
+        )
+        bill = spm_unit("pre_subsidy_electricity_expense", period)
+        allowance = spm_unit.household("hud_utility_allowance", period)
+        passes_allowance_test = where(older, ~younger_adult, allowance < bill)
+        pays_electric_bill = (bill > 0) & (
+            ~subsidized | ((allowance > 0) & passes_allowance_test)
+        )
         responsible = (
             spm_unit("has_cooling_expense", period)
             | pays_electric_bill

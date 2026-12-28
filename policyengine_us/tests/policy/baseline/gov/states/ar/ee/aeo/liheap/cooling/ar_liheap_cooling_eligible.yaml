@@ -187,7 +187,7 @@
 
 # Manual section 4.7 (FFY 2026, page 48) counts the earnings of a high school student aged 18 who
 # works full time or is emancipated and applies as the head of household. Countable income leaves
-# them out either way (issue 13306), so with earnings of any amount the bill counts only together
+# them out either way (issue 13306), so with positive earnings of any amount the bill counts only together
 # with a reported cooling cost. Without countable income the grant is the first matrix row, 242.
 - name: Case 9, a high school student aged 18 with earnings needs both a bill and a reported cooling cost.
   period: 2026
@@ -201,6 +201,20 @@
     has_cooling_expense: [false, false, false, false, true, true, true]
   output:
     ar_liheap_cooling: [242, 0, 0, 0, 242, 242, 0]
+
+# A loss is not earnings. It counts as zero whether or not the manual counts the student.
+- name: Case 9b, a high school student aged 18 whose business or rental loses money.
+  period: 2026
+  input:
+    state_code: [AR, AR]
+    age: [18, 18]
+    is_in_secondary_school: [true, true]
+    self_employment_income: [-1_200, 0]
+    rental_income: [0, -600]
+    pre_subsidy_electricity_expense: [1_440, 1_440]
+    has_cooling_expense: [false, false]
+  output:
+    ar_liheap_cooling: [242, 242]
 
 # Earnings under 18 are always excluded (242). An 18-year-old out of school and a 19-year-old who
 # is nobody's dependent have their earnings counted: 22_880 x 0.8 / 12 = 1_525, the 1510-1569 row.
