@@ -1,0 +1,1 @@
+Apply Michigan Child Development and Care payments, contributions, and income waivers per child from April 2026. Use reported care hours and child bills for payments and retain eligibility for enrolled families before billing.
