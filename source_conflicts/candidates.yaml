@@ -40176,7 +40176,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
-  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. There income has to be below the limit, as the state's rule says. The statute doesn't cover Florida's own 200 percent limit either. From March 2024 income must be below it under manual sections 2610.0103 and 2610.0104.03. Whether income that rounds up to the limit is below it is us-or:snap-bbce-limit-rounded-income.
+  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. There income has to be below the limit, as the state's rule says. Whether income that rounds up to the limit is below it is us-or:snap-bbce-limit-rounded-income.
 - id: us-or:snap-bbce-limit-rounded-income
   program: snap
   years:

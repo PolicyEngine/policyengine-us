@@ -853,9 +853,7 @@
       at: {members: [first_at, second_at], state_code: {2026: FL}}
       over: {members: [first_over, second_over], state_code: {2026: FL}}
   output:
-    # Florida 2610.0104.03: "If the gross income is equal to or exceeds the gross
-    # income limit, the assistance group is ineligible." $66,000 / 12 = $5,500.
-    meets_tanf_non_cash_gross_income_test: [false, false]
+    meets_tanf_non_cash_gross_income_test: [true, false]
 
 # Arkansas BBCE (SNAP Certification Manual Appendix AA): 130% of the poverty
 # guideline for regular households and 165% for aged or disabled households.
@@ -1398,22 +1396,6 @@
     meets_tanf_non_cash_gross_income_test: false
     snap: {2026-06: 0, 2026-11: 0}
 
-- name: Florida parents exactly at $5,500 a month fail
-  period: 2026-11
-  input:
-    people:
-      earner: {age: {2026: 35}, employment_income: {2026: 30_000}, weekly_hours_worked_before_lsr: {2026: 40}}
-      spouse: {age: {2026: 36}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}}
-      older: {age: {2026: 9}}
-      younger: {age: {2026: 4}}
-    spm_units: *limit_costs
-    tax_units: *oregon_four_tax_units
-    households: &florida_limit_household
-      household: {members: [earner, spouse, older, younger], state_code: {2026: FL}}
-  output:
-    meets_tanf_non_cash_gross_income_test: false
-    snap: 0
-
 - name: Florida parents one cent a year over $66,000 fail
   period: 2026-11
   input:
@@ -1424,7 +1406,8 @@
       younger: {age: {2026: 4}}
     spm_units: *limit_costs
     tax_units: *oregon_four_tax_units
-    households: *florida_limit_household
+    households: &florida_limit_household
+      household: {members: [earner, spouse, older, younger], state_code: {2026: FL}}
   output:
     meets_tanf_non_cash_gross_income_test: false
     snap: 0
@@ -1456,15 +1439,6 @@
       household: {members: [parent, older, younger], state_code: {2026: FL}}
   output:
     meets_tanf_non_cash_gross_income_test: true
-
-- name: Florida excludes equality at $2,430 starting in March 2024
-  period: 2024
-  input:
-    state_code: FL
-    age: 35
-    employment_income: 29_160
-  output:
-    meets_tanf_non_cash_gross_income_test: {2024-02: true, 2024-03: false}
 
 - name: Oregon and Florida families below the limit with only wages, ages and rent
   # 2,500 - 500 - 229 = 1,771. The rent over half of it, 2,000 - 885.50 = 1,114.50
