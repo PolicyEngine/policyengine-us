@@ -956,3 +956,298 @@
         state_code: TN
   output:
     tn_ff: 487
+
+- name: Penalized earner with one to five children naming only the other parent.
+  period: 2026
+  input:
+    people:
+      p1: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 1, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p2: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 1, tn_ff_is_assistance_unit_member: true}
+      p3: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p4: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 2, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p5: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 2, tn_ff_is_assistance_unit_member: true}
+      p6: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p7: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p8: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 3, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p9: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 3, tn_ff_is_assistance_unit_member: true}
+      p10: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p11: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p12: {age: 6, takes_up_ssi_if_eligible: false, person_id: 5, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p13: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 4, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p14: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 4, tn_ff_is_assistance_unit_member: true}
+      p15: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p16: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p17: {age: 6, takes_up_ssi_if_eligible: false, person_id: 5, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p18: {age: 6, takes_up_ssi_if_eligible: false, person_id: 6, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p19: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 5, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p20: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 5, tn_ff_is_assistance_unit_member: true}
+      p21: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p22: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p23: {age: 6, takes_up_ssi_if_eligible: false, person_id: 5, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p24: {age: 6, takes_up_ssi_if_eligible: false, person_id: 6, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p25: {age: 6, takes_up_ssi_if_eligible: false, person_id: 7, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+    spm_units:
+      g1:
+        members: [p1, p2, p3]
+      g2:
+        members: [p4, p5, p6, p7]
+      g3:
+        members: [p8, p9, p10, p11, p12]
+      g4:
+        members: [p13, p14, p15, p16, p17, p18]
+      g5:
+        members: [p19, p20, p21, p22, p23, p24, p25]
+    households:
+      g1:
+        members: [p1, p2, p3]
+        state_code: TN
+      g2:
+        members: [p4, p5, p6, p7]
+        state_code: TN
+      g3:
+        members: [p8, p9, p10, p11, p12]
+        state_code: TN
+      g4:
+        members: [p13, p14, p15, p16, p17, p18]
+        state_code: TN
+      g5:
+        members: [p19, p20, p21, p22, p23, p24, p25]
+        state_code: TN
+  output:
+    tn_ff: [0, 0, 0, 0, 0]
+
+- name: Penalized earner with one to five children naming both parents.
+  period: 2026
+  input:
+    people:
+      p1: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 1, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p2: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 1, tn_ff_is_assistance_unit_member: true}
+      p3: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p4: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 2, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p5: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 2, tn_ff_is_assistance_unit_member: true}
+      p6: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p7: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p8: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 3, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p9: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 3, tn_ff_is_assistance_unit_member: true}
+      p10: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p11: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p12: {age: 6, takes_up_ssi_if_eligible: false, person_id: 5, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p13: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 4, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p14: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 4, tn_ff_is_assistance_unit_member: true}
+      p15: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p16: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p17: {age: 6, takes_up_ssi_if_eligible: false, person_id: 5, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p18: {age: 6, takes_up_ssi_if_eligible: false, person_id: 6, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p19: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 5, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p20: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 5, tn_ff_is_assistance_unit_member: true}
+      p21: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p22: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p23: {age: 6, takes_up_ssi_if_eligible: false, person_id: 5, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p24: {age: 6, takes_up_ssi_if_eligible: false, person_id: 6, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+      p25: {age: 6, takes_up_ssi_if_eligible: false, person_id: 7, parent_1_id: 2, parent_2_id: 1, tn_ff_is_assistance_unit_member: true}
+    spm_units:
+      g1:
+        members: [p1, p2, p3]
+      g2:
+        members: [p4, p5, p6, p7]
+      g3:
+        members: [p8, p9, p10, p11, p12]
+      g4:
+        members: [p13, p14, p15, p16, p17, p18]
+      g5:
+        members: [p19, p20, p21, p22, p23, p24, p25]
+    households:
+      g1:
+        members: [p1, p2, p3]
+        state_code: TN
+      g2:
+        members: [p4, p5, p6, p7]
+        state_code: TN
+      g3:
+        members: [p8, p9, p10, p11, p12]
+        state_code: TN
+      g4:
+        members: [p13, p14, p15, p16, p17, p18]
+        state_code: TN
+      g5:
+        members: [p19, p20, p21, p22, p23, p24, p25]
+        state_code: TN
+  output:
+    tn_ff: [0, 0, 0, 0, 0]
+
+- name: Children name an absent parent. Only the penalized parents report children.
+  period: 2026
+  input:
+    people:
+      p1: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, employment_income: 36000, tn_ff_is_assistance_unit_member: false,
+        own_children_in_household: 1}
+      p2: {age: 6, takes_up_ssi_if_eligible: false, person_id: 2, parent_1_id: 99, tn_ff_is_assistance_unit_member: true}
+      p3: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, employment_income: 0, tn_ff_is_assistance_unit_member: false,
+        own_children_in_household: 1}
+      p4: {age: 6, takes_up_ssi_if_eligible: false, person_id: 2, parent_1_id: 99, tn_ff_is_assistance_unit_member: true}
+      p5: {age: 65, takes_up_ssi_if_eligible: false, person_id: 1, employment_income: 0, tn_ff_is_assistance_unit_member: false}
+      p6: {age: 5, takes_up_ssi_if_eligible: false, person_id: 2, parent_1_id: 99, tn_ff_is_assistance_unit_member: true}
+      p7: {age: 65, takes_up_ssi_if_eligible: false, person_id: 1, employment_income: 24000, tn_ff_is_assistance_unit_member: false}
+      p8: {age: 5, takes_up_ssi_if_eligible: false, person_id: 2, parent_1_id: 99, tn_ff_is_assistance_unit_member: true}
+    spm_units:
+      g1:
+        members: [p1, p2]
+      g2:
+        members: [p3, p4]
+      g3:
+        members: [p5, p6]
+      g4:
+        members: [p7, p8]
+    households:
+      g1:
+        members: [p1, p2]
+        state_code: TN
+      g2:
+        members: [p3, p4]
+        state_code: TN
+      g3:
+        members: [p5, p6]
+        state_code: TN
+      g4:
+        members: [p7, p8]
+        state_code: TN
+  output:
+    tn_ff: [0, 2928, 4128, 4128]
+
+- name: Grandmother outside the group counts her grown daughter who names her.
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, parent_1_id: 3, tn_ff_is_assistance_unit_member: true}
+      p2: {age: 8, takes_up_ssi_if_eligible: false, person_id: 2, parent_1_id: 1, tn_ff_is_assistance_unit_member: true}
+      p3: {age: 70, takes_up_ssi_if_eligible: false, person_id: 3, own_children_in_household: 1, pension_income: 18000,
+        tn_ff_is_assistance_unit_member: false}
+    spm_units:
+      g1:
+        members: [p1, p2, p3]
+    households:
+      g1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output: {tn_ff: 4116}
+
+- name: Penalized earner beside an unrelated family with no parent details.
+  period: 2026
+  input:
+    people:
+      p1: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 5, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p2: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 5, tn_ff_is_assistance_unit_member: true}
+      p3: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p4: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p5: {age: 6, takes_up_ssi_if_eligible: false, person_id: 5, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p6: {age: 6, takes_up_ssi_if_eligible: false, person_id: 6, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p7: {age: 6, takes_up_ssi_if_eligible: false, person_id: 7, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p8: {age: 35, takes_up_ssi_if_eligible: false, tn_ff_is_assistance_unit_member: true}
+      p9: {age: 5, takes_up_ssi_if_eligible: false, tn_ff_is_assistance_unit_member: true}
+      p10: {age: 8, takes_up_ssi_if_eligible: false, tn_ff_is_assistance_unit_member: true}
+    spm_units:
+      g1:
+        members: [p1, p2, p3, p4, p5, p6, p7]
+      g2:
+        members: [p8, p9, p10]
+    households:
+      g1:
+        members: [p1, p2, p3, p4, p5, p6, p7]
+        state_code: TN
+      g2:
+        members: [p8, p9, p10]
+        state_code: TN
+  output:
+    tn_ff: [0, 4644]
+
+- name: Penalized earner beside an unrelated family with explicit defaults.
+  period: 2026
+  input:
+    people:
+      p1: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 5, employment_income: 36000,
+        tn_ff_is_assistance_unit_member: false}
+      p2: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 5, tn_ff_is_assistance_unit_member: true}
+      p3: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p4: {age: 6, takes_up_ssi_if_eligible: false, person_id: 4, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p5: {age: 6, takes_up_ssi_if_eligible: false, person_id: 5, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p6: {age: 6, takes_up_ssi_if_eligible: false, person_id: 6, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p7: {age: 6, takes_up_ssi_if_eligible: false, person_id: 7, parent_1_id: 2, tn_ff_is_assistance_unit_member: true}
+      p8: {age: 35, takes_up_ssi_if_eligible: false, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0,
+        child_support_received: 0, is_in_secondary_school: false, receives_ssi: false, tn_ff_is_assistance_unit_member: true}
+      p9: {age: 5, takes_up_ssi_if_eligible: false, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0,
+        child_support_received: 0, is_in_secondary_school: false, receives_ssi: false, tn_ff_is_assistance_unit_member: true}
+      p10: {age: 8, takes_up_ssi_if_eligible: false, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0,
+        child_support_received: 0, is_in_secondary_school: false, receives_ssi: false, tn_ff_is_assistance_unit_member: true}
+    spm_units:
+      g1:
+        members: [p1, p2, p3, p4, p5, p6, p7]
+      g2:
+        members: [p8, p9, p10]
+    households:
+      g1:
+        members: [p1, p2, p3, p4, p5, p6, p7]
+        state_code: TN
+      g2:
+        members: [p8, p9, p10]
+        state_code: TN
+  output:
+    tn_ff: [0, 4644]
+
+- name: Relative outside the group and a penalized parent identified by a count.
+  period: 2026
+  input:
+    people:
+      p1: {age: 65, takes_up_ssi_if_eligible: false, person_id: 1, employment_income: 19200, tn_ff_is_assistance_unit_member: false}
+      p2: {age: 5, takes_up_ssi_if_eligible: false, person_id: 2, tn_ff_is_assistance_unit_member: true}
+      p3: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, employment_income: 19200, tn_ff_is_assistance_unit_member: false,
+        own_children_in_household: 1}
+      p4: {age: 6, takes_up_ssi_if_eligible: false, person_id: 2, tn_ff_is_assistance_unit_member: true}
+      p5: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, employment_income: 0, tn_ff_is_assistance_unit_member: false,
+        own_children_in_household: 1}
+      p6: {age: 6, takes_up_ssi_if_eligible: false, person_id: 2, tn_ff_is_assistance_unit_member: true}
+    spm_units:
+      g1:
+        members: [p1, p2]
+      g2:
+        members: [p3, p4]
+      g3:
+        members: [p5, p6]
+    households:
+      g1:
+        members: [p1, p2]
+        state_code: TN
+      g2:
+        members: [p3, p4]
+        state_code: TN
+      g3:
+        members: [p5, p6]
+        state_code: TN
+  output:
+    tn_ff: [4128, 0, 2928]
+
+- name: A parent omitted from the child IDs stays in the group despite the other count.
+  period: 2026
+  input:
+    people:
+      p1: {age: 36, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 1}
+      p2: {age: 36, takes_up_ssi_if_eligible: false, person_id: 2, own_children_in_household: 2}
+      p3: {age: 6, takes_up_ssi_if_eligible: false, person_id: 3, parent_2_id: 2}
+    spm_units:
+      g1:
+        members: [p1, p2, p3]
+    households:
+      g1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output: {tn_ff: 4644}

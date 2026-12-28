@@ -17,7 +17,9 @@ class tn_ff_is_assistance_unit_member(Variable):
         "Enter false for a relative who declines to join or lives beside a "
         "parent, a student who will not graduate before 19, or a penalized "
         "parent. For a penalized parent also enter own_children_in_household "
-        "or a parent ID on the child to distinguish the parent from a relative."
+        "or a parent ID on the child to distinguish the parent from a relative. "
+        "If a grandmother counts her grown daughter, enter the grandmother's "
+        "person ID as a parent ID on the daughter."
     )
     defined_for = StateCode.TN
     reference = (

@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.tn.dhs.ff._assistance_unit import (
     is_dependent_child,
     outside_relative,
     receives_ssi,
+    unnamed_parent,
 )
 
 
@@ -17,7 +18,8 @@ def income_sources(person, period, parameters):
     parent = adult_parent(person, period, child)
     status = person("is_citizen_or_legal_immigrant", period.this_year)
     ssi = receives_ssi(person, period)
-    full = member | (parent & status & ~ssi)
+    penalized = (parent | unnamed_parent(person, period, child, parent)) & ~member
+    full = member | (penalized & status & ~ssi)
     relative = outside_relative(person, period, child, parent)
     deem = ~member & ~child & ~ssi & ~relative & ~status
     return full, deem, child

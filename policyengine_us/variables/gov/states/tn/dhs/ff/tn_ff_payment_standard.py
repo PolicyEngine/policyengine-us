@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.tn.dhs.ff._assistance_unit import (
     is_dependent_child,
     is_caretaker,
     receives_ssi,
+    unnamed_parent,
 )
 
 
@@ -49,7 +50,10 @@ class tn_ff_payment_standard(Variable):
             & ~receives_ssi(person, period)
             & ~person("tn_ff_is_assistance_unit_member", period)
         )
-        relative_only = ~spm_unit.any(parent) & spm_unit.any(excluded_relative)
+        possible = unnamed_parent(person, period, child, parent)
+        relative_only = ~spm_unit.any(parent | possible) & spm_unit.any(
+            excluded_relative
+        )
         child_only = ~has_caretaker & (spm_unit.any(ssi_caretaker) | relative_only)
         qualifies = older_caretakers | child_only
         supplement = p.dgpa.amount.calc(unit_size)

@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
+    possible_parent,
 )
 
 
@@ -30,6 +31,25 @@ def adult_parent(person, period, child):
     return ~child & is_parent_of_child_in_spm_unit(person, period.this_year, child)
 
 
+def unnamed_parent(person, period, child, parent):
+    # A single ID can leave the other parent unidentified, even when
+    # the named parent lives elsewhere.
+    year = period.this_year
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    one_parent = (first != 0) ^ (second != 0)
+    candidate = ~child & ~parent & possible_parent(person, year)
+    candidate &= person.spm_unit.any(child & one_parent)
+
+    # A parent’s own parent or grown child remains a relative.
+    units = person.spm_unit.reference_entity.members_entity_id
+    for index in co_resident_parent_indices(person, year):
+        local = (index >= 0) & (units[index] == units)
+        candidate &= ~(local & parent[index])
+        candidate[index[local & parent]] = False
+    return candidate
+
+
 def outside_relative(person, period, child, parent):
     # Only explicit links within the unit or a count covering every
     # nonparent can distinguish these relatives from a second parent.
@@ -37,7 +57,7 @@ def outside_relative(person, period, child, parent):
     units = unit.reference_entity.members_entity_id
     count = person("own_children_in_household", period.this_year)
     accounted_for = unit.any(parent & (count >= unit.sum(~parent)))
-    related = accounted_for.copy()
+    related = accounted_for & ~unnamed_parent(person, period, child, parent)
     for index in co_resident_parent_indices(person, period.this_year):
         local = (index >= 0) & (units[index] == units)
         related |= local & parent[index]
