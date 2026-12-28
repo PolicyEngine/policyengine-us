@@ -113,3 +113,16 @@
     is_ssi_eligible: true
     ssi: 30
     vt_aabd: 49.93
+
+- name: SSI continues for a temporary stay in a public medical facility
+  period: 2026-01
+  input:
+    age: 70
+    ssi_in_public_institution_full_month: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_temporary_institutionalization_applies: true
+  output:
+    # 20 CFR 416.211(a)(1) is subject to 416.212, so the bar does not apply.
+    # The full individual rate of $994 continues, minus $0 income.
+    is_ssi_eligible: true
+    ssi: 994
