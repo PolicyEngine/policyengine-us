@@ -1167,9 +1167,12 @@
       parent: *no_ssi
       student: {<<: *low_wages, ssi: 9_600}
   output:
+    # 22VAC40-295-30(C): the parent stays eligible for one person's needs, and the
+    # child's income stays out. The parent's $100 of support is for that child.
+    # 12 x ($366 - $0) = $4,392.
     va_tanf_is_dependent_child: {2026-01: [false, true]}
-    va_tanf_eligibility: {2026-01: false}
-    va_tanf: 0
+    va_tanf_eligibility: {2026-01: true}
+    va_tanf: 4_392
 
 - name: Arlington applies the strict child-only screen before the payment minimum
   period: 2026
@@ -1214,3 +1217,31 @@
     va_tanf_unearned_income_before_deductions: {2026-01: 120}
     va_tanf_child_support_disregard: {2026-01: 20}
     va_tanf: {2026-01: 266}
+
+- name: Support for a child on SSI stays out, support for the other child counts
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_household_head: true}
+      only_child1: {age: 10, ssi: 9_600, child_support_received: 3_600}
+      parent2: {age: 35, is_household_head: true}
+      ssi_child2: {age: 10, ssi: 9_600, child_support_received: 3_600}
+      child2: {age: 8}
+      parent3: {age: 35, is_household_head: true}
+      ssi_child3: {age: 10, ssi: 9_600}
+      child3: {age: 8, child_support_received: 3_600}
+    spm_units: &support_units
+      one: {members: [parent1, only_child1]}
+      two: {members: [parent2, ssi_child2, child2]}
+      three: {members: [parent3, ssi_child3, child3]}
+    tax_units: *support_units
+    families: *support_units
+    households:
+      one: {members: [parent1, only_child1], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      two: {members: [parent2, ssi_child2, child2], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      three: {members: [parent3, ssi_child3, child3], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The parent alone: 12 x $366 = $4,392. Parent and child: 12 x $489 = $5,868.
+    # With $300 a month for the child without SSI: 12 x ($489 - ($300 - $100)) = $3,468.
+    va_tanf_child_support_received: {2026-01: [0, 0, 300]}
+    va_tanf: [4_392, 5_868, 3_468]
