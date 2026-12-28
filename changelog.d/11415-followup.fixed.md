@@ -1,0 +1,1 @@
+Correct DC child care subsidy eligibility for families with children outside care, separately filing caregivers, offsetting business losses, part-time students, TANF enrollment, continuing job search and parents under 20. Restore the pre-2015 activity test.

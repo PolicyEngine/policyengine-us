@@ -1,0 +1,733 @@
+# Developing center, full-time traditional care, no copay. Ten days a month
+# at $98.65 for a toddler or $36.74 for a school-age child, for 12 months.
+- name: Only the school child attends
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 30000}
+      mother:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        employment_income: {2026: 0}
+      infant:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 0}
+      school_child:
+        age: {2026: 8}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, infant, school_child], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, infant, school_child]}
+    spm_units:
+      family:
+        members: [grandmother, mother, infant, school_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}
+  output:
+    dc_ccsp: 4408.8
+
+- name: A teen with an infant outside care cannot waive the income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 150000}
+      mother:
+        age: {2026: 19}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        employment_income: {2026: 0}
+      infant:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 0}
+      school_child:
+        age: {2026: 8}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, infant, school_child], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, infant, school_child]}
+    spm_units:
+      family:
+        members: [grandmother, mother, infant, school_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}
+  output:
+    dc_ccsp: 0
+
+- name: Both children attend and both parents work
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 30000}
+      mother:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        employment_income: {2026: 1000}
+      infant:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+      school_child:
+        age: {2026: 8}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, infant, school_child], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, infant, school_child]}
+    spm_units:
+      family:
+        members: [grandmother, mother, infant, school_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 48000}
+  output:
+    dc_ccsp: 16246.8
+
+- name: Spouse filing separately
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        person_id: {2026: 2}
+        employment_income: {2026: 24000}
+      other:
+        age: {2026: 35}
+        person_id: {2026: 1}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+        parent_2_id: {2026: 99}
+    households:
+      home: {members: [parent, other, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, toddler]}
+      separate: {members: [other]}
+    spm_units:
+      family:
+        members: [parent, other, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    marital_units:
+      couple: {members: [parent, other]}
+      child: {members: [toddler]}
+  output:
+    dc_ccsp: 0
+
+- name: Other parent reports the only child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        person_id: {2026: 2}
+        employment_income: {2026: 24000}
+      other:
+        age: {2026: 35}
+        person_id: {2026: 1}
+        own_children_in_household: {2026: 1}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [parent, other, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, toddler]}
+      separate: {members: [other]}
+    spm_units:
+      family:
+        members: [parent, other, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 0
+
+- name: Unrelated single filer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        person_id: {2026: 2}
+        employment_income: {2026: 24000}
+      other:
+        age: {2026: 35}
+        person_id: {2026: 1}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [parent, other, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, toddler]}
+      separate: {members: [other]}
+    spm_units:
+      family:
+        members: [parent, other, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 11838
+
+- name: Grandparent reports only the grown child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        person_id: {2026: 2}
+        employment_income: {2026: 24000}
+      other:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        own_children_in_household: {2026: 1}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [parent, other, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, toddler]}
+      separate: {members: [other]}
+    spm_units:
+      family:
+        members: [parent, other, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 11838
+
+- name: Wages alongside a business loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 16000}
+      mother:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        employment_income: {2026: 3500}
+        self_employment_income: {2026: -4500}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 11838
+
+- name: A business loss alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 16000}
+      mother:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        self_employment_income: {2026: -4500}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 0
+
+- name: Part-time college
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 16000}
+      mother:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        is_part_time_college_student: {2026: true}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 11838
+
+- name: TANF enrollment for January only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 16000}
+      mother:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+        is_tanf_enrolled: {2026-01: true}
+  output:
+    dc_ccsp: 986.5
+
+- name: No qualifying activity for the named parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 16000}
+      mother:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 0
+
+- name: Still nineteen all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 16000}
+      mother:
+        age: {2026: 19}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        monthly_age: {2026-01: 19.5, 2026-02: 19.5, 2026-03: 19.5, 2026-04: 19.5, 2026-05: 19.5, 2026-06: 19.5, 2026-07: 19.5, 2026-08: 19.5, 2026-09: 19.5, 2026-10: 19.5, 2026-11: 19.5, 2026-12: 19.5}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 11838
+
+- name: Twentieth birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 16000}
+      mother:
+        age: {2026: 20}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 0
+
+- name: Job search through December for a single parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 2}
+        dc_ccsp_receives_unemployment_insurance: {2026-01: true, 2026-02: true, 2026-03: true}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+        dc_ccsp_child_in_approved_period: {2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      home: {members: [mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [mother, toddler]}
+    spm_units:
+      family:
+        members: [mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 11838
+
+- name: Job search through December for a dependent parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {2026: 55}
+        person_id: {2026: 1}
+        employment_income: {2026: 16000}
+      mother:
+        age: {2026: 22}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+        dc_ccsp_receives_unemployment_insurance: {2026-01: true, 2026-02: true, 2026-03: true}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+        dc_ccsp_child_in_approved_period: {2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      home: {members: [grandmother, mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, toddler]}
+    spm_units:
+      family:
+        members: [grandmother, mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 11838
+
+- name: A gap ends the approval even if the flag resumes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        dc_ccsp_receives_unemployment_insurance: {2026-01: true, 2026-02: true, 2026-03: true}
+      toddler:
+        age: {2026: 1}
+        childcare_attending_days_per_month: {2026: 10}
+        dc_ccsp_child_in_approved_period: {2026-04: true, 2026-06: true}
+    households:
+      home: {members: [mother, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [mother, toddler]}
+    spm_units:
+      family:
+        members: [mother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: {2026-04: 986.50, 2026-05: 0, 2026-06: 0}
+
+- name: Ordinary working parent without links
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 24000}
+      toddler:
+        age: {2026: 1}
+        childcare_attending_days_per_month: {2026: 10}
+    households:
+      home: {members: [parent, toddler], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, toddler]}
+    spm_units:
+      family:
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+  output:
+    dc_ccsp: 11838
+
+- name: Linked and unlinked families use their own caregiver evidence
+  period: 2026-01
+  input:
+    people:
+      worker: {age: {2026: 30}, person_id: {2026: 1}, employment_income: {2026: 24000}}
+      friend: {age: {2026: 35}, person_id: {2026: 2}}
+      child: {age: {2026: 1}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      head: {age: {2026: 30}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}}
+      toddler: {age: {2026: 1}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}}
+    households:
+      first: {members: [worker, friend, child], state_code: {2026: DC}}
+      second: {members: [head, toddler], state_code: {2026: DC}}
+    tax_units:
+      first: {members: [worker, child]}
+      separate: {members: [friend]}
+      second: {members: [head, toddler]}
+    spm_units:
+      first: {members: [worker, friend, child]}
+      second: {members: [head, toddler]}
+  output:
+    dc_ccsp_caregiver: [true, false, false, true, false]
+    dc_ccsp_qualified_activity_eligible: [true, false]
+
+- name: Before modeled child ages use the working tax head
+  period: 2014-01
+  input:
+    people:
+      head: {age: {2014: 50}, person_id: {2014: 1}, employment_income: {2014: 16000}}
+      parent: {age: {2014: 22}, person_id: {2014: 2}, is_tax_unit_dependent: {2014: true}}
+      child: {age: {2014: 1}, person_id: {2014: 3}, parent_1_id: {2014: 2}}
+    households:
+      home: {members: [head, parent, child], state_code: {2014: DC}}
+    tax_units:
+      family: {members: [head, parent, child]}
+    spm_units:
+      family: {members: [head, parent, child]}
+  output:
+    dc_ccsp_qualified_activity_eligible: true
+
+- name: September benefits cannot carry into October 2024
+  period: 2024-10
+  input:
+    people:
+      parent:
+        age: {2024: 30}
+        dc_ccsp_receives_unemployment_insurance: {2024-09: true}
+      child:
+        age: {2024: 1}
+        dc_ccsp_child_in_approved_period: {2024-10: true}
+    households:
+      home: {members: [parent, child], state_code: {2024: DC}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+  output:
+    dc_ccsp_qualified_activity_eligible: {2024-09: false, 2024-10: false}
+
+- name: October 2024 job search followed by 24 consecutive approved months
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2024: 30, 2025: 31, 2026: 32}
+        dc_ccsp_receives_unemployment_insurance: {2024-10: true}
+      child:
+        age: {2024: 1, 2025: 2, 2026: 3}
+        dc_ccsp_child_in_approved_period:
+          2024-11: true
+          2024-12: true
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+    households:
+      home: {members: [parent, child], state_code: {2024: DC, 2025: DC, 2026: DC}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+  output:
+    dc_ccsp_qualified_activity_eligible: {2026-10: true, 2024-10: true, 2024-11: true}
+
+- name: A prior search cannot qualify the other caregiver
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        dc_ccsp_receives_unemployment_insurance: {2026-01: true}
+      spouse:
+        age: {2026: 32}
+        is_full_time_student: {2026: false}
+      child:
+        age: {2026: 1}
+        dc_ccsp_child_in_approved_period: {2026-02: true}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, spouse, child]}
+    spm_units:
+      family:
+        members: [parent, spouse, child]
+        dc_ccsp_eligible: {2026-01: true}
+  output:
+    dc_ccsp_qualified_activity_eligible: false
+
+- name: A search in a month of ineligibility cannot carry forward
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        dc_ccsp_receives_unemployment_insurance: {2026-01: true}
+      child:
+        age: {2026: 1}
+        dc_ccsp_child_in_approved_period: {2026-02: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        dc_ccsp_eligible: {2026-01: false}
+  output:
+    dc_ccsp_qualified_activity_eligible: false
+
+- name: With no days entered both children's linked parents count
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: {2026: 55}, person_id: {2026: 1}, employment_income: {2026: 30000}}
+      mother: {age: {2026: 22}, person_id: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      child: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      infant: {age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 2}}
+    households:
+      home: {members: [grandmother, mother, child, infant], state_code: {2026: DC}}
+    tax_units:
+      family: {members: [grandmother, mother, child, infant]}
+    spm_units:
+      family: {members: [grandmother, mother, child, infant]}
+  output:
+    dc_ccsp_caregiver: [true, true, false, false]
+    dc_ccsp_qualified_activity_eligible: false
