@@ -197,9 +197,10 @@ class ri_ui(Variable):
     waiting-week waiver.
 
     Years before 2025: the minimum wage and the lowest weekly amount start in
-    2025, and the highest weekly amount starts in July 2024. The model uses
-    these first values for earlier years too, so its results for 2015 to 2024
-    don't follow the amounts of those years.
+    2025, the highest weekly amount starts in July 2024, and the rules for
+    earnings in a claimed week start in May 2021. The model uses these first
+    values for earlier years too, so its results for 2015 to 2024 don't follow
+    the amounts of those years.
 
     Microsimulation limitation: second-highest quarter wages default to
     unreported. Other wage and claim-history inputs default to zero or false

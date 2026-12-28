@@ -10,7 +10,7 @@ class us_govt_interest_person(Variable):
     documentation = (
         "Interest on U.S. government obligations such as U.S. savings bonds, U.S. "
         "Treasury bills, and U.S. government certificates, allocated to each person. "
-        "Montana subtracts only interest that is in federal income. If federal income "
-        "leaves out some of the interest because it paid for higher education, enter "
-        "that part in us_bonds_for_higher_ed too."
+        "From 2024, Montana's subtraction counts only interest that is in federal "
+        "income. If federal income leaves out some of the interest because it paid "
+        "for higher education, enter that part in us_bonds_for_higher_ed too."
     )
