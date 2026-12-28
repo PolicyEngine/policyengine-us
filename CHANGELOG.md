@@ -1,3 +1,34 @@
+## [2.286.38] - 2026-12-28
+
+### Fixed
+
+- Use a child's September age for the Illinois CCAP Table B minimum age through May when that age is entered, and the age in the month of care when it isn't.
+- Kentucky CCAP now splits one bill for a family's child care among the children who attend, instead of all children, when calculating reimbursement. That includes a disabled or court-supervised 18-year-old who lives with a younger child. If a child in care is outside the program, the bill is still split among all children.
+- Applied Montana's qualifying active-duty military pay subtraction beginning in tax year 2024 and preserved the federal taxable Social Security amount.
+- Apply Texas's zero-allotment SNAP eligibility rule to households of three or more. Texas CEAP now counts SNAP receipt instead of SNAP eligibility: receipt in every month qualifies a household, and receipt in no month doesn't.
+- Corrected Wisconsin Works applicant eligibility for families in multi-household calculations and for residents authorized to work by status, the infant and at-risk pregnancy grants, and the selection of whose hours determine Community Service Job payments.
+- Alaska child care assistance now excludes a grandparent or other relative when each eligible child's parent entries identify a resident adult parent and the relative is outside the family. In 2027, a parent earning $84,000 with a grandparent earning $12,000 gets $2,700 less a year, and a parent earning $30,000 with a grandparent earning $60,000 gets $6,900 more. Without parent entries, everyone in the SPM unit still counts, so the first household keeps $2,700 a year it should not receive.
+- Enable Covered Connecticut premium assistance for the full calendar years 2023 through 2025, and pay it only for members who meet the statute's age, family and Medicaid rules and, outside 2026 and 2027, only with a silver plan.
+- Use the applicant's own Medicaid modified adjusted gross income, including the applicant's own untaxed Social Security, to determine Illinois Family Planning Program eligibility.
+- Charge Indiana Hoosier Healthwise Package C premiums above, not at, 150%, 175%, 200% and 225% of the poverty line, and none for March 2020 through July 2024, when the state had paused them.
+- Add Missouri's month-by-month MHF parent income limit for 2014 on, including the January-March tables, the table's $386 for three people from April 2017 and the July 2021 move to adult expansion. The yearly limit for three people in 2017 falls from $387 to $386 a month. No other yearly limit changes.
+
+
+## [2.286.37] - 2026-12-28
+
+### Changed
+
+- Raised Minnesota Supplemental Aid's assistance standards for January 2027: by the full SSI cost-of-living increase for people who live alone (for example, from $1,582 to $1,635 a month for a couple) and by two thirds of it, an estimate until the state publishes its list, for people who live with others. Raised the personal needs allowance to $137 and the representative payee fee to $59. When no living arrangement is entered, spouses who live together in the community and both qualify now get the couple standard instead of two individual standards. Two groups keep their earlier amounts: couples who share the home only with people of other SPM units, from 2018 on, and couples without an arrangement in a simulation where somebody else has one entered.
+
+### Fixed
+
+- Minnesota Supplemental Aid uses the lower standard for living with others when no living arrangement is entered and somebody besides the spouse shares the household, or the person's federal SSI living arrangement is another person's household. From 2018, when only people of other SPM units share the home, such as roommates, the aid stays as it was until `mn_msa_living_arrangement` says whether the person is a separate household, with a lease of their own and separate meals. The aid also stays as it was for people without an arrangement in a simulation where somebody else has one entered. From 2019, somebody with SSI of their own counts as living alone in a household marked `is_homeless`, a blind child with a parent included, unless SSI pays the reduced rate for another person's household. Two groups have the same entries as other people who live with others. Until `mn_msa_living_arrangement` is entered for them, their aid can be further from the law than before. The first is people on SSI who live with others because of a declared disaster: by up to $972 a year for one person and $1,332 for a couple without fees, $1,656 and $2,748 with a payee's fee for each, or $2,252.40 and $5,148 with a guardian's fee too. They are few: [FEMA approved 3,074 applications for aid](https://www.fema.gov/disaster/4797) after Minnesota's floods of June 2024. The second is couples on the program without a break since before 1994: by up to $3,156 a year at SSI's reduced rate in another person's household, and up to $180 alone in their home. [In December 2010](https://www.lrl.mn.gov/docs/2016/other/160964.pdf#page=5) 2,019 of the program's 29,442 households had received the aid for 17 years or more without a break. Every couple from before 1994 was among them, and no other can join.
+- Minnesota Supplemental Aid requires net income below the standard for everyone, in whole cents. Income exactly at the standard no longer counts as eligible.
+- Minnesota Supplemental Aid counts the federal SSI rate less $20 as the income of somebody who gets SSI and no longer adds their other income, such as Social Security or a pension. In a Medicaid facility it counts the $30 rate alone. A recipient whose spouse doesn't qualify is measured against the rate for one person, also when SSI counts part of the spouse's income. Neither rule applies yet where the arrangement isn't settled: in homes shared only with people of other SPM units, from 2018 on, and for people without an arrangement in a simulation where somebody else has one entered. There the aid stays as it was.
+- Apply Roth catch-up by plan using prior-year sponsor wages and multiemployer relief. Preserve solo 401(k) room after 403(b) long-service deferrals, exclude required Roth catch-up from self-employed deductions, and update the 2027 deferral limits and wage threshold.
+- Added Minnesota Supplemental Aid's assistance standards for each January from 2012 to 2023, worked out from the SSI rates. The model used the 2011 standards in those years. Also added the state's 2025 standard of $1,293.67 for couples who live with others and have been on the program since before 1994.
+
+
 ## [2.286.36] - 2026-12-27
 
 ### Fixed
