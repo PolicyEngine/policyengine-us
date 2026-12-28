@@ -119,7 +119,7 @@
   input:
     people:
       filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
-      workshop: &parent
+      workshop: &parent_premium
         age: 70
         is_tax_unit_dependent: true
         is_parent_of_filer_or_spouse: true
@@ -127,7 +127,7 @@
         pre_tax_health_insurance_premiums: 350
         is_permanently_and_totally_disabled: true
         sheltered_workshop_pay: 450
-      other: {<<: *parent, sheltered_workshop_pay: 800}
+      other: {<<: *parent_premium, sheltered_workshop_pay: 800}
     marital_units:
       filer_unit: {members: [filer]}
       workshop_unit: {members: [workshop]}
@@ -146,7 +146,7 @@
   input:
     people:
       filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
-      tie: &parent
+      tie: &parent_gift
         age: 70
         is_tax_unit_dependent: true
         is_parent_of_filer_or_spouse: true
@@ -154,7 +154,7 @@
         social_security_retirement: 22_327.12
         tax_exempt_interest_income: 17_841.61
         charitable_cash_donations_50_pct_orgs: 300
-      below: {<<: *parent, employment_income: 1_531.60}
+      below: {<<: *parent_gift, employment_income: 1_531.60}
     marital_units:
       filer_unit: {members: [filer]}
       tie_unit: {members: [tie]}
