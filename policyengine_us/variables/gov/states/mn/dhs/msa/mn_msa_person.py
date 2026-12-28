@@ -106,6 +106,17 @@ class mn_msa_person(Variable):
             + max_(couple_special_needs - max_(couple_ssi_countable - standard, 0), 0)
             * special_needs_share
         )
+        # CM 0020.21 and 20 CFR 416.414: Minnesota can recognize a
+        # facility stay even when federal SSI still uses a community rate.
+        federal = person("ssi_federal_living_arrangement", period)
+        state_only_facility = (
+            is_medicaid_facility
+            & ~unsettled
+            & person("is_in_medicaid_facility", period.this_year)
+            & (federal != federal.possible_values.MEDICAL_TREATMENT_FACILITY)
+        )
+        facility_rate = parameters(period).gov.ssa.ssi.amount.medical_facility
+        ssi_fbr = where(state_only_facility, facility_rate, ssi_fbr)
         individual_ssi_countable = max_(
             ssi_fbr + where(unsettled, raw_unearned, 0) - disregard, 0
         )
@@ -158,4 +169,8 @@ class mn_msa_person(Variable):
             is_couple, couple_non_ssi_supplement, individual_non_ssi_supplement
         )
 
-        return where(receives_ssi, ssi_track, non_ssi_track)
+        # At the facility rate, own income exhausts facility SSI.
+        use_ssi = receives_ssi & (
+            ~state_only_facility | (individual_non_ssi_countable < facility_rate)
+        )
+        return where(use_ssi, ssi_track, non_ssi_track)
