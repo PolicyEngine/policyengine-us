@@ -583,6 +583,9 @@ NO_RAILROAD_INCOME = {
     "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
     # Reads the disability benefit only to infer that a parent is incapacitated.
+    _STATE_CODE + "nc/ncdhhs/scca/entry/"
+    "nc_scca_child_caretaker_need_eligible.py": SIGNAL,
+    # Reads the disability benefit only to infer that a parent is incapacitated.
     _STATE_CODE + "nd/dhs/tanf/eligibility/"
     "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
