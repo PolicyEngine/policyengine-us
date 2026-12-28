@@ -283,3 +283,187 @@
         state_code: CA
   output:
     is_medicaid_eligible: [false, false, true]
+
+# ACWDL 26-01: ceil(21,640 / 12) = 1,804. At 213%, $3,842.52 rounds
+# up to $3,843, covering $46,110 / 12 = $3,842.50. Medicaid qualifies
+# the infant for WIC despite income above the ordinary WIC threshold.
+- name: California infant with employer coverage qualifies for Medicaid and WIC
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 36
+        employment_income: 46_110
+        has_esi: true
+      infant:
+        person_id: 2
+        parent_1_id: 1
+        age: 0
+        has_esi: true
+    households:
+      household:
+        members: [parent, infant]
+        state_code: CA
+    tax_units:
+      tax_unit:
+        members: [parent, infant]
+    families:
+      family:
+        members: [parent, infant]
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      infant_unit:
+        members: [infant]
+  output:
+    is_medicaid_eligible: [false, true]
+    wic: [0, 2_237.20]
+
+# ceil(21,640 / 12) = 1,804. ceil(1,804 x 2.13) = 3,843. 46_116 / 12 = 3,843.00.
+- name: CA infant age 0 with ESI at 46,116 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 0
+    medicaid_household_size: 2
+    medicaid_household_income: 46_116
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: true
+
+# ceil(21,640 / 12) = 1,804. ceil(1,804 x 2.13) = 3,843. 46_116.12 / 12 = 3,843.01.
+- name: CA infant age 0 with ESI at 46,116.12 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 0
+    medicaid_household_size: 2
+    medicaid_household_income: 46_116.12
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: false
+
+# ceil(21,640 / 12) = 1,804. ceil(1,804 x 1.47) = 2,652. 31_818 / 12 = 2,651.50.
+- name: CA young child age 1 with ESI at 31,818 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 1
+    medicaid_household_size: 2
+    medicaid_household_income: 31_818
+    has_esi: true
+  output:
+    is_young_child_for_medicaid_fc: true
+
+# ceil(21,640 / 12) = 1,804. ceil(1,804 x 1.47) = 2,652. 31_824 / 12 = 2,652.00.
+- name: CA young child age 1 with ESI at 31,824 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 1
+    medicaid_household_size: 2
+    medicaid_household_income: 31_824
+    has_esi: true
+  output:
+    is_young_child_for_medicaid_fc: true
+
+# ceil(21,640 / 12) = 1,804. ceil(1,804 x 1.47) = 2,652. 31_824.12 / 12 = 2,652.01.
+- name: CA young child age 1 with ESI at 31,824.12 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 1
+    medicaid_household_size: 2
+    medicaid_household_income: 31_824.12
+    has_esi: true
+  output:
+    is_young_child_for_medicaid_fc: false
+
+# ceil(21,640 / 12) = 1,804. ceil(1,804 x 1.38) = 2,490. 29_874 / 12 = 2,489.50.
+- name: CA older child age 9 with Marketplace at 29,874 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 29_874
+    has_marketplace_health_coverage_at_interview: true
+  output:
+    is_older_child_for_medicaid_fc: true
+
+# ceil(21,640 / 12) = 1,804. ceil(1,804 x 1.38) = 2,490. 29_880 / 12 = 2,490.00.
+- name: CA older child age 9 with Marketplace at 29,880 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 29_880
+    has_marketplace_health_coverage_at_interview: true
+  output:
+    is_older_child_for_medicaid_fc: true
+
+# ceil(21,640 / 12) = 1,804. ceil(1,804 x 1.38) = 2,490. 29_880.12 / 12 = 2,490.01.
+- name: CA older child age 9 with Marketplace at 29,880.12 annually in 2026
+  period: 2026
+  input:
+    state_code: CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 29_880.12
+    has_marketplace_health_coverage_at_interview: true
+  output:
+    is_older_child_for_medicaid_fc: false
+
+# ceil(21,150 / 12) = 1,763. 1,763 x 2.13 = 3,755.19 -> 3,756. 45_072 / 12 = 3,756.00.
+- name: CA infant age 0 with ESI at 45,072 annually in 2025
+  period: 2025
+  input:
+    state_code: CA
+    age: 0
+    medicaid_household_size: 2
+    medicaid_household_income: 45_072
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: true
+
+# ceil(21,150 / 12) = 1,763. 1,763 x 2.13 = 3,755.19 -> 3,756. 45_072.12 / 12 = 3,756.01.
+- name: CA infant age 0 with ESI at 45,072.12 annually in 2025
+  period: 2025
+  input:
+    state_code: CA
+    age: 0
+    medicaid_household_size: 2
+    medicaid_household_income: 45_072.12
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: false
+
+# SC rounds once: ceil(21,640 x 1.99 / 12) = 3,589. 43_068 / 12 = 3,589.00.
+- name: SC infant age 0 with ESI at 43,068 annually in 2026
+  period: 2026
+  input:
+    state_code: SC
+    age: 0
+    medicaid_household_size: 2
+    medicaid_household_income: 43_068
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: true
+
+# SC rounds once: ceil(21,640 x 1.99 / 12) = 3,589. 43_068.12 / 12 = 3,589.01.
+- name: SC infant age 0 with ESI at 43,068.12 annually in 2026
+  period: 2026
+  input:
+    state_code: SC
+    age: 0
+    medicaid_household_size: 2
+    medicaid_household_income: 43_068.12
+    has_esi: true
+  output:
+    is_infant_for_medicaid_fc: false

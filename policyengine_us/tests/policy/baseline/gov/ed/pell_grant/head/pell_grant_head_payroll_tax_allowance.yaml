@@ -34,3 +34,56 @@
     filing_status: SINGLE
   output:
     pell_grant_head_payroll_tax_allowance: 0
+
+- name: Use 2022 earnings for the 2024 award
+  period: 2024
+  input:
+    employment_income: {2022: 160_000, 2024: 160_000}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # 160,000 x 1.45% + (147,000 or 160,000) x 6.2%.
+    pell_grant_head_payroll_tax_allowance: 11434
+
+- name: Use 2024 earnings for the 2024 award
+  period: 2024
+  input:
+    employment_income: {2022: 160_000, 2024: 160_000}
+  output:
+    # 160,000 x 1.45% + (147,000 or 160,000) x 6.2%.
+    pell_grant_head_payroll_tax_allowance: 12240
+
+- name: Each payroll line is in whole dollars with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    employment_income:
+      2022: [41_000, 41_250, 41_250]
+      2024: [41_000, 41_250, 41_250]
+    pell_grant_uses_second_preceding_tax_year: [true, true, false]
+  output:
+    # 41,000 x 1.45% = 594.50, so 595. 41,000 x 6.2% = 2,542.
+    # 41,250 x 1.45% = 598.125, so 598. 41,250 x 6.2% = 2,557.50, so 2,558.
+    # Without that year: 41,250 x 7.65%.
+    pell_grant_head_payroll_tax_allowance: [3_137, 3_156, 3_155.625]
+
+- name: Three decimals first, then whole dollars
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    employment_income: {2024: [34_931, 34_930], 2026: [34_931, 34_930]}
+    pell_grant_uses_second_preceding_tax_year: [true, true]
+  output:
+    # 34,931 x 1.45% = 506.4995, so 506.500 and then 507. 34,930 x 1.45% =
+    # 506.485, so 506. The second line is 2,165.72 and 2,165.66, so 2,166.
+    pell_grant_head_payroll_tax_allowance: [2_673, 2_672]
+
+- name: The 2023-24 formula does not read the second preceding tax year
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    age: {2021: [33, 33], 2023: [35, 35]}
+    employment_income: {2021: [10_000, 10_000], 2023: [40_010, 40_010]}
+    pell_grant_uses_second_preceding_tax_year: [true, false]
+  output:
+    # 40,010 x 7.65%, with its cents.
+    pell_grant_head_payroll_tax_allowance: [3_060.765, 3_060.765]
