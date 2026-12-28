@@ -108,10 +108,12 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # out if the parent gets SSI and the entries show who the parents are. A
         # count of 0 is an answer only if somebody else at home has a count.
         own_children = person("own_children_in_household", year)
-        is_parent = person("is_parent", year)
+        # An explicit is_parent in another home can replace inferred
+        # values with false. Preserve this family's own links and counts.
+        is_parent = person("is_parent", year) | parent | (own_children > 0)
         counted = home.any(~child & (own_children > 0))
         if has_input_for_period(person.simulation, "is_parent", year):
-            counted = counted | home.any(~child & is_parent)
+            counted = counted | home.any(~child & person("is_parent", year))
         no_parent = others_named | (counted & ~is_parent & (own_children == 0))
         stranger = (
             head_or_spouse
@@ -181,9 +183,48 @@ class dc_tanf_is_assistance_unit_member(Variable):
             )
             savings = where(total > 0, rest, savings)
 
-        def payment(size):
-            table = p.standard_payment
-            return table.amount[np.clip(size, 0, table.max_unit_size).astype(int)]
+        # A pooled amount replaces the individual accounts for both units.
+        over_limit = np.round(savings, 2) > limits.standard
+        enrolled = home("is_tanf_enrolled", period)
+        work = p.work_requirement
+        age = person("age_in_month", period)
+        exempt = (age > work.work_exempted.elderly_age_threshold) | person(
+            "is_full_time_college_student", period
+        )
+        infant = age < work.work_exempted.infant_age_threshold
+        care = home("dc_tanf_childcare_deduction", period)
+        table = p.standard_payment
+
+        def grant(members, resources, rate):
+            """Monthly payment for a proposed unit, before choosing membership."""
+            size = home.sum(members)
+            standard = table.amount[np.clip(size, 0, table.max_unit_size).astype(int)]
+            heads = members & head_or_spouse
+            joint = person.tax_unit.any(heads & ~person("is_tax_unit_head", period))
+            infant_exempt = ~joint & home.any(infant & (~gac_child | ~enrolled))
+            required = work.required_hours
+            youngest = home.min(where(gac_child & enrolled, np.inf, age))
+            enough = where(
+                home.sum(heads) > 1,
+                home.sum(heads * hours) >= required.two_parents.amount,
+                hours >= required.single_parent.amount.calc(youngest),
+            )
+            fails = home.any(heads & ~exempt & ~infant_exempt & ~enough)
+            limit = where(
+                home.any(members & higher_limit),
+                limits.elderly_disabled,
+                limits.standard,
+            )
+            own_support = home.sum(support * members) / 12
+            outside_support = (
+                home.sum(support * (~members & receives_ssi & ~child & head_or_spouse))
+                / 12
+            )
+            counted = home.sum(income.astype(np.float64) * members) - own_support
+            counted = counted + max_(own_support + outside_support - disregard, 0)
+            net = max_(standard - max_(counted - care, 0), 0)
+            eligible = (np.round(resources, 2) <= limit) & (enrolled | ~fails)
+            return where(eligible, net * where(fails, 1 - rate, 1), 0)
 
         # Everybody together can be over the limit too, with the savings of people on SSI.
         savings_of_ssi = accounts * (receives_ssi & ~gac_child)
@@ -194,24 +235,35 @@ class dc_tanf_is_assistance_unit_member(Variable):
         )
         savings_of_all = np.round(savings + home.sum(savings_of_ssi), 2)
         all_over_limit = savings_of_all > limit_of_all
-        # The model still pays for a relative who is in the unit. If the person on SSI may
-        # be a relative too, no grant is nearer to the law once the unit without the
-        # first relative would get less than that relative adds.
-        unit_size = home.sum(~outside)
-        # By law an adult who claims only an unrelated child isn't in this unit. If only
-        # that adult's income matters, everybody together is nearer to the law once it is
-        # above the middle of the two payments, less the payment without that adult.
+        # Compare with the grant if the possible relative were left out.
+        # Keep the smaller unit on ties and when it already pays nothing.
+        smaller = ~outside
+        larger = ~gac_child
+        without_relative = smaller & ~unknown
+        regular = work.sanction.rate
+        small_grant = grant(smaller, savings, regular)
+        large_grant = grant(larger, savings_of_all, regular)
+        target = grant(
+            without_relative,
+            savings - home.sum(accounts * (unknown & smaller)),
+            regular,
+        )
         claims_other = unknown & head_or_spouse & person.tax_unit.any(gac_child)
-        both_payments = payment(home.sum(~gac_child)) + payment(unit_size)
-        nearer_above = both_payments / 2 - payment(home.sum(~outside & ~unknown))
-        matters = matters & (receives_ssi | ~claims_other | (income > nearer_above))
-        added = payment(unit_size) - payment(unit_size - 1)
-        left = payment(unit_size - 1) - home.sum(income * ~outside)
+        closer = abs(large_grant - target) < abs(small_grant - target)
+        # With no countable income of the separate filer, restoring the
+        # SSI parent would offset nothing. Otherwise compare both grants.
+        only_other_claims = home.any(claims_other) & ~home.any(
+            unknown & ~receives_ssi & ~claims_other
+        )
+        filer_income = home.any(claims_other & (income > 0))
+        matters = matters & (
+            ~only_other_claims | (filer_income & (small_grant > 0) & closer)
+        )
         savings_count = (
             unknown_adult
             & home.any(unknown & (savings_of_ssi > 0))
             & all_over_limit
-            & (left < added)
+            & closer
         )
 
         # A relative who claims a child is in the unit only on request (4-205.15(d)).
@@ -225,50 +277,33 @@ class dc_tanf_is_assistance_unit_member(Variable):
         other_adult = ~child & ~claims & ~stranger
         returns = home.sum(claims & person("is_tax_unit_head", period))
         with_ids = related_child & has_parent_ids(person, year)
-        entered = person("is_parent", year) | with_ids
+        entered = is_parent | with_ids
         several = (home.sum(related_child) > 1) & (
             (returns > 1) | home.any((other_adult & old_enough) | entered)
         )
         pregnant = person("is_pregnant", year) & other_adult & ~parent & ~receives_ssi
         two_families = (several & ~one_family) | home.any(pregnant)
-        work = p.work_requirement
-        exempt_age = work.work_exempted.elderly_age_threshold
-        few_hours = (
-            home.sum(head_or_spouse * hours) < work.required_hours.two_parents.amount
-        )
-        heads = head_or_spouse & ~stranger
-        exempt = (person("age_in_month", period) > exempt_age) | person(
-            "is_full_time_college_student", period
-        )
-        meets_rule = ~few_hours | ~home.any(heads & ~exempt)
-        enrolled = home("is_tanf_enrolled", period)
-        # With the work sanction, everybody together can get less than the smaller unit
-        # with another adult in it who may be a relative (dc_tanf_work_sanction_rate).
-        # If everybody together is over the savings limit, the larger unit gets nothing,
-        # and the person on SSI stays out. The same goes if the others are over it by
-        # themselves: they get nothing, and that person's higher limit isn't theirs.
+        # A separate filer may be the second parent when the child names
+        # only the parent on SSI. A sanction alone cannot put both in the unit.
         other_filer = (
             unknown & ~receives_ssi & head_or_spouse & ~person.tax_unit.any(child)
         )
-        infant = (
-            person("age_in_month", period) < work.work_exempted.infant_age_threshold
+        linked_only = (
+            home.any(parent & receives_ssi)
+            & home.any(other_filer & old_enough & ~others_named)
+            & ~home.any(parent & ~receives_ssi)
         )
-        exempt_alone = home.any(other_filer & exempt) & ~home.any(
-            heads & ~receives_ssi & ~exempt
-        )
-        cut = where(exempt_alone, 0, work.sanction.rate)
-        earlier_cut = dc_tanf_earlier_sanction_rate(parameters, period)
+        early = dc_tanf_earlier_sanction_rate(parameters, period)
+        sanctioned_grant = grant(larger, savings_of_all, early)
         sanction_unknown = (
             enrolled
-            & ~meets_rule
             & ~home.any(infant)
             & home.any(other_filer)
+            & ~linked_only
             & ~all_over_limit
             & ~over_limit
-            & (
-                payment(home.sum(~gac_child)) * (1 - earlier_cut)
-                < payment(unit_size) * (1 - cut)
-            )
+            & (sanctioned_grant < small_grant)
+            & (abs(sanctioned_grant - target) < abs(small_grant - target))
         )
         unsettled = home.any(child) & (
             (unknown_adult & home.any(matters))
