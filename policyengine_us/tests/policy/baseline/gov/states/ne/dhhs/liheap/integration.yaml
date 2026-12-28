@@ -601,7 +601,7 @@
 
 # 33,000.06 + 5,000.17 + 100.08 + 2,879.69 = 40,980.00, exactly the FY2027 three-person limit.
 # A cent more of wages is over it.
-- name: Case 25, three retirement incomes and wages at the income limit and a cent over it.
+- name: Case 25, a pension, Social Security, interest and wages at the income limit and a cent over it.
   period: 2027
   input:
     people:
