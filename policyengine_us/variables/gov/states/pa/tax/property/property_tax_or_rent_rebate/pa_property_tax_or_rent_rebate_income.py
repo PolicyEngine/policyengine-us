@@ -193,6 +193,10 @@ class pa_property_tax_or_rent_rebate_income(Variable):
                 # income counts gains before losses.
                 - gross_capital_gains(person, period)
                 + max_(0, person("capital_gains", period))
+                # Section 1303 counts "All income from whatever source
+                # derived". The dependent's gross income leaves out these
+                # benefits. A filer's are in adjusted_gross_income.
+                + max_(0, person("taxable_dependent_care_benefits", period))
                 + person_adjustment
             )
         annual_income = where(
