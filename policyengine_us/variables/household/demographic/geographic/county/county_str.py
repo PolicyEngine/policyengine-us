@@ -67,19 +67,23 @@ def entered_county_str(household, period):
     from_fips = county_str_by_fips().reindex(fips).fillna("UNKNOWN")
     entered = prefer(from_fips.to_numpy(dtype=str), "UNKNOWN")
 
+    # Calculate both names even if nobody entered one. Core then records that
+    # this result depends on them, and drops it when a branch adds a county.
+    county = np.asarray(household("county", year).decode_to_str()).astype(str)
+    names = np.asarray(household("county_str", year))
+
     county_supplied = has_input_for_period(simulation, "county", year)
     if simulation.is_over_dataset:
         holder = simulation.get_holder("county")
         county_supplied |= bool(holder.get_input_periods(simulation.branch_name))
     if county_supplied:
-        county = np.asarray(household("county", year).decode_to_str()).astype(str)
         entered = prefer(county, entered)
 
     if has_input_for_period(simulation, "county_str", year):
         # Core can store text as UTF-8 bytes, which numpy reads as ASCII.
         names = [
             name.decode("utf-8") if isinstance(name, bytes) else str(name)
-            for name in np.asarray(household("county_str", year))
+            for name in names
         ]
         known = [name if name in County.__members__ else "UNKNOWN" for name in names]
         entered = prefer(np.array(known, dtype=str), entered)
