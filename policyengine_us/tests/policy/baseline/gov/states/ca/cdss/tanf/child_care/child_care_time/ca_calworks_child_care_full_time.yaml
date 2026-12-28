@@ -1,0 +1,56 @@
+# Care of 25 or more hours a week is full-time from March 2024 (Child Care
+# Bulletin 24-04, pages 2 and 3).
+- name: One child's weekly hours leave another child's daily schedule alone.
+  period: 2026-01
+  input:
+    people:
+      five_days_of_five_hours:
+        age: 3
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 5
+      four_days_of_six_hours:
+        age: 3
+        childcare_days_per_week: 4
+        childcare_hours_per_day: 6
+      weekly_hours:
+        age: 3
+        childcare_hours_per_week: 24
+      days_a_month:
+        age: 3
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 6
+      no_hours:
+        age: 3
+        childcare_days_per_week: 5
+    households:
+      household:
+        members: [five_days_of_five_hours, four_days_of_six_hours, weekly_hours, days_a_month, no_hours]
+        state_code: CA
+  output:
+    # 25, 24, 24, 120 / 4.33 = 27.7 and 0 hours a week.
+    ca_calworks_child_care_full_time: [true, false, false, true, false]
+
+- name: The daily schedule sets the ceiling beside a child with weekly hours.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      scheduled:
+        age: 3
+        ca_calworks_child_care_child_age_eligible: true
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 5
+      weekly_hours:
+        age: 3
+        ca_calworks_child_care_child_age_eligible: true
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        childcare_hours_per_week: 24
+    households:
+      household:
+        members: [scheduled, weekly_hours]
+        state_code: CA
+        county: FRESNO_COUNTY_CA
+  output:
+    # Fresno center, ages two through five, weekly: full-time and part-time.
+    ca_calworks_child_care_payment_standard: [260.08, 167.70]
