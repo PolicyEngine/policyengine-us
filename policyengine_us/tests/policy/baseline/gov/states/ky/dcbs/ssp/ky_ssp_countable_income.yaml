@@ -738,3 +738,55 @@
   output:
     # ($2,000 - $65) / 2 - $497 - ($497 - $100) = $73.50.
     ky_ssp_countable_income: [73.50, 0, 0]
+
+- name: KY excludes student wages despite a spouse's $2400 farm loss.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        employment_income: 9_600
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        farm_operations_income: -2400
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      home:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    # All twelve $800 months fit within the $9,730 annual exclusion.
+    ky_ssp_countable_income: [0, 0]
+
+- name: KY excludes student wages despite a spouse's $4800 farm loss.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        employment_income: 9_600
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        farm_operations_income: -4800
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      home:
+        members: [applicant, spouse]
+        state_code: KY
+  output:
+    # All twelve $800 months fit within the $9,730 annual exclusion.
+    ky_ssp_countable_income: [0, 0]

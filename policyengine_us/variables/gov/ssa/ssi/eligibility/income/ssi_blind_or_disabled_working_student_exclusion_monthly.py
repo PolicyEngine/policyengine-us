@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
+    supplied_budget_value,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
     monthly_input,
@@ -9,6 +10,27 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclu
     ssi_earned_in_month,
     ssi_student_exclusion,
 )
+
+
+def state_student_exclusion(person, period, parameters, earnings):
+    """Apply the monthly and remaining annual limits to a state's own earnings."""
+    supplied = supplied_budget_value(
+        person,
+        period,
+        "ssi_blind_or_disabled_working_student_exclusion_monthly",
+        "ssi_blind_or_disabled_working_student_exclusion",
+    )
+    if supplied is not None:
+        return supplied
+    eligible = person(
+        "is_ssi_blind_or_disabled_working_student_exclusion_eligible", period.this_year
+    )
+    return ssi_student_exclusion(
+        person,
+        period,
+        parameters,
+        lambda month: where(eligible, max_(0, earnings(month)), 0),
+    )
 
 
 def ssi_budget_earned_in_month(person, month):

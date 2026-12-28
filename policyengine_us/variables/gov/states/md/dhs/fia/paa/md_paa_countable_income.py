@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
+    state_student_exclusion,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
@@ -25,8 +28,13 @@ class md_paa_countable_income(Variable):
         # COMAR 07.03.07.07 and .08 apply the disregards to the individual's
         # own income. The assistance unit contains one person.
         earned = ssi_earned_income_before_nese_deduction(person, period, parameters)
-        student_exclusion = person(
-            "ssi_blind_or_disabled_working_student_exclusion", period
+        student_exclusion = state_student_exclusion(
+            person,
+            period,
+            parameters,
+            lambda month: ssi_earned_income_before_nese_deduction(
+                person, month, parameters
+            ),
         )
         adjusted_earned = max_(earned - student_exclusion, 0)
         # COMAR 07.03.07.07 B(10) counts "dividends, interest", which SSI

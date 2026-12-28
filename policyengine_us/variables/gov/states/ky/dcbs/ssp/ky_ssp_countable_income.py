@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
+    state_student_exclusion,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
     supplied_budget_value,
@@ -36,9 +39,15 @@ class ky_ssp_countable_income(Variable):
     def formula(person, period, parameters):
         # Kentucky applies the $65 and half-earnings exclusions to its own
         # earnings under 921 KAR 2:015 §8. It skips the $20 general exclusion.
+        student_exclusion = state_student_exclusion(
+            person,
+            period,
+            parameters,
+            lambda month: person("ky_ssp_earned_income", month),
+        )
         earned = max_(
             _ssi_couple_income(person, period, "ky_ssp_earned_income")
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - student_exclusion,
             0,
         )
         unearned = (
@@ -55,7 +64,7 @@ class ky_ssp_countable_income(Variable):
         year = period.this_year
         is_eligible_individual = person("is_ssi_eligible_individual", year)
         spousal_deemed = _ky_ssp_spouse_deemed_income(
-            person, period, parameters, is_eligible_individual
+            person, period, parameters, is_eligible_individual, student_exclusion
         )
 
         both_eligible = person("ssi_couple_computation_applies", period)
@@ -74,7 +83,9 @@ class ky_ssp_countable_income(Variable):
         )
 
 
-def _ky_ssp_spouse_deemed_income(person, period, parameters, is_eligible_individual):
+def _ky_ssp_spouse_deemed_income(
+    person, period, parameters, is_eligible_individual, student_exclusion
+):
     supplied = supplied_budget_value(
         person,
         period,
@@ -149,8 +160,7 @@ def _ky_ssp_spouse_deemed_income(person, period, parameters, is_eligible_individ
         # As in SSI, the claimant's own student wages stay out of both budgets.
         individual_earned=max_(
             0,
-            person("ky_ssp_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+            person("ky_ssp_earned_income", period) - student_exclusion,
         ),
         spouse_earned=spouse_earned,
         spouse_unearned=spouse_unearned,
