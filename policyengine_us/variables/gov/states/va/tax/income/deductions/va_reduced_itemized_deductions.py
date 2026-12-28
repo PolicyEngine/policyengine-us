@@ -18,6 +18,8 @@ class va_reduced_itemized_deductions(Variable):
         "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf#page=1",
         # 2025 Limited Itemized Deduction Worksheet.
         "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/schedule-2025.pdf#page=2",
+        # 2026 Schedule A and its worksheets, PDF pages 1-2.
+        "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2026/schedule-2026.pdf#page=1",
     )
     defined_for = StateCode.VA
 

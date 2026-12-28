@@ -26,12 +26,19 @@ class ia_itemized_deductions_reduction(Variable):
         deductions = tax_unit("ia_itemized_deductions_pre_limitation", period)
         # IA 104 line 2: Iowa income tax on federal Schedule A line 5a, without
         # the school district and EMS surtaxes. The model takes the state
-        # share of the reported or calculated line 5a amount.
+        # share of the reported or calculated line 5a amount. Filers who took the
+        # federal standard deduction complete the worksheet "as if they had
+        # itemized deductions on their federal returns" (701 IAC 41.11(1)).
         iowa_income_tax = line_5a_state_income_tax(tax_unit, period)
         # IA 104 line 4: medical expenses, investment interest, and casualty,
-        # theft and gambling losses, which section 68(c) leaves unlimited.
+        # theft and gambling losses, which section 68(c) leaves unlimited. The
+        # medical amount is Iowa Schedule A line 3.
         p_fed = parameters(period).gov.irs.deductions.itemized.limitation
-        excluded = add(tax_unit, period, p_fed.excluded_deductions)
+        excluded = (
+            add(tax_unit, period, p_fed.excluded_deductions)
+            + tax_unit("ia_medical_expense_deduction", period)
+            - tax_unit("medical_expense_deduction", period)
+        )
         # IA 104 lines 3 and 5. Lines 3 to 11 run in float64, so float32 error
         # can't move line 18 across a half.
         reducible = max_(0, deductions + iowa_income_tax - excluded).astype(np.float64)

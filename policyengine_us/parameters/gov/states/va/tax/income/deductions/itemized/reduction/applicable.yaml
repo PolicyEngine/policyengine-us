@@ -13,12 +13,29 @@ values:
     - claim_of_right_deduction
     # Already reduced by the federal AGI floor; zero from 2018.
     - misc_deduction
-  2026-01-01:
-    - medical_expense_deduction
+  # Schedule A has had line 5c, personal property taxes, since 2019.
+  # PolicyEngine applies the Schedule A worksheet from 2024.
+  2024-01-01:
+    - va_medical_expense_deduction
     - interest_deduction
-    - charitable_deduction
+    - va_charitable_deduction
     - real_estate_taxes
-    - casualty_loss_deduction
+    - personal_property_tax_deduction
+    - va_casualty_loss_deduction
+    - va_capped_state_and_local_sales_or_income_tax
+    # Schedule A line 16a, gambling losses.
+    - wagering_losses_deduction
+    # Schedule A line 16b, other itemized deductions.
+    - claim_of_right_deduction
+    # Already reduced by the federal AGI floor; zero from 2018.
+    - misc_deduction
+  2026-01-01:
+    - va_medical_expense_deduction
+    - interest_deduction
+    - va_charitable_deduction
+    - real_estate_taxes
+    - personal_property_tax_deduction
+    - va_casualty_loss_deduction
     - va_capped_state_and_local_sales_or_income_tax
     # Schedule A line 16a, gambling losses.
     - wagering_losses_deduction
