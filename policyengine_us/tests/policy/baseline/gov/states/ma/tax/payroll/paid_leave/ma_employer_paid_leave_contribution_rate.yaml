@@ -183,3 +183,24 @@
   output:
     # (24 * 20,000 / 4 + min(1,000,000 / 4, 132,900)) * 0.372% = 940.788.
     employer_total_additional_state_payroll_tax: 940.788
+
+- name: Massachusetts estimates 2019 PFML from gross payroll with default headcount.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_total_payroll_tax_gross_wages: 4_000_000
+  output:
+    # The default 100 workers exceed the threshold. 4,000,000 / 4 * 0.00372 = 3,720.
+    employer_total_additional_state_payroll_tax: 3_720
+
+- name: Massachusetts caps the 2019 gross payroll estimate for 25 workers.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employer_total_payroll_tax_gross_wages: 15_000_000
+  output:
+    # min(15,000,000 / 4, 25 * 132,900) * 0.00372 = 12,359.70.
+    employer_total_additional_state_payroll_tax: 12_359.70
