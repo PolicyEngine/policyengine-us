@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class medicaid_household_income_member(Variable):
@@ -17,15 +18,15 @@ class medicaid_household_income_member(Variable):
     reference = "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)"
 
     def formula(person, period, parameters):
+        in_parents_household = person("medicaid_non_filer_child_age_eligible", period)
         # A dependent on a parent's filed return is in that parent's household.
-        on_parents_return = (
-            person("medicaid_claimed_by_parent_in_tax_unit", period)
-            & person.tax_unit("medicaid_expects_to_file", period)
-            & ~person("medicaid_has_known_claiming_tax_unit", period)
-        )
-        in_parents_household = (
-            person("medicaid_non_filer_child_age_eligible", period) | on_parents_return
-        )
+        # Who files can't be worked out before the first modeled year.
+        if period.start.year >= FIRST_MODELED_YEAR:
+            in_parents_household = in_parents_household | (
+                person("medicaid_claimed_by_parent_in_tax_unit", period)
+                & person.tax_unit("medicaid_expects_to_file", period)
+                & ~person("medicaid_has_known_claiming_tax_unit", period)
+            )
         excluded = in_parents_household & ~person(
             "medicaid_person_is_required_to_file", period
         )

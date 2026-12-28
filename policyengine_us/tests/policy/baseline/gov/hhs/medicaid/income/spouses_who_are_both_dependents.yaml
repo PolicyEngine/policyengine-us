@@ -521,3 +521,31 @@
     medicaid_claimed_by_parent_in_tax_unit: [false, true, true, false]
     medicaid_household_size: [2, 3, 3, 2]
     medicaid_household_income: [28_000, 28_000, 40_000, 40_000]
+
+- name: "2014, with the person's income and filing duty entered: the income counts, and nothing asks who files."
+  period: 2014
+  input:
+    people:
+      person: {age: 32, person_id: 1, tax_unit_role_input: HEAD, medicaid_magi_person: 2_100, medicaid_person_is_required_to_file: false}
+    tax_units:
+      return: {members: [person]}
+    households:
+      household: {members: [person], state_code: OH}
+  output:
+    medicaid_household_income_member: [2_100]
+
+- name: "2014, a parent and a dependent of 20 with the same entries: both incomes count, as before."
+  period: 2014
+  input:
+    people:
+      parent: {age: 46, tax_unit_role_input: HEAD, medicaid_magi_person: 28_000, medicaid_person_is_required_to_file: true}
+      child: {age: 20, tax_unit_role_input: DEPENDENT, medicaid_magi_person: 2_100, medicaid_person_is_required_to_file: false}
+    tax_units:
+      return: {members: [parent, child]}
+    marital_units:
+      parent_alone: {members: [parent]}
+      child_alone: {members: [child]}
+    households:
+      household: {members: [parent, child], state_code: OH}
+  output:
+    medicaid_household_income_member: [28_000, 2_100]
