@@ -15,7 +15,7 @@
 # https://www.govinfo.gov/content/pkg/USCODE-2021-title47/html/USCODE-2021-title47-chap16.htm
 
 # No legacy qualification premise; B/12 = 100; 12 × 30 = 360.
-- name: "Case 1, A new non-Tribal household receives twelve 2022 ACP funding months."
+- name: A new non-Tribal household receives twelve 2022 ACP funding months
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -28,7 +28,7 @@
     acp: 360
 
 # No legacy qualification premise; B/12 = 100; 12 × 75 = 900.
-- name: "Case 2, A new Tribal household receives twelve 2022 ACP funding months."
+- name: A new Tribal household receives twelve 2022 ACP funding months
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -41,7 +41,7 @@
     acp: 900
 
 # EBB funded months 0; ACP 12 × 30 = 360.
-- name: "Case 3, A regular non-Tribal household retains the full 2023 ACP maximum."
+- name: A regular non-Tribal household retains the full 2023 ACP maximum
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -54,7 +54,7 @@
     acp: 360
 
 # EBB funded months 0; ACP 12 × 75 = 900.
-- name: "Case 4, A Tribal household retains the full 2023 ACP maximum."
+- name: A Tribal household retains the full 2023 ACP maximum
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -67,7 +67,7 @@
     acp: 900
 
 # B/12 = 20; 12 × 20 = 240.
-- name: "Case 5, ACP covers a lower uniform service cost throughout 2023."
+- name: ACP covers a lower uniform service cost throughout 2023
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -80,7 +80,7 @@
     acp: 240
 
 # B/12 = 100; Jan–Apr 4 × 30 = 120; May 14; Jun–Dec 0; total 134.
-- name: "Case 6, A non-Tribal household has four full and one partial 2024 funding month."
+- name: A non-Tribal household has four full and one partial 2024 funding month
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -93,7 +93,7 @@
     acp: 134
 
 # B/12 = 100; Jan–Apr 4 × 75 = 300; May 35; total 335.
-- name: "Case 7, A Tribal household has four full and one partial 2024 funding month."
+- name: A Tribal household has four full and one partial 2024 funding month
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -106,7 +106,7 @@
     acp: 335
 
 # B/12 = 10; four full months × 10 plus May 10 = 50, not annual 120.
-- name: "Case 8, ACP covers only five months of a ten-dollar uniform 2024 cost."
+- name: ACP covers only five months of a ten-dollar uniform 2024 cost
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -119,7 +119,7 @@
     acp: 50
 
 # B/12 = 20; Jan–Apr 4 × 20 = 80; May 14; total 94.
-- name: "Case 9, The May cap binds below a twenty-dollar non-Tribal monthly cost."
+- name: The May cap binds below a twenty-dollar non-Tribal monthly cost
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -132,7 +132,7 @@
     acp: 94
 
 # B/12 = 20; Jan–Apr 4 × 20 plus May 20 = 100.
-- name: "Case 10, A lower Tribal monthly cost binds in every funded 2024 month."
+- name: A lower Tribal monthly cost binds in every funded 2024 month
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -145,7 +145,7 @@
     acp: 100
 
 # B/12 = 50; Jan–Apr 4 × 50 = 200; May 35; total 235.
-- name: "Case 11, The May Tribal cap binds below a fifty-dollar monthly cost."
+- name: The May Tribal cap binds below a fifty-dollar monthly cost
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -158,7 +158,7 @@
     acp: 235
 
 # No funded EBB or ACP month after May 2024.
-- name: "Case 12, The closed funding calendar provides no 2025 subsidy."
+- name: The closed funding calendar provides no 2025 subsidy
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -171,7 +171,7 @@
     acp: 0
 
 # No funded EBB or ACP month after May 2024.
-- name: "Case 13, The closed funding calendar provides no 2026 Tribal subsidy."
+- name: The closed funding calendar provides no 2026 Tribal subsidy
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -189,7 +189,7 @@
 # This conditional integration does not assert that 10000 equals the historical 2022 FPG
 # or compute Lifeline payment. Other qualification/gross-income components are explicit
 # zero premises. The supplied flag stipulates prior enrollment.
-- name: "Case 14, Conditional annual earnings qualify an enrolled household without a legacy reduction."
+- name: Conditional annual earnings qualify an enrolled household without a legacy reduction
   period: 2022
   input:
     age: 30
@@ -261,7 +261,7 @@
 # Only funded legacy Jan–Feb slots suppress ACP; ten remaining months × 30 = 300.
 # Forced EBB 1 is a reported/compatibility proxy, not a computed or legally certified
 # EBB payment. EBB is not asserted and no joint conservation claim applies.
-- name: "Case 15, A forced annual EBB proxy suppresses ACP only in funded EBB months in 2022."
+- name: A forced annual EBB proxy suppresses ACP only in funded EBB months in 2022
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -275,7 +275,7 @@
 # No funded EBB slot exists; all 12 ACP months × 30 = 360 despite the forced proxy.
 # Forced EBB 1 is a reported/compatibility proxy, not a computed or legally certified
 # EBB payment. EBB is not asserted and no joint conservation claim applies.
-- name: "Case 16, A forced annual EBB proxy suppresses ACP only in funded EBB months in 2023."
+- name: A forced annual EBB proxy suppresses ACP only in funded EBB months in 2023
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -289,7 +289,7 @@
 # No funded EBB slot exists; 4 × 30 + 14 = 134 despite the forced proxy.
 # Forced EBB 1 is a reported/compatibility proxy, not a computed or legally certified
 # EBB payment. EBB is not asserted and no joint conservation claim applies.
-- name: "Case 17, A forced annual EBB proxy suppresses ACP only in funded EBB months in 2024."
+- name: A forced annual EBB proxy suppresses ACP only in funded EBB months in 2024
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -304,7 +304,7 @@
 # Core annual output conversion, not a June funded payment.
 # YEAR flow requests use annual output conversion. Requested months do not reconstruct
 # actual monthly receipts.
-- name: "Case 18, Monthly requests divide the annual output and do not report actual monthly receipt."
+- name: Monthly requests divide the annual output and do not report actual monthly receipt
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -323,7 +323,7 @@
 # The FCC combines December 31 through January 31 discounts under January 2022's
 # cap (DA 21-1654, paragraphs 7-8). Stipulate ACP qualification and compute both
 # cash outputs; EBB ineligibility cannot create a 2021 ACP funding month.
-- name: "Case 19, An otherwise qualified household without EBB has no 2021 ACP funding month."
+- name: An otherwise qualified household without EBB has no 2021 ACP funding month
   period: 2021
   absolute_error_margin: 0.01
   input:

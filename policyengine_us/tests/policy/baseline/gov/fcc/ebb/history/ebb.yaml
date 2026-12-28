@@ -15,7 +15,7 @@
 # https://www.govinfo.gov/content/pkg/USCODE-2021-title47/html/USCODE-2021-title47-chap16.htm
 
 # No funded EBB or ACP month before the 2021 launches.
-- name: "Case 1, The FCC funds no 2017 service months for either program."
+- name: The FCC funds no 2017 service months for either program
   period: 2017
   absolute_error_margin: 0.01
   input:
@@ -28,7 +28,7 @@
     acp: 0
 
 # Both regular funding calendars are inactive.
-- name: "Case 2, The FCC funds no 2018 Tribal service months for either program."
+- name: The FCC funds no 2018 Tribal service months for either program
   period: 2018
   absolute_error_margin: 0.01
   input:
@@ -41,7 +41,7 @@
     acp: 0
 
 # Both regular funding calendars are inactive.
-- name: "Case 3, The FCC funds no 2019 service months for either program."
+- name: The FCC funds no 2019 service months for either program
   period: 2019
   absolute_error_margin: 0.01
   input:
@@ -54,7 +54,7 @@
     acp: 0
 
 # Both regular funding calendars are inactive.
-- name: "Case 4, The FCC funds no 2020 Tribal service months for either program."
+- name: The FCC funds no 2020 Tribal service months for either program
   period: 2020
   absolute_error_margin: 0.01
   input:
@@ -67,7 +67,7 @@
     acp: 0
 
 # B/12 = 100; May–December 8 × 50 = 400; ACP has no separate 2021 slot.
-- name: "Case 5, EBB covers eight 2021 months at the regular non-Tribal maximum."
+- name: EBB covers eight 2021 months at the regular non-Tribal maximum
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -80,7 +80,7 @@
     acp: 0
 
 # B/12 = 100; May–December 8 × 75 = 600; ACP 0.
-- name: "Case 6, EBB covers eight 2021 months at the Tribal maximum."
+- name: EBB covers eight 2021 months at the Tribal maximum
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -93,7 +93,7 @@
     acp: 0
 
 # B/12 = 20; eight funded months × 20 = 160, not the full annual 240.
-- name: "Case 7, EBB covers only eight months of a lower uniform 2021 service cost."
+- name: EBB covers only eight months of a lower uniform 2021 service cost
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -106,7 +106,7 @@
     acp: 0
 
 # B/12 = 100; legacy Jan–Feb 2 × 50 = 100; ACP Mar–Dec 10 × 30 = 300.
-- name: "Case 8, A qualified legacy household receives two EBB and ten ACP funding months."
+- name: A qualified legacy household receives two EBB and ten ACP funding months
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -119,7 +119,7 @@
     acp: 300
 
 # B/12 = 100; both caps are 75, so EBB 0 and ACP 12 × 75 = 900.
-- name: "Case 9, An enrolled Tribal household at both caps receives twelve ACP months."
+- name: An enrolled Tribal household at both caps receives twelve ACP months
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -132,7 +132,7 @@
     acp: 900
 
 # B/12 = 40; EBB 2 × 40 = 80; ACP 10 × 30 = 300; combined 380 ≤ 480.
-- name: "Case 10, A legacy household pays less than the EBB cap but more than the ACP cap."
+- name: A legacy household pays less than the EBB cap but more than the ACP cap
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -145,7 +145,7 @@
     acp: 300
 
 # B/12 = 50; both discounts are 50, so EBB 0 and ACP 12 × 50 = 600.
-- name: "Case 11, An enrolled Tribal household below both caps receives twelve ACP months."
+- name: An enrolled Tribal household below both caps receives twelve ACP months
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -161,7 +161,7 @@
 # Both discounts are 20, so EBB 0 and ACP 12 × 20 = 240.
 # Lifeline 120 is a stipulated intermediate benefit; its derivation/actual receipt is
 # not tested.
-- name: "Case 12, Lifeline reduces the annual cost before both transition components."
+- name: Lifeline reduces the annual cost before both transition components
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -176,7 +176,7 @@
     acp: 240
 
 # The selected nonnegative domain floors B at 0; both computed payments 0.
-- name: "Case 13, A negative intermediate annual cost cannot create a negative subsidy."
+- name: A negative intermediate annual cost cannot create a negative subsidy
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -189,7 +189,7 @@
     acp: 0
 
 # B/12 = 0; each computed payment 0.
-- name: "Case 14, A zero annual service cost leaves both payments at zero."
+- name: A zero annual service cost leaves both payments at zero
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -203,7 +203,7 @@
 
 # B/12 = 1/12; eight funded months give 8/12 = 2/3. A monthly cent floor would wrongly
 # give 0.64.
-- name: "Case 15, Uniform allocation retains fractional monthly costs without a cent floor."
+- name: Uniform allocation retains fractional monthly costs without a cent floor
   period: 2021
   absolute_error_margin: 0.000001
   input:
