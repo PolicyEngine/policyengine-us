@@ -42,6 +42,8 @@ def ccap_family(person, period, parameters):
     named = np.zeros(person.count, dtype=bool)
     named[first[child & (first >= 0)]] = True
     named[second[child & (second >= 0)]] = True
+    # Only a parent of another eligible child can be the grandparent here.
+    has_named_parent = ((first >= 0) & named[first]) | ((second >= 0) & named[second])
 
     # 7 AAC 41.013(3): add the other parent of a shared minor once.
     pair = (first >= 0) & (second >= 0) & (first != second)
@@ -92,7 +94,6 @@ def ccap_family(person, period, parameters):
     )
     # 7 AAC 41.013(1): an inactive single adult child and their children
     # form a separate family from the grandparent and their minor children.
-    has_named_parent = ((first >= 0) & named[first]) | ((second >= 0) & named[second])
     separate = (
         settled & named & adult & has_named_parent & ~co_parent & (spouse < 0) & ~joint
     )
