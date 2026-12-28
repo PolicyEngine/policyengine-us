@@ -74,12 +74,15 @@ class mn_msa_payment_category(Variable):
                 (apply_housing_standard & is_couple)
                 | (pre_1994_alone & (not has_pre_1994_alone_amount)),
                 pre_1994_with_others & (not has_pre_1994_with_others_amount),
+                # Paid as living alone, on the amounts of unsettled_amounts.
+                living_arrangement == LA.UNSETTLED,
             ],
             [
                 LA.MEDICAID_FACILITY.index,
                 LA.INDIVIDUAL_LIVING_ALONE.index,
                 LA.COUPLE_LIVING_ALONE.index,
                 LA.COUPLE_LIVING_WITH_OTHERS.index,
+                LA.INDIVIDUAL_LIVING_ALONE.index,
             ],
             default=living_arrangement,
         )

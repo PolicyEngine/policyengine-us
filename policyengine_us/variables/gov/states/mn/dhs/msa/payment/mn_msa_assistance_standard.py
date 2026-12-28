@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
+    MNMSALivingArrangement,
+    unsettled_amounts,
+)
 
 
 class mn_msa_assistance_standard(Variable):
@@ -15,4 +19,10 @@ class mn_msa_assistance_standard(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mn.dhs.msa.assistance_standard
-        return p.amount[person("mn_msa_payment_category", period)]
+        unsettled = (
+            person("mn_msa_living_arrangement", period)
+            == MNMSALivingArrangement.UNSETTLED
+        )
+        held = unsettled_amounts(period, parameters).assistance_standard
+        category = person("mn_msa_payment_category", period)
+        return where(unsettled, held.amount[category], p.amount[category])
