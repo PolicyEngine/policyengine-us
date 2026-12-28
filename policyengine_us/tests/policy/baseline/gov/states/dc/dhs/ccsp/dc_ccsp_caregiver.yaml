@@ -720,8 +720,8 @@
     people:
       grandmother: {age: {2026: 55}, person_id: {2026: 1}, employment_income: {2026: 30000}}
       mother: {age: {2026: 22}, person_id: {2026: 2}, is_tax_unit_dependent: {2026: true}}
-      child: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
-      infant: {age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      infant: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 2}}
     households:
       home: {members: [grandmother, mother, child, infant], state_code: {2026: DC}}
     tax_units:
