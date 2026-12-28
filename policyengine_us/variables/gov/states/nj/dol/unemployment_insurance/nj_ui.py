@@ -158,8 +158,10 @@ class nj_ui(Variable):
     describe one claim. For a continuing claim enter the number of days
     before January 1 as a negative unemployment_insurance_benefit_year_start_day.
     Enter unemployment_insurance_benefits_already_paid for weeks ending
-    before January 1. If omitted, no payment is deducted. Count only weeks
-    ending in this calendar year in weeks_unemployed.
+    before January 1. An entered amount, including zero, takes precedence.
+    If omitted, deduct last year's modeled benefit when the start days and
+    weeks entered show the same claim. Otherwise deduct nothing. Count only
+    weeks ending in this calendar year in weeks_unemployed.
     - The claim history does carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a continuing claim,
       keep the history it was filed with, and do not mark the claim's own
@@ -263,8 +265,8 @@ class nj_ui(Variable):
             min_(person("weeks_unemployed", period), remaining),
             0,
         )
-        paid = person("unemployment_insurance_benefits_already_paid", period)
-        balance = max_(maximum_benefit_amount - where(start < 0, max_(paid, 0), 0), 0)
+        paid = person("nj_ui_benefits_already_paid", period)
+        balance = max_(maximum_benefit_amount - paid, 0)
         # § 43:21-3(d)(2) limits the dollar total, not the count of weeks.
         # § 43:21-6(b)(1) lets the division reduce a determination "to avoid
         # payment of benefits for a number of weeks in excess of the maximum

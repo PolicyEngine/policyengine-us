@@ -57,6 +57,9 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "set for one year does not carry over to later years. It is the "
         "benefit year's start, not the day the claim was filed or determined; "
         "a rule the law keys to one of those days needs its own input."
+        " New Jersey counts a negative day back from the first day, uses the "
+        "amounts for the year the claim began, pays only the weeks left of "
+        "the 52 and subtracts prior payments from the maximum (see nj_ui)."
     )
     unit = "day"
     definition_period = YEAR
