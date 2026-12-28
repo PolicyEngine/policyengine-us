@@ -16,16 +16,18 @@ class oh_rss_medicaid_eligible(Variable):
         "for anyone, supply one for everyone that month because omitted people "
         "default to false. Setting medicaid_enrolled or "
         "takes_up_medicaid_if_eligible to false indicates lack of coverage "
-        "and does not establish a denial."
+        "and does not establish a denial. RSS uses this decision from August 1, 2016."
     )
     reference = (
+        "https://web.archive.org/web/20160904235325/http://codes.ohio.gov:80/oac/5160:1-5-01v1",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20201214.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20231201.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20250801.pdf#page=2",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-3-02.4",
     )
 
-    def formula_2020_12_14(person, period, parameters):
+    # The August 2016 rule requires a determination even without enrollment.
+    def formula_2016_08_01(person, period, parameters):
         year = period.this_year
         # Test the ABD pathways directly. An expansion category can take
         # precedence in medicaid_category even when ABD also applies.
