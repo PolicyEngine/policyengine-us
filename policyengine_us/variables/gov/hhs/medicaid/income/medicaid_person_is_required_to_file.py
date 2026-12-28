@@ -109,11 +109,11 @@ class medicaid_person_is_required_to_file(Variable):
         # deductible self-employment tax, and not below zero.
         dependent = magi_dependents(person, period)
         excluded = dependent * person("excluded_medicaid_waiver_payments", period)
-        earned_income = max_(
+        worksheet_income = (
             person("standard_deduction_worksheet_earned_income_person", period)
-            - excluded,
-            0,
+            - excluded
         )
+        earned_income = max_(worksheet_income, 0)
         # Unearned income is gross income other than earned income (IRS Pub.
         # 501, Table 2). Gross income counts each source's positive amount, so
         # subtract those sources' positive amounts: a business loss does not
@@ -187,14 +187,16 @@ class medicaid_person_is_required_to_file(Variable):
             # Section 6012(f)(2)(A): apply the dependent worksheet once to
             # the couple. Round each person's amounts before adding them.
             # Social Security counts as on a joint return, whose base amount
-            # is $32,000, not as on a separate return by each spouse.
+            # is $32,000, not as on a separate return by each spouse. One
+            # spouse's business loss lowers the couple's earned income, as on
+            # the worksheet of a joint return, but not its gross income.
             own_benefits, joint_benefits = own_and_joint_taxable_benefits(
                 person, period, parameters, dependent
             )
             other_gross = np.round(gross_income.astype(np.float64) - own_benefits, 2)
             joint_gross = person.marital_unit.sum(other_gross + joint_benefits)
             joint_earned = person.marital_unit.sum(
-                np.round(earned_income.astype(np.float64), 2)
+                np.round(worksheet_income.astype(np.float64), 2)
             )
             joint_basic = min_(
                 standard.amount.JOINT,

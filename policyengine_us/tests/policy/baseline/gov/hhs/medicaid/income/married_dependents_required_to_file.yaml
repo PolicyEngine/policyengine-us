@@ -1,0 +1,172 @@
+# Two married dependents, 2018 through 2025. Under 26 U.S.C. 6012(f)(2), neither
+# has to file if somebody can claim both and all of these hold:
+#   (A) their combined gross income isn't above the standard deduction of their
+#       joint return,
+#   (B) they share a home at the end of the year,
+#   (C) neither makes a separate return,
+#   (D) neither has unearned income above the dependents' floor.
+# Otherwise each spouse with any gross income has to file, and their income
+# counts on the return of the person who claims them. The joint deduction of
+# dependents is the larger of the floor ($1,350 in 2025) and their earned income
+# plus $450, at most $31,500, plus $1,600 for each spouse who is 65 or older or
+# blind (26 U.S.C. 63(c)(5) and (f)).
+
+# A business or farm loss lowers the earned income of a joint return (Standard
+# Deduction Worksheet for Dependents: Form 1040 line 1z plus Schedule 1, lines 3
+# and 6). Gross income stays without losses. In Ohio, one parent with $28,100 of
+# wages claims A, and the other with $34,400 claims B.
+- name: A spouse's business loss puts wages of $31,400 above the couple's joint deduction.
+  # Earned: $31,400 - $1,800 = $29,600. Deduction: $29,600 + $450 = $30,050.
+  # Gross: $31,400 > $30,050, so A files. B has no gross income.
+  # Count $28,100 + $31,400 = $59,500.
+  period: 2025
+  input: &two_claimants
+    people: &two_claimants_people
+      parent_a: &parent_a {age: 46, employment_income: 28_100, tax_unit_role_input: HEAD}
+      a: {age: 18, employment_income: 31_400, tax_unit_role_input: DEPENDENT}
+      parent_b: &parent_b {age: 48, employment_income: 34_400, tax_unit_role_input: HEAD}
+      b: {age: 18, self_employment_income: -1_800, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit_a: {members: [parent_a, a], filing_status: HEAD_OF_HOUSEHOLD}
+      unit_b: {members: [parent_b, b], filing_status: HEAD_OF_HOUSEHOLD}
+    marital_units:
+      parent_a_alone: {members: [parent_a]}
+      couple: {members: [a, b]}
+      parent_b_alone: {members: [parent_b]}
+    families:
+      family: &all_four {members: [parent_a, a, parent_b, b]}
+    spm_units:
+      spm_unit: *all_four
+    households:
+      household: {<<: *all_four, state_name: OH, household_vehicles_value: 0}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, false]
+    medicaid_magi: [59_500, 34_400]
+    aca_magi: [59_500, 34_400]
+
+- name: A farm loss of $450.01 puts wages of $16,775 a cent above the joint deduction.
+  # Earned: $16,775 - $450.01 = $16,324.99. Deduction: $16,774.99 < $16,775.
+  # Count $28,100 + $16,775 = $44,875.
+  period: 2025
+  input:
+    <<: *two_claimants
+    people: &farm_people
+      parent_a: *parent_a
+      a: &wages_16775 {age: 18, employment_income: 16_775, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+      b: {age: 18, farm_operations_income: -450.01, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, false]
+    medicaid_magi: [44_875, 34_400]
+    aca_magi: [44_875, 34_400]
+
+- name: A farm loss of $450 leaves wages of $16,775 at the joint deduction.
+  # $16,775 - $450 + $450 = $16,775, and gross income isn't above it.
+  period: 2025
+  input:
+    <<: *two_claimants
+    people:
+      <<: *farm_people
+      b: {age: 18, farm_operations_income: -450, tax_unit_role_input: DEPENDENT}
+  output: &neither_counts
+    medicaid_person_is_required_to_file: [true, false, true, false]
+    medicaid_magi: [28_100, 34_400]
+    aca_magi: [28_100, 34_400]
+
+- name: A spouse with a business loss and interest must file too, and the loss counts.
+  # Earned: $16,000 - $1,000 = $15,000. Deduction: $15,450.
+  # Gross: $16,000 + $75 = $16,075 > $15,450, so both file. Count
+  # $28,100 + $16,000 = $44,100 and $34,400 + $75 - $1,000 = $33,475.
+  period: 2025
+  input:
+    <<: *two_claimants
+    people:
+      parent_a: *parent_a
+      a: {age: 18, employment_income: 16_000, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+      b: {age: 18, self_employment_income: -1_000, taxable_interest_income: 75, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [44_100, 33_475]
+    aca_magi: [44_100, 33_475]
+
+- name: A business loss above the couple's wages leaves the floor of $1,350.
+  # Earned: $1,400 - $4,000 = -$2,600. Deduction: $1,350, the floor.
+  # Gross: $1,400 > $1,350. Count $28,100 + $1,400 = $29,500.
+  period: 2025
+  input:
+    <<: *two_claimants
+    people: &large_loss_people
+      parent_a: *parent_a
+      a: {age: 18, employment_income: 1_400, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+      b: {age: 18, self_employment_income: -4_000, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, false]
+    medicaid_magi: [29_500, 34_400]
+    aca_magi: [29_500, 34_400]
+
+- name: Wages of $1,300 beside the same loss stay below the floor.
+  # $1,300 < $1,350.
+  period: 2025
+  input:
+    <<: *two_claimants
+    people:
+      <<: *large_loss_people
+      a: {age: 18, employment_income: 1_300, tax_unit_role_input: DEPENDENT}
+  output: *neither_counts
+
+- name: A business loss of $300 beside wages of $5,000 changes nothing.
+  # $5,000 - $300 + $450 = $5,150 > $5,000.
+  period: 2025
+  input:
+    <<: *two_claimants
+    people:
+      parent_a: *parent_a
+      a: {age: 18, employment_income: 5_000, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+      b: {age: 18, self_employment_income: -300, tax_unit_role_input: DEPENDENT}
+  output: *neither_counts
+
+- name: A spouse's business loss counts in the joint deduction in 2018.
+  # Earned: $12,500 - $400 = $12,100. Deduction: $12,100 + $350 = $12,450.
+  # Gross: $12,500 > $12,450. Count $28,100 + $12,500 = $40,600.
+  period: 2018
+  input:
+    <<: *two_claimants
+    people:
+      parent_a: *parent_a
+      a: {age: 18, employment_income: 12_500, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+      b: {age: 18, self_employment_income: -400, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, false]
+    medicaid_magi: [40_600, 34_400]
+    aca_magi: [40_600, 34_400]
+
+- name: A parent with wages and Social Security must file beside a spouse's business loss.
+  # Half the benefits plus other income: $2,000 + $4,000 - $1,200 = $4,800 <
+  # $32,000, so a joint return taxes no benefits. Earned: $4,000 - $1,200 =
+  # $2,800. Deduction: $3,250. Gross: $4,000 > $3,250. On the child's return,
+  # count $30,000 + $4,000 + $4,000 = $38,000.
+  period: 2025
+  input: &one_claimant
+    people:
+      child: &claiming_child {age: 45, employment_income: 30_000, tax_unit_role_input: HEAD}
+      a: {age: 63, employment_income: 4_000, social_security_retirement: 4_000, tax_unit_role_input: DEPENDENT}
+      b: {age: 62, self_employment_income: -1_200, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [child, a, b], filing_status: SINGLE}
+    marital_units:
+      child_alone: {members: [child]}
+      couple: {members: [a, b]}
+    families:
+      family: &all_three {members: [child, a, b]}
+    spm_units:
+      spm_unit: *all_three
+    households:
+      household: {<<: *all_three, state_name: OH, household_vehicles_value: 0}
+  output:
+    medicaid_person_is_required_to_file: [true, true, false]
+    medicaid_magi: 38_000
+    aca_magi: 38_000
