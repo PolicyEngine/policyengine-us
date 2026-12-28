@@ -1,0 +1,87 @@
+# § 443.111(5)(a), (c): prior Q3 unemployment rate determines the duration
+# cap for the entire claim year. Use four distinct rate overrides to avoid
+# repeated full-model copies (see Alabama's flanking-threshold tests).
+
+# 2025 Q3 average (3.7 + 3.8 + 3.9)/3 = 3.8%, <= 5%, so 12 weeks.
+- name: Florida 2026 statutory unemployment rate yields 12 weeks
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_max_weeks: 12
+
+# 5.499% is less than a completed 0.5 percentage point above 5%: 12 weeks.
+- name: Florida duration just below first increment
+  period: 2026
+  input:
+    gov.states.fl.commerce.unemployment_insurance.duration.state_unemployment_rate: 0.05499
+    people:
+      person1:
+        age: 35
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_max_weeks: 12
+
+# 5.5% is exactly one completed increment above 5%: 12 + 1 = 13 weeks.
+- name: Florida duration at first increment
+  period: 2026
+  input:
+    gov.states.fl.commerce.unemployment_insurance.duration.state_unemployment_rate: 0.055
+    people:
+      person1:
+        age: 35
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_max_weeks: 13
+
+# 10.499% completes 10 increments above 5%: 12 + 10 = 22 weeks.
+- name: Florida duration just below maximum threshold
+  period: 2026
+  input:
+    gov.states.fl.commerce.unemployment_insurance.duration.state_unemployment_rate: 0.10499
+    people:
+      person1:
+        age: 35
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_max_weeks: 22
+
+# 10.5% completes 11 increments above 5%: 12 + 11 = 23 weeks.
+- name: Florida duration at maximum threshold
+  period: 2026
+  input:
+    gov.states.fl.commerce.unemployment_insurance.duration.state_unemployment_rate: 0.105
+    people:
+      person1:
+        age: 35
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_max_weeks: 23

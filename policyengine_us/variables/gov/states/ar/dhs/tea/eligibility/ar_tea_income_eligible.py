@@ -16,4 +16,5 @@ class ar_tea_income_eligible(Variable):
         p = parameters(period).gov.states.ar.dhs.tea.income
         # Countable income must be at or below the income limit
         countable_income = spm_unit("ar_tea_countable_income", period)
-        return countable_income <= p.income_limit
+        # Amounts are stored in single precision, so compare whole cents.
+        return np.round(countable_income.astype(float), 2) <= p.income_limit

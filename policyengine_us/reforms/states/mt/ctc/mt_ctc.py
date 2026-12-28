@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
 from policyengine_core.periods import instant
+from policyengine_us.variables.gov.irs.credits.ctc.maximum.ctc_qualifying_child_ignoring_filer_identification import (
+    meets_ctc_child_tests_except_relationship,
+)
 
 
 def create_mt_ctc() -> Reform:
@@ -26,20 +29,23 @@ def create_mt_ctc() -> Reform:
         defined_for = StateCode.MT
 
         def formula(person, period, parameters):
-            # Children who qualify for a federal section 24 credit (0-16),
-            # plus 17-year-old dependents. As in HB268, a child whose filer
-            # fails the federal filer SSN rule gets the credit for other
-            # dependents (IRC 24(h)(4)(C)), so both groups need only a filer
-            # SSN or ITIN (IRC 24(e)(2)).
-            age = person("age", period)
-            is_ctc_child = person(
-                "ctc_qualifying_child_ignoring_filer_identification", period
+            # Dependents who meet the federal child credit's age and SSN tests
+            # (0-16), plus 17-year-old dependents. An unrelated child gets the
+            # section 24 credit for other dependents (IRC 24(h)(4)(A)), so
+            # neither group has a relationship test. As in HB268, a child
+            # whose filer fails the federal filer SSN rule gets that credit
+            # too (IRC 24(h)(4)(C)), so both groups need only a filer SSN or
+            # ITIN (IRC 24(e)(2)). Children under 17 still need an SSN and
+            # 17-year-olds do not, as before.
+            is_dependent = person("is_tax_unit_dependent", period)
+            is_ctc_age_child = meets_ctc_child_tests_except_relationship(
+                person, period, parameters
             )
-            is_17_dependent = (age == 17) & person("is_tax_unit_dependent", period)
+            is_17 = person("age", period) == 17
             filer_has_tin = person.tax_unit(
                 "filer_meets_ctc_identification_requirements", period
             )
-            return (is_ctc_child | is_17_dependent) & filer_has_tin
+            return is_dependent & (is_ctc_age_child | is_17) & filer_has_tin
 
     class mt_ctc_qualifying_children(Variable):
         value_type = int

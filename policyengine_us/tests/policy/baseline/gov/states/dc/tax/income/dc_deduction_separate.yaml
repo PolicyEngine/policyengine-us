@@ -1,0 +1,69 @@
+# The itemized phase-out for spouses who file separately on the same D.C.
+# return leaves out the Form D-2440 exclusion, which needs a joint return.
+# Couple a has a spouse who retired on total disability; couple b does not.
+- name: The separate itemized deduction is phased out on AGI without Form D-2440
+  # Form D-2440: 5,200 - (19,000 - 15,000) = 1,200, for couple a. The
+  # phase-out takes 5% of AGI above 200,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 10_000
+        total_disability_payments: 5_200
+        retired_on_total_disability: true
+        is_permanently_and_totally_disabled: false
+        ssi: 0
+        dc_other_additions: 100_000
+      a_spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        employment_income: 9_000
+        ssi: 0
+        dc_other_additions: 100_000
+      b_head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 10_000
+        total_disability_payments: 5_200
+        retired_on_total_disability: false
+        is_permanently_and_totally_disabled: false
+        ssi: 0
+        dc_other_additions: 100_000
+      b_spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        employment_income: 9_000
+        ssi: 0
+        dc_other_additions: 100_000
+    tax_units:
+      a:
+        members: [a_head, a_spouse]
+        tax_unit_itemizes: true
+        itemized_deductions_less_salt: 40_000
+      b:
+        members: [b_head, b_spouse]
+        tax_unit_itemizes: true
+        itemized_deductions_less_salt: 40_000
+    households:
+      a:
+        members: [a_head, a_spouse]
+        state_code: DC
+      b:
+        members: [b_head, b_spouse]
+        state_code: DC
+  output:
+    dc_separate_disability_exclusion_adjustment: [1_200, 0, 0, 0]
+    # Couple a, joint: AGI 217,800, so 40,000 - 5% of 17,800 = 39,110.
+    # Couple b: AGI 219,000, so 40,000 - 5% of 19,000 = 39,050.
+    dc_deduction_joint: [39_110, 39_050]
+    dc_deduction_separate: [39_050, 39_050]
+    # Tax on 60,000 is 400 + 1,800 + 1,300 = 3,500, then 8.5%.
+    # Joint a: 217,800 - 39,110 = 178,690. 3,500 + 8.5% of 118,690.
+    # Joint b: 219,000 - 39,050 = 179,950. 3,500 + 8.5% of 119,950.
+    dc_income_tax_before_credits_joint: [13_588.65, 13_695.75]
+    # Separate: 179,950 over two people. 7,000 + 8.5% of 59,950.
+    dc_income_tax_before_credits_indiv: [12_095.75, 12_095.75]
+    dc_income_tax_before_credits: [12_095.75, 12_095.75]

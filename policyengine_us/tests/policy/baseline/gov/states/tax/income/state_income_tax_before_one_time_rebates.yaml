@@ -91,3 +91,19 @@
     state_income_tax_before_one_time_rebates: 3596.20
     co_employee_famli_contribution: 0
     household_net_income: 73985.80
+
+- name: California comparison restores only the Middle Class Tax Refund
+  period: 2020
+  input:
+    state_code: CA
+    ca_income_tax_before_refundable_credits: 1000
+    ca_eitc: 100
+    ca_yctc: 0
+    ca_middle_class_tax_refund: 350
+  output:
+    state_refundable_credits: 450
+    state_income_tax: 550
+    # Restore only the one-time 350 refund: 550 + 350 = 900. The 100 CalEITC
+    # stays in liability.
+    state_income_tax_rebate_adjustment: 350
+    state_income_tax_before_one_time_rebates: 900

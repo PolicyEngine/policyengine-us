@@ -1,0 +1,12 @@
+description: Virginia increases the weekly benefit amount by this amount for each higher two-quarter wage band up to the maximum under the Unemployment Insurance program.
+values:
+  2026-01-01: 1
+metadata:
+  unit: currency-USD
+  period: week
+  label: Virginia UI weekly benefit amount increase per wage band
+  reference:
+    - title: "2026 Virginia Acts of Assembly, Chapter 774, § 60.2-602(C) and (D) #page 41-58,60-77"
+      href: https://lis.blob.core.windows.net/files/1222686.PDF#page=41
+    - title: "Virginia Employment Commission, Benefit Table #page 1-18"
+      href: https://vec.virginia.gov/sites/default/files/bentable.pdf#page=1

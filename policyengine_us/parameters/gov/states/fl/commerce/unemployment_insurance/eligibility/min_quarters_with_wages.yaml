@@ -1,0 +1,18 @@
+description: Florida sets this minimum number of calendar quarters of the base period with covered wages for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  1996-07-01: 2
+
+metadata:
+  unit: int
+  period: year
+  label: Florida UI minimum quarters with wages
+  reference:
+    - title: Fla. Stat. § 443.111(2)(a)
+      href: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0443/Sections/0443.111.html
+    - title: FloridaCommerce Claimant FAQ (2026)
+      href: https://www.floridajobs.org/workforce-resources/reemployment-assistance/claimants/claimant-faq
+    - title: Florida Department of Revenue Employer Guide to Reemployment Assistance Benefits
+      href: https://floridarevenue.com/Forms_library/current/brochure/rt800001.pdf#page=1
+    - title: 1997 Fla. Stat. § 443.111(2)
+      href: https://www.leg.state.fl.us/statutes/index.cfm?App_Mode=Display_Statute&Search_String=&StatuteYear=1997&URL=Ch0443/Sec111.htm

@@ -59,10 +59,13 @@ class oh_rss(Variable):
         prorate = (days > 0) & (days < period.days)
         # A first month that starts after the first day is prorated: the daily
         # amount and the prorated total are each rounded up to the next whole
-        # cent (5160:1-5-01(G)(5)-(6)). Countable income is stored in float32,
-        # so the daily amount allows a thousandth of a cent before rounding up.
+        # cent (5160:1-5-01(G)(5)-(6)). Before June 2018 the daily amount was
+        # rounded up to the next whole dollar. Countable income is stored in
+        # float32, so the daily amount allows a thousandth of a cent before
+        # rounding up.
+        unit = p.daily_amount_rounding
         daily_payment = (
-            np.ceil(payment.astype(np.float64) / period.days * 100 - 1e-3) / 100
+            np.ceil((payment.astype(np.float64) / period.days - 1e-5) / unit) * unit
         )
         partial = np.ceil(daily_payment * days * 100 - 1e-8) / 100
         return (resources <= limit) * where(prorate, partial, payment)

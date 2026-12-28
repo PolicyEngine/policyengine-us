@@ -10,8 +10,13 @@ from policyengine_us.tools import tob
 
 
 class FakeBranch:
+    # Read when the branch is emptied.
+    _open_frames = None
+
     def __init__(self, parent):
         self.parent = parent
+        self.branches = {}
+        self.populations = {}
         self.cycle = self
         self.tax_benefit_system = SimpleNamespace(
             neutralize_variable=lambda name: parent.events.append(("neutralize", name))
