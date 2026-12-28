@@ -3,6 +3,7 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
     energy_assistance_could_count,
+    energy_assistance_counts,
     has_complete_utility_inputs,
 )
 
@@ -153,7 +154,7 @@ class snap_utility_allowance_type(Variable):
         assisted_sua = (
             complete
             & energy_assistance_could_count(spm_unit, period, p)
-            & (spm_unit("has_snap_qualifying_energy_assistance", period) == 1)
+            & energy_assistance_counts(spm_unit, period)
         )
         sua_is_defined = p.standard.active[region].astype(bool)
         lua_is_defined = lua.active[region].astype(bool)

@@ -1,3 +1,7 @@
+from math import prod
+
+from policyengine_core.periods import period as to_period
+
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 
@@ -20,15 +24,80 @@ def energy_assistance_could_count(spm_unit, period, p):
     return could_count
 
 
+def own_entries(spm_unit, name, periods):
+    """What each household itself entered for each period, None where it left it out.
+
+    If one household has an entry, Core fills in the default for the others. If one
+    enters the year and another a few months, Core can carry the last of these months
+    forward. So the entries have to come from the situation, not from the array.
+
+    Returns None if the situation holds no entry for these periods, as with a data
+    file or an array that covers every household.
+    """
+    simulation = spm_unit.simulation
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
+        simulation, "default_input_period", None
+    )
+
+    def read(record):
+        value = (record or {}).get(name)
+        if not isinstance(value, dict):
+            value = {default: value}
+        given = {
+            to_period(key): entry
+            for key, entry in value.items()
+            if key is not None and entry is not None
+        }
+        # An entry for the month goes before one for the year.
+        shortest_first = sorted(given, key=lambda when: when.size_in_months)
+        return [
+            next((given[when] for when in shortest_first if when.contains(p)), None)
+            for p in periods
+        ]
+
+    situation = situation or {}
+    rows = [read(record) for record in (situation.get("spm_units") or {}).values()]
+    if all(entry is None for row in rows for entry in row):
+        return None
+    # A chart repeats all households at each point, in the same order. People whom
+    # the situation puts in no SPM unit follow in units of their own.
+    points = prod(group[0]["count"] for group in situation.get("axes") or () if group)
+    unlisted = spm_unit.count // points - len(rows)
+    return (rows + [[None] * len(periods)] * unlisted) * points
+
+
+def energy_assistance_answers(spm_unit, year):
+    """Each household's answers for the twelve months: 1, 0, or -1 if missing."""
+    name = "has_snap_qualifying_energy_assistance"
+    months = year.get_subperiods(MONTH)
+    answers = np.column_stack([spm_unit(name, month) for month in months])
+    own = own_entries(spm_unit, name, months)
+    if own is None:
+        return answers
+    entered = np.array(
+        [[-1 if entry is None else entry for entry in row] for row in own],
+        dtype=float,
+    )
+    # An entry for the year can be missing in the array beside a neighbor's months.
+    return where((entered == -1) | (answers == -1), entered, answers)
+
+
+def energy_assistance_counts(spm_unit, period):
+    """Whether the household says that energy assistance counts in this month."""
+    answers = energy_assistance_answers(spm_unit, period.this_year)
+    return answers[:, period.start.month - 1] == 1
+
+
 def has_complete_utility_inputs(spm_unit, period):
     """Use the Kentucky rules only for households with a full calendar year."""
     year = period.this_year
-    complete = np.ones(spm_unit.count, dtype=bool)
-    for month in year.get_subperiods(MONTH):
-        entry = spm_unit("has_snap_qualifying_energy_assistance", month)
-        complete &= (entry == 0) | (entry == 1)
-        if not complete.any():
-            return complete
+    answers = energy_assistance_answers(spm_unit, year)
+    complete = ((answers == 0) | (answers == 1)).all(axis=1)
+    if not complete.any():
+        return complete
 
     person = spm_unit.members
     # How much of a bill counts beside a member without eligible immigration status is
@@ -60,19 +129,10 @@ def has_complete_utility_inputs(spm_unit, period):
     )
     if not (fuel & complete).any():
         return complete
-    simulation = spm_unit.simulation
-    units = (getattr(simulation, "situation_input", None) or {}).get("spm_units")
     for name in ("has_heating_expense", "has_cooling_expense"):
-        if not has_input_for_period(simulation, name, year):
+        if not has_input_for_period(spm_unit.simulation, name, year):
             return complete & ~fuel
-        # A supplied array covers every row. In an entity situation Core
-        # fills omitted flags with false, so check the original unit as well.
-        if units:
-            entered = []
-            for unit_id in spm_unit.ids:
-                value = units.get(unit_id, {}).get(name)
-                if isinstance(value, dict):
-                    value = value.get(str(year), value.get(year.start.year))
-                entered.append(value is not None)
-            complete &= ~fuel | np.asarray(entered)
+        own = own_entries(spm_unit, name, [year])
+        if own is not None:
+            complete &= ~fuel | np.array([entry is not None for (entry,) in own])
     return complete
