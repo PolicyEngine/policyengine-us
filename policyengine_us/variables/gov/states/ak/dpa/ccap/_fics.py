@@ -16,7 +16,10 @@ def contribution_income(spm_unit, period, parameters):
     certified = spm_unit("ak_ccap_countable_income_at_certification", period)
     months = months_since_certification(spm_unit, period)
     smi_rate = parameters.gov.states.ak.dpa.ccap.income.smi_rate
-    running = (months > 0) & (certified > 0)
+    copay = parameters(period).gov.states.ak.dpa.ccap.copay
+    running = (
+        (months > 0) & (certified > 0) & copay.temporary_decrease_disregard_in_effect
+    )
     held = np.where(certified > 0, np.minimum(countable, certified), countable)
     held = np.where(running, certified, held)
     incomes = [countable]

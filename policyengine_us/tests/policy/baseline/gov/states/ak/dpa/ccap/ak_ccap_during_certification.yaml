@@ -243,7 +243,7 @@
     households:
       home: *three
   output:
-    # 10 x (800 - 4% x 2,000) + 2 x (800 - 4% x 3,000) = 8680.
+    # 10 x (800 - 4% x 2,000) + 2 x (800 - 3% x 2,000) = 8680.
     ak_child_care_subsidies: 8680
 
 - name: January certification after the birthday.
