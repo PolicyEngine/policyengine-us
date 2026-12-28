@@ -2,9 +2,9 @@ description: Taxable wage base for Rhode Island TDI employee contributions.
 values:
   # The model starts in 2015. Earlier years read zero.
   0000-01-01: 0
-  # The Rhode Island TDI wage base existed before 2018. The model does not encode
-  # the bases of those years, so 2015 to 2017 read the 2018 value.
-  2015-01-01: 69_300
+  2015-01-01: 64_200
+  2016-01-01: 66_300
+  2017-01-01: 68_100
   2018-01-01: 69_300
   2019-01-01: 71_000
   2020-01-01: 72_300
@@ -23,7 +23,9 @@ metadata:
   reference:
     - title: Rhode Island General Laws Section 28-40-1
       href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-40/28-40-1_28-40-1.htm
-    - title: Rhode Island Division of Taxation, Advisory for Tax Professionals ADV 2017-47 (2018 TDI rate and taxable wage base)
+    - title: Rhode Island Division of Taxation, First Quarter 2016 Newsletter (2015 and 2016 TDI rates and taxable wage bases)
+      href: https://tax.ri.gov/sites/g/files/xkgbur541/files/Tax-Website/TAX/newsletter/Rhode-Island-Division-of-Taxation-Newsletter----First-Quarter-2016.pdf#page=5
+    - title: Rhode Island Division of Taxation, Advisory for Tax Professionals ADV 2017-47 (2017 and 2018 TDI rates and taxable wage bases)
       href: https://tax.ri.gov/sites/g/files/xkgbur541/files/Advisory/ADV-2017-47.pdf
     - title: Rhode Island Division of Taxation, Advisory for Tax Professionals ADV 2019-37 (2019 and 2020 TDI rates and taxable wage bases)
       href: http://www.tax.ri.gov/Advisory/ADV_2019_37.pdf
