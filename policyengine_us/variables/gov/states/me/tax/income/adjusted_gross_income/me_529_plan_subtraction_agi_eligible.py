@@ -52,7 +52,16 @@ class me_529_plan_subtraction_agi_eligible(Variable):
         def cents(name):
             return np.round(stored(name), 2)
 
+        # Even where float32 spacing exceeds a cent, wages are certain
+        # if neither adjacent cent maps to the same stored value.
+        def unique_cents(amount):
+            value = amount.astype(np.float32)
+            return ((amount - 0.01).astype(np.float32) != value) & (
+                (amount + 0.01).astype(np.float32) != value
+            )
+
         wages = cents("employment_income")
+        wages_known = unique_cents(wages)
         gross_income = -cents("excluded_medicaid_waiver_payments")
         split_income = np.zeros_like(wages)
         filer = ~person("is_tax_unit_dependent", period)
@@ -61,7 +70,7 @@ class me_529_plan_subtraction_agi_eligible(Variable):
             has_input_for_period(tax_unit.simulation, name, period)
             for name in ("taxable_social_security", "tax_unit_taxable_social_security")
         )
-        largest = wages
+        largest = np.zeros_like(wages)
         for source in parameters(period).gov.irs.gross_income.sources:
             if source in SPLIT_BETWEEN_SPOUSES:
                 amount = max_(0, stored(source))
@@ -82,6 +91,8 @@ class me_529_plan_subtraction_agi_eligible(Variable):
             elif source == "irs_employment_income":
                 amount = max_(0, wages - cents("pre_tax_contributions"))
                 gross_income = gross_income + amount
+                wages_known &= unique_cents(amount)
+                continue
             else:
                 amount = max_(0, cents(source))
                 gross_income = gross_income + amount
@@ -96,7 +107,8 @@ class me_529_plan_subtraction_agi_eligible(Variable):
         )
         # When adjacent cents share a stored value, retain the prior result
         # at the boundary (no subtraction in 2015, federal AGI from 2023).
-        cents_known = np.spacing(tax_unit.max(largest).astype(np.float32)) < 0.01
+        other_known = np.spacing(tax_unit.max(largest).astype(np.float32)) < 0.01
+        cents_known = tax_unit.all(wages_known) & other_known
         fallback = np.round(agi, 2) <= limit
         if period.start.year == 2015:
             fallback = agi_to_the_cent < limit
