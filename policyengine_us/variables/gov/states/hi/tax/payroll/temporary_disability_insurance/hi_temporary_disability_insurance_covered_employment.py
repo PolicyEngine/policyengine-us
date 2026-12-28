@@ -18,7 +18,8 @@ class hi_temporary_disability_insurance_covered_employment(Variable):
         "Whether wages, weeks and hours reported for this year came from Hawaii "
         "employment under HRS 392-4. Enter this for the wage history year. "
         "When omitted, the following year's TDI eligibility calculation uses "
-        "an explicitly reported household state for that history year as a "
-        "proxy. History with no state on file is treated as Hawaii employment."
+        "the state that the person's own household entered for that history "
+        "year as a proxy. If that household entered no state for the year, the "
+        "history is treated as Hawaii employment."
     )
     reference = "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0392/HRS_0392-0004.htm"

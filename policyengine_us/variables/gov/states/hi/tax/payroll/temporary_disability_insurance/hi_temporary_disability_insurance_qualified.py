@@ -25,7 +25,13 @@ def previous_year_covered_employment(person, last_year):
         has_input(simulation, variable, last_year)
         for variable in ("state_code", "state_name", "state_fips")
     ):
-        covered = person.household("state_code", last_year) == StateCode.HI
+        state = person.household("state_code", last_year)
+        # If only other households entered a state for that year, the model
+        # stores its default, California, for this one.
+        blank = (state == StateCode.CA) & ~person.household(
+            "state_was_entered", last_year
+        )
+        covered = (state == StateCode.HI) | blank
 
     variable = "hi_temporary_disability_insurance_covered_employment"
     if has_input(simulation, variable, last_year):

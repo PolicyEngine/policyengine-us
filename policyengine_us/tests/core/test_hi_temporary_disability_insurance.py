@@ -5,7 +5,7 @@ state:
 
 1. Code against published figures. The wage base parameter follows HRS
    392-43(b)(2) from each DLIR notice's average annual wage, rounded to $100 as
-   HRS 383-61(b) computes it, and for 2000-2002, when no notice survives, from
+   HRS 383-61(b) computes it, and for 2000-2002, when no notice was found, from
    the unemployment insurance taxable wage base, which 383-61(b) sets at that
    rounded average. Each notice's own base follows from the same average
    before rounding; each notice's maximum weekly deduction is 0.5% of its base;
@@ -89,8 +89,8 @@ NOTICES = {
 # DLIR's unemployment insurance taxable wage base, from its December 2019 trust
 # fund evaluation (Appendix B) for 2000-2020 and its tax rate schedule page for
 # 2021-2026. HRS 383-61(b) sets that base at the rounded average annual wage.
-# HRS 383-61(c) set it in 2008-2011, so those years stay out. No TDI notice
-# survives for 2000-2002, so the parameter takes those years' averages from here.
+# HRS 383-61(c) set it in 2008-2011, so those years stay out. No TDI notice was
+# found for 2000-2002, so the parameter takes those years' averages from here.
 UI_BASES = {
     2000: 27_500,
     2001: 28_400,
@@ -522,3 +522,49 @@ def test_contribution_lowers_household_net_income_dollar_for_dollar():
         "household_net_income", period
     )
     assert lost == pytest.approx(contribution, abs=TOLERANCE)
+
+
+# How each entry names the state, and what the worker owes: $600 * 0.5% = $3 if
+# last year's work counts as Hawaii work, and $0 if it doesn't.
+STATE_ENTRIES = {
+    "state_name": {"HI": "HI", "CA": "CA", "TX": "TX"},
+    "state_code": {"HI": "HI", "CA": "CA", "TX": "TX"},
+    "state_code_str": {"HI": "HI", "CA": "CA", "TX": "TX"},
+    "state_fips": {"HI": 15, "CA": 6, "TX": 48},
+}
+OWED_BY_LAST_STATE = {None: 3, "HI": 3, "CA": 0, "TX": 0}
+
+
+@pytest.mark.parametrize("year", [2004, 2026])
+@pytest.mark.parametrize("entry", list(STATE_ENTRIES))
+def test_only_the_own_households_last_state_decides(entry, year):
+    # Each worker earned $39,000 over 52 weeks of 40 hours last year and $600 in
+    # one week this year. None entered no state for last year.
+    names = STATE_ENTRIES[entry]
+    period, previous = str(year), str(year - 1)
+
+    def owed(last_states):
+        situation = {"people": {}, "households": {}}
+        for i, last_state in enumerate(last_states):
+            situation["people"][f"worker_{i}"] = {
+                "age": {period: 40},
+                "employment_income": {previous: 39_000, period: 600},
+                "weeks_worked": {previous: 52, period: 1},
+                "weekly_hours_worked_before_lsr": {previous: 40, period: 40},
+            }
+            state = {period: names["HI"]}
+            if last_state is not None:
+                state[previous] = names[last_state]
+            situation["households"][f"home_{i}"] = {
+                "members": [f"worker_{i}"],
+                entry: state,
+            }
+        sim = Simulation(tax_benefit_system=SYSTEM, situation=situation)
+        return sim.calculate(CONTRIBUTION, period).tolist()
+
+    homes = list(OWED_BY_LAST_STATE)
+    alone = [[home] for home in homes]
+    for batch in (*alone, [None, "HI"], ["HI", None], homes, homes[::-1]):
+        assert owed(batch) == pytest.approx(
+            [OWED_BY_LAST_STATE[home] for home in batch], abs=TOLERANCE
+        ), batch
