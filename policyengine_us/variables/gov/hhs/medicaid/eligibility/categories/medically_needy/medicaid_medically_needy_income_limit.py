@@ -74,8 +74,8 @@ class medicaid_medically_needy_income_limit(Variable):
         fpg_rate = p.fpg_rate[state]
         ssi_rate = p.ssi_rate[state]
         fpg_limit = fpg_rate * unit_fpg
-        share = p.individual_share_of_couple_limit[state]
-        uses_share = (share > 0) & ~uses_couple_limit
+        share = p.dc.individual_share_of_couple_limit
+        uses_share = (state == "DC") & (share > 0) & ~uses_couple_limit
         if uses_share.any():
             couple_fpg = fpg(2, state_group, period, parameters)
             fpg_limit = where(uses_share, share * fpg_rate * couple_fpg, fpg_limit)
