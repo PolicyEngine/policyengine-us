@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class or_erdc_expanded_child_welfare_eligible(Variable):
@@ -16,6 +17,9 @@ class or_erdc_expanded_child_welfare_eligible(Variable):
         # for use of Child Welfare protective services; we track foster care
         # receipt but not Child Abuse Prevention or Family Reunification
         # services, so those pathways are omitted.
+        if period.start.year < FIRST_MODELED_YEAR:
+            # The age limits, and with them the filing group, start then.
+            return add(spm_unit, period, ["is_in_foster_care"]) > 0
         person = spm_unit.members
         return spm_unit.any(
             person("is_in_foster_care", period)

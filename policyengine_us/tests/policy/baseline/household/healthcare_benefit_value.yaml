@@ -46,8 +46,9 @@
     co_omnisalud: 0
     or_healthier_oregon_cost: 0
   output:
-    chip: 2_619.02
-    healthcare_benefit_value: 2_619.02
+    # 442,609,002 / 142,753 x 5,158 / 4,788.
+    chip: 3_340.12
+    healthcare_benefit_value: 3_340.12
 
 - name: Case 4, CHIP-eligible non-enroller has no healthcare benefit value.
   period: 2026

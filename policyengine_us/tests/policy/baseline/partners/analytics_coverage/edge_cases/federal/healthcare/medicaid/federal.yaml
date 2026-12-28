@@ -885,9 +885,9 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         medicaid_category: 9  # NONE
-        # TX separate-CHIP per capita: $522,954,572 / 359,047 = 1,456.51
-        # (calibration/gov/hhs/cms/chip).
-        chip: 1_456.51
+        # TX separate-CHIP per capita: $736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21
+        # (calibration/gov/hhs/cms/chip and chip_spending_per_enrollee).
+        chip: 2_044.21
         is_chip_eligible: true
         is_aca_ptc_eligible: false
     tax_units:
