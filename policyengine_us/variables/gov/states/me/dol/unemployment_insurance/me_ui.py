@@ -181,10 +181,11 @@ class me_ui(Variable):
     Zero or a blank keeps January 1. Enter only the remaining weeks in
     weeks_unemployed, including any modeled waiting week. Enter zero if the
     claim is exhausted.
-    If the filing day of either filer's claim keeps the result of January 1, both
-    are paid at January 1's maximum. A continuing partial claim then keeps a
-    January 1 refusal if opening it at that maximum would more than double the
-    regular weekly benefit due after the earnings deduction.
+    A claim whose filing day keeps the result of January 1 is paid at January 1's
+    maximum. The other filer's claim is paid at the maximum of its own day. A
+    continuing partial claim that is paid at January 1's maximum keeps a January 1
+    refusal if opening it at that maximum would more than double the regular
+    weekly benefit due after the earnings deduction.
 
     Claims filed June 1 to December 31. The law fixes the base-period wage
     minimums and the maximum weekly benefit amount when a claim is filed, and
@@ -207,7 +208,9 @@ class me_ui(Variable):
     where it matters the claim keeps the January 1 result. So do the claims
     with weekly earnings described above.
 
-    Not modeled: alternate and extended base periods; nonmonetary eligibility
+    Not modeled: the alternate base period (§ 1043(3-A)), which the model doesn't
+    try by itself, though entering the wages of its quarters gives the result
+    (me_ui_base_period_wages); extended base periods; nonmonetary eligibility
     and disqualifications; seasonal-employer limits; denials of benefits based
     on school wages between terms; offsets; prorating for days available; the
     dependents' allowance for incapacitated adult children; a dependent who

@@ -1,5 +1,7 @@
 description: Colorado requires a child to be a citizen or qualified noncitizen for low-income child care.
 values:
+  # The edition in effect from November 1, 2013 is the earliest one consulted.
+  0000-01-01: false
   2013-11-01: true
 metadata:
   unit: bool

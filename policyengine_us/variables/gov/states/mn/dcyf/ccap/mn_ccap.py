@@ -48,12 +48,22 @@ class mn_ccap(Variable):
         # share, reduce the other months' unused shares proportionally.
         total_charges = 0
         total_unused = 0
+        unused = 0
         for month in period.this_year.get_subperiods(MONTH):
-            charges = spm_unit.sum(max_(person("mn_ccap_childcare_charge", month), 0))
+            bills = person("mn_ccap_childcare_charge", month)
+            charges = spm_unit.sum(max_(bills, 0))
             total_charges += charges
-            total_unused += max_(monthly_budget - charges, 0)
+            # A zero bill also settles a child's charge. Keep the usual
+            # share for months with no eligible child or any missing bill.
+            eligible = person("mn_ccap_eligible_child", month)
+            fully_billed = spm_unit.any(eligible) & ~spm_unit.any(
+                eligible & (bills < 0)
+            )
+            share = where(fully_billed, 0, max_(monthly_budget - charges, 0))
+            total_unused += share
+            if month == period:
+                unused = share
         remaining = max_(annual_expenses - total_charges, 0)
-        unused = max_(monthly_budget - spm_unit.sum(max_(charge, 0)), 0)
         unassigned_expenses = (
             unused * remaining / where(total_unused > 0, total_unused, 1)
         )
