@@ -5,7 +5,7 @@ class wa_eceap_categorically_eligible(Variable):
     value_type = bool
     entity = Person
     label = "Categorically eligible for Washington ECEAP"
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = StateCode.WA
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505",
@@ -17,6 +17,7 @@ class wa_eceap_categorically_eligible(Variable):
         # RCW 43.216.505(4). Foster care is NOT a categorical path here —
         # it appears in the priority/preference language for slot allocation
         # among eligible children, and as a risk factor under RCW 43.216.512.
-        is_homeless = person.household("is_homeless", period)
-        has_iep = person("has_individualized_education_program", period)
+        year = period.this_year
+        is_homeless = person.household("is_homeless", year)
+        has_iep = person("has_individualized_education_program", year)
         return is_homeless | has_iep

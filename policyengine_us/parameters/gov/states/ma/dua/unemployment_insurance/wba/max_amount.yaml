@@ -1,0 +1,17 @@
+description: Massachusetts limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  2025-10-05: 1_105
+  2026-10-04: 1_154
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Massachusetts UI maximum weekly benefit amount
+  reference:
+    - title: "M.G.L. c. 151A, § 29(a)"
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151a/Section29
+    - title: "Massachusetts DUA Advisory Council, October 2025 Meeting Minutes"
+      href: https://www.mass.gov/doc/dua-advisory-council-meeting-minutes-october-2025/download#page=2
+    - title: "Massachusetts DUA PM 2026.01, New Maximum Weekly UI Benefit Amount"
+      href: https://www.mass.gov/memorandum/pm-202601-new-maximum-weekly-ui-benefit-amount

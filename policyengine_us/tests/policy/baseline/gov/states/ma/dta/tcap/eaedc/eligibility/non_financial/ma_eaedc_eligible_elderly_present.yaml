@@ -65,6 +65,7 @@
     age: {2026: 65}
     state_code: {2026: MA}
     receives_ssi: false
+    ma_eaedc_ssi_application_pending_or_denied: false
     ssi: 0
   output:
     # Age 65 meets the age threshold. Without an application, the grant is $0.
@@ -94,3 +95,24 @@
   output:
     # Age 68 >= 65. A verified pending application meets the SSI requirement.
     ma_eaedc_eligible_elderly_present: true
+
+- name: Age 70 without an application entry and ineligible for SSI
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: &older_without_ssi
+    age: {2026: 70}
+    state_code: {2026: MA}
+    is_ssi_eligible: false
+    ma_eaedc_living_arrangement: A
+  output:
+    # Arrangement A pays the one-person standard less zero income.
+    ma_eaedc: 441.10
+
+- name: Age 70 with neither a pending application nor a denial
+  period: 2026-06
+  input:
+    <<: *older_without_ssi
+    ma_eaedc_ssi_application_pending_or_denied: false
+  output:
+    # Explicitly failing the SSI application requirement precludes the grant.
+    ma_eaedc: 0

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc.eligibility.non_financial.ma_eaedc_individual_applicant import (
+    eaedc_input_entered,
+)
 
 
 def eaedc_individual_unearned_income(person, period):
@@ -50,8 +53,24 @@ class ma_eaedc_caregiver_case_countable_income(Variable):
         )
         # Subtract one third before rounding the combined income to cents.
         after_disregard = where(gets_percentage, after_flat * 2 / 3, after_flat)
+        entered = eaedc_input_entered(
+            person, period, "ma_eaedc_earnings_disregard_month"
+        )
+        calendar = person("ma_eaedc_earned_income_after_disregard_person", period)
+        after_disregard = where(entered | barred, after_disregard, calendar)
         care_deduction = person("ma_eaedc_allowable_dependent_care_deduction", period)
-        earned = max_(after_disregard - max_(care_deduction, 0), 0)
+        # 106 CMR 704.275(B)(3) protects roomer and boarder income.
+        roomer = person("ma_tcap_roomer_and_boarder_income", period)
+        calendar_share = (
+            1 - disregard.percentage.rate
+            if period.start.month <= percentage_months
+            else 1
+        )
+        share = where(
+            entered | barred, where(gets_percentage, 2 / 3, 1), calendar_share
+        )
+        protected = min_(after_disregard, roomer * share)
+        earned = max_(after_disregard - max_(care_deduction, 0), protected)
 
         unearned = eaedc_individual_unearned_income(person, period)
         total = np.round(earned + unearned, 2)

@@ -1,0 +1,69 @@
+description: Illinois counts these person-level unearned income sources under the Low Income Home Energy Assistance Program.
+# 47 Ill. Adm. Code 100.30 counts "Gross income received by all members of
+# the household" and then lists what income does not include. Where that list
+# names an income type, the type is left out. Where the rule names nothing,
+# the state plan's checklist and the DCEO procedures manual's "Other Income"
+# and "Non Countable Income" lists decide. The formula floors each source at
+# zero, so a rental loss does not offset other income.
+values:
+  2025-10-01:
+    - total_unemployment_compensation
+    - strike_benefits
+    - ssi
+    # Pensions and annuities, retirement account distributions and military
+    # retirement pay.
+    - pension_income
+    - retirement_distributions
+    - military_retirement_income
+    - survivor_benefits
+    - veterans_benefits
+    # The exclusion list names only "One-time insurance payments or
+    # compensation for injury". The plan ticks "Insurance payments made
+    # directly to the insured", and the manual lists "Worker's Compensation
+    # (insurance payments made directly to the insured)" as income.
+    - disability_benefits
+    - workers_compensation
+    # Reported amounts. The formula adds the modeled TANF and AABD grants,
+    # which the manual lists as income.
+    - general_assistance
+    - rental_income
+    - farm_rent_income
+    - alimony_income
+    - interest_income
+    - ordinary_dividend_income
+    # Estate and trust income and other reported income are gross income that
+    # the exclusion list does not name.
+    - estate_income
+    - miscellaneous_income
+    # The rule does not name gambling proceeds. The plan ticks its lump-sum
+    # row, which lists "winnings from lotteries", and the manual lists
+    # "Gambling proceeds" and lottery winnings as income. A one-time prize
+    # cannot be separated from other winnings.
+    # Candidate: us-il:liheap-one-time-lottery-winnings until registered.
+    - gambling_winnings
+
+# Social Security and Railroad Retirement are added in the formula, net of the
+# Medicare Part B premium (sources/net_of_medicare_premium.yaml).
+# Child support is not counted: the rule does not name it, the plan's "Child
+# support" row is empty, and the manual lists child support payments as not
+# income.
+# Candidate: us-il:liheap-child-support-received until registered.
+# Not counted, because the rule's list names them: "Gifts"
+# (financial_assistance; the plan ticks "Cash gifts" and the manual lists
+# cash gifts as income, candidate us-il:liheap-cash-gifts),
+# "Sale of property" and "Sale of house or car" (capital gains), "Tax
+# refunds", "Loans", "Scholarships, subsistence amounts or student grants",
+# "Food Stamps" and "Earned income of dependent minors (children under 18)".
+metadata:
+  unit: list
+  period: year
+  label: Illinois LIHEAP unearned income sources
+  reference:
+    - title: 47 Ill. Adm. Code 100.30, "Household Income"
+      href: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+    - title: "Illinois FY2026 LIHEAP State Plan, section 1.9 #page 6-7"
+      href: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+    - title: "Illinois FY2027 LIHEAP State Plan, section 1.9 #page 6-7"
+      href: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+    - title: "DCEO Energy Assistance Program 2025 Procedures Manual, Department of Human Services, Other Income and Non Countable Income #page 60-65"
+      href: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=60

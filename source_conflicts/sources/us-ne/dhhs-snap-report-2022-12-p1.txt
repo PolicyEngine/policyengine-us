@@ -1,0 +1,36 @@
+Source: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=1
+Pages 1-1, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+Supplemental Nutrition Assistance Program Report
+Neb. Rev. Stat. § 68-1017.02
+December 31, 2022
+Nebraska Revised Statute 68-1017.02 states the Department of Health and Human Services
+(DHHS) shall apply for and utilize to the maximum extent possible, within limits established by
+the Legislature, any and all appropriate options available to the state under the federal
+Supplemental Nutrition Assistance Program (SNAP) and regulations adopted under such
+program to maximize the number of Nebraska residents being served under such program
+within such limits.
+This report is an evaluation regarding the gross income eligibility limit increase from 130% to
+165% of the Federal Poverty Level (FPL) and whether it maximizes the number of Nebraska
+residents being served. The evaluation includes an identification and determination of
+additional administrative costs resulting from the increase to the gross income eligibility limit, a
+recommendation regarding the gross income eligibility limit, and a determination of the
+availability of federal funds for the program. The increase in the gross FPL was fully
+implemented as of July 2021.
+Expanded Resource Program (TANF-funded policy)
+In 2011, in accordance with Nebraska Revised Statute 68-1017.02(b)(i), DHHS created a
+TANF-funded policy that established expanded categorical eligibility for the Supplemental
+Nutrition Assistance Program to maximize the number of Nebraska residents being served.
+This expanded categorical eligibility policy expanded the resource limits of most SNAP
+households to exclude all non-liquid resources and exclude all liquid resources of $25,000 or
+less. While the resource limit was increased at that time, the gross income limit remained at
+130% of the FPL. In 2021, with the passing of LB108, Nebraska Revised Statute 681017.02(b)(ii) was amended to increase the gross income limit to 165% FPL using the
+previously established TANF-funded policy through September 30, 2023. SNAP benefits are
+determined in two parts. A household must first pass the gross income limit. If a household’s
+gross income is less than the gross income limit, then allowable deductions are applied to
+determine if a household meets the net income limit. If a household is under the net income
+limit, their SNAP benefit amount is determined based on the net income. States have the
+option to increase the gross income limit for households, but the net income limit must remain
+at 100% of the FPL.
+
+

@@ -15,6 +15,6 @@ class is_snap_work_incentive_student(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.5#b_4",
-        "https://www.law.cornell.edu/uscode/text/7/2015#e_7",
+        "https://www.ecfr.gov/current/title-7/section-273.5#p-273.5(b)(4)",
+        "https://uscode.house.gov/us/usc/t7/s2015/#e-7",
     )

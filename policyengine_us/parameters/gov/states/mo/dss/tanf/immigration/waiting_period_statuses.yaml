@@ -1,0 +1,19 @@
+description: Missouri considers people with these immigration statuses eligible after a waiting period under the Temporary Assistance for Needy Families program.
+
+values:
+  # IM-122 starts the current immigration rules on August 1, 2003.
+  2003-08-01:
+    - LEGAL_PERMANENT_RESIDENT
+    - PAROLED_ONE_YEAR
+    - CONDITIONAL_ENTRANT
+    - QUALIFIED_BATTERED_NONCITIZEN
+
+metadata:
+  unit: list
+  period: month
+  label: Missouri TANF immigration statuses with a waiting period
+  reference:
+    - title: Missouri DSS Manual 0205.040.05.15
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-040-05-15/
+    - title: Missouri DSS memo IM-122 (2003)
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_03/im122_03.html

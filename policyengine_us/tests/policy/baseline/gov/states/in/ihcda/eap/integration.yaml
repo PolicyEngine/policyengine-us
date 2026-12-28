@@ -293,3 +293,2131 @@
     in_eap_income: [22_880, 22_880, 22_880, 22_880]
     in_eap_eligible: [true, true, true, true]
     in_eap: [100, 100, 0, 0]
+
+# The PY2027 Intake and Operations Program Manual drops the PY2026 text that counted
+# an unborn child in household size (Section 3.2) and as a vulnerable member (Section
+# 3.4). Section 11.4 of the FY2027 state plan confirms the removal:
+# https://liheapch.acf.gov/docs/2027/state-plans/IN_Plan_2027.pdf#page=28
+- name: Case 10, PY2027 pregnancy adds neither a household member nor vulnerability points.
+  period: 2027
+  input:
+    state_code: IN
+    age: 40
+    ssi: 0
+    social_security: 0
+    receives_ssi: false
+    receives_medicaid: false
+    rent: 0
+    current_pregnancies: 1
+    employment_income: 0
+    heating_type: PROPANE
+    bottled_gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_household_size: 1
+    # 9 income points + 3 single-family + 6 bulk fuel = 18 points x $25 = $450,
+    # plus the $125 electric payment = $575. PY2026 pays the same household $625
+    # (Case 1).
+    in_eap: 575
+- name: Case 11, PY2026 pregnant applicant qualifies under the two-person income limit.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    ssi: 0
+    social_security: 0
+    receives_ssi: false
+    receives_medicaid: false
+    rent: 0
+    current_pregnancies: 1
+    employment_income: 36_000
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_household_size: 2
+    # The 60% SMI limits are $33,556 for one person and $43,882 for two.
+    in_eap_eligible: true
+    # $36,000 is above 45% of SMI for two people ($32,911): 2 income points + 3
+    # single-family + 1 natural gas + 2 vulnerable = 8 points x $25 = $200, plus
+    # the $50 electric payment = $250.
+    in_eap: 250
+- name: Case 12, PY2027 pregnant applicant is held to the one-person income limit.
+  period: 2027
+  input:
+    state_code: IN
+    age: 40
+    ssi: 0
+    social_security: 0
+    receives_ssi: false
+    receives_medicaid: false
+    rent: 0
+    current_pregnancies: 1
+    employment_income: 36_000
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_household_size: 1
+    # The 60% SMI limits are $34,635 for one person and $45,292 for two.
+    in_eap_eligible: false
+    in_eap: 0
+
+# Section 3.2 of the PY2026 manual (page 23) and the PY2027 manual (page 21): "Any
+# roommates or housemates must be counted as household members ... even if they are not
+# related to other household members ... Their income must be calculated as part of the
+# household income." SPM units place unrelated roommates in separate units, so size,
+# income and vulnerability cover every SPM unit of the residence, which gets one heating
+# award and one electric payment from PY2026. The PY2025 manual (page 21) still left out
+# boarders, which the inputs cannot tell from roommates, so Case 21 keeps SPM units
+# apart. The FFY2027 state median income is $111,012 for four people:
+# https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=64
+- name: Case 13, PY2027 pregnant parent who shares the home with an unrelated roommate.
+  # Household 1: parent, child and roommate are three people with $48,000 + $5,000 =
+  # $53,000. Size 3 SMI: floor($111,012 x 0.84) = $93,250; 60% limit $55,950: eligible.
+  # Three-month income $53,000 / 4 = $13,250 is above floor($93,250 x 0.45 / 4) =
+  # $10,490: 2 income points + 3 single-family + 1 natural gas + 2 (child aged 4) = 8
+  # points x $25 = $200, plus the $50 electric payment = $250, for the bill payer.
+  # Household 2, the same parent and child on their own, does not move: $48,000 is above
+  # the two-person limit of $45,292.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 31
+        employment_income: 48_000
+        is_pregnant: true
+      child:
+        age: 4
+      roommate:
+        age: 28
+        employment_income: 5_000
+      parent_alone:
+        age: 31
+        employment_income: 48_000
+        is_pregnant: true
+      child_alone:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_100
+        pre_subsidy_electricity_expense: 950
+      roommate_unit:
+        members: [roommate]
+        heating_type: NATURAL_GAS
+      family_alone:
+        members: [parent_alone, child_alone]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_100
+        pre_subsidy_electricity_expense: 950
+    households:
+      shared_home:
+        members: [parent, child, roommate]
+        state_code: IN
+      own_home:
+        members: [parent_alone, child_alone]
+        state_code: IN
+  output:
+    in_eap_household_size: [3, 3, 2]
+    in_eap_income: [53_000, 53_000, 48_000]
+    in_eap_eligible: [true, true, false]
+    in_eap: [250, 0, 0]
+
+- name: Case 14, PY2027 roommate's wages put the household over the income limit.
+  # Household 1: $40,000 + $30,000 = $70,000 is above the three-person limit of $55,950.
+  # A guest of under three months, whom Section 3.3 leaves out, has the same inputs as
+  # this roommate. The family would then get the $250 of household 2.
+  # Household 2, the same parent and child on their own, does not move: $40,000 is within
+  # the two-person limit of $45,292, and $10,000 for three months is above $8,492: 2 + 3
+  # + 1 + 2 = 8 points x $25 + $50 = $250.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 31
+        employment_income: 40_000
+      child:
+        age: 4
+      roommate:
+        age: 28
+        employment_income: 30_000
+      parent_alone:
+        age: 31
+        employment_income: 40_000
+      child_alone:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_100
+        pre_subsidy_electricity_expense: 950
+      roommate_unit:
+        members: [roommate]
+        heating_type: NATURAL_GAS
+      family_alone:
+        members: [parent_alone, child_alone]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_100
+        pre_subsidy_electricity_expense: 950
+    households:
+      shared_home:
+        members: [parent, child, roommate]
+        state_code: IN
+      own_home:
+        members: [parent_alone, child_alone]
+        state_code: IN
+  output:
+    in_eap: [0, 0, 250]
+
+- name: Case 15, PY2027 roommates who split the bills get one heating award and one electric payment.
+  # Household 1: two people with $20,000 + $20,000 = $40,000, within the two-person limit
+  # of $45,292 and above its middle band ($8,492 for three months): 2 + 3 + 1 = 6 points
+  # x $25 = $150 to the unit with the larger gas bill, and $50 to the unit with the
+  # larger electric bill.
+  # Household 2, one person with $20,000, does not move: $5,000 for three months is
+  # between $4,329 and $6,494: 5 + 3 + 1 = 9 points x $25 + $100 = $325.
+  period: 2027
+  input:
+    people:
+      roommate1:
+        age: 27
+        employment_income: 20_000
+      roommate2:
+        age: 29
+        employment_income: 20_000
+      alone:
+        age: 27
+        employment_income: 20_000
+    spm_units:
+      unit1:
+        members: [roommate1]
+        heating_type: NATURAL_GAS
+        gas_expense: 700
+        pre_subsidy_electricity_expense: 300
+      unit2:
+        members: [roommate2]
+        heating_type: NATURAL_GAS
+        gas_expense: 500
+        pre_subsidy_electricity_expense: 900
+      unit3:
+        members: [alone]
+        heating_type: NATURAL_GAS
+        gas_expense: 700
+        pre_subsidy_electricity_expense: 300
+    households:
+      shared_home:
+        members: [roommate1, roommate2]
+        state_code: IN
+      own_home:
+        members: [alone]
+        state_code: IN
+  output:
+    in_eap: [150, 50, 325]
+
+- name: Case 16, PY2027 roommates with all utilities in rent get one payment.
+  # Heat in rent: 2 income points x $25 = $50, plus $50 for electricity in rent = $100
+  # (Sections 8.3 and 8.7). Household 1 has two units that pay rent, and the first one
+  # gets the payment. Household 2, one tenant, does not move.
+  period: 2027
+  input:
+    people:
+      roommate1:
+        age: 27
+        employment_income: 14_000
+        rent: 4_800
+      roommate2:
+        age: 29
+        employment_income: 15_000
+        rent: 4_800
+      alone:
+        age: 27
+        employment_income: 14_000
+        rent: 4_800
+    spm_units:
+      unit1:
+        members: [roommate1]
+      unit2:
+        members: [roommate2]
+      unit3:
+        members: [alone]
+    households:
+      shared_home:
+        members: [roommate1, roommate2]
+        state_code: IN
+        tenant_pays_utilities: false
+      own_home:
+        members: [alone]
+        state_code: IN
+        tenant_pays_utilities: false
+  output:
+    in_eap: [100, 0, 100]
+
+- name: Case 17, PY2027 citizen roommate makes the household of a noncitizen applicant eligible.
+  # Section 4.4 (page 27) counts the income of an ineligible member but not the member.
+  # Household 1: size 1 with $15,000 + $15,000 = $30,000, within $34,635; $7,500 for
+  # three months is above $6,494: 2 + 3 + 1 = 6 points x $25 + $50 = $200.
+  # Household 2, the applicant alone, does not move: no eligible member.
+  period: 2027
+  input:
+    people:
+      applicant:
+        age: 36
+        employment_income: 15_000
+        immigration_status: UNDOCUMENTED
+      roommate:
+        age: 33
+        employment_income: 15_000
+      applicant_alone:
+        age: 36
+        employment_income: 15_000
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      unit1:
+        members: [applicant]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [roommate]
+        heating_type: NATURAL_GAS
+      unit3:
+        members: [applicant_alone]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      shared_home:
+        members: [applicant, roommate]
+        state_code: IN
+      own_home:
+        members: [applicant_alone]
+        state_code: IN
+  output:
+    in_eap_household_size: [1, 1, 0]
+    in_eap: [200, 0, 0]
+
+- name: Case 18, PY2027 foster child is not a household member.
+  # Section 3.3 (page 23): "Foster children do not count as part of the applicant's
+  # household." Household 1: size 1, and $36,000 is above $34,635. Household 2, a parent
+  # with a child of the same age, does not move: size 2, $9,000 for three months is above
+  # $8,492: 2 + 3 + 1 + 2 = 8 points x $25 + $50 = $250.
+  period: 2027
+  input:
+    people:
+      foster_parent:
+        age: 45
+        employment_income: 36_000
+      foster_child:
+        age: 4
+        is_in_foster_care: true
+      parent:
+        age: 45
+        employment_income: 36_000
+      child:
+        age: 4
+    spm_units:
+      foster_family:
+        members: [foster_parent, foster_child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      family:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [foster_parent, foster_child]
+        state_code: IN
+      household2:
+        members: [parent, child]
+        state_code: IN
+  output:
+    in_eap_household_size: [1, 2]
+    in_eap: [0, 250]
+
+- name: Case 19, PY2026 pregnant roommate counts, with the unborn child and the vulnerability points.
+  # The PY2026 manual (page 23) counts the roommate and the unborn child: size 3, with
+  # $30,000 + $18,000 = $48,000. Size 3 SMI: floor($107,555 x 0.84) = $90,346; 60% limit
+  # $54,207. $12,000 for three months is above $10,163: 2 + 3 + 1 + 2 = 8 points x $25 +
+  # $50 = $250. Household 2, the applicant alone, does not move: $7,500 for three months
+  # is above $6,291: 2 + 3 + 1 = 6 points x $25 + $50 = $200.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 34
+        employment_income: 30_000
+      roommate:
+        age: 30
+        employment_income: 18_000
+        is_pregnant: true
+      applicant_alone:
+        age: 34
+        employment_income: 30_000
+    spm_units:
+      unit1:
+        members: [applicant]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [roommate]
+        heating_type: NATURAL_GAS
+      unit3:
+        members: [applicant_alone]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      shared_home:
+        members: [applicant, roommate]
+        state_code: IN
+      own_home:
+        members: [applicant_alone]
+        state_code: IN
+  output:
+    in_eap_household_size: [3, 3, 1]
+    in_eap: [250, 0, 200]
+
+- name: Case 20, PY2027 three earners at the income limit to the cent and one cent above it.
+  # $35,207.44 + $18,090.71 + $2,651.85 = $55,950.00, the three-person limit: eligible,
+  # 2 + 3 + 1 = 6 points x $25 + $50 = $200. One more cent is above the limit.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 48
+        employment_income: 35_207.44
+      person2:
+        age: 46
+        employment_income: 18_090.71
+      person3:
+        age: 20
+        employment_income: 2_651.85
+      person4:
+        age: 48
+        employment_income: 35_207.44
+      person5:
+        age: 46
+        employment_income: 18_090.71
+      person6:
+        age: 20
+        employment_income: 2_651.86
+    spm_units:
+      unit1:
+        members: [person1, person2, person3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [person4, person5, person6]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: IN
+      household2:
+        members: [person4, person5, person6]
+        state_code: IN
+  output:
+    in_eap_eligible: [true, false]
+    in_eap: [200, 0]
+
+- name: Case 21, PY2025 keeps a renter in another SPM unit apart and leaves out a foster child.
+  # Section 3.3 of the PY2025 manual (page 21): boarders "are not counted as household
+  # members, nor is their income counted", and "foster children do not count as part of
+  # the applicant's household".
+  # https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2025-2024.07.31.pdf#page=21
+  # Household 1 does not move: parent and child are two people with $30,000. $7,500 for
+  # three months is between $5,269 and $7,904: 4 income points + 3 single-family + 0
+  # natural gas + 2 (child aged 4) = 9 points x $25 = $225, plus $75 for electricity =
+  # $300. With the renter's $30,000, income would be above the three-person limit of
+  # $52,075.
+  # Household 2: the foster parent alone is one person, and $36,000 is above $32,236.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 31
+        employment_income: 30_000
+      child:
+        age: 4
+      renter:
+        age: 28
+        employment_income: 30_000
+        rent: 4_800
+      foster_parent:
+        age: 45
+        employment_income: 36_000
+      foster_child:
+        age: 4
+        is_in_foster_care: true
+    spm_units:
+      family:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_100
+        pre_subsidy_electricity_expense: 950
+      renter_unit:
+        members: [renter]
+        heating_type: NATURAL_GAS
+      foster_family:
+        members: [foster_parent, foster_child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      shared_home:
+        members: [parent, child, renter]
+        state_code: IN
+      foster_home:
+        members: [foster_parent, foster_child]
+        state_code: IN
+  output:
+    in_eap_household_size: [2, 1, 1]
+    in_eap: [300, 0, 0]
+
+- name: Case 22, PY2027 exchange students and their wages do not count and a noncitizen roommate's do.
+  # Section 3.3 (page 23): "Foreign Exchange Students do not count as part of the
+  # applicant's household." Households 1 and 2 host one and two of them: the family is two
+  # people with $45,000, within $45,292. $11,250 for three months is above $8,492: 2 + 3 +
+  # 1 + 2 (child aged 4) = 8 points x $25 + $50 = $250.
+  # Household 3 has a roommate of the same age who is not in secondary school. Section 4.4
+  # (page 27) counts the income of an ineligible member: $45,000 + $2,000 = $47,000 is
+  # above $45,292. Each student has an own tax unit: the wages of a dependent student
+  # would not count anyway. Case 37 has students at a college.
+  period: 2027
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 45_000
+      child1:
+        age: 4
+      student1:
+        age: 18
+        employment_income: 2_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 40
+        employment_income: 45_000
+      child2:
+        age: 4
+      student2:
+        age: 18
+        employment_income: 2_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      student3:
+        age: 18
+        employment_income: 2_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      parent3:
+        age: 40
+        employment_income: 45_000
+      child3:
+        age: 4
+      roommate:
+        age: 18
+        employment_income: 2_000
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [student1]
+      tax_unit3:
+        members: [parent2, child2]
+      tax_unit4:
+        members: [student2]
+      tax_unit5:
+        members: [student3]
+      tax_unit6:
+        members: [parent3, child3]
+      tax_unit7:
+        members: [roommate]
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit1:
+        members: [student1]
+        heating_type: NATURAL_GAS
+      family2:
+        members: [parent2, child2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit2:
+        members: [student2, student3]
+        heating_type: NATURAL_GAS
+      family3:
+        members: [parent3, child3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit:
+        members: [roommate]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [parent1, child1, student1]
+        state_code: IN
+      household2:
+        members: [parent2, child2, student2, student3]
+        state_code: IN
+      household3:
+        members: [parent3, child3, roommate]
+        state_code: IN
+  output:
+    in_eap_household_member: [true, true, false, true, true, false, false, true, true, true]
+    in_eap_income: [45_000, 45_000, 45_000, 45_000, 47_000, 47_000]
+    in_eap: [250, 0, 250, 0, 0, 0]
+
+- name: Case 23, PY2027 adults who live in a facility are not household members.
+  # Section 3.3 (page 22) leaves out "an adult currently residing in a correctional
+  # facility" and an adult living in a nursing home.
+  # Household 1 has an unrelated adult in prison, and household 2 a spouse in prison: one
+  # person is left, and $36,000 is above $34,635.
+  # Household 3 has a spouse in a nursing home: one person with $20,000. $5,000 for three
+  # months is between $4,329 and $6,494: 5 + 3 + 1 = 9 points x $25 + $100 = $325.
+  # Household 4, a couple at home, does not move: two people with $36,000, within $45,292.
+  # $9,000 for three months is above $8,492: 2 + 3 + 1 = 6 points x $25 + $50 = $200.
+  period: 2027
+  input:
+    people:
+      adult1:
+        age: 45
+        employment_income: 36_000
+      prisoner1:
+        age: 30
+        is_incarcerated: true
+      adult2:
+        age: 45
+        employment_income: 36_000
+      prisoner2:
+        age: 44
+        is_incarcerated: true
+      adult3:
+        age: 58
+        employment_income: 20_000
+      nursing_home_resident:
+        age: 61
+        taxable_private_pension_income: 24_000
+        is_in_medicaid_facility: true
+      adult4:
+        age: 45
+        employment_income: 36_000
+      spouse4:
+        age: 44
+    spm_units:
+      unit1:
+        members: [adult1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      prisoner_unit:
+        members: [prisoner1]
+        heating_type: NATURAL_GAS
+      unit2:
+        members: [adult2, prisoner2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit3:
+        members: [adult3, nursing_home_resident]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit4:
+        members: [adult4, spouse4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [adult1, prisoner1]
+        state_code: IN
+      household2:
+        members: [adult2, prisoner2]
+        state_code: IN
+      household3:
+        members: [adult3, nursing_home_resident]
+        state_code: IN
+      household4:
+        members: [adult4, spouse4]
+        state_code: IN
+  output:
+    in_eap_household_size: [1, 1, 1, 1, 2]
+    in_eap: [0, 0, 0, 325, 200]
+
+- name: Case 24, PY2027 foster children give no vulnerability points and a foster youth can be an own household.
+  # Household 1: a foster child aged 2 does not count (Section 3.3, page 23), so the home
+  # has no child under 6. One person with $30,000: $7,500 for three months is above $6,494:
+  # 2 + 3 + 1 = 6 points x $25 + $50 = $200.
+  # Household 2, a parent with a child of the same age, does not move: $7,500 is between
+  # $5,661 and $8,492: 5 + 3 + 1 + 2 = 11 points x $25 + $100 = $375.
+  # Household 3, a foster youth aged 19 who lives alone, does not move: $2,000 for three
+  # months is within $4,329: 9 + 3 + 1 = 13 points x $25 + $125 = $450.
+  # Household 4 does not move. The manual does not say whether a foster youth aged 18 or
+  # over is a foster child or a roommate. The SPM units of the home stand alone, so the
+  # adult is one person and $36,000 is above the limit of $34,635.
+  period: 2027
+  input:
+    people:
+      foster_parent:
+        age: 40
+        employment_income: 30_000
+      foster_child:
+        age: 2
+        is_in_foster_care: true
+      parent:
+        age: 40
+        employment_income: 30_000
+      child:
+        age: 2
+      youth_alone:
+        age: 19
+        employment_income: 8_000
+        is_in_foster_care: true
+      adult:
+        age: 45
+        employment_income: 36_000
+      youth:
+        age: 19
+        is_in_foster_care: true
+    spm_units:
+      foster_family:
+        members: [foster_parent, foster_child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      family:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      youth_alone_unit:
+        members: [youth_alone]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      adult_unit:
+        members: [adult]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      youth_unit:
+        members: [youth]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [foster_parent, foster_child]
+        state_code: IN
+      household2:
+        members: [parent, child]
+        state_code: IN
+      household3:
+        members: [youth_alone]
+        state_code: IN
+      household4:
+        members: [adult, youth]
+        state_code: IN
+  output:
+    in_eap_household_size: [1, 2, 1, 1, 1]
+    in_eap: [200, 375, 450, 0, 0]
+
+- name: Case 25, PY2027 dwelling type that one roommate reports holds for the home.
+  # Household 1: the roommate who pays the bills left the dwelling type out, and the other
+  # one reports a flat. Two people with $12,000 + $8,000 = $20,000: $5,000 for three months
+  # is within $5,661: 9 + 1 (multi-unit) + 1 = 11 points x $25 + $125 = $400.
+  # Household 2, the same payer alone, does not move: $3,000 for three months is within
+  # $4,329, and an omitted type is single-family: 9 + 3 + 1 = 13 points x $25 + $125 = $450.
+  period: 2027
+  input:
+    people:
+      payer:
+        age: 40
+        employment_income: 12_000
+      roommate:
+        age: 38
+        employment_income: 8_000
+      payer_alone:
+        age: 40
+        employment_income: 12_000
+    spm_units:
+      payer_unit:
+        members: [payer]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit:
+        members: [roommate]
+        heating_type: NATURAL_GAS
+        in_eap_dwelling_type: MULTI_UNIT
+      payer_alone_unit:
+        members: [payer_alone]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      shared_home:
+        members: [payer, roommate]
+        state_code: IN
+      own_home:
+        members: [payer_alone]
+        state_code: IN
+  output:
+    in_eap: [400, 0, 450]
+
+- name: Case 26, PY2025 leaves out a spouse in prison and keeps SPM units apart.
+  # Section 3.3 of the PY2025 manual (page 20) has the same text on correctional
+  # facilities. Household 1: one person is left, and $34,000 is above $32,236.
+  # Household 2 does not move. The adult in prison is alone in the SPM unit that has the
+  # bills in its name, and that unit keeps its award: no income, 6 + 3 + 0 (natural gas) =
+  # 9 points x $25 + $100 = $325. The adult at home, with $10,000, would get the same:
+  # $2,500 for three months is within $4,029.
+  # Household 3, a couple at home, does not move: $8,500 for three months is above $7,904:
+  # 2 + 3 + 0 = 5 points x $25 + $50 = $175.
+  period: 2025
+  input:
+    people:
+      adult1:
+        age: 45
+        employment_income: 34_000
+      prisoner1:
+        age: 44
+        is_incarcerated: true
+      adult2:
+        age: 45
+        employment_income: 10_000
+      prisoner2:
+        age: 44
+        is_incarcerated: true
+      adult3:
+        age: 45
+        employment_income: 34_000
+      spouse3:
+        age: 44
+    spm_units:
+      unit1:
+        members: [adult1, prisoner1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [adult2]
+        heating_type: NATURAL_GAS
+      prisoner_unit:
+        members: [prisoner2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit3:
+        members: [adult3, spouse3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [adult1, prisoner1]
+        state_code: IN
+      household2:
+        members: [adult2, prisoner2]
+        state_code: IN
+      household3:
+        members: [adult3, spouse3]
+        state_code: IN
+  output:
+    in_eap_household_size: [1, 1, 1, 2]
+    in_eap: [0, 0, 325, 175]
+
+- name: Case 27, PY2027 live-in caregiver counts and the stipend for the care does not.
+  # Section 3.2 (pages 21-22): "if a caregiver resides full-time in the household of an
+  # elderly or disabled applicant, the caregiver and the care recipient would both be
+  # counted", and "Any stipend received by the caregiver to reimburse or provide for
+  # care-related expenses would not be counted as household income."
+  # Household 1: a Medicaid waiver pays the caregiver's $28,000. Two people with $20,000:
+  # $5,000 for three months is within $5,661: 9 + 3 + 1 + 2 (aged 80) = 15 points x $25 +
+  # $125 = $500.
+  # Household 2 has the same wages without that input. The adult can be a roommate, and
+  # $48,000 is above the two-person limit of $45,292, or a caregiver with a stipend from
+  # another payer, and the home gets $500. Until an input tells the two apart, the SPM
+  # units stand alone and the award does not move: one person with $20,000. $5,000 for
+  # three months is between $4,329 and $6,494: 5 + 3 + 1 + 2 = 11 points x $25 + $100 =
+  # $375.
+  # Household 3: the caregiver also earns $12,000 elsewhere: $32,000. $8,000 for three
+  # months is between $5,661 and $8,492: 5 + 3 + 1 + 2 = 11 points x $25 + $100 = $375.
+  # Household 4: a daughter in the same SPM unit is paid $36,000 to care for her mother,
+  # who has $12,000. $3,000 for three months is within $5,661: $500 as in household 1.
+  period: 2027
+  input:
+    people:
+      retiree1:
+        age: 80
+        social_security_retirement: 20_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      caregiver1:
+        age: 45
+        employment_income: 28_000
+        qualified_medicaid_waiver_payments: 28_000
+      retiree2:
+        age: 80
+        social_security_retirement: 20_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      roommate2:
+        age: 45
+        employment_income: 28_000
+      retiree3:
+        age: 80
+        social_security_retirement: 20_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      caregiver3:
+        age: 45
+        employment_income: 40_000
+        qualified_medicaid_waiver_payments: 28_000
+      mother4:
+        age: 82
+        social_security_retirement: 12_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      daughter4:
+        age: 50
+        employment_income: 36_000
+        qualified_medicaid_waiver_payments: 36_000
+    spm_units:
+      retiree_unit1:
+        members: [retiree1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      caregiver_unit1:
+        members: [caregiver1]
+        heating_type: NATURAL_GAS
+      retiree_unit2:
+        members: [retiree2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit2:
+        members: [roommate2]
+        heating_type: NATURAL_GAS
+      retiree_unit3:
+        members: [retiree3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      caregiver_unit3:
+        members: [caregiver3]
+        heating_type: NATURAL_GAS
+      family4:
+        members: [mother4, daughter4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [retiree1, caregiver1]
+        state_code: IN
+      household2:
+        members: [retiree2, roommate2]
+        state_code: IN
+      household3:
+        members: [retiree3, caregiver3]
+        state_code: IN
+      household4:
+        members: [mother4, daughter4]
+        state_code: IN
+  output:
+    in_eap_household_size: [2, 2, 1, 1, 2, 2, 2]
+    in_eap_income: [20_000, 20_000, 20_000, 28_000, 32_000, 32_000, 12_000]
+    in_eap: [500, 0, 375, 0, 375, 0, 500]
+
+- name: Case 28, PY2027 SPM units stand alone where a foster youth aged 18 or over has one of them.
+  # Section 3.3 (page 23) leaves out foster children and gives no age. Until an input tells
+  # a foster child from a roommate, each SPM unit of the home is a household of its own.
+  # Household 1: the youth pays the bills. $2,000 for three months is within $4,329: 9 + 3 +
+  # 1 = 13 points x $25 + $125 = $450. The other adult has no bill.
+  # Household 2: both pay. The other adult's $7,500 for three months is above $6,494: 2 + 3
+  # + 1 = 6 points x $25 + $50 = $200, and the youth's unit gets $450.
+  # Household 3 has a roommate aged 19 who is not in foster care and not in a facility: two
+  # people with $36,000, within $45,292. $9,000 for three months is above $8,492: 2 + 3 + 1
+  # = 6 points x $25 + $50 = $200. The foster child aged 16 does not count.
+  # Household 4: two youths in foster care share a home without another adult, so they are
+  # roommates: two people with $24,000. $6,000 for three months is between $5,661 and
+  # $8,492: 5 + 3 + 1 = 9 points x $25 + $100 = $325.
+  # Households 5 and 6: the youth has an own child who is not in foster care, which does
+  # not settle who the youth is. The adult with $36,000 is above the one-person limit of
+  # $34,635. The adult with $20,000 has $5,000 for three months, between $4,329 and
+  # $6,494: 5 + 3 + 1 = 9 points x $25 + $100 = $325.
+  period: 2027
+  input:
+    people:
+      adult1:
+        age: 45
+        employment_income: 36_000
+      youth1:
+        age: 19
+        employment_income: 8_000
+        is_in_foster_care: true
+      adult2:
+        age: 45
+        employment_income: 30_000
+      youth2:
+        age: 19
+        employment_income: 8_000
+        is_in_foster_care: true
+      adult3:
+        age: 45
+        employment_income: 36_000
+      roommate3:
+        age: 19
+      foster_child3:
+        age: 16
+        is_in_foster_care: true
+      youth4:
+        age: 19
+        employment_income: 12_000
+        is_in_foster_care: true
+      other_youth4:
+        age: 20
+        employment_income: 12_000
+        is_in_foster_care: true
+      adult5:
+        age: 45
+        employment_income: 36_000
+      youth5:
+        age: 19
+        is_in_foster_care: true
+      baby5:
+        age: 1
+      adult6:
+        age: 45
+        employment_income: 20_000
+      youth6:
+        age: 19
+        employment_income: 26_000
+        is_in_foster_care: true
+      child6:
+        age: 7
+    spm_units:
+      adult_unit1:
+        members: [adult1]
+        heating_type: NATURAL_GAS
+      youth_unit1:
+        members: [youth1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      adult_unit2:
+        members: [adult2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      youth_unit2:
+        members: [youth2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      adult_unit3:
+        members: [adult3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit3:
+        members: [roommate3]
+        heating_type: NATURAL_GAS
+      foster_child_unit3:
+        members: [foster_child3]
+        heating_type: NATURAL_GAS
+      youth_unit4:
+        members: [youth4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      other_youth_unit4:
+        members: [other_youth4]
+        heating_type: NATURAL_GAS
+      adult_unit5:
+        members: [adult5]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      youth_unit5:
+        members: [youth5, baby5]
+        heating_type: NATURAL_GAS
+      adult_unit6:
+        members: [adult6]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      youth_unit6:
+        members: [youth6, child6]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [adult1, youth1]
+        state_code: IN
+      household2:
+        members: [adult2, youth2]
+        state_code: IN
+      household3:
+        members: [adult3, roommate3, foster_child3]
+        state_code: IN
+      household4:
+        members: [youth4, other_youth4]
+        state_code: IN
+      household5:
+        members: [adult5, youth5, baby5]
+        state_code: IN
+      household6:
+        members: [adult6, youth6, child6]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true, true, true, false, false, false, false, false, true, true, true, true]
+    in_eap_household_size: [1, 1, 1, 1, 2, 2, 2, 2, 2, 1, 2, 1, 2]
+    in_eap: [0, 450, 200, 450, 200, 0, 0, 325, 0, 0, 0, 325, 0]
+
+- name: Case 29, PY2027 exchange student is not an applicant and a citizen student counts.
+  # Section 3.3 (page 23) on exchange students: "They are considered an ineligible
+  # applicant."
+  # Household 1: the student's SPM unit has the larger bills, and the award still goes to
+  # the family: $250 as in Case 22.
+  # Household 2: only the student's SPM unit has bills, so the family has none to pay.
+  # Household 3 has a citizen of the same age in secondary school: three people with
+  # $47,000. $11,750 for three months is above $10,490: 2 + 3 + 1 + 2 = 8 points x $25 +
+  # $50 = $250.
+  period: 2027
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 45_000
+      child1:
+        age: 4
+      student1:
+        age: 18
+        employment_income: 2_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      parent2:
+        age: 40
+        employment_income: 45_000
+      child2:
+        age: 4
+      student2:
+        age: 18
+        employment_income: 2_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      parent3:
+        age: 40
+        employment_income: 45_000
+      child3:
+        age: 4
+      student3:
+        age: 18
+        employment_income: 2_000
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [student1]
+      tax_unit3:
+        members: [parent2, child2]
+      tax_unit4:
+        members: [student2]
+      tax_unit5:
+        members: [parent3, child3]
+      tax_unit6:
+        members: [student3]
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 700
+        pre_subsidy_electricity_expense: 700
+      student_unit1:
+        members: [student1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      family2:
+        members: [parent2, child2]
+        heating_type: NATURAL_GAS
+      student_unit2:
+        members: [student2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      family3:
+        members: [parent3, child3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit3:
+        members: [student3]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [parent1, child1, student1]
+        state_code: IN
+      household2:
+        members: [parent2, child2, student2]
+        state_code: IN
+      household3:
+        members: [parent3, child3, student3]
+        state_code: IN
+  output:
+    in_eap_eligible: [true, false, true, false, true, true]
+    in_eap_household_size: [2, 2, 2, 2, 3, 3]
+    in_eap: [250, 0, 0, 0, 250, 0]
+
+- name: Case 30, PY2025 keeps a live-in caregiver's SPM unit apart and counts the pay.
+  # Through PY2025 each SPM unit stands alone, so the caregiver's pay still counts there.
+  # Retiree: $5,000 for three months is between $4,029 and $6,044: 4 + 3 + 0 (natural gas) +
+  # 2 (aged 80) = 9 points x $25 + $75 = $300. Caregiver: $7,000 is above $6,044, and
+  # $28,000 is within $32,236: 2 + 3 + 0 = 5 points x $25 + $50 = $175.
+  period: 2025
+  input:
+    people:
+      retiree:
+        age: 80
+        social_security_retirement: 20_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      caregiver:
+        age: 45
+        employment_income: 28_000
+        qualified_medicaid_waiver_payments: 28_000
+    spm_units:
+      retiree_unit:
+        members: [retiree]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      caregiver_unit:
+        members: [caregiver]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home:
+        members: [retiree, caregiver]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap_income: [20_000, 28_000]
+    in_eap: [300, 175]
+
+- name: Case 31, PY2027 SPM units stand alone where an earner can be a live-in caregiver or a roommate.
+  # Section 3.2 (pages 21-22) counts a roommate's income but not the stipend of a live-in
+  # caregiver of "an elderly or disabled applicant". Until an input tells the two apart,
+  # all SPM units of such a home stand alone.
+  # Household 1: an adult with disability benefits and one with self-employment income.
+  # One person with $20,000: $5,000 for three months is between $4,329 and $6,494: 5 + 3 +
+  # 1 + 2 = 11 points x $25 + $100 = $375.
+  # Household 2: the other adult has no earnings, so no caregiver's stipend. Two people
+  # with $20,000 + $14,000 = $34,000, within $45,292. $8,500 for three months is above
+  # $8,492: 2 + 3 + 1 + 2 = 8 points x $25 + $50 = $250.
+  # Household 3: nobody is left out while the SPM units stand alone, so the retiree and
+  # the foster child are two people with $36,000. $9,000 for three months is above $8,492:
+  # 2 + 3 + 1 + 2 = 8 points x $25 + $50 = $250.
+  # Household 4: the person aged 80 lives in a nursing home and does not count, so nobody
+  # in the home is elderly or disabled. Two roommates with $14,000 + $10,000 = $24,000:
+  # $6,000 for three months is between $5,661 and $8,492: 5 + 3 + 1 = 9 points x $25 +
+  # $100 = $325.
+  period: 2027
+  input:
+    people:
+      disabled_adult1:
+        age: 40
+        social_security_disability: 20_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      earner1:
+        age: 45
+        self_employment_income: 28_000
+      retiree2:
+        age: 80
+        social_security_retirement: 20_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      roommate2:
+        age: 45
+        survivor_benefits: 14_000
+      retiree3:
+        age: 80
+        social_security_retirement: 36_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      foster_child3:
+        age: 9
+        is_in_foster_care: true
+      earner3:
+        age: 45
+        employment_income: 28_000
+      earner4:
+        age: 45
+        employment_income: 14_000
+      roommate4:
+        age: 50
+        survivor_benefits: 10_000
+      nursing_home_resident4:
+        age: 80
+        is_in_medicaid_facility: true
+        ssi: 0
+    spm_units:
+      disabled_adult_unit1:
+        members: [disabled_adult1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      earner_unit1:
+        members: [earner1]
+        heating_type: NATURAL_GAS
+      retiree_unit2:
+        members: [retiree2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit2:
+        members: [roommate2]
+        heating_type: NATURAL_GAS
+      retiree_unit3:
+        members: [retiree3, foster_child3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      earner_unit3:
+        members: [earner3]
+        heating_type: NATURAL_GAS
+      earner_unit4:
+        members: [earner4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit4:
+        members: [roommate4]
+        heating_type: NATURAL_GAS
+      resident_unit4:
+        members: [nursing_home_resident4]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [disabled_adult1, earner1]
+        state_code: IN
+      household2:
+        members: [retiree2, roommate2]
+        state_code: IN
+      household3:
+        members: [retiree3, foster_child3, earner3]
+        state_code: IN
+      household4:
+        members: [earner4, roommate4, nursing_home_resident4]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true, false, false, true, true, false, false, false]
+    in_eap_household_size: [1, 1, 2, 2, 2, 1, 2, 2, 2]
+    in_eap: [375, 0, 250, 0, 250, 0, 325, 0, 0]
+
+- name: Case 32, PY2027 stay in a facility for part of the year does not settle who counts.
+  # Section 3.3 (page 22) leaves out members who are "out of the household for three (3)
+  # months or longer". The month of the application is not an input, so after a stay for
+  # part of the year the award does not move: everyone in the SPM unit counts, and SPM
+  # units stand alone. The last month given holds for the rest of the year.
+  # Household 1: a spouse in a medical facility in January. Two people with $36,000: $200
+  # as household 4 of Case 23.
+  # Household 2: the same stay from January to March gives the same.
+  # Household 3: an unrelated adult in prison from January to June. The other SPM unit is
+  # one person, and $36,000 is above $34,635.
+  period: 2027
+  input:
+    people:
+      adult1:
+        age: 45
+        employment_income: 36_000
+      spouse1:
+        age: 44
+        is_in_medicaid_facility:
+          2027-01: true
+          2027-02: false
+      adult2:
+        age: 45
+        employment_income: 36_000
+      spouse2:
+        age: 44
+        is_in_medicaid_facility:
+          2027-01: true
+          2027-02: true
+          2027-03: true
+          2027-04: false
+      adult3:
+        age: 45
+        employment_income: 36_000
+      prisoner3:
+        age: 30
+        is_incarcerated:
+          2027-01: true
+          2027-02: true
+          2027-03: true
+          2027-04: true
+          2027-05: true
+          2027-06: true
+          2027-07: false
+    spm_units:
+      unit1:
+        members: [adult1, spouse1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [adult2, spouse2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit3:
+        members: [adult3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      prisoner_unit3:
+        members: [prisoner3]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [adult1, spouse1]
+        state_code: IN
+      household2:
+        members: [adult2, spouse2]
+        state_code: IN
+      household3:
+        members: [adult3, prisoner3]
+        state_code: IN
+  output:
+    in_eap_excluded_person: [false, false, false, false, false, false]
+    in_eap_household_size: [2, 2, 1, 1]
+    in_eap: [200, 200, 0, 0]
+
+- name: Case 33, PY2026 SPM units stand alone where an adult student can be on exchange or a roommate.
+  # Section 3.3 (page 25) leaves out exchange students, and Section 3.2 (page 23) counts
+  # the income of a roommate. An adult noncitizen in secondary school can be either.
+  # Household 1: two roommates and such a student. $36,000 for two people would give $200,
+  # and with the student's wages $52,000 is above the two-person limit of $43,882. Until an
+  # input tells the two apart, the award does not move: one person with $36,000 is above
+  # $33,556.
+  # Household 2 has a student aged 17, whose wages do not count anyway: two people with
+  # $36,000. $9,000 for three months is above $8,227: 2 + 3 + 1 = 6 points x $25 + $50 =
+  # $200.
+  # Household 3 has a citizen of the same age as in household 1: three people with $52,000,
+  # within $54,207. $13,000 for three months is above $10,163: $200.
+  period: 2026
+  input:
+    people:
+      adult1:
+        age: 45
+        employment_income: 36_000
+      roommate1:
+        age: 30
+      student1:
+        age: 19
+        employment_income: 16_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      adult2:
+        age: 45
+        employment_income: 36_000
+      roommate2:
+        age: 30
+      student2:
+        age: 17
+        employment_income: 16_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      adult3:
+        age: 45
+        employment_income: 36_000
+      roommate3:
+        age: 30
+      student3:
+        age: 19
+        employment_income: 16_000
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit1:
+        members: [adult1]
+      tax_unit2:
+        members: [roommate1]
+      tax_unit3:
+        members: [student1]
+      tax_unit4:
+        members: [adult2]
+      tax_unit5:
+        members: [roommate2]
+      tax_unit6:
+        members: [student2]
+      tax_unit7:
+        members: [adult3]
+      tax_unit8:
+        members: [roommate3]
+      tax_unit9:
+        members: [student3]
+    spm_units:
+      adult_unit1:
+        members: [adult1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit1:
+        members: [roommate1]
+        heating_type: NATURAL_GAS
+      student_unit1:
+        members: [student1]
+        heating_type: NATURAL_GAS
+      adult_unit2:
+        members: [adult2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit2:
+        members: [roommate2]
+        heating_type: NATURAL_GAS
+      student_unit2:
+        members: [student2]
+        heating_type: NATURAL_GAS
+      adult_unit3:
+        members: [adult3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit3:
+        members: [roommate3]
+        heating_type: NATURAL_GAS
+      student_unit3:
+        members: [student3]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [adult1, roommate1, student1]
+        state_code: IN
+      household2:
+        members: [adult2, roommate2, student2]
+        state_code: IN
+      household3:
+        members: [adult3, roommate3, student3]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true, true, false, false, false, false, false, false]
+    in_eap: [0, 0, 0, 200, 0, 0, 200, 0, 0]
+
+- name: Case 34, PY2026 foster placement for part of the year does not settle who counts.
+  # Section 3.3 (page 25) leaves out foster children but counts them once "the adults in the
+  # household" adopt them. The month of the application is not an input, so after a
+  # placement for part of the year the award does not move. The last month given holds for
+  # the rest of the year.
+  # Household 1: a child aged 5 in foster care in January. Two people with $36,000, within
+  # $43,882. $9,000 for three months is above $8,227: 2 + 3 + 1 + 2 = 8 points x $25 + $50 =
+  # $250.
+  # Household 2: the same child in foster care all year. One person with $36,000 is above
+  # $33,556.
+  # Household 3: a child aged 9 in foster care in January with an own SPM unit. The parent's
+  # SPM unit stands alone and is above the same limit.
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 36_000
+      child1:
+        age: 5
+        is_in_foster_care:
+          2026-01: true
+          2026-02: false
+      parent2:
+        age: 40
+        employment_income: 36_000
+      child2:
+        age: 5
+        is_in_foster_care:
+          2026-01: true
+          2026-02: true
+      parent3:
+        age: 40
+        employment_income: 36_000
+      child3:
+        age: 9
+        is_in_foster_care:
+          2026-01: true
+          2026-02: false
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      family2:
+        members: [parent2, child2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      parent_unit3:
+        members: [parent3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      child_unit3:
+        members: [child3]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: IN
+      household2:
+        members: [parent2, child2]
+        state_code: IN
+      household3:
+        members: [parent3, child3]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, false, true, true]
+    in_eap_household_member: [true, true, true, false, true, true]
+    in_eap: [250, 0, 0, 0]
+
+- name: Case 35, PY2020 counts a foster child and a spouse in prison.
+  # No manual before PY2021 was found, so earlier years count everyone.
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 40
+      foster_child:
+        age: 9
+        is_in_foster_care: true
+      spouse:
+        age: 41
+        is_incarcerated: true
+    spm_units:
+      family:
+        members: [parent, foster_child, spouse]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [parent, foster_child, spouse]
+        state_code: IN
+  output:
+    in_eap_household_member: [true, true, true]
+
+- name: Case 36, PY2021 leaves out a foster child and a spouse in prison.
+  # Section 3.3 of the PY2021 manual (pages 19-20) leaves both out.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 40
+      foster_child:
+        age: 9
+        is_in_foster_care: true
+      spouse:
+        age: 41
+        is_incarcerated: true
+    spm_units:
+      family:
+        members: [parent, foster_child, spouse]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [parent, foster_child, spouse]
+        state_code: IN
+  output:
+    in_eap_household_member: [true, false, false]
+
+- name: Case 37, PY2027 college students who can be on exchange do not count and other students do.
+  # Section 3.3 (page 23) leaves out exchange students, and Section 3.2 (page 21) counts
+  # the income of a roommate. A full-time college student who is neither a citizen nor a
+  # qualified noncitizen and is no one's dependent can be either.
+  # Household 1: the student is left out, so the host has $32,000, within $34,635. $8,000
+  # for three months is above $6,494: 2 + 3 + 1 = 6 points x $25 + $50 = $200. For a
+  # roommate it would be $0, as in household 3.
+  # Household 2: the student pays for the electricity and is left out all the same. The
+  # host has the gas bill alone: 6 points x $25 = $150.
+  # Household 3: the student is a dependent. The wages count after age 23: $38,000.
+  # Household 4: a citizen counts. Two people with $42,000 are within $45,292. $10,500 for
+  # three months is above $8,492: $200.
+  # Household 5 has a roommate too. $36,000 for two people would give $200, and with the
+  # student's wages $52,000 is above $45,292. Until an input tells the two apart, each SPM
+  # unit stands alone: one person with $36,000 is above $34,635.
+  # Household 6: two such students share an SPM unit, and both are left out: $200.
+  period: 2027
+  input:
+    people:
+      host1:
+        age: 39
+        employment_income: 32_000
+      student1:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host2:
+        age: 39
+        employment_income: 32_000
+      student2:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host3:
+        age: 39
+        employment_income: 32_000
+      student3:
+        age: 25
+        employment_income: 6_000
+        is_full_time_college_student: true
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      host4:
+        age: 39
+        employment_income: 36_000
+      student4:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+      host5:
+        age: 39
+        employment_income: 36_000
+      roommate5:
+        age: 30
+      student5:
+        age: 20
+        employment_income: 16_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host6:
+        age: 39
+        employment_income: 32_000
+      student6:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      other_student6:
+        age: 20
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      tax_unit1:
+        members: [host1]
+      tax_unit2:
+        members: [student1]
+      tax_unit3:
+        members: [host2]
+      tax_unit4:
+        members: [student2]
+      tax_unit5:
+        members: [host3]
+      tax_unit6:
+        members: [student3]
+      tax_unit7:
+        members: [host4]
+      tax_unit8:
+        members: [student4]
+      tax_unit9:
+        members: [host5]
+      tax_unit10:
+        members: [roommate5]
+      tax_unit11:
+        members: [student5]
+      tax_unit12:
+        members: [host6]
+      tax_unit13:
+        members: [student6]
+      tax_unit14:
+        members: [other_student6]
+    spm_units:
+      host_unit1:
+        members: [host1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit1:
+        members: [student1]
+        heating_type: NATURAL_GAS
+      host_unit2:
+        members: [host2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+      student_unit2:
+        members: [student2]
+        heating_type: NATURAL_GAS
+        pre_subsidy_electricity_expense: 1_000
+      host_unit3:
+        members: [host3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit3:
+        members: [student3]
+        heating_type: NATURAL_GAS
+      host_unit4:
+        members: [host4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit4:
+        members: [student4]
+        heating_type: NATURAL_GAS
+      host_unit5:
+        members: [host5]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit5:
+        members: [roommate5]
+        heating_type: NATURAL_GAS
+      student_unit5:
+        members: [student5]
+        heating_type: NATURAL_GAS
+      host_unit6:
+        members: [host6]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      student_unit6:
+        members: [student6, other_student6]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [host1, student1]
+        state_code: IN
+      household2:
+        members: [host2, student2]
+        state_code: IN
+      household3:
+        members: [host3, student3]
+        state_code: IN
+      household4:
+        members: [host4, student4]
+        state_code: IN
+      household5:
+        members: [host5, roommate5, student5]
+        state_code: IN
+      household6:
+        members: [host6, student6, other_student6]
+        state_code: IN
+  output:
+    in_eap_household_member: [true, false, true, false, true, true, true, true, true, true, true, true, false, false]
+    in_eap_separate_household: [false, false, false, false, false, false, false, false, true, true, true, false, false]
+    in_eap_eligible: [true, false, true, false, false, false, true, true, false, true, false, true, false]
+    in_eap: [200, 0, 150, 0, 0, 0, 200, 0, 0, 0, 0, 200, 0]
+
+- name: Case 38, PY2027 a student who can be on exchange keeps the home's award also with a bill or a second student.
+  # Section 3.3 (page 23) leaves out exchange students, whether or not they pay a bill. No
+  # input tells such a student from a roommate, so the home keeps the award that its other
+  # SPM units get alone.
+  # Household 1: the college student pays for some electricity. The host has $32,000,
+  # within $34,635. $8,000 for three months is above $6,494: 2 + 3 + 1 = 6 points x $25 +
+  # $50 = $200.
+  # Household 2: the same with a student in secondary school.
+  # Household 3 has a roommate too, and a college student and a student in secondary
+  # school share an SPM unit. Each SPM unit stands alone. The host has $30,000: $7,500 for
+  # three months is above $6,494, so $200. Two people with $30,000 would get $325, and with
+  # the students' wages $46,000 is above $45,292.
+  # Household 4: the host's spouse lives in a nursing home. The SPM units stand alone, so
+  # the spouse and the pension count: two people with $36,000. $9,000 for three months is
+  # above $8,492: $200. The host alone would get $325 with $22,000, and with the wages of
+  # a roommate, $28,000, $200.
+  # Household 5: a Medicaid waiver pays the caregiver of a retiree. The SPM units stand
+  # alone, so the pay counts: two people with $25,000. $6,250 for three months is between
+  # $5,661 and $8,492: 5 + 3 + 1 + 2 = 11 points x $25 + $100 = $375. Without the pay it
+  # would be $500, and with the wages of a roommate, $26,000, $375.
+  # Household 6: the student shares the SPM unit with a partner who is no student, so both
+  # count as roommates: one eligible person with $38,000 is above $34,635.
+  period: 2027
+  input:
+    people:
+      host1:
+        age: 39
+        employment_income: 32_000
+      student1:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host2:
+        age: 39
+        employment_income: 32_000
+      student2:
+        age: 18
+        employment_income: 6_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      host3:
+        age: 45
+        employment_income: 30_000
+      roommate3:
+        age: 30
+      college_student3:
+        age: 20
+        employment_income: 10_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      school_student3:
+        age: 18
+        employment_income: 6_000
+        is_in_secondary_school: true
+        immigration_status: UNDOCUMENTED
+      host4:
+        age: 45
+        employment_income: 22_000
+      spouse4:
+        age: 58
+        taxable_private_pension_income: 14_000
+        is_in_medicaid_facility: true
+      student4:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      retiree5:
+        age: 80
+        social_security_retirement: 10_000
+        medicare_part_b_premium: 0
+        ssi: 0
+      caregiver5:
+        age: 45
+        employment_income: 15_000
+        qualified_medicaid_waiver_payments: 15_000
+      student5:
+        age: 20
+        employment_income: 16_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      host6:
+        age: 39
+        employment_income: 32_000
+      student6:
+        age: 20
+        employment_income: 6_000
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      partner6:
+        age: 30
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      tax_unit1:
+        members: [host1]
+      tax_unit2:
+        members: [student1]
+      tax_unit3:
+        members: [host2]
+      tax_unit4:
+        members: [student2]
+      tax_unit5:
+        members: [host3]
+      tax_unit6:
+        members: [roommate3]
+      tax_unit7:
+        members: [college_student3]
+      tax_unit8:
+        members: [school_student3]
+      tax_unit9:
+        members: [host4, spouse4]
+      tax_unit10:
+        members: [student4]
+      tax_unit11:
+        members: [retiree5]
+      tax_unit12:
+        members: [caregiver5]
+      tax_unit13:
+        members: [student5]
+      tax_unit14:
+        members: [host6]
+      tax_unit15:
+        members: [student6]
+      tax_unit16:
+        members: [partner6]
+    spm_units:
+      host_unit1:
+        members: [host1]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit1:
+        members: [student1]
+        heating_type: NATURAL_GAS
+        pre_subsidy_electricity_expense: 300
+      host_unit2:
+        members: [host2]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit2:
+        members: [student2]
+        heating_type: NATURAL_GAS
+        pre_subsidy_electricity_expense: 300
+      host_unit3:
+        members: [host3]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      roommate_unit3:
+        members: [roommate3]
+        heating_type: NATURAL_GAS
+      student_unit3:
+        members: [college_student3, school_student3]
+        heating_type: NATURAL_GAS
+        pre_subsidy_electricity_expense: 300
+      host_unit4:
+        members: [host4, spouse4]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit4:
+        members: [student4]
+        heating_type: NATURAL_GAS
+      retiree_unit5:
+        members: [retiree5, caregiver5]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit5:
+        members: [student5]
+        heating_type: NATURAL_GAS
+      host_unit6:
+        members: [host6]
+        heating_type: NATURAL_GAS
+        gas_expense: 800
+        pre_subsidy_electricity_expense: 600
+      student_unit6:
+        members: [student6, partner6]
+        heating_type: NATURAL_GAS
+    households:
+      household1:
+        members: [host1, student1]
+        state_code: IN
+      household2:
+        members: [host2, student2]
+        state_code: IN
+      household3:
+        members: [host3, roommate3, college_student3, school_student3]
+        state_code: IN
+      household4:
+        members: [host4, spouse4, student4]
+        state_code: IN
+      household5:
+        members: [retiree5, caregiver5, student5]
+        state_code: IN
+      household6:
+        members: [host6, student6, partner6]
+        state_code: IN
+  output:
+    in_eap_possible_exchange_student: [false, true, false, true, false, false, true, true, false, false, true, false, false, true, false, false, false]
+    in_eap_separate_household: [false, false, false, false, true, true, true, true, true, true, true, false, false]
+    in_eap: [200, 0, 200, 0, 200, 0, 0, 200, 0, 375, 0, 0, 0]
+
+- name: Case 39, PY2027 child who lives in a group home all year is not a household member.
+  # Section 3.3 (page 22) leaves out "persons residing in" group homes, whatever their age.
+  # Households 1 and 3: the parent and the roommate, $50,000, above $45,292 for two.
+  # Household 2 has the child at home: three people, within $55,950. $12,500 for three
+  # months is in the highest band: 2 + 3 + 1 = 6 points x $25 + $50 = $200.
+  # Household 4: the parent alone, $36,000, above $34,635 for one.
+  period: 2027
+  input:
+    people:
+      parent1:
+        age: 45
+        employment_income: 46_000
+      child1:
+        age: 16
+        is_in_residential_care_facility: true
+      roommate1:
+        age: 28
+        employment_income: 4_000
+      parent2:
+        age: 45
+        employment_income: 46_000
+      child2:
+        age: 16
+      roommate2:
+        age: 28
+        employment_income: 4_000
+      parent3:
+        age: 45
+        employment_income: 46_000
+      child3:
+        age: 16
+        in_out_of_home_care_facility: true
+      roommate3:
+        age: 28
+        employment_income: 4_000
+      parent4:
+        age: 45
+        employment_income: 36_000
+      child4:
+        age: 16
+        is_in_residential_care_facility: true
+    spm_units:
+      unit1:
+        members: [parent1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit1:
+        members: [roommate1]
+        heating_type: NATURAL_GAS
+      unit2:
+        members: [parent2, child2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit2:
+        members: [roommate2]
+        heating_type: NATURAL_GAS
+      unit3:
+        members: [parent3, child3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      roommate_unit3:
+        members: [roommate3]
+        heating_type: NATURAL_GAS
+      unit4:
+        members: [parent4, child4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [parent1, child1, roommate1]
+        state_code: IN
+      household2:
+        members: [parent2, child2, roommate2]
+        state_code: IN
+      household3:
+        members: [parent3, child3, roommate3]
+        state_code: IN
+      household4:
+        members: [parent4, child4]
+        state_code: IN
+  output:
+    in_eap_household_member: [true, false, true, true, true, true, true, false, true, true, false]
+    in_eap: [0, 0, 200, 0, 0, 0, 0]

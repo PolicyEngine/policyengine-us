@@ -1,0 +1,18 @@
+description: Montana reduces the disability income exclusion by each dollar of adjusted gross income, before the exclusion, above this amount.
+values:
+  2017-01-01: 15_000
+
+metadata:
+  label: Montana disability income exclusion reduction threshold
+  period: year
+  unit: currency-USD
+  reference:
+  # The statute is headed Montana Code Annotated 2021 despite the 2022 URL.
+  - title: Former MCA 15-30-2110(10) (2021), adjusted gross income above $15,000 reduces the exclusion
+    href: https://mca.legmt.gov/bills/2022/mca/title_0150/chapter_0300/part_0210/section_0100/0150-0300-0210-0100.html
+  - title: 2017 Montana Form 2 instructions, Schedule II, line 13 worksheet, line 9
+    href: https://revenuefiles.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2017_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=23
+  - title: 2022 Montana Form 2 instructions, Subtractions Schedule, line 32 worksheet, line 9
+    href: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2022_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=31
+  - title: 2023 Montana Form 2 instructions, Subtractions Schedule, line 32 worksheet, line 9
+    href: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=34

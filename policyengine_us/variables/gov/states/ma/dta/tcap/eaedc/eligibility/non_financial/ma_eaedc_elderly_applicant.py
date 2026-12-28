@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc.eligibility.non_financial.ma_eaedc_individual_applicant import (
+    eaedc_input_entered,
+)
 
 
 class ma_eaedc_elderly_applicant(Variable):
@@ -11,7 +14,13 @@ class ma_eaedc_elderly_applicant(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
-        elderly = person("monthly_age", period) >= p.elderly
+        elderly = person("age_in_month", period) >= p.elderly
         verified = person("ma_eaedc_ssi_application_pending_or_denied", period)
         receives_ssi = person("receives_ssi", period)
-        return elderly & verified & ~receives_ssi
+        entered = eaedc_input_entered(
+            person, period, "ma_eaedc_ssi_application_pending_or_denied"
+        )
+        modeled = person("is_tax_unit_head_or_spouse", period) & ~person(
+            "is_ssi_eligible", period
+        )
+        return elderly & where(entered, verified & ~receives_ssi, modeled)

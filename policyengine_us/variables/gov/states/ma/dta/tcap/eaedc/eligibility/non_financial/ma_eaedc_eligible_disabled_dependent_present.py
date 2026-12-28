@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc.eligibility.non_financial.ma_eaedc_individual_applicant import (
+    eaedc_input_entered,
+)
 
 
 class ma_eaedc_eligible_disabled_dependent_present(Variable):
@@ -24,8 +27,15 @@ class ma_eaedc_eligible_disabled_dependent_present(Variable):
         eligible_recipient = (
             is_disabled & ~applicant & (income <= p.disabled_limit) & assets_eligible
         )
-        return (
+        entered = eaedc_input_entered(
+            person, period, "ma_eaedc_caregiver_applicant"
+        ) | eaedc_input_entered(person, period, "ma_eaedc_care_recipient")
+        dependent = person("is_tax_unit_dependent", period)
+        earnings = person("ma_tcap_gross_earned_income", period)
+        legacy = spm_unit.any(is_disabled & dependent & (earnings < p.disabled_limit))
+        verified = (
             (spm_unit.sum(applicant) == 1)
             & spm_unit.any(recipient)
             & ~spm_unit.any(recipient & ~eligible_recipient)
         )
+        return where(spm_unit.any(entered), verified, legacy)
