@@ -48,10 +48,10 @@
   output:
     dc_gac_eligible_child: [false, true]
     dc_gac_assistance_unit_size: 1
-    dc_gac_standard_payment: 437
+    dc_gac_standard_payment: 471 # Floor($437 × 1.08).
     dc_gac_countable_income: 0
     dc_gac_eligible: true
-    dc_gac: 437 # $437 - $0.
+    dc_gac: 471 # $471 - $0.
 
 - name: Integration test 3
   period: 2024-01
@@ -81,11 +81,11 @@
   output:
     dc_gac_eligible_child: [false, true]
     dc_gac_assistance_unit_size: 1
-    dc_gac_standard_payment: 437
+    dc_gac_standard_payment: 471 # Floor($437 × 1.08).
     # $300 - $7.50 - ($300 × 7.65%) = $269.55.
     dc_gac_countable_income: 269.55
     dc_gac_eligible: true
-    dc_gac: 167 # $437 - $269.55 = $167.45, rounded down.
+    dc_gac: 201 # $471 - $269.55 = $201.45, rounded down.
 
 - name: Disabled children at and above the October 2026 GAC resource limit
   period: 2026-10
@@ -284,11 +284,11 @@
       reported: {members: [adult_reported, child_reported], state_code: DC}
       unknown: {members: [adult_unknown, child_unknown], state_code: DC}
   output:
-    # 30 × 52 / 12 = 130 hours. Floor($437 - ($300 - $7.50 - $22.95)) = $167.
+    # 30 × 52 / 12 = 130 hours. Floor($437 × 1.08) = $471. Floor($471 - $269.55) = $201.
     dc_gac_need_standard: [450, 450, 450, 450, 450, 450]
-    dc_gac_standard_payment: [437, 437, 437, 437, 437, 437]
+    dc_gac_standard_payment: [471, 471, 471, 471, 471, 471]
     dc_gac_countable_income: [0, 269.55, 269.55, 269.55, 0, 0]
-    dc_gac: [437, 167, 167, 167, 437, 437]
+    dc_gac: [471, 201, 201, 201, 471, 471]
 
 - name: The gross screen precedes the part-time pupil deduction
   period: 2026-01

@@ -23,6 +23,6 @@ class dc_gac_standard_payment(Variable):
         p = parameters(period).gov.states.dc.dhs
         size = spm_unit("dc_gac_assistance_unit_size", period)
         capped_size = min_(size, p.tanf.standard_payment.max_unit_size)
-        return np.asarray(p.gac.fy2023_payment_level)[capped_size]
+        return np.asarray(p.gac.payment_level)[capped_size]
 
     formula_2024_10_01 = formula
