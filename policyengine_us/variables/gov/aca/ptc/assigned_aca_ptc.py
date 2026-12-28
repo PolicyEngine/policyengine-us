@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    paid_coverage_month_credit,
     uses_coverage_month_credit,
 )
 
@@ -24,8 +25,13 @@ class assigned_aca_ptc(Variable):
 
     def formula_2027(tax_unit, period, parameters):
         use_monthly = uses_coverage_month_credit(tax_unit, period)
-        annual_credit = tax_unit("aca_ptc", period)
-        if use_monthly.any():
-            applied = tax_unit("used_aca_ptc", period)
-            annual_credit = where(use_monthly, applied, annual_credit)
-        return annual_credit * tax_unit("effective_takes_up_aca", period)
+        annual_credit = tax_unit("aca_ptc", period) * tax_unit(
+            "effective_takes_up_aca", period
+        )
+        if not use_monthly.any():
+            return annual_credit
+        # used_aca_ptc isn't read here: outside California it reads enrollment,
+        # and enrollment reads assigned_aca_ptc.
+        return where(
+            use_monthly, paid_coverage_month_credit(tax_unit, period), annual_credit
+        )

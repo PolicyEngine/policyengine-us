@@ -18,6 +18,25 @@ def coverage_month_credit_before_filing(tax_unit, period, parameters, annual_for
     )
 
 
+def benchmark_plan_credit(tax_unit, period, parameters):
+    """Return California's yearly credit for the benchmark plan, or zero elsewhere.
+
+    Take-up answers to the net price of the benchmark plan. A cheaper plan
+    limits the monthly credit but doesn't change that price.
+    """
+    income = max_(0, tax_unit("aca_magi", period))
+    contribution = income * tax_unit("aca_required_contribution_percentage", period)
+    p = parameters(period).gov.contrib.aca.minimum_premium
+    if p.in_effect:
+        contribution = max_(contribution, p.amount * MONTHS_IN_YEAR)
+    eligible = add(tax_unit, period, ["is_aca_ptc_eligible"]) > 0
+    return where(
+        uses_coverage_month_credit(tax_unit, period) & eligible,
+        max_(0, tax_unit("aca_ptc_slcsp", period) - contribution),
+        0,
+    )
+
+
 class aca_ptc_before_filing_gate_by_month(Variable):
     value_type = float
     entity = TaxUnit
@@ -80,13 +99,18 @@ def applied_aca_ptc_by_month(tax_unit, period):
     return applied
 
 
+def paid_coverage_month_credit(tax_unit, period):
+    """Return the monthly credits of a tax unit that takes up coverage."""
+    applied = applied_aca_ptc_by_month(tax_unit, period).sum(axis=0)
+    return applied * tax_unit("effective_takes_up_aca", period)
+
+
 def used_coverage_month_credit(tax_unit, period, parameters, annual_formula):
     use_monthly = uses_coverage_month_credit(tax_unit, period)
     if not use_monthly.any():
         return annual_formula(tax_unit, period, parameters)
 
-    takes_up = tax_unit("effective_takes_up_aca", period)
-    used = applied_aca_ptc_by_month(tax_unit, period).sum(axis=0) * takes_up
+    used = paid_coverage_month_credit(tax_unit, period)
     if use_monthly.all():
         return used
     return where(use_monthly, used, annual_formula(tax_unit, period, parameters))
