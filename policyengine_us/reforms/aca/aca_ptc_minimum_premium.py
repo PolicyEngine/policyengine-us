@@ -118,7 +118,7 @@ def create_aca_ptc_minimum_premium() -> Reform:
             plan_premium = tax_unit("aca_ptc_coverage_family_premium", period)
             minimum = tax_unit("aca_ptc_minimum_premium", period)
             return min_(
-                tax_unit("aca_ptc", period) * share,
+                tax_unit("aca_ptc_for_marketplace_months", period),
                 max_(0, plan_premium - minimum * share),
             )
 
