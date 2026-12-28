@@ -1458,3 +1458,24 @@
     sd_tanf_countable_unearned_income: 60
     sd_tanf_payment_standard: 414
     sd_tanf: 354
+
+- name: Support that a grandmother receives for the child counts, her own income doesn't.
+  period: 2026-07
+  input:
+    people:
+      grandmother:
+        age: {2026: 60}
+        is_grandparent_raising_grandchild: {2026: true}
+        social_security: {2026: 6_000}
+        child_support_received: {2026: 1_200}
+        sd_tanf_child_support_received: 60
+      child: {age: {2026: 8}}
+    households:
+      household: {members: [grandmother, child], state_code: {2026: SD}}
+  output:
+    # ARSD 67:10:03:02(9) counts the $60 passed through for the child. The
+    # grandmother is not in the unit, so her $500 of Social Security doesn't count.
+    # Grant = $414 for one child - $60 = $354.
+    sd_tanf_countable_unearned_income: 60
+    sd_tanf_payment_standard: 414
+    sd_tanf: 354

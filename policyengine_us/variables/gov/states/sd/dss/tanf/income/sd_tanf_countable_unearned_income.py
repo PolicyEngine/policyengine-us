@@ -49,10 +49,10 @@ class sd_tanf_countable_unearned_income(Variable):
         interest = add(person, period, ["interest_income"])
         non_trust_interest = person("sd_tanf_non_trust_interest", period)
         exempt_interest = min_(max_(non_trust_interest, 0), max_(interest, 0))
+        income = unearned_income_without_support(person, period) - exempt_interest
+        # Support passed through to the assistance unit counts whoever at home has
+        # the entry, for example a grandmother who receives it for the child.
         support_received = person("sd_tanf_child_support_received", period)
-        income = (
-            unearned_income_without_support(person, period)
-            + max_(support_received, 0)
-            - exempt_interest
+        return income_of_members_and_parents(spm_unit, period, income) + spm_unit.sum(
+            max_(support_received, 0)
         )
-        return income_of_members_and_parents(spm_unit, period, income)
