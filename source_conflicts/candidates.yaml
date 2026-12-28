@@ -32766,7 +32766,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10532
   state: ruled
   note: The SI 00820.210 A.3 excerpt is in source_conflicts/sources/us/poms-si-00820-210-a3-excerpt.txt.
-    The statutory formula uses the rates in force for each year, including the 2011–2012 payroll tax holiday.
+
+- id: us:ssi-nese-payroll-tax-holiday
+  program: ssi
+  years:
+    from: 2011
+    to: 2012
+    type: calendar
+  question: Which deduction rate applies to positive business profit during the payroll tax holiday?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. § 411(a)(11)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: statute
+    citation: Pub. L. 111-312 § 601, as amended, note to 26 U.S.C. § 1401
+    url: https://www.govinfo.gov/content/pkg/USCODE-2012-title26/html/USCODE-2012-title26-subtitleA-chap2-sec1401.htm
+  - kind: manual
+    citation: SSA POMS SI 00820.210 A.3
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820210
+  readings:
+    statute: Half the reduced 13.3 percent self-employment tax rate is 6.65 percent in 2011 and 2012.
+    other: SI 00820.210 A.3 specifies a 7.65 percent deduction.
+  example: For $1,000 of profit subject to self-employment tax, net earnings are $933.50 under the statute and $923.50 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/ssa/ssi/income/historical_nese_deduction_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: The manual excerpt is in source_conflicts/sources/us/poms-si-00820-210-a3-excerpt.txt.
 
 - id: us-ca:renter-credit-2016-joint-income-limit
   program: income-tax
