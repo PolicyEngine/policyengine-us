@@ -162,11 +162,10 @@ def exemption_count_from_roles(tax_unit, period, parameters):
     ) | (spouse & tax_unit.project(filing_status == status.SEPARATE))
     count = tax_unit.sum(where(dependent, dependent_counts, ~on_other_return))
     # A joint return has two filers, even if it lists only one of them.
-    return where(
-        tax_unit.any(head),
-        max_(count, filer_count_from_roles(tax_unit, period)),
-        count,
+    missing_spouse = (
+        (filing_status == status.JOINT) & tax_unit.any(head) & ~tax_unit.any(spouse)
     )
+    return count + missing_spouse
 
 
 class ne_exemptions(Variable):

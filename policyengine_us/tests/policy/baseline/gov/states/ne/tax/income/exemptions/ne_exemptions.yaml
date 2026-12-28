@@ -979,3 +979,106 @@
     # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
     # The single neighbor gets one credit of $171.
     ne_exemptions: [171, 171]
+
+- name: Joint filer listing a child and omitting the spouse alone
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 80_000}
+      child: {age: 8}
+    tax_units:
+      family: {members: [filer, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, child], state_code: NE}
+  output:
+    # Two filers plus one child × $171. On $80,000 less $17,200, tax is
+    # 2.46% × $8,040 + 3.51% × $40,210 + 5.01% × $14,550 − $513.
+    ne_exemptions: 513
+    ne_income_tax_before_refundable_credits: 1825.11
+
+- name: Joint filer listing a child and omitting the spouse before a return entering is_tax_unit_spouse
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 80_000}
+      child: {age: 8}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      family: {members: [filer, child], filing_status: JOINT}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [filer, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # Two filers plus one child × $171. On $80,000 less $17,200, tax is
+    # 2.46% × $8,040 + 3.51% × $40,210 + 5.01% × $14,550 − $513.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [513, 171]
+    ne_income_tax_before_refundable_credits: [1825.11, 0]
+
+- name: Joint filer listing a child and omitting the spouse after a return entering is_tax_unit_spouse
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+      filer: {age: 40, employment_income: 80_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor]}
+      family: {members: [filer, child], filing_status: JOINT}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, child], state_code: NE}
+  output:
+    # Two filers plus one child × $171. On $80,000 less $17,200, tax is
+    # 2.46% × $8,040 + 3.51% × $40,210 + 5.01% × $14,550 − $513.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 513]
+    ne_income_tax_before_refundable_credits: [0, 1825.11]
+
+- name: Joint filer omitting the spouse without children alone
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 80_000}
+    tax_units:
+      family: {members: [filer], filing_status: JOINT}
+    households:
+      home: {members: [filer], state_code: NE}
+  output:
+    # Two filers × $171, even though only one is listed.
+    ne_exemptions: 342
+
+- name: Joint filer omitting the spouse without children before a return entering is_tax_unit_spouse
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 80_000}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      family: {members: [filer], filing_status: JOINT}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [filer], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # Two filers × $171, even though only one is listed.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [342, 171]
+
+- name: Joint filer omitting the spouse without children after a return entering is_tax_unit_spouse
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+      filer: {age: 40, employment_income: 80_000}
+    tax_units:
+      other: {members: [neighbor]}
+      family: {members: [filer], filing_status: JOINT}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer], state_code: NE}
+  output:
+    # Two filers × $171, even though only one is listed.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 342]
