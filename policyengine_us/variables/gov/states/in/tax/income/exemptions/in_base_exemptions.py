@@ -15,11 +15,14 @@ class in_base_exemptions(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states["in"].tax.income.exemptions
-        size = tax_unit("tax_unit_size", period)
+        # Once one return enters its size, Core reads zero for the others
+        # (policyengine-core#810).
+        entered_size = tax_unit("tax_unit_size", period)
+        size = where(entered_size > 0, entered_size, tax_unit.nb_persons())
         dependents = tax_unit("tax_unit_dependents", period)
         # The dependent taxpayer test allows the filers' own exemptions.
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        exemption_count = size - dependents * filer_is_dependent
+        exemption_count = max_(size - dependents * filer_is_dependent, 0)
         return exemption_count * p.base.amount

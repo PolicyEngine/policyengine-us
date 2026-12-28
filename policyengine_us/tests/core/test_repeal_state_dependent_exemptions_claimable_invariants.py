@@ -25,6 +25,8 @@ YAML case cannot express because it runs only one system:
 5. A claimable filer, no change: a return with a filer who can be claimed
    has no dependents (IRC 152(b)(1)) unless the would-be claimant meets the
    filing exception, so on such a return the reform equals the baseline.
+   Kentucky's family size threshold and Michigan's mi_personal_exemptions
+   are left out (see COUNTS_DEPENDENTS_OF_CLAIMABLE_FILER).
 
 Each check uses a vectorized batch. Only comparisons with the baseline
 construct an unreformed simulation.

@@ -1592,3 +1592,97 @@
   output:
     # Both years: $7,600 + $8,800 + 0 x $1,000 = $16,400.
     ma_income_tax_exemption_threshold: {2025: 16_400, 2026: 16_400}
+
+- name: Nebraska - a repeal from 2026 leaves the dependents of 2025 alone, one spouse claimable
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      head:
+        age: {2025: 22, 2026: 23}
+        employment_income: {2025: 12_000, 2026: 12_000}
+        is_full_time_student: {2025: true, 2026: true}
+        is_tax_unit_head: {2025: true, 2026: true}
+        claimable_as_dependent_on_another_return: {2025: true, 2026: true}
+        dependent_claimant_filing_exception: {2025: true, 2026: true}
+      spouse:
+        age: {2025: 21, 2026: 22}
+        is_full_time_student: {2025: true, 2026: true}
+        is_tax_unit_spouse: {2025: true, 2026: true}
+      child:
+        age: {2025: 2, 2026: 3}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+    tax_units:
+      unit: {members: [head, spouse, child], filing_status: {2025: JOINT, 2026: JOINT}}
+    households:
+      home: {members: [head, spouse, child], state_code: {2025: NE, 2026: NE}}
+  output:
+    # 2025: the independent spouse + the child, whose federal credit is
+    # 15% × ($12,000 - $2,500) = $1,425: 2 × $171. 2026: the spouse, $176.
+    ne_exemptions: {2025: 342, 2026: 176}
+
+- name: Nebraska - a repeal from 2026 leaves the dependents of 2025 alone, claimable parent
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      parent:
+        age: {2025: 21, 2026: 22}
+        employment_income: {2025: 22_000, 2026: 22_000}
+        is_full_time_student: {2025: true, 2026: true}
+        is_tax_unit_head: {2025: true, 2026: true}
+        claimable_as_dependent_on_another_return: {2025: true, 2026: true}
+        dependent_claimant_filing_exception: {2025: true, 2026: true}
+      baby:
+        age: {2025: 1, 2026: 2}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+      toddler:
+        age: {2025: 3, 2026: 4}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+    tax_units: {unit: {members: [parent, baby, toddler]}}
+    households:
+      home: {members: [parent, baby, toddler], state_code: {2025: NE, 2026: NE}}
+  output:
+    # 2025: no filer + 2 children, 2 × $171. 2026: nobody.
+    ne_exemptions: {2025: 342, 2026: 0}
+
+- name: Nebraska - another return that enters its number of filers changes nobody else's credits under the repeal
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      head: {age: 40, employment_income: 50_000, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+      student: {age: 20, employment_income: 20_000, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      other: {age: 40, employment_income: 30_000, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [head, spouse, child]}
+      student_return: {members: [student]}
+      other_return: {members: [other], head_spouse_count: 1}
+    households:
+      family_home: {members: [head, spouse, child], state_code: NE}
+      student_home: {members: [student], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # Two filers, a claimable filer (never below zero) and one filer.
+    ne_exemptions: [342, 0, 171]
+
+- name: Indiana - another return that enters its own size, before the repeal starts
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      mother: {age: 19, employment_income: 20_000, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      baby: {age: 1, is_tax_unit_dependent: true}
+      other: {age: 40, employment_income: 30_000, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [mother, baby]}
+      other_return: {members: [other], tax_unit_size: 1}
+    households:
+      family_home: {members: [mother, baby], state_code: IN}
+      other_home: {members: [other], state_code: IN}
+  output:
+    # As in current law: 1 filer × $1,000 in each home.
+    in_base_exemptions: [1_000, 1_000]

@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.ca.tax.income.exemptions.ca_exemptions
     ca_personal_aged_blind_exemption_count,
 )
 from policyengine_us.variables.gov.states.ne.tax.income.exemptions.ne_exemptions import (
+    ne_personal_exemption_count,
     ne_personal_exemption_filer_count,
 )
 
@@ -124,7 +125,12 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ne.tax.income.exemptions
-            return ne_personal_exemption_filer_count(tax_unit, period) * p.amount
+            count = (
+                ne_personal_exemption_filer_count
+                if repeal_in_effect(parameters, period)
+                else ne_personal_exemption_count
+            )
+            return count(tax_unit, period) * p.amount
 
     class oh_personal_exemptions_eligible_person(Variable):
         value_type = bool
@@ -383,8 +389,9 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                 "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
             dependents = tax_unit("tax_unit_dependents", period)
-            size = tax_unit("tax_unit_size", period)
-            return (size - dependents * filer_is_dependent) * p.base.amount
+            entered_size = tax_unit("tax_unit_size", period)
+            size = where(entered_size > 0, entered_size, tax_unit.nb_persons())
+            return max_(size - dependents * filer_is_dependent, 0) * p.base.amount
 
     class ia_exemption_credit(Variable):
         value_type = float
