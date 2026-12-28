@@ -393,3 +393,33 @@
     # SNAP pays $495 x 9 plus three times ($808 less 30% of $958 or
     # $979, rounding the deduction up), i.e. $520 or $514 from October.
     snap: [6_015, 5_997, 5_997]
+
+- name: A parent filing for two children comes before a dependent grandparent.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, tax_unit_role_input: HEAD, receives_ssi: true}
+      child1: {age: 7, tax_unit_role_input: DEPENDENT}
+      child2: {age: 9, tax_unit_role_input: DEPENDENT}
+      grandparent1: {age: 70, tax_unit_role_input: DEPENDENT, social_security: 14_400}
+      parent2: {age: 35, tax_unit_role_input: HEAD}
+      child3: {age: 7, tax_unit_role_input: DEPENDENT}
+      child4: {age: 9, tax_unit_role_input: DEPENDENT}
+      grandparent2: {age: 70, tax_unit_role_input: DEPENDENT, receives_ssi: true}
+    spm_units:
+      first: {members: [parent1, child1, child2, grandparent1], is_tanf_enrolled: true}
+      second: {members: [parent2, child3, child4, grandparent2], is_tanf_enrolled: true}
+    tax_units:
+      first: {members: [parent1, child1, child2, grandparent1]}
+      second: {members: [parent2, child3, child4, grandparent2]}
+    households:
+      first: {members: [parent1, child1, child2, grandparent1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      second: {members: [parent2, child3, child4, grandparent2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 89-110.21 and 82-820.3. Only the first parent receives SSI.
+    # Two children get $1,039 x 9 + $1,058 x 3. The other family gets
+    # the ordinary rate for three, $1,175 x 9 + $1,196 x 3.
+    ca_tanf_parent_or_spouse: [true, false, false, false, true, false, false, false]
+    ca_tanf_has_other_adult: [false, false]
+    ca_tanf_exempt: [true, false]
+    ca_tanf: [12_525, 14_163]

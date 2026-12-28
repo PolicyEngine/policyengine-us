@@ -26,7 +26,7 @@ def parent_roles(person, period, parameters):
         parent[index[child & (index >= 0) & (unit[index] == unit)]] = True
         parent_unknown = parent_unknown & (index < 0)
 
-    # Otherwise the oldest adult in the child's tax unit counts as the parent,
+    # Otherwise the oldest eligible filer counts as the parent,
     # unless an entry marks them as someone else. An adult on SSI, whom the unit
     # leaves out, can be the parent too.
     not_parent = person("is_parent_or_grandparent_of_filer_or_spouse", period) | person(
@@ -35,6 +35,9 @@ def parent_roles(person, period, parameters):
     with_child = person.tax_unit.any(parent_unknown)
     nobody_with_child = ~person.spm_unit.any(adult & with_child)
     candidate = adult & ~not_parent & (with_child | nobody_with_child)
+    # The filers of the child's return come before an adult they claim.
+    filer = candidate & person("is_tax_unit_head_or_spouse", period)
+    candidate = where(person.spm_unit.any(filer), filer, candidate)
     oldest = person.get_rank(spm_unit, -age, candidate) == 0
     presumed = person.spm_unit.any(parent_unknown) & ~person.spm_unit.any(parent)
     parent = parent | (presumed & oldest)
@@ -70,8 +73,8 @@ class ca_tanf_has_other_adult(Variable):
         "82-820.3), and the father of an unborn child without another child in the "
         "unit (MPP 82-832.1(c)). So the maximum aid payment of such a unit is too "
         "high already. Its grant doesn't get an increase during the year. Parent ids "
-        "name the parents. Without ids, the only adult or married couple in the "
-        "child's tax unit counts as the parents. Two unmarried parents need ids. If "
+        "name the parents. Without ids, the filers of the child's return come "
+        "before an adult they claim. Two unmarried parents need ids. If "
         "only their ages suggest a couple and the two are at least 15 years apart, one "
         "can be the other's parent. A shared parent id also rules out an inferred couple."
     )
