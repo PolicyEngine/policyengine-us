@@ -1,0 +1,171 @@
+# In Texas the $2,400 balance counts only when a possible qualifying
+# person lacks an entry. An explicit zero means free care.
+- name: Texas balance belongs to the teenager
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1200}
+      older: {age: 14}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 1200
+    cdcc: 240
+    state_income_tax: 0
+
+- name: Texas balance could pay for a preschooler
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1200}
+      older: {age: 14}
+      third: {age: 3}
+    families:
+      first: {members: [parent, younger, older, third]}
+    tax_units:
+      first: {members: [parent, younger, older, third]}
+    spm_units:
+      home:
+        members: [parent, younger, older, third]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [parent, younger, older, third], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 3600
+    cdcc: 720
+    state_income_tax: 0
+
+- name: An explicit zero settles the balance
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1200}
+      older: {age: 14}
+      third: {age: 3, pre_subsidy_childcare_expenses: 0}
+    families:
+      first: {members: [parent, younger, older, third]}
+    tax_units:
+      first: {members: [parent, younger, older, third]}
+    spm_units:
+      home:
+        members: [parent, younger, older, third]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [parent, younger, older, third], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 1200
+    cdcc: 240
+    state_income_tax: 0
+
+- name: Higher federal rate in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1200}
+      older: {age: 14}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 1200
+    cdcc: 324
+    state_income_tax: 0
+
+- name: Ordinary pooled bill
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      younger: {age: 5}
+      older: {age: 14}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home: {members: [parent, younger, older], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 600
+    state_income_tax: 0
+
+- name: Only younger child qualifies
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 200
+    state_income_tax: 0
+
+- name: Texas daily prices override annual charges
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger:
+        age: 5
+        pre_subsidy_childcare_expenses: 1200
+        childcare_attending_days_per_month: 20
+        tx_ccs_care_schedule: {2025-01: BLENDED}
+        tx_ccs_provider_full_day_charge: {2025-01: 30}
+        tx_ccs_provider_part_day_charge: {2025-01: 30}
+      older: {age: 14, pre_subsidy_childcare_expenses: 600}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 2300
+    cdcc: 460
+    state_income_tax: 0

@@ -1,0 +1,218 @@
+# NJ EITC is held at zero to isolate the property tax choice.
+# At $27,000 in 2020, 29% of $2,200 covers $252 at the 50% state rate.
+# For $1,000, the deduction leaves $252 - $145 = $107.
+- name: Younger child alone incurs 2200
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 2200}
+      older: {age: 14, pre_subsidy_childcare_expenses: 800}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 2200
+    cdcc: 638
+    nj_income_tax: 0
+
+- name: Teen care excluded from the property tax choice
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 290
+    nj_income_tax: 107
+
+- name: Free care for the teenager
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 3000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 0}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 835
+    nj_income_tax: -50
+
+- name: One pooled bill
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5}
+      older: {age: 14}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 835
+    nj_income_tax: -50
+
+- name: Care before the thirteenth birthday
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 13, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 835
+    nj_income_tax: -50
+
+- name: Disability alone leaves the allocation uncertain
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 15, pre_subsidy_childcare_expenses: 2000, is_disabled: true}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 835
+    nj_income_tax: -50
+
+- name: Teen unable to care for themselves
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older:
+        age: 15
+        pre_subsidy_childcare_expenses: 2000
+        is_incapable_of_self_care: true
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 835
+    nj_income_tax: -50
+
+- name: First year of NJ care credit
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 26000, real_estate_taxes: 9100}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 2400}
+      older: {age: 14, pre_subsidy_childcare_expenses: 1700}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 2400
+    cdcc: 696
+    nj_income_tax: -13.4
+
+- name: Before the NJ care credit
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 290
+    nj_income_tax: 252
+
+- name: Refundable NJ care credit
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NJ}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 500
+    nj_income_tax: 2
