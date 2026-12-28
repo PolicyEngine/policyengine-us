@@ -28,7 +28,7 @@ class ak_ccap_copay(Variable):
         on_atap = spm_unit("is_tanf_enrolled", period)
         # Manual 2026 §4270-4: a change that would raise the copay during the
         # certification is not worked.
-        countable = contribution_income(spm_unit, period)
+        countable = contribution_income(spm_unit, period, parameters)
         rate = spm_unit("ak_ccap_copay_rate", period)
         copay = countable * rate
         for _, selected, fics_smi in fics_groups(spm_unit, period, parameters):

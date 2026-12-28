@@ -12,7 +12,8 @@ class ak_ccap_countable_income_at_certification(Variable):
         "Monthly countable income in the first month of the twelve-month "
         "certification given by `ak_ccap_certification_start_date`. Zero means "
         "that it isn't known: no date, the first month itself, a certification "
-        "older than twelve months, or no income entered for that month. Enter "
+        "older than twelve months, or no income entered for that month. If the "
+        "parents worked or studied in that month, zero is their income. Enter "
         "it when the certification began in a year without income entries."
     )
     definition_period = MONTH

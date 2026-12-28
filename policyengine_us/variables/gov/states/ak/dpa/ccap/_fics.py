@@ -1,6 +1,8 @@
 import numpy as np
 
 MONTHS_CERTIFIED = 12
+# A change of three months or less is temporary (manual 2026, section 4270-5).
+LASTING_MONTHS = 4
 
 
 def months_since_certification(spm_unit, period):
@@ -11,11 +13,31 @@ def months_since_certification(spm_unit, period):
     return np.where((months > 0) & (months < MONTHS_CERTIFIED), months, 0)
 
 
-def contribution_income(spm_unit, period):
+def contribution_income(spm_unit, period, parameters):
     """Hold the contribution when income rises during a certification, lower it when income falls."""
     countable = spm_unit("ak_ccap_countable_income", period)
     certified = spm_unit("ak_ccap_countable_income_at_certification", period)
-    return np.where(certified > 0, np.minimum(countable, certified), countable)
+    months = months_since_certification(spm_unit, period)
+    smi_rate = parameters.gov.states.ak.dpa.ccap.income.smi_rate
+    held = np.where(certified > 0, np.minimum(countable, certified), countable)
+    incomes = [countable]
+    for elapsed in range(1, months.max(initial=0) + 1):
+        earlier = period.offset(-elapsed, "month")
+        # The model has no Alaska amounts before its first percentages.
+        if smi_rate(earlier.start) is None:
+            break
+        income = spm_unit("ak_ccap_countable_income", earlier)
+        # Zero is an income, not a gap, if the parents worked or studied that month.
+        known = (income > 0) | spm_unit("ak_ccap_parent_in_eligible_activity", earlier)
+        income = np.where(known & (elapsed <= months), income, np.inf)
+        first = (elapsed == months) & (certified == 0)
+        held = np.where(first, np.minimum(held, income), held)
+        incomes.append(income)
+        if len(incomes) >= LASTING_MONTHS:
+            # A lasting fall keeps its contribution when income rises again.
+            lasting = np.max(incomes[-LASTING_MONTHS:], axis=0)
+            held = np.minimum(held, lasting)
+    return held
 
 
 def fics_groups(spm_unit, period, parameters):

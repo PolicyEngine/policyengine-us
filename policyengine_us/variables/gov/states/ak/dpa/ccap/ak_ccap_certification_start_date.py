@@ -15,7 +15,8 @@ class ak_ccap_certification_start_date(Variable):
         "of a twelve-month certification. Otherwise use HHS median income "
         "and the earlier percentages, retaining cents in the copay, up to the "
         "earlier income limit and the published schedule above it. For the "
-        "twelve months from the date, a rise in income leaves the copay as it was."
+        "twelve months from the date, a rise in income leaves the copay as it was, "
+        "also after a fall that lasted more than three months."
     )
     definition_period = MONTH
     set_input = set_input_dispatch_by_period
