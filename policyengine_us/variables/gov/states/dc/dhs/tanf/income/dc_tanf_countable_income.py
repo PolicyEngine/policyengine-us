@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_receives_ssi,
 )
@@ -10,6 +11,8 @@ DEEMED_PARENT_WORK_EXPENSE = 90
 
 def deemed_parent_wages(person, period, parameters):
     """Check an SSI parent's wages before restoring a grant."""
+    if period.start.year < FIRST_MODELED_YEAR:
+        return np.zeros(person.count)
     home = person.spm_unit
     member = person("dc_tanf_is_assistance_unit_member", period)
     adult = person("is_tax_unit_head_or_spouse", period)

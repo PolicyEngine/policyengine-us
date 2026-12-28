@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
     dc_cash_assets,
 )
@@ -63,6 +64,13 @@ class dc_tanf_is_working(Variable):
             spm_unit.sum(is_parent * weekly_hours_worked),
         )
         two_parent_requirement = combined_parent_hours >= p.two_parents.amount
+        if period.start.year < FIRST_MODELED_YEAR:
+            # The original hours test needs neither savings nor grant amounts.
+            return where(
+                parents > 1,
+                two_parent_requirement,
+                weekly_hours_worked >= p.single_parent.amount.calc(youngest_age),
+            )
         # The Code asks an applicant for no hours of work (4-205.19b(a)(2)). So the
         # hours of all parents at home, on SSI or not, are still enough before the
         # family is enrolled. But savings of a parent on SSI count (4-205.11(b)), and
