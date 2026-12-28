@@ -4370,3 +4370,225 @@
     # Only the sibling, only the baby, and both. Each result is the same as in
     # the household's own case above.
     ia_cca: [737.17, 800, 1_461.33]
+
+- name: Worker out of school aged 14.5 with a disabled sibling at home in 2025-01.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 14.5, is_full_time_student: false,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.70 = 483.
+    ia_cca: 483
+
+- name: Worker out of school aged 14 with a disabled sibling at home in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 14, is_full_time_student: false,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.45 = 493.83.
+    ia_cca: 493.83
+
+- name: Worker out of school aged 14.5 with a disabled sibling at home in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 14.5, is_full_time_student: false,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.45 = 493.83.
+    ia_cca: 493.83
+
+- name: Worker out of school aged 15 with a disabled sibling at home in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 15, is_full_time_student: false,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 + 18,000 = 60,000 exceeds 1.6 x 32,150 = 51,440.
+    ia_cca: 0
+
+- name: Full-time student aged 18.5 with a disabled sibling at home in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 18.5, is_full_time_student: true,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.45 = 493.83.
+    ia_cca: 493.83
+
+- name: Full-time student aged 17.5 with a disabled sibling at home in 2027-01.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 17.5, is_full_time_student: true,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.20 = 504.67.
+    ia_cca: 504.67

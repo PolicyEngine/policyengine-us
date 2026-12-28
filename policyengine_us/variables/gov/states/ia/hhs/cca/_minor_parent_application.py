@@ -57,7 +57,7 @@ def is_young(person, period, parameters):
     """
     year = period.this_year
     p = parameters(period).gov.states.ia.hhs.cca.income
-    age = person("age", year)
+    age = np.floor(person("age", year))
     is_student = person("is_full_time_student", year)
     return (age <= p.minor_earnings_age) | (is_student & (age <= p.minor_student_age))
 
