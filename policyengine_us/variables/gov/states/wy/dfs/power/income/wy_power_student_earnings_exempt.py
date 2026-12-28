@@ -10,7 +10,8 @@ class wy_power_student_earnings_exempt(Variable):
     documentation = (
         "W.S. 42-2-202(d)(iii) excludes a dependent full-time student's "
         "earnings before age 18, except for minor parents. Ages 5 through 17 "
-        "default to full-time attendance unless is_full_time_student is entered. "
+        "in the month default to full-time attendance unless is_full_time_student "
+        "or is_in_k12_school is entered. "
         "Every adult in the SPM unit, on SSI or not, is presumed to be a caretaker. "
         "Set wy_power_student_earnings_exempt to false if none provides care."
     )
@@ -20,9 +21,18 @@ class wy_power_student_earnings_exempt(Variable):
         year = period.this_year
         age = person("age_in_month", period)
         lives_with_adult = person.spm_unit.any(age >= 18)
+        full_time = person("is_full_time_student", year)
+        entered = [
+            has_input_for_period(person.simulation, name, year)
+            for name in ("is_full_time_student", "is_in_k12_school")
+        ]
+        if not any(entered):
+            # The default for the year stops at a yearly age of 18. Take the
+            # months before the birthday in, from the same starting age.
+            full_time = full_time | (age >= 5)
         return (
             (age < 18)
-            & person("is_full_time_student", year)
+            & full_time
             & ~person("is_parent", year)
             & ~person("wy_power_emancipated", period)
             & lives_with_adult
