@@ -21,12 +21,13 @@
       one: {members: [parent, first, second], state_code: AL}
       two: {members: [other, third, fourth], state_code: AL}
   output:
-    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD, NONE, OLDER_CHILD, OLDER_CHILD]
-    medicaid_group: [NON_EXPANSION_ADULT, CHILD, CHILD, NONE, CHILD, CHILD]
+    # 5,400 > 4,920 and 6/12 < 1, so neither parent has an annual group.
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD, NONE, OLDER_CHILD, OLDER_CHILD]
+    medicaid_group: [NONE, CHILD, CHILD, NONE, CHILD, CHILD]
     people:
       parent:
-        is_transitional_for_medicaid: true
-        is_medicaid_eligible: true
+        is_transitional_for_medicaid: false
+        is_medicaid_eligible: false
         medicaid_cost_if_enrolled: 6_581.01
         medicaid_cost: 3_290.51
         medicaid_federal_cost: 2_389.89
@@ -94,7 +95,8 @@
     households:
       home: {members: [parent, first, second], state_code: AL}
   output:
-    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    # 4,920.01 > 4,920 and 6/12 < 1, so only the children qualify for the year.
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
     people:
       parent:
         medicaid_cost: 3290.51
@@ -174,7 +176,8 @@
     households:
       home: {members: [parent, first, second], state_code: AL}
   output:
-    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    # 5,400 > 4,920 and 1/12 < 1, so the parent has no annual category.
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
     people:
       parent:
         medicaid_cost: 548.42
@@ -256,7 +259,8 @@
     people:
       parent:
         medicaid_cost: 0
-        is_transitional_for_medicaid: true
+        # Removing the category leaves 0 qualifying months out of 12.
+        is_transitional_for_medicaid: false
 
 # OH parent ceiling = 2,163 * 12 = 25,956. Adult ceiling =
 # ceil(27,320 * 1.38 / 12) * 12 = 37,704. Six months of 6,000 = 3,000.
@@ -398,8 +402,9 @@
     people:
       parent:
         medicaid_work_requirement_eligible: false
-        is_medicaid_ineligible_due_to_work_requirement: false
-        is_medicaid_eligible: true
+        # 6/12 < 1, so the work requirement still bars ordinary coverage.
+        is_medicaid_ineligible_due_to_work_requirement: true
+        is_medicaid_eligible: false
         medicaid_cost: 3000
         # Only the six mandatory months are paid, at regular FMAP.
         medicaid_federal_cost: 1933.20
@@ -443,7 +448,8 @@
     households:
       home: {members: [parent, first, second], state_code: AL}
   output:
-    medicaid_category: [TRANSITIONAL, TRANSITIONAL, TRANSITIONAL]
+    # All three exceed their income limits and 6/12 < 1 for each.
+    medicaid_category: [NONE, NONE, NONE]
     medicaid_cost: [3290.51, 1946.95, 1946.95]
 
 - name: OH parent earning $37703.99 reporting 6 months.
@@ -507,7 +513,8 @@
     households:
       home: {members: [parent, first, second], state_code: OH}
   output:
-    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    # 37,704.01 > 37,704 and 6/12 < 1, so the parent has no annual category.
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
     people:
       parent:
         medicaid_cost: 3000
@@ -532,7 +539,7 @@
       parent:
         medicaid_cost: 0
 
-# 45,000 / 27,320 = 1.647. Annual Medicaid eligibility blocks the credit.
+# 45,000 / 27,320 = 1.647.
 - name: OH parent earning $45000 without reported months.
   period: 2026
   input:
@@ -567,10 +574,11 @@
     households:
       home: {members: [parent, first, second], state_code: OH}
   output:
-    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    # 45,000 > 37,704. Six family months leave 12 - 6 = 6 credit months.
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
     people:
       parent:
-        is_aca_ptc_eligible: false
+        is_aca_ptc_eligible: true
 
 # 2019 AL ceiling = ceil((12,490 + 2 * 4,420) * .18 / 12) * 12 = 3,840.
 - name: AL parent earning $3839.99 reporting 6 months.
@@ -622,7 +630,8 @@
     households:
       home: {members: [parent, first, second], state_code: AL}
   output:
-    medicaid_category: [TRANSITIONAL, OLDER_CHILD, OLDER_CHILD]
+    # 3,840.01 > 3,840 and 6/12 < 1, so the parent has no annual category.
+    medicaid_category: [NONE, OLDER_CHILD, OLDER_CHILD]
 
 - name: Section 1925 model coverage in AL in 2014.
   period: 2014
@@ -638,7 +647,9 @@
     state_code: DC
     medicaid_transitional_coverage_months: 6
   output:
-    is_transitional_for_medicaid: true
+    # DC qualifies in 2015, but 6/12 = 0.5 falls short of a full year.
+    medicaid_transitional_coverage_fraction: 0.5
+    is_transitional_for_medicaid: false
 
 - name: Section 1925 model coverage in PR in 2026.
   period: 2026
@@ -685,29 +696,29 @@
       minor:
         age: 18
         medicaid_category: TRANSITIONAL
-        medicaid_transitional_coverage_months: 6
+        medicaid_transitional_coverage_months: 12
         medicaid_cost_if_enrolled: 6_000
       adult:
         age: 19
         medicaid_category: TRANSITIONAL
-        medicaid_transitional_coverage_months: 6
+        medicaid_transitional_coverage_months: 12
         medicaid_cost_if_enrolled: 6_000
       california:
         age: 20
         medicaid_category: TRANSITIONAL
-        medicaid_transitional_coverage_months: 6
+        medicaid_transitional_coverage_months: 12
         medicaid_cost_if_enrolled: 6_000
         ca_ffyp_eligible: true
       illinois:
         age: 30
         medicaid_category: TRANSITIONAL
-        medicaid_transitional_coverage_months: 6
+        medicaid_transitional_coverage_months: 12
         medicaid_cost_if_enrolled: 6_000
         il_hbi_eligible: true
       rhode_island:
         age: 30
         medicaid_category: TRANSITIONAL
-        medicaid_transitional_coverage_months: 6
+        medicaid_transitional_coverage_months: 12
         medicaid_cost_if_enrolled: 6_000
         ri_medicaid_state_funded_postpartum_eligible: true
     households:
@@ -716,6 +727,42 @@
       il: {members: [illinois], state_code: IL}
       ri: {members: [rhode_island], state_code: RI}
   output:
-    # 6,000 * 6/12 = 3,000 unless another route pays for the year.
-    medicaid_cost: [3000, 3000, 6000, 6000, 6000]
+    # 12/12 gives the annual category and 6,000 * 12/12 = 6,000 at every age.
+    medicaid_cost: [6000, 6000, 6000, 6000, 6000]
     medicaid_group: [CHILD, NON_EXPANSION_ADULT, NON_EXPANSION_ADULT, NON_EXPANSION_ADULT, NON_EXPANSION_ADULT]
+
+- name: A full year of family coverage in DC qualifies from 2015.
+  period: 2015
+  input:
+    state_code: DC
+    medicaid_transitional_coverage_months: 12
+  output:
+    medicaid_transitional_coverage_fraction: 1
+    is_transitional_for_medicaid: true
+
+- name: State coverage pays for the full year with six reported family months.
+  period: 2026
+  input:
+    people:
+      california:
+        age: 20
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+        ca_ffyp_eligible: true
+      illinois:
+        age: 30
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+        il_hbi_eligible: true
+      rhode_island:
+        age: 30
+        medicaid_transitional_coverage_months: 6
+        medicaid_cost_if_enrolled: 6_000
+        ri_medicaid_state_funded_postpartum_eligible: true
+    households:
+      ca: {members: [california], state_code: CA}
+      il: {members: [illinois], state_code: IL}
+      ri: {members: [rhode_island], state_code: RI}
+  output:
+    # Each route already covers 12 months, so the six family months overlap.
+    medicaid_cost: [6000, 6000, 6000]

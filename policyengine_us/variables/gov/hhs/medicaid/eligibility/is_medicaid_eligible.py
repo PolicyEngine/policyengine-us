@@ -56,7 +56,7 @@ class is_medicaid_eligible(Variable):
                 federal_medicaid_eligible
                 & (
                     (federal_work_requirement_eligible & ar_work_requirement_eligible)
-                    | (person("medicaid_transitional_coverage_fraction", period) > 0)
+                    | (person("medicaid_transitional_coverage_fraction", period) >= 1)
                 )
             )
             | ca_ffyp_eligible

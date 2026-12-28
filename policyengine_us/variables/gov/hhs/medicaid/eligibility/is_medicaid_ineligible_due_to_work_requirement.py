@@ -10,7 +10,7 @@ class is_medicaid_ineligible_due_to_work_requirement(Variable):
 
     def formula(person, period, parameters):
         barred = person("medicaid_work_requirement_blocks_ordinary_coverage", period)
-        return barred & (person("medicaid_transitional_coverage_fraction", period) == 0)
+        return barred & (person("medicaid_transitional_coverage_fraction", period) < 1)
 
 
 class medicaid_work_requirement_blocks_ordinary_coverage(Variable):
