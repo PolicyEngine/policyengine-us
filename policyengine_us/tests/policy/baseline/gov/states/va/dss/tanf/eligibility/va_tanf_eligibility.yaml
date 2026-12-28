@@ -3487,7 +3487,7 @@
     # The aunt's service doesn't count for her niece, and 2 < 5 pays $0.
     va_tanf: 0
 
-- name: Zero own children entered for everyone in the home reads like no entry
+- name: Zero own children entered for everyone in the home says that the veteran aunt isn't the parent
   period: 2026-01
   input:
     people:
@@ -3505,8 +3505,9 @@
     households:
       home: {members: [aunt, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    # policyengine.org fills blank entries with zero, so this says nothing: $489 for two.
-    va_tanf: 489
+    # The aunt's zero is an answer, so her service doesn't count for her niece:
+    # 2 < 5 years pays $0, where a counted claim would pay two people $489.
+    va_tanf: 0
 
 - name: A veteran with zero own children beside the child's mother with one is not taken for the parent
   period: 2026-01
@@ -3745,3 +3746,177 @@
     # 2 < 5 pays $0, where a counted claim would pay three people $587. In home 2
     # the child names the veteran: $489 - $0 = $489.
     va_tanf: [0, 489]
+
+- name: Zero own children is an answer for the veteran who enters it, not for a family that leaves the count out
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 45, is_veteran: true, own_children_in_household: 0}
+      niece: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      veteran_without_count: {age: 45, is_veteran: true}
+      claimed_child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother: {age: 45, is_veteran: true, own_children_in_household: 1}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_aunt: {age: 42, is_veteran: true, own_children_in_household: 0}
+      second_niece: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      child_of_2: {age: 2, immigration_status: UNDOCUMENTED}
+      child_of_4: {age: 4, immigration_status: UNDOCUMENTED}
+      child_of_6: {age: 6, immigration_status: UNDOCUMENTED}
+      child_of_10: {age: 10, immigration_status: UNDOCUMENTED}
+    tax_units: &four_unrelated_homes
+      home_1: {members: [aunt, niece]}
+      home_2: {members: [veteran_without_count, claimed_child]}
+      home_3: {members: [mother, child]}
+      home_4: {members: [second_aunt, second_niece, child_of_2, child_of_4, child_of_6, child_of_10]}
+    families: *four_unrelated_homes
+    spm_units: *four_unrelated_homes
+    marital_units:
+      person_1: {members: [aunt]}
+      person_2: {members: [niece]}
+      person_3: {members: [veteran_without_count]}
+      person_4: {members: [claimed_child]}
+      person_5: {members: [mother]}
+      person_6: {members: [child]}
+      person_7: {members: [second_aunt]}
+      person_8: {members: [second_niece]}
+      person_9: {members: [child_of_2]}
+      person_10: {members: [child_of_4]}
+      person_11: {members: [child_of_6]}
+      person_12: {members: [child_of_10]}
+    households:
+      home_1: {members: [aunt, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [veteran_without_count, claimed_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_4: {members: [second_aunt, second_niece, child_of_2, child_of_4, child_of_6, child_of_10], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # 8 USC 1613(b)(2)(C) exempts the child of the person who served, not a niece.
+    # Homes 1 and 4: 2 < 5 years pays $0, where a counted claim would pay $489 and
+    # min($887 for six, $861) = $861. Home 2 enters no count, so the claim stands,
+    # and in home 3 the count is one: service waives the remaining 5 - 2 = 3 years,
+    # $489 - $0 = $489 for two people.
+    va_tanf: [0, 489, 489, 0]
+
+- name: Only the veteran's own count of zero says that the veteran isn't the parent, not the count of the spouse
+  period: 2026-01
+  input:
+    people:
+      uncle: {age: 45, is_veteran: true, own_children_in_household: 0}
+      his_wife: {age: 43}
+      nephew: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father: {age: 45, is_veteran: true}
+      stepmother: {age: 43, own_children_in_household: 0}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &two_couples
+      home_1: {members: [uncle, his_wife, nephew]}
+      home_2: {members: [father, stepmother, child]}
+    families: *two_couples
+    spm_units: *two_couples
+    marital_units:
+      couple_1: {members: [uncle, his_wife]}
+      person_1: {members: [nephew]}
+      couple_2: {members: [father, stepmother]}
+      person_2: {members: [child]}
+    households:
+      home_1: {members: [uncle, his_wife, nephew], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [father, stepmother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: he isn't the parent, his wife didn't serve, and 2 < 5 pays $0. Home 2:
+    # his own count is left out, so his claim stands. The model pays all three people
+    # in the unit $587 - $0 = $587. By law a stepmother isn't in the unit: $489.
+    va_tanf: [0, 587]
+
+- name: Stepfather with zero own children exempts his wife's child through their entered marriage, her brother doesn't
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 38, own_children_in_household: 1}
+      stepfather: {person_id: 12, age: 40, is_veteran: true, own_children_in_household: 0}
+      child: {person_id: 13, parent_1_id: 11, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      second_mother: {person_id: 21, age: 38, own_children_in_household: 1}
+      brother: {person_id: 22, age: 40, is_veteran: true, own_children_in_household: 0}
+      second_child: {person_id: 23, parent_1_id: 21, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      third_mother: {person_id: 31, age: 38, own_children_in_household: 1}
+      second_stepfather: {person_id: 32, age: 40, is_veteran: true, own_children_in_household: 0}
+      child_without_link: {person_id: 33, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &three_mothers
+      home_1: {members: [mother, stepfather, child]}
+      home_2: {members: [second_mother, brother, second_child]}
+      home_3: {members: [third_mother, second_stepfather, child_without_link]}
+    families: *three_mothers
+    spm_units: *three_mothers
+    marital_units:
+      couple_1: {members: [mother, stepfather]}
+      person_1: {members: [child]}
+      person_2: {members: [second_mother]}
+      person_3: {members: [brother]}
+      person_4: {members: [second_child]}
+      couple_2: {members: [third_mother, second_stepfather]}
+      person_5: {members: [child_without_link]}
+    households:
+      home_1: {members: [mother, stepfather, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [second_mother, brother, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [third_mother, second_stepfather, child_without_link], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: a zero says that he isn't the parent, not that he isn't married to her.
+    # His service waives the remaining 5 - 2 = 3 years. The model pays all three
+    # people $587 - $0 = $587. By law a stepfather isn't in the unit: $489. Home 2: an
+    # uncle exempts nobody, and 2 < 5 pays $0. Home 3 has the family of home 1 without
+    # the child's link to her mother. It keeps its $0, by law $489.
+    va_tanf: [587, 0, 0]
+
+- name: Zero own children entered for the year counts in all its months
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, is_veteran: true, own_children_in_household: {2026: 0}}
+      niece: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      veteran_without_count: {age: 45, is_veteran: true}
+      claimed_child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &two_homes_for_a_year
+      home_1: {members: [aunt, niece]}
+      home_2: {members: [veteran_without_count, claimed_child]}
+    families: *two_homes_for_a_year
+    spm_units: *two_homes_for_a_year
+    marital_units:
+      person_1: {members: [aunt]}
+      person_2: {members: [niece]}
+      person_3: {members: [veteran_without_count]}
+      person_4: {members: [claimed_child]}
+    households:
+      home_1: {members: [aunt, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [veteran_without_count, claimed_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Home 1: 2 < 5 pays $0 in every month. Home 2: 12 x $489 = $5,868.
+    va_tanf: [0, 5_868]
+
+- name: Zero own children entered for the first month of the year counts like an entry for the year
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 45, is_veteran: true, own_children_in_household: {2026-01: 0}}
+      niece: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother: {age: 45, is_veteran: true, own_children_in_household: {2026-01: 1}}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      veteran_without_count: {age: 45, is_veteran: true}
+      claimed_child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units: &three_homes_for_a_month
+      home_1: {members: [aunt, niece]}
+      home_2: {members: [mother, child]}
+      home_3: {members: [veteran_without_count, claimed_child]}
+    families: *three_homes_for_a_month
+    spm_units: *three_homes_for_a_month
+    marital_units:
+      person_1: {members: [aunt]}
+      person_2: {members: [niece]}
+      person_3: {members: [mother]}
+      person_4: {members: [child]}
+      person_5: {members: [veteran_without_count]}
+      person_6: {members: [claimed_child]}
+    households:
+      home_1: {members: [aunt, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [veteran_without_count, claimed_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The count is a yearly entry, and Core reads one for January as the year's. Home 1:
+    # 2 < 5 pays $0. Homes 2 and 3: $489 - $0 = $489 for two people.
+    va_tanf: [0, 489, 489]

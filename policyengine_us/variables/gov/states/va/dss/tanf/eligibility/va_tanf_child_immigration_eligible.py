@@ -1,3 +1,4 @@
+from policyengine_core.periods import period as to_period
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -8,7 +9,10 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     linked_child_count,
     unlinked_parent,
 )
-from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.general import (
+    has_input_for_period,
+    has_input_or_carry_over,
+)
 
 
 # Years by which someone has to be older than a child to be taken for a parent
@@ -37,10 +41,12 @@ class va_tanf_child_immigration_eligible(Variable):
         "or father, when anyone in the home or on the return has the entry "
         "for grandparent care, or when the child is in "
         "foster care. Nor does it count when is_parent is false for the filer "
-        "in a calculation that enters it for anyone, or when the filer has "
-        "zero or no own_children_in_household and someone at home has a "
-        "positive count. Zeros for everyone at home change nothing. Enter "
-        "both parent links to distinguish relatives. "
+        "in a calculation that enters it for anyone, or when the filer's "
+        "latest entry for own_children_in_household is zero. A count that is "
+        "left out rules the filer out only when someone at home has a "
+        "positive one. A stepparent with zero still counts through an entered "
+        "marriage to a co-resident parent whom the child names. Enter both "
+        "parent links to distinguish relatives. "
         "Supply monthly overrides for everyone for known determinations."
     )
     # PDF pages 28-30
@@ -218,10 +224,13 @@ def _open_link_parent_served(person, period, served):
     # reads as false for everyone else in the run.
     if has_input_for_period(person.simulation, "is_parent", year):
         filer &= person("is_parent", year)
-    # Zero own children says so only beside a positive count in the home,
-    # because a blank entry reads as zero too.
+    # Neither is someone who entered zero own children. A filer who left the
+    # count out isn't either if someone else at home has children.
     own_children = person("own_children_in_household", year)
-    filer &= (own_children > 0) | (person.household.sum(own_children) == 0)
+    filer &= (own_children > 0) | (
+        ~_entered_zero_children(person, year)
+        & (person.household.sum(own_children) == 0)
+    )
     unit = person.spm_unit.reference_entity.members_entity_id
     home = person.household.reference_entity.members_entity_id
     own_index = np.arange(person.count)
@@ -265,6 +274,38 @@ def _open_link_parent_served(person, period, served):
         partner = where(named >= 0, partner[named], -1)
         inferred |= served[partner] & _can_be_parent(person, year, partner)
     return open_link & inferred
+
+
+def _entered_zero_children(person, year):
+    # Core gives everyone who left the count out the same zero, so the entries
+    # themselves have to tell which zeros are answers.
+    name = "own_children_in_household"
+    simulation = person.simulation
+    if not has_input_or_carry_over(simulation, name, year):
+        return np.zeros(person.count, dtype=bool)
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people") or {}
+    entries = [_latest_entry(inputs.get(name), year) for inputs in people.values()]
+    # Values set for everyone at once, as from a dataset, are all answers.
+    if all(entry is None for entry in entries) or person.count % len(entries):
+        return person(name, year) == 0
+    # Axes repeat the people in order.
+    zero = [entry == 0 for entry in entries]
+    return np.tile(zero, person.count // len(entries))
+
+
+def _latest_entry(value, year):
+    # Core carries an earlier year's entry forward and reads one for January as
+    # the year's.
+    if not isinstance(value, dict):
+        return value
+    starts = {
+        to_period(key).start: entry for key, entry in value.items() if entry is not None
+    }
+    known = [start for start in starts if start <= year.start]
+    return starts[max(known)] if known else None
 
 
 def _share_a_parent(person, year, one, other):
