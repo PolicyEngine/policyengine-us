@@ -12,20 +12,42 @@ class dc_tanf_countable_unearned_income(Variable):
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11#(a)(8)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15",
+        # An SSI recipient's income is never deemed to the assistance unit.
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101",
     )
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.dc.dhs.tanf.income
         person = spm_unit.members
-        tanf_member = ~person("dc_gac_eligible_child", period)
-        gross_unearned_income = person("dc_tanf_gross_unearned_income", period)
-        total_unearned_income = spm_unit.sum(
-            where(tanf_member, gross_unearned_income, 0)
+        member = person("dc_tanf_is_assistance_unit_member", period)
+        gac_child = person("dc_gac_eligible_child", period)
+        unearned_income = person("dc_tanf_gross_unearned_income", period)
+        child_support = add(person, period, ["child_support_received"])
+
+        # Support received by either parent belongs to the children. When
+        # only some children receive SSI, membership already preserves the
+        # full unit if an unallocated payment exceeds the disregard.
+        child = person("dc_pap_eligible_child", period) & ~gac_child
+        count_support = ~spm_unit.any(child) | spm_unit.any(child & member)
+        parent = (
+            ~gac_child
+            & ~child
+            & (
+                person("is_tax_unit_head_or_spouse", period)
+                | person("is_parent", period)
+            )
         )
-        child_support = spm_unit.sum(
-            add(person, period, ["child_support_received"]) * tanf_member
+        parent_support = spm_unit.sum(child_support * parent) * count_support
+        own_support = child_support * (parent & member)
+
+        # Membership excludes GAC children from both income and support.
+        total_unearned_income = (
+            spm_unit.sum(unearned_income * member - own_support) + parent_support
         )
-        child_support_deduction = min_(child_support, p.deductions.child_support)
+        unit_support = (
+            spm_unit.sum(child_support * member - own_support) + parent_support
+        )
+        child_support_deduction = min_(unit_support, p.deductions.child_support)
 
         return max_(0, total_unearned_income - child_support_deduction)

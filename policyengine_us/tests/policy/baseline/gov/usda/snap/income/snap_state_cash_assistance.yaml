@@ -18,7 +18,8 @@
   output:
     ssi: 967
     il_aabd_person: 6.33
-    snap_unearned_income: 973.33
+    # Illinois drops the cents of each amount: 967 + 6.
+    snap_unearned_income: 973
 
 - name: District of Columbia General Assistance for Children counts as unearned income.
   period: 2024-01

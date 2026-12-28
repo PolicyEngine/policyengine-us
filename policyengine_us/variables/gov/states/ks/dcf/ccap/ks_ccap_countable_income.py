@@ -32,4 +32,5 @@ class ks_ccap_countable_income(Variable):
         earned_per_person = add(person, period, p.earned)
         earned_income = spm_unit.sum(earned_per_person * earnings_counted)
         unearned_income = add(spm_unit, period, p.unearned)
-        return earned_income + unearned_income
+        child_support = person("ks_ccap_countable_child_support", period)
+        return earned_income + unearned_income + spm_unit.sum(max_(child_support, 0))

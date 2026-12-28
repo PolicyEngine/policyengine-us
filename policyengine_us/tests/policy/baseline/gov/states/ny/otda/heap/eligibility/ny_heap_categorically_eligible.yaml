@@ -232,3 +232,38 @@
     # a recipient in the federal another-person's-household arrangement is
     # not federal Code A.
     ny_heap_categorically_eligible: false
+
+- name: Case 10, SSI counts in January, the month that stands in for the application.
+  period: 2026
+  # SSI in January only: reported by the first person, paid to the second. SSI in
+  # June only: reported by the third, paid to the fourth. A report holds until the
+  # next listed month.
+  input:
+    state_code: [NY, NY, NY, NY]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    snap: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    ssi:
+      2026-01: [0, 994, 0, 0]
+      2026-02: [0, 0, 0, 0]
+      2026-03: [0, 0, 0, 0]
+      2026-04: [0, 0, 0, 0]
+      2026-05: [0, 0, 0, 0]
+      2026-06: [0, 0, 0, 994]
+      2026-07: [0, 0, 0, 0]
+      2026-08: [0, 0, 0, 0]
+      2026-09: [0, 0, 0, 0]
+      2026-10: [0, 0, 0, 0]
+      2026-11: [0, 0, 0, 0]
+      2026-12: [0, 0, 0, 0]
+    receives_ssi:
+      2026-01: [true, false, false, false]
+      2026-02: [false, false, false, false]
+      2026-06: [false, false, true, false]
+      2026-07: [false, false, false, false]
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, OWN_HOUSEHOLD, OWN_HOUSEHOLD]
+  output:
+    # The manual (page 37) asks for "an active recipient" of Code A SSI "at the
+    # time of application".
+    ny_heap_categorically_eligible: [true, true, false, false]

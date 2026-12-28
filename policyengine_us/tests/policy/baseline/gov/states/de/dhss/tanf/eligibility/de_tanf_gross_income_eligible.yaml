@@ -105,3 +105,87 @@
     # Family size 10, limit ~$7,530/month
     # $7,500 < $7,530 → eligible
     de_tanf_gross_income_eligible: true
+
+# DHSS, Income Limits and Payment Amounts, October 1, 2026 to September 30, 2027,
+# "Maximum Gross Monthly Income" column:
+# https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+
+- name: Case 5, one cent below each published October 2026 limit.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    state_code: {2026: [DE, DE, DE, DE, DE, DE, DE, DE, DE, DE]}
+    de_tanf_gross_income: [1_845.99, 2_502.99, 3_159.99, 3_816.99, 4_472.99, 5_129.99, 5_786.99, 6_443.99, 7_101.99, 7_758.99]
+  output:
+    de_tanf_gross_income_eligible: [true, true, true, true, true, true, true, true, true, true]
+
+- name: Case 6, one cent above each published October 2026 limit.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    state_code: {2026: [DE, DE, DE, DE, DE, DE, DE, DE, DE, DE]}
+    de_tanf_gross_income: [1_846.01, 2_503.01, 3_160.01, 3_817.01, 4_473.01, 5_130.01, 5_787.01, 6_444.01, 7_102.01, 7_759.01]
+  output:
+    de_tanf_gross_income_eligible: [false, false, false, false, false, false, false, false, false, false]
+
+- name: Case 7, the same income fails in September 2026.
+  period: 2026-09
+  input:
+    spm_unit_size: {2026: 4}
+    state_code: {2026: DE}
+    de_tanf_gross_income: 3_816
+  output:
+    # $33,000 * 75% / 12 * 185% = $3,815.63, below $3,816.
+    de_tanf_gross_income_eligible: false
+
+- name: Case 8, eleven people are above the published table.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: [11, 11]}
+    state_code: {2026: [DE, DE]}
+    de_tanf_gross_income: [8_412, 8_413]
+  output:
+    # $72,760 * 75% / 12 * 185% = $8,412.88.
+    de_tanf_gross_income_eligible: [true, false]
+
+- name: Case 9, income at the limit fails.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: [4, 4, 4]}
+    state_code: {2026: [DE, DE, DE]}
+    de_tanf_gross_income: [3_816.99, 3_817, 3_817.01]
+  output:
+    # DSSM 4008 requires income below the limit, which is $3,817.
+    de_tanf_gross_income_eligible: [true, false, false]
+
+- name: Case 10, the published limit still applies in September 2027.
+  period: 2027-09
+  input:
+    spm_unit_size: {2027: 4}
+    spm_unit_fpg: {2027: 33_600}
+    state_code: {2027: DE}
+    de_tanf_gross_income: 3_818
+  output:
+    # The published limit is $3,817.
+    de_tanf_gross_income_eligible: false
+
+- name: Case 11, the percentage applies again from October 2027.
+  period: 2027-10
+  input:
+    spm_unit_size: {2027: 4}
+    spm_unit_fpg: {2027: 33_600}
+    state_code: {2027: DE}
+    de_tanf_gross_income: 3_818
+  output:
+    # $33,600 * 75% / 12 * 185% = $3,885.
+    de_tanf_gross_income_eligible: true
+
+- name: Case 12, a limit that ends in half a cent.
+  period: 2026-09
+  input:
+    spm_unit_size: {2026: [4, 4]}
+    state_code: {2026: [DE, DE]}
+    de_tanf_gross_income: [3_815.62, 3_815.63]
+  output:
+    # $33,000 * 75% / 12 * 185% = $3,815.625.
+    de_tanf_gross_income_eligible: [true, false]

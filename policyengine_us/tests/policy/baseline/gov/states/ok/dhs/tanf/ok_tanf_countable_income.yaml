@@ -1,8 +1,8 @@
 # Unit tests for Oklahoma TANF countable income calculation
 # OAC 340:10-3-31.1, OAC 340:10-3-33
 # Work expense: $120 (<30 hrs/week), $240 (30+ hrs/week)
-# Formula: Countable Income = (Gross Earned - Work Expense) * 0.50 + Gross Unearned
-# https://web.archive.org/web/20250808211623/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-10/subchapter-3/parts-3/earned-income-disregard.html
+# OAC 340:10-3-32(e)(1): Deduct applicable exemptions from gross earned income.
+# https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=564
 
 - name: No income results in zero countable income
   period: 2024-01
@@ -160,3 +160,32 @@
     # After work expense: $120 - $120 = $0
     # 50% disregard: $0 * 0.50 = $0
     ok_tanf_countable_income: 0
+
+- name: Dependent care expenses cannot reduce an applicant's pension
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 60
+        taxable_pension_income: 2_700
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        childcare_expenses: 1_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: OK
+  output:
+    # $1,200 / 12 = $100 in monthly care, below the $175 cap.
+    ok_tanf_dependent_care_deduction: 100
+    # max($0 earned - $100 care, $0) + $2,700 / 12 = $225 countable.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    # $225 countable equals the $225 Schedule IX-A standard, so deny.
+    ok_tanf_income_eligible: false
+    ok_tanf: 0

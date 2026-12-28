@@ -73,7 +73,7 @@
     dc_gac_eligible_child: true
     workers_compensation: 12_000
     dc_gac_workers_compensation_lump_sum: 12_000
-    spm_unit_cash_assets: 12_000
+    bank_account_assets: 12_000
   output:
     # ($12,000 total - $12,000 nonrecurring) / 12 = $0.
     dc_gac_countable_unearned_income_person: 0

@@ -1,7 +1,9 @@
 # YAML regression-test fixture (policyengine-us partner edge cases).
 # TX Child Care Services (40 TAC 809), 2026 parameters: income limit 85% of
 # TX SMI (hhs_smi for size 2 = 108,284 x 0.68 = 73,633.12/year -> monthly
-# 6,136.09; 85% limit = 5,215.68/month). Parent share of cost (BCY2026 PSoC):
+# 6,136.09; 85% limit = 5,215.68/month). TWC moves to the new SMI each October
+# 1: from October 2026, 112,239 x 0.68 / 12 = 6,360.21/month, with a published
+# limit of 5,406/month. Parent share of cost (BCY2026 PSoC):
 # first-child rate = 2% + (SMI% - 1%) x (6.93% - 2%) / (75% - 1%), capped at
 # 7% of income. Benefit = min(childcare expense, board max rate) - copay.
 # tx_ccs_payment_rate is set directly (7,200/year = 600/month) to pin the
@@ -65,10 +67,12 @@
       spm_unit:
         # Income 2,500/month -> SMI ratio 2,500 / 6,136.09 = 0.40742.
         # Copay rate = 0.02 + (0.40742 - 0.01) x 0.0666216 = 0.046476;
-        # copay = 116.19/month. Expense 1,000 capped at 600 board max
-        # (post-cap copay deduction, bug fix #8510):
-        # (600 - 116.19) x 12 = 5,805.69.
-        tx_ccs: 5_805.69
+        # copay = 116.19/month through September. Expense 1,000 capped at 600
+        # board max (post-cap copay deduction, bug fix #8510).
+        # From October, 2,500 / 6,360.21 = 0.39307 -> rate 0.045521, copay
+        # 113.80/month.
+        # 9 x (600 - 116.1928) + 3 x (600 - 113.8017) = 5,812.86.
+        tx_ccs: 5_812.86
 - name: tx_ccs_income_just_below_85pct_smi_max_copay (tx)
   period: 2026
   absolute_error_margin: 0.1
@@ -127,6 +131,8 @@
         # SMI ratio 5,208.33 / 6,136.09 = 0.84880 -> raw first-child rate
         # 0.02 + (0.83880 x 0.0666216) = 0.07588, capped at the 7% maximum.
         # Copay = 0.07 x 5,208.33 = 364.58/month.
+        # From October, 5,208.33 / 6,360.21 = 0.81889 -> 0.07389, still
+        # capped at 7%.
         # Benefit = (600 - 364.58) x 12 = 2,825.00.
         tx_ccs: 2_825.0
 - name: tx_ccs_income_just_above_85pct_smi_ineligible (tx)

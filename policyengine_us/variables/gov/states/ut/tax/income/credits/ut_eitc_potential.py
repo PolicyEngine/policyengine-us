@@ -9,9 +9,15 @@ class ut_eitc_potential(Variable):
     documentation = "This credit is a fraction of the federal EITC."
     definition_period = YEAR
     defined_for = StateCode.UT
-    reference = "https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1044.html?v=C59-10-S1044_2022050420220504"
+    reference = (
+        "https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1044.html?v=C59-10-S1044_2022050420220504",
+        # 2022 S.B. 59, sections 6 and 7.
+        "https://le.utah.gov/~2022/bills/sbillenr/SB0059.htm",
+    )
 
-    def formula(tax_unit, period, parameters):
+    # S.B. 59, section 7: "a taxable year beginning on or after January 1,
+    # 2022".
+    def formula_2022(tax_unit, period, parameters):
         # Utah Code § 59-10-1044 caps the credit at W-2 state wages
         # (Box 16 per TC-40A worksheet), explicitly excluding self-employment
         # earnings. W-2 Box 1 (irs_employment_income) is used as a proxy

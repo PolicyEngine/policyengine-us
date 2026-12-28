@@ -14,4 +14,4 @@ class fsla_overtime_premium(Variable):
     unit = USD
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.employment_income"
-    reference = "https://www.law.cornell.edu/uscode/text/29/207"
+    reference = "https://uscode.house.gov/us/usc/t29/s207/"

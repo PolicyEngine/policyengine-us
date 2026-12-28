@@ -1,0 +1,33 @@
+description: Michigan Group 2 Aged, Blind, and Disabled (ABD) Medically Needy monthly Protected Income Level (PIL) for a 1-person group by county shelter area (Areas I-VI), enforcing the MCL 400.106(1)(b)(iii), FY26 2025 PA 22 § 1605, and FY27 2026 PA 21 § 1605 statutory floor of 100% of the 1-person FIP payment standard ($363 effective December 1, 2024 per MDHHS RFT 210) over un-updated RFT 240 Area I-III figures ($341/$341/$350).
+AREA_I:
+  2013-12-01: 341
+  2024-12-01: 363
+AREA_II:
+  2013-12-01: 341
+  2024-12-01: 363
+AREA_III:
+  2013-12-01: 350
+  2024-12-01: 363
+AREA_IV:
+  2013-12-01: 375
+AREA_V:
+  2013-12-01: 391
+AREA_VI:
+  2013-12-01: 408
+metadata:
+  unit: currency-USD
+  period: month
+  label: Michigan Medicaid LTSS monthly protected income level (1 person)
+  reference:
+    - title: Michigan Compiled Laws § 400.106(1)(b)(iii) (Protected basic maintenance level >= 100% of FIP payment standard)
+      href: https://legislature.mi.gov/Laws/MCL?objectName=mcl-400-106
+    - title: Michigan 2025 PA 22 § 1605 (FY26 appropriation setting Medicaid PIL at 100% of related public assistance standard)
+      href: https://www.legislature.mi.gov/documents/2025-2026/publicact/archive/2025-PA-0022.htm
+    - title: Michigan 2026 PA 21 § 1605 (FY27 appropriation setting Medicaid PIL at 100% of related public assistance standard, eff. Oct. 1, 2026)
+      href: https://www.legislature.mi.gov/documents/2025-2026/publicact/htm/2026-PA-0021.htm
+    - title: Michigan Reference Tables Manual, RFT 210 (FIP Monthly Assistance Payment Standard, $363 eff. Dec. 1, 2024)
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFT/210.pdf#page=1
+    - title: Michigan Reference Tables Manual, RFT 240 (MA Monthly Protected Income Levels)
+      href: https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/240.pdf
+    - title: Michigan Bridges Eligibility Manual, BEM 166 (Group 2 Aged, Blind and Disabled)
+      href: https://dhhs.michigan.gov/OLMWEB/EX/BP/Public/BEM/166.pdf

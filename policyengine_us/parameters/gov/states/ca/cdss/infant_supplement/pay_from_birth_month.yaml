@@ -1,0 +1,12 @@
+description: California starts the infant supplement in the child's birth month.
+values:
+  0001-01-01: true
+metadata:
+  unit: bool
+  period: month
+  label: California infant supplement starts in the birth month
+  reference:
+    - title: California Department of Social Services Manual of Policies and Procedures, Section 45-200.2
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/12EASb.pdf#page=25
+    - title: California Department of Social Services All County Letter 21-123
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2021/21-123.pdf#page=2
