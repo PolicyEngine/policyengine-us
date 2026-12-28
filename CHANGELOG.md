@@ -1,3 +1,26 @@
+## [2.287.0] - 2026-12-28
+
+### Added
+
+- Add Montana's working military retirement and survivor benefit exemption (Form WMRE).
+
+### Fixed
+
+- Pay Florida School Readiness providers the scheduled rate for eligible children's care less the family copay, and count as the family's subsidy only what covers the regular care bills it enters. A family that enters no bill receives no credit.
+- Pay Florida School Readiness care for a 5-year-old entered as in kindergarten or school at the school-age rate.
+- Pay Florida School Readiness care for a school-age child at the part-time rate, with the part-time copay, when the hours of care are left out.
+- Limit Marin County General Relief to six months of aid a year for people under 65 without a disability, pay each separate case in a home, and count SSI and CAPI only in the months in which they are paid.
+- Starting March 7, 2025, Texas seniors who receive SNAP, SSI or Medicare Part D Extra Help can receive the CSFP food package regardless of their direct income, from the month in which that help starts ($651 for all of 2026, $54.25 a month).
+- Restore Marin County General Relief, up to $387 a month for one person or $636 for a married couple, for eligible applicants who live with an unmarried partner, parent or housemate receiving CAPI in a separate case, and pay the couple amount only to two eligible applicants who are married to each other.
+
+
+## [2.286.49] - 2026-12-28
+
+### Fixed
+
+- Corrected the expected amounts of two South Dakota TANF test cases for a grandparent raising a grandchild ($4,818 in 2026, the table for a child without a parent). No result changes.
+
+
 ## [2.286.48] - 2026-12-28
 
 ### Fixed
