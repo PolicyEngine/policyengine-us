@@ -1,7 +1,8 @@
-description: Before HR1 applies, PolicyEngine uses the dated FRA age thresholds and allows the homelessness, veteran, and former foster youth exemptions when this parameter is true. When it is false, PolicyEngine uses the pre-FRA age thresholds and disallows those three exemptions.
+description: The US applies the Fiscal Responsibility Act age thresholds and the homelessness, veteran, and former foster youth exceptions for able-bodied adults without dependents under the Supplemental Nutrition Assistance Program when this is true, until the Public Law 119-21 changes apply.
 values:
   2017-01-01: false
   2023-09-01: true
+  2030-10-01: false
 metadata:
   unit: bool
   period: month
@@ -9,5 +10,7 @@ metadata:
   reference:
     - title: 7 U.S.C. 2015(o)(3), 2017 edition, ABAWD exceptions
       href: https://www.govinfo.gov/content/pkg/USCODE-2017-title7/html/USCODE-2017-title7-chap51-sec2015.htm
-    - title: "Public Law 118-5, section 311(a)-(b) #page 28-29"
+    - title: "Public Law 118-5, section 311(a)-(b), including the section 311(b)(2) sunset on October 1, 2030, which matters only without Public Law 119-21 #page 28-29"
       href: https://www.congress.gov/118/plaws/publ5/PLAW-118publ5.pdf#page=28
+    - title: 7 CFR 273.24(c)(10), 89 FR 102362 (December 17, 2024), exceptions end and age limit reverts on October 1, 2030
+      href: https://www.govinfo.gov/content/pkg/FR-2024-12-17/pdf/2024-29072.pdf#page=21

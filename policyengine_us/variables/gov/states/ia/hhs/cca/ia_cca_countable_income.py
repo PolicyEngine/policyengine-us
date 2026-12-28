@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
+    adults_yearly_income,
+)
 
 
 class ia_cca_countable_income(Variable):
@@ -8,21 +11,37 @@ class ia_cca_countable_income(Variable):
     definition_period = MONTH
     unit = USD
     defined_for = StateCode.IA
+    documentation = """
+    From January 2027, Iowa counts a minor's earnings if the minor is the
+    parent on the application, which is the parent of the child in care. If
+    parent ids show whose child is in care, a minor parent's own application
+    is in ia_cca_minor_parent_benefit and no minor's earnings count here.
+    Without ids, the model counts the earnings of anyone with their own child
+    in the household, whoever is in care. The income of an adult who lives with
+    the family but isn't in it doesn't count (ia_cca_outside_family). If the
+    model follows the family that the entries show (ia_cca_uses_family_rules),
+    the wages of an unmarried child within the ages of the rule don't count,
+    even if that child heads a tax unit. In other homes the model incorrectly
+    counts the wages of such a child who heads a tax unit. The model
+    incorrectly leaves out the wages
+    of a minor who applies for a child who isn't entered as theirs, and of a
+    married minor who isn't entered as a tax unit head or spouse.
+    """
     reference = "https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4"
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.hhs.cca.income
         person = spm_unit.members
-        # Iowa excludes the earnings of a child age 14 or younger, and the
-        # earnings of a child 18 or younger who is a full-time student
-        # (IAC 441-170.2(1)"d"(13) and (35)). Both exclusions cover a child's
-        # earnings, so they never apply to a tax-unit head or spouse — a
-        # teen parent's own wages stay counted. `age` is YEAR-defined, so
-        # read the annual value inside this monthly formula.
+        # A married 17-year-old is of full age under Iowa Code 599.1.
+        # The model recognizes this only for a tax unit head or spouse.
+        # Without parent ids we cannot observe who applies, so we treat
+        # anyone with their own child in the household as applying.
         age = person("age", period.this_year)
         is_full_time_student = person("is_full_time_student", period.this_year)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        excluded_minor = ~is_head_or_spouse & (
+        is_parent = person("is_parent", period.this_year)
+        parent_exception = p.count_minor_parent_earnings & is_parent
+        excluded_minor = ~(is_head_or_spouse | parent_exception) & (
             (age <= p.minor_earnings_age)
             | ((age <= p.minor_student_age) & is_full_time_student)
         )
@@ -36,4 +55,8 @@ class ia_cca_countable_income(Variable):
         earned_per_person = wage_income + max_(self_employment, 0)
         counted_earned = spm_unit.sum(earned_per_person * ~excluded_minor)
         unearned_income = add(spm_unit, period, p.countable_income.unearned_sources)
-        return counted_earned + unearned_income
+        return where(
+            spm_unit("ia_cca_uses_family_rules", period),
+            adults_yearly_income(spm_unit, period, parameters) / MONTHS_IN_YEAR,
+            counted_earned + unearned_income,
+        )

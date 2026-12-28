@@ -1,0 +1,11 @@
+description: Oregon requires base-period wages to equal at least this multiple of high-quarter wages under the Unemployment Insurance program.
+
+values:
+  1970-01-01: 1.5
+
+metadata:
+  unit:  /1
+  label: Oregon UI high-quarter wage multiple
+  reference:
+    - title: ORS 657.150(2)(a)(A)
+      href: https://www.oregonlegislature.gov/bills_laws/ors/ors657.html

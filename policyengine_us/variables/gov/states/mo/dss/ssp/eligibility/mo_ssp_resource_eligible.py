@@ -47,5 +47,7 @@ class mo_ssp_resource_eligible(Variable):
         snc_limit = where(married, p.snc.couple, p.snc.individual)
         resource_limit = where(is_sab, sab_limit, snc_limit)
         # RSMo 208.010.2(7) allows resources "not to exceed" the limit, so a
-        # claimant exactly at the limit passes.
-        return ~(is_sab | is_snc) | (countable_resources <= resource_limit)
+        # claimant exactly at the limit passes. Inputs are stored as float32,
+        # so compare whole cents.
+        resources = np.round(countable_resources.astype(np.float64), 2)
+        return ~(is_sab | is_snc) | (resources <= resource_limit)

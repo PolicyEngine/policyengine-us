@@ -214,3 +214,118 @@
   output:
     ia_net_income: [40_000, 0]
     state_agi: 40_000
+
+- name: A SEP contribution comes off Iowa net income
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        irs_employment_income: 20_000
+        self_employment_income: 60_000
+        self_employment_tax_ald_person: 4_239
+        self_employed_pension_contribution_ald_person: 8_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: IA
+  output:
+    # Line 16 takes the SEP deduction claimed on the federal return:
+    # 20,000 + 60,000 - 4,239 (line 17) - 8,000.
+    ia_net_income: 67_761
+
+- name: An IRA contribution the federal return does not allow stays in Iowa net income
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        irs_employment_income: 90_000
+        ira_active_participant: true
+        traditional_ira_contributions: 6_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: IA
+  output:
+    # The 2022 IRA deduction ends at 78,000 for a single worker with a
+    # workplace plan (26 USC 219(g)), so the federal deduction is zero and
+    # line 16 is zero.
+    traditional_ira_deduction: 0
+    ia_net_income: 90_000
+
+- name: An IRA contribution the federal return allows comes off Iowa net income
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        irs_employment_income: 50_000
+        traditional_ira_contributions: 6_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: IA
+  output:
+    # No workplace plan, so the whole 6,000 is deductible: 50,000 - 6,000.
+    traditional_ira_deduction: 6_000
+    ia_net_income: 44_000
+
+- name: Alimony paid under a 2018 divorce comes off Iowa net income
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        irs_employment_income: 50_000
+        alimony_expense: 12_000
+        divorce_year: 2018
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: IA
+  output:
+    # Line 20, deductible on the federal return: 50,000 - 12,000.
+    ia_net_income: 38_000
+
+- name: Alimony paid under a 2019 divorce stays in Iowa net income
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        irs_employment_income: 50_000
+        alimony_expense: 12_000
+        divorce_year: 2019
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: IA
+  output:
+    # Not deductible on the federal return, so line 20 is zero.
+    ia_net_income: 50_000

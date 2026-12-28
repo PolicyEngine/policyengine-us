@@ -18,4 +18,4 @@ class is_service_connected_disabled_veteran(Variable):
         "requires."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/38/101#16"
+    reference = "https://uscode.house.gov/us/usc/t38/s101/#16"

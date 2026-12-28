@@ -1,0 +1,6 @@
+Source: https://content.dcf.ks.gov/ees/KEESM/Robo07-24/Robo_07_01_24/keesm5000.htm#5110
+The 5100 heading and section 5110 of the July 2024 edition of the Kansas Economic and Employment Services Manual (KEESM), extracted with pandoc -f html -t plain --wrap=none from the page fetched on 2026-12-23. The other sections are left out.
+
+5100 MAXIMUM ALLOWABLE RESOURCE LIMITS
+
+5110 TANF - The maximum allowable nonexempt resources of all members of the mandatory filing unit shall not exceed two thousand seven hundred fifty dollars ($2,750). This limit applies to the applicant/recipient and all persons for whom he is legally responsible unless the resources are unavailable. There is no resource limit while receiving the Work Incentive payment.

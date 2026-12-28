@@ -4,6 +4,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_income,
+)
 
 
 def ssi_countable_income(
@@ -11,28 +14,29 @@ def ssi_countable_income(
     period,
     parameters,
     parent_deemed=None,
+    unearned_income=None,
     *,
-    marital_income=None,
+    earned_income=None,
     spousal_deemed=None,
 ):
-    """Apply SSI exclusions using supplied income components when available."""
+    """Apply SSI exclusions, using supplied income components when available.
+
+    ``unearned_income`` replaces the person's own (or eligible couple's
+    combined) unearned income for a program that counts sources SSI excludes.
+    ``earned_income`` replaces their earnings before the student exclusion.
+    """
+    # SI 00820.510 E.2 applies one student exclusion to the same spouses
+    # whose wages enter the budget.
+    exclusion = _ssi_couple_income(
+        person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
+    )
     # SSI's marital income variables already combine eligible spouses' income.
-    if marital_income is None:
-        marital_income = (
-            person("ssi_marital_earned_income", period),
-            person("ssi_marital_unearned_income", period),
-        )
-    pre_reduction_earned_income, unearned_income = marital_income
+    if earned_income is None:
+        earned_income = person("ssi_marital_earned_income", period)
+    earned_income = max_(0, earned_income - exclusion)
 
-    # Apply the student exclusion to the individual's earned income.
-    blind_disabled_working_student_income = person(
-        "ssi_blind_or_disabled_working_student_exclusion", period
-    )
-    earned_income = max_(
-        pre_reduction_earned_income - blind_disabled_working_student_income,
-        0,
-    )
-
+    if unearned_income is None:
+        unearned_income = person("ssi_marital_unearned_income", period)
     if parent_deemed is None:
         parent_deemed = person(
             "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period

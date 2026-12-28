@@ -11,6 +11,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_income import (
     ssi_countable_income,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
+    ssi_student_exclusion,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_income_after_support import (
+    ineligible_spouse_income_after_support,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_spouse_index,
@@ -59,7 +65,7 @@ def _monthly_cash_income(person, period, name):
     return where(cents.astype(annual.dtype) == annual, cents, precise) / MONTHS_IN_YEAR
 
 
-def _precise_spousal_deeming(person, period, parameters, earned, unearned, spouse):
+def _precise_spousal_deeming(person, period, parameters, earned, unearned):
     deemed_name = "ssi_income_deemed_from_ineligible_spouse"
     for name in (
         deemed_name,
@@ -71,16 +77,34 @@ def _precise_spousal_deeming(person, period, parameters, earned, unearned, spous
         ):
             return person(deemed_name + "_monthly", period)
 
-    safe_spouse = np.maximum(spouse, 0)
-    ineligible_spouse = (spouse >= 0) & person("is_ssi_ineligible_spouse", period)[
-        safe_spouse
-    ]
-    spouse_unearned = where(ineligible_spouse, unearned[safe_spouse], 0)
-    spouse_earned = where(ineligible_spouse, earned[safe_spouse], 0)
+    # The support that the spouse pays and a student spouse's own exclusion
+    # come off before the allocations for children, as in SSI's deemed income.
+    spouse_unearned, spouse_earned = ineligible_spouse_income_after_support(
+        person,
+        period,
+        unearned=unearned,
+        earned=earned,
+        support=_monthly_cash_income(person, period, "child_support_expense")
+        + _monthly_cash_income(person, period, "alimony_expense"),
+    )
+    spouse_student_exclusion = ssi_student_exclusion(
+        person,
+        period,
+        parameters,
+        lambda month: person("ssi_ineligible_spouse_student_earned_income", month),
+        deemor=True,
+    )
+    spouse_earned = max_(0, spouse_earned - spouse_student_exclusion)
     allocation = person("ssi_spousal_deeming_child_allocations", period)
     # Under 20 CFR 416.1163(b), the allocation uses unearned income first.
     deemed_unearned = max_(0, spouse_unearned - allocation)
     deemed_earned = max_(0, spouse_earned - max_(0, allocation - spouse_unearned))
+    # Both budgets exclude the claimant's own student wages.
+    earned = max_(
+        0,
+        earned
+        - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+    )
     unearned = unearned + person("ssi_in_kind_support_and_maintenance_monthly", period)
     own = _apply_ssi_exclusions_monthly(earned, unearned, parameters, period)
     combined = _apply_ssi_exclusions_monthly(
@@ -97,6 +121,11 @@ def _precise_countable_income(person, period, parameters, deeming_applies):
             "ssi_countable_income_monthly",
             "ssi_marital_earned_income",
             "ssi_marital_unearned_income",
+            # Annual amounts below don't show an entry for one month.
+            "ssi_earned_income",
+            "ssi_unearned_income",
+            "child_support_expense",
+            "alimony_expense",
         )
     ):
         return None, None
@@ -110,18 +139,16 @@ def _precise_countable_income(person, period, parameters, deeming_applies):
         person,
         period,
         parameters,
-        marital_income=(
-            earned + where(joint, earned[safe_spouse], 0),
-            unearned + where(joint, unearned[safe_spouse], 0),
-        ),
+        earned_income=earned + where(joint, earned[safe_spouse], 0),
+        unearned_income=unearned
+        + where(joint, unearned[safe_spouse], 0)
+        - person("ssi_child_support_exclusion", period),
         spousal_deemed=0,
     )
     if not deeming_applies.any():
         return own, own
 
-    deemed = _precise_spousal_deeming(
-        person, period, parameters, earned, unearned, spouse
-    )
+    deemed = _precise_spousal_deeming(person, period, parameters, earned, unearned)
     return own + where(deeming_applies, deemed, 0), own
 
 
@@ -131,7 +158,6 @@ class ma_state_supplement(Variable):
     label = "Massachusetts State Supplement payment amount"
     definition_period = MONTH
     defined_for = StateCode.MA
-    exhaustive_parameter_dependencies = "gov.states.ma.dta.ssp"
     reference = (
         "https://www.mass.gov/doc/chapter-327-state-supplement-program-0/download#page=8",
         "https://www.ssa.gov/OP_Home/cfr20/416/416-2025.htm",

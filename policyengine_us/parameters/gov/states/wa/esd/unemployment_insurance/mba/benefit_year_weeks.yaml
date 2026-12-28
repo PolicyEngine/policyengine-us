@@ -1,0 +1,16 @@
+description: Washington uses this many weeks for a standard benefit year under the Unemployment Insurance program.
+
+values:
+  1970-04-05: 52
+
+metadata:
+  unit: week
+  period: year
+  label: Washington UI standard benefit year length
+  reference:
+    - title: "RCW 50.04.030"
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=50.04.030
+    - title: "Washington ESD, Unemployed Worker's Handbook"
+      href: https://esd.wa.gov/media/pdf/152/en-unemployed-workers-handbookpdf/download#page=13
+    - title: "Laws of 1970, 1st Ex. Sess., ch. 2, §§ 2 and 25 #page 2,22"
+      href: https://leg.wa.gov/CodeReviser/documents/sessionlaw/1970ex1c2.pdf?cite=1970+ex.s.+c+2+s+2#page=2

@@ -532,11 +532,10 @@ def parameter_history(parameter):
 def test_reforms_cap_old_law_inclusion_at_actual_inclusion():
     """Run each reform case in turn on one private copy of the shared policy.
 
-    As YAML, each case's parameter inputs built and kept one more cloned
-    system. Here every case shares one private copy: it starts from current
-    law on all eight reformed leaves and applies its inputs exactly as Core's
-    YAML runner does. The shared system's leaves must be unchanged afterwards,
-    whether or not a case failed.
+    Each case starts from current law on all eight leaves and applies
+    unbounded overrides like Core 3.49.8's YAML runner. Reusing the private
+    copy avoids retaining a cloned system per case. The shared system's
+    leaves must stay unchanged even if a case fails.
     """
     instant = f"{REFORM_YEAR}-01-01"
     shared = {path: system.parameters.get_child(path) for path in REFORMED_LEAVES}
@@ -564,10 +563,10 @@ def test_reforms_cap_old_law_inclusion_at_actual_inclusion():
                 # Assigning the list skips the cache clearing update does.
                 leaf.parent.clear_parent_cache()
             for path, value in reform.items():
-                # The modifier Core's YAML runner applies for a parameter input.
-                set_parameter(path, value, period="year:2000:40", return_modifier=True)(
-                    policy.parameters
-                )
+                set_parameter(path, value, return_modifier=True)(policy.parameters)
+                # The 2026 results alone cannot detect the former 2000-2039 bounds.
+                for date in ("1999-12-31", "2040-01-01"):
+                    assert leaves[path](date) == value, f"{name}: {path} at {date}"
             # Updates clear each node's cache from the leaf up to the root, but
             # not the system's own cache of parameters at each instant.
             policy._parameters_at_instant_cache.clear()
