@@ -44,9 +44,12 @@
     ca_amt: 0
   output:
     # The 2026 FTB schedule times f = 198.360243 / 177.11375 gives regular tax
-    # 3,310.88f + .093 x (2,000,000 - 75,197f) = 181,875.81,
-    # plus mental health services tax .01 x (2,000,000 - 1,000,000) = 10,000.
-    ca_income_tax_before_refundable_credits: 191_875.81
+    # 3,310.88f + .093 x (2,000,000 - 75,197f) = 181,875.815, plus the rates above
+    # 9.3% that Proposition 3 keeps in 2031: .01 x (2,000,000 - 430,186.56)
+    # + .01 x (2,000,000 - 516,219.62) + .01 x (2,000,000 - 860,367.52), for
+    # 223,808.08; plus mental health services tax .01 x (2,000,000 - 1,000,000) = 10,000.
+    ca_income_tax_before_credits: 223_808.08
+    ca_income_tax_before_refundable_credits: 233_808.08
 
 # PolicyBench scenario_099, snapshot 20260501, tax year 2026. Exact inputs
 # copied from scenario_json via the PolicyBench household converter.

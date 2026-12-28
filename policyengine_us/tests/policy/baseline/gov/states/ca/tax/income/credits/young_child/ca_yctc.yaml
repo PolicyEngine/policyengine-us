@@ -595,8 +595,11 @@
   output:
     ca_eitc: 28.9
     ca_yctc: 1000
-    ca_refundable_credits: 1028.9
-    ca_income_tax: -1028.9
+    # The 2020 return also determines the one-time Middle Class Tax Refund:
+    # $350 + $350 for claiming a dependent with AGI of $75,000 or less.
+    ca_middle_class_tax_refund: 700
+    ca_refundable_credits: 1728.9
+    ca_income_tax: -1728.9
 - name: Case 5, California young child credit and final tax in 2021.
   period: 2021
   absolute_error_margin: 0.01
@@ -920,4 +923,32 @@
     households:
       household: {members: [person1, person2], state_code: CA}
   output:
+    ca_yctc: 0
+
+- name: The net loss test counts the whole capital loss when the federal limit is $0
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      parent:
+        age: 30
+        taxable_interest_income: 1_000
+        long_term_capital_gains: -37_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # California AGI 1,000 less the unlimited loss 37,000 is a net loss of
+    ca_agi: 1_000
+    # 36,000, above the loss threshold.
     ca_yctc: 0

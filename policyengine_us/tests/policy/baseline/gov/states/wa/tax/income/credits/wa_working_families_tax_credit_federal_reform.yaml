@@ -1,0 +1,248 @@
+# RCW 82.08.0206(2)(d) uses the Internal Revenue Code as of June 9, 2022, so a
+# later change to the federal EITC does not change Washington's credit. The
+# federal inputs to each limit are the IRS amounts for the year (2026: Rev. Proc.
+# 2025-32).
+
+- name: One child, repealed federal credit leaves the full Washington credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.credits.eitc.max[0].amount: 0
+    gov.irs.credits.eitc.max[1].amount: 0
+    gov.irs.credits.eitc.max[2].amount: 0
+    gov.irs.credits.eitc.max[3].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[0].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[1].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[2].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[3].amount: 0
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 45_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    # Limit: 23,890 + 4,427 / 0.1598 = 51,593.38. The credit falls from
+    # 51,593.38 - 5,000 = 46,593.38, above the $45,000 of wages.
+    eitc: 0
+    wa_working_families_tax_credit_maximum_qualifying_income: 51_593.38
+    wa_working_families_tax_credit: 675
+
+- name: One child, repealed federal credit leaves the Washington phase-out in place
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.credits.eitc.max[0].amount: 0
+    gov.irs.credits.eitc.max[1].amount: 0
+    gov.irs.credits.eitc.max[2].amount: 0
+    gov.irs.credits.eitc.max[3].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[0].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[1].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[2].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[3].amount: 0
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 49_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    # 675 - (49,000 - 46,593.38) x 675 / 5,000 = 350.11, rounded to 350.
+    eitc: 0
+    wa_working_families_tax_credit: 350
+
+- name: No children, repealed federal credit leaves the full Washington credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.credits.eitc.max[0].amount: 0
+    gov.irs.credits.eitc.max[1].amount: 0
+    gov.irs.credits.eitc.max[2].amount: 0
+    gov.irs.credits.eitc.max[3].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[0].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[1].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[2].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[3].amount: 0
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 17_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: WA
+  output:
+    # Limit: 10,860 + 664 / 0.0765 = 19,539.74. The credit falls from
+    # 19,539.74 - 2,500 = 17,039.74, above the $17,000 of wages.
+    eitc: 0
+    wa_working_families_tax_credit_maximum_qualifying_income: 19_539.74
+    wa_working_families_tax_credit: 345
+
+- name: Couple with three children, repealed federal credit leaves the full Washington credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.credits.eitc.max[0].amount: 0
+    gov.irs.credits.eitc.max[1].amount: 0
+    gov.irs.credits.eitc.max[2].amount: 0
+    gov.irs.credits.eitc.max[3].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[0].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[1].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[2].amount: 0
+    gov.irs.credits.eitc.phase_in_rate[3].amount: 0
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 65_000
+      spouse:
+        age: 30
+        is_tax_unit_spouse: true
+      child_1:
+        age: 5
+        is_tax_unit_dependent: true
+      child_2:
+        age: 5
+        is_tax_unit_dependent: true
+      child_3:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child_1, child_2, child_3]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [head, spouse, child_1, child_2, child_3]
+    households:
+      household:
+        members: [head, spouse, child_1, child_2, child_3]
+        state_code: WA
+  output:
+    # Limit: 23,890 + 7,270 + 8,231 / 0.2106 = 70,243.57. The credit falls from
+    # 70,243.57 - 5,000 = 65,243.57, above the $65,000 of wages.
+    eitc: 0
+    wa_working_families_tax_credit_maximum_qualifying_income: 70_243.57
+    wa_working_families_tax_credit: 1_360
+
+- name: Federal investment income limit of zero does not move Washington's limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.credits.eitc.phase_out.max_investment_income: 0
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 30_000
+        taxable_interest_income: 12_200
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    # The 2026 limit is $12,200 (Rev. Proc. 2025-32), and income at the limit
+    # qualifies. AGI of $42,200 is below the 51,593.38 income limit.
+    eitc: 0
+    wa_working_families_tax_credit: 675
+
+- name: Federal investment income limit of zero does not move the limit for the wider age range
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.credits.eitc.phase_out.max_investment_income: 0
+    people:
+      head:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 10_000
+        taxable_interest_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: WA
+  output:
+    # ESSB 6346 Sec. 901 covers filers from age 18 in 2028. Interest of $5,000
+    # is below the $12,600 limit of 2027, which grows with the IRS index.
+    eitc: 0
+    wa_working_families_tax_credit_age_expansion_eligible: true
+
+- name: Higher federal investment income limit does not raise Washington's limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.credits.eitc.phase_out.max_investment_income: 50_000
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 30_000
+        taxable_interest_income: 12_201
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    # Interest of $12,201 is above the 2026 limit of $12,200.
+    wa_working_families_tax_credit: 0

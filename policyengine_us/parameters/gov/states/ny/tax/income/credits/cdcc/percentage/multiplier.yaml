@@ -1,7 +1,8 @@
 description: New York CDCC rate is multiplied by this amount, given New York AGI.
 brackets:
   - threshold:
-      1999-01-01: 0
+      # Tax Law § 606(c)(1) and 2025 IT-216-I line 13 cover negative NY AGI.
+      1999-01-01: -.inf
     amount:
       1999-01-01: 1.000
   - threshold:
@@ -38,10 +39,10 @@ metadata:
   reference:
     - title: New York Instructions for Form IT-201 Line 64
       href: https://www.tax.ny.gov/forms/html-instructions/2023/it/it201i-2023.htm#step-8
-    - title: Section 606 Credits against tax (c)(1-a)
+    - title: New York Tax Law § 606(c)(1) and (1-a)
       href: https://www.nysenate.gov/legislation/laws/TAX/606
-    - title: 2025 Form IT-201-I Instructions
-      href: https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf#page=26
+    - title: 2025 Form IT-216-I, New York State child and dependent care credit limitation table
+      href: https://www.tax.ny.gov/pdf/2025/inc/it216i_2025.pdf#page=7
     - title: 2017 Form IT-216-I, New York State child and dependent care credit limitation table (page 6)
       href: https://www.tax.ny.gov/pdf/2017/inc/it216i_2017.pdf#page=6
     - title: 2018 Form IT-216-I, New York State child and dependent care credit limitation table (page 7)

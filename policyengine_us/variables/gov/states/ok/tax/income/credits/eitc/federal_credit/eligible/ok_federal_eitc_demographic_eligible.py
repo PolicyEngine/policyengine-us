@@ -7,8 +7,10 @@ class ok_federal_eitc_demographic_eligible(Variable):
     label = "Meets demographic eligibility for EITC for the Oklahoma EITC computation"
     definition_period = YEAR
     reference = (
-        # Oklahoma Statutes 68 O.S. Section 2357.43
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=930",
+        # 68 O.S. 2357.43
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
+        # 2026 Form 511-EIC, eligibility under the 2020 federal rules
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=1",
         # IRC 32(c)(1)(A)(ii), 2020 edition of the United States Code
         "https://www.govinfo.gov/content/pkg/USCODE-2020-title26/html/USCODE-2020-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
         "https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=16",
