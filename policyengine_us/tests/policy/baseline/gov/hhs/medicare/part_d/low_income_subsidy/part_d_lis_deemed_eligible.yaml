@@ -207,3 +207,15 @@
     # The model pays the full-year average, $1,922 in 2031 (2026 Medicare
     # Trustees Report, Table IV.B9), whichever month Extra Help starts.
     part_d_lis: [0, 1_922, 1_922, 1_922, 1_922, 1_922, 0]
+
+- name: Case 12, a person who declines the Medicare Savings Program is not deemed through it.
+  period: 2026
+  input:
+    people:
+      person1:
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+        takes_up_msp_if_eligible: false
+  output:
+    part_d_lis_deemed_eligible: false

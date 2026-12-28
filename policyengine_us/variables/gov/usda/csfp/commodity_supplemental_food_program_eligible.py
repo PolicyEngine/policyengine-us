@@ -28,11 +28,13 @@ class commodity_supplemental_food_program_eligible(Variable):
             "tx_dta_csfp_categorically_eligible", december
         )
         # Kansas CSFP State Plan (effective 2025-04-11), page 4, under the
-        # 7 CFR 247.9(b)(1) state option: participation in a listed program
-        # bypasses the income limit only. The helper is monthly and
-        # participation in any month of the year qualifies. Read each month
-        # explicitly: a year read of a monthly boolean takes December only, and
-        # an annual aggregate request is not supported under Microsimulation.
+        # 7 CFR 247.9(b)(1) state option: certification for a listed program
+        # when the person applies for CSFP bypasses the income limit only.
+        # NOTE: The application month is not an input, so any month of the year
+        # counts. This assumes that the person applied in such a month and stayed
+        # certified, since Kansas certifies for three years (plan page 7).
+        # Someone who left the program before applying also counts here. Read
+        # each month: a year read of a monthly boolean takes December only.
         first_month = period.first_month
         ks_monthly_flags = [
             person("ks_dcf_csfp_categorically_eligible", first_month.offset(m))

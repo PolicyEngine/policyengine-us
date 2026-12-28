@@ -17,10 +17,6 @@ from policyengine_us.system import system
 # Reads that stay for now: {reason: {(yearly variable, monthly variable)}}.
 KNOWN = {
     "The file says it reads December": {
-        (
-            "commodity_supplemental_food_program_eligible",
-            "ks_dcf_csfp_categorically_eligible",
-        ),
         ("is_ssi_spousal_deeming_applies", "is_ssi_spousal_deeming_applies_monthly"),
     },
     "SSI counts only in the months, or payment periods, it is received": {

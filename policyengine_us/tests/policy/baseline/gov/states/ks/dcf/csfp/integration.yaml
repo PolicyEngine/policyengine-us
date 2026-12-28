@@ -558,8 +558,9 @@
         state_code: KS
         county_str: SEDGWICK_COUNTY_KS
   output:
-    # The adult child's earnings affect CSFP income, not the senior's MSP income.
-    school_meal_countable_income: 49_000
+    # The adult child's earnings affect CSFP income, not the senior's MSP income:
+    # 16,000 Social Security + 33,000 wages.
+    csfp_countable_income: 49_000
     ssi: [0, 0]
     msp_eligible:
       2026-01: [true, false]
@@ -610,8 +611,9 @@
         state_code: KS
         county_str: SEDGWICK_COUNTY_KS
   output:
-    # The adult child's earnings affect CSFP income, not the senior's MSP income.
-    school_meal_countable_income: 49_000
+    # The adult child's earnings affect CSFP income, not the senior's MSP income:
+    # 16,000 Social Security + 33,000 wages.
+    csfp_countable_income: 49_000
     ssi: [0, 0]
     msp_eligible:
       2026-01: [true, false]

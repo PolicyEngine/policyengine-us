@@ -28,5 +28,5 @@ class msp_cost(Variable):
             estimated_cost = person("msp_benefit_value", month) + person(
                 "qmb_cost_sharing", month
             )
-            monthly_cost += estimated_cost * eligible_participant
+            monthly_cost = monthly_cost + estimated_cost * eligible_participant
         return where(person("medicaid_enrolled", period), 0, monthly_cost)

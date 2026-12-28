@@ -21,12 +21,17 @@
     spm_units:
       unit:
         members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: CA
   output:
     msp_participation: [false, true, true, true]
 
 - name: Case 2, reported SSI preserves participation only in its reported month.
   period: 2026
   input:
+    state_code: CA
     takes_up_msp_if_eligible: false
     ssi: 0
     receives_ssi:
@@ -36,3 +41,18 @@
     msp_participation:
       2026-01: true
       2026-02: false
+
+- name: Case 3, SSI keeps participation only where it brings Medicaid.
+  period: 2026
+  # Texas enrolls SSI recipients in Medicaid automatically (Section 1634).
+  # Kansas uses SSI criteria: one recipient applies for Medicaid and one does
+  # not. Minnesota applies its own Section 209(b) criteria.
+  input:
+    state_code: [TX, KS, KS, MN]
+    ssi: [11_928, 11_928, 11_928, 11_928]
+    receives_ssi: [false, false, false, false]
+    takes_up_medicaid_if_eligible: [true, true, false, true]
+    takes_up_msp_if_eligible: [false, false, false, false]
+  output:
+    msp_participation:
+      2026-01: [true, true, false, false]

@@ -50,6 +50,8 @@ class msp_federal_cost(Variable):
                 ],
                 default=0,
             )
-            federal_cost += monthly_cost * federal_share * eligible_participant
+            federal_cost = (
+                federal_cost + monthly_cost * federal_share * eligible_participant
+            )
 
         return where(person("medicaid_enrolled", period), 0, federal_cost)

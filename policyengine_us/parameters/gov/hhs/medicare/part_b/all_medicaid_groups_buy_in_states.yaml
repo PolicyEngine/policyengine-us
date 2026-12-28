@@ -1,0 +1,44 @@
+description: The Centers for Medicare & Medicaid Services lists these states as covering all Medicaid eligibility groups under the Medicare Part B buy-in program.
+
+# The other states cover cash assistance recipients and the Medicare Savings
+# Programs only. The table is current as of January 1, 2024.
+values:
+  2024-01-01:
+    - AK
+    - AL
+    - AR
+    - AZ
+    - CA
+    - CO
+    - DC
+    - DE
+    - FL
+    - GA
+    - HI
+    - IA
+    - IN
+    - KS
+    - MD
+    - MI
+    - MS
+    - NC
+    - NJ
+    - NM
+    - NV
+    - OH
+    - OR
+    - SC
+    - UT
+    - VA
+    - WA
+    - WY
+
+metadata:
+  unit: list
+  period: year
+  label: States with a Part B buy-in for all Medicaid groups
+  reference:
+    - title: "CMS Manual for the State Payment of Medicare Premiums, Chapter 1, Appendix 1.D #page 60-62"
+      href: https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=60
+    - title: 42 CFR 407.42(b)(3) - Buy-in group 3, all Medicaid eligibility groups
+      href: https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)(3)

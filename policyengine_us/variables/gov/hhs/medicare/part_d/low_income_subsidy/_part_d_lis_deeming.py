@@ -84,11 +84,14 @@ def msp_eligible_in_month(person, month):
 
 
 def msp_eligibility_proxy(person, period):
-    """Find MSP eligibility in any month, to stand in for participation."""
+    """Find MSP eligibility in any month, to stand in for participation.
+
+    A person who declines the program does not participate.
+    """
     eligible = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
         eligible |= msp_eligible_in_month(person, month)
-    return eligible
+    return eligible & person("takes_up_msp_if_eligible", period.this_year)
 
 
 def reported_msp_participation(person, period):

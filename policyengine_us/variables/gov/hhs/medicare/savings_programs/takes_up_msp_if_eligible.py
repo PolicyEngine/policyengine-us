@@ -8,7 +8,9 @@ class takes_up_msp_if_eligible(Variable):
     definition_period = YEAR
     default_value = True
     documentation = (
-        "Discretionary MSP take-up. A false value removes modeled assistance "
-        "for nonparticipants while preserving existing SSI-related buy-in "
-        "coverage. Potential benefit estimates remain available separately."
+        "Discretionary MSP take-up. A false value removes modeled assistance, "
+        "except for SSI recipients whose Medicaid enrolls them "
+        "(msp_participation). It does not end a Part B buy-in that comes with "
+        "Medicaid (medicaid_part_b_buy_in_premium_coverage). Potential benefit "
+        "estimates remain available separately."
     )

@@ -1,1 +1,1 @@
-Apply MSP eligibility and take-up to benefits, premium coverage, and government costs while preserving SSI-related buy-in and potential-benefit estimates; count any-month Kansas CSFP categorical eligibility and correct its program registry variable.
+Apply Medicare Savings Program take-up to benefits, premium coverage, government costs and Extra Help deeming, while keeping the Part B buy-in that comes with Medicaid, and count Kansas CSFP categorical eligibility in any month of the year.
