@@ -221,3 +221,118 @@
     # 5,210 + 70 = 5,280, below 5,300. The filer is head of household.
     is_qualifying_relative_dependent: [false, true]
     income_tax_before_credits: 18_591
+
+- name: Entered taxable Social Security controls the 2013 gross income test
+  period: 2013
+  input:
+    people:
+      filer: &head0 {age: 43, is_tax_unit_head: true, employment_income: 140_000}
+      below: &retired0
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        dependent_taxable_social_security: 0.03
+        employment_income: 3899.96
+      second: *head0
+      tie: {<<: *retired0, employment_income: 3899.97}
+      third: *head0
+      above: {<<: *retired0, employment_income: 3899.98}
+    tax_units:
+      one: {members: [filer, below]}
+      two: {members: [second, tie]}
+      three: {members: [third, above]}
+    households:
+      one: {members: [filer, below], state_code: TX}
+      two: {members: [second, tie], state_code: TX}
+      three: {members: [third, above], state_code: TX}
+  output:
+    # Adding $0.03 gives $3899.99, $3900.00 and $3900.01. Only the first is below $3900.
+    is_qualifying_relative_dependent: [false, true, false, false, false, false]
+
+- name: Entered taxable Social Security controls the 2014 gross income test
+  period: 2014
+  input:
+    people:
+      filer: &head1 {age: 43, is_tax_unit_head: true, employment_income: 140_000}
+      below: &retired1
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        dependent_taxable_social_security: 0.03
+        employment_income: 3949.96
+      second: *head1
+      tie: {<<: *retired1, employment_income: 3949.97}
+      third: *head1
+      above: {<<: *retired1, employment_income: 3949.98}
+    tax_units:
+      one: {members: [filer, below]}
+      two: {members: [second, tie]}
+      three: {members: [third, above]}
+    households:
+      one: {members: [filer, below], state_code: TX}
+      two: {members: [second, tie], state_code: TX}
+      three: {members: [third, above], state_code: TX}
+  output:
+    # Adding $0.03 gives $3949.99, $3950.00 and $3950.01. Only the first is below $3950.
+    is_qualifying_relative_dependent: [false, true, false, false, false, false]
+
+- name: Entered taxable Social Security controls the 2026 gross income test
+  period: 2026
+  input:
+    people:
+      filer: &head2 {age: 43, is_tax_unit_head: true, employment_income: 140_000}
+      below: &retired2
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        dependent_taxable_social_security: 0.03
+        employment_income: 5299.96
+      second: *head2
+      tie: {<<: *retired2, employment_income: 5299.97}
+      third: *head2
+      above: {<<: *retired2, employment_income: 5299.98}
+    tax_units:
+      one: {members: [filer, below]}
+      two: {members: [second, tie]}
+      three: {members: [third, above]}
+    households:
+      one: {members: [filer, below], state_code: TX}
+      two: {members: [second, tie], state_code: TX}
+      three: {members: [third, above], state_code: TX}
+  output:
+    # Adding $0.03 gives $5299.99, $5300.00 and $5300.01. Only the first is below $5300.
+    is_qualifying_relative_dependent: [false, true, false, false, false, false]
+    income_tax_before_credits: [18_591, 22_334, 22_334]
+
+- name: Entered modified AGI determines the 2026 gross income test
+  period: 2026
+  input:
+    people:
+      filer: &head3 {age: 43, is_tax_unit_head: true, employment_income: 140_000}
+      below: &retired3
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        dependent_taxable_ss_magi: 10_000.06
+        employment_income: 5299.96
+      second: *head3
+      tie: {<<: *retired3, employment_income: 5299.97}
+      third: *head3
+      above: {<<: *retired3, employment_income: 5299.98}
+    tax_units:
+      one: {members: [filer, below]}
+      two: {members: [second, tie]}
+      three: {members: [third, above]}
+    households:
+      one: {members: [filer, below], state_code: TX}
+      two: {members: [second, tie], state_code: TX}
+      three: {members: [third, above], state_code: TX}
+  output:
+    # IRC 86 includes half of 10,000.06 + 15,000 - 25,000, or $0.03.
+    # Adding $0.03 gives $5299.99, $5300.00 and $5300.01. Only the first is below $5300.
+    is_qualifying_relative_dependent: [false, true, false, false, false, false]
+    income_tax_before_credits: [18_591, 22_334, 22_334]

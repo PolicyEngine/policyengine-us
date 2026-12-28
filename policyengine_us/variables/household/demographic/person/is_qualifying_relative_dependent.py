@@ -89,7 +89,15 @@ def meets_qualifying_relative_income_test(
     difference = stored - income_limit
     passes = difference < -tolerance
     near = np.abs(difference) < 0.05
-    if entered_total or not near.any():
+    # Rebuilding from individual sources would discard entered IRC 86 amounts.
+    if (
+        entered_total
+        or not near.any()
+        or has_input_for_period(
+            person.simulation, "dependent_taxable_social_security", period
+        )
+        or has_input_for_period(person.simulation, "dependent_taxable_ss_magi", period)
+    ):
         return passes
 
     precise = relative_income_near_limit(
