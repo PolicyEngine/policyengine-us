@@ -139,3 +139,27 @@
     ny_income_tax: -2988.17
     ny_cdcc: 852.5
     nyc_cdcc: 319.6875
+
+# Federal credit is 50% x $3,000 = $1,500. New York allows
+# 31% x 110% x $3,000 = $1,023, all for the toddler, so the city
+# allows 75% x $1,023 = $767.25.
+- name: City parent pays for toddler care
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 23000, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 2}
+    families:
+      first: {members: [parent, younger]}
+    tax_units:
+      first: {members: [parent, younger]}
+    spm_units:
+      first: {members: [parent, younger], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, younger], state_code: NY, in_nyc: true}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 1500
+    ny_cdcc: 1023
+    nyc_cdcc: 767.25

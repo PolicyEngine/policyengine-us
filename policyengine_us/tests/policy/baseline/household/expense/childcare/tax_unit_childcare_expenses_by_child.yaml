@@ -83,3 +83,28 @@
     cdcc_qualifying_childcare_expenses: [1000, 3000]
     cdcc: [200, 600]
     state_income_tax: [0, 0]
+
+# One child per return splits $3,000 equally into two $1,500 shares.
+# Each return gets 20% x $1,500 = $300.
+- name: One parent pays in a home with two returns
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 5}
+      second: {age: 36, employment_income: 60000}
+      child: {age: 4}
+    families:
+      first: {members: [parent, younger]}
+      other: {members: [second, child]}
+    tax_units:
+      first: {members: [parent, younger]}
+      other: {members: [second, child]}
+    spm_units:
+      first: {members: [parent, younger, second, child], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, younger, second, child], state_code: FL}
+  output:
+    tax_unit_childcare_expenses: [1500, 1500]
+    cdcc: [300, 300]

@@ -13,9 +13,11 @@ class pre_subsidy_childcare_expenses(Variable):
     entity = Person
     label = "Pre subsidy child care expenses"
     documentation = (
-        "Enter each person's own charge before subsidies. Individual charges "
+        "Enter the charge for each child's care on that child, not on the "
+        "parent who pays, before subsidies. Individual charges "
         "determine whose care counts for care credits and on which return. "
-        "With only an SPM unit total, the model cannot distinguish the children "
+        "With only an SPM unit total, or with a charge entered on an adult "
+        "who pays, the model cannot distinguish the children "
         "and treats the whole bill as care for the qualifying children."
     )
     definition_period = YEAR
@@ -99,7 +101,18 @@ def childcare_charge_allocation(tax_unit, period):
     )
     bill = get_childcare_bill(spm_unit, period, minors_only=True)
     gross = np.rint(bill.astype(np.float64) * 100)
-    usable = spm_unit.any(charge > 0) & ((gross == entered) | (gross == total))
+    # Nobody pays for the child care of a filer, or of another adult who can
+    # care for themselves. A charge entered for one names who pays, not whose
+    # care it is, so it settles nothing.
+    payer = person("is_tax_unit_head_or_spouse", period) | ~(
+        person("is_child", period) | person("is_incapable_of_self_care", period)
+    )
+    names_payer = spm_unit.any((charge > 0) & payer)
+    usable = (
+        spm_unit.any(charge > 0)
+        & ~names_payer
+        & ((gross == entered) | (gross == total))
+    )
     paid = np.rint(spm_unit("childcare_expenses", period).astype(np.float64) * 100)
     exact = (
         usable
