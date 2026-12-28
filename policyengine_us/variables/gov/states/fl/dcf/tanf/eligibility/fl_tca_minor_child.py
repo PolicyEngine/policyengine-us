@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    with_linked_families,
     young_family_is_split,
 )
 
@@ -21,9 +22,11 @@ class fl_tca_minor_child(Variable):
     show the birthday month and social_security_birth_day for a birthday on
     the first. A full-time student who shares a two-person marital unit is
     married and so isn't a minor child. Nobody else who shares one gets the
-    month of the birthday. The model doesn't check divorce, emancipation or the
-    marriage of anybody else. If a child and a parent have different SPM units and a
-    parent is under 19 (see fl_tca_is_in_filing_unit), only the age limits count.
+    month of the birthday. A married person under 18 who isn't a full-time student
+    still meets the age limits here, but fl_tca_eligible doesn't take one for the
+    family's minor child. The model doesn't check divorce or emancipation. If a child
+    and a parent can have different SPM units and a parent is under 19 (see
+    fl_tca_is_in_filing_unit), only the age limits count.
     """
     defined_for = StateCode.FL
 
@@ -51,7 +54,10 @@ class fl_tca_minor_child(Variable):
             & ~couple
         )
         married = couple & person("is_full_time_student", period.this_year)
-        # The model has one group for an SPM unit, so it can't put a young family
-        # together that is split between two.
-        split = young_family_is_split(person, period, parameters)
+        # Without parent ids, the model can't put a young family together that may be
+        # split between two SPM units.
+        families = with_linked_families(
+            person.spm_unit.reference_entity, period, parameters
+        )
+        split = young_family_is_split(families.members, period, parameters)
         return where(split, under_limit, (under_limit | birthday_month) & ~married)

@@ -1,4 +1,6 @@
 import numpy as np
+from policyengine_core.populations import GroupPopulation, Population
+from policyengine_core.projectors import EntityToPersonProjector
 
 from policyengine_us.model_api import (
     MONTHS_IN_YEAR,
@@ -43,6 +45,118 @@ def gets_ssi(person, period):
     return (person("ssi", period) > 0) | person("receives_ssi", period)
 
 
+def entered_units(population):
+    """The row of the SPM unit in which each person was entered."""
+    return population.simulation.populations["spm_unit"].members_entity_id
+
+
+def family_units(person, period, parameters):
+    """The row of the SPM unit in which each person's family gets its one grant.
+
+    A minor child is in one group with the parents and minor siblings in the home
+    (rule 65A-4.208(2)). So if a parent id links a minor child to somebody in another
+    SPM unit, the parents and children whom ids link belong together in one: the unit
+    with the fewest other people, then the one with the most of these children, then
+    the first. Everybody else stays where they were entered, and ages move nobody.
+
+    Four kinds of households stay as they were entered. In the first, the ids don't
+    tie everybody to a parent or a child at home, or no id names the own parent of a
+    teen parent although somebody is old enough. Then somebody can be another parent
+    or have another family. In the second, somebody is an ineligible noncitizen, part
+    of whose income Florida counts. In the third, a teen parent's own parent has
+    another minor child, so she belongs to that family. Without one, she and her
+    child can have a grant of their own (DCF 2220.0404.04). In the fourth, two
+    families would share an SPM unit, which has one grant.
+    """
+    unit = entered_units(person)
+    first, second = co_resident_parent_indices(person, period)
+    minor = ~reached_age_limit(person, period, parameters)
+    minor &= person.marital_unit.nb_persons() < 2
+    teen_parent = minor & (linked_child_count(person, period, minor) > 0)
+    linked = [minor & ~teen_parent & (named >= 0) for named in (first, second)]
+    child = np.concatenate([np.flatnonzero(rows) for rows in linked])
+    parent = np.concatenate([first[linked[0]], second[linked[1]]])
+    if np.all(unit[child] == unit[parent]):
+        return unit
+
+    # Everybody starts as a family of one, and each link joins two families.
+    family = np.arange(person.count)
+    while np.any(family[child] != family[parent]):
+        joined = np.minimum(family[child], family[parent])
+        np.minimum.at(family, child, joined)
+        np.minimum.at(family, parent, joined)
+    _, place = np.unique(family * (unit.max() + 1) + unit, return_inverse=True)
+    others = np.bincount(unit)[unit] - np.bincount(place)[place]
+    children = np.bincount(place, weights=minor)[place]
+    order = np.lexsort((-children, others, family))
+    label, start = np.unique(family[order], return_index=True)
+    chosen = unit[order[start]]
+    home = unit.copy()
+    home[label] = chosen
+    home = home[family]
+    has_minor = np.bincount(family, weights=minor)[label] > 0
+    shared = np.bincount(chosen, weights=has_minor, minlength=unit.max() + 1) > 1
+
+    age = person("age", period.this_year)
+    can_have_parent = person.household.max(age) - age >= YOUNGEST_PARENT_AGE
+    tied = (first >= 0) | (second >= 0)
+    tied |= (linked_child_count(person, period) > 0) & ~(minor & can_have_parent)
+    legal = person("is_citizen_or_legal_immigrant", period.this_year)
+    has_child = linked_child_count(person, period, minor & ~teen_parent) > 0
+    has_brother = np.any(
+        [(named >= 0) & has_child[named] for named in (first, second)], axis=0
+    )
+    as_entered = person.household.any(
+        ~tied | ~legal | (teen_parent & has_brother) | shared[home]
+    )
+    return np.where(as_entered, unit, home)
+
+
+def with_linked_families(spm_unit, period, parameters):
+    """The SPM units, with each family whom parent ids link in one of them.
+
+    ``members.spm_unit`` of the result is each person's unit in it. Sums and counts
+    over people follow the families. Variables of the SPM unit itself don't.
+    """
+    person = spm_unit.members
+    home = family_units(person, period, parameters)
+    if np.array_equal(home, spm_unit.members_entity_id):
+        return spm_unit
+    members = Population(person.entity)
+    families = GroupPopulation(spm_unit.entity, members)
+    for copy, original in ((members, person), (families, spm_unit)):
+        copy.simulation = original.simulation
+        copy.count = original.count
+        copy.ids = original.ids
+    size = np.bincount(home, minlength=spm_unit.count)
+    position = np.empty_like(home)
+    position[np.argsort(home, kind="stable")] = np.arange(home.size) - np.repeat(
+        np.cumsum(size) - size, size
+    )
+    families.members_entity_id = home
+    families.members_position = position
+    members.spm_unit = EntityToPersonProjector(families)
+    return families
+
+
+def people_in_unit(families, period):
+    """How many people each SPM unit has once linked families are together."""
+    entered = np.bincount(entered_units(families), minlength=families.count)
+    size = families("spm_unit_size", period.this_year)
+    return size + families.nb_persons() - entered
+
+
+def add_units_of_family(families, amount):
+    """Add to each SPM unit's amount those of the units its families come from."""
+    entered = entered_units(families)
+    home = families.members_entity_id
+    moved = home != entered
+    if not np.any(moved):
+        return amount
+    to, source = np.unique(np.stack([home[moved], entered[moved]]), axis=1)
+    return amount + np.bincount(to, weights=amount[source], minlength=families.count)
+
+
 def is_payee_by_mark_or_return(person, period, parameters):
     """Whether a mark, the tax unit or age alone makes a person the payee.
 
@@ -73,8 +187,11 @@ def is_payee_by_mark_or_return(person, period, parameters):
     )
 
 
-def payment_standard(spm_unit, period, parameters, size):
+def payment_standard(families, period, parameters, size, no_shelter_cost=False):
     """The payment standard for ``size`` people, by shelter costs.
+
+    A family whom parent ids link between SPM units has the shelter costs of all of
+    them. ``no_shelter_cost`` gives the standard without shelter costs in any case.
 
     Section 414.095(10) sets it by shelter tier. The shelter obligation is the
     responsibility to pay for the cost of housing (rule 65A-4.220(2)(b)). It uses
@@ -83,7 +200,8 @@ def payment_standard(spm_unit, period, parameters, size):
     """
     p = parameters(period).gov.states.fl.dcf.tanf
     year = period.this_year
-    simulation = spm_unit.simulation
+    simulation = families.simulation
+    spm_unit = simulation.populations["spm_unit"]
 
     # Compare annual cents so prorating never rounds a positive cost
     # down to zero or a cost above the threshold down to the threshold.
@@ -139,6 +257,7 @@ def payment_standard(spm_unit, period, parameters, size):
         purchased_shelter + related_housing_costs,
         0,
     )
+    annual_shelter = add_units_of_family(families, annual_shelter)
 
     # Cap the size at max in parameter table
     # Appendix A-5 starts at one. An empty group gets no payment.
@@ -155,7 +274,7 @@ def payment_standard(spm_unit, period, parameters, size):
             housed,
             shelter_status == statuses.HOUSED,
         )
-    zero_shelter = housed & (annual_shelter == 0)
+    zero_shelter = no_shelter_cost | (housed & (annual_shelter == 0))
     low_shelter = housed & (annual_shelter > 0) & (annual_shelter <= threshold)
 
     return select(
@@ -169,39 +288,72 @@ def payment_standard(spm_unit, period, parameters, size):
     )
 
 
+def teen_parent_has_own_group(person, period):
+    """Whether a teen parent and her children are a group in the home of her parent.
+
+    The group then gets the standard without shelter costs, "regardless of any
+    shelter obligation" (section 414.095(14)(b); rule 65A-4.220(2)(a)). Her own
+    parent isn't in it, because of SSI or an SPM unit of their own. A child count or
+    a parent id shows the teen parent, who isn't married (DCF 2620.0206.02). With
+    another minor child in it, such as her brother or sister, the group is her
+    parent's.
+    """
+    in_unit = person("fl_tca_is_in_filing_unit", period)
+    minor_child = person("fl_tca_minor_child", period)
+    children = max_(
+        linked_child_count(person, period, minor_child),
+        person("own_children_in_household", period.this_year),
+    )
+    teen_parent = in_unit & minor_child & (children > 0)
+    teen_parent &= person.marital_unit.nb_persons() < 2
+    teen_parent &= can_live_with_own_parent(person, period)
+    own_parent_in_group = np.any(
+        [possible & in_unit[row] for row, possible in own_parents(person, period)],
+        axis=0,
+    )
+    others = person.spm_unit.sum(in_unit & minor_child & ~teen_parent)
+    return person.spm_unit.any(
+        teen_parent & ~own_parent_in_group & (others <= children)
+    )
+
+
+def is_linked_teen_parent(person, period, minor_child):
+    """Whether ids show a minor child who has a parent and a child of her own at home.
+
+    She and her child are a family of their own, whatever the SPM unit of her parent.
+    """
+    children = linked_child_count(person, period, minor_child)
+    return minor_child & has_parent_at_home(person, period) & (children > 0)
+
+
 def is_child_in_own_unit(person, period, parameters):
     """Whether a minor child has an SPM unit without an adult and lives with somebody.
 
-    Another SPM unit of the household has an adult, or a parent id names somebody
-    there. The model has one group for an SPM unit, so it can't count that person's
-    needs and income. If everybody in the household receives SSI, nobody can get a
-    grant (DCF 2220.0409). The month that only a birthday adds doesn't count.
+    Another SPM unit of the household has an adult, and parent ids didn't put the two
+    together (see ``family_units``). The model has one group for each SPM unit then,
+    and everybody's income counts. If everybody in the household receives SSI, nobody
+    can get a grant (DCF 2220.0409). The month that only a birthday adds doesn't
+    count.
     """
     minor_child = person("fl_tca_minor_child", period)
-    adult_in_unit = person.spm_unit.any(~minor_child)
+    teen_parent = is_linked_teen_parent(person, period, minor_child)
+    adult_in_unit = person.spm_unit.any(~minor_child | teen_parent)
     adult_at_home = person.household.any(~minor_child)
-    unit = person.spm_unit.reference_entity.members_entity_id
-    parent_in_other_unit = np.any(
-        [
-            (row >= 0) & (unit[row] != unit)
-            for row in co_resident_parent_indices(person, period)
-        ],
-        axis=0,
-    )
     return (
         minor_child
         & ~adult_in_unit
-        & (adult_at_home | parent_in_other_unit)
+        & adult_at_home
         & person.household.any(~gets_ssi(person, period))
         & ~reached_age_limit(person, period, parameters)
     )
 
 
 def young_family_is_split(person, period, parameters):
-    """Whether a child and a parent have two SPM units, and a parent is under 19.
+    """Whether a child and a parent may have two SPM units, and a parent is under 19.
 
-    The model has one group for an SPM unit, so it can't put such a family together.
-    Then the Florida formulas apply only the age limits and leave nobody out. A child's
+    ``family_units`` puts a family together if parent ids tie everybody in the
+    household. Otherwise the model has one group for each SPM unit. Then the Florida
+    formulas apply only the age limits, and everybody's income counts. A child's
     parent is whoever a parent id names. If the ids leave a parent open, anybody can be
     who is at least ``YOUNGEST_PARENT_AGE`` years older, except a relative whom the ids
     show. If everybody in the household receives SSI, nobody can get a grant (DCF
@@ -216,6 +368,7 @@ def young_family_is_split(person, period, parameters):
     household = person.household
     unit = person.spm_unit.reference_entity.members_entity_id
     child = ~reached_age_limit(person, period, parameters)
+    child &= ~is_linked_teen_parent(person, period, child)
     youngest = household.min(np.where(child, age, np.inf))
     can_be_young_parent = (age < limit) & (age - youngest >= YOUNGEST_PARENT_AGE)
     rows = np.flatnonzero(
@@ -275,27 +428,22 @@ def is_outside_group(person, period, parameters):
 
     That is everybody whom fl_tca_is_in_filing_unit leaves out. If it leaves nobody
     out because the entries fit two families, everybody's income counts, but an SSI
-    recipient (DCF 2220.0409) and a grown child still aren't in the group. They count
-    in two cases: an entry of fl_tca_is_in_filing_unit says so, or the family has
-    several SPM units. Then the model can't count a parent in another unit, and the
-    person holds that place.
+    recipient (DCF 2220.0409) and a grown child still aren't in the group, whatever
+    their SPM unit is. They count only if an entry of fl_tca_is_in_filing_unit says so.
     """
     outside = ~person("fl_tca_is_in_filing_unit", period)
     if has_input_for_period(person.simulation, "fl_tca_is_in_filing_unit", period):
         return outside
-    several_units = person.household.any(
-        is_child_in_own_unit(person, period, parameters)
-    ) | young_family_is_split(person, period, parameters)
     never_in_group = gets_ssi(person, period) | is_grown_child(
         person, period, parameters
     )
-    return outside | (never_in_group & ~several_units)
+    return outside | never_in_group
 
 
-def can_live_with_own_parent(person, period):
-    """Whether somebody in the SPM unit can be the person's own parent.
+def own_parents(person, period):
+    """Yield the row of each SPM unit member and whether it can be an own parent.
 
-    A parent id in the home shows it. Otherwise anybody can be who is at least
+    A parent id shows it. Otherwise anybody can be who is at least
     ``YOUNGEST_PARENT_AGE`` years older, except a person whom an id names as the
     other parent of the person's own child.
     """
@@ -305,11 +453,16 @@ def can_live_with_own_parent(person, period):
     other_parent = np.full(person.count, -1)
     other_parent[first[both]] = second[both]
     other_parent[second[both]] = first[both]
-    older = [
-        (row >= 0) & (row != other_parent) & (age[row] - age >= YOUNGEST_PARENT_AGE)
-        for row in group_member_indices(person.spm_unit)
-    ]
-    return has_parent_at_home(person, period) | np.any(older, axis=0)
+    for row in group_member_indices(person.spm_unit):
+        named = (row == first) | (row == second)
+        older = (row != other_parent) & (age[row] - age >= YOUNGEST_PARENT_AGE)
+        yield row, (row >= 0) & (named | older)
+
+
+def can_live_with_own_parent(person, period):
+    """Whether an id shows a parent at home or ``own_parents`` finds somebody."""
+    possible = [possible for _, possible in own_parents(person, period)]
+    return has_parent_at_home(person, period) | np.any(possible, axis=0)
 
 
 def ids_show_sibling(person, period, children):

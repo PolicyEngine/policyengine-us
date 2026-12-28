@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     can_live_with_own_parent,
+    people_in_unit,
     reached_age_limit,
+    with_linked_families,
     young_family_is_split,
 )
 
@@ -35,7 +37,7 @@ class fl_tca_is_payee(Variable):
     input for a relative payee, or when a parent's role is different. The month
     that a birthday adds to the age limits doesn't make a child of a marked
     parent, or of the head of a tax unit with another minor child.
-    If a child and a parent have different SPM units and a parent is under 19 (see
+    If a child and a parent can have different SPM units and a parent is under 19 (see
     fl_tca_is_in_filing_unit), a person within the age limits is a payee only in an
     SPM unit without an older person, and only a mark, a parent ID, the tax unit or
     age makes a payee.
@@ -45,6 +47,10 @@ class fl_tca_is_payee(Variable):
     defined_for = StateCode.FL
 
     def formula(person, period, parameters):
+        # Parent ids can link a family between SPM units (see family_units).
+        person = with_linked_families(
+            person.spm_unit.reference_entity, period, parameters
+        ).members
         year = period.this_year
         parent = (
             person("is_parent", year)
@@ -52,7 +58,8 @@ class fl_tca_is_payee(Variable):
             | person("is_father", year)
         )
         age = person("age", year)
-        size = person.spm_unit("spm_unit_size", year)
+        families = person.spm_unit.reference_entity
+        size = families.project(people_in_unit(families, period))
         # Rule 65A-4.207(2) keeps a child eligible through the month of the
         # birthday. A parent who has reached the age limit is still a parent, and
         # so is a head who has another minor child in the tax unit.

@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     gets_ssi,
     ids_show_sibling,
+    with_linked_families,
     young_family_is_split,
 )
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
@@ -44,7 +45,7 @@ class fl_tca_monthly_unearned_income(Variable):
     the person or a child outside the unit receives SSI, support for children in
     and outside the unit is divided into equal parts, and only the parts of the
     minor children in the unit count. If none of them receives SSI, all of the
-    support counts. So does all income if a child and a parent have different SPM
+    support counts. So does all income if a child and a parent can have different SPM
     units and a parent is under 19 (see fl_tca_is_in_filing_unit).
     """
     reference = (
@@ -59,6 +60,10 @@ class fl_tca_monthly_unearned_income(Variable):
     defined_for = StateCode.FL
 
     def formula(person, period, parameters):
+        # Parent ids can link a family between SPM units (see family_units).
+        person = with_linked_families(
+            person.spm_unit.reference_entity, period, parameters
+        ).members
         sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
         supplied_total = "tanf_gross_unearned_income"
         income = sum_monthly_averages(person, period, supplied_total, sources)

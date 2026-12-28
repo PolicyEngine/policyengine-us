@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     gets_ssi,
     is_payee_by_mark_or_return,
     reached_age_limit,
+    with_linked_families,
     young_family_is_split,
 )
 
@@ -26,12 +27,16 @@ class fl_tca_gross_earned_income(Variable):
         # attends high school full time don't count. A payee's earnings do. So do
         # those of a student past the age limit who qualifies because of her own
         # pregnancy: she isn't in the group as a minor child (DCF 2420.0363). The
-        # earnings of a person outside the filing unit don't count. If a young family is
-        # split between two SPM units, only a payee's earnings do.
+        # earnings of a person outside the filing unit don't count. If a young family can
+        # be split between two SPM units, only a payee's earnings do.
         # If nobody is left out because the entries fit two families, the earnings of
         # two kinds of students still don't count, as before: those on SSI, unless a
         # mark, the tax unit or age makes them the payee, and those under the age limit
         # beside an only adult who can be their brother or sister.
+        # Parent ids can link a family between SPM units (see family_units).
+        person = with_linked_families(
+            person.spm_unit.reference_entity, period, parameters
+        ).members
         p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
         age = np.floor(person("age_in_month", period))
         own_grant = (

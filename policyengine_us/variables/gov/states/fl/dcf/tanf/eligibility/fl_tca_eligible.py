@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     is_child_in_own_unit,
+    people_in_unit,
+    with_linked_families,
     young_family_is_split,
 )
 
@@ -12,6 +14,7 @@ class fl_tca_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html",
+        "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.0252.html",
         "https://www.myflfamilies.com/services/public-assistance/temporary-cash-assistance",
     )
     defined_for = StateCode.FL
@@ -21,17 +24,20 @@ class fl_tca_eligible(Variable):
         # pregnancy far enough along (section 414.095(5)). Somebody must also be
         # left to pay for: the only child may receive SSI, but not everybody.
         # A child without an adult in the SPM unit lives with somebody if an adult
-        # has another one in the household or a parent id names somebody there. So does
-        # a young parent whose child has another SPM unit.
-        # If everybody there receives SSI, nobody can get a grant.
+        # has another one in the household. So does a young parent whose child can have
+        # another SPM unit. If everybody there receives SSI, nobody can get a grant.
+        # Parent ids can link a family between SPM units (see family_units).
+        spm_unit = with_linked_families(spm_unit, period, parameters)
         members = spm_unit.members
         in_unit = members("fl_tca_is_in_filing_unit", period)
         minor_child = members("fl_tca_minor_child", period)
-        shares_unit = spm_unit("spm_unit_size", period.this_year) > 1
-        shares_home = shares_unit | spm_unit.any(
-            young_family_is_split(members, period, parameters)
-        )
-        has_child = (shares_home & spm_unit.any(minor_child)) | spm_unit.any(
+        shares_unit = people_in_unit(spm_unit, period) > 1
+        split = young_family_is_split(members, period, parameters)
+        shares_home = shares_unit | spm_unit.any(split)
+        # Section 414.0252(8): a minor child isn't married. The model never pairs
+        # anybody under 18 because of their age, so an entry shows such a marriage.
+        married = (members.marital_unit.nb_persons() == 2) & ~split
+        has_child = (shares_home & spm_unit.any(minor_child & ~married)) | spm_unit.any(
             is_child_in_own_unit(members, period, parameters)
         )
         pregnant = spm_unit.any(members("fl_tca_pregnancy_eligible", period) & in_unit)

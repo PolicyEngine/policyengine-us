@@ -476,7 +476,7 @@
     # The other child has nobody at home.
     fl_tca: [0, 95, 0]
 
-- name: A child on SSI alone in an SPM unit keeps the grant if an adult lives in another one
+- name: A family with a child on SSI alone in an SPM unit gets a grant if an adult is left
   period: 2026-04
   input:
     people:
@@ -514,19 +514,18 @@
       e: {members: [parent_e, child_e, ssi_child_e], state_code: {2026: FL}}
   output:
     # a: the parent may get TCA because the only child receives SSI (DCF 2220.0409):
-    # $95 without rent, or $1,140 a year. The model has one group for an SPM unit.
-    # So it pays the $95 once, to the child's.
+    # $95 without rent, or $1,140 a year. The parent id puts both into one group, which
+    # is in the child's SPM unit.
     # b: without a parent id, the adult can be the parent. A parent on SSI is
     # outside the group, so the child gets $180.
     # c: nobody else lives in the home.
     # d: everybody in the home gets SSI, so nobody is left to pay for.
-    # e: the child of 8 is alone in an SPM unit, so nobody in the home is left out.
-    # The $2,400 / 12 = $200 in support counts: $241 - $200 = $41, and $95 for the
-    # child of 8. By law, $241 - $200 = $41 is right if it is for the child of 8, and
-    # $241 if it is for the child on SSI.
-    fl_tca: [0, 95, 0, 180, 0, 0, 0, 41, 95]
+    # e: parent ids show that the child of 8 belongs to the parent, so there is one
+    # grant. The $2,400 / 12 = $200 in support counts: $241 - $200 = $41. By law, that
+    # is right if it is for the child of 8, and $241 if it is for the child on SSI.
+    fl_tca: [0, 95, 0, 180, 0, 0, 0, 41, 0]
 
-- name: Children who share an SPM unit without an adult keep a grant for everybody in it
+- name: Children on SSI who share an SPM unit without an adult are not in the group
   period: 2026-04
   input:
     people:
@@ -574,15 +573,16 @@
       e: {members: [mother_e, baby_e], state_code: {2026: FL}}
   output:
     # In each home, the first amount is the parent's and the second the children's.
-    # a: by law $241 for the parent and the sister of 10. The model has one group for
-    # an SPM unit, so nobody is left out: $241 for the two children.
-    # b, c: both children get SSI. By law the parent gets $180. The children keep $241
-    # for the two of them, also with parent ids.
+    # a: nothing says who the adult is, so the model has one group for an SPM unit:
+    # $180 for the sister of 10. By law $241 for her and the adult, if that is a parent.
+    # b, c: both children get SSI, so by law the parent gets $180. In b nothing says that
+    # the adult is a parent, and nobody is left in the children's SPM unit. In c the
+    # parent ids do.
     # d: everybody in the home gets SSI, so nobody is left to pay for.
     # e: the mother of 17 has no other home, and her baby on SSI is left out: $180.
-    fl_tca: [0, 241, 0, 241, 0, 241, 0, 0, 180]
+    fl_tca: [0, 180, 0, 0, 0, 180, 0, 0, 180]
 
-- name: A child and a young parent in two SPM units keep grants for everybody in them
+- name: A child and a young parent in two SPM units have one group if parent ids link them
   period: 2026-04
   input:
     people:
@@ -646,19 +646,20 @@
       e: {members: [other_parent_e, student_e, child_e], state_code: {2026: FL}}
       f: {members: [student_f, baby_f], state_code: {2026: FL}}
   output:
-    # The model has one group for an SPM unit, so it can't put these families together.
-    # a: $180 for the student. The baby's $95 less $1,080 / 12 = $90 in support is $5,
-    # and a grant below $10 isn't paid.
-    # b: $158 for the couple and $95 for the baby. By law, $198 for all three.
-    # c: $158 for the mother and the child, as by law for the two parents.
-    # d: $3,600 / 12 = $300 in support is above the $241 for two. $95 - $300 / 12 = $70
+    # Parent ids put the families of a, b and e together. Those of c and d have none, so
+    # the model has one group for an SPM unit.
+    # a: $180 for the student. The baby on SSI is left out, and so is the baby's support.
+    # b: $198 for all three.
+    # c: $95 for the mother. The child on SSI isn't in the group. By law, $158 for the
+    # two parents.
+    # d: $3,600 / 12 = $300 in support is above the $180 for one. $95 - $300 / 12 = $70
     # for the baby. By law, $0 if the support is for the baby.
-    # e: $158 for the parents without the student's wages of $290, and $180 for the
-    # child. By law, $241 - ($290 - $200) / 2 = $196 for the parents.
+    # e: the child gets SSI. The student is a parent, so the wages count:
+    # $241 - ($290 - $200) / 2 = $196 for the parents.
     # f: one SPM unit. The baby on SSI is left out: $180 for the student.
-    fl_tca: [180, 0, 158, 95, 0, 158, 0, 70, 158, 180, 180]
+    fl_tca: [180, 0, 0, 198, 0, 95, 0, 70, 196, 0, 180]
 
-- name: A child alone in an SPM unit does not get the month that only a birthday adds
+- name: Wages of a parent in another SPM unit count if a parent id names the parent
   period: 2026
   input:
     people:
@@ -678,7 +679,7 @@
     households:
       a: {members: [parent, child], state_code: {2026: FL}}
   output:
-    # The parent's $1,000 a month in wages is above the $241 for two, so by law
-    # there is no grant. The model can't count income from another SPM unit. It pays
-    # the child $180 through March, but nothing in the month of the birthday.
-    fl_tca: {2026-03: [0, 180], 2026-04: [0, 0]}
+    # The parent's $1,000 a month in wages is above the $241 for two, so there is no
+    # grant through March. In the month of the birthday the parent id no longer puts the
+    # two together, and a child alone in an SPM unit gets nothing in that month.
+    fl_tca: {2026-03: [0, 0], 2026-04: [0, 0]}

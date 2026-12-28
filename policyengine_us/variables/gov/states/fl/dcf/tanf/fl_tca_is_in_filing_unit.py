@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     is_child_in_own_unit,
     lives_with_own_parent,
     reached_age_limit,
+    with_linked_families,
     young_family_is_split,
 )
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
@@ -84,12 +85,21 @@ class fl_tca_is_in_filing_unit(Variable):
     In a month in which only a birthday makes anybody a minor child (rule
     65A-4.207(2)), nobody is in the group in these cases, so there is no grant,
     unless somebody qualifies because of pregnancy.
-    Nobody is left out either if a minor child in the household has an SPM unit
-    without an adult and an adult lives in another one, or a parent id names
-    somebody there, unless everybody in the household receives SSI. The same holds
-    if a child and a parent have different SPM units and a parent is under 19.
-    Without parent ids, anybody at least 13 years older than a child can be a parent.
-    Put such a family in one SPM unit.
+    If parent ids link a minor child to a parent in another SPM unit, the parents and
+    children whom ids link are one group with one grant, and everybody else stays in
+    their own SPM unit. That takes parent ids that tie everybody in the household to
+    a parent or a child there: also parent_2_id if both parents live in the home, and
+    the id of a teen parent's own parent. An ineligible noncitizen must not live
+    there. A parent under the age limits and her child are a family of their own. All
+    SPM units stay as entered if her own parent has another minor child, or if two
+    families would share an SPM unit.
+    Otherwise the model has one group for each SPM unit. Then nobody is left out
+    here if a minor child in the household has an SPM unit without an adult and
+    an adult lives in another one, unless everybody in the household receives SSI.
+    The same holds if a child and a parent can have different SPM units and a parent
+    is under 19, where anybody at least 13 years older than a child can be a parent.
+    Everybody's income counts then, as in the five cases. Put such a family in one
+    SPM unit, or enter parent ids for everybody.
     Entering this variable for everybody settles who is in the group if the SPM
     unit has a minor child, also in the month of a birthday. Without a minor child,
     the group is the pregnant person alone, and this variable says whose income
@@ -101,6 +111,10 @@ class fl_tca_is_in_filing_unit(Variable):
     defined_for = StateCode.FL
 
     def formula(person, period, parameters):
+        # Parent ids can link a family between SPM units (see family_units).
+        person = with_linked_families(
+            person.spm_unit.reference_entity, period, parameters
+        ).members
         p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
         # Rule 65A-4.208(5)(a): an SSI recipient is in neither group.
         receives_ssi = gets_ssi(person, period)
@@ -164,8 +178,8 @@ class fl_tca_is_in_filing_unit(Variable):
             where(in_school & ~payee, 0, earned),
             only_birthday_month,
         )
-        # If a child of the household has an SPM unit without an adult, nobody in the
-        # household is left out either, except in such a month.
+        # If a child of the household still has an SPM unit without an adult, nobody
+        # in the household is left out either, except in such a month.
         has_child_in_own_unit = person.household.any(
             is_child_in_own_unit(person, period, parameters)
         )
