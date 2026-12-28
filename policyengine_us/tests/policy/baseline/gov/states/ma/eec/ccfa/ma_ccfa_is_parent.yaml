@@ -776,8 +776,7 @@
 - name: A child count for one month answers for its year.
   # Home 1: the roommate's 0 is for March 2026. Home 2: the parent's 1 is.
   # Home 3: the partner's 0 is for June 2025.
-  # Home 4: the second parent has 1 for 2025 and 0 for March 2026. The model reads the
-  # entry for 2025 in 2026, so that one holds.
+  # Home 4: the other adult has 1 for 2025 and 0 for March 2026. The newer year holds.
   period: 2026
   input:
     people:
@@ -813,7 +812,7 @@
       home3: {members: [parent3, other3, child3], state_code: MA}
       home4: {members: [parent4, other4, child4], state_code: MA}
   output:
-    ma_ccfa_is_parent: [true, false, false, true, false, false, true, false, false, true, true, false]
+    ma_ccfa_is_parent: [true, false, false, true, false, false, true, false, false, true, false, false]
 
 - name: Default entries for the year stay blank beside newer and older entries.
   # Home 1 has no entry. The website enters 0 for everybody, in home 2 for 2026 and
@@ -989,3 +988,226 @@
       home3: {members: [parent3, other3, child3], state_code: MA}
   output:
     ma_ccfa_is_parent: [true, true, false, true, false, false, true, false, false]
+
+- name: An entry for a later month replaces one for an earlier year.
+  # Homes 1 and 2: a roommate whose own child moved out, with 1 for 2025 and 0 from March
+  # or December 2026. Home 3: a second parent who moved in, with 0 for 2025 and 1 from
+  # March 2026, without a job or other service need: $0. Home 4: in the year itself, the
+  # entry for the whole year holds. Home 5: of two entries for 2025, the later one holds.
+  # Parent + child = 2 people: $48,000 / 12 = $4,000 <= $7,994. FPG $21,150 / 12 = $1,762.50,
+  # up to $1,763. $2,237 / $231 = 9.7, so level 11 at 8.05%: fee $180.0785, benefit $919.9215.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: {age: 32, own_children_in_household: {2026: 1}, employment_income_before_lsr: 48_000, weekly_hours_worked_before_lsr: 40}
+      other1: {age: 34, own_children_in_household: {2025: 1, 2026-03: 0}}
+      child1: {age: 3, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, ma_ccfa_uncapped_daily_payment: {2026-03: 55}}
+      parent2: {age: 32, own_children_in_household: {2026: 1}, employment_income_before_lsr: 48_000, weekly_hours_worked_before_lsr: 40}
+      other2: {age: 34, own_children_in_household: {2025: 1, 2026-12: 0}}
+      child2: {age: 3, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, ma_ccfa_uncapped_daily_payment: {2026-03: 55}}
+      parent3: {age: 32, own_children_in_household: {2026: 1}, employment_income_before_lsr: 48_000, weekly_hours_worked_before_lsr: 40}
+      other3: {age: 34, own_children_in_household: {2025: 0, 2026-03: 1}}
+      child3: {age: 3, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, ma_ccfa_uncapped_daily_payment: {2026-03: 55}}
+      parent4: {age: 32, own_children_in_household: {2026: 1}, employment_income_before_lsr: 48_000, weekly_hours_worked_before_lsr: 40}
+      other4: {age: 34, own_children_in_household: {2026: 0, 2026-08: 1}}
+      child4: {age: 3, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, ma_ccfa_uncapped_daily_payment: {2026-03: 55}}
+      parent5: {age: 32, own_children_in_household: {2026: 1}, employment_income_before_lsr: 48_000, weekly_hours_worked_before_lsr: 40}
+      other5: {age: 34, own_children_in_household: {2025: 1, 2025-06: 0}}
+      child5: {age: 3, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, ma_ccfa_uncapped_daily_payment: {2026-03: 55}}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      alone1: {members: [other1]}
+      family2: {members: [parent2, child2]}
+      alone2: {members: [other2]}
+      family3: {members: [parent3, child3]}
+      alone3: {members: [other3]}
+      family4: {members: [parent4, child4]}
+      alone4: {members: [other4]}
+      family5: {members: [parent5, child5]}
+      alone5: {members: [other5]}
+    spm_units:
+      unit1: {members: [parent1, other1, child1], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+      unit2: {members: [parent2, other2, child2], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+      unit3: {members: [parent3, other3, child3], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+      unit4: {members: [parent4, other4, child4], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+      unit5: {members: [parent5, other5, child5], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+    households:
+      home1: {members: [parent1, other1, child1], state_code: MA}
+      home2: {members: [parent2, other2, child2], state_code: MA}
+      home3: {members: [parent3, other3, child3], state_code: MA}
+      home4: {members: [parent4, other4, child4], state_code: MA}
+      home5: {members: [parent5, other5, child5], state_code: MA}
+  output:
+    ma_ccfa_is_parent: [true, false, false, true, false, false, true, true, false, true, false, false, true, false, false]
+    ma_ccfa_family_size: [2, 2, 3, 2, 2]
+    ma_ccfa: {2026-03: [919.9215, 919.9215, 0, 919.9215, 919.9215]}
+
+- name: A second parent whose ID is for a later year isn't taken for the known parent.
+  # The child names the parent, who has 1. The second parent has no ID for 2025. A row
+  # number would be 1 too, and then the child's ID would name nobody. Three people:
+  # ($48,000 + $125,000) / 12 = $14,416.67 > $5,519, so $0.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 32, person_id: {2024: 1}, own_children_in_household: {2025-06: 1}, employment_income_before_lsr: 48_000, weekly_hours_worked_before_lsr: 40}
+      second: {age: 26, person_id: {2027: 2}, own_children_in_household: {2026-03: 1}, employment_income_before_lsr: 125_000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 3, person_id: {2026-03: 3}, parent_1_id: {2025: 1}, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, ma_ccfa_uncapped_daily_payment: {2025-03: 55}}
+    tax_units:
+      family: {members: [parent, child]}
+      alone: {members: [second]}
+    spm_units:
+      unit: {members: [parent, second, child], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+    households:
+      home: {members: [parent, second, child], state_code: MA}
+  output:
+    ma_ccfa_is_parent: [true, true, false]
+    ma_ccfa_family_size: 3
+    ma_ccfa: {2025-03: 0}
+
+- name: A home whose people have IDs for different years stays the same after another home.
+  # Home 2 is the home of the case above. Home 1, parent + child = 2 people: $4,000 <= $4,468.
+  # FPG $20,440 / 12 = $1,703. $2,297 / $218 = 10.5, so level 12 at 8.5%: fee $195.245,
+  # benefit $1,100 - $195.245 = $904.755.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: {age: 32, own_children_in_household: 1, employment_income_before_lsr: 48_000, weekly_hours_worked_before_lsr: 40}
+      roommate1: {age: 34, own_children_in_household: 0}
+      child1: {age: 3, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, ma_ccfa_uncapped_daily_payment: {2025-03: 55}}
+      parent2: {age: 32, person_id: {2024: 1}, own_children_in_household: {2025-06: 1}, employment_income_before_lsr: 48_000, weekly_hours_worked_before_lsr: 40}
+      second2: {age: 26, person_id: {2027: 2}, own_children_in_household: {2026-03: 1}, employment_income_before_lsr: 125_000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 3, person_id: {2026-03: 3}, parent_1_id: {2025: 1}, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, ma_ccfa_uncapped_daily_payment: {2025-03: 55}}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      alone1: {members: [roommate1]}
+      family2: {members: [parent2, child2]}
+      alone2: {members: [second2]}
+    spm_units:
+      unit1: {members: [parent1, roommate1, child1], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+      unit2: {members: [parent2, second2, child2], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+    households:
+      home1: {members: [parent1, roommate1, child1], state_code: MA}
+      home2: {members: [parent2, second2, child2], state_code: MA}
+  output:
+    ma_ccfa_is_parent: [true, false, false, true, true, false]
+    ma_ccfa: {2025-03: [904.755, 0]}
+
+- name: A person's ID holds for every year, and a person without one has none.
+  # Homes 1 to 3: one adult has no ID in any year, so a parent ID can't name that adult. In
+  # home 1, the child's ID names the parent, and the second parent stays open. In home 2,
+  # the child's ID names nobody at home. In home 3, the parent has no ID but a count of 1.
+  # Home 4: the parent's and the child's IDs are for 2027 only. Home 5: the parent's ID for
+  # 2025 goes before the one for 2027. Home 6: everybody has an ID, and the child's names a
+  # parent who lives elsewhere.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 32, person_id: {2025: 1}, own_children_in_household: {2025: 1}}
+      other1: {age: 34}
+      child1: {age: 3, person_id: {2025: 3}, parent_1_id: {2025: 1}}
+      parent2: {age: 32, person_id: {2025: 21}, own_children_in_household: {2025: 1}}
+      other2: {age: 34}
+      child2: {age: 3, person_id: {2025: 23}, parent_1_id: {2025: 99}}
+      parent3: {age: 32, own_children_in_household: {2025: 1}}
+      other3: {age: 34, person_id: {2025: 32}}
+      child3: {age: 3, person_id: {2025: 33}, parent_1_id: {2025: 31}}
+      parent4: {age: 32, person_id: {2027: 41}, own_children_in_household: {2025: 1}}
+      other4: {age: 34, person_id: {2025-06: 42}}
+      child4: {age: 3, person_id: {2027: 43}, parent_1_id: {2025: 41}}
+      parent5: {age: 32, person_id: {2025: 51, 2027: 59}}
+      other5: {age: 34, person_id: {2025: 52}, own_children_in_household: {2025: 0}}
+      child5: {age: 3, person_id: {2025: 53}, parent_1_id: {2025: 51}}
+      parent6: {age: 32, person_id: {2025: 61}, own_children_in_household: {2025: 1}}
+      other6: {age: 34, person_id: {2025: 62}}
+      child6: {age: 3, person_id: {2025: 63}, parent_1_id: {2025: 99}}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      alone1: {members: [other1]}
+      family2: {members: [parent2, child2]}
+      alone2: {members: [other2]}
+      family3: {members: [parent3, child3]}
+      alone3: {members: [other3]}
+      family4: {members: [parent4, child4]}
+      alone4: {members: [other4]}
+      family5: {members: [parent5, child5]}
+      alone5: {members: [other5]}
+      family6: {members: [parent6, child6]}
+      alone6: {members: [other6]}
+    spm_units:
+      unit1: {members: [parent1, other1, child1]}
+      unit2: {members: [parent2, other2, child2]}
+      unit3: {members: [parent3, other3, child3]}
+      unit4: {members: [parent4, other4, child4]}
+      unit5: {members: [parent5, other5, child5]}
+      unit6: {members: [parent6, other6, child6]}
+    households:
+      home1: {members: [parent1, other1, child1], state_code: MA}
+      home2: {members: [parent2, other2, child2], state_code: MA}
+      home3: {members: [parent3, other3, child3], state_code: MA}
+      home4: {members: [parent4, other4, child4], state_code: MA}
+      home5: {members: [parent5, other5, child5], state_code: MA}
+      home6: {members: [parent6, other6, child6], state_code: MA}
+  output:
+    ma_ccfa_is_parent: [true, true, false, true, false, false, true, false, false, true, true, false, true, false, false, true, false, false]
+
+- name: If nobody in the home has an ID, another home doesn't change whom a parent ID names.
+  # Without IDs, the model numbers the people from 0. The child's 1 names the second person
+  # of the home, here the parent. Home 2 is the same home and has the same result.
+  period: 2026
+  input:
+    people:
+      other1: {age: 34, own_children_in_household: 0}
+      parent1: {age: 32}
+      child1: {age: 3, parent_1_id: 1}
+      other2: {age: 34, own_children_in_household: 0}
+      parent2: {age: 32}
+      child2: {age: 3, parent_1_id: 1}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      alone1: {members: [other1]}
+      family2: {members: [parent2, child2]}
+      alone2: {members: [other2]}
+    spm_units:
+      unit1: {members: [other1, parent1, child1]}
+      unit2: {members: [other2, parent2, child2]}
+    households:
+      home1: {members: [other1, parent1, child1], state_code: MA}
+      home2: {members: [other2, parent2, child2], state_code: MA}
+  output:
+    ma_ccfa_is_parent: [false, true, false, false, true, false]
+
+- name: An entry for two years at once doesn't replace another home's entry for one.
+  # All start in January 2026: home 1's for two years, home 2's for one, home 3's for twelve
+  # months. Each parent has 1 and each roommate has 0.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 32, own_children_in_household: {"year:2026:2": 1}}
+      other1: {age: 34, own_children_in_household: {"year:2026:2": 0}}
+      child1: {age: 3}
+      parent2: {age: 32, own_children_in_household: {2026: 1}}
+      other2: {age: 34, own_children_in_household: {2026: 0}}
+      child2: {age: 3}
+      parent3: {age: 32, own_children_in_household: {"month:2026-01:12": 1}}
+      other3: {age: 34, own_children_in_household: {"month:2026-01:12": 0}}
+      child3: {age: 3}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      alone1: {members: [other1]}
+      family2: {members: [parent2, child2]}
+      alone2: {members: [other2]}
+      family3: {members: [parent3, child3]}
+      alone3: {members: [other3]}
+    spm_units:
+      unit1: {members: [parent1, other1, child1]}
+      unit2: {members: [parent2, other2, child2]}
+      unit3: {members: [parent3, other3, child3]}
+    households:
+      home1: {members: [parent1, other1, child1], state_code: MA}
+      home2: {members: [parent2, other2, child2], state_code: MA}
+      home3: {members: [parent3, other3, child3], state_code: MA}
+  output:
+    ma_ccfa_is_parent: [true, false, false, true, false, false, true, false, false]

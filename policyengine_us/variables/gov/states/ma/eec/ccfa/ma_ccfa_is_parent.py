@@ -37,23 +37,40 @@ def own_entry(person, name, year):
         entry = (row or {}).get(name)
         if not isinstance(entry, dict):
             entry = {default: entry}
-        starts.append({to_period(k).start for k, v in entry.items() if v is not None})
+        given = [to_period(k) for k, v in entry.items() if v is not None]
+        # An entry for two years at once starts with the first of them.
+        starts.append({(p.start, p.size if p.unit == YEAR else 1) for p in given})
     first = 0 if name in CARRIED_OVER else year.start.year
+    last = year.start.year
+    # Somebody's person_id is the same in every year, so one for a later year counts
+    # for a person who has no earlier one.
     inputs = [
         entry
         for entry in simulation.get_holder(name).get_input_periods(
             simulation.branch_name
         )
-        if first <= entry.start.year <= year.start.year
+        if first <= entry.start.year
+        and (entry.start.year <= last or name == "person_id")
     ]
-    # Core doesn't read an entry for a later month of the year. It counts here for
-    # a person who has no other, so it comes first and any other replaces it.
-    for entry in sorted(inputs, key=lambda x: (x.start <= year.start, x.start)):
-        own = np.resize([entry.start in dates for dates in starts], person.count)
-        if not own.any():
-            # An array that was set for everybody, as in a data file.
+    # The newest year up to this one comes last and replaces the others. Core doesn't
+    # read an entry for a later month of the year itself. Here it counts for a person
+    # who has no other for that year, so it comes before one from January.
+    for entry in sorted(
+        inputs,
+        key=lambda x: (
+            x.start.year <= last,
+            x.start.year,
+            x.start <= year.start,
+            x.start,
+        ),
+    ):
+        stored, key = person(name, entry), (entry.start, entry.size)
+        own = np.resize([key in dates for dates in starts], person.count)
+        if not own.any() or np.any(stored[~own]):
+            # An array that was set for everybody, as in a data file or after the
+            # calculation was built. Core stores 0 for people without an entry.
             own = person.filled_array(True)
-        value = where(own, person(name, entry), value)
+        value = where(own, stored, value)
         entered = entered | own
     return value, entered
 
@@ -95,6 +112,15 @@ class OwnEntries:
         self.values, self.entered = {}, {}
         for name in (*CARRIED_OVER, "is_parent"):
             self.values[name], self.entered[name] = own_entry(person, name, year)
+        # Without an entry, the model numbers the rows, and a row number can be
+        # somebody's entered ID. Beside somebody with an ID, a person without one has
+        # none here. If nobody in the home has one, the place in the home is the ID.
+        numbered = self.entered["person_id"]
+        self.values["person_id"] = select(
+            [numbered, person.household.any(numbered)],
+            [self.values["person_id"], 0],
+            person.household.reference_entity.members_position,
+        )
         # Without an entry, the model works parent status out from the entries as Core
         # reads them. Here it follows the person's own child count.
         self.values["is_parent"] = where(
@@ -196,7 +222,10 @@ class ma_ccfa_is_parent(Variable):
         "the model reads each 0 as a blank. "
         "A grandparent known only by a child count still counts as a parent. "
         "A child count or parent ID holds for later years until the same person "
-        "has a newer one. An is_parent entry holds for its own year only."
+        "has a newer one. In the year itself, an entry for the whole year or "
+        "from January goes before one for a later month. An is_parent entry "
+        "holds for its own year only, and a person_id for every year. Beside "
+        "others with a person_id, a parent ID can't name a person who has none."
     )
     reference = (
         # PDF pages 4-5, 13
