@@ -9,7 +9,8 @@ class ca_wdp_eligible(Variable):
     documentation = (
         "Both income tests must pass together in more than six months. "
         "With monthly pay, counting starts in the first paid month. "
-        "Under 19, passing both tests carries through the rest of the year. "
+        "Under 19, passing both tests carries through the rest of the year "
+        "or through the month of the 19th birthday. "
         "Eligibility for California's 250% Working Disabled Program. The model "
         "covers disability status without an SGA screen, paid work, net family "
         "income below 250% FPL, an SSI/SSP income screen without the worker's "

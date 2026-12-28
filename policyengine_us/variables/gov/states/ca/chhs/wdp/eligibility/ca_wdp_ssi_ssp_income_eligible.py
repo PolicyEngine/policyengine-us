@@ -12,7 +12,8 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
     documentation = (
         "Both income tests must pass together in more than six months. "
         "With monthly pay, counting starts in the first paid month. "
-        "Under 19, passing both tests carries through the rest of the year. "
+        "Under 19, passing both tests carries through the rest of the year "
+        "or through the month of the 19th birthday. "
         "Whether this person passes a first-pass SSI/SSP income screen for "
         "California's 250% Working Disabled Program after disregarding the "
         "worker's modeled earned income and modeled disability income. This "
