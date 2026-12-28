@@ -1,0 +1,173 @@
+# Vulnerable Populations: Elderly Persons (60 or older for CEAP), Persons with
+# a Disability, and Households with a Child at or below the age of five
+# (10 TAC 6.2(69); FY2027 plan section 2.4). Members who are Unqualified Aliens
+# do not give the household that status (10 TAC 6.309(d)).
+
+- name: Case 1, adult aged 30 without a disability is not vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 30
+        is_disabled: false
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: false
+
+- name: Case 2, adult with a disability is vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 30
+        is_disabled: true
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: true
+
+- name: Case 3, adult aged exactly 60 is vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 60
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: true
+
+- name: Case 4, adult aged 59 is not vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 59
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: false
+
+- name: Case 5, household with a child aged exactly 5 is vulnerable.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Age 5 is at or below the age of five (10 TAC 6.2(69)).
+    tx_ceap_vulnerable_household: true
+
+- name: Case 6, household with a child aged 6 is not vulnerable.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 6
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    tx_ceap_vulnerable_household: false
+
+- name: Case 7, household with a child aged 5.5 is vulnerable.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5.5
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # The child has not turned six, so is still "at or below the age of
+    # five" (10 TAC 6.2(69)).
+    tx_ceap_vulnerable_household: true
+
+- name: Case 8, an elderly Unqualified Alien does not make the household vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: CITIZEN
+      person2:
+        age: 66
+        immigration_status: UNDOCUMENTED
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # The only member aged 60 or older is an Unqualified Alien (10 TAC
+    # 6.2(67)), so the household is not vulnerable (10 TAC 6.309(d)).
+    tx_ceap_vulnerable_household: false
+
+- name: Case 9, an elderly citizen makes a mixed status household vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 66
+        immigration_status: CITIZEN
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # The member aged 60 or older is a U.S. Citizen, so 10 TAC 6.309(d)
+    # does not apply.
+    tx_ceap_vulnerable_household: true
+
+- name: Case 10, an elderly Qualified Alien makes the household vulnerable.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 66
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # A lawful permanent resident is a Qualified Alien, not an Unqualified
+    # Alien (10 TAC 6.2(67); 8 U.S.C. 1641(b)(1)).
+    tx_ceap_vulnerable_household: true
+
+- name: Case 11, elderly adult outside Texas is not assessed.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 70
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    tx_ceap_vulnerable_household: false

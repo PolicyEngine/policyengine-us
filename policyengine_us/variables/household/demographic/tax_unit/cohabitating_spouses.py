@@ -6,4 +6,8 @@ class cohabitating_spouses(Variable):
     entity = TaxUnit
     definition_period = YEAR
     label = "Cohabitating spouses"
-    documentation = "Whether spouses in joint or separate tax units are cohabitating."
+    documentation = (
+        "Whether spouses in joint or separate tax units are cohabitating. For a "
+        "couple listed together in a marital unit, Pennsylvania's Property "
+        "Tax/Rent Rebate reads marital_unit_lived_apart instead of this entry."
+    )

@@ -1,0 +1,43 @@
+Source: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=2
+Pages 2-2, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+History of LB108 (2021)
+LB108 was introduced in 2021 by Senator McCollister and passed with the adoption of several
+amendments after extensive floor debate. One such adopted amendment was AM1082
+introduced by Senator McCollister. During floor debate on AM1082, he explained the sunset
+date of September 30, 2023 was being added to the bill to prevent any general fund impact.
+The bill was first presented to the Governor on May 20, 2021 and returned without approval on
+May 25, 2021. On May 26, 2021, the legislative body passed LB108 nothwithstanding
+objections of the Governor and was subsequently passed into law on the same day. LB108
+specified administrative costs associated with the benefits would be funded by time-limited
+American Rescue Act (ARPA) funds through September 30, 2023. LB108 was intentionally
+scheduled to sunset on October 1, 2023 to prevent general fund impact.
+SNAP Reporting Categories and Eligibility Categories
+All SNAP households in Nebraska are assigned to one of two reporting categories: Simplified
+Reporting (SR) and Transitional Benefit Reporting (TBR). States have the option of which
+reporting categories are used. Nebraska has opted to not use the Change Reporting category
+(CR) because CR requires reporting of multiple different changes which is burdensome for
+clients as well as eligibility staff. As of October 31, 2022, there were 76,963 SNAP households
+assigned to the SR category and there were 250 SNAP households assigned to the TBR
+category. SR category households are placed in one of three eligibility categories: regular
+SNAP, Categorically Eligible (CE), or Expanded Resource Program (ERP).
+A household is placed in the regular SNAP category if any household member is ineligible due
+to a work requirement, drug felony, or Intentional Program Violation (IPV) disqualification.
+Regular SNAP households are not eligible for expanded resource or income limits and are
+subject to the federally set gross and net income tests. These households are also subject to
+the federal standard resource limit of $2,750, or $4,250 if there is an elderly or disabled
+member in the household.
+Households in which all members receive Aid to Dependent Children (ADC), Aid to the Aged,
+Blind, or Disabled (AABD), State Disability Program (SDP), or Supplemental Security Income
+(SSI) cash payment are considered CE. These households are exempt from the gross and net
+income tests and all resources are excluded.
+All other households are assigned to ERP. Broad-Based Categorical Eligibility (BBCE) refers
+to the policy that makes most, if not all, households categorically eligible for SNAP because
+they receive a non-cash TANF-funded benefit or service. BBCE is referred to as ERP in
+Nebraska. ERP households are subject to the gross and net income tests and all non-liquid
+resources and liquid resources of $25,000 or less are excluded.
+When a household is currently assigned to an SR category and the ADC program grant ends
+due to exceeding the ADC program’s income limit, the household is assigned to the TBR
+category for five months.
+
+

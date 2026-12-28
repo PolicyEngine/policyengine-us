@@ -1,0 +1,18 @@
+description: Georgia excludes the spouse of a pregnant woman with no dependent children from the assistance unit under the Temporary Assistance for Needy Families program if this is true.
+
+values:
+  1997-07-01: false
+  # Manual Transmittal 79 took effect in February 2025.
+  2025-02-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Georgia TANF spouse of a pregnant woman excluded from the assistance unit
+  reference:
+    - title: "Georgia DFCS TANF Manual Transmittal 79, cover letter (February 12, 2025) #page 1-2"
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-79.pdf#page=1
+    - title: PAMMS TANF Policy Manual - Section 1205 Assistance Units
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/1205/
+    - title: PAMMS TANF Policy Manual - Section 1630 Budgeting the Income of an Ineligible Spouse
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/1630/

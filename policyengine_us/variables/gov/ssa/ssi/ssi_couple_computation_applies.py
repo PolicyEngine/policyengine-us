@@ -20,6 +20,8 @@ class ssi_couple_computation_applies(Variable):
     )
 
     def formula(person, period, parameters):
+        joint_claim = _ssi_monthly_joint_claim(person, period)
+
         # 20 CFR 416.414(b)(2): Both in facility → couple computation
         # still applies ($60/month = $30 each).
         # 20 CFR 416.414(b)(3): One in facility → benefits computed
@@ -39,7 +41,7 @@ class ssi_couple_computation_applies(Variable):
         in_facility = (
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )
-        spouse = _ssi_spouse_index(person, period.this_year)
-        one_in_facility = in_facility != in_facility[np.maximum(spouse, 0)]
+        spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
+        one_in_facility = in_facility != in_facility[spouse]
 
-        return _ssi_monthly_joint_claim(person, period, spouse) & ~one_in_facility
+        return joint_claim & ~one_in_facility

@@ -19,6 +19,7 @@ class meets_ssi_resource_test(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.ssa.ssi
+        joint_claim = _ssi_monthly_joint_claim(person, period)
         personal_resources = person("ssi_countable_resources", period)
         spousal_deeming = person("is_ssi_spousal_resource_deeming_applies", period)
         deemed_resources = add(
@@ -31,11 +32,10 @@ class meets_ssi_resource_test(Variable):
         )
         # 416.1205(b): an eligible couple's combined resources. The couple
         # is two spouses, so add the spouse rather than the marital unit.
-        spouse = _ssi_spouse_index(person, period.this_year)
-        joint_claim = _ssi_monthly_joint_claim(person, period, spouse)
+        spouse = np.maximum(_ssi_spouse_index(person, period), 0)
         countable_resources = where(
             _ssi_resource_couple(person, period),
-            personal_resources + personal_resources[np.maximum(spouse, 0)],
+            personal_resources + personal_resources[spouse],
             personal_resources + deemed_resources,
         )
         # 416.1205(a): an individual living with an ineligible spouse counts

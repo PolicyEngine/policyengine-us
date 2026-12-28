@@ -1,0 +1,10 @@
+description: Kentucky treats a week as unemployment only when earnings are below this multiple of the weekly benefit amount under the Unemployment Insurance program.
+values:
+  2026-01-01: 1.25
+metadata:
+  unit: /1
+  period: week
+  label: Kentucky UI week-of-unemployment earnings limit multiplier
+  reference:
+    - title: KRS 341.080
+      href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=53257#page=1

@@ -12,6 +12,9 @@ class wi_wheap_heating_cost(Variable):
         # Section 2.3.1 and sections 4.4.17 and 4.4.28.2-4.4.28.3.
         # PDF pages 26-27, 79, 86-87
         "https://web.archive.org/web/20260428215048/https://energyandhousing.wi.gov/Documents/WHEAP/WheapManual_PY26.pdf#page=26",
+        # PY27 manual section 2.3.1 item 7 and section 4.4.17 room count.
+        # PDF pages 27, 78-79
+        "https://web.archive.org/web/20261009134911/https://energyandhousing.wi.gov/Documents/WHEAP/WheapManual_PY27.pdf#page=27",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/WI_BenefitMatrix_2026.xlsx",
     )
 
@@ -19,15 +22,21 @@ class wi_wheap_heating_cost(Variable):
         p = parameters(period).gov.states.wi.doa.wheap.payment
         dwelling = spm_unit("wi_wheap_dwelling_type", period)
         dwelling_types = dwelling.possible_values
-        # Bedrooms approximate the room count, which also includes kitchens
-        # and living rooms. HE+ accepts 1 to 9 rooms (section 4.4.17; the
-        # calculator's Benefits!C12 rejects 0), so a studio counts one room.
-        # Motels and campers count one room.
+        # Section 4.4.17 counts living rooms, kitchens, dining rooms, bedrooms
+        # and other rooms. It excludes bathrooms, unfinished basements,
+        # entryways, hallways, laundry rooms, porches, closets, unheated
+        # attics, rooms with a pool, hot tub or spa, and rooms used for
+        # business or rented to roomers. When no room count is reported,
+        # bedrooms stand in for it and understate the count. HE+ accepts 1 to 9 rooms (the calculator's
+        # Benefits!C12 rejects 0), so a studio counts one room. Motels and
+        # campers count one room.
+        reported_rooms = spm_unit.household("rooms", period)
         bedrooms = spm_unit.household("bedrooms", period)
+        room_count = where(reported_rooms > 0, reported_rooms, bedrooms)
         rooms = where(
             dwelling == dwelling_types.MOTEL_OR_CAMPER,
             1,
-            clip(bedrooms, 1, p.proxy.max_rooms),
+            clip(room_count, 1, p.proxy.max_rooms),
         )
         heating_type = spm_unit("heating_type", period)
         fuel = heating_type.possible_values

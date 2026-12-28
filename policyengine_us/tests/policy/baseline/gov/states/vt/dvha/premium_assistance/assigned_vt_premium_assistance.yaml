@@ -1,0 +1,53 @@
+# assigned_vt_premium_assistance = vt_premium_assistance x effective_takes_up_aca.
+# 33 V.S.A. 1812(a) reduces "the premium contribution" for the plans the federal
+# credit covers, which are plans enrolled in through the exchange.
+
+- name: Take-up defaults to true, so the assigned amount equals the amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    vt_premium_assistance: 700
+  output:
+    assigned_vt_premium_assistance: 700
+
+- name: A tax unit that does not take up Marketplace coverage gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    vt_premium_assistance: 700
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_vt_premium_assistance: 0
+
+- name: A household in another state gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NH
+    vt_premium_assistance: 700
+  output:
+    assigned_vt_premium_assistance: 0
+
+- name: A worker at 249% of the poverty line who does not enroll gets nothing.
+  # 39,000 / 15,650 = 249%. Vermont's help is 1.5% x 39,000 = 585.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 39_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        takes_up_aca_if_eligible: false
+    households:
+      household:
+        members: [person1]
+        state_code: VT
+  output:
+    vt_premium_assistance: 585
+    assigned_vt_premium_assistance: 0
+    healthcare_benefit_value: 0

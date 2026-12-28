@@ -10,6 +10,7 @@ class qualified_business_income_deduction(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/199A#a",
         "https://www.law.cornell.edu/uscode/text/26/199A#b_1",
+        "https://www.law.cornell.edu/uscode/text/26/199A#i",
         "https://www.irs.gov/pub/irs-prior/p535--2018.pdf",
         "https://www.irs.gov/pub/irs-prior/f8995--2025.pdf",
         "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf#page=4",
@@ -45,6 +46,9 @@ class qualified_business_income_deduction(Variable):
             )
             applicable_rate = 1 - min_(1, reduction)
             qbi = person("qualified_business_income", period)
+            # The minimum counts active income only. Subtract the passive part, so
+            # that a directly supplied qualified_business_income still counts.
+            qbi = qbi - person("passive_qualified_business_income", period)
             legacy_sstb = person("business_is_sstb", period)
             non_sstb = where(legacy_sstb, 0, qbi)
             sstb = person("sstb_qualified_business_income", period) + where(
@@ -53,6 +57,6 @@ class qualified_business_income_deduction(Variable):
             total_qbi = tax_unit.sum(
                 (non_sstb + sstb * tax_unit.project(applicable_rate)) * filer
             )
-            floor = p.deduction_floor.amount.calc(total_qbi)
+            floor = p.deduction_floor.amount.calc(np.round(total_qbi, 2))
             return max_(pre_floor_qbid, floor)
         return pre_floor_qbid

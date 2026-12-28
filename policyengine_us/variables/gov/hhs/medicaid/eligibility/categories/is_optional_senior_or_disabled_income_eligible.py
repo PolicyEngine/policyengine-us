@@ -22,7 +22,7 @@ class is_optional_senior_or_disabled_income_eligible(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#m",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#m",
         "https://ch461rules.odhs.oregon.gov/rules/461-155-0250.pdf#page=1",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=39",
     )

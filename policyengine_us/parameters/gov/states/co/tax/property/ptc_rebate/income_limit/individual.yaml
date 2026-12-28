@@ -1,0 +1,18 @@
+description: Colorado limits the Property Tax/Rent/Heat Rebate program to individuals with total income below this amount.
+values:
+  2023-01-01: 18_026
+  2024-01-01: 18_704
+  2025-01-01: 19_094
+metadata:
+  unit: currency-USD
+  period: year
+  label: Colorado PTC rebate individual income limit
+  reference:
+    - title: C.R.S. 39-31-101(5)(c)(I), as amended by HB24-1268
+      href: https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=4
+    - title: C.R.S. 39-31-101(3)(b), income less than the maximum eligible income amount
+      href: https://colorado.public.law/statutes/crs_39-31-101
+    - title: 2024 Colorado Property Tax/Rent/Heat Rebate Filing Guide, Step 2
+      href: https://tax.colorado.gov/sites/tax/files/documents/Book_104PTC_2024.pdf#page=3
+    - title: 2025 Colorado Property Tax/Rent/Heat Rebate Filing Guide, Step 2
+      href: https://tax.colorado.gov/sites/default/files/documents/Book104PTC_2025.pdf#page=3

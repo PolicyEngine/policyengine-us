@@ -1,0 +1,201 @@
+# Tests for the Nevada UI weekly benefit amount, NRS 612.340(1):
+# one twenty-fifth of high quarter wages, not less than $16, not more than the
+# maximum weekly benefit amount, rounded down to a whole dollar
+# (NRS 612.200, 612.350(2)). Each maximum takes effect July 1 for benefit
+# years beginning July 1 through the following June 30 (NRS 612.340(2)). A
+# YEAR run reads the maximum in force on January 1: period 2025 uses $604
+# (effective July 1, 2024), period 2026 uses $631 (effective July 1, 2025)
+# and period 2027 uses $657 (effective July 1, 2026). A benefit year beginning
+# July 5, 2026 gets $657 by law but $631 in a 2026 run.
+
+- name: Case 1, mid-range high quarter wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $10,000 / 25 = $400; within [$16, $631] -> $400.
+        nv_ui_weekly_benefit_amount: 400
+
+- name: Case 2, fractional result rounds down to a whole dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_024
+        nv_ui_base_period_wages: 40_000
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $10,024 / 25 = $400.96 -> next lower multiple of $1 = $400.
+        nv_ui_weekly_benefit_amount: 400
+
+- name: Case 3, minimum weekly benefit amount applies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 300
+        nv_ui_base_period_wages: 700
+        nv_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $300 / 25 = $12 < $16 minimum -> $16.
+        nv_ui_weekly_benefit_amount: 16
+
+- name: Case 4, high quarter wages of $400 give exactly the minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 400
+        nv_ui_base_period_wages: 1_000
+        nv_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $400 / 25 = $16 = minimum -> $16.
+        nv_ui_weekly_benefit_amount: 16
+
+- name: Case 5, high quarter wages that reach the 2026 maximum exactly.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 15_775
+        nv_ui_base_period_wages: 60_000
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $15,775 / 25 = $631 = maximum in force on 2026-01-01 -> $631.
+        nv_ui_weekly_benefit_amount: 631
+
+- name: Case 6, high quarter wages one step above the 2026 maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 15_800
+        nv_ui_base_period_wages: 60_000
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $15,800 / 25 = $632 > $631 maximum -> $631.
+        nv_ui_weekly_benefit_amount: 631
+
+- name: Case 7, high earner capped at the 2026 maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 20_000
+        nv_ui_base_period_wages: 60_000
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $20,000 / 25 = $800 > $631 maximum -> $631.
+        nv_ui_weekly_benefit_amount: 631
+
+- name: Case 8, benefit year beginning in 2027 uses the July 2026 maximum.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 20_000
+        nv_ui_base_period_wages: 60_000
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $20,000 / 25 = $800 > $657 maximum (effective July 1, 2026, in force
+        # on 2027-01-01) -> $657.
+        nv_ui_weekly_benefit_amount: 657
+
+- name: Case 9, monetarily ineligible claimant has no weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000
+        nv_ui_base_period_wages: 12_000
+        nv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $12,000 < $15,000 and 2 quarters < 3 -> ineligible -> defined_for gives $0.
+        nv_ui_weekly_benefit_amount: 0
+
+- name: Case 10, benefit year beginning in 2025 uses the July 2024 maximum.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 20_000
+        nv_ui_base_period_wages: 60_000
+        nv_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # $20,000 / 25 = $800 > $604 maximum (effective July 1, 2024, in force
+        # on 2025-01-01) -> $604.
+        nv_ui_weekly_benefit_amount: 604

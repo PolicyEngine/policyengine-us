@@ -20,7 +20,7 @@ class ss_aime(Variable):
     unit = USD
     reference = (
         "https://www.ssa.gov/OACT/COLA/Benefits.html#aime",
-        "https://www.law.cornell.edu/uscode/text/42/415#b",
+        "https://uscode.house.gov/us/usc/t42/s415/#b",
     )
 
     def formula(person, period, parameters):
@@ -40,7 +40,7 @@ def _compute_aime(person, period, parameters, additional_earnings_variable=None)
 
     p = parameters(period).gov.ssa.social_security.aime
 
-    birth_year = current_year - age
+    birth_year = person("birth_year", period)
     indexing_year = birth_year + p.indexing_age
     all_indexed_earnings = []
 
