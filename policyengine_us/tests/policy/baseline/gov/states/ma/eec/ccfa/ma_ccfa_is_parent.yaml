@@ -696,9 +696,11 @@
   # Home 5: 1 from March and 0 from September. The first of the two holds before March, too:
   # $919.9215 + 3 x $923.1415 = $3,689.346. Home 6: 0 for both years, all twelve months.
   # Homes 7 to 9: 1 from December with a job. FPG for 3 is $27,320 / 12 = $2,276.67, up to $2,277.
-  # Home 7: $84,000 / 12 = $7,000. $4,723 / $283 = 16.7, level 18 at 11.2%: $1,100 - $528.976.
+  # Home 7: $84,000 / 12 = $7,000. $4,723 / $283 = 16.7, level 18 at 11.2%: $528.976, more than
+  # 7% of $7,000 = $490, so $1,100 - $490 = $610.
   # Home 8: $102,000 / 12 = $8,500, over the limit for 2 ($8,273), not for 3 ($10,219).
-  # $6,223 / $283 = 21.99, level 23 at 13.45%: $1,100 - $836.9935 = $263.0065.
+  # $6,223 / $283 = 21.99, level 23 at 13.45%: $836.9935, more than 7% of $8,500 = $595, so
+  # $1,100 - $595 = $505.
   # Home 9: as home 7, with $500 of child support paid: $4,223 / $283 = 14.9, level 16 at 10.3%:
   # $1,100 - $434.969 = $665.031.
   period: 2026
@@ -772,7 +774,7 @@
       home8: {members: [parent8, other8, child8], state_code: MA}
       home9: {members: [parent9, other9, child9], state_code: MA}
   output:
-    ma_child_care_subsidies: [10_125.5765, 919.9215, 923.1415, 10_128.7965, 3_689.346, 11_048.718, 10_696.6005, 10_388.583, 10_790.6075]
+    ma_child_care_subsidies: [10_125.5765, 919.9215, 923.1415, 10_128.7965, 3_689.346, 11_048.718, 10_735.5765, 10_630.5765, 10_790.6075]
 
 - name: An entry of who the parents are holds for the whole year.
   # Who the parents are is entered here, so the other adult's count from December changes nothing.
