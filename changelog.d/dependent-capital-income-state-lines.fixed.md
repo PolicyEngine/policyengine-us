@@ -8,4 +8,5 @@ Include capital gain distributions in Montana's preferential rates and Washingto
 Include federally excluded section 1202 gains in Vermont's additions and capital gains exclusion from 2026.
 Net Vermont's eligible gains and use Form 4952 investment gains to allocate the election in its percentage exclusion.
 Use the return's capital gain or loss for a sole filer.
+Count capital gain distributions in South Carolina's net capital gain deduction.
 Adjust Washington's millionaires tax base for the long-term gain or loss included in federal adjusted gross income.
