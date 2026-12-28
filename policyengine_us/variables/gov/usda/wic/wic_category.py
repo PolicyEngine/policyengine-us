@@ -1,6 +1,26 @@
 from policyengine_us.model_api import *
 
 
+def wic_pregnancy_month(person, period, *, history=False):
+    """Count the end month for income eligibility, but not the pregnant package."""
+    end = person("ri_pregnancy_end_date", period.this_year)
+    dated = end != np.datetime64("1970-01-01")
+    month = np.datetime64(period.start.date).astype("datetime64[M]")
+    months_since = (month - end.astype("datetime64[M]")).astype(int)
+    positive = person("current_pregnancy_month", period) > 0
+    if not history:
+        return positive & (~dated | (months_since <= 0))
+
+    # Keep the most recent positive month for each person, across years.
+    last_positive = 0
+    for offset in range(MONTHS_IN_YEAR, 0, -1):
+        prior = person("current_pregnancy_month", period.offset(-offset, "month"))
+        last_positive = where(prior > 0, offset, last_positive)
+    inferred = ~dated & ~positive & (last_positive > 0)
+    pregnant = positive & (~dated | (months_since < 0))
+    return pregnant, dated, where(inferred, last_positive, months_since), inferred
+
+
 class WICCategory(Enum):
     PREGNANT = "Pregnant"
     POSTPARTUM = "Postpartum"
@@ -18,11 +38,15 @@ class wic_category(Variable):
     default_value = WICCategory.NONE
     documentation = (
         "Demographic category for the Special Supplemental Nutrition Program for "
-        "Women, Infants and Children (WIC). A date in ri_pregnancy_end_date makes a "
+        "Women, Infants and Children (WIC). A positive current_pregnancy_month "
+        "counts as pregnancy. Without a date, the six months after the last "
+        "positive month are postpartum. A date in ri_pregnancy_end_date takes "
+        "precedence from the month the pregnancy ended and makes a "
         "woman in any state postpartum from the month in which the pregnancy ended "
         "through the sixth month after it, and not later, with or without an infant "
         "at home. The yes-or-no entry under_60_days_postpartum doesn't say when the "
-        "pregnancy ended. Beside a foster infant under six months and without a date, "
+        "pregnancy ended. Beside a foster infant under six months and without a date "
+        "or entered months, "
         "it stands for a pregnancy that ended at the turn of the year, so it counts "
         "from January to June. With a date, it counts only in the months before the "
         "pregnancy ended."
@@ -104,9 +128,9 @@ class wic_category(Variable):
         )
         postpartum = pp_in_tax_unit | pp_in_family
 
-        # The default date, January 1, 1970, means no entry.
-        pregnancy_end = person("ri_pregnancy_end_date", year)
-        entered = pregnancy_end != np.datetime64("1970-01-01")
+        monthly_pregnant, entered, months_since, inferred = wic_pregnancy_month(
+            person, period, history=True
+        )
 
         # A mother's own recent pregnancy establishes postpartum status
         # independently of which woman was matched to the foster infant. The
@@ -123,10 +147,8 @@ class wic_category(Variable):
         # 3. From the month in which the pregnancy ended, an entered date decides
         # for her alone: postpartum through the sixth month after it (7 CFR
         # 246.7(g)(1)(ii)).
-        month = np.datetime64(period.start.date).astype("datetime64[M]")
-        months_since = (month - pregnancy_end.astype("datetime64[M]")).astype(int)
         postpartum = where(
-            entered & (months_since >= 0),
+            inferred | (entered & (months_since >= 0)),
             months_since <= p.postpartum_period,
             postpartum,
         )
@@ -135,6 +157,7 @@ class wic_category(Variable):
             [
                 pregnant,
                 breastfeeding_woman,
+                monthly_pregnant,
                 postpartum,
                 infant,
                 age < p.age_limit.child,
@@ -142,6 +165,7 @@ class wic_category(Variable):
             [
                 WICCategory.PREGNANT,
                 WICCategory.BREASTFEEDING,
+                WICCategory.PREGNANT,
                 WICCategory.POSTPARTUM,
                 WICCategory.INFANT,
                 WICCategory.CHILD,

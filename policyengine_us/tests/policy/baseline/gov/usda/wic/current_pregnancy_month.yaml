@@ -1,0 +1,753 @@
+# Each letter below is one month from January 2026. A dash pays nothing.
+# P = (39.12 - 11) x CPI-U / 247.867 + 48. A = (32.27 - 11) x CPI-U / 247.867 + 48.
+# Sum before rounding. A dated end pays A but still counts the expected child
+# if positive. Without a date, A starts after the last P (7 CFR 246.7(g)(1)(ii)).
+# Under 7 CFR 246.7(d)(2)(vii), the two-person limit of ceil(1.85 x 21,150)
+# rises from 39,128 to ceil(1.85 x 26,650) = 49,303 with an expected child.
+# From July two people qualify up to ceil(1.85 x 21,640) = 40,034.
+
+- name: April 15 ends the pregnancy
+  # PPPAAAAAAA = 792.70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-04-15", current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 0}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 792.70
+
+- name: April date alone
+  # AAAAAAAAAA = 765.56
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-04-15"}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 765.56
+
+- name: July enrollment
+  # ------AAAAAA = 460.95
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 0}, takes_up_wic_if_eligible: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 460.95
+
+- name: July enrollment without months
+  # No payable months = 0.00
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, takes_up_wic_if_eligible: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 0.00
+
+- name: Dallas July enrollment
+  # ------AAAAAA = 460.95 plus 756 for DART = 1,216.95.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 0}, takes_up_wic_if_eligible: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "TX"}
+  output:
+    people:
+      mother:
+        wic: 460.95
+        tx_dart_benefit_person: 756
+
+- name: Dallas July enrollment without months
+  # No payable months = 0.00
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, takes_up_wic_if_eligible: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "TX"}
+  output:
+    people:
+      mother:
+        wic: 0.00
+        tx_dart_benefit_person: 0
+
+- name: Full year with foster infant
+  # PPPPPPAAAAAA = 974.07
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 0}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 974.07
+
+- name: Foster infant without months
+  # AAAAAA = 458.28
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 458.28
+
+- name: No infant or postpartum flag
+  # PPPPPPAAAAAA = 974.07
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 15000, medicaid_enrolled: false, current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 0}}
+    tax_units:
+      unit: {members: ["mother"]}
+    families:
+      family: {members: ["mother"]}
+    spm_units:
+      unit: {members: ["mother"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 974.07
+
+- name: No evidence of pregnancy
+  # No payable months = 0.00
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 15000, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: ["mother"]}
+    families:
+      family: {members: ["mother"]}
+    spm_units:
+      unit: {members: ["mother"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 0.00
+
+- name: Own infant and February end
+  # PPAAAAAA = 629.70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, current_pregnancy_month: {2026-01: 8, 2026-02: 9, 2026-03: 0}}
+      child: {age: 0.18, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 629.70
+
+- name: Own infant without months
+  # AAAAAAAAAAAA = 919.23
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true}
+      child: {age: 0.18, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 919.23
+
+- name: April end above two-person limit
+  # PPPA--AAAA = 639.29
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 39400, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-04-30", current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 0}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    wic_income_limit:
+      2026-04: 49_303
+      2026-05: 39_128
+      2026-07: 40_034
+    people:
+      mother:
+        wic: 639.29
+
+- name: April end without months
+  # ------AAAA = 307.28
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 39400, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-04-30"}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 307.28
+
+- name: May end above two-person limit
+  # PPPPA-AAAAA = 802.08
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 39400, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-05-31", current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 0}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 802.08
+
+- name: May end without months
+  # ------AAAAA = 384.11
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 39400, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-05-31"}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 384.11
+
+- name: Four months without date
+  # PPPP--AAAA = 648.49
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 39400, medicaid_enrolled: false, under_60_days_postpartum: true, current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 0}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 648.49
+
+- name: Above limit without date or months
+  # No payable months = 0.00
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 39400, medicaid_enrolled: false, under_60_days_postpartum: true}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 0.00
+
+- name: Own infant already counted
+  # ------AAAA = 307.28
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 39400, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-04-30", current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 0}}
+      child: {age: 0.18, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    wic_income_limit:
+      2026-04: 39_128
+    people:
+      mother:
+        wic: 307.28
+
+- name: Date caps a carried entry
+  # PPPA--AAAA = 639.29
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 39400, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-04-30", current_pregnancy_month: {2026-01: 4}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    wic_income_limit:
+      2026-04: 49_303
+      2026-05: 39_128
+      2026-07: 40_034
+    people:
+      mother:
+        wic: 639.29
+
+- name: First entry in March
+  # --PPAAAAAA = 631.93
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 15000, medicaid_enrolled: false, current_pregnancy_month: {2026-03: 1, 2026-04: 2, 2026-05: 0}}
+    tax_units:
+      unit: {members: ["mother"]}
+    families:
+      family: {members: ["mother"]}
+    spm_units:
+      unit: {members: ["mother"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 631.93
+
+- name: Previous November last positive
+  # AAAAA = 381.62
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 15000, medicaid_enrolled: false, current_pregnancy_month: {2025-06: 1, 2025-07: 2, 2025-08: 3, 2025-09: 4, 2025-10: 5, 2025-11: 6, 2025-12: 0}}
+    tax_units:
+      unit: {members: ["mother"]}
+    families:
+      family: {members: ["mother"]}
+    spm_units:
+      unit: {members: ["mother"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 381.62
+
+- name: Previous November date
+  # AAAAA = 381.62
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 15000, medicaid_enrolled: false, ri_pregnancy_end_date: "2025-11-15"}
+    tax_units:
+      unit: {members: ["mother"]}
+    families:
+      family: {members: ["mother"]}
+    spm_units:
+      unit: {members: ["mother"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 381.62
+
+- name: Yearly pregnancy wins
+  # PPPPPPPPPPPP = 1029.77
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 15000, medicaid_enrolled: false, is_pregnant: true, current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 0}}
+    tax_units:
+      unit: {members: ["mother"]}
+    families:
+      family: {members: ["mother"]}
+    spm_units:
+      unit: {members: ["mother"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 1029.77
+
+- name: Breastfeeding wins
+  # Partial breastfeeding adds 9 x 4 + 3 x 5 to 1,029.77.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, is_breastfeeding: true, under_60_days_postpartum: true, current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 0}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 1080.77
+
+- name: Zero throughout
+  # AAAAAA = 458.28
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, current_pregnancy_month: {2026: 0}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true, current_pregnancy_month: {2026: 0}}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 458.28
+
+- name: January carries without an end
+  # PPPPPPPPPPPP = 1029.77
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 15000, medicaid_enrolled: false, current_pregnancy_month: {2026-01: 1}}
+    tax_units:
+      unit: {members: ["mother"]}
+    families:
+      family: {members: ["mother"]}
+    spm_units:
+      unit: {members: ["mother"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 1029.77
+
+- name: Low wages and month 3 end
+  # PPAAAAAAA = 706.61
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 15000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-03-15", current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 0}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 706.61
+
+- name: Low wages and month 4 end
+  # PPPAAAAAAA = 792.70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 15000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-04-15", current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 0}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      mother:
+        wic: 792.70
+
+- name: Medicaid with months
+  # 42 USC 1786(d)(2)(A)(iii) covers the child only during maternal pregnancy.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 80000, medicaid_enrolled: true, current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 0}}
+      child: {age: 3, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      child:
+        is_wic_eligible:
+          2026-01: true
+          2026-06: true
+          2026-07: false
+          2026-12: false
+
+- name: Medicaid with no months
+  # 42 USC 1786(d)(2)(A)(iii) covers the child only during maternal pregnancy.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 80000, medicaid_enrolled: true}
+      child: {age: 3, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: ["mother", "child"]}
+    families:
+      family: {members: ["mother", "child"]}
+    spm_units:
+      unit: {members: ["mother", "child"], snap: 0, tanf: 0}
+    households:
+      household: {members: ["mother", "child"], state_code: "OR"}
+  output:
+    people:
+      child:
+        is_wic_eligible:
+          2026-01: false
+          2026-06: false
+          2026-07: false
+          2026-12: false
+
+- name: Two women in one unit
+  # Only the woman with a positive month gets P, then six months of A.
+  period: 2026
+  input:
+    people:
+      first: {age: 32, is_female: true, current_pregnancy_month: {2026-01: 9, 2026-02: 0}}
+      second: {age: 31, is_female: true}
+    tax_units:
+      unit: {members: [first, second]}
+    families:
+      family: {members: [first, second]}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: OR}
+  output:
+    wic_category:
+      2026-01: [PREGNANT, NONE]
+      2026-07: [POSTPARTUM, NONE]
+      2026-08: [NONE, NONE]
+
+- name: Unrelated families keep separate histories
+  # The first pregnancy ends in February. The other mother's infant match
+  # still gives her A in September, seven months after the first pregnancy.
+  period: 2026
+  input:
+    people:
+      first: {age: 32, is_female: true, current_pregnancy_month: {2026-01: 8, 2026-02: 9, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      second: {age: 31, is_female: true, is_mother: true}
+      infant: {age: 0.18}
+    tax_units:
+      one: {members: [first]}
+      two: {members: [second, infant]}
+    families:
+      one: {members: [first]}
+      two: {members: [second, infant]}
+    spm_units:
+      one: {members: [first]}
+      two: {members: [second, infant]}
+    households:
+      one: {members: [first], state_code: OR}
+      two: {members: [second, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-01: [PREGNANT, POSTPARTUM, INFANT]
+      2026-08: [POSTPARTUM, POSTPARTUM, INFANT]
+      2026-09: [NONE, POSTPARTUM, INFANT]
+    wic_income_limit:
+      2026-01: [39_128, 39_128]
+
+- name: Medicaid through the dated end month only
+  # A positive April counts for family eligibility. Carry-forward into May
+  # cannot extend it (42 USC 1786(d)(2)(A)(iii)).
+  period: 2026
+  input:
+    people:
+      mother: {age: 32, medicaid_enrolled: true, ri_pregnancy_end_date: "2026-04-30", current_pregnancy_month: {2026-04: 9}}
+      child: {age: 3, medicaid_enrolled: false}
+    spm_units:
+      unit: {members: [mother, child], snap: 0, tanf: 0, receives_snap: false, receives_tanf: false, is_tanf_recipient_paid_or_withheld: false}
+    households:
+      household: {members: [mother, child], state_code: OR}
+  output:
+    meets_wic_categorical_eligibility:
+      2026-04: [true, true]
+      2026-05: [true, false]
+
+- name: Georgia foster teen and her expected child stay outside the unit
+  # One person remains, ceil(1.85 x 15,650) = 28,953.
+  period: 2026
+  input:
+    people:
+      adult: {age: 45}
+      teen: {age: 17, is_female: true, is_in_foster_care: true, current_pregnancy_month: {2026-01: 4}}
+    spm_units:
+      unit: {members: [adult, teen]}
+    households:
+      household: {members: [adult, teen], state_code: GA}
+  output:
+    wic_income_limit:
+      2026-01: 28_953
