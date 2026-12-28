@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.state_eitc_helpers import eitc_filing_status_eligible
+from policyengine_us.tools.state_eitc_helpers import (
+    eitc_filing_status_eligible,
+    leaves_living_apart_blank,
+)
 from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
@@ -72,11 +75,17 @@ class ca_eitc_eligible(Variable):
                 "filer_meets_eitc_identification_requirements", period
             )
 
-        # FTB 3514 Step 4(d) applies to a separate California RDP return.
+        # FTB 3514 Step 4(d) applies to a separate California RDP return. A parent
+        # who doesn't say whether the partners lived apart keeps the credit that the
+        # federal status allows.
         status = tax_unit("ca_filing_status", period)
         same_status = status == tax_unit("filing_status", period)
         california_eligible = same_status | eitc_filing_status_eligible(
-            tax_unit, period, parameters, filing_status=status
+            tax_unit,
+            period,
+            parameters,
+            filing_status=status,
+            living_apart_blank=leaves_living_apart_blank(tax_unit, period),
         )
 
         return (

@@ -19,9 +19,12 @@ class ca_separate_return(Variable):
     documentation = (
         "A joint federal return stays joint. For a separate California return, "
         "enter the spouse's or registered domestic partner's method if known. "
-        "Otherwise the larger deduction applies. The earned income, young child "
-        "and foster youth credits require eitc_spouses_lived_apart_last_six_months "
-        "or eitc_legal_separation_and_apart_at_year_end for separate filers."
+        "Otherwise the larger deduction applies. A separate filer gets the earned "
+        "income, young child and foster youth credits only with a child and only "
+        "after living apart from the partner. Enter "
+        "eitc_spouses_lived_apart_last_six_months or "
+        "eitc_legal_separation_and_apart_at_year_end. A parent who leaves the first "
+        "one blank keeps the credits, so enter false if the partners lived together."
     )
     reference = (
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17073.5",
