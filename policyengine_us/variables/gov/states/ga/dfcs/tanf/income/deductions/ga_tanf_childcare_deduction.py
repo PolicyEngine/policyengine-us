@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
     itemizes_childcare_charges,
     reports_childcare_charge,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+)
 
 
 class ga_tanf_childcare_deduction(Variable):
@@ -34,11 +37,13 @@ class ga_tanf_childcare_deduction(Variable):
         # A child who files a return is claimed elsewhere, not a dependent on
         # that return. Count the child only with a charge of their own: a
         # family total doesn't show care for a teenager who files.
-        # A minor heading a return with a dependent child may be paying
-        # for that child's care. Leave the bill pooled even without parent IDs.
-        filing_with_child = person("is_tax_unit_head", year) & person.tax_unit.any(
-            dependent & ~adult
-        )
+        # Infer a minor filer's children only on that return. Siblings
+        # close in age can file together and still have separate bills.
+        filer = person("is_tax_unit_head", year) & ~adult
+        years = person("age", year)
+        filer_age = person.tax_unit.max(where(filer, years, -1))
+        filers_child = dependent & ~adult & (filer_age - years >= PARENT_AGE_GAP)
+        filing_with_child = filer & person.tax_unit.any(filers_child)
         claimed_child = (
             person("claimed_as_dependent_on_another_return", year)
             & reports_childcare_charge(person, year)
@@ -77,7 +82,9 @@ class ga_tanf_childcare_deduction(Variable):
         charged = spm_unit.sum(np.rint(charges.astype(np.float64) * CENTS_PER_DOLLAR))
         # A subsidy leaves the adult share of a mixed bill unknown.
         adult_charge = spm_unit.any((charges > 0) & incapacitated_adult)
-        unknown = spm_unit.any((charges > 0) & ~(minor | incapacitated_adult))
+        unknown = spm_unit.any(
+            (charges > 0) & ~(minor | incapacitated_adult | filing_with_child)
+        )
         assigned = (
             itemized
             & (bill <= charged)
@@ -87,7 +94,11 @@ class ga_tanf_childcare_deduction(Variable):
         monthly = truncate_monthly_amount(
             person("pre_subsidy_childcare_expenses", period)
         )
-        by_person = spm_unit.sum(min_(monthly, room) * (minor | incapacitated_adult))
+        # The children's own charges use their limits first (PAMMS 1615).
+        individual = min_(monthly, room) * (minor | incapacitated_adult)
+        remaining = person.tax_unit.sum((room - individual) * filers_child)
+        filer_bill = min_(monthly, remaining) * filing_with_child
+        by_person = spm_unit.sum(individual + filer_bill)
 
         # Keep the pooled treatment of an explicit dependent adult charge
         # when the need for care is unknown. A family total alone gives

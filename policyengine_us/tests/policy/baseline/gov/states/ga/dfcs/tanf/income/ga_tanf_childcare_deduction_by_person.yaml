@@ -894,3 +894,242 @@
     # PAMMS 1605, 1615 and Appendix A. The baby's $200 limit gives
     # $424 - ($750 - $250 - $200) = $124. Two $175 bills give $274.
     ga_tanf: [124, 274]
+
+# PAMMS 1605, 1615 and Appendix A. Charges and earnings are annual inputs.
+- name: A brother without a bill adds no room for the baby's charge
+  period: 2026-01
+  input:
+    people: &people0
+      grandmother0: *earner
+      daughter0: &pays300 {age: 17, is_tax_unit_head: true, is_tax_unit_dependent: false, claimed_as_dependent_on_another_return: true, pre_subsidy_childcare_expenses: 3_600}
+      baby0: &infant {age: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      brother0: {age: 10, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units: &tax_units0
+      t0_0: {members: [grandmother0, brother0]}
+      t0_1: {members: [daughter0, baby0]}
+    marital_units: &marital_units0
+      grandmother0: {members: [grandmother0]}
+      daughter0: {members: [daughter0]}
+      baby0: {members: [baby0]}
+      brother0: {members: [brother0]}
+    spm_units: &spm_units0
+      family0: {members: &group0 [grandmother0, daughter0, baby0, brother0], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households: &households0
+      home0: {members: *group0, state_code: GA}
+  output:
+    # min(300, 200) = 200. 12 × (500 - (750 - 250 - 200)) = 2,400.
+    ga_tanf_childcare_deduction: 200
+    ga_tanf: 200
+
+- name: A brother's excess charge cannot use the baby's limit
+  period: 2026-01
+  input:
+    people: &people1
+      grandmother1: *earner
+      daughter1: {<<: *pays300, pre_subsidy_childcare_expenses: 120}
+      baby1: *infant
+      brother1: {age: 5, is_tax_unit_head: false, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3_600}
+    tax_units: &tax_units1
+      t1_0: {members: [grandmother1, brother1]}
+      t1_1: {members: [daughter1, baby1]}
+    marital_units: &marital_units1
+      grandmother1: {members: [grandmother1]}
+      daughter1: {members: [daughter1]}
+      baby1: {members: [baby1]}
+      brother1: {members: [brother1]}
+    spm_units: &spm_units1
+      family1: {members: &group1 [grandmother1, daughter1, baby1, brother1], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households: &households1
+      home1: {members: *group1, state_code: GA}
+  output:
+    # 175 + 10 = 185. 12 × (500 - (750 - 250 - 185)) = 2,220.
+    ga_tanf_childcare_deduction: 185
+    ga_tanf: 185
+
+- name: Two young siblings on one return each have a bill
+  period: 2026-01
+  input:
+    people: &people2
+      mother2: *earner
+      older2: {<<: *pays300, age: 9, pre_subsidy_childcare_expenses: 2_100}
+      younger2: {age: 5, is_tax_unit_head: false, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_100}
+    tax_units: &tax_units2
+      t2_0: {members: [mother2]}
+      t2_1: {members: [older2, younger2]}
+    marital_units: &marital_units2
+      mother2: {members: [mother2]}
+      older2: {members: [older2]}
+      younger2: {members: [younger2]}
+    spm_units: &spm_units2
+      family2: {members: &group2 [mother2, older2, younger2], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households: &households2
+      home2: {members: *group2, state_code: GA}
+  output:
+    # 175 + 175 = 350. 12 × (424 - (750 - 250 - 350)) = 3,288.
+    ga_tanf_childcare_deduction: 350
+    ga_tanf: 274
+
+- name: An incapacitated grandfather keeps his own care limit
+  period: 2026-01
+  input:
+    people: &people3
+      grandmother3: *earner
+      daughter3: &pays200 {<<: *pays300, pre_subsidy_childcare_expenses: 2_400}
+      baby3: *infant
+      grandfather3: {age: 63, is_tax_unit_head: true, is_tax_unit_dependent: false, is_incapable_of_self_care: true, pre_subsidy_childcare_expenses: 1_800}
+    tax_units: &tax_units3
+      t3_0: {members: [grandmother3]}
+      t3_1: {members: [daughter3, baby3]}
+      t3_2: {members: [grandfather3]}
+    marital_units: &marital_units3
+      grandmother3: {members: [grandmother3]}
+      daughter3: {members: [daughter3]}
+      baby3: {members: [baby3]}
+      grandfather3: {members: [grandfather3]}
+    spm_units: &spm_units3
+      family3: {members: &group3 [grandmother3, daughter3, baby3, grandfather3], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households: &households3
+      home3: {members: *group3, state_code: GA}
+  output:
+    # 150 + 200 = 350. 12 × min(330, 500 - (750 - 250 - 350)) = 3,960.
+    ga_tanf_childcare_deduction: 350
+    ga_tanf: 330
+
+- name: A minor filer pays for two children on her return
+  period: 2026-01
+  input:
+    people: &people4
+      grandmother4: *earner
+      daughter4: {<<: *pays300, pre_subsidy_childcare_expenses: 4_500}
+      baby4: *infant
+      toddler4: {age: 3, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units: &tax_units4
+      t4_0: {members: [grandmother4]}
+      t4_1: {members: [daughter4, baby4, toddler4]}
+    marital_units: &marital_units4
+      grandmother4: {members: [grandmother4]}
+      daughter4: {members: [daughter4]}
+      baby4: {members: [baby4]}
+      toddler4: {members: [toddler4]}
+    spm_units: &spm_units4
+      family4: {members: &group4 [grandmother4, daughter4, baby4, toddler4], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households: &households4
+      home4: {members: *group4, state_code: GA}
+  output:
+    # 200 + 175 = 375. 12 × min(330, 500 - (750 - 250 - 375)) = 3,960.
+    ga_tanf_childcare_deduction: 375
+    ga_tanf: 330
+
+- name: A minor filer pays the full infant limit
+  period: 2026-01
+  input:
+    people: &people5
+      grandmother5: *earner
+      daughter5: *pays200
+      baby5: *infant
+    tax_units: &tax_units5
+      t5_0: {members: [grandmother5]}
+      t5_1: {members: [daughter5, baby5]}
+    marital_units: &marital_units5
+      grandmother5: {members: [grandmother5]}
+      daughter5: {members: [daughter5]}
+      baby5: {members: [baby5]}
+    spm_units: &spm_units5
+      family5: {members: &group5 [grandmother5, daughter5, baby5], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households: &households5
+      home5: {members: *group5, state_code: GA}
+  output:
+    # 200 for the baby. 12 × (424 - (750 - 250 - 200)) = 1,488.
+    ga_tanf_childcare_deduction: 200
+    ga_tanf: 124
+
+- name: A baby's own charge leaves no room for a second charge on the filer
+  period: 2026-01
+  input:
+    people: &people6
+      grandmother6: *earner
+      daughter6: {<<: *pays300, pre_subsidy_childcare_expenses: 2_100}
+      baby6: {<<: *infant, pre_subsidy_childcare_expenses: 2_400}
+    tax_units: &tax_units6
+      t6_0: {members: [grandmother6]}
+      t6_1: {members: [daughter6, baby6]}
+    marital_units: &marital_units6
+      grandmother6: {members: [grandmother6]}
+      daughter6: {members: [daughter6]}
+      baby6: {members: [baby6]}
+    spm_units: &spm_units6
+      family6: {members: &group6 [grandmother6, daughter6, baby6], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households: &households6
+      home6: {members: *group6, state_code: GA}
+  output:
+    # 200 + 0 gives 12 × (424 - (750 - 250 - 200)) = 1,488.
+    # If the 175 is for the daughter herself, 12 × min(280, 424 - 125) = 3,360.
+    ga_tanf_childcare_deduction: 200
+    ga_tanf: 124
+
+- name: A daughter on her mother's return keeps her own limit
+  period: 2026-01
+  input:
+    people: &people7
+      grandmother7: *earner
+      daughter7: {age: 17, is_tax_unit_head: false, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400}
+      baby7: *infant
+    tax_units: &tax_units7
+      t7_0: {members: [grandmother7, daughter7, baby7]}
+    marital_units: &marital_units7
+      grandmother7: {members: [grandmother7]}
+      daughter7: {members: [daughter7]}
+      baby7: {members: [baby7]}
+    spm_units: &spm_units7
+      family7: {members: &group7 [grandmother7, daughter7, baby7], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households: &households7
+      home7: {members: *group7, state_code: GA}
+  output:
+    # 175 gives 12 × (424 - (750 - 250 - 175)) = 1,188. Enter 200 on the baby for 1,488.
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 99
+
+- name: Each family keeps the same grant beside the other seven families
+  period: 2026-01
+  input:
+    people:
+      <<: [*people7, *people6, *people5, *people4, *people3, *people2, *people1, *people0]
+    tax_units:
+      <<: [*tax_units7, *tax_units6, *tax_units5, *tax_units4, *tax_units3, *tax_units2, *tax_units1, *tax_units0]
+    marital_units:
+      <<: [*marital_units7, *marital_units6, *marital_units5, *marital_units4, *marital_units3, *marital_units2, *marital_units1, *marital_units0]
+    spm_units:
+      <<: [*spm_units7, *spm_units6, *spm_units5, *spm_units4, *spm_units3, *spm_units2, *spm_units1, *spm_units0]
+    households:
+      <<: [*households7, *households6, *households5, *households4, *households3, *households2, *households1, *households0]
+  output:
+    # Same order and calculations as the eight individual cases above.
+    ga_tanf_childcare_deduction: [200, 185, 350, 350, 375, 200, 200, 175]
+    ga_tanf: [200, 185, 274, 330, 330, 124, 124, 99]
+
+- name: The minimum parent age gap applies after the child's own charge
+  period: 2026-01
+  input:
+    people:
+      head11: *pays200
+      child11: {<<: *infant, age: 6, pre_subsidy_childcare_expenses: 600}
+      head12: *pays200
+      child12: {<<: *infant, age: 5, pre_subsidy_childcare_expenses: 600}
+      head13: *pays200
+      child13: {<<: *infant, age: 4, pre_subsidy_childcare_expenses: 600}
+    tax_units:
+      t11: {members: &gap11 [head11, child11]}
+      t12: {members: &gap12 [head12, child12]}
+      t13: {members: &gap13 [head13, child13]}
+    spm_units:
+      s11: {members: *gap11, child_care_subsidies: 0}
+      s12: {members: *gap12, child_care_subsidies: 0}
+      s13: {members: *gap13, child_care_subsidies: 0}
+    households:
+      h11: {members: *gap11, state_code: GA}
+      h12: {members: *gap12, state_code: GA}
+      h13: {members: *gap13, state_code: GA}
+  output:
+    # 11 years apart gives 175 + 50. At 12 and 13 the filer can
+    # claim only the remaining 175 - 50 = 125 on top of the child's 50.
+    ga_tanf_childcare_deduction: [225, 175, 175]
