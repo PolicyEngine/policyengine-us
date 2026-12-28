@@ -1,8 +1,6 @@
 description: Dallas Area Rapid Transit (DART) provides the Reduced Fare Program to veterans if this is true.
 values:
-  # Preserve the prior model before the first documented fare, August 2018.
-  2015-01-01: true
-  2018-08-01: false
+  2015-01-01: false
   2025-03-01: true
 
 metadata:
