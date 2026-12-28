@@ -32229,8 +32229,8 @@ candidates:
   question: Does a qualified single filer with exactly $20,000 of federal adjusted gross income, or a qualified joint return with exactly $32,000, qualify for the $400 Disability Assistance Credit?
   sources:
   - kind: statute
-    citation: Colorado Revised Statutes 39-31-104.5(4)(a)(V) and (4)(b), enacted by House Bill 24-1268
-    url: https://leg.colorado.gov/laws/session-laws/HB24-1268/475/download#page=8
+    citation: Colorado Revised Statutes 39-31-104.5(4)(a)(V) and (4)(b), enacted by House Bill 24-1268, PDF pages 7 (single) and 8 (joint)
+    url: https://leg.colorado.gov/laws/session-laws/HB24-1268/475/download#page=7
     excerpt: A qualified individual filing a single return who has a federal adjusted gross income greater than seventeen thousand five hundred dollars but less than or equal to twenty thousand dollars
   - kind: guidance
     citation: Colorado Department of Revenue, Disability Assistance Credit, Eligibility Requirements and FAQ 1 for tax year 2025

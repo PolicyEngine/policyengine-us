@@ -57,7 +57,7 @@ programs:
     parameter_prefix: gov.states.co.tax.income.credits.disability_assistance
     verified_years: "2025-2026"
     notes: >-
-      Uses reported disability, residence, and rebate election facts.
+      Uses reported disability and residence facts. A credit election waives the rebate.
       Years after 2026 use the last verified schedule pending annual indexing.
 
   - id: mn_special_refund

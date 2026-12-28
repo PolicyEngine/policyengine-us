@@ -262,3 +262,30 @@
     # $800 x 1.02356123234 rounds to $820 (nearest $10).
     co_dac: 820
     co_refundable_credits: 820
+
+- name: The default rebate and the disability credit are mutually exclusive per tax unit
+  period: 2025
+  input:
+    state_code: [CO, CO, CO, CO]
+    age: [66, 66, 50, 66]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    taxable_pension_income: [9_000, 9_000, 9_000, 9_000]
+    real_estate_taxes: [600, 600, 600, 600]
+    co_dac_disability_qualified: [true, true, true, false]
+    co_dac_resident_qualified: [true, true, true, false]
+    co_dac_elected: [false, true, false, false]
+  output:
+    co_ptc_rebate: [600, 0, 0, 600]
+    co_dac: [0, 1_200, 1_200, 0]
+
+- name: An election has no effect before the credit begins
+  period: 2024
+  input:
+    state_code: CO
+    age: 66
+    taxable_pension_income: 9_000
+    real_estate_taxes: 600
+    co_dac_elected: true
+  output:
+    co_ptc_rebate: 600
+    co_dac: 0

@@ -33,5 +33,5 @@ class co_dac_eligible(Variable):
         return (
             (tax_unit.sum(qualified) > 0)
             & (amount > 0)
-            & ~tax_unit("co_ptc_elected", period)
+            & (tax_unit("co_ptc_rebate", period) == 0)
         )
