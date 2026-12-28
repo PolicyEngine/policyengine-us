@@ -6,8 +6,8 @@ values:
   0000-01-01: 0
   # Commissioner's Letter 1027 of April 21, 2000 describes a minimum already in
   # force. When it began isn't confirmed.
-  # Until August 18, 2017 it left out a family's first month (Revision 84). The
-  # model has no application date, so it applies the minimum to every month.
+  # Until August 18, 2017 the minimum excluded a family's first month
+  # (Revision 84). Enter ks_tanf_application_date for that exception.
   2000-04-01: 10
 
 metadata:

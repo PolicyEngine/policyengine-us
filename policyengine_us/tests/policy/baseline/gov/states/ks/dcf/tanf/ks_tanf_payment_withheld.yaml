@@ -128,3 +128,54 @@
     # 309 - 308.50 = 0.50. Whole dollars: 0.
     ks_tanf: 0
     ks_tanf_payment_withheld: true
+
+- name: Abolishing the Kansas grant also ends withheld status below the minimum
+  period: 2026-02
+  input:
+    gov.abolitions.ks_tanf: true
+    state_code: {2026: KS}
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 300
+  output:
+    ks_tanf: 0
+    ks_tanf_payment_withheld: false
+
+- name: First month beginning August 17, 2017 under Revision 84
+  period: 2017-08
+  input:
+    state_code: {2017: KS}
+    ks_tanf_application_date: '2017-08-17'
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 300
+  output:
+    # The $9 grant escapes the minimum only before August 18.
+    ks_tanf: 9
+    ks_tanf_payment_withheld: false
+
+- name: First month beginning August 18, 2017 under Revision 84
+  period: 2017-08
+  input:
+    state_code: {2017: KS}
+    ks_tanf_application_date: '2017-08-18'
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 300
+  output:
+    # The $9 grant escapes the minimum only before August 18.
+    ks_tanf: 0
+    ks_tanf_payment_withheld: true
+
+- name: First month beginning August 19, 2017 under Revision 84
+  period: 2017-08
+  input:
+    state_code: {2017: KS}
+    ks_tanf_application_date: '2017-08-19'
+    ks_tanf_eligible: true
+    ks_tanf_maximum_benefit: 309
+    ks_tanf_countable_income: 300
+  output:
+    # The $9 grant escapes the minimum only before August 18.
+    ks_tanf: 0
+    ks_tanf_payment_withheld: true

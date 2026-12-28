@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf import (
     ks_tanf_grant_before_minimum,
+    minimum_for_month,
 )
 
 
@@ -26,7 +27,15 @@ class ks_tanf_payment_withheld(Variable):
         # entered as $0 or abolished. An eligible unit whose grant rounds down
         # to $0 gets no payment either.
         grant = ks_tanf_grant_before_minimum(spm_unit, period, parameters)
-        minimum_payment = parameters(period).gov.states.ks.dcf.tanf.minimum_payment
+        minimum_payment = minimum_for_month(spm_unit, period, parameters)
         takes_up = spm_unit("takes_up_tanf_if_eligible", period.this_year)
-        abolished = parameters(period).gov.hhs.tanf.abolish_tanf
+        gov = parameters(period).gov
+        switches = getattr(gov, "abolitions", None)
+        abolished = gov.hhs.tanf.abolish_tanf or (
+            switches is not None
+            and any(
+                name in switches and bool(switches[name])
+                for name in ("ks_tanf", "tanf", "tanf_if_takes_up")
+            )
+        )
         return takes_up & ((grant < minimum_payment) | (grant == 0)) & (not abolished)

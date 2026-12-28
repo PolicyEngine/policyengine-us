@@ -34,6 +34,25 @@ def ks_tanf_grant_before_minimum(spm_unit, period, parameters):
     return np.floor(max_(deficit, 0) / ANNUAL_CENTS_PER_MONTHLY_DOLLAR)
 
 
+class ks_tanf_application_date(Variable):
+    value_type = date
+    entity = SPMUnit
+    definition_period = MONTH
+    label = "Kansas TANF application date in the first month of assistance"
+    defined_for = StateCode.KS
+    reference = "https://content.dcf.ks.gov/ees/keesm/soc_rev_84_08-17.html"
+
+
+def minimum_for_month(spm_unit, period, parameters):
+    minimum = parameters(period).gov.states.ks.dcf.tanf.minimum_payment
+    # Revision 84 ended the first-month exception on August 18, 2017.
+    applied = spm_unit("ks_tanf_application_date", period)
+    first_month = applied.astype("datetime64[M]") == np.datetime64(
+        period.start.date, "M"
+    )
+    return where(first_month & (applied < np.datetime64("2017-08-18")), 0, minimum)
+
+
 class ks_tanf(Variable):
     value_type = float
     entity = SPMUnit
@@ -54,5 +73,5 @@ class ks_tanf(Variable):
         # K.A.R. 30-4-140(a) and KEESM 1512.5: no payment is issued below the
         # minimum, and the unit stays a recipient (ks_tanf_payment_withheld).
         # We don't prorate the application month at the moment (KEESM 7401).
-        minimum_payment = parameters(period).gov.states.ks.dcf.tanf.minimum_payment
+        minimum_payment = minimum_for_month(spm_unit, period, parameters)
         return where(payment >= minimum_payment, payment, 0)
