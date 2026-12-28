@@ -1,0 +1,26 @@
+Source: https://www.dhs.state.il.us/page.aspx?item=177396
+Retrieved: 2026-12-01
+SHA-256 (source HTML): 2aca40444ed026a658dd9622d693afab6a2fb1cf5d34b99756b8e47148088440
+Extraction: Official table cells in row order, separated by |.
+
+MR #26.25 2026 Annual October Changes to TANF Payment Levels and Initial Employment Deduction (IED)
+New Payment Levels
+ | Child-Only | Adult and Child
+1 in Unit | $350 | $466
+2 in Unit | 473 | 631
+3 in Unit | 598 | 797
+4 in Unit | 722 | 963
+5 in Unit | 846 | 1128
+6 in Unit | 971 | 1294
+7 in Unit | 1095 | 1460
+8 in Unit | 1219 | 1625
+9 in Unit | 1343 | 1791
+10 in Unit | 1468 | 1957
+11 in Unit | 1592 | 2122
+12 in Unit | 1716 | 2288
+13 in Unit | 1841 | 2454
+14 in Unit | 1964 | 2619
+15 in Unit | 2089 | 2785
+16 in Unit | 2213 | 2951
+17 in Unit | 2337 | 3116
+18 in Unit | 2462 | 3282

@@ -1,7 +1,10 @@
 from pytest import approx
 
 from policyengine_us import Simulation
-from policyengine_us.tools.pinned_tbs import get_2020_irc_tbs
+from policyengine_us.tools.pinned_tbs import (
+    get_2020_irc_tbs,
+    get_pre_arpa_eitc_tbs,
+)
 
 
 def test_alabama_pre_arpa_eitc_and_live_system():
@@ -45,3 +48,22 @@ def test_alabama_pre_arpa_eitc_and_live_system():
     actual = live.parameters.gov.irs.credits.eitc
     assert actual.max.brackets[0].amount(date) == 1_502
     assert actual.phase_out.start.brackets[0].amount(date) == 11_610
+
+
+def test_only_alabama_drops_the_choice_of_2019_earnings():
+    # Alabama's worksheet uses "2021 information". New York keeps 2019 earnings
+    # that the filer chose for the federal credit (2021 Form IT-215-I).
+    live = Simulation(situation={"people": {"filer": {}}}).tax_benefit_system
+    systems = (live, get_pre_arpa_eitc_tbs(live), get_2020_irc_tbs(live))
+    years = {
+        date: [
+            system.parameters.gov.irs.credits.eitc.election_year(date)
+            for system in systems
+        ]
+        for date in ("2020-01-01", "2021-01-01", "2022-01-01")
+    }
+    assert years == {
+        "2020-01-01": [2019, 2019, 2019],
+        "2021-01-01": [2019, 2019, 0],
+        "2022-01-01": [0, 0, 0],
+    }
