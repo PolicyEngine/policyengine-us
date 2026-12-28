@@ -14,11 +14,12 @@ class ut_ccap_child_charge(Variable):
     label = "Utah CCAP monthly child care charge per child"
     documentation = (
         "The child's own charge or, when no one in the SPM unit has a positive "
-        "charge of their own, an equal share of the unit's bill. The children with "
-        "hours of care split the bill, or all children when no covered child has "
-        "any. A child with an entered charge of 0 is in free care and takes no "
-        "share. If the charges differ, enter each child's own charge, and 0 for "
-        "free care."
+        "charge of their own, an equal share of the unit's bill. All children "
+        "share it unless a covered child has hours, in which case only children "
+        "with hours share it. A child in free care (entered charge of 0) takes "
+        "no share and their hours don't count for this test. With a covered "
+        "child in free care, an uncovered child's hours also trigger the test. "
+        "If charges differ, enter each child's own charge and 0 for free care."
     )
     reference = (
         "https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm",
@@ -35,8 +36,11 @@ class ut_ccap_child_charge(Variable):
         # no share of the bill. The hours of such a child don't show which
         # other child the bill pays for.
         reports_charge = reports_childcare_charge(person, year)
-        lists_hours = spm_unit.any(eligible & (hours > 0) & ~reports_charge)
         attends = person("is_child", year) & (hours > 0)
+        lists_hours = spm_unit.any(eligible & (hours > 0) & ~reports_charge) | (
+            spm_unit.any(eligible & reports_charge)
+            & spm_unit.any(attends & ~reports_charge)
+        )
         shares_bill = (
             where(lists_hours, attends, person("shares_childcare_bill", year))
             & ~reports_charge
