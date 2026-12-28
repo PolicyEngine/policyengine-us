@@ -41,7 +41,7 @@ def passes_if_parent(spm_unit, period, parameters, outside):
         period,
         ["snap_earned_income_person", "snap_gross_self_employment_income_person"],
     )
-    counted = person("snap_countable_earner", period) * person(
+    counted = ~person("snap_excluded_child_earner", period) * person(
         "snap_income_counted_share", period
     )
     child_wages = spm_unit.sum(where(disregarded, wages * counted, 0))

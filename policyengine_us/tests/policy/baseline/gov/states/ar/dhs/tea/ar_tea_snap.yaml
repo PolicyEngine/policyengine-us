@@ -2155,3 +2155,31 @@
     ar_tea: 162
     meets_snap_categorical_eligibility: false
     snap: 0
+
+# Two thirds of the child's wages are from a job outside Federal Work-Study, and SNAP counts those: $36,000 / 12 = $3,000, above
+# the gross limit of $2,694. TEA leaves out a child's wages, so they can't end the grant. If the man is the father, all three
+# get TEA. If he isn't, SNAP is $0. The entries fit both, so the household counts as categorically eligible:
+# $3,000 x 80% + $162 - $198 = $2,364, 30% of it is $709.20, and $766 - $710 = $56.
+- name: A child of 17 in work-study earns 3000 dollars in another job beside a man who may be the father
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 40, person_id: 1, own_children_in_household: 1}
+      child: {age: 17, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 54_000, is_federal_work_study_participant: true, wages_outside_work_study: 36_000, is_in_k12_school: false}
+      man: {age: 45, person_id: 3}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [man]}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [man]}
+    spm_units:
+      unit: {members: [mother, child, man]}
+    households:
+      home: {members: [mother, child, man], state_code: AR}
+  output:
+    ar_tea: 162
+    snap_earned_income_person: [0, 3_000, 0]
+    meets_snap_categorical_eligibility: true
+    snap: 56
