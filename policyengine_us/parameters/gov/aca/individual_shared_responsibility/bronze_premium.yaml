@@ -1,6 +1,6 @@
 description: >-
   The IRS uses this monthly national average bronze plan premium per liable
-  person to cap the payment. No later amount was published after 2018.
+  person to cap the payment. The series ends in 2018, the last year with a payment.
 values:
   2014-01-01: 204
   2015-01-01: 207

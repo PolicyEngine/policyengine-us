@@ -15,6 +15,6 @@ class lacks_required_health_coverage(Variable):
         "other coverage inputs. Leave out months covered by an exemption: "
         "affordability, a gap under three months, hardship, religious conscience, "
         "a health care sharing ministry, an Indian tribe, incarceration, or not "
-        "being lawfully present. The model applies the exemption for income "
-        "below the filing threshold itself."
+        "being lawfully present. The model applies the exemption for household "
+        "income or gross income below the filing threshold itself."
     )
