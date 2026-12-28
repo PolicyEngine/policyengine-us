@@ -324,6 +324,32 @@ def test_each_tree_interpolates_for_itself():
     assert copied.tax.rate("2024-01-01") == pytest.approx(0.105)
 
 
+def test_copying_the_nodes_does_not_read_the_values_property(monkeypatch):
+    """Core can give a tree its own copy of each dated value when it is read.
+
+    The copy shares the dated values, so it takes them from where they are kept.
+    """
+    tree = small_tree()
+    values_before = parameter_values(tree)
+    paths_read = []
+    read_values = Parameter.values_list.fget
+
+    def note_read(parameter):
+        paths_read.append(parameter.name)
+        return read_values(parameter)
+
+    with monkeypatch.context() as patched:
+        patched.setattr(
+            Parameter,
+            "values_list",
+            property(note_read, Parameter.values_list.fset),
+        )
+        copied = copy_parameter_nodes(tree)
+
+    assert paths_read == []
+    assert parameter_values(copied) == values_before
+
+
 def test_propagated_metadata_stays_on_its_own_tree():
     tree = small_tree()
     tree.credit.metadata.update(propagate_metadata_to_children=True, unit="currency")
