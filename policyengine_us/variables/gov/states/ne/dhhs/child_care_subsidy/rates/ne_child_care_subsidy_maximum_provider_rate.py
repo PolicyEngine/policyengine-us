@@ -92,9 +92,33 @@ class ne_child_care_subsidy_maximum_provider_rate(Variable):
             member_provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
         ) & member_provider_eligible
         member_hours = members("ne_child_care_subsidy_authorized_weekly_hours", period)
-        # One in-home provider serves the family, so the base uses the
-        # maximum concurrent authorization rather than a wage per child.
-        in_home_hours = person.spm_unit.max(member_hours * member_in_home)
+        # One provider serves the family. Overlap the children's whole days
+        # as much as possible, keeping the longest shift on each day.
+        limit = p.activity.max_weekly_hours
+        daily = min_(
+            members("childcare_hours_per_day", period.this_year),
+            p.activity.max_daily_hours,
+        )
+        days = members("childcare_days_per_week", period.this_year)
+        scheduled = min_(daily * days, limit)
+        # A shorter weekly authorization does not prove the daily schedule.
+        full_schedule = (
+            member_in_home
+            & (daily > 0)
+            & (days > 0)
+            & (np.round(member_hours, 2) >= np.round(scheduled, 2))
+        )
+        schedule_hours = 0
+        for day in range(1, 8):
+            schedule_hours += person.spm_unit.max(
+                where(full_schedule & (days >= day), daily, 0)
+            )
+
+        longest = person.spm_unit.max(member_hours * member_in_home)
+        # With no reported hours, only the weekly ceiling limits the bill.
+        in_home_hours = where(
+            longest == 0, limit, min_(limit, max_(longest, schedule_hours))
+        )
         in_home_monthly = (
             p.rates.license_exempt_in_home
             * in_home_hours

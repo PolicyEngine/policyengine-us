@@ -110,7 +110,7 @@ def _get_grant_for_everybody(spm_unit, period, parameters):
         all_savings = spm_unit("wa_tanf_countable_resources", period) + min_(
             savings, spm_unit("spm_unit_cash_assets", year)
         )
-        limit = parameters(year).gov.states.wa.dshs.tanf.resource_limit
+        limit = parameters(period).gov.states.wa.dshs.tanf.resource_limit
         grant = where(all_savings <= limit, grant, 0)
     return grant
 
