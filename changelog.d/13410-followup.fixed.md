@@ -1,1 +1,0 @@
-New Jersey unemployment insurance now uses the published 2015–2023 claim rates and deducts modeled payments on the same claim from the prior year when no amount is entered. A 2023 claim at the 26-week maximum pays $21,580 instead of $22,750. A claim begun December 31, 2023 with 20 base weeks and $5,400 in wages pays $1,944 instead of $0 for 12 weeks in 2024.

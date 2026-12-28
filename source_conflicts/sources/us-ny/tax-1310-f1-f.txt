@@ -1,0 +1,8 @@
+Source: https://www.nysenate.gov/legislation/laws/TAX/1310
+Retrieved: 2026-11-30
+SHA-256: d6c52b28c73980501bc55f6188565be5103a948a32dcd14247dcadea5ae4f935
+Official Senate HTML, section 1310(f)(1)(F); text excerpt in reading order.
+
+twenty percent reduced by the product of two-tenths of a
+percentage point (0.002) and the amount of the taxpayer's adjusted gross
+income
