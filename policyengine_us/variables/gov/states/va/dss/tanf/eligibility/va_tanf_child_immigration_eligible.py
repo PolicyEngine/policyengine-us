@@ -236,6 +236,8 @@ def _open_link_parent_served(person, period, served):
     own_index = np.arange(person.count)
     # Survey counts for people who served: without another adult at home who
     # can be the parent, the child is the filer's own nine times in ten or more.
+    # That covers all children. For noncitizens arriving within five years,
+    # the estimate is about 2.7 to one (34 to 11 in the sample).
     # With one, it's as often someone else's, except beside an unmarried partner
     # (4.9 to one the filer's own). The filer's spouse isn't another adult here.
     old_enough = np.zeros(person.count, dtype=int)
@@ -287,25 +289,54 @@ def _entered_zero_children(person, year):
         simulation, "_ltss_builder_input", None
     )
     people = (situation or {}).get("people") or {}
-    entries = [_latest_entry(inputs.get(name), year) for inputs in people.values()]
-    # Values set for everyone at once, as from a dataset, are all answers.
-    if all(entry is None for entry in entries) or person.count % len(entries):
-        return person(name, year) == 0
-    # Axes repeat the people in order.
-    zero = [entry == 0 for entry in entries]
-    return np.tile(zero, person.count // len(entries))
+    calculated_zero = person(name, year) == 0
+    if not people or person.count % len(people):
+        return calculated_zero
+
+    branches = set(simulation._get_visible_branch_names())
+    records = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
+    supplied = max(
+        (
+            p.start
+            for branch, p in records
+            if branch in branches and p.start <= year.start
+        ),
+        default=None,
+    )
+    answered = [supplied] * len(people)
+    for group in situation.get("axes") or []:
+        for axis in group:
+            if axis["name"] == name:
+                start = to_period(axis.get("period", year)).start
+                index = axis.get("index", 0)
+                if start <= year.start:
+                    answered[index] = max(start, answered[index] or start)
+
+    # Core fills missing rows with zero when another family enters a later
+    # year. Keep earlier individual answers until a newer input covers them.
+    use_calculated = np.zeros(len(people), dtype=bool)
+    zero = np.zeros(len(people), dtype=bool)
+    for i, inputs in enumerate(people.values()):
+        latest, value = _latest_entry(inputs.get(name), year)
+        if answered[i] is not None and (latest is None or answered[i] >= latest):
+            use_calculated[i] = True
+        else:
+            zero[i] = value == 0
+    repeats = person.count // len(people)
+    return np.tile(zero, repeats) | (np.tile(use_calculated, repeats) & calculated_zero)
 
 
 def _latest_entry(value, year):
     # Core carries an earlier year's entry forward and reads one for January as
     # the year's.
     if not isinstance(value, dict):
-        return value
+        return (year.start if value is not None else None), value
     starts = {
         to_period(key).start: entry for key, entry in value.items() if entry is not None
     }
     known = [start for start in starts if start <= year.start]
-    return starts[max(known)] if known else None
+    latest = max(known, default=None)
+    return latest, starts.get(latest)
 
 
 def _share_a_parent(person, year, one, other):
