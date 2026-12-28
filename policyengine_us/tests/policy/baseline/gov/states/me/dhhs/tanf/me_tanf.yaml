@@ -169,3 +169,132 @@
     # counts, so May 1 is after the due date. 4 * $436 = $1,744.
     # Months 7, 8 and 9: 3 * $436 = $1,308.
     me_tanf: [1_744, 1_744, 1_308]
+
+- name: A due date entered for January alone counts for the later months.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}
+  output:
+    # January 1 is 90 days before April 1, and April 1 is 0 days before it. 4 * $436 = $1,744.
+    me_tanf: 1_744
+
+- name: A month of pregnancy entered for January alone goes on through the ninth.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-01: 7}
+  output:
+    # Month 7 in January, 8 in February and 9 in March. 3 * $436 = $1,308.
+    me_tanf: 1_308
+
+- name: An entry for January alone counts the same beside homes that enter every month.
+  period: 2026
+  input:
+    people:
+      date_for_january:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}
+      late_date_for_january:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date: {2026-01: "2026-11-12"}
+      month_for_january:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month: {2026-01: 7}
+      date_for_each_month:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date:
+          {
+            2026-01: "2026-09-05", 2026-02: "2026-09-05", 2026-03: "2026-09-05",
+            2026-04: "2026-09-05", 2026-05: "2026-09-05", 2026-06: "2026-09-05",
+            2026-07: "2026-09-05", 2026-08: "2026-09-05", 2026-09: "2026-09-05",
+            2026-10: "2026-09-05", 2026-11: "2026-09-05", 2026-12: "2026-09-05"
+          }
+      month_for_each_month:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month:
+          {
+            2026-01: 1, 2026-02: 2, 2026-03: 3,
+            2026-04: 4, 2026-05: 5, 2026-06: 6,
+            2026-07: 7, 2026-08: 8, 2026-09: 9,
+            2026-10: 0, 2026-11: 0, 2026-12: 0
+          }
+    spm_units:
+      date_for_january: {members: [date_for_january]}
+      late_date_for_january: {members: [late_date_for_january]}
+      month_for_january: {members: [month_for_january]}
+      date_for_each_month: {members: [date_for_each_month]}
+      month_for_each_month: {members: [month_for_each_month]}
+    households:
+      date_for_january: {members: [date_for_january], state_code: ME}
+      late_date_for_january: {members: [late_date_for_january], state_code: ME}
+      month_for_january: {members: [month_for_january], state_code: ME}
+      date_for_each_month: {members: [date_for_each_month], state_code: ME}
+      month_for_each_month: {members: [month_for_each_month], state_code: ME}
+  output:
+    # The entries for January alone count as if there were no other home. April 1 is at
+    # most 90 days after the first of January to April: 4 * $436 = $1,744. November 12:
+    # September, October and November, $436 + 2 * $448 = $1,332. Months 7, 8 and 9:
+    # 3 * $436 = $1,308. September 5: July, August and September, $1,308. Months 7, 8
+    # and 9 are the same three months.
+    me_tanf: [1_744, 1_332, 1_308, 1_308, 1_308]
+
+- name: Months of pregnancy entered for one month, for each month and for the year.
+  period: 2026
+  input:
+    people:
+      fifth_in_january: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-01: 5}}
+      tenth_in_january: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-01: 10}}
+      eighth_in_december: {age: 32, is_pregnant: true, current_pregnancy_month: {2025-12: 8}}
+      seventh_for_the_year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 7}}
+      ninth_twice:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month:
+          {
+            2026-01: 8, 2026-02: 9, 2026-03: 9,
+            2026-04: 0, 2026-05: 0, 2026-06: 0,
+            2026-07: 0, 2026-08: 0, 2026-09: 0,
+            2026-10: 0, 2026-11: 0, 2026-12: 0
+          }
+      seventh_to_tenth:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month:
+          {
+            2026-01: 7, 2026-02: 8, 2026-03: 9,
+            2026-04: 10, 2026-05: 0, 2026-06: 0,
+            2026-07: 0, 2026-08: 0, 2026-09: 0,
+            2026-10: 0, 2026-11: 0, 2026-12: 0
+          }
+    spm_units:
+      fifth_in_january: {members: [fifth_in_january]}
+      tenth_in_january: {members: [tenth_in_january]}
+      eighth_in_december: {members: [eighth_in_december]}
+      seventh_for_the_year: {members: [seventh_for_the_year]}
+      ninth_twice: {members: [ninth_twice]}
+      seventh_to_tenth: {members: [seventh_to_tenth]}
+    households:
+      fifth_in_january: {members: [fifth_in_january], state_code: ME}
+      tenth_in_january: {members: [tenth_in_january], state_code: ME}
+      eighth_in_december: {members: [eighth_in_december], state_code: ME}
+      seventh_for_the_year: {members: [seventh_for_the_year], state_code: ME}
+      ninth_twice: {members: [ninth_twice], state_code: ME}
+      seventh_to_tenth: {members: [seventh_to_tenth], state_code: ME}
+  output:
+    # Month 5 in January reaches 7 to 9 in March, April and May: 3 * $436 = $1,308.
+    # Month 10 counts in January, where it is entered: $436.
+    # Month 8 in December 2025 is 9 in January: $436.
+    # One entry of 7 for the year reads as 7 in January, 8 and 9: 3 * $436 = $1,308.
+    # Month 9 can stand on the first of February and of March: 3 * $436 = $1,308.
+    # Months 7, 8, 9 and 10 entered each: 4 * $436 = $1,744.
+    me_tanf: [1_308, 436, 436, 1_308, 1_308, 1_744]
