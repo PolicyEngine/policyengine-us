@@ -21,6 +21,10 @@ class va_ccsp_family_role(Variable):
         "all adults in the home count. A grown child aged 18 or older, grandparent "
         "or roommate is outside the family unless they are the child's parent "
         "or guardian, raise the child or are the parent's partner. "
+        "OTHER_CARETAKER opens the 250% poverty guideline limit. Enter a "
+        "resident parent as PARENT or name them with a parent ID for each "
+        "child in care. PARENT and OTHER_CARETAKER must meet the activity "
+        "test even if claimed as dependents. "
         "Use a separate SPM unit for a second family in the home."
     )
     reference = "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=56"

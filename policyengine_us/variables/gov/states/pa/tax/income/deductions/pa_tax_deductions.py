@@ -39,14 +39,27 @@ class pa_tax_deductions(Variable):
         if not deductions.any():
             return deductions
         separate = tax_unit("pa_separate_incomes_available", period)
-        if not separate.any():
+        status = tax_unit("filing_status", period)
+        joint = status == status.possible_values.JOINT
+        if not joint.any():
             return min_(deductions, total_taxable_income)
-        # Schedule O limits each spouse's combined deductions to their own
-        # line 9. Amounts entered for the whole return stay pooled.
         person = tax_unit.members
         filer = ~person("is_tax_unit_dependent", period)
         payments = person("pa_tax_deductions_person", period)
         income = person("pa_separate_taxable_income", period)
-        excess = tax_unit.sum(max_(0, payments - income) * filer)
-        allowed = deductions - where(separate, excess, 0)
+        # Schedule O limits each spouse to their own line 9. When income
+        # is partly pooled, either spouse could own all of the remainder.
+        combined = tax_unit.sum(income.astype(np.float64) * filer)
+        interest = tax_unit("pa_unattributed_us_govt_interest", period)
+        minimum = combined - interest
+        consistent = (total_taxable_income >= minimum) | np.isclose(
+            minimum, total_taxable_income, rtol=1e-6, atol=0.005
+        )
+        additions = tax_unit("pa_other_additions", period)
+        remainder = np.round(
+            max_(0, max_(additions, total_taxable_income - combined)), 2
+        )
+        limit = income + tax_unit.project(where(separate, 0, remainder))
+        excess = tax_unit.sum(max_(0, payments - limit) * filer)
+        allowed = deductions - where(separate | (joint & consistent), excess, 0)
         return min_(allowed, total_taxable_income)
