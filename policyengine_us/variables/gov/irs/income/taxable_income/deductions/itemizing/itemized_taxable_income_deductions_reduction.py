@@ -57,5 +57,7 @@ def section_68_reduction_given_itemized_deductions(
     # deduction, such as the qualified business income deduction.
     taxable_income = tax_unit("taxable_income_before_itemized_deductions", period)
     taxable_income_excess = max_(0, taxable_income - top_rate_threshold)
-    lesser_of_deductions_or_excess = min_(itemized_deductions, taxable_income_excess)
+    lesser_of_deductions_or_excess = min_(
+        max_(0, itemized_deductions), taxable_income_excess
+    )
     return p.obbb.rate * lesser_of_deductions_or_excess

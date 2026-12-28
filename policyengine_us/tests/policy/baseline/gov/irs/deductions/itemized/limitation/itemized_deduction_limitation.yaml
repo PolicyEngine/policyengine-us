@@ -75,7 +75,7 @@
   output:
     # OBBB uses different calculation based on taxable income excess
     # over top bracket threshold (37% bracket)
-    # Rate is 2/37 = 0.05405405
+    # The rate is 2/37.
     itemized_taxable_income_deductions_reduction: 10_811
 
 - name: OBBB limitation in 2026 - income below top bracket
