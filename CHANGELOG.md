@@ -1,3 +1,27 @@
+## [2.286.43] - 2026-12-28
+
+### Fixed
+
+- Fill missing dependent roles for children under 18 without pay who have a potential filer, and missing head roles for lone adults, when another person has that role input.
+- Applied the state median income in effect for the benefit month to continuing Idaho Child Care Program eligibility starting in October 2026.
+- Corrected Illinois Prevention Initiative household disability scoring and used each parent's reported age at first birth, when available, before estimating it from child relationships for Prevention Initiative and Preschool for All Expansion.
+- Applied the continuing Ohio Works First income test when the same assistance group reapplied within four months of ceasing participation.
+- Florida Temporary Cash Assistance now recognizes reported mortgage tenure, positive first-home mortgage balances and entered rent, and applies shelter reports only to the month reported. The payment standard and gross income test exclude SSI recipients and identified children past the age limit.
+- For workers with specified service profit, presume employee tips qualify only in the IRS occupations 102, 105, 107 to 110, 301, 303, 806, 809 and 810. For these, US Department of Labor figures show at least five employees in eligible industries for each other one. All other occupations keep a deduction of $0 until `tip_income_deduction_occupation_requirement_met` is entered as true, among them bartenders (101), food servers outside restaurants (103), dining room attendants (104), food preparation workers (106), concierges (302), maids (304), home services (401 to 409), parking, taxi, shuttle and delivery work and vehicle cleaning (801 to 805), and water taxis and pedicabs (807 and 808).
+
+  Add an input for the business tips that remain after each business's own limit. Enter it together with `self_employment_tip_income` when the person has more than one business, because the other inputs don't say which one paid the tips. Without the split, even zero leaves a shared limit that can count farm profit against tips from a business with a loss. A partner cannot claim tips on the partnership's statement beside a separate S corporation loss solely on the strength of K-1 earnings or a combined total.
+
+  If every employer is a specified service business, enter `tip_income_deduction_occupation_requirement_met` as false. If only one of two employers is, include only the eligible employer's tips in `tip_income` along with any business tips, and omit that input unless the occupation is left out. For an eligible employer in an occupation that is left out, enter true. Enter true also if relying on Notice 2025-69, temporary relief under which the IRS accepts more than section 224(d)(2)(B) allows.
+
+  In 2025 an extra $25,000 deduction cuts annual federal tax by $6,000 at 24% or $6,750 when it also moves $25,000 of long-term gains into the zero rate band at a 12% ordinary rate. With $25,000 of wages and tips included in those wages and $219,000 of consulting profit, the phased-down $16,900 deduction cuts tax by about $9,600 because lower taxable income also raises the business income deduction.
+- Let the inherited part of an Indiana federal civil service pension (`in_civil_service_survivor_annuity`) grow at the same rate as the pension when both are entered for an earlier year. For a widowed person under 62, an inherited pension of $12,000 entered for 2024 gives a deduction of $15,363.57 in 2026 again, instead of $13,308.39.
+- Exclude renters and, when home equity is entered, apply the 80% home equity ceiling for Illinois's Senior Citizens Real Estate Tax Deferral program.
+- Correct the Illinois AABD Area 1 metered gas allowance for households of nine or ten people, and put De Witt County in Area 5.
+- Apply New Jersey's LIHEAP medical facility exclusion to heating and cooling only when every household member lives in a facility each month from October through June.
+- From 2015, return zero for the Texas Lifeline supplement when the household is ineligible for Lifeline under the Texas rule, which also counts CHIP, TANF, energy aid and free school lunch.
+- Exclude dependents' income, Social Security included, and medical deductions from the Washington senior and disabled property tax exemption.
+
+
 ## [2.286.42] - 2026-12-28
 
 ### Fixed
