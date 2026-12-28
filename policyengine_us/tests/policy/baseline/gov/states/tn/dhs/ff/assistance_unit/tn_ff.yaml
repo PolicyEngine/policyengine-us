@@ -1309,3 +1309,53 @@
         state_code: TN
   output:
     tn_ff: [4644, 4644, 4644, 4116, 5256, 4116]
+
+- name: School attendance assumed at 17.
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, takes_up_ssi_if_eligible: false}
+      p2: {age: 17, takes_up_ssi_if_eligible: false, employment_income: 18000}
+    spm_units:
+      g1:
+        members: [p1, p2]
+    households:
+      g1:
+        members: [p1, p2]
+        state_code: TN
+  output: {tn_ff: 4116}
+
+- name: School leaver at 17 has countable wages.
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, takes_up_ssi_if_eligible: false}
+      p2: {age: 17, takes_up_ssi_if_eligible: false, employment_income: 18000, is_in_k12_school: false}
+    spm_units:
+      g1:
+        members: [p1, p2]
+    households:
+      g1:
+        members: [p1, p2]
+        state_code: TN
+  output: {tn_ff: 1440}
+
+- name: Citizen parent and parent without status raising a child.
+  period: 2026
+  input:
+    people:
+      p1: {age: 36, takes_up_ssi_if_eligible: false, employment_income: 0}
+      p2: {age: 36, takes_up_ssi_if_eligible: false, immigration_status: UNDOCUMENTED, employment_income: 18000}
+      p3: {age: 5, takes_up_ssi_if_eligible: false}
+    spm_units:
+      g1:
+        members: [p1, p2, p3]
+    households:
+      g1:
+        members: [p1, p2, p3]
+        state_code: TN
+    families:
+      family:
+        members: [p1, p2, p3]
+        is_married: true
+  output: {tn_ff: 4116}
