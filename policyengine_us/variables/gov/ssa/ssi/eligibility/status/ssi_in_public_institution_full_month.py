@@ -6,6 +6,9 @@ class ssi_in_public_institution_full_month(Variable):
     entity = Person
     label = "SSI public institution residence for the full month"
     definition_period = MONTH
+    default_value = False
+    # Count reported months without carrying a true input into later months.
+    calculate_output = calculate_output_add
     reference = (
         "https://www.ecfr.gov/current/title-20/section-416.211",
         "https://secure.ssa.gov/poms.nsf/lnx/0500520009",

@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
 
 
+def _medicaid_pays_majority_in_facility(person, period):
+    return person("ssi_lives_in_medical_treatment_facility", period) & person(
+        "ssi_medicaid_pays_majority_of_care", period
+    )
+
+
 class ssi_medical_facility_rate_applies(Variable):
     value_type = bool
     entity = Person
@@ -14,9 +20,7 @@ class ssi_medical_facility_rate_applies(Variable):
     )
 
     def formula(person, period, parameters):
-        return person("ssi_lives_in_medical_treatment_facility", period) & person(
-            "ssi_medicaid_pays_majority_of_care", period
-        )
+        return _medicaid_pays_majority_in_facility(person, period)
 
     def formula_1974_01_01(person, period, parameters):
         # The original statute required Title XIX payments for the person.
@@ -27,7 +31,7 @@ class ssi_medical_facility_rate_applies(Variable):
 
     def formula_1974_03_01(person, period, parameters):
         # The first month ending after the March 4 majority rule took effect.
-        return ssi_medical_facility_rate_applies.formula(person, period, parameters)
+        return _medicaid_pays_majority_in_facility(person, period)
 
     def formula_1996_12_01(person, period, parameters):
         return person("ssi_lives_in_medical_treatment_facility", period) & (
