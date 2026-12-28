@@ -1,21 +1,71 @@
 from policyengine_us.model_api import *
 
 
+def count_with_filer_roles(tax_unit, period, count):
+    """Keep one return's role inputs out of another's federal credit calculation."""
+    if tax_unit.count == 1:
+        return count(tax_unit, period)
+    simulation = tax_unit.simulation
+    person = tax_unit.members
+    # Core defaults missing flags to false across returns (#810). A missing
+    # head can leave a spouse as the only filer. A missing spouse can leave
+    # the older adult as head and the wage earner as an apparent dependent.
+    hidden = {}
+    if has_input_for_period(simulation, "is_tax_unit_head", period):
+        missing = ~tax_unit.any(person("is_tax_unit_head", period))
+        if missing.any():
+            hidden["is_tax_unit_head"] = missing
+    if has_input_for_period(simulation, "is_tax_unit_spouse", period):
+        missing = ~tax_unit.any(person("is_tax_unit_spouse", period)) & tax_unit.any(
+            person("is_tax_unit_dependent", period) & ~person("is_child", period)
+        )
+        if missing.any():
+            hidden["is_tax_unit_spouse"] = missing
+    combined = has_input_for_period(simulation, "is_tax_unit_head_or_spouse", period)
+    if not hidden and not combined:
+        return count(tax_unit, period)
+
+    # Recompute only the hidden roles. Federal credit and income formulas
+    # need the same filers, without changing federal results outside Nebraska.
+    with simulation.temporary_branch("ne_exemption_roles") as branch:
+        for role, missing in hidden.items():
+            branch.delete_arrays(role, period)
+            branch.drop_computed_arrays()
+            inferred = branch.calculate(role, period)
+            branch.set_input(
+                role,
+                period,
+                where(tax_unit.project(missing), inferred, person(role, period)),
+            )
+        unit = branch.populations["tax_unit"]
+        if combined:
+            filers = unit.members("is_tax_unit_head", period) | unit.members(
+                "is_tax_unit_spouse", period
+            )
+            branch.set_input("is_tax_unit_head_or_spouse", period, filers)
+        return count(unit, period)
+
+
 def ne_personal_exemption_filer_count(tax_unit, period):
+    return count_with_filer_roles(tax_unit, period, filer_count_from_roles)
+
+
+def filer_count_from_roles(tax_unit, period):
     if period.start.year < 2018:
         # The filers' own exemptions on the federal return.
         return tax_unit("head_spouse_count_not_dependent_elsewhere", period)
     person = tax_unit.members
+    filing_status = tax_unit("filing_status", period)
+    joint = filing_status == filing_status.possible_values.JOINT
     filers = person("is_tax_unit_head", period) | (
-        person("is_tax_unit_spouse", period)
-        & person.tax_unit("tax_unit_is_joint", period)
+        person("is_tax_unit_spouse", period) & tax_unit.project(joint)
     )
     credit_eligible_elsewhere = person(
         "ne_claimable_for_federal_child_or_dependent_credit", period
     )
     # Once one return enters its head_spouse_count, Core reads zero for every
     # other return in the run (policyengine-core#810), so count here.
-    filer_count = where(tax_unit("tax_unit_is_joint", period), 2, 1)
+    filer_count = where(joint, 2, 1)
     return max_(filer_count - tax_unit.sum(filers & credit_eligible_elsewhere), 0)
 
 
@@ -47,7 +97,7 @@ def federal_exemption_count(tax_unit, period):
     # other return in the run (policyengine-core#810). Count their people by
     # the rules of exemptions_count then.
     person = tax_unit.members
-    filer = person("is_tax_unit_head_or_spouse", period)
+    filer = person("is_tax_unit_head", period) | person("is_tax_unit_spouse", period)
     claimable = person("claimable_as_dependent_on_another_return", period)
     no_dependents = tax_unit(
         "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
@@ -58,6 +108,10 @@ def federal_exemption_count(tax_unit, period):
 
 def ne_personal_exemption_count(tax_unit, period):
     """Personal exemption credits on the return, one person at a time."""
+    return count_with_filer_roles(tax_unit, period, exemption_count_from_roles)
+
+
+def exemption_count_from_roles(tax_unit, period):
     if period.start.year < 2018:
         # Neb. Rev. Stat. 77-2716.01(1)(a): through tax year 2017, the number
         # of exemptions allowed on the federal return.
@@ -93,7 +147,7 @@ def ne_personal_exemption_count(tax_unit, period):
     # A joint return has two filers, even if it lists only one of them.
     return where(
         tax_unit.any(head),
-        max_(count, ne_personal_exemption_filer_count(tax_unit, period)),
+        max_(count, filer_count_from_roles(tax_unit, period)),
         count,
     )
 

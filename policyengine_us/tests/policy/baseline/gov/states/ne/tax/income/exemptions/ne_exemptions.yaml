@@ -464,3 +464,267 @@
     # 3 × $142. A claimable filer has no federal exemption and no dependents
     # (26 U.S.C. 151(d)(2), 152(b)(1)): $0. The other return: 1 × $142.
     ne_exemptions: [426, 0, 142]
+
+- name: Joint filers under repeal alone in 2025
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: &ne0_0
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+    tax_units:
+      family: {members: [filer, partner]}
+    households:
+      home: {members: [filer, partner], state_code: NE}
+  output:
+    # Two joint filers survive repeal: 2 × $171.
+    ne_exemptions: 342
+
+- name: Joint filers under repeal before a return entering tax_unit_is_joint in 2025
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: &ne0_1
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [filer, partner]}
+      neighbor_return: {members: [neighbor], tax_unit_is_joint: false}
+    households:
+      home: {members: [filer, partner], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Two joint filers survive repeal: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [342, 171]
+
+- name: Joint filers under repeal after a return entering tax_unit_is_joint in 2025
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: &ne0_2
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      neighbor: {age: 36}
+      filer: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+    tax_units:
+      neighbor_return: {members: [neighbor], tax_unit_is_joint: false}
+      family: {members: [filer, partner]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, partner], state_code: NE}
+  output:
+    # Two joint filers survive repeal: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [171, 342]
+
+- name: Joint filers under repeal alone in 2026
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: *ne0_0
+  output:
+    # Two joint filers survive repeal: 2 × $176.
+    ne_exemptions: 352
+
+- name: Joint filers under repeal before a return entering tax_unit_is_joint in 2026
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: *ne0_1
+  output:
+    # Two joint filers survive repeal: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [352, 176]
+
+- name: Joint filers under repeal after a return entering tax_unit_is_joint in 2026
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: *ne0_2
+  output:
+    # Two joint filers survive repeal: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [176, 352]
+
+- name: A parent with a refundable child credit alone in 2025
+  period: 2025
+  input: &ne1_0
+    people:
+      filer: {age: 40, employment_income: 3_000}
+      child: {age: 4}
+    tax_units:
+      family: {members: [filer, child]}
+    households:
+      home: {members: [filer, child], state_code: NE}
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $171.
+    ne_exemptions: 342
+
+- name: A parent with a refundable child credit before a return entering is_tax_unit_head_or_spouse in 2025
+  period: 2025
+  input: &ne1_1
+    people:
+      filer: {age: 40, employment_income: 3_000}
+      child: {age: 4}
+      neighbor: {age: 36, is_tax_unit_head_or_spouse: true}
+    tax_units:
+      family: {members: [filer, child]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [filer, child], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A parent with a refundable child credit after a return entering is_tax_unit_head_or_spouse in 2025
+  period: 2025
+  input: &ne1_2
+    people:
+      neighbor: {age: 36, is_tax_unit_head_or_spouse: true}
+      filer: {age: 40, employment_income: 3_000}
+      child: {age: 4}
+    tax_units:
+      neighbor_return: {members: [neighbor]}
+      family: {members: [filer, child]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, child], state_code: NE}
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [171, 342]
+
+- name: A parent with a refundable child credit alone in 2026
+  period: 2026
+  input: *ne1_0
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $176.
+    ne_exemptions: 352
+
+- name: A parent with a refundable child credit before a return entering is_tax_unit_head_or_spouse in 2026
+  period: 2026
+  input: *ne1_1
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [352, 176]
+
+- name: A parent with a refundable child credit after a return entering is_tax_unit_head_or_spouse in 2026
+  period: 2026
+  input: *ne1_2
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [176, 352]
+
+- name: A parent supporting a mother aged 70 alone in 2025
+  period: 2025
+  input: &ne2_0
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+    tax_units:
+      family: {members: [filer, mother]}
+    households:
+      home: {members: [filer, mother], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171.
+    ne_exemptions: 342
+
+- name: A parent supporting a mother aged 70 before a return entering is_tax_unit_head in 2025
+  period: 2025
+  input: &ne2_1
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+      neighbor: {age: 36, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [filer, mother]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [filer, mother], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A parent supporting a mother aged 70 after a return entering is_tax_unit_head in 2025
+  period: 2025
+  input: &ne2_2
+    people:
+      neighbor: {age: 36, is_tax_unit_head: true}
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+    tax_units:
+      neighbor_return: {members: [neighbor]}
+      family: {members: [filer, mother]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, mother], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [171, 342]
+
+- name: A parent supporting a mother aged 70 alone in 2026
+  period: 2026
+  input: *ne2_0
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176.
+    ne_exemptions: 352
+
+- name: A parent supporting a mother aged 70 before a return entering is_tax_unit_head in 2026
+  period: 2026
+  input: *ne2_1
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [352, 176]
+
+- name: A parent supporting a mother aged 70 after a return entering is_tax_unit_head in 2026
+  period: 2026
+  input: *ne2_2
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [176, 352]
+
+- name: A parent supporting a mother aged 70 before a return entering is_tax_unit_spouse in 2025
+  period: 2025
+  input: &ne3_1
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      family: {members: [filer, mother]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [filer, mother], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A parent supporting a mother aged 70 after a return entering is_tax_unit_spouse in 2025
+  period: 2025
+  input: &ne3_2
+    people:
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+    tax_units:
+      neighbor_return: {members: [neighbor]}
+      family: {members: [filer, mother]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, mother], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [171, 342]
+
+- name: A parent supporting a mother aged 70 before a return entering is_tax_unit_spouse in 2026
+  period: 2026
+  input: *ne3_1
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [352, 176]
+
+- name: A parent supporting a mother aged 70 after a return entering is_tax_unit_spouse in 2026
+  period: 2026
+  input: *ne3_2
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [176, 352]
