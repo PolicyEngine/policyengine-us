@@ -80,3 +80,43 @@
     # The grandparent's SSI leaves three at $1,175 x 9 + $1,196 x 3 = $14,163.
     ca_tanf_exempt: [false, true, true, false, false]
     ca_tanf: [11_211, 9_753, 9_753, 8_847, 14_163]
+
+- name: Without a child only the pregnant person's benefits decide the table.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, is_pregnant: true, tax_unit_role_input: HEAD}
+      spouse: {age: 38, receives_ssi: true, tax_unit_role_input: SPOUSE}
+    spm_units:
+      family: {members: [parent, spouse], is_tanf_enrolled: true}
+    tax_units:
+      family: {members: [parent, spouse]}
+    households:
+      home: {members: [parent, spouse], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 89-110.213. $734 x 9 + $747 x 3 plus $100 x 12 for pregnancy.
+    ca_tanf_exempt: false
+    ca_tanf: 10_047
+
+- name: Two parents can qualify for the higher table through different benefits.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, person_id: 1, receives_ssi: true}
+      spouse1: {age: 37, person_id: 2, ca_in_home_supportive_services: 120}
+      child1: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      parent2: {age: 35, person_id: 4, ca_state_disability_insurance: 120}
+      spouse2: {age: 37, person_id: 5, workers_compensation: 120}
+      child2: {age: 7, person_id: 6}
+    spm_units:
+      linked: {members: [parent1, spouse1, child1], is_tanf_enrolled: true}
+      unlinked: {members: [parent2, spouse2, child2], is_tanf_enrolled: true}
+    tax_units:
+      linked: {members: [parent1, spouse1, child1]}
+      unlinked: {members: [parent2, spouse2, child2]}
+    households:
+      linked: {members: [parent1, spouse1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      unlinked: {members: [parent2, spouse2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 89-110.21-.22 tests receipt separately for each parent.
+    ca_tanf_exempt: [true, true]

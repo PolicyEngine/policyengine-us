@@ -10,7 +10,8 @@ class ca_tanf_parent_or_spouse(Variable):
     label = "Parent or spouse of a parent in the CalWORKs household"
     definition_period = YEAR
     defined_for = StateCode.CA
-    reference = "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf"
+    # PDF pages 36-37, 40-41
+    reference = "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=36"
 
     def formula(person, period, parameters):
         # Include parents on SSI even though they are outside the assistance unit.
