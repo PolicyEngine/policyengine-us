@@ -223,7 +223,13 @@ def get_wa_left_out_for_status(person, period, parameters):
     """Exclude undocumented members when another member can receive TANF or SFA.
 
     WAC 388-450-0106(3) distinguishes the two payment standards. Keep the
-    whole family for a qualifying business loss or if nobody has a status.
+    whole family for display, a qualifying business loss or if nobody has a status.
+
+    WAC 388-408-0020(2)(b)(ii) counts income of "a child who does not meet
+    the exclusions in WAC 388-450-0070" for the exclusions in subsection (1).
+    Immigration status is a separate exclusion under WAC 388-450-0106,
+    which counts income only from financially responsible people. An
+    undocumented child is not one under WAC 388-450-0100(2).
     """
     if period.start < instant("2015-01-01"):
         return np.zeros(person.count, dtype=bool)

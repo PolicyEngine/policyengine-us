@@ -200,16 +200,16 @@
     # The $136 difference covers $135.995 and $136. Pay the full two-person grant.
     wa_tanf: [570, 570]
 
-- name: An undocumented child receives Social Security
+- name: An undocumented child receives child support
   period: 2026
   input:
     people:
       parent_1: {age: {2026: 48}, immigration_status: {2026: CITIZEN}}
       child_1: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
-      younger_1: {age: {2026: 10}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}, social_security: {2026: 2400}}
+      younger_1: {age: {2026: 10}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}, child_support_received: {2026: 2400}}
       parent_2: {age: {2026: 48}, immigration_status: {2026: CITIZEN}, employment_income_before_lsr: {2026: 12000}}
       child_2: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
-      younger_2: {age: {2026: 10}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}, social_security: {2026: 2400}}
+      younger_2: {age: {2026: 10}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}, child_support_received: {2026: 2400}}
     marital_units:
       parent_1: {members: [parent_1]}
       child_1: {members: [child_1]}
@@ -224,7 +224,7 @@
       family_1: {members: [parent_1, child_1, younger_1], state_code: {2026: WA}}
       family_2: {members: [parent_2, child_2, younger_2], state_code: {2026: WA}}
   output:
-    # WAC 388-450-0100(2) and 0162 exclude the child’s $200. Pay $570 x 12 or
+    # WAC 388-450-0100(2) and 0162 exclude the child’s $200 of support. Pay $570 x 12 or
     # ($570 - ($250 - $136)) x 12 after the parent earns $1,000 a month.
     wa_tanf: [6840, 5472]
 
