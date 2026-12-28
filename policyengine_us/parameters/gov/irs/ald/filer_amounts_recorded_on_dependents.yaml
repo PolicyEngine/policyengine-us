@@ -2,8 +2,7 @@ description: Above-the-line amounts that belong to the filer even when they are 
 values:
   2010-01-01:
     # Employer adoption assistance is excluded for the adopting employee
-    # (26 USC 137(a)); households record it on the adopted child, as the Ohio
-    # adoption credit reads it.
+    # (26 USC 137(a)); households record it on the adopted child.
     - qualified_adoption_assistance_expense
     # Savings bond interest used for education is excluded for the bond's
     # owner, who must have been at least 24 when the bond was issued, and the

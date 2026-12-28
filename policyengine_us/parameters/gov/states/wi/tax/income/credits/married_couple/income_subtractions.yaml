@@ -1,0 +1,32 @@
+description: Wisconsin subtracts these amounts from each spouse's earned income to get qualified earned income for the married couple credit.
+metadata:
+  unit: list
+  period: year
+  label: Wisconsin married couple credit earned income subtractions
+  reference:
+    - title: Wis. Stat. 71.07(6)(am)1m
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/6/am/1m
+    - title: 2026 Wisconsin Form 1, Schedule 2, line 4
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1.pdf#page=4
+    - title: 2026 Wisconsin Form 1 instructions, married couple credit
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=21
+
+values:
+  2021-01-01:
+    # IRC 62(a)(1): IRC 164(f)(2) treats the deduction for one-half of
+    # self-employment tax as attributable to a trade or business, federal
+    # Schedule 1 line 15. Schedule 2 line 4 does not list it (register
+    # candidate us-wi:married-couple-credit-self-employment-adjustments).
+    - self_employment_tax_ald_person
+    # IRC 62(a)(1): the IRC 162(l) self-employed health insurance deduction,
+    # federal Schedule 1 line 17, limited to the earned income from the
+    # business. Schedule 2 line 4 does not list it either (same candidate).
+    - self_employed_health_insurance_ald_person
+    # IRC 62(a)(7), federal Schedule 1 line 20.
+    - traditional_ira_deduction
+    # IRC 62(a)(6), federal Schedule 1 line 16.
+    - self_employed_pension_contribution_ald_person
+    # Pay not subject to tax under chapter 71 (Schedule SB line 18).
+    - wi_military_pay_subtraction_person
+    # Disability income excluded under 71.05(6)(b)4.
+    - wi_disability_income_exclusion_person

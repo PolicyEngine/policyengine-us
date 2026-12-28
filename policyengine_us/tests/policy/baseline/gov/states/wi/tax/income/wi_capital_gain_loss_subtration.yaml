@@ -65,3 +65,484 @@
     state_code: WI
   output:
     wi_capital_gain_loss_subtraction: 300
+
+- name: Wisconsin keeps its own $3,000 loss limit when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 3_000
+    wi_agi: 157_000
+    wi_income_tax: 7_680.36
+
+- name: Wisconsin keeps its own $500 loss limit in 2022 when the federal limit is $0
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 500
+    wi_agi: 159_500
+
+- name: Wisconsin's $3,000 loss limit applies from 2023 when the federal limit is $0
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 3_000
+    wi_agi: 157_000
+
+- name: Wisconsin subtracts only the loss above the federal one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 1_000
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    # 3,000 - 1,000
+    wi_capital_gain_loss_subtraction: 2_000
+    wi_agi: 157_000
+
+- name: Wisconsin's $1,500 separate-return loss limit applies when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 1_500
+    wi_agi: 158_500
+
+- name: A married Wisconsin head of household keeps the $1,500 limit when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        wi_school_property_tax_credit_marital_status: MARRIED
+    households:
+      household:
+        members: [person, child]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 1_500
+
+- name: Capital gain distributions net against the Wisconsin loss when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        short_term_capital_gains: -1_800
+        non_sch_d_capital_gains: 1_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: WI
+  output:
+    # 1,800 - 1,000
+    wi_capital_gain_loss_subtraction: 800
+
+- name: A dependent's loss is not in the filer's Wisconsin loss when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -1_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [person, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person, child]
+        state_code: WI
+  output:
+    wi_capital_gain_loss_subtraction: 1_000
+
+- name: A dependent's gain above the filer's loss does not change Wisconsin AGI when the federal limit is $0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 7_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # Wis. Stat. 71.05(10)(c)2: the filer's net loss offsets ordinary income
+    # "only to the extent of $3,000". The filer's own net loss is 5,000, so
+    # Wisconsin deducts 3,000 and AGI is 160,000 - 3,000 = 157,000. The
+    # child's gain is on the child's own return.
+    # Federal AGI deducts 0, so Wisconsin subtracts 3,000 - 0.
+    wi_capital_gain_loss_addition: 0
+    wi_capital_gain_loss_subtraction: 3_000
+    wi_agi: 157_000
+
+- name: A dependent's gain above the filer's loss does not change Wisconsin AGI when the federal limit is $1,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 1_000
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 7_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # Wis. Stat. 71.05(10)(c)2: the filer's net loss offsets ordinary income
+    # "only to the extent of $3,000". The filer's own net loss is 5,000, so
+    # Wisconsin deducts 3,000 and AGI is 160,000 - 3,000 = 157,000. The
+    # child's gain is on the child's own return.
+    # Federal AGI deducts 1,000, so Wisconsin subtracts 3,000 - 1,000.
+    wi_capital_gain_loss_addition: 0
+    wi_capital_gain_loss_subtraction: 2_000
+    wi_agi: 157_000
+
+- name: A dependent's gain above the filer's loss does not change Wisconsin AGI under current law
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 7_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # Wis. Stat. 71.05(10)(c)2: the filer's net loss offsets ordinary income
+    # "only to the extent of $3,000". The filer's own net loss is 5,000, so
+    # Wisconsin deducts 3,000 and AGI is 160,000 - 3,000 = 157,000. The
+    # child's gain is on the child's own return.
+    # Federal AGI deducts 3,000, so Wisconsin adjusts nothing.
+    wi_capital_gain_loss_addition: 0
+    wi_capital_gain_loss_subtraction: 0
+    wi_agi: 157_000
+
+- name: A dependent's gain above the filer's loss does not change Wisconsin AGI when the federal limit is $10,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 10_000
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 7_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # Wis. Stat. 71.05(10)(c)2: the filer's net loss offsets ordinary income
+    # "only to the extent of $3,000". The filer's own net loss is 5,000, so
+    # Wisconsin deducts 3,000 and AGI is 160,000 - 3,000 = 157,000. The
+    # child's gain is on the child's own return.
+    # Federal AGI deducts 5,000, so Wisconsin adds 5,000 - 3,000.
+    wi_capital_gain_loss_addition: 2_000
+    wi_capital_gain_loss_subtraction: 0
+    wi_agi: 157_000
+
+- name: A dependent's gain equal to the filer's loss does not cancel the Wisconsin subtraction when the federal limit is $1,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 1_000
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # Wis. Stat. 71.05(10)(c)2: the filer's net loss offsets ordinary income
+    # "only to the extent of $3,000". The filer's own net loss is 5,000, so
+    # Wisconsin deducts 3,000 and AGI is 160,000 - 3,000 = 157,000. The
+    # child's gain is on the child's own return.
+    # Federal AGI deducts 1,000, so Wisconsin subtracts 3,000 - 1,000.
+    wi_capital_gain_loss_addition: 0
+    wi_capital_gain_loss_subtraction: 2_000
+    wi_agi: 157_000
+
+- name: A dependent's gain does not cancel a married Wisconsin head of household's subtraction when the federal limit is $1,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 1_000
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: -5_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        wi_school_property_tax_credit_marital_status: MARRIED
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # Wis. Stat. 71.05(10)(c)2 lets a married person filing separately deduct
+    # 1,500, which Schedule WD line 28(b) applies to a married head of
+    # household. The filer's own net loss is 5,000, so AGI is
+    # 160,000 - 1,500 = 158,500. Federal AGI deducts 1,000, so Wisconsin
+    # subtracts 1,500 - 1,000.
+    wi_capital_gain_loss_addition: 0
+    wi_capital_gain_loss_subtraction: 500
+    wi_agi: 158_500
+
+- name: A dependent's gain gives the filer no 30% Wisconsin subtraction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 7_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # The filer has no capital gain to reduce by 30%. The child's 7,000 is on
+    # the child's own return and is not in the filer's federal AGI.
+    wi_capital_gain_loss_subtraction: 0
+    wi_agi: 160_000
+
+- name: A dependent's capital gain distributions give the filer no 30% Wisconsin subtraction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        non_sch_d_capital_gains: 7_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # The same, for capital gain distributions reported without Schedule D.
+    wi_capital_gain_loss_subtraction: 0
+    wi_agi: 160_000
+
+- name: A dependent's loss does not shrink the filer's 30% Wisconsin subtraction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 160_000
+        long_term_capital_gains: 10_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -4_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # 30% of the filer's own 10,000: 160,000 + 10,000 - 3,000 = 167,000.
+    wi_capital_gain_loss_subtraction: 3_000
+    wi_agi: 167_000
+
+- name: A supplied Wisconsin capital loss is not subtracted without a net loss
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 160_000
+    limited_capital_loss: 3_000
+    wi_capital_loss: 1_000
+  output:
+    # Federal AGI deducts 3,000 and Wisconsin allows 1,000, so Wisconsin adds
+    # 2,000 and subtracts nothing: 160,000 - 1,000 = 159,000.
+    wi_capital_gain_loss_addition: 2_000
+    wi_capital_gain_loss_subtraction: 0
+    wi_agi: 159_000

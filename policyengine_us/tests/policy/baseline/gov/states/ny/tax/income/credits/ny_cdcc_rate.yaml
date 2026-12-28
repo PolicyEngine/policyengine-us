@@ -159,3 +159,13 @@
     # line 13: New York AGI 100,000 is in the 65,000 - 150,000 row = 0.600
     # line 14: 600 x 0.600 = 360
     ny_cdcc: 360
+
+- name: 2025 New York AGI of zero uses the lowest income bracket
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    ny_agi: 0
+    state_code: NY
+  output:
+    # 2025 IT-216-I page 7 explicitly includes zero in the 1.100 row.
+    ny_cdcc_rate: 1.1

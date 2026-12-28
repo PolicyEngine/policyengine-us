@@ -1,45 +1,104 @@
 description: The Utah taxpayer credit is phased out for taxpayers with incomes above this threshold.
 SINGLE:
-  2021-01-01: 15_095
-  2022-01-01: 15_548
-  2023-01-01: 16_742
-  2024-01-01: 17_652
-  2025-01-01: 18_213
-  2026-01-01: 18_696
+  values:
+    2021-01-01: 15_095
+    2022-01-01: 15_548
+    2023-01-01: 16_742
+    2024-01-01: 17_652
+    2025-01-01: 18_213
+    2026-01-01: 18_696
+  metadata:
+    uprating:
+      # Utah Code 59-10-1018(5)(a)-(b): the $15,095 in (4)(a), increased or
+      # decreased by the percentage difference between the CPI for the
+      # preceding calendar year and the CPI for calendar year 2020, rounded
+      # to the nearest whole dollar. (5)(d) takes the CPI from 26 U.S.C.
+      # 1(f)(4)-(5), the unchained CPI-U. The index's 2021 value covers
+      # calendar year 2020.
+      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      base:
+        period: 2021
+        value: 15_095
+      rounding:
+        type: nearest
+        interval: 1
 JOINT:
-  2021-01-01: 30_190
-  2022-01-01: 31_096
-  2023-01-01: 33_484
-  2024-01-01: 35_304
-  2025-01-01: 36_426
-  2026-01-01: 37_392
+  values:
+    2021-01-01: 30_190
+    2022-01-01: 31_096
+    2023-01-01: 33_484
+    2024-01-01: 35_304
+    2025-01-01: 36_426
+    2026-01-01: 37_392
+  metadata:
+    uprating:
+      # Utah Code 59-10-1018(5)(c): after rounding, the (4)(c) amount equals
+      # twice the (4)(a) amount, so each projected year doubles the single
+      # threshold. Rounding to $1 clears float error from the ratio.
+      parameter: gov.states.ut.tax.income.credits.taxpayer.phase_out.threshold.SINGLE
+      rounding:
+        type: nearest
+        interval: 1
 HEAD_OF_HOUSEHOLD:
-  2021-01-01: 22_643
-  2022-01-01: 23_322
-  2023-01-01: 25_114
-  2024-01-01: 26_478
-  2025-01-01: 27_320
-  2026-01-01: 28_045
+  values:
+    2021-01-01: 22_643
+    2022-01-01: 23_322
+    2023-01-01: 25_114
+    2024-01-01: 26_478
+    2025-01-01: 27_320
+    2026-01-01: 28_045
+  metadata:
+    uprating:
+      # Utah Code 59-10-1018(5)(a)-(b): the $22,643 in (4)(b), indexed and
+      # rounded like the (4)(a) amount.
+      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      base:
+        period: 2021
+        value: 22_643
+      rounding:
+        type: nearest
+        interval: 1
 SEPARATE:
-  2021-01-01: 15_095
-  2022-01-01: 15_548
-  2023-01-01: 16_742
-  2024-01-01: 17_652
-  2025-01-01: 18_213
-  2026-01-01: 18_696
+  values:
+    2021-01-01: 15_095
+    2022-01-01: 15_548
+    2023-01-01: 16_742
+    2024-01-01: 17_652
+    2025-01-01: 18_213
+    2026-01-01: 18_696
+  metadata:
+    uprating:
+      # A married individual filing separately has single filing status
+      # (59-10-1018(1)(d)(ii)), so this follows the (4)(a) amount: $15,095
+      # indexed under (5)(a)-(b) and (d).
+      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      base:
+        period: 2021
+        value: 15_095
+      rounding:
+        type: nearest
+        interval: 1
 SURVIVING_SPOUSE:
-  2021-01-01: 30_190
-  2022-01-01: 31_096
-  2023-01-01: 33_484
-  2024-01-01: 35_304
-  2025-01-01: 36_426
-  2026-01-01: 37_392
+  values:
+    2021-01-01: 30_190
+    2022-01-01: 31_096
+    2023-01-01: 33_484
+    2024-01-01: 35_304
+    2025-01-01: 36_426
+    2026-01-01: 37_392
+  metadata:
+    uprating:
+      # A surviving spouse has joint filing status (59-10-1018(1)(b)(ii)), so
+      # this is twice the single threshold, as under (5)(c).
+      parameter: gov.states.ut.tax.income.credits.taxpayer.phase_out.threshold.SINGLE
+      rounding:
+        type: nearest
+        interval: 1
 metadata:
   label: Utah taxpayer credit phase-out threshold
   breakdown:
     - filing_status
   unit: currency-USD
-  uprating: gov.irs.uprating
   propagate_metadata_to_children: true
   period: year
   reference:
@@ -51,6 +110,10 @@ metadata:
       href: https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1018.html?v=C59-10-S1018_2023050320230503
     - title: Utah Code §59-10-1018 (4) # Current tax code; last viewed 2025-02-07
       href: https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1018.html
+    - title: Utah Code §59-10-1018 (5) # Inflation adjustment; current tax code
+      href: https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1018.html
+    - title: 26 U.S. Code § 1(f)(4)-(5) - CPI for any calendar year
+      href: https://www.law.cornell.edu/uscode/text/26/1#f_4
     - title: Utah Form TC-40 (2021) line 17
       href: https://www.taxformfinder.org/forms/2021/2021-utah-tc-40-full-packet.pdf#page=10
     - title: Utah Form TC-40 (2022) line 17

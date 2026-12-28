@@ -323,3 +323,35 @@
     # assistance the household is ineligible (501 I); without it the credit
     # pays the minimum (803 V.3).
     nv_liheap_eligible: [false, true]
+
+# The energy burden is the energy cost after the vendor service fee deduction (507):
+# 300 - 0 = 300 with no vendor reported, max(300 - 380.04, 0) = 0 with Alamo Power
+# District. The two households differ only in the vendor.
+
+- name: Case 14, a subsidized household with heat in the rent that pays its own electricity bill stays eligible when its vendor's service fee deduction covers the bill.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 18_720
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: SOLAR
+        heat_expense_included_in_rent: true
+        receives_housing_assistance: true
+        # The household's own electricity account, 25 a month, below the 380.04
+        # Alamo Power District deduction.
+        pre_subsidy_electricity_expense: 300
+        nv_liheap_electricity_provider: ALAMO_POWER_DISTRICT
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    # Size 1, 18,720 <= 23,475, a known heating fuel, and heat in the rent with
+    # rental assistance. The household is billed separately for its energy
+    # costs (503), so it stays eligible although the deduction leaves an energy
+    # cost of max(300 - 380.04, 0) = 0.
+    nv_liheap_eligible: true

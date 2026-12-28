@@ -1,0 +1,911 @@
+# Tests for the Connecticut UI weekly dependency allowance.
+# Conn. Gen. Stat. § 31-234: $15 a week for a nonworking spouse and for each
+# child or stepchild under 18, under 21 and a full-time student, or disabled;
+# at most five dependents; total no more than 100% of the rate. Vaccarella v.
+# Fusari, 365 F. Supp. 1164, 1170 (D. Conn. 1973), reads "children" to include
+# those to whom the claimant stands in loco parentis. A child is a tax-unit
+# dependent whose ct_ui_in_loco_parentis_claimant_id names the claimant, who
+# alone counts it, or whose parent ids name the head or spouse. A designation
+# that names no head or spouse credits no one. A dependent whose two ids name
+# other parents, who carries a filer's parent id, or whose id names a
+# tax-unit member other than the head or spouse (such as a filer's child or
+# sibling) is not covered by the fallback. Any remaining dependent, with one
+# id or none, is a child when younger than the older filer and not marked as
+# a filer's parent or grandparent.
+# A parent id of 0 means unknown. Nonworking spouse per Regs.,
+# Conn. State Agencies § 31-222-15 (not employed in the prior three months,
+# disabled, or pregnant). If both spouses receive benefits, neither counts the
+# other and only one counts the children. A spouse receives benefits when
+# monetarily eligible, unemployed for at least one week and owed a payable
+# weekly benefit; eligibility alone does not count.
+# Unless noted, the claimant (person1) has a $500 rate: ($13,000 + $13,000) / 2
+# / 26 = $500, and base-period wages $30,000 >= 40 x $500 = $20,000.
+
+- name: Case 1, single claimant with no dependents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # No spouse, no children -> $0.
+    ct_ui_dependent_allowance: 0
+
+- name: Case 2, claimant with a nonworking spouse.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 38
+        is_tax_unit_dependent: false
+        employment_income: 0
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Spouse has no employment income -> 1 dependent x $15 = $15.
+        ct_ui_dependent_allowance: 15
+      person2:
+        # Not monetarily eligible -> $0.
+        ct_ui_dependent_allowance: 0
+
+- name: Case 3, claimant with a working spouse.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 38
+        is_tax_unit_dependent: false
+        employment_income: 30_000
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Spouse works and is neither disabled nor pregnant -> $0.
+        ct_ui_dependent_allowance: 0
+
+- name: Case 4, claimant with a working spouse who is pregnant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 38
+        is_tax_unit_dependent: false
+        employment_income: 30_000
+        is_pregnant: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # § 31-222-15 counts a pregnant spouse even with earnings -> $15.
+        # CT DOL's benefits guide also requires an unemployed spouse, which
+        # would give $0; the model follows the regulation.
+        ct_ui_dependent_allowance: 15
+
+- name: Case 5, claimant with two children under 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+      person3:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Two children under 18 -> 2 x $15 = $30.
+        ct_ui_dependent_allowance: 30
+
+- name: Case 6, students under 21 count only while in full-time attendance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+      person3:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+      person4:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Age 19 full-time student counts; age 20 not a student and age 21
+        # student do not (under 21 required). 1 x $15 = $15.
+        ct_ui_dependent_allowance: 15
+
+- name: Case 7, a disabled adult child counts at any age.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 55
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 25
+        is_tax_unit_dependent: true
+        is_disabled: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Disabled child wholly or mainly supported -> $15.
+        ct_ui_dependent_allowance: 15
+
+- name: Case 8, at most five dependents are counted.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 43
+        is_tax_unit_dependent: false
+        employment_income: 0
+      person3:
+        age: 16
+        is_tax_unit_dependent: true
+      person4:
+        age: 14
+        is_tax_unit_dependent: true
+      person5:
+        age: 12
+        is_tax_unit_dependent: true
+      person6:
+        age: 10
+        is_tax_unit_dependent: true
+      person7:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Spouse + 5 children = 6 dependents, limited to 5 -> 5 x $15 = $75.
+        # $75 <= $500 rate.
+        ct_ui_dependent_allowance: 75
+
+- name: Case 9, allowance capped at the minimum rate of $44.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 1_200
+        ct_ui_second_high_quarter_wages: 600
+        ct_ui_base_period_wages: 2_000
+      person2:
+        age: 8
+        is_tax_unit_dependent: true
+      person3:
+        age: 6
+        is_tax_unit_dependent: true
+      person4:
+        age: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Rate: ($1,200 + $600) / 2 / 26 = $34.62 -> $34 -> $44 minimum;
+        # eligible since $2,000 >= 40 x $44 = $1,760.
+        # 3 children x $15 = $45, capped at 100% of the $44 rate -> $44.
+        ct_ui_dependent_allowance: 44
+
+- name: Case 10, both spouses claim; the head counts the children and neither counts the other.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+        employment_income: 0
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person2:
+        age: 40
+        is_tax_unit_dependent: false
+        employment_income: 0
+        ct_ui_high_quarter_wages: 6_500
+        ct_ui_second_high_quarter_wages: 6_500
+        ct_ui_base_period_wages: 20_000
+        weeks_unemployed: 26
+      person3:
+        age: 12
+        is_tax_unit_dependent: true
+      person4:
+        age: 9
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Both spouses claim the same 26 weeks, so every payable week
+        # overlaps and § 31-234's both-spouses rule applies in each. The
+        # fixture assumes the head is the children's main support, so the
+        # head takes the children (CT DOL's FAQ gives the allowance to "the
+        # spouse who is the main, or only, support"); the model gives them to
+        # the head whenever the head receives benefits.
+        # Head (older spouse) receives benefits ($500 a week for 26 weeks):
+        # counts 2 children = $30. Spouse also receives benefits (rate
+        # ($6,500 + $6,500) / 2 / 26 = $250; $20,000 >= 40 x $250 = $10,000;
+        # $250 a week for 26 weeks), so no spouse allowance. $30.
+        ct_ui_dependent_allowance: 30
+      person2:
+        # Children go to the head; head receives benefits, so no spouse
+        # allowance -> $0.
+        ct_ui_dependent_allowance: 0
+
+- name: Case 11, the spouse claims while the head works; the spouse counts the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+        employment_income: 50_000
+      person2:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Head has no UI wages -> not eligible -> $0.
+        ct_ui_dependent_allowance: 0
+      person2:
+        # Head is not eligible, so the claimant spouse counts the child ($15);
+        # head works, so no spouse allowance. $15.
+        ct_ui_dependent_allowance: 15
+
+- name: Case 12, the head is eligible but claims nothing; the claimant spouse counts the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+        employment_income: 50_000
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 50_000
+        weeks_unemployed: 0
+      person2:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Rate $500; $50,000 >= 40 x $500 = $20,000 -> eligible, but no weeks
+        # claimed, so the head receives no benefits: ct_ui = $0.
+        ct_ui_monetarily_eligible: true
+        ct_ui: 0
+      person2:
+        # § 31-234 bars a second child allowance only when both spouses
+        # receive benefits. The head receives none, so the claimant spouse
+        # counts the child ($15); the head works, so no spouse allowance. $15.
+        ct_ui_dependent_allowance: 15
+        # Benefits: min($500 x 26 = $13,000, 26 x $500 = $13,000) = $13,000.
+        # Allowance: $15 x min(26, ceil($13,000 / $500) = 26) = $390.
+        # Total: $13,000 + $390 = $13,390.
+        ct_ui: 13_390
+
+- name: Case 13, a pregnant spouse who is eligible but claims nothing is the claimant's nonworking spouse.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person2:
+        age: 38
+        is_tax_unit_dependent: false
+        employment_income: 30_000
+        is_pregnant: true
+        ct_ui_high_quarter_wages: 6_500
+        ct_ui_second_high_quarter_wages: 6_500
+        ct_ui_base_period_wages: 20_000
+        weeks_unemployed: 0
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Spouse is pregnant (§ 31-222-15) and receives no benefits, so she
+        # counts as a nonworking spouse -> 1 x $15 = $15.
+        ct_ui_dependent_allowance: 15
+        # Benefits: min($500 x 26 = $13,000, $13,000) = $13,000.
+        # Allowance: $15 x 26 payable weeks = $390.
+        # Total: $13,000 + $390 = $13,390.
+        ct_ui: 13_390
+      person2:
+        # Rate ($6,500 + $6,500) / 2 / 26 = $250; $20,000 >= 40 x $250 =
+        # $10,000 -> eligible, but no weeks claimed: ct_ui = $0.
+        ct_ui_monetarily_eligible: true
+        ct_ui: 0
+
+- name: Case 14, a disabled parent of the claimant is not a child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 75
+        is_tax_unit_dependent: true
+        is_disabled: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # § 31-234 counts only children or stepchildren. Without parent ids,
+        # a dependent must be younger than the older filer (45); the disabled
+        # 75-year-old is not -> $0.
+        ct_ui_dependent_allowance: 0
+
+- name: Case 15, parent ids count the claimant's child but not a disabled sibling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        person_id: 1
+        parent_1_id: 101
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 30
+        person_id: 2
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        is_disabled: true
+      person3:
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The sibling's only id names their absent parent (101), which is
+        # also the claimant's parent_1_id, so the sibling shares a parent
+        # with the claimant and does not count, though the second id is
+        # unknown. The child's id names the claimant. 1 child x $15 = $15.
+        ct_ui_dependent_allowance: 15
+
+- name: Case 16, a single mother's child whose only parent id names the absent father counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 32
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 8
+        person_id: 2
+        parent_1_id: 201
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The child's only id names the absent father (201); the second id
+        # is 0, unknown. No id names the mother, but the links are
+        # incomplete and share no parent id with her (she has none), so the
+        # fallback applies: 8 < 32 and not marked as her parent or
+        # grandparent -> a child under 18. 1 x $15 = $15, below the $500
+        # rate.
+        ct_ui_dependent_allowance: 15
+
+- name: Case 17, a niece whose two parent ids name other parents, and to whom the claimant does not stand in loco parentis, does not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 10
+        person_id: 2
+        parent_1_id: 201
+        parent_2_id: 202
+        is_tax_unit_dependent: true
+        ct_ui_in_loco_parentis_claimant_id: -1
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The claimant does not stand in loco parentis to the niece, and both
+        # ids name absent parents (201 and 202), neither the claimant, so she
+        # is not the claimant's child under § 31-234 -> $0. Without ids the
+        # fallback would count her ($15); Case 20 is the guardian.
+        ct_ui_dependent_allowance: 0
+
+- name: Case 18, a grandchild whose only parent id names the claimant's dependent daughter does not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+      person3:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The daughter's id names the claimant, so she is a child, but at 20
+        # she is neither under 18 nor shown as a full-time student or
+        # disabled, so she does not qualify. The grandchild's only id names
+        # the daughter, a tax-unit member whose own id names the claimant, so
+        # the grandchild is the claimant's grandchild and the fallback does
+        # not apply. No qualifying dependents: $0.
+        ct_ui_dependent_allowance: 0
+
+- name: Case 19, a child linked to the claimant and a live-in dependent father counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 32
+        person_id: 1
+        parent_1_id: 301
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person2:
+        # Unmarried father with no income who lives with the claimant all
+        # year and is her qualifying-relative dependent.
+        age: 34
+        person_id: 2
+        is_tax_unit_dependent: true
+        employment_income: 0
+      person3:
+        age: 8
+        person_id: 3
+        parent_1_id: 2
+        parent_2_id: 1
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The child's first id names the live-in father (2), and the second
+        # affirmatively names the claimant (1), so the child is the
+        # claimant's child under 18. The father is 34, not younger than the
+        # claimant, so he is not a child, and the claimant is unmarried, so
+        # there is no nonworking spouse. 1 x $15 = $15, below the $500 rate.
+        ct_ui_dependent_allowance: 15
+        # Benefits: min($500 x 26 = $13,000, 26 x $500 = $13,000) = $13,000.
+        # Allowance: $15 x min(26, ceil($13,000 / $500) = 26) = $390.
+        # Total: $13,000 + $390 = $13,390.
+        ct_ui: 13_390
+      person2:
+        # No wages, so not monetarily eligible -> $0.
+        ct_ui_dependent_allowance: 0
+
+- name: Case 20, a niece whose two parent ids name other parents counts when the claimant is her legal guardian and sole support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person2:
+        age: 10
+        person_id: 2
+        parent_1_id: 201
+        parent_2_id: 202
+        is_tax_unit_dependent: true
+        ct_ui_in_loco_parentis_claimant_id: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Case 17's facts, but the claimant is the niece's legal guardian and
+        # stands in loco parentis to her. Vaccarella v. Fusari reads
+        # § 31-234's "children" to include her, whatever her parent ids
+        # (201 and 202) name. She is a tax-unit dependent under 18 ->
+        # 1 x $15 = $15, below the $500 rate.
+        ct_ui_dependent_allowance: 15
+        # Benefits: min($500 x 26 = $13,000, 26 x $500 = $13,000) = $13,000.
+        # Allowance: $15 x min(26, ceil($13,000 / $500) = 26) = $390.
+        # Total: $13,000 + $390 = $13,390.
+        ct_ui: 13_390
+
+- name: Case 21, a niece whose sole recorded parent is the claimant's sister does not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        person_id: 1
+        parent_1_id: 101
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 20
+        person_id: 2
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+      person3:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The 20-year-old sister and claimant share parent 101, so the sister
+        # is not the claimant's child. The niece's sole recorded parent is
+        # that sister, a non-filer tax-unit member, and no parent, stepparent
+        # or in-loco-parentis link names the claimant. 0 children x $15 = $0.
+        ct_ui_dependent_allowance: 0
+
+- name: Case 22, only the spouse standing in loco parentis receives the niece's allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person2:
+        age: 43
+        person_id: 2
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person3:
+        age: 10
+        person_id: 3
+        parent_1_id: 201
+        parent_2_id: 202
+        is_tax_unit_dependent: true
+        ct_ui_in_loco_parentis_claimant_id: 2
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Rate: ($13,000 + $13,000) / 2 / 26 = $500; $30,000 >=
+        # 40 x $500 = $20,000. Base benefit: 26 x $500 = $13,000.
+        # The niece designates spouse 2, so the head gets 0 x $15 allowance.
+        # Total: $13,000 + $0 = $13,000.
+        ct_ui: 13_000
+      person2:
+        # Rate: ($13,000 + $13,000) / 2 / 26 = $500; $30,000 >=
+        # 40 x $500 = $20,000. The niece is under 18 and designates this
+        # claimant: 1 x $15 = $15 weekly; $15 x 26 = $390 annually.
+        # Total: (26 x $500) + $390 = $13,390.
+        ct_ui: 13_390
+
+- name: Case 23, a designation that names the niece's grandmother, a tax-unit dependent, credits no one.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+      person2:
+        age: 10
+        person_id: 2
+        parent_1_id: 201
+        parent_2_id: 202
+        is_tax_unit_dependent: true
+        ct_ui_in_loco_parentis_claimant_id: 3
+      person3:
+        age: 70
+        person_id: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The designation names person 3, a dependent rather than the head
+        # or spouse, so it credits no one. The niece's two ids name absent
+        # parents (201 and 202), so the parent ids do not count her either.
+        # The grandmother is 70, older than the claimant and not disabled,
+        # so she is not a child. 0 x $15 = $0.
+        ct_ui_dependent_allowance: 0

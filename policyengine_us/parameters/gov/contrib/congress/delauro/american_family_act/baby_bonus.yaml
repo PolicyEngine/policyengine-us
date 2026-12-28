@@ -1,8 +1,9 @@
-description: The Child Tax Credit increases by this amount for newborns, above the normal amount for young children.
+description: The Child Tax Credit increases by this amount for newborns, above the normal amount for young children. The bonus is added to the American Rescue Plan Act child amount, so it changes the Child Tax Credit only when the American Rescue Plan Act child amounts (gov.irs.credits.ctc.amount.arpa) and gov.irs.credits.ctc.phase_out.arpa.in_effect are also set, as in the full American Family Act.
 values:
   2000-01-01: 0
 metadata:
-  unit: float
+  unit: currency-USD
+  period: year
   label: American Family Act baby bonus
   reference:
     # Specifies as 800% of the base amount for the first month.
