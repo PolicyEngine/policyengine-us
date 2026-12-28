@@ -173,6 +173,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11627
   state: ruled
   note: The model follows the Alaska regulation and applies the payment cap in 7 AAC 40.370(f).
+- id: us-ak:ccap-january-2023-income-schedule
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2026
+    type: calendar
+  question: Which family income and contribution schedule applies to new Alaska CCAP determinations from January 2023 through November 2026?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 41.335(a), (b), and (e), PDF pages 907–908
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=907
+  - kind: form
+    citation: Alaska Family Income and Contribution Schedule revised February 21, 2022, PDF page 1
+    url: https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
+  - kind: guidance
+    citation: Alaska DOH Child Care Forms index, January 2023 - Current
+    url: https://health.alaska.gov/en/topics/child-care/forms-guidance-publications/child-care-forms/
+  - kind: form
+    citation: Alaska Family Income and Contribution Schedule revised August 31, 2018, PDF page 1
+    url: https://health.alaska.gov/media/4heb442z/ccap-family-income-contributions-schedule-201908.pdf#page=1
+  readings:
+    statute: The January 2023 amendment adopts the February 2022 schedule. The income limit for a family of two is $5,012.
+    other: The forms index labels its link January 2023 - Current. That link opens the August 2018 schedule, which lists $4,825.
+  example: A family of two newly applying in January 2023 at $4,900 per month qualifies under the adopted schedule and is ineligible under the schedule linked by the forms index.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ak/dpa/ccap/income/fics_smi.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11508
+  state: ruled
 - id: us-ak:ccap-developmental-disability-verification
   program: child-care-assistance
   years:
@@ -11146,9 +11177,47 @@ candidates:
     - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_counted_housing_cost.py
     - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_expense_counted_share.py
     - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_energy_assistance_helpers.py
     prs: []
   state: unreviewed
-  note: No statute is supplied. PolicyEngine follows the federal regulation, which 921 KAR 3:035, Section 5 names as the basis of its special rules. When the ineligible member pays the whole bill, both texts give the same amount. PolicyEngine splits a bill that names no payer, such as a mortgage or child care, evenly over the members and divides only the ineligible member's part, unless share_of_spm_unit_bills_paid says who pays it. Next to such a bill, it splits rent and property tax the same way. It counts all of such a bill if the only ineligible members are children without income. The manual editions revised August 1, 2010, April 1, 2021 and June 30, 2026 have the same rule as each other. Captures of the regulation and the 2026 edition are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt and source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt.
+  note: No statute is supplied. PolicyEngine follows the federal regulation, which 921 KAR 3:035, Section 5 names as the basis of its special rules. While the question is open, it doesn't apply Kentucky's rules on actual utility bills and energy assistance to such a household. When the ineligible member pays the whole bill, both texts give the same amount. PolicyEngine splits a bill that names no payer, such as a mortgage or child care, evenly over the members and divides only the ineligible member's part, unless share_of_spm_unit_bills_paid says who pays it. Next to such a bill, it splits rent and property tax the same way. It counts all of such a bill if the only ineligible members are children without income. The manual editions revised August 1, 2010, April 1, 2021 and June 30, 2026 have the same rule as each other. Captures of the regulation and the 2026 edition are source_conflicts/sources/us-ky/921-kar-3-035-2026-sec5-4.txt and source_conflicts/sources/us-ky/om-vol2-2026-12-p86-88.txt.
+- id: us-ky:snap-water-and-sewage-utility-count
+  program: snap
+  years:
+    from: 2022
+    type: federal-fiscal
+  question: Do a water bill and a sewage bill count as one or as two of the utilities a Kentucky SNAP household must be billed for to get the basic utility allowance?
+  sources:
+  - kind: regulation
+    citation: "921 KAR 3:020, Section 6(7) and (10) (effective October 25, 2023) #page 6"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6
+  - kind: regulation
+    citation: "921 KAR 3:020, Section 6(7) and (10) (as amended through June 24, 2021) #page 6"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/10161/document.engrossed.pdf#page=6
+  - kind: statute
+    citation: KRS 13A.130, matters prohibited as subject of internal policy (effective July 15, 2016)
+    url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=45155
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 5498 and MS 5500(A) (revised October 1, 2026; archived December 9, 2026) #page 218-219"
+    url: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=218
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, MS 5498 (revised May 15, 2023; archived July 13, 2023) #page 186"
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=186
+  - kind: regulation
+    citation: 7 CFR 273.9(d)(6)(iii)(A)(3) and (G)(3)
+    url: https://www.law.cornell.edu/cfr/text/7/273.9#d_6_iii_A_3
+  readings:
+    one-utility: 'Section 6(7) gives the basic allowance to a household "billed for two (2) of the following" and lists five items: "Electricity (nonheating and noncooling)", "Water or sewage", "Garbage or trash", "Cooking fuel" and "Telephone service". Water and sewage together are one item.'
+    two-utilities: 'MS 5498 asks for "at least two of the following utility expenses" and lists "Water" as item 2 and "Sewage" as item 7.'
+  example: In October 2026 a Kentucky parent of two earns $2,500 a month, pays $901.12 rent and is billed $35 for water and $25 for sewage. Under the regulation the $60 of actual bills counts and SNAP is $294. Under the manual the $343 basic allowance counts and SNAP is $379.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_utility_allowance_type.py
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/limited/water_and_sewage_count_once.yaml
+    prs: []
+  state: unreviewed
+  note: PolicyEngine follows the regulation. KRS 13A.130 bars an agency from expanding a regulation by internal policy and makes such a policy "null, void, and unenforceable". The manual has listed the two apart in every edition read (revised October 1, 2017, May 15, 2023, October 1, 2024 and October 1, 2026), so caseworkers may give the basic allowance for these two bills. The model still counts them as two until the household enters for all twelve months of the year whether energy assistance counts, and in a home with a member who can't get SNAP because of immigration status. The federal rule names water and sewerage as separate costs that a limited allowance includes and doesn't say how a state must count bills. The regulation and MS 5500(A) agree that a household without an allowance may use its actual utility bills. Captures of the texts are under source_conflicts/sources/us-ky/.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
@@ -16653,6 +16722,248 @@ candidates:
     are captured under source_conflicts/sources/us-mt/ in the surviving-spouse files. The historical YAML
     cases compare the single and doubled limits at both deduction boundaries. Federal-tax and senior-interest
     limits do not differ between single and head-of-household filing.
+- id: us-mt:military-retirement-and-survivor-exemptions-same-return
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Can one Montana return take both the working military retiree subtraction and the military survivor benefit subtraction,
+    or only the one whose box the filer marks on Form WMRE?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(3)(n), (8)(a) and (9)
+    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: regulation
+    citation: ARM 42.15.1510(1) and (2)
+    url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/ad7e9270-84be-418c-b856-f0fd2d4cdf3d/document/ee199d7f-bc90-4ecb-8520-65350d960926
+  - kind: form
+    citation: 2025 Form WMRE, taxpayer boxes and Part I, PDF page 1
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=1
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Taxpayer Information, PDF page 3
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
+  readings:
+    statute: (3)(n)(i) and (3)(n)(ii) are two subtractions joined by "and", each "subject to subsection (9)", and (8)(a) caps
+      only "the subtraction in subsection (3)(n)(i)". No provision makes a filer choose between them, so a return with an
+      eligible retiree's pay and an eligible survivor's benefits takes both. ARM 42.15.1510(1) and (2) state the two exclusions
+      separately.
+    other: The form says "Mark the appropriate box" (Military Retiree, or Beneficiary Receiving Military Survivor Benefits)
+      and "complete either Part II or Part III, as appropriate". Its instructions say "If you mark the Military Retiree box,
+      complete Parts I and II. If you mark the Beneficiary Receiving Military Survivor Benefits box, complete Parts I and
+      III" and "If filing jointly and both spouses qualify for the exemption, complete only one form", which gives a return
+      one of the two amounts.
+  example: In 2026 a head with $20,000 of military retired pay and $5,000 of business income, whose spouse has $10,000 of
+    survivor benefits, subtracts min(0.5 × 20,000, 5,000) + 0.5 × 10,000 = $10,000 under the statute. One form with one box
+    gives $5,000, from either Part II or Part III.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: PE-US adds the two amounts on the return (mt_military_retirement_exemption.py). The cases "Retirement pay and survivor
+    benefits on one return each get their exemption" and "A retiree who is also a survivor takes both exemptions beside an
+    ineligible spouse" in mt_military_retirement_exemption.yaml pin the reading. Neither the form nor its instructions addresses
+    a return that holds both retired pay and survivor benefits.
+- id: us-mt:military-retirement-exemption-business-loss-floor
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does a net loss from a business, a partnership or S corporation, or a farm reduce the Montana source wage income
+    that limits the working military retiree subtraction, or does each source count as at least zero?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(8)(a)(i) and (8)(b)
+    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: form
+    citation: 2025 Form WMRE, Part II, lines 2 to 6, PDF page 1
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=1
+  readings:
+    statute: (8)(a)(i) caps the subtraction at "the amount of Montana source wage income on the return", which (8)(b) defines
+      as wages and other compensation, "net income from a trade, business, profession, or occupation" and "net income from
+      farming activities". It does not say whether a net loss in one of these reduces the others.
+    other: Form WMRE lines 3, 4 and 5 each say "If zero or less, enter 0", and line 6 adds lines 2 through 5, so a loss in
+      one source reduces no other source. Line 3 takes Form 1040 Schedule 1 line 3, which nets every sole proprietorship on
+      the return before the floor applies.
+  example: A 2026 retiree with $30,000 of military retired pay, $6,000 of wages and a $4,000 business loss subtracts min(0.5
+    × 30,000, 6,000) = $6,000 under the form. Netting the loss against the wages would give $2,000.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: PE-US sums each of the four sources over the head and spouse and floors each sum at zero (mt_military_retirement_exemption.py).
+    The cases "A business loss does not reduce wages in the earned income limit" and "A loss in one sole proprietorship offsets
+    income from another before the floor" in mt_military_retirement_exemption.yaml pin the reading.
+- id: us-mt:military-retirement-exemption-first-eligibility-year
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: When does the five-year exemption window begin for a taxpayer who lived in Montana before July 1, 2023
+    and first received a military pension after 2024?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(9)(a)(ii) and (9)(b)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Exemption, PDF page 2
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=2
+  readings:
+    statute: A retiree who established Montana residency before receiving a pension and remained a resident first meets
+      (9)(a)(ii) in the year the pension begins. Subsection (9)(b) gives the retiree five consecutive years from first
+      eligibility.
+    other: The instructions give eligible retirees who lived in Montana before July 1, 2023 a five-year window starting
+      in 2024 and ending in 2028. A literal reading applies that window even when the retiree's first pension arrives later.
+  example: A Montana resident since 2020 first receives a military pension in 2025. For 2029 the retiree has $30,000 of
+    pension income and $50,000 of qualifying wages. Under the statute, 2029 is the fifth year and the subtraction is
+    min(0.5 × $30,000, $50,000) = $15,000. Under the booklet's fixed window, the subtraction is $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: The case "A first pension in 2025 starts the five-year eligibility window" in mt_military_retirement_exemption.yaml
+    pins the statute's reading with a residency date in 2020 and a pension start date in 2025. The booklet excerpt is in
+    source_conflicts/sources/us-mt/form-wmre-2025.txt. PE-US also takes two related readings. It starts
+    a new resident's five years when the payments begin, if that is after the move ("A new resident's window opens when the
+    pension starts"), because a person with no payments has nothing to subtract; counting from the move would end the window
+    earlier. And it gives a person's retirement pay and survivor benefits separate windows, although the form asks for one
+    first tax year.
+- id: us-mt:military-retirement-exemption-schedule-e-income
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does the Montana source wage income that limits the working military retiree subtraction count all of Form 1040
+    Schedule 1 line 5 (rents, royalties, estates and trusts as well as partnerships and S corporations), or only net income
+    from a trade, business, profession or occupation?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(8)(b)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: regulation
+    citation: ARM 42.15.1501(2)
+    url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3e7310ba-441e-4b10-ac7a-48770622f709/document/87309b9d-15b9-4c4a-b962-91c8ebd32ad3
+  - kind: form
+    citation: 2025 Form WMRE, Part II, line 4, PDF page 1
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=1
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, line 4, PDF page 3
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
+  readings:
+    statute: MCA 15-30-2120(8)(b) counts net income from a Montana business. ARM 42.15.1501(2) excludes passive activity
+      under 26 USC 469(c), so only nonpassive partnership or S corporation income counts toward Form WMRE line 4.
+    other: The line 4 instruction directs a resident actively engaged in a partnership or S corporation to enter Form
+      1040 Schedule 1 line 5. That line also carries rental real estate, royalties, estates, trusts and Form 4835 farm
+      rent. The full-line reading counts all those amounts for an active owner.
+  example: In 2026 a retiree actively engaged in a Montana partnership receives $30,000 of military retired pay and
+    $10,000 of nonpassive partnership income. The retiree also receives $10,000 each of passive rent, Form 4835 farm rent
+    and estate income, with no other earnings. The statute gives min(0.5 × $30,000, $10,000) = $10,000. The full-line
+    reading gives min(0.5 × $30,000, $40,000) = $15,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: PE-US counts partnership and S corporation income less its reported passive part. Rents, royalties, Form 4835
+    rent and estate income stay out, so a rental business that is nonpassive under
+    26 USC 469 counts only if entered in mt_military_retirement_wage_income_adjustment. The cases "Only
+    active Montana partnership income counts from Schedule 1 line 5", "Rents, royalties, farm rent and estate income are not
+    earned income" and "Passive partnership and S corporation income does not count" in mt_military_retirement_exemption.yaml
+    pin the reading.
+- id: us-mt:military-retirement-exemption-spouse-earnings
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: On a joint return, do the earnings of a spouse who isn't the retiree count toward the Montana source wage income
+    that limits the working military retiree subtraction?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(8)(a)(i)
+    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: regulation
+    citation: ARM 42.15.1510(1)
+    url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/ad7e9270-84be-418c-b856-f0fd2d4cdf3d/document/ee199d7f-bc90-4ecb-8520-65350d960926
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Part II and line 2, PDF page 3
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
+  readings:
+    statute: (8)(a)(i) caps the subtraction at "the amount of Montana source wage income on the return", so the wages of either
+      spouse on a joint return count. The line 2 instruction agrees, since it says "Residents enter the total wages included
+      on Form 1040, line 1z".
+    other: ARM 42.15.1510(1) gives a retired resident "the lesser of their Montana source wage income or fifty percent of
+      their military retirement income". The Part II instructions say "If you are a resident military retiree that did not
+      earn Montana source income from working a job, running a business, or operating a farm, you do not qualify for this
+      exemption", which leaves out a retiree whose spouse is the only earner.
+  example: In 2026 one spouse has $40,000 of military retired pay and no earnings, and the other has $60,000 of Montana wages.
+    The return subtracts min(0.5 × 40,000, 60,000) = $20,000 under the statute and $0 under the Part II instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: PE-US sums the head's and spouse's earnings for the limit. The case "The spouse's military pay counts against the return's
+    wages" in mt_military_retirement_exemption.yaml pins the reading.
+- id: us-mt:military-retirement-exemption-wage-location
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does the Montana source wage income that limits a full-year resident's working military retiree subtraction count
+    only wages for services performed in Montana and business or farm income from activity carried on in Montana, or all of
+    the return's wages and business income wherever the work is done?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(8)(a)(i) and (8)(b)
+    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: regulation
+    citation: ARM 42.15.1501(2), effective January 25, 2025
+    url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3e7310ba-441e-4b10-ac7a-48770622f709/document/87309b9d-15b9-4c4a-b962-91c8ebd32ad3
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Exemption, PDF page 2, and Part II, lines 2 to 5, PDF page 3
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
+  readings:
+    statute: (8)(a)(i) caps the subtraction at "the amount of Montana source wage income on the return", and (8)(b) defines
+      that term as "wages, salary, tips, and other compensation for services performed in the state", "net income from a
+      trade, business, profession, or occupation carried on in the state" and "net income from farming activities carried
+      on in the state". ARM 42.15.1501(2) keeps that definition and adds that it "is not the same as the definition of Montana
+      source income in 15-30-2101, MCA". A resident's wages for work done in another state, and income from a business or
+      farm carried on there, stay out.
+    other: The line 2 instruction says "Residents enter the total wages included on Form 1040, line 1z", line 3 takes "the
+      total business income included on Form 1040, Schedule 1, line 3", and lines 4 and 5 take Schedule 1 lines 5 and 11, with
+      no test of where the work is done or the business is carried on. Only part-year residents enter "the Montana source wages
+      earned while working in Montana as a resident". The Exemption section on PDF page 2 restates the statute's test, "Wages,
+      salary, and tips from compensation performed in Montana".
+  example: A full-year resident in 2026 with $30,000 of military retired pay, $1,000 of wages for work in Montana and $39,000
+    of wages for a job performed in North Dakota subtracts min(0.5 × 30,000, 1,000) = $1,000 under the statute and min(0.5
+    × 30,000, 40,000) = $15,000 under the line 2 instruction alone. A retiree with no Montana work at all subtracts $0 under
+    both, since the Part II instructions on PDF page 3 say such a retiree does "not qualify for this exemption".
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: Ruled for MCA 15-30-2120(8)(b). The federal income inputs do not say where the work was done, so by default PE-US
+    counts the head's and spouse's wages, Schedule C, nonpassive partnership and S corporation, and Schedule F income from
+    every state, which is what the line 2 to 5 instructions ask of a full-year resident, and gives $15,000 in the example.
+    An entry of -$39,000 in mt_military_retirement_wage_income_adjustment gives the statute's $1,000, as the case "Only the
+    part of the wages earned in Montana limits the exemption" shows. PE-US uses Schedule F income, which goes on federal
+    Schedule 1 line 6; the printed line 5 instruction points to Schedule 1 line 11, which reports educator expenses.
 - id: us-mt:tanf-student-earnings-at-age-18
   program: tanf
   years:
@@ -25632,6 +25943,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11546
   state: unreviewed
   note: The manual also covers lawfully residing relatives of qualified alien service members.
+- id: us-va:tanf-adjusted-compact-resident
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does a Compact of Free Association resident who becomes a permanent resident keep the exemption from the Virginia TANF five-year wait?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. §§ 1613(b)(3) and 1612(b)(2)(G)
+    url: https://uscode.house.gov/us/usc/t8/s1613/#b-3
+  - kind: manual
+    citation: VDSS TANF Manual Chapter 200, 201.7 A.3
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=30
+  readings:
+    statute: The exemption covers a person who lawfully resides in a State in accordance with the Compacts. The text does not address a later change to permanent residence.
+    other: The manual evaluates a person who becomes a permanent resident under the original status. Its list of statuses does not name Compact residents.
+  example: In January 2026 a 10-year-old in Arlington entered under the Compacts two years earlier and became a permanent resident in 2026. With no income the original status yields $489 for parent and child. A new five-year wait yields $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_child_immigration_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13245
+  state: unreviewed
 - id: us-va:eap-cooling-subsidized-heat-in-rent
   program: liheap
   years:
@@ -29698,6 +30033,60 @@ candidates:
     the section 63(c)(5)(A) amount alone, with no addition for age or blindness (tax_unit_is_required_to_file.py,
     statutory_joint_test). Other filing statuses, and every return from 2026, keep Table 2's addition. Register the
     entry and add the marker once #10297 is on main."
+- id: us:filing-married-dependents-joint-social-security
+  program: income-tax
+  years:
+    from: 2018
+    to: 2025
+    type: tax
+  question: When two married dependents share a home and file nothing, does the section 6012(f)(2) test count Social Security with the $32,000 base of a joint return or with the zero base of a married person who doesn't file a joint return?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 86(c)(1)(B) and (C)
+    url: https://www.law.cornell.edu/uscode/text/26/86#c_1
+  - kind: statute
+    citation: 26 U.S.C. 6012(f)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/6012#f
+  - kind: guidance
+    citation: IRS Publication 501 (2025), Table 1, note **
+    url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=2
+  readings:
+    statute: Section 86(c)(1)(C) gives a zero base to a married person who "does not file a joint return" and lives with the spouse. Read by the letter, that includes a couple that files nothing. Section 6012(f)(2)(A) compares the couple's combined gross income with the deduction of a joint return, whose base is $32,000. Neither section says which base applies in that test.
+    other: Publication 501 leaves Social Security out of gross income unless the person files a separate return and lived with the spouse, or half of the benefits plus other gross income and tax-exempt interest is above $32,000 on a joint return.
+  example: In 2025 two married dependents aged 70 and 68 have $6,000 of Social Security each and no other income. On a joint return $0 is taxable, and neither must file. With the zero base $2,550 is taxable for each, and the total of $5,100 is above their joint deduction of $4,550, so both must file.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_person_is_required_to_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13382
+  state: open
+  note: PE-US follows Publication 501. Section 6012(f)(2) is one exception for all married people and compares their income with the deduction of a joint return, so PE-US uses the joint base. Publication 501 doesn't say which base a couple that files nothing has. The filing test for a joint return (tax_unit_is_required_to_file_under_section_6012.py) uses the same base. A dependent who must file still has the zero base on their own separate return.
+- id: us:filing-married-dependents-combined-income
+  program: income-tax
+  years:
+    from: 2018
+    to: 2025
+    type: tax
+  question: Is a married dependent whose spouse can also be claimed tested on the couple's combined gross income, or alone?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 6012(f)(2)(A)
+    url: https://www.law.cornell.edu/uscode/text/26/6012#f
+  - kind: guidance
+    citation: IRS Publication 501 (2025), Table 2 (Chart B of the Form 1040 instructions)
+    url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4
+  readings:
+    statute: Section 6012(f)(2)(A) compares the gross income of both spouses with the standard deduction of their joint return. It has no separate limit for one spouse's earned income.
+    other: Table 2 tests each married dependent alone. For 2025 a dependent under 65 who isn't blind must file with earned income above $15,750, or with gross income above the larger of $1,350 and earned income (up to $15,300) plus $450.
+  example: In 2025 one spouse has $3,200 of wages and the other $451 of interest. Under the statute both must file ($3,651 is above $3,650), and under Table 2 neither. If one has $16,000 of wages and the other no income, neither must file under the statute ($16,000 is below $16,450), and the first must under Table 2.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_person_is_required_to_file.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13382
+  state: open
 - id: us:filing-requirement-2026-statute-over-chart-b
   program: income-tax
   years:
@@ -33757,6 +34146,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
   note: Codified Arizona regulation incorporating federal SSI methodology governs over agency manual text. The screen allows net self-employment losses to offset other earned income under A.A.C. R9-28-408 and 20 C.F.R. section 416.1111(b).
+- id: us-az:tanf-student-completion-before-19
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Must an 18-year-old cash assistance student be expected to finish before their 19th birthday?
+  sources:
+  - kind: statute
+    citation: A.R.S. section 46-101(8)
+    url: https://www.azleg.gov/ars/46/00101.htm
+  - kind: manual
+    citation: Arizona Cash and Nutrition Assistance Policy Manual FAA3.D05, Full-time Students
+    url: https://dbmefaapolicy.azdes.gov/FAA3/CA_Student_Criteria.html
+  readings:
+    statute: The student must reasonably be expected to complete the program before turning 19.
+    other: The criteria list allows expected completion before or during the month the student turns 19.
+  example: An 18-year-old student who turns 19 on November 5 and is expected to graduate on November 20 fails the statutory completion test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11505
+  state: ruled
 - id: us-tn:medicaid-ltss-declined-csrma-initial-resources
   program: medicaid-ltss
   years:
@@ -36349,7 +36762,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11546
   state: unreviewed
-  note: The current formula already uses the statute. A project lead determination is pending.
+  note: The formula follows the statute since PR 11546, which added the full-time condition. A project lead determination is pending.
 - id: us-pa:medicaid-ltss-post65-blind-work-expenses-ssi-history
   program: medicaid-ltss
   years:
@@ -41303,25 +41716,59 @@ candidates:
     type: calendar
   question: Which monthly grant adjustment applies to Illinois AABD community budgets from January 2026?
   sources:
+  - kind: statute
+    citation: 305 ILCS 5/3-5, Amount of aid
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-5.html
+  - kind: statute
+    citation: 305 ILCS 5/3-1.2(a), Need
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-1.2.html
+  - kind: statute
+    citation: 305 ILCS 5/3-13(b), state supplement to SSI
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-13.html
   - kind: regulation
     citation: 89 Ill. Adm. Code 113.253(a) and (b), August 2025 source note
     url: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) with $735.90, copy archived July 17, 2024
+    url: https://web.archive.org/web/20240717234742/https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) with $764.90, copy archived March 1, 2025
+    url: https://web.archive.org/web/20250301130704/https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253, dates of the amendments of 2013 to 2024
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.253
   - kind: guidance
     citation: "IDHS MR #26.02, Grant Adjustment Increase"
     url: https://www.dhs.state.il.us/page.aspx?item=174668
+  - kind: manual
+    citation: IDHS WAG 25-06-01, AABD Grant Adjustment Changes, line for 01/01/2026-12/31/2026
+    url: https://www.dhs.state.il.us/page.aspx?item=19812
+  - kind: manual
+    citation: IDHS PM 11-01-07, Grant Adjustment, $851.90 for January 2027 and after
+    url: https://www.dhs.state.il.us/page.aspx?item=15948
+  - kind: manual
+    citation: IDHS WAG 11-01-07, Grant Adjustment, $851.90 effective January 1, 2027
+    url: https://www.dhs.state.il.us/page.aspx?item=15949
+  - kind: manual
+    citation: IDHS PM 11-01-07, $764.90 for January 2024 and after, copy archived February 29, 2024
+    url: https://web.archive.org/web/20240229162022/https://www.dhs.state.il.us/page.aspx?item=15948
+  - kind: manual
+    citation: IDHS PM 11-01-07, $788.90 for January 2025 and after, copy archived January 25, 2025
+    url: https://web.archive.org/web/20250125002716/https://www.dhs.state.il.us/page.aspx?item=15948
   readings:
-    regulation: The published August 2025 text lists $788.90.
-    other: IDHS implemented $816.90 on January 1, 2026.
+    statute: The statute names no dollar amount and no yearly increase. Section 3-5 promises "a grant in the amount established by Department regulation", and section 3-1.2(a) measures need by "the grant amount established by Department regulation". Both point to the printed figure. Section 3-13(b) says that the amounts of the state supplement "shall be established by the Director of the Illinois Department", which points to the department's figure, but "in a manner consistent with the other provisions of this Article III".
+    regulation: The text in force, last amended effective August 29, 2025, lists $788.90, the amount that IDHS lists from January 1, 2025. It says that the adjustment "ensures that the amount of the SSI increase from July 1977 and later will be available to clients", and gives no formula for later years.
+    other: IDHS raised the amount by $28 to $816.90 on January 1, 2026, and its table of past amounts lists $816.90 for all of 2026. Its manual gives $851.90 from January 1, 2027. The manual says that the adjustment "is adjusted whenever there is an SSI benefit increase".
   example: With a $57.25 personal allowance and no shelter or utility costs, monthly need is $846.15 or $874.15. For spouses with $902.15 and $800 of countable income, diversion leaves $0 or $46.15 of cash.
   pe_us:
-    follows: unknown
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/states/il/dhs/aabd/payment/grant_amount.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11458
     - https://github.com/PolicyEngine/policyengine-us/pull/10086
-  state: unreviewed
-  note: The model carries the 2025 rate forward. The review of PR 11458 reports both amounts. Verify the current regulation and implementation date before resolving the difference.
+  state: ruled
+  note: Settled in December 2026 for the department's amounts, $816.90 for 2026 and $851.90 from January 2027. A strict reading of sections 3-5 and 3-1.2(a) would keep the printed $788.90. It is not taken, because $788.90 is the department's amount for 2025 and cannot pass on the SSI increases of 2026 and 2027, which section 113.253(a) gives as the purpose of the adjustment. The state's site showed no 2026 amendment on December 27, 2026. The rule has followed the department late in every year since 2018. The IDHS table starts each amount on January 1, and the amendments of 2018 to 2025 took effect between April 26 and August 29. The manual already showed $764.90 on February 29, 2024, and the rule printed $735.90 until its amendment of July 3, 2024. The manual showed $788.90 on January 25, 2025, and the rule printed $764.90 until its amendment of August 29, 2025. The model's amounts for 2018 to 2025 start in January, as in the IDHS table. The 2026 step of $28 is one dollar more than the SSI step of $27 ($967 to $994), so the purpose of the rule alone would give $815.90, and the exact figure is the department's. The steps of 2019 to 2025 and the 2027 step of $35 equal the SSI steps.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
