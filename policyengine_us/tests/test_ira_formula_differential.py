@@ -106,6 +106,8 @@ def formula(path, variable):
         "add": lambda person, period, names: sum(
             person(name, period) for name in names
         ),
+        # No reform repeals a deduction here.
+        "above_the_line": lambda parameters, period, deductions: deductions,
         # These stubs carry desired contributions only, so no actual
         # contribution is supplied as an input.
         "supplied_ira_contributions": lambda person, period: {

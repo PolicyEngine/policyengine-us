@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class mi_ui_weekly_benefit_amount(Variable):
@@ -21,5 +22,9 @@ class mi_ui_weekly_benefit_amount(Variable):
         p = parameters(period).gov.states.mi.uia.unemployment_insurance.wba
         high_quarter_wages = max_(person("mi_ui_high_quarter_wages", period), 0)
         allowance = person("mi_ui_dependent_allowance", period)
-        raw_wba = high_quarter_wages * p.high_quarter_wages_rate + allowance
+        # Work in whole cents before taking a percentage and rounding down.
+        wages_cents = whole_cents(high_quarter_wages)
+        allowance_cents = whole_cents(allowance)
+        raw_cents = wages_cents * p.high_quarter_wages_rate + allowance_cents
+        raw_wba = np.round(raw_cents, 6) / 100
         return np.floor(min_(raw_wba, p.max_amount))

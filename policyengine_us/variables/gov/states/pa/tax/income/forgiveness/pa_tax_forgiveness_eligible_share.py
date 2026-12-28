@@ -55,7 +55,7 @@ class pa_tax_forgiveness_eligible_share(Variable):
         # explain all of line 10. Keep the existing share for pooled amounts.
         if not has_input_for_period(tax_unit.simulation, "pa_tax_deductions", period):
             income = person("pa_separate_taxable_income", period)
-            payments = person("pa_529_plan_deduction_person", period)
+            payments = person("pa_tax_deductions_person", period)
             allowed = min_(income, payments) * filer
             attributed = tax_unit.sum(allowed)
             separate = tax_unit("pa_separate_incomes_available", period)

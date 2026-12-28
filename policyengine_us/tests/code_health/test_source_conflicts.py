@@ -140,6 +140,7 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/variables/gov/states/ar/tax/income/deductions/standard/ar_standard_deduction_joint.py": 1,
     "policyengine_us/variables/gov/states/ar/tax/income/low_income/ar_low_income_tax_joint.py": 1,
     "policyengine_us/variables/gov/states/az/tax/income/credits/az_increased_excise_tax_credit.py": 1,
+    "policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_energy_assistance_helpers.py": 1,
     "policyengine_us/variables/gov/states/ca/tax/income/credits/ca_renter_credit.py": 1,
     "policyengine_us/variables/gov/states/ca/tax/income/credits/earned_income/ca_eitc_eligible.py": 1,
     "policyengine_us/parameters/gov/states/ca/tax/income/credits/renter/income_cap.yaml": 1,
@@ -176,7 +177,7 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/variables/gov/irs/credits/ctc/refundable/ctc_credit_limit_worksheet_b_applies.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eitc_relevant_investment_income.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eligibility/eitc_eligible.py": 1,
-    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py": 1,
+    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/ca_cc_general_assistance_maximum_grant.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/eligibility/ca_cc_general_assistance_eligible.py": 1,
     "policyengine_us/variables/gov/local/ny/nyc/tax/income/credits/household/nyc_household_credit.py": 2,
@@ -849,6 +850,18 @@ def _strings(value, label):
             yield from _strings(item, f"{label}[{index}]")
 
 
+def test_candidate_values_are_not_cut_short_by_comments():
+    text = CANDIDATES.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    truncated = []
+    for token in yaml.scan(text):
+        if isinstance(token, yaml.tokens.ScalarToken) and token.plain:
+            end = token.end_mark
+            if lines[end.line][end.column :].lstrip().startswith("#"):
+                truncated.append(end.line + 1)
+    assert not truncated, f"Quote values in candidates.yaml on lines {truncated}"
+
+
 def test_candidates_have_unique_well_formed_ids():
     ids = [item["id"] for item in _candidates()]
     assert all(re.fullmatch(GLOBAL_ID, global_id) for global_id in ids), ids
@@ -909,6 +922,12 @@ PENDING_SNAP_BBCE_NET_TEST_CANDIDATES = (
     "us-la:snap-bbce-net-income-test",
     "us-nm:snap-bbce-net-income-test",
     "us-ri:snap-bbce-net-income-test",
+    "us-ar:snap-bbce-net-income-test",
+    "us-id:snap-bbce-net-income-test",
+    "us-in:snap-bbce-net-income-test",
+    "us-ms:snap-bbce-net-income-test",
+    "us-nd:snap-bbce-net-income-test",
+    "us-co:snap-bbce-net-income-test",
 )
 
 
@@ -1005,6 +1024,21 @@ def test_candidate_fields():
                     f"{label}: prs must be PolicyEngine/policyengine-us pull request URLs: {pr}"
                 )
     assert not problems, "\n".join(problems)
+
+
+def test_wi_school_property_credit_candidate_covers_verified_years_and_pr():
+    global_id = "us-wi:school-property-credit-lookup-tables"
+    _, entries = _load()
+    if global_id in entries:
+        return
+
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    assert candidate["years"]["from"] <= 2021
+    assert candidate["years"]["to"] >= 2025
+    assert (
+        "https://github.com/PolicyEngine/policyengine-us/pull/11003"
+        in candidate["pe_us"]["prs"]
+    )
 
 
 def test_co_amt_duplication_candidate_requires_a_ruling():

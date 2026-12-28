@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.parameters import add_to_list_parameter
+from policyengine_us.tools.parameters import (
+    add_to_list_parameter,
+    remove_from_list_parameter,
+)
 
 
 def create_ecpa_only() -> Reform:
@@ -93,29 +96,15 @@ def create_ecpa_only() -> Reform:
         household = parameters.gov.household
         add_to_list_parameter(household.household_benefits, ["ecpa_child_benefit"])
         add_to_list_parameter(household.spm_unit_benefits, ["ecpa_child_benefit"])
+        # The filer and adult dependent credits replace the EITC and the
+        # refundable CTC. Every formula that needs the credits a filer is paid
+        # reads this list, other reforms' formulas included.
+        refundable = parameters.gov.irs.credits.refundable
+        remove_from_list_parameter(refundable, ["eitc", "refundable_ctc"])
+        add_to_list_parameter(
+            refundable, ["ecpa_filer_credit", "ecpa_adult_dependent_credit"]
+        )
         return parameters
-
-    class income_tax_refundable_credits(Variable):
-        value_type = float
-        entity = TaxUnit
-        definition_period = YEAR
-        label = "federal refundable income tax credits"
-        unit = USD
-
-        def formula(tax_unit, period, parameters):
-            # Get standard refundable credits, excluding EITC and refundable CTC (ECPA replaces them)
-            standard_credits = parameters(period).gov.irs.credits.refundable
-
-            CREDITS = [
-                c for c in standard_credits if c not in ["eitc", "refundable_ctc"]
-            ]
-
-            base_credits = add(tax_unit, period, CREDITS) if CREDITS else 0
-
-            # Add ECPA credits
-            ecpa_filer = tax_unit("ecpa_filer_credit", period)
-            ecpa_adult_dep = add(tax_unit, period, ["ecpa_adult_dependent_credit"])
-            return base_credits + ecpa_filer + ecpa_adult_dep
 
     class income_tax_non_refundable_credits(Variable):
         value_type = float
@@ -140,7 +129,6 @@ def create_ecpa_only() -> Reform:
             self.update_variable(ecpa_child_benefit)
             self.update_variable(ecpa_adult_dependent_credit)
             self.update_variable(ecpa_filer_credit)
-            self.update_variable(income_tax_refundable_credits)
             self.update_variable(income_tax_non_refundable_credits)
             self.modify_parameters(modify_parameters)
 
