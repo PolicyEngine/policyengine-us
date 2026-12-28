@@ -909,3 +909,15 @@
     snap_utility_allowance_type: IUA
     snap_individual_utility_allowance:
       2026-01: 0
+
+- name: Colorado's projected phone allowance rounds up for fiscal 2028
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: IUA
+    snap_utility_region_str: CO
+    phone_expense: 600
+  output:
+    # 100 * 342.578 / 333.952 = 102.58, rounded to $103.
+    snap_individual_utility_allowance:
+      2027-10: 103

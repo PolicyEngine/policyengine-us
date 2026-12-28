@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_protective_care_category import (
+    in_approved_protective_care_group,
+)
 
 
 class il_ccap_eligible(Variable):
@@ -7,12 +10,34 @@ class il_ccap_eligible(Variable):
     label = "Eligible for Illinois Child Care Assistance Program (CCAP)"
     definition_period = MONTH
     defined_for = StateCode.IL
-    reference = "https://www.dhs.state.il.us/page.aspx?item=104995"
+    reference = (
+        "https://www.dhs.state.il.us/page.aspx?item=104995",
+        "https://www.ecfr.gov/current/title-45/section-98.20#p-98.20(a)(2)(ii)",
+        # PDF pages 24-25, section 2.2.6.
+        "https://idec.illinois.gov/content/dam/soi/en/web/idec/documents/policies/ACF-118%20CCDF%20FFY%202025-2027%20For%20Illinois%20Amend%202.pdf#page=24",
+        "https://www.dhs.state.il.us/page.aspx?item=145161",
+    )
 
     def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.il.dhs.ccap.eligibility
         income_eligible = spm_unit("il_ccap_income_eligible", period)
         has_eligible_child = add(spm_unit, period, ["il_ccap_eligible_child"]) > 0
+
+        protective = in_approved_protective_care_group(spm_unit, period, parameters)
+
+        assets = spm_unit("il_ccap_family_assets", period)
+        limit = parameters(period).gov.hhs.ccdf.asset_limit
+        assets_eligible = where(
+            p.asset_limit_applies,
+            (assets <= limit) | spm_unit("il_ccap_asset_waiver", period),
+            True,
+        )
+
         parent_meets_working_requirements = spm_unit(
             "il_ccap_parent_meets_working_requirements", period
         )
-        return income_eligible & has_eligible_child & parent_meets_working_requirements
+        activity_eligible = parent_meets_working_requirements | spm_unit(
+            "il_ccap_homeless_activity_exempt", period
+        )
+        ordinary = income_eligible & assets_eligible & activity_eligible
+        return has_eligible_child & (protective | ordinary)

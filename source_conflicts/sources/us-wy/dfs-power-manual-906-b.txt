@@ -1,0 +1,8 @@
+Source: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+Retrieved: 2026-11-30
+Native source SHA256: 335e76b7e557af0eb710dc7bb4d135c75e43b12c96c0e9fcae09b3e7b1863000
+Extraction: Python HTMLParser, text of unpaginated §906.B.1–2, with whitespace normalized.
+
+B. Apply the following earned income disregards when determining the benefit level for the POWER program:
+1. Disregard a flat amount of $600 from the gross earned income of a stepparent, each eligible working applicant or recipient in a two (2) parent assistance unit, single parent assistance unit or caretaker relative included in the performance payment;
+2. Disregard a flat amount of $1200 from the gross earned income of an eligible married couple applying for or receiving POWER with a child in common regardless of the number of employed individuals; and

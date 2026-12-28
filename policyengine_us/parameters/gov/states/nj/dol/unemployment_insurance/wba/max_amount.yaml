@@ -7,6 +7,9 @@ values:
   # NJDOL publishes the result for claims commencing on or after January 1:
   # 2026 rests on the $1,598.66 average weekly wage for 2024
   # (1,598.66 x 17/30 = 905.91, rounded down to $905).
+  # Preserve the previous fallback for unverified years before 2024.
+  0000-01-01: 875
+  2024-01-01: 854
   2025-01-01: 875
   2026-01-01: 905
   2027-01-01: 937
@@ -18,6 +21,10 @@ metadata:
   reference:
     - title: N.J.S.A. 43:21-3(c)(1) and (c)(3)
       href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm
+    - title: NJ Department of Labor - 2024 UI Benefit Rates
+      href: https://www.nj.gov/labor/lwdhome/press/2023/20231227_minimumwage.shtml
+    - title: NJ Department of Labor - 2025 UI Benefit Rates
+      href: https://www.nj.gov/labor/lwdhome/press/2024/20241217_new_benefit_rates.shtml
     - title: NJDOL rate information, contributions, and due dates
       href: https://www.nj.gov/labor/ea/employer-services/rate-info/
     - title: NJDOL, New Benefit Rates for 2026 (December 29, 2025)
