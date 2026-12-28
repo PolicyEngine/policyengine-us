@@ -8,10 +8,8 @@ class in_civil_service_annuity_deduction(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "Schedule 2 code 601. A surviving spouse has no age requirement. No "
-        "input splits a person's own federal annuity from a survivor annuity, "
-        "so a surviving spouse's whole taxable federal pension is treated as "
-        "a survivor annuity."
+        "Schedule 2 code 601. Only the survivor portion of the annuity is "
+        "exempt from the age requirement for a surviving spouse."
     )
     reference = (
         "https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-3.7",
@@ -32,7 +30,6 @@ class in_civil_service_annuity_deduction(Variable):
         # IC 6-3-2-3.7(b): the age test does not apply to the annuitant's
         # surviving spouse.
         surviving_spouse = person("is_surviving_spouse", period)
-        meets_age = (age >= p.min_age) | surviving_spouse
         # IC 6-3-2-3.7 allows a deduction for a federal civil service annuity
         # included in federal AGI, up to $16,000 per qualifying individual (age
         # 62+ or a surviving spouse),
@@ -44,9 +41,16 @@ class in_civil_service_annuity_deduction(Variable):
             person("taxable_federal_pension_income", period),
             person("taxable_public_pension_income", period),
         )
+        survivor = person("in_civil_service_survivor_annuity", period)
+        survivor_amount = where(
+            survivor < 0, qualifying_annuity, min_(survivor, qualifying_annuity)
+        )
+        qualifying_annuity = where(
+            age >= p.min_age, qualifying_annuity, surviving_spouse * survivor_amount
+        )
         ss_and_rr = person("social_security", period) + person(
             "railroad_benefits", period
         )
         capped_annuity = min_(qualifying_annuity, p.cap)
-        person_deduction = meets_age * max_(0, capped_annuity - ss_and_rr)
+        person_deduction = max_(0, capped_annuity - ss_and_rr)
         return tax_unit.sum(person_deduction)

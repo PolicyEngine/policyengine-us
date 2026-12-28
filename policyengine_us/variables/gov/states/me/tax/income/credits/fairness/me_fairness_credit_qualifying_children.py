@@ -46,13 +46,7 @@ class me_fairness_credit_qualifying_children(Variable):
         # the Child Tax Credit SSN rule (IRC 24(h)(4)(C)), or an older
         # dependent. The dependent and the filer still need a TIN (IRC 24(e)).
         # The credit for other dependents starts in 2018, so earlier years
-        # count only Child Tax Credit children. A return on which a filer can
-        # be claimed as a dependent has no dependents (IRC 152(b)(1)).
-        # ctc_individual_maximum applies that test already, but a reform of the
-        # federal credit can drop it, and Maine reads the Code as of December
-        # 31, 2025 (36 MRSA 111(1-A)).
-        section_24_amount = person("ctc_individual_maximum", period)
-        filer_is_dependent = tax_unit(
-            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
-        )
-        return tax_unit.sum(section_24_amount > 0) * ~filer_is_dependent
+        # count only Child Tax Credit children. me_section_24_dependent tests
+        # who qualifies, not the federal dollar amounts, because Maine reads
+        # the Code as of December 31, 2025 (36 MRSA 111(1-A)).
+        return tax_unit.sum(person("me_section_24_dependent", period))

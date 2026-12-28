@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_core.periods import period as period_
 from policyengine_core.periods import instant
 import numpy as np
@@ -39,7 +40,11 @@ def create_afa_other_dependent_credit() -> Reform:
                 "is_dependent_elsewhere_without_filing_exception", period
             )
             has_eligible_filer = person.tax_unit.any(filer & ~specified_child_elsewhere)
-            return under_age_limit & person("has_tin", period) & has_eligible_filer
+            return (
+                under_age_limit
+                & has_taxpayer_number(person, period)
+                & has_eligible_filer
+            )
 
     class ctc_individual_maximum(Variable):
         value_type = float
@@ -50,8 +55,8 @@ def create_afa_other_dependent_credit() -> Reform:
             "What the American Family Act's two credits allow for this person "
             "before the income limits. Utah counts the people for whom the "
             "filer gets a federal credit under the law in force, so it follows "
-            "the bill. Maine reads this too, but keeps the tax code's own rule on "
-            "filers who can be claimed as dependents."
+            "the bill. Maine tests who qualifies under section 24 instead of "
+            "reading these amounts."
         )
         definition_period = YEAR
         reference = (
@@ -119,7 +124,7 @@ def create_afa_other_dependent_credit() -> Reform:
             age = person("age", period)
             is_child = p.ctc.amount.multiplier.calc(age) > 0
             is_adult_dependent = ~is_child & is_dependent
-            has_tin = person("has_tin", period)
+            has_tin = has_taxpayer_number(person, period)
             # Section 24B(c) takes section 152's dependents, and under IRC
             # 152(b)(1) a filer whom someone else can claim has none.
             filer_is_dependent = person.tax_unit(

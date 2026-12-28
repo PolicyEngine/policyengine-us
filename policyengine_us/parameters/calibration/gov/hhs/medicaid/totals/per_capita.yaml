@@ -9,8 +9,8 @@ metadata:
   reference:
   # National fallback per-enrollee benefit spending by eligibility group
   # (Exhibit 21 national benefit spending divided by Exhibit 14 ever-enrolled
-  # counts, matching the state spending/enrollment ratio definition used by
-  # calculate_per_capita_cost). FY 2022 from MACStats Dec 2024 archive;
+  # counts, matching the ratio of the state spending and enrollment files). No
+  # variable reads this table. FY 2022 from MACStats Dec 2024 archive;
   # FY 2023 from MACStats Feb 2026 and FY 2024 from MACStats Dec 2026
   # (Exhibits 14 & 21). For reference, MACPAC
   # Exhibits 19 & 22 FY 2023 national benefit spending per full-year

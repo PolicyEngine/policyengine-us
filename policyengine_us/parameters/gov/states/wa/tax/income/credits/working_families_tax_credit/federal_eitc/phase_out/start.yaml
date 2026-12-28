@@ -37,12 +37,6 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/rp-15-53.pdf#page=10
     - title: IRS Rev. Proc. 2014-61, section 3.06(1)
       href: https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=10
-    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Feb 2024
-      # 1. Tax Parameters.
-      href: https://www.cbo.gov/system/files/2024-02/53724-2024-02-Tax-Parameters.xlsx
-    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Jan 2025
-      # 1. Tax Parameters.
-      href: https://www.cbo.gov/system/files/2025-01/53724-2025-01-Tax-Parameters.xlsx
 
 
 # Described in IRS data release as "Threshold Phaseout Amount".
@@ -72,15 +66,6 @@ brackets:
         2025-01-01: 10_620
         2026-01-01: 10_860
         2027-01-01: 11_210
-        # CBO forecast.
-        2028-01-01: 11_290
-        2029-01-01: 11_520
-        2030-01-01: 11_740
-        2031-01-01: 11_980
-        2032-01-01: 12_210
-        2033-01-01: 12_460
-        2034-01-01: 12_700
-        2035-01-01: 12_960
       metadata:
         unit: currency-USD
         uprating:
@@ -108,15 +93,6 @@ brackets:
         2025-01-01: 23_350
         2026-01-01: 23_890
         2027-01-01: 24_660
-        # CBO forecast.
-        2028-01-01: 24_830
-        2029-01-01: 25_320
-        2030-01-01: 25_820
-        2031-01-01: 26_340
-        2032-01-01: 26_860
-        2033-01-01: 27_390
-        2034-01-01: 27_930
-        2035-01-01: 28_490
       metadata:
         unit: currency-USD
         uprating:
@@ -144,15 +120,6 @@ brackets:
         2025-01-01: 23_350
         2026-01-01: 23_890
         2027-01-01: 24_660
-        # CBO forecast.
-        2028-01-01: 24_830
-        2029-01-01: 25_320
-        2030-01-01: 25_820
-        2031-01-01: 26_340
-        2032-01-01: 26_860
-        2033-01-01: 27_390
-        2034-01-01: 27_930
-        2035-01-01: 28_490
       metadata:
         unit: currency-USD
         uprating:
@@ -180,15 +147,6 @@ brackets:
         2025-01-01: 23_350
         2026-01-01: 23_890
         2027-01-01: 24_660
-        # CBO forecast.
-        2028-01-01: 24_830
-        2029-01-01: 25_320
-        2030-01-01: 25_820
-        2031-01-01: 26_340
-        2032-01-01: 26_860
-        2033-01-01: 27_390
-        2034-01-01: 27_930
-        2035-01-01: 28_490
       metadata:
         unit: currency-USD
         uprating:

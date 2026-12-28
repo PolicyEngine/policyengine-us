@@ -1,6 +1,112 @@
 from policyengine_us.model_api import *
 
 
+def limit_self_employment_tips(person, period, tips):
+    # Keep profits separate so a loss cannot use up another business's tips.
+    schedule_c = person("self_employment_income", period)
+    sstb = person("sstb_self_employment_income", period)
+    farm = person("farm_operations_income", period)
+    partnership = person("partnership_income", period)
+    s_corp = person("s_corp_income", period)
+    combined = person("partnership_s_corp_income", period)
+    earnings = person("partnership_self_employment_net_earnings", period)
+    # Net profit is the Schedule E amount (Form 1040 instructions, page 104).
+    # Candidate: us:qualified-tips-partner-statement
+    # The combined amount and K-1 earnings can describe the same income.
+    # Prefer separate amounts, then the total, then earnings alone.
+    pass_through = where(
+        (partnership != 0) | (s_corp != 0),
+        max_(0, partnership) + max_(0, s_corp),
+        max_(0, where(combined != 0, combined, earnings)),
+    )
+    profit = max_(0, schedule_c) + max_(0, sstb) + max_(0, farm) + pass_through
+    deductions = add(
+        person,
+        period,
+        [
+            "self_employment_tax_ald_person",
+            "self_employed_health_insurance_ald_person",
+            "self_employed_pension_contribution_ald_person",
+        ],
+    )
+    # Section 224(c) tests each business alone, but these inputs don't say which
+    # business paid the tips, so several businesses share one limit. With the
+    # split, an entered reported_qualified_business_tips replaces it.
+    after_limits = person("reported_qualified_business_tips", period)
+    reported = person("self_employment_tip_income", period)
+    # A partnership's statement cannot support a partner's deduction under
+    # section 224(a). With only an S corporation loss and evidence of a
+    # partnership, keep the ordinary limit even if a positive amount was entered.
+    partnership_only = (
+        (s_corp < 0) & ((earnings > 0) | (combined > s_corp)) & (profit == 0)
+    )
+    after_limits = where(partnership_only, 0, after_limits)
+    net_income = where(
+        (after_limits >= 0) & (reported >= 0),
+        after_limits,
+        max_(0, profit - deductions),
+    )
+
+    # With no reported split, assign as much as possible to wages first.
+    has_business = person("is_self_employed", period) | np.any(
+        [
+            amount != 0
+            for amount in (
+                schedule_c,
+                sstb,
+                farm,
+                partnership,
+                s_corp,
+                combined,
+                earnings,
+            )
+        ],
+        axis=0,
+    )
+    wages = max_(0, person("employment_income", period))
+    business_tips = where(
+        reported >= 0,
+        min_(reported, tips),
+        where(has_business, max_(0, tips - wages), 0),
+    )
+    limited_tips = tips - max_(0, business_tips - net_income)
+    # Without the split, the entry shows how many business tips count, but not
+    # whether a job paid the others. So it can raise the result, not lower it.
+    return max_(limited_tips, min_(after_limits, tips))
+
+
+def qualified_tips(person, period, parameters):
+    """Tips in a listed occupation, before the business income limit.
+
+    26 U.S.C. 224(d)(2)(B) looks at the business in which a person receives the
+    tips. Profit from the person's own specified service business therefore
+    does not identify the employer. Use the occupation group only for the
+    employee portion when the requirement has not been entered.
+    """
+    requirement = "tip_income_deduction_occupation_requirement_met"
+    tips = person("tip_income", period)
+    reported = person("self_employment_tip_income", period)
+    after_limits = person("reported_qualified_business_tips", period)
+    employee_tips = where(reported >= 0, max_(0, tips - reported), 0)
+    other_business_tips = min_(tips - employee_tips, max_(0, after_limits))
+    # Candidate: us:qualified-tips-employer
+    # Notice 2025-69 offers broader relief. An explicit true selects it.
+    code = person("treasury_tipped_occupation_code", period)
+    groups = parameters(period).gov.irs.deductions.tip_income.employee_occupation_groups
+    employee_tips = employee_tips * np.isin(code, groups)
+    only_own_business_is_sstb = (
+        (code > 0)
+        & (person("sstb_self_employment_income", period) > 0)
+        & ~person("business_is_sstb", period)
+        & (not has_input_for_period(person.simulation, requirement, period))
+    )
+    return where(
+        person(requirement, period),
+        tips,
+        (employee_tips + other_business_tips) * only_own_business_is_sstb,
+    )
+
+
 def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     """Compute the qualified tips deduction using the supplied modified AGI."""
     # Section 224 applies to taxable years beginning after December 31,
@@ -10,9 +116,6 @@ def compute_tip_income_deduction(tax_unit, period, parameters, magi):
         return 0
     person = tax_unit.members
     tip_income = person("tip_income", period)
-    occupation_requirement_met = person(
-        "tip_income_deduction_occupation_requirement_met", period
-    )
     filing_status = tax_unit("filing_status", period)
     p = parameters(period).gov.irs.deductions.tip_income
     start = p.phase_out.start[filing_status]
@@ -21,7 +124,10 @@ def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     # 1-A, line 11, drops any fraction of a $1,000 increment.
     increments = np.floor(magi_excess / p.phase_out.increment)
     phase_out_amount = increments * p.phase_out.increment * p.phase_out.rate
-    qualified_tip_income = tip_income * occupation_requirement_met
+    limited_tips = limit_self_employment_tips(person, period, tip_income)
+    qualified_tip_income = min_(
+        limited_tips, qualified_tips(person, period, parameters)
+    )
     # 26 U.S.C. 224(e)(1): only tips received by a filer with a valid SSN
     # count. Dependents' tips belong on their own returns.
     eligible_person = person("tip_income_deduction_eligible_person", period)
@@ -45,7 +151,11 @@ class tip_income_deduction(Variable):
     defined_for = "tip_income_deduction_ssn_requirement_met"
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/224",
-        "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf#page=1",
+        "https://www.law.cornell.edu/uscode/text/26/224#c",
+        "https://www.law.cornell.edu/uscode/text/26/224#d_2_B",
+        "https://www.ecfr.gov/current/title-26/section-1.224-1#p-1.224-1(e)",
+        "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf#page=1",
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=104",
     )
 
     def formula(tax_unit, period, parameters):
