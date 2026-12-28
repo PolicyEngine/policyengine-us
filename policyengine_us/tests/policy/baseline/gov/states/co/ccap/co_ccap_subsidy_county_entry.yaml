@@ -458,7 +458,7 @@
   input:
     # A $100 monthly guideline makes each percentage the dollar limit.
     # Test that exact limit and a cent above it for each county in table order by tier.
-    state_code: [
+    state_code: {2024: [
       CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO,
       CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO,
       CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO,
@@ -467,8 +467,8 @@
       CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO,
       CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO,
       CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO,
-    ]
-    county_str: [
+    ]}
+    county_str: {2024: [
       ALAMOSA_COUNTY_CO, ALAMOSA_COUNTY_CO,
       ARCHULETA_COUNTY_CO, ARCHULETA_COUNTY_CO,
       BACA_COUNTY_CO, BACA_COUNTY_CO,
@@ -533,7 +533,7 @@
       SUMMIT_COUNTY_CO, SUMMIT_COUNTY_CO,
       EAGLE_COUNTY_CO, EAGLE_COUNTY_CO,
       PITKIN_COUNTY_CO, PITKIN_COUNTY_CO,
-    ]
+    ]}
     co_ccap_fpg: [
       100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
       100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
