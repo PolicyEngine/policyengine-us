@@ -1,18 +1,18 @@
 # Tests for Feb 2024+ resource limits ($12,000)
 - name: Case 1, assets at $12,000 resource limit.
-  period: 2025
+  period: 2025-01
   input:
     state_code: WA
-    bank_account_assets: 12_000
+    bank_account_assets: {"2025": 12_000}
   output:
     # Resource limit: $12,000 (Feb 2024+)
     wa_tanf_resources_eligible: true
 
 - name: Case 2, assets above $12,000 resource limit.
-  period: 2025
+  period: 2025-01
   input:
     state_code: WA
-    bank_account_assets: 13_000
+    bank_account_assets: {"2025": 13_000}
   output:
     wa_tanf_resources_eligible: false
 
@@ -21,7 +21,7 @@
   period: 2024-01
   input:
     state_code: WA
-    bank_account_assets: 6_000
+    bank_account_assets: {"2024": 6_000}
   output:
     # Resource limit in Jan 2024: $6,000
     wa_tanf_resources_eligible: true
@@ -30,7 +30,7 @@
   period: 2024-01
   input:
     state_code: WA
-    bank_account_assets: 6_001
+    bank_account_assets: {"2024": 6_001}
   output:
     wa_tanf_resources_eligible: false
 
@@ -38,7 +38,7 @@
   period: 2018-01
   input:
     state_code: WA
-    bank_account_assets: 1_000
+    bank_account_assets: {"2018": 1_000}
   output:
     # Resource limit in 2018: $1,000
     wa_tanf_resources_eligible: true
@@ -47,6 +47,28 @@
   period: 2018-01
   input:
     state_code: WA
-    bank_account_assets: 1_001
+    bank_account_assets: {"2018": 1_001}
   output:
     wa_tanf_resources_eligible: false
+
+- name: Washington applies the 2019 resource limit increase in February.
+  period: 2019-01
+  input:
+    state_code: WA
+    bank_account_assets: {"2019": 5_000}
+  output:
+    # $1,000 < $5,000 <= $6,000.
+    wa_tanf_resources_eligible:
+      2019-01: false
+      2019-02: true
+
+- name: Washington applies the 2024 resource limit increase in February.
+  period: 2024-01
+  input:
+    state_code: WA
+    bank_account_assets: {"2024": 8_000}
+  output:
+    # $6,000 < $8,000 <= $12,000.
+    wa_tanf_resources_eligible:
+      2024-01: false
+      2024-02: true

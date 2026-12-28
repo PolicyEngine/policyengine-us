@@ -1,0 +1,24 @@
+from policyengine_us.model_api import *
+
+
+class il_isbe_reported_age_at_first_birth(Variable):
+    value_type = float
+    entity = Person
+    label = "Reported age in years at first birth for Illinois early childhood programs"
+    definition_period = YEAR
+    default_value = -1
+    documentation = (
+        "Age reported in the parent interview. A negative value means no "
+        "response. The model then estimates it from the oldest child at home "
+        "who can be the parent's own. A child less than 12 years younger "
+        "can't. Enter it when the household can't show the first birth: the "
+        "firstborn lives elsewhere, a child's parent ids name a stepparent, or "
+        "an older child has no parent ids beside younger children who have "
+        "them. For that last case, own_children_in_household or the older "
+        "child's parent id works too. For an adult without an own child at "
+        "home, enter is_parent as false. An entry here replaces the estimate."
+    )
+    reference = (
+        "https://www.isbe.net/Documents/PI-sample-parent-interview-form.pdf#page=4"
+    )
+    defined_for = StateCode.IL

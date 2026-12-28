@@ -1,6 +1,41 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+    income_period,
+)
+
+
+def _source_cents(person, source, when):
+    amounts = person(source, when).astype(np.float64)
+    # Above the float32 cent range, use the original cents when the entered
+    # number still maps to the stored value (e.g. 148,514.04 rounds to .046875).
+    wide = np.spacing(np.abs(amounts).astype(np.float32)) > 0.01
+    if np.any(wide):
+        values = entered_values(person, source, when)
+        if values is not None:
+            for i in np.flatnonzero(wide):
+                value = values[i]
+                if isinstance(value, (float, int)) and np.float32(value) == amounts[i]:
+                    amounts[i] = value
+    return np.rint(amounts * 100)
+
+
+def _within_limit(spm_unit, period, sources, annual_limit):
+    # Remove binary noise in the limit before discarding sub-cent fractions.
+    if has_input_for_period(spm_unit.simulation, "de_poc_countable_income", period):
+        monthly = spm_unit("de_poc_countable_income", period).astype(np.float64)
+        monthly_limit = annual_limit / MONTHS_IN_YEAR
+        return np.rint(monthly * 100) <= np.floor(np.round(monthly_limit * 100, 8))
+
+    person = spm_unit.members
+    total = np.zeros(person.count, dtype=np.float64)
+    for source in sources:
+        when = income_period(person, source, period)
+        cents = _source_cents(person, source, when)
+        total += cents * MONTHS_IN_YEAR if when.unit == MONTH else cents
+    return spm_unit.sum(total) <= np.floor(np.round(annual_limit * 100, 8))
 
 
 class de_poc_income_eligible(Variable):
@@ -30,7 +65,6 @@ class de_poc_income_eligible(Variable):
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.de.dss.poc.income
-        countable_income = spm_unit("de_poc_countable_income", period)
         size = spm_unit("spm_unit_size", period.this_year)
 
         # The October income table uses the poverty guidelines for that year
@@ -56,15 +90,10 @@ class de_poc_income_eligible(Variable):
         fpl_limit = np.floor(monthly_guideline * fpl_rate + 0.5)
 
         state = spm_unit.household("state_code_str", period.this_year)
-        monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
-        # Compare against the federal SMI ceiling at each stage without rounding.
-        smi_limit = monthly_smi * p.smi_rate
+        smi_limit = smi(size, state, period, parameters) * p.smi_rate
+        annual_fpl_limit = fpl_limit * MONTHS_IN_YEAR
         during_authorization = enrolled & ~at_redetermination
         income_limit = where(
-            during_authorization, smi_limit, min_(fpl_limit, smi_limit)
+            during_authorization, smi_limit, min_(annual_fpl_limit, smi_limit)
         )
-        # Recover monthly cents after float32 storage and annual-to-monthly
-        # conversion. Keep fractional cents in the ceiling (e.g. 12,651.196).
-        income_cents = np.rint(countable_income.astype(np.float64) * 100)
-        limit_cents = np.round(income_limit * 100, 8)
-        return income_cents <= limit_cents
+        return _within_limit(spm_unit, period, p.countable_income.sources, income_limit)
