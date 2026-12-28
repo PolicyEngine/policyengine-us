@@ -1082,6 +1082,7 @@
     state_code: CO
     age: 18
     was_in_foster_care: true
+    is_eitc_qualified_youth: true
     employment_income: 1_000
     filing_status: SINGLE
     ssn_card_type: CITIZEN
