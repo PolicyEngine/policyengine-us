@@ -6,6 +6,7 @@ from policyengine_us.model_api import where
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
+    medicaid_in_current_tax_household,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
     medicaid_filer_spouse_sum,
@@ -44,7 +45,7 @@ def medicaid_household_sum(
     # unit joins the unit's tax household, which its dependents and claimants
     # elsewhere share (42 CFR 435.603(f)(2) and (f)(4)).
     tax_household = (
-        person.tax_unit.sum(values)
+        person.tax_unit.sum(values * medicaid_in_current_tax_household(person, period))
         + separate_spouse_values
         + person.tax_unit.sum(medicaid_filer_spouse_sum(person, period, values))
         + medicaid_external_claimed_sum(
