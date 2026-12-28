@@ -88,6 +88,8 @@ class ct_ssp_shelter_allowance(Variable):
             shelter_cost,
         )
         max_allowance = where(
-            cohabiting_spouse, min_(max_allowance, p.married_shelter_cap), max_allowance
+            cohabiting_spouse & (max_allowance[spouse_row] > 0),
+            min_(max_allowance, p.married_shelter_cap),
+            max_allowance,
         )
         return min_(shelter_cost, max_allowance)

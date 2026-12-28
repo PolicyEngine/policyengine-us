@@ -1,0 +1,52 @@
+# UPM 4520.15 C, P-4520.05 and the standards chart of January 1, 2026: SSI $994,
+# or $745.50 for each spouse; personal needs $197.35, or $198.55 for each spouse;
+# disregard $562; shelter up to $400, or $200 in a shared home and for each spouse.
+
+- name: The spouse limit stops while the spouse lives in a Medicaid facility
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: {"2026": 79}, immigration_status: {"2026": CITIZEN}, rent: {"2026": 7_920}}
+      spouse:
+        age: {"2026": 58}
+        immigration_status: {"2026": CITIZEN}
+        ssi_lives_in_medical_treatment_facility: {2026-02: false, 2026-03: true, 2026-10: true, 2026-11: false}
+        ssi_medicaid_pays_majority_of_care: {2026-02: false, 2026-03: true, 2026-10: true, 2026-11: false}
+    marital_units: {m: {members: [renter, spouse]}}
+    tax_units: {t: {members: [renter, spouse]}}
+    spm_units: {s: {members: [renter, spouse]}}
+    households: {h: {members: [renter, spouse], state_code: {"2026": CT}}}
+  output:
+    # At home together: $660 / 2 = $330 each, so $200 each. Alone: min($660, $400).
+    ct_ssp_shelter_allowance:
+      2026-02: [200, 200]
+      2026-03: [400, 0]
+      2026-10: [400, 0]
+      2026-11: [200, 200]
+    # Together, the need is below $994 - $562 = $432.
+    # Alone: $197.35 + $400 - $432 = $165.35.
+    ct_ssp_person:
+      2026-02: [0, 0]
+      2026-03: [165.35, 0]
+      2026-10: [165.35, 0]
+      2026-11: [0, 0]
+
+- name: A renter gets eight months of the supplement while the spouse is in care
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      renter: {age: 79, immigration_status: CITIZEN, rent: 7_920}
+      spouse:
+        age: 58
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: &stay {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: false, 2026-12: false}
+        ssi_medicaid_pays_majority_of_care: *stay
+    marital_units: {m: {members: [renter, spouse]}}
+    tax_units: {t: {members: [renter, spouse]}}
+    spm_units: {s: {members: [renter, spouse]}}
+    households: {h: {members: [renter, spouse], state_code: CT}}
+  output:
+    # 8 * $165.35 = $1,322.80.
+    ct_ssp: 1_322.80
