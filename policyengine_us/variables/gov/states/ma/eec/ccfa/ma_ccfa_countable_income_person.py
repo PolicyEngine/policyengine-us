@@ -15,10 +15,10 @@ def count_may_mean_others(person, year, child):
     """Whether a person's own child count may mean nobody in ``child``.
 
     The count then isn't larger than the number of other people whom it may mean:
-    the person's dependents without parent ids who are young enough. If one of
-    these people, or such an adult with another tax return, reports a child, a
-    grandparent may live here. Such adults are then in the number too, and an
-    is_parent entry without a count may mean only them.
+    the person's dependents, or the filers who claim the person, without parent
+    ids and young enough. If one of these people, or such an adult with another
+    tax return, reports a child, a grandparent may live here. Such adults are then
+    in the number too, and an is_parent entry without a count may mean only them.
     """
     count = person("own_children_in_household", year)
     linked = linked_child_count(person, year)
@@ -35,6 +35,8 @@ def count_may_mean_others(person, year, child):
         candidate = young_enough & other[member]
         same_return = tax_unit[member] == tax_unit
         own_dependent = candidate & dependent[member] & same_return
+        # A filer who claims the person may be the person's child too.
+        own_dependent |= candidate & same_return & dependent & ~dependent[member]
         other_filer = candidate & ~dependent[member] & ~same_return
         dependents += own_dependent
         other_filers += other_filer
