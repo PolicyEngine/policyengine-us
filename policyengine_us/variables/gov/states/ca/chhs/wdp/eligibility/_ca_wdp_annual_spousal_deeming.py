@@ -564,8 +564,10 @@ def _income_limits(person, period, parameters):
     # who are living with a parent, guardian, or relative". Blind children have
     # the standards for blind adults (.253).
     is_blind = person("is_blind", period)
-    is_minor = _dependent_or_at_home(person, period) & (
-        person("age", period) < standard.dependent.age_limit
+    is_minor = (
+        _dependent_or_at_home(person, period)
+        & (person("age", period) < standard.dependent.age_limit)
+        & ~_ssi_is_married(person, period)
     )
     supplement_for_one = select(
         [is_blind, is_minor],

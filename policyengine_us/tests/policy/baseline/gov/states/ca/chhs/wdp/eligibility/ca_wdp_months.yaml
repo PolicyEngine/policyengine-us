@@ -914,3 +914,72 @@
       annual:
         # ($84,000 / 12 - $85) / 2 = $3,457.50 > $3,325.
         ca_wdp_eligible: false
+
+- name: A student with a baby and a married minor each live with a parent
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        is_tax_unit_head: true
+        is_full_time_student: true
+        parent_1_id: 101
+        employment_income: 30000
+        child_support_received: 24000
+        meets_ssi_disability_criteria: true
+      baby:
+        age: 0
+        is_tax_unit_dependent: true
+      mother:
+        person_id: 101
+        age: 45
+        is_tax_unit_head: true
+      married:
+        age: 17
+        is_tax_unit_head: true
+        parent_1_id: 102
+        employment_income: 6000
+        pension_income: 14160
+        meets_ssi_disability_criteria: true
+      spouse:
+        age: 18
+        is_tax_unit_spouse: true
+      parent:
+        person_id: 102
+        age: 45
+        is_tax_unit_head: true
+    marital_units:
+      single:
+        members: [student]
+      infant:
+        members: [baby]
+      older:
+        members: [mother]
+      couple:
+        members: [married, spouse]
+      relative:
+        members: [parent]
+    tax_units:
+      family:
+        members: [student, baby]
+      mother_return:
+        members: [mother]
+      joint:
+        members: [married, spouse]
+      parent_return:
+        members: [parent]
+    households:
+      home_1:
+        members: [student, baby, mother]
+        state_code: CA
+      home_2:
+        members: [married, spouse, parent]
+        state_code: CA
+  output:
+    people:
+      student:
+        # Support belongs to the baby. Wages alone leave at most $1,207.50.
+        ca_wdp_eligible: true
+      married:
+        # $1,180 - $20 = $1,160, below the adult standard of $1,233.94.
+        ca_wdp_eligible: true
