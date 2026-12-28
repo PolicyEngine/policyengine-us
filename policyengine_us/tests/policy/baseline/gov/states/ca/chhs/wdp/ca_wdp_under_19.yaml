@@ -400,3 +400,150 @@
       student:
         # The yearly age of 18 counts for each month.
         ca_wdp_eligible: true
+
+- name: A monthly age entered once for the year is the age in every month
+  period: 2026
+  input:
+    people:
+      forty:
+        age: 40
+        monthly_age: 40
+        employment_income: 87000
+        ssi_earned_income:
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 9000
+          2026-05: 9000
+          2026-06: 9000
+          2026-07: 9000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+      nineteen:
+        age: 19
+        monthly_age: 19
+        employment_income: 87000
+        ssi_earned_income:
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 9000
+          2026-05: 9000
+          2026-06: 9000
+          2026-07: 9000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+      seventeen:
+        age: 17
+        monthly_age: 17
+        employment_income: 87000
+        ssi_earned_income:
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 9000
+          2026-05: 9000
+          2026-06: 9000
+          2026-07: 9000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+    marital_units:
+      marital_unit_1:
+        members: [forty]
+      marital_unit_2:
+        members: [nineteen]
+      marital_unit_3:
+        members: [seventeen]
+    tax_units:
+      family_1:
+        members: [forty]
+      family_2:
+        members: [nineteen]
+      family_3:
+        members: [seventeen]
+    households:
+      home_1:
+        members: [forty]
+        state_code: CA
+      home_2:
+        members: [nineteen]
+        state_code: CA
+      home_3:
+        members: [seventeen]
+        state_code: CA
+  output:
+    people:
+      forty:
+        # Three months at (2,000 - 85) / 2 = 957.50 < 3,325, then 4,457.50. No cover under 19 at 40.
+        ca_wdp_eligible: false
+      nineteen:
+        # The same three months. Cover ends at 19.
+        ca_wdp_eligible: false
+      seventeen:
+        # January passes, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+
+- name: Monthly ages count without an age for the year
+  period: 2026
+  input:
+    people:
+      seventeen:
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 87000
+        ssi_earned_income:
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 9000
+          2026-05: 9000
+          2026-06: 9000
+          2026-07: 9000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+    marital_units:
+      marital_unit_1:
+        members: [seventeen]
+    tax_units:
+      family_1:
+        members: [seventeen]
+    households:
+      home_1:
+        members: [seventeen]
+        state_code: CA
+  output:
+    people:
+      seventeen:
+        # January passes, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true

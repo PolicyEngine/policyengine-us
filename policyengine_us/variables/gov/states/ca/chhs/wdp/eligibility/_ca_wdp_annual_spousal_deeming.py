@@ -1119,7 +1119,14 @@ def ca_wdp_income_tests(person, period, parameters):
     # Keep annual units throughout so a twelfth of a cent is never lost.
     # Reuse the worksheet when its inputs stay the same.
     previous = None
-    under_19 = [person("age_in_month", month) < 19 for month in months]
+    # Core divides a monthly age entered once for the year by twelve. Its months
+    # add up to the age, and those of a worker of 10 or over to 120 or more.
+    total_age = np.round(add(person, period, ["age_in_month"]), 1)
+    is_entered_once = (total_age < 10 * MONTHS_IN_YEAR) & (person("age", period) >= 19)
+    under_19 = [
+        where(is_entered_once, total_age, person("age_in_month", month)) < 19
+        for month in months
+    ]
     continuous = np.zeros(person.count, dtype=bool)
     counts = np.zeros((3, person.count), dtype=int)
     for index, month in enumerate(months):
