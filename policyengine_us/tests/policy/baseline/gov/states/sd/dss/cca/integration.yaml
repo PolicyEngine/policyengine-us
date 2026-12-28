@@ -4,8 +4,8 @@
 # co-payment, the special-needs +75% rate, and the flow into sd_cca and the
 # federal child_care_subsidies total. All cases run in 2027, inside the weekly
 # rate era (effective 2026-08-03). The January 2027 cases use the 2026
-# poverty guideline. Countable income equals 96% of earned income after
-# the 4% disregard.
+# poverty guideline. The program deducts 4% from earned income
+# and counts interest in full.
 
 - name: Case 1, single parent, infant in an urban licensed center, positive co-payment.
   period: 2027-01
@@ -254,7 +254,7 @@
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD  # urban
   output:
-    # Gross income of $5,000 exceeds the $3,768.97 applicant ceiling
+    # Adjusted income of $4,800 exceeds the $3,768.97 applicant ceiling
     # and stays below the $5,683.81 continuing ceiling.
     sd_cca_income_eligible: true
     sd_cca_eligible: true

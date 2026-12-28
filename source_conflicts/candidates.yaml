@@ -18445,7 +18445,7 @@ candidates:
     citation: South Dakota FFY 2025–2027 CCDF State Plan, Amendment 4, PDF pages 24 and 44
     url: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/Amendment_4.pdf#page=24
   readings:
-    statute: The rule excludes income exceeding the lesser of 209% of the federal poverty guideline and 85% of state median income. Income equal to the ceiling qualifies.
+    statute: “A household with an adjusted income that exceeds the lesser of 209 percent of the federal poverty level or 85 percent of the state median income is ineligible for child care assistance.” Income equal to the ceiling qualifies.
     other: The manual describes initial eligibility as income below 209% of the federal poverty guideline. Amendment 4 displays a whole-dollar monthly limit of $3,769 for two people in March 2026.
   pe_us:
     follows: statute
@@ -18454,6 +18454,40 @@ candidates:
     prs: []
   state: ruled
   note: The model applies the annual limit of $21,640 × 2.09 = $45,227.60. A monthly income of $3,769 annualizes to $45,228 and exceeds that limit.
+- id: us-sd:cca-earned-income-adjustment
+  program: ccdf
+  years:
+    from: 2024
+    type: calendar
+  question: Does South Dakota deduct four percent of earned income for both eligibility and the family fee?
+  sources:
+  - kind: regulation
+    citation: ARSD 67:47:01:05, Income eligibility
+    url: https://sdlegislature.gov/api/Rules/Rule/67:47:01:05.html?all=true
+  - kind: regulation
+    citation: ARSD 67:47:01:05.01, Adjustment to gross earned income
+    url: https://sdlegislature.gov/api/Rules/Rule/67:47:01:05.01.html?all=true
+  - kind: guidance
+    citation: South Dakota DSS, Adjusted Monthly Income eligibility table
+    url: https://dss.sd.gov/childcare/childcareassistance/eligible.aspx
+  - kind: guidance
+    citation: South Dakota DSS, Sliding Fee Scale, March 2026
+    url: https://dss.sd.gov/docs/childcare/assistance/Sliding_Fee_Scale.pdf
+  - kind: manual
+    citation: South Dakota Child Care Assistance Policy Manual, August 2026, sections 8.2 and 13.6, PDF pages 37 and 52
+    url: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37
+  readings:
+    statute: The rule tests adjusted income. The department labels its limits “Adjusted Monthly Income” and its fee scale deducts 4% of earned income. Apply the adjustment to both the limit test and fee.
+    other: The manual refers to gross monthly income, which could mean testing earnings before the adjustment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dss/cca/eligibility/sd_cca_income_eligible.py
+    - policyengine_us/variables/gov/states/sd/dss/cca/income/sd_cca_countable_income.py
+    - policyengine_us/variables/gov/states/sd/dss/cca/copay/sd_cca_copay.py
+    prs: []
+  state: ruled
+  note: For a parent and child with $44,248 of wages and $300 monthly care in 2025, adjusted income of $42,478.08 yields $3,266 in assistance. Testing unadjusted wages yields $0.
 - id: us-sd:cca-hourly-private-pay-cap
   program: ccdf
   years:

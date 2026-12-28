@@ -1,23 +1,57 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
-from policyengine_us.variables.gov.states.sd.dss.cca.income.sd_cca_countable_income import (
-    income_before_earned_income_disregard,
-)
 
 
-def income_within_limit(spm_unit, period, p, annual_smi):
-    annual_fpg = spm_unit("sd_cca_fpg", period).astype(np.float64)
-    annual_smi_limit = annual_smi * p.smi_limit
-    annual_initial_limit = min_(annual_fpg * p.fpl_limit, annual_smi_limit)
-    enrolled = spm_unit("is_sd_cca_enrolled", period)
-    at_redetermination = spm_unit("sd_cca_at_redetermination", period)
-    continuing = enrolled | at_redetermination
-    annual_limit = where(continuing, annual_smi_limit, annual_initial_limit)
-    income, _ = income_before_earned_income_disregard(spm_unit, period, p)
-    # Match Core's conversion of annual income, which stores the annual
-    # amount as float32 before dividing. The annual cutoff includes equality.
-    monthly_limit = annual_limit.astype(np.float32) / MONTHS_IN_YEAR
-    return income <= monthly_limit
+def annual_cents(person, source, year):
+    amount = person(source, year).astype(np.float64)
+    cents = np.rint(amount * 100)
+    # From $131,072, neighboring cents can have the same stored float32.
+    # Select the lowest cent that rounds to that value.
+    previous = ((cents - 1) / 100).astype(np.float32)
+    return cents - (previous == amount)
+
+
+def income_within_limit(spm_unit, period, p, annual_limit):
+    for name in ("sd_cca_countable_income", "sd_cca_gross_income"):
+        holder = spm_unit.get_holder(name)
+        if period in holder.get_input_periods(spm_unit.simulation.branch_name):
+            monthly_limit = annual_limit.astype(np.float32) / MONTHS_IN_YEAR
+            return spm_unit("sd_cca_countable_income", period) <= monthly_limit
+
+    person = spm_unit.members
+    year = period.this_year
+    excluded = (person("age", year) < p.child_earned_income_exclusion_age) & ~person(
+        "is_tax_unit_head_or_spouse", year
+    )
+    earned = 0
+    other = -annual_cents(person, "child_support_expense", year)
+    for source in p.sources:
+        cents = annual_cents(person, source, year)
+        if source in ("employment_income", "sd_cca_self_employment_income"):
+            earned = earned + cents
+        else:
+            other = other + cents
+    counted = spm_unit.sum(where(excluded, 0, earned))
+    # Keep the fractional cents from the disregard. Both sides are whole
+    # hundredths of a cent, including when the SMI ceiling splits a cent.
+    disregard_percent = np.rint(p.earned_income_disregard * 100)
+    adjusted = (counted + spm_unit.sum(other)) * 100 - max_(
+        counted, 0
+    ) * disregard_percent
+    return adjusted <= np.rint(annual_limit * 10_000)
+
+
+def income_eligible(spm_unit, period, parameters, smi_period):
+    p = parameters(period).gov.states.sd.dss.cca.income
+    size = spm_unit("spm_unit_size", period.this_year).astype(np.float64)
+    state = spm_unit.household("state_code_str", period.this_year)
+    smi_limit = smi(size, state, smi_period, parameters) * p.smi_limit
+    fpg_limit = spm_unit("sd_cca_fpg", period).astype(np.float64) * p.fpl_limit
+    continuing = spm_unit("is_sd_cca_enrolled", period) | spm_unit(
+        "sd_cca_at_redetermination", period
+    )
+    limit = where(continuing, smi_limit, min_(fpg_limit, smi_limit))
+    return income_within_limit(spm_unit, period, p, limit)
 
 
 class sd_cca_income_eligible(Variable):
@@ -33,13 +67,7 @@ class sd_cca_income_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.sd.dss.cca.income
-        annual_smi = spm_unit("hhs_smi", period.this_year).astype(np.float64)
-        return income_within_limit(spm_unit, period, p, annual_smi)
+        return income_eligible(spm_unit, period, parameters, period.this_year)
 
-    def formula_2025_10_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.sd.dss.cca.income
-        size = spm_unit("spm_unit_size", period.this_year)
-        state = spm_unit.household("state_code_str", period.this_year)
-        annual_smi = smi(size, state, period, parameters)
-        return income_within_limit(spm_unit, period, p, annual_smi)
+    def formula_2026_10_01(spm_unit, period, parameters):
+        return income_eligible(spm_unit, period, parameters, period)

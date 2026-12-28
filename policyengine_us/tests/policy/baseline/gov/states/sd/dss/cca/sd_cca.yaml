@@ -196,7 +196,7 @@
         state_code: SD
         county_str: AURORA_COUNTY_SD  # rural
   output:
-    sd_cca_eligible: true  # $5,625 stays below the $5,683.81 continuing ceiling
+    sd_cca_eligible: true  # $5,400 stays below the $5,683.81 continuing ceiling
     # Floor(($5,400 - $21,640 * 1.70 / 12) * 0.05) = $116, capped at $112 (< $5,625 * 0.02).
     sd_cca_copay: 112
     # Billed expenses of $100 bind. The benefit is max($100 - $112, $0).
@@ -404,7 +404,7 @@
     people:
       person1:
         age: 30
-        employment_income: 41_250  # within the $42,719.60 annual limit
+        employment_income: 41_250  # $39,600 after the disregard is within the $42,719.60 limit
       person2:
         age: 0.5
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -986,7 +986,7 @@
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD
   output:
-    # $67,500 / 12 = $5,625, within the $5,683.81 phase-out limit.
+    # $67,500 * 0.96 / 12 = $5,400, within the $5,683.81 phase-out limit.
     sd_cca_income_eligible: true
     # Floor(($5,625 * 0.96 - $21,640 * 1.70 / 12) * 0.05) = $116.
     # The largest whole dollar below $5,625 * 0.02 = $112.50 is $112.

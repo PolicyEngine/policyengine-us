@@ -146,7 +146,7 @@
     people:
       person1:
         age: 30
-        employment_income: 68_000  # $5,666.67 gross is below the $5,683.81 SMI limit
+        employment_income: 68_000  # $5,440 after the disregard is below the $5,683.81 SMI limit
       person2:
         age: 1
     spm_units:

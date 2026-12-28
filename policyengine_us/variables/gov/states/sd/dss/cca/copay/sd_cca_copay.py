@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.sd.dss.cca.income.sd_cca_countable_income import (
-    income_before_earned_income_disregard,
+from policyengine_us.variables.gov.states.sd.dss.cca.eligibility.sd_cca_income_eligible import (
+    income_within_limit,
 )
 
 # Floating-point guard for the whole-dollar floor, not a policy value: it
@@ -42,15 +42,11 @@ class sd_cca_copay(Variable):
         at_redetermination = spm_unit("sd_cca_at_redetermination", period)
         if p.phase_out_max_rate > 0:
             income_parameters = parameters(period).gov.states.sd.dss.cca.income
-            eligibility_income, _ = income_before_earned_income_disregard(
-                spm_unit, period, income_parameters
-            )
             annual_fpg_limit = (
                 annual_fpg.astype(np.float64) * income_parameters.fpl_limit
             )
-            initial_fpg_limit = annual_fpg_limit.astype(np.float32) / MONTHS_IN_YEAR
-            starts_phase_out = at_redetermination & (
-                eligibility_income > initial_fpg_limit
+            starts_phase_out = at_redetermination & ~income_within_limit(
+                spm_unit, period, income_parameters, annual_fpg_limit
             )
             gross_income = spm_unit("sd_cca_gross_income", period).astype(np.float64)
             # The fee must be a whole dollar strictly below the gross-income cap.

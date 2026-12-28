@@ -332,7 +332,7 @@
     # $45,227.61 exceeds $21,640 * 2.09 = $45,227.60.
     sd_cca_income_eligible: false
 
-- name: March initial eligibility counts wages before the copay disregard.
+- name: March initial eligibility uses adjusted wages.
   period: 2026-03
   input:
     people:
@@ -353,12 +353,11 @@
         state_code:
           2026: SD
   output:
-    # $47,000 exceeds $21,640 * 2.09 = $45,227.60.
-    sd_cca_income_eligible: false
-    # The separate sliding-fee income calculation still takes 4% off wages.
+    # $47,000 * 0.96 = $45,120, below $21,640 * 2.09 = $45,227.60.
+    sd_cca_income_eligible: true
     sd_cca_countable_income: 3_760
 
-- name: The October 2025 SMI update raises the limit for continuing recipients.
+- name: Continuing recipients use the calendar-year SMI throughout 2025.
   period: 2025-10
   input:
     people:
@@ -382,11 +381,11 @@
         state_code:
           2025: SD
   output:
-    # $62,400 / 12 = $5,200. The 85% SMI ceiling for two rises from
-    # $105,723 * 0.68 * 0.85 / 12 = $5,092.32 to $5,355.31 ($111,183).
+    # $62,400 / 12 = $5,200 exceeds $105,723 * 0.68 * 0.85 / 12 =
+    # $5,092.32 in both months. October updates begin in 2026.
     sd_cca_income_eligible:
       2025-09: false
-      2025-10: true
+      2025-10: false
 
 - name: The published March 2026 display of $3,769 exceeds the annual cutoff.
   period: 2026-03
