@@ -177,3 +177,245 @@
   output:
     # 35 - 17 = 18.
     il_isbe_was_teen_parent_at_first_birth: true
+
+- name: A caregiver of 20 who says that they aren't a parent had no first birth.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {age: 20, person_id: 1, is_tax_unit_head: true, employment_income: 18_500, is_parent: false, own_children_in_household: 0}
+      child: {age: 2, person_id: 2, is_parent: false, parent_1_id: 99}
+    households:
+      h: {members: [caregiver, child], state_code: IL}
+    spm_units:
+      s: {members: [caregiver, child], il_tanf: 0}
+    tax_units:
+      t: {members: [caregiver, child], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # The child isn't theirs, so 20 - 2 = 18 is no first birth.
+    il_isbe_was_teen_parent_at_first_birth: false
+    # $18,500 is above half and below the full guideline of $21,640: 25 + 10,
+    # single caregiver 10. The Prevention Initiative needs 50.
+    il_pi_priority_score: [0, 45]
+    il_pi: [0, 0]
+
+- name: A caregiver with zero own children had no first birth.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 19_000, own_children_in_household: 0}
+      toddler: {age: 1, person_id: 2}
+      preschooler: {age: 4, person_id: 3}
+      niece: {age: 17, person_id: 4, parent_1_id: 99}
+    households:
+      h: {members: [caregiver, toddler, preschooler, niece], state_code: IL}
+    spm_units:
+      s: {members: [caregiver, toddler, preschooler, niece], il_tanf: 0}
+    tax_units:
+      t: {members: [caregiver, toddler, preschooler, niece], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # Only the caregiver has a count, so the zero is an answer.
+    il_isbe_was_teen_parent_at_first_birth: false
+    # 25 + 10 + 10.
+    il_pi_priority_score: [0, 45, 0, 0]
+    il_pfae_secondary_priority_factor_count: [1, 1, 1, 1]
+    il_pi: [0, 0, 0, 0]
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]
+
+- name: A sibling of 17 isn't the child of an adult of 25.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 25, person_id: 1, is_tax_unit_head: true, employment_income: 23_000}
+      toddler: {age: 1, person_id: 2}
+      preschooler: {age: 4, person_id: 3}
+      sibling: {age: 17, person_id: 4, parent_1_id: 99}
+    households:
+      h: {members: [parent, toddler, preschooler, sibling], state_code: IL}
+    spm_units:
+      s: {members: [parent, toddler, preschooler, sibling], il_tanf: 0}
+    tax_units:
+      t: {members: [parent, toddler, preschooler, sibling], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # 25 - 17 = 8 is no age for a birth. The first birth was at 25 - 4 = 21.
+    il_isbe_was_teen_parent_at_first_birth: false
+    # $23,000 is above half and below the full guideline of $33,000: 25 + 10 + 10.
+    il_pi_priority_score: [0, 45, 0, 0]
+    il_pfae_secondary_priority_factor_count: [1, 1, 1, 1]
+    il_pi: [0, 0, 0, 0]
+    il_pfae: [0, 0, 0, 0]
+
+- name: In a blended family, a count of two doesn't cover three children.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 23_000, own_children_in_household: 2}
+      spouse: {age: 43, person_id: 5, is_tax_unit_spouse: true}
+      toddler: {age: 1, person_id: 2, parent_1_id: 5}
+      preschooler: {age: 4, person_id: 3}
+      teenager: {age: 17, person_id: 4, parent_1_id: 99}
+    households:
+      h: {members: [head, spouse, toddler, preschooler, teenager], state_code: IL}
+    spm_units:
+      s: {members: [head, spouse, toddler, preschooler, teenager], il_tanf: 0}
+    tax_units:
+      t: {members: [head, spouse, toddler, preschooler, teenager], filing_status: JOINT}
+  output:
+    # The toddler names only the spouse but can be the head's child too. The
+    # head's first birth was at 35 - 4 = 31, the spouse's at 43 - 1 = 42.
+    il_isbe_was_teen_parent_at_first_birth: false
+    # $23,000 is above half and below the full guideline of $38,680: 25 + 10.
+    il_pi_priority_score: [0, 0, 35, 0, 0]
+    il_pfae_secondary_priority_factor_count: [1, 1, 1, 1, 1]
+    il_pi: [0, 0, 0, 0, 0]
+    il_pfae: [0, 0, 0, 0, 0]
+
+- name: Zeros stored for everybody say nothing, with and without the parent's count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 19_000, own_children_in_household: 3, parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      a1: {age: 1, person_id: 2, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      a4: {age: 4, person_id: 3, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      a17: {age: 17, person_id: 4, own_children_in_household: 0, parent_1_id: 99, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      b: {age: 35, person_id: 5, is_tax_unit_head: true, employment_income: 19_000, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      b1: {age: 1, person_id: 6, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      b4: {age: 4, person_id: 7, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      b17: {age: 17, person_id: 8, own_children_in_household: 0, parent_1_id: 99, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+    households:
+      ha: {members: [a, a1, a4, a17], state_code: IL}
+      hb: {members: [b, b1, b4, b17], state_code: IL}
+    spm_units:
+      sa: {members: [a, a1, a4, a17], il_tanf: 0}
+      sb: {members: [b, b1, b4, b17], il_tanf: 0}
+    tax_units:
+      ta: {members: [a, a1, a4, a17], filing_status: HEAD_OF_HOUSEHOLD}
+      tb: {members: [b, b1, b4, b17], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # 35 - 17 = 18 in both families. 25 + 10 + 10 + 10 = 55 points, two factors.
+    il_isbe_was_teen_parent_at_first_birth: [true, true]
+    il_pi_priority_score: [0, 55, 0, 0, 0, 55, 0, 0]
+    il_pi: [0, 13_379, 0, 0, 0, 13_379, 0, 0]
+    il_pfae: [0, 0, 8_500, 0, 0, 0, 8_500, 0]
+
+- name: Beside zeros for everybody, is_parent as false says no.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 19_000, is_parent: false, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      toddler: {age: 1, person_id: 2, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      preschooler: {age: 4, person_id: 3, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+      niece: {age: 17, person_id: 4, own_children_in_household: 0, parent_1_id: 99, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1}
+    households:
+      h: {members: [caregiver, toddler, preschooler, niece], state_code: IL}
+    spm_units:
+      s: {members: [caregiver, toddler, preschooler, niece], il_tanf: 0}
+    tax_units:
+      t: {members: [caregiver, toddler, preschooler, niece], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # 25 + 10 + 10.
+    il_isbe_was_teen_parent_at_first_birth: false
+    il_pi_priority_score: [0, 45, 0, 0]
+    il_pi: [0, 0, 0, 0]
+    il_pfae: [0, 0, 0, 0]
+
+- name: Answers of one family don't turn blanks of another into answers.
+  period: 2026
+  input:
+    people:
+      # The stepfather says no and the mother says nothing. 35 - 17 = 18.
+      a_stepfather: {age: 45, person_id: 1, is_tax_unit_head: true, is_parent: false}
+      a_mother: {age: 35, person_id: 2, is_tax_unit_spouse: true}
+      a4: {age: 4, person_id: 3}
+      a17: {age: 17, person_id: 4, parent_1_id: 99}
+      # Nothing entered. 35 - 17 = 18.
+      b: {age: 35, person_id: 5, is_tax_unit_head: true}
+      b1: {age: 1, person_id: 6}
+      b17: {age: 17, person_id: 7, parent_1_id: 99}
+      # The caregiver of a child without ids says no.
+      c: {age: 35, person_id: 8, is_tax_unit_head: true, is_parent: false}
+      c17: {age: 17, person_id: 9}
+      # A count of two outweighs is_parent as false. 35 - 17 = 18.
+      d: {age: 35, person_id: 10, is_tax_unit_head: true, is_parent: false, own_children_in_household: 2}
+      d1: {age: 1, person_id: 11}
+      d17: {age: 17, person_id: 12, parent_1_id: 99}
+      # A parent beside zeros for everybody. 35 - 17 = 18.
+      e: {age: 35, person_id: 13, is_tax_unit_head: true, is_parent: true, own_children_in_household: 0}
+      e17: {age: 17, person_id: 14, own_children_in_household: 0, parent_1_id: 99}
+      # The other adult's count shows that somebody filled the counts in.
+      f_aunt: {age: 35, person_id: 15, is_tax_unit_head: true, own_children_in_household: 0}
+      f_niece: {age: 17, person_id: 16, own_children_in_household: 0, parent_1_id: 99}
+      f_roommate: {age: 40, person_id: 17, is_tax_unit_head: true, own_children_in_household: 1}
+      f_child: {age: 5, person_id: 18, own_children_in_household: 0}
+    households:
+      ha: {members: [a_stepfather, a_mother, a4, a17], state_code: IL}
+      hb: {members: [b, b1, b17], state_code: IL}
+      hc: {members: [c, c17], state_code: IL}
+      hd: {members: [d, d1, d17], state_code: IL}
+      he: {members: [e, e17], state_code: IL}
+      hf: {members: [f_aunt, f_niece, f_roommate, f_child], state_code: IL}
+    spm_units:
+      sa: {members: [a_stepfather, a_mother, a4, a17]}
+      sb: {members: [b, b1, b17]}
+      sc: {members: [c, c17]}
+      sd: {members: [d, d1, d17]}
+      se: {members: [e, e17]}
+      sf: {members: [f_aunt, f_niece]}
+      sg: {members: [f_roommate, f_child]}
+    tax_units:
+      ta: {members: [a_stepfather, a_mother, a4, a17]}
+      tb: {members: [b, b1, b17]}
+      tc: {members: [c, c17]}
+      td: {members: [d, d1, d17]}
+      te: {members: [e, e17]}
+      tf: {members: [f_aunt, f_niece]}
+      tg: {members: [f_roommate, f_child]}
+  output:
+    # The roommate was 40 - 5 = 35.
+    il_isbe_was_teen_parent_at_first_birth: [true, true, false, true, true, false, false]
+
+- name: No first birth is taken below 12.
+  period: 2026
+  input:
+    people:
+      a: {age: 29, person_id: 1, is_tax_unit_head: true}
+      a17: {age: 17, person_id: 2, parent_1_id: 99}
+      b: {age: 28.99, person_id: 3, is_tax_unit_head: true}
+      b17: {age: 17, person_id: 4, parent_1_id: 99}
+      c: {age: 28.99, person_id: 5, is_tax_unit_head: true}
+      c17: {age: 17, person_id: 6}
+      # The stepchild names the stepparent. The own child was born at 25 - 3 = 22.
+      d: {age: 25, person_id: 7, is_tax_unit_head: true}
+      d17: {age: 17, person_id: 8, parent_1_id: 7}
+      d3: {age: 3, person_id: 9, parent_1_id: 7}
+      # The mother's sibling can't be in her count of one. 20 - 2 = 18.
+      e: {age: 20, person_id: 10, is_tax_unit_head: true, own_children_in_household: 1}
+      e2: {age: 2, person_id: 11, parent_1_id: 99}
+      e_sibling: {age: 17, person_id: 12}
+    households:
+      ha: {members: [a, a17], state_code: IL}
+      hb: {members: [b, b17], state_code: IL}
+      hc: {members: [c, c17], state_code: IL}
+      hd: {members: [d, d17, d3], state_code: IL}
+      he: {members: [e, e2, e_sibling], state_code: IL}
+    spm_units:
+      sa: {members: [a, a17]}
+      sb: {members: [b, b17]}
+      sc: {members: [c, c17]}
+      sd: {members: [d, d17, d3]}
+      se: {members: [e, e2, e_sibling]}
+    tax_units:
+      ta: {members: [a, a17]}
+      tb: {members: [b, b17]}
+      tc: {members: [c, c17]}
+      td: {members: [d, d17, d3]}
+      te: {members: [e, e2, e_sibling]}
+  output:
+    # 29 - 17 = 12 counts. 28.99 - 17 = 11.99 and 25 - 17 = 8 don't.
+    il_isbe_was_teen_parent_at_first_birth: [true, false, false, false, true]

@@ -1,10 +1,42 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    group_member_indices,
     has_parent_ids,
     linked_child_count,
     unlinked_parent,
 )
+
+
+def says_no_own_child(person, period):
+    """People whose own entries say that no child at home is theirs.
+
+    Once one person has an entry, Core stores a zero or false for everybody
+    else, so this reads each person's own row. Data without rows can't show
+    who answered, so there nobody says no.
+
+    - is_parent as false says no, unless own_children_in_household is positive.
+    - policyengine.org can store a zero in own_children_in_household for
+      everybody. A zero says no only if somebody else at home has no entry or
+      a positive one. The positive one isn't enough if the person is entered
+      as a parent.
+    """
+    own_children = person("own_children_in_household", period)
+    parent = entered_values(person, "is_parent", period)
+    count = entered_values(person, "own_children_in_household", period)
+    if parent is None or count is None:
+        return person.filled_array(False)
+    not_parent = np.array([value is not None and not value for value in parent])
+    is_parent = np.array([bool(value) for value in parent])
+    counted = np.array([value is not None for value in count])
+    someone_blank = person.household.any(~counted)
+    someone_positive = person.household.any(own_children > 0)
+    zero = counted & (someone_blank | (someone_positive & ~is_parent))
+    return (own_children == 0) & (not_parent | zero)
 
 
 class il_isbe_was_teen_parent_at_first_birth(Variable):
@@ -30,9 +62,22 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
         for parent_indices in (first, second):
             children = np.flatnonzero(parent_indices >= 0)
             parents = parent_indices[children]
-            # A stepchild older than the parent cannot establish a birth age.
-            valid = age[children] <= age[parents]
+            # A stepchild near the parent's age or older cannot establish a
+            # birth age.
+            valid = age[parents] - age[children] >= PARENT_AGE_GAP
             np.maximum.at(oldest_linked_child_age, parents[valid], age[children[valid]])
+
+        def oldest_possible_child_age(children):
+            """The oldest of these children who could be each person's own."""
+            oldest = np.full_like(age, -np.inf)
+            for member in group_member_indices(person.spm_unit):
+                possible_child = (
+                    (member >= 0)
+                    & children[member]
+                    & (age - age[member] >= PARENT_AGE_GAP)
+                )
+                oldest = where(possible_child, max_(oldest, age[member]), oldest)
+            return oldest
 
         # Estimate only for minors without IDs. A different child's missing
         # or nonresident parent does not settle this child's parentage.
@@ -40,17 +85,17 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
         minor = person("is_child", period) & ~filer
         has_ids = has_parent_ids(person, period)
         unlinked_child = minor & ~has_ids
-        proxy_age = spm_unit.max(where(unlinked_child, age, -np.inf))
 
         # Never assign a child without IDs to both filers. Among several
-        # candidate filers, use the oldest tax unit head's age.
+        # candidate filers, use the oldest tax unit head's age. Someone who
+        # says that no child here is theirs is no candidate.
         candidate = where(
             spm_unit.project(spm_unit.any(person("is_parent", period))),
             unlinked_parent(person, period),
             filer,
         )
         is_head = person("is_tax_unit_head", period)
-        possible = candidate & filer
+        possible = candidate & filer & ~says_no_own_child(person, period)
         several = spm_unit.project(spm_unit.sum(possible) > 1)
         oldest_head = spm_unit.project(
             spm_unit.max(where(possible & is_head, age, -np.inf))
@@ -58,33 +103,38 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
         use_proxy = possible & (~several | (is_head & (age == oldest_head)))
         oldest_child_age = max_(
             oldest_linked_child_age,
-            where(use_proxy, spm_unit.project(proxy_age), -np.inf),
+            where(use_proxy, oldest_possible_child_age(unlinked_child), -np.inf),
         )
 
         # IDs that name one absent parent leave the other parent open. The
-        # child is this person's if own_children_in_household covers all the
-        # children. If the unit has no such count and no link, estimate as for
-        # a child without IDs.
+        # child counts as this person's if own_children_in_household covers
+        # every minor here who could be theirs, including one whose only named
+        # parent is another adult here. If the unit has no such count and no
+        # link, estimate as for a child without IDs.
         parent_1 = person("parent_1_id", period)
         parent_2 = person("parent_2_id", period)
         names_two = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
         open_child = minor & has_ids & ~names_two & (first < 0) & (second < 0)
-        oldest_open_age = spm_unit.project(
-            spm_unit.max(where(open_child, age, -np.inf))
-        )
         own_children = person("own_children_in_household", period)
         linked = linked_child_count(person, period)
-        count_covers_all = own_children >= linked + spm_unit.project(
-            spm_unit.sum(unlinked_child | open_child)
-        )
+        could_be_theirs = linked
+        row = np.arange(person.count)
+        for member in group_member_indices(person.spm_unit):
+            could_be_theirs = could_be_theirs + (
+                (member >= 0)
+                & (minor & ~names_two)[member]
+                & (first[member] != row)
+                & (second[member] != row)
+                & (age - age[member] >= PARENT_AGE_GAP)
+            )
+        count_covers_all = own_children >= could_be_theirs
         nothing_entered = ~spm_unit.project(
             spm_unit.any((own_children > 0) | (linked > 0))
         )
-        counts = (count_covers_all | (nothing_entered & use_proxy)) & (
-            oldest_open_age <= age
-        )
+        counts = count_covers_all | (nothing_entered & use_proxy)
         oldest_child_age = max_(
-            oldest_child_age, where(counts, oldest_open_age, -np.inf)
+            oldest_child_age,
+            where(counts, oldest_possible_child_age(open_child), -np.inf),
         )
 
         # The interview covers firstborns living elsewhere and supersedes links.

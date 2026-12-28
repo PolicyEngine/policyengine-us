@@ -1,1 +1,1 @@
-Counted the oldest child for the teen parent factor of Illinois's early childhood programs when the child's parent ids name only the absent parent.
+Counted the oldest child for the teen parent factor of Illinois's early childhood programs when the child's parent ids name only the absent parent, if the entries allow it. An adult entered as not a parent, and a child less than 12 years younger, no longer lead to an estimated first birth.
