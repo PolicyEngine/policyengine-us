@@ -71,10 +71,7 @@ def ssi_payable(person, period, parameters, spouse_index, monthly_payable):
     own_earned = person("ssi_earned_income", year)
     special = (
         person("is_ssi_spousal_deeming_applies_monthly", period)
-        | (
-            person("ssi_earned_income_after_spousal_loss", year)
-            != max_(own_earned, 0)
-        )
+        | (person("ssi_earned_income_after_spousal_loss", year) != max_(own_earned, 0))
         | (
             person("ssi_unearned_income_deemed_from_ineligible_parent_monthly", period)
             != 0
