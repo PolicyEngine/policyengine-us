@@ -19,21 +19,17 @@ metadata:
     href: https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download
   - title: 2025 IT-511 Individual Income Tax Booklet - page 16 - FORM 500, LINE 11
     href: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=16
-  - title: Georgia HB463 (2025-2026), Section 2-3 amending O.C.G.A. § 48-7-27(a)(1)(B)
-    href: https://www.legis.ga.gov/api/legislation/document/20252026/249080#page=3
+  - title: "Georgia HB 463 (2025-2026), Section 2-3 amending O.C.G.A. § 48-7-27(a)(1)(B) #page 4-5"
+    href: https://gov.georgia.gov/document/2026-signed-legislation/hb-463/download#page=4
+  - title: Georgia Department of Revenue - Important Tax Updates (2026 Income Tax Changes)
+    href: https://dor.georgia.gov/taxes/important-tax-updates
 # Georgia HB463 (2025-2026), Section 2-3 raises the JOINT standard deduction
 # from $24,000 to $30,000 and the SINGLE / HEAD_OF_HOUSEHOLD / SEPARATE
 # standard deduction from $12,000 to $15,000 effective tax year 2026.
 #
-# The bill's amended § 48-7-27(a)(1)(B) text enumerates only two filing-status
-# tiers — "(i) a married couple filing a joint return" and "(ii) a single
-# taxpayer, head of household, or married taxpayer filing a separate return."
-# SURVIVING_SPOUSE (qualifying widow/er) is not enumerated. We map
-# SURVIVING_SPOUSE to the JOINT tier ($30,000 in 2026) consistent with federal
-# practice — for the two years following a spouse's death, federal qualifying
-# widow(er)s use the joint standard deduction and joint rate schedule. The
-# pre-2024 historical entries for SURVIVING_SPOUSE (matching SINGLE/HoH)
-# predate this clarification and are preserved for backward compatibility.
+# Georgia's 2025 IT-511 (Form 500, line 11) places qualifying surviving
+# spouses in the same deduction tier as heads of household. Apply the
+# $15,000 amount in HB 463 Section 2-3 starting in 2026.
 #
 # Bill also provides for prospective annual increases beginning 2027-01-01
 # (+$750 joint, +$375 single/HoH/separate per year, capped at $36,000 /
@@ -66,4 +62,4 @@ SURVIVING_SPOUSE:
   2021-01-01: 4_600
   2022-01-01: 5_400
   2024-01-01: 12_000
-  2026-01-01: 30_000
+  2026-01-01: 15_000

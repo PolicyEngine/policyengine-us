@@ -25,8 +25,39 @@ class medicaid_medically_needy_income_limit(Variable):
         same_limit = p.couple_uses_individual_limit[state].astype(bool)
         uses_couple_limit = is_couple & ~same_limit
         dollar_limit = where(uses_couple_limit, p.couple[state], p.individual[state])
+        unit_size = where(uses_couple_limit, 2, 1)
+        in_michigan = state == "MI"
+        # MDHHS RFT 200/240 shelter areas and MCL 400.106(1)(b)(iii) FIP floor.
+        # An annual period reads parameters on January 1, so the December 1, 2024
+        # FIP increase ($363/$478) takes effect in calendar year 2025.
+        if in_michigan.any() and p.mi.in_effect:
+            county = person.household("county_str", period)
+            shelter_areas = p.mi.shelter_areas
+            areas = [shelter_areas[area] for area in shelter_areas]
+            area_i_default = where(
+                uses_couple_limit,
+                shelter_areas.I.couple,
+                shelter_areas.I.individual,
+            )
+            michigan_limit = select(
+                [np.isin(county, area.counties) for area in areas],
+                [
+                    where(uses_couple_limit, area.couple, area.individual)
+                    for area in areas
+                ],
+                default=area_i_default,
+            )
+            fip_standard = parameters(
+                period
+            ).gov.states.mi.mdhhs.fip.payment_standard.base
+            # MCL 400.106(1)(b)(iii) sets the FIP minimum. With no matched
+            # county, fall back to Shelter Area I (lowest Michigan PIL) floored
+            # by the FIP payment standard.
+            # Candidate: us-mi:medicaid-medically-needy-fip-floor
+            michigan_limit = max_(michigan_limit, fip_standard.calc(unit_size))
+            dollar_limit = where(in_michigan, michigan_limit, dollar_limit)
         state_group = person.household("state_group_str", period)
-        unit_fpg = fpg(where(uses_couple_limit, 2, 1), state_group, period, parameters)
+        unit_fpg = fpg(unit_size, state_group, period, parameters)
         ssi = parameters(period).gov.ssa.ssi.amount
         fbr = where(uses_couple_limit, ssi.couple, ssi.individual)
         fpg_rate = p.fpg_rate[state]

@@ -126,9 +126,10 @@
     is_snap_state_discretion_ineligible_alien: [false, false, false]
     is_snap_prorated_income_member: [true, false, false]
     snap_unit_size: 2
-    # $2,000 x 2/3 = $1,333.33.
-    snap_earned_income: 1_333.33
-    snap_earned_income_deduction: 266.67
+    # $2,000 x 2/3 = $1,333.33. Massachusetts rounds each step to the nearest
+    # dollar: $1,333, and 20% of $1,333 = $266.60 -> $267.
+    snap_earned_income: 1_333
+    snap_earned_income_deduction: 267
     snap_standard_deduction: 209
     # No utility costs or elderly/disabled member: no actual-cost SUA or
     # Massachusetts H-EAT SUA under P.L. 119-21 section 10103(a).
@@ -137,9 +138,9 @@
     snap_utility_allowance: 0
     # No housing costs or SUA, so there is no excess shelter deduction.
     snap_excess_shelter_expense_deduction: 0
-    # $1,333.33 - $266.67 - $209 = $857.67, rounded to $858.
-    snap_net_income: 858
-    # 30% of $858 = $257.40, rounded up to $258; $546 - $258 = $288.
+    # $1,333 - $267 - $209 = $857.
+    snap_net_income: 857
+    # 30% of $857 = $257.10, rounded up to $258; $546 - $258 = $288.
     snap_expected_contribution: 258
     snap: 288
 

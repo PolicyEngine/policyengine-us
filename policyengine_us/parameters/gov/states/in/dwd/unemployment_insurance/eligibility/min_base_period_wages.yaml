@@ -1,0 +1,16 @@
+description: Indiana requires at least this much in base period wages to qualify for the Unemployment Insurance program.
+
+values:
+  2010-01-01: 4200
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Indiana UI minimum base period wages
+  reference:
+    - title: Indiana Code § 22-4-14-5, 2025 compilation
+      href: https://iga.in.gov/ic/2025/Title_22/Article_4/Chapter_14.pdf#page=5
+    - title: Indiana Code § 22-4-14-5, 2026 compilation
+      href: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_14.pdf#page=6
+    - title: Indiana DWD Unemployment Insurance Claimant Handbook
+      href: https://www.in.gov/dwd/files/Claimant_Handbook%20early%20July%202026.pdf#page=11

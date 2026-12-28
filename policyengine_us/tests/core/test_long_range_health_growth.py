@@ -506,6 +506,18 @@ WIRED_SERIES = [
         None,
         HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     ),
+    (
+        CMS.nhe_per_capita,
+        2034,
+        None,
+        HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    ),
+    (
+        CMS.medicaid_spending_per_enrollee,
+        2034,
+        None,
+        HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    ),
     (PART_B_PREMIUM, 2035, None, MEDICARE_PART_B_PER_ENROLLEE_LONG_RANGE_GROWTH),
     (PER_CAPITA_COST, 2034, (2031, 2032), MEDICARE_PER_ENROLLEE_LONG_RANGE_GROWTH),
 ]

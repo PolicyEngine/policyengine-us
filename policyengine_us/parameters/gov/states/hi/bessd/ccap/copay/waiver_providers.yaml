@@ -1,0 +1,15 @@
+description: Hawaii waives part of the family child care copayment for eligible children attending these provider types.
+values:
+  2020-01-01: []
+  2021-08-06:
+    - ACCREDITED_CENTER
+    - LICENSED_CENTER_OR_GROUP_HOME
+    - LICENSED_SCHOOL_AGE_INTERSESSION_SUMMER
+    - LICENSED_BEFORE_AFTER_SCHOOL
+metadata:
+  unit: list
+  period: month
+  label: Hawaii CCAP provider categories qualifying for a copayment waiver
+  reference:
+    - title: "Hawaii Administrative Rules 17-798.3-2, 17-798.3-16(b), and Exhibit I #page 9,36-37,71"
+      href: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=9

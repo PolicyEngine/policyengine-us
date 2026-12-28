@@ -78,3 +78,350 @@
     # Confirms 2023 coverage (household_state_benefits.yaml lists wa_rca
     # starting 2023-01-01).
     wa_rca: 417
+
+- name: A single refugee's grant is paid in whole dollars, and not below $10
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      whole_dollars: &refugee
+        age: {2026: 40}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 9_852}
+      below_minimum: {<<: *refugee, employment_income_before_lsr: {2026: 16_572}}
+    spm_units:
+      whole_dollars: {members: [whole_dollars]}
+      below_minimum: {members: [below_minimum]}
+    households:
+      whole_dollars: {members: [whole_dollars], state_code: {2026: WA}}
+      below_minimum: {members: [below_minimum], state_code: {2026: WA}}
+  output:
+    # WAC 388-412-0005(4)-(5). $450 - ($821 - $500) / 2 = $289.50, and
+    # $450 - ($1,381 - $500) / 2 = $9.50.
+    wa_rca: [289, 0]
+
+- name: Two refugees who both qualify get the standard for two
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: &spouse
+        <<: *refugee
+        employment_income_before_lsr: {2026: 0}
+      second: *spouse
+    marital_units: &couple
+      couple: {members: [first, second]}
+    spm_units: &unit
+      unit: {members: [first, second]}
+    households: &home
+      home: {members: [first, second], state_code: {2026: WA}}
+  output:
+    wa_rca_recipient: [true, true]
+    wa_rca: 570
+
+- name: A refugee whose spouse is a full-time college student gets the standard for one
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: *spouse
+      second: {<<: *spouse, is_full_time_college_student: {2026: true}}
+    marital_units: *couple
+    spm_units: *unit
+    households: *home
+  output:
+    # 45 CFR 400.66(a)(2): the payment follows the size of the assistance unit.
+    wa_rca_recipient: [true, false]
+    wa_rca: 450
+
+- name: A refugee whose spouse is a citizen gets the standard for one, less the income above the difference
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: *spouse
+      second: &citizen
+        age: {2026: 41}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 8_400}
+      other_refugee: *spouse
+      other_citizen: {<<: *citizen, employment_income_before_lsr: {2026: 10_800}}
+    marital_units:
+      couple: {members: [first, second]}
+      other_couple: {members: [other_refugee, other_citizen]}
+    spm_units:
+      unit: {members: [first, second]}
+      other_unit: {members: [other_refugee, other_citizen]}
+    households:
+      home: {members: [first, second], state_code: {2026: WA}}
+      other_home: {members: [other_refugee, other_citizen], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0130(3): take $570 - $450 = $120 off the countable income.
+    # $700 of wages count ($700 - $500) / 2 = $100, less than $120: $450 - $0.
+    # $900 of wages count $200: $450 - ($200 - $120) = $370.
+    wa_rca: [450, 370]
+
+- name: In 2023 the standard for one person comes off for a refugee's spouse who is a citizen
+  period: 2023-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refugee: &new_refugee {age: {2023: 39}, immigration_status: {2023: REFUGEE}, years_since_us_entry: {2023: 0}}
+      spouse: {age: {2023: 39}, immigration_status: {2023: CITIZEN}, employment_income_before_lsr: {2023: 4_932}}
+    marital_units:
+      couple: {members: [refugee, spouse]}
+    spm_units:
+      home: {members: [refugee, spouse]}
+    households:
+      home: {members: [refugee, spouse], state_code: {2023: WA}}
+  output:
+    # WAC 388-450-0130(2) until July 2024: $411 / 2 = $205.50 counts, less than
+    # the $417 for one person.
+    wa_rca: 417
+
+- name: Two more couples of 2023 with one refugee, one with a business loss
+  period: 2023-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_refugee: {age: {2023: 35}, immigration_status: {2023: REFUGEE}, years_since_us_entry: {2023: 0}}
+      with_loss: {age: {2023: 33}, immigration_status: {2023: CITIZEN}, employment_income_before_lsr: {2023: 10_008}, self_employment_income_before_lsr: {2023: -7_344}}
+      second_refugee: {age: {2023: 35}, immigration_status: {2023: REFUGEE}, years_since_us_entry: {2023: 0}}
+      with_wages: {age: {2023: 33}, immigration_status: {2023: CITIZEN}, employment_income_before_lsr: {2023: 2_676}}
+    marital_units:
+      loss: {members: [first_refugee, with_loss]}
+      wages: {members: [second_refugee, with_wages]}
+    spm_units:
+      loss: {members: [first_refugee, with_loss]}
+      wages: {members: [second_refugee, with_wages]}
+    households:
+      loss: {members: [first_refugee, with_loss], state_code: {2023: WA}}
+      wages: {members: [second_refugee, with_wages], state_code: {2023: WA}}
+  output:
+    # Wages of $834 count $417, and the loss of $612 doesn't lower them. Wages of
+    # $223 count $111.50. The $417 for one person cover both.
+    wa_rca: [417, 417]
+
+- name: Whole dollars and the $10 minimum for a refugee of 2023 who pays support, with a spouse on SSI
+  period: 2023-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refugee: &paying_refugee {age: {2023: 61}, immigration_status: {2023: REFUGEE}, years_since_us_entry: {2023: 0}, employment_income_before_lsr: {2023: 12_012}, pension_income: {2023: 3_600}, child_support_expense: {2023: 1_200}}
+      spouse: &refugee_on_ssi {age: {2023: 60}, immigration_status: {2023: REFUGEE}, years_since_us_entry: {2023: 0}, is_disabled: {2023: true}, receives_ssi: true, ssi: 914}
+      below_minimum: {<<: *paying_refugee, employment_income_before_lsr: {2023: 12_000}, pension_income: {2023: 3_942}}
+      other_spouse: *refugee_on_ssi
+    marital_units:
+      couple: {members: [refugee, spouse]}
+      other_couple: {members: [below_minimum, other_spouse]}
+    spm_units:
+      home: {members: [refugee, spouse]}
+      other_home: {members: [below_minimum, other_spouse]}
+    households:
+      home: {members: [refugee, spouse], state_code: {2023: WA}}
+      other_home: {members: [below_minimum, other_spouse], state_code: {2023: WA}}
+  output:
+    # $1,001 / 2 + $300 = $800.50 less $417: $417 - $383.50 = $33.50. $1,000 / 2 +
+    # $328.50 = $828.50: $5.50. WAC 388-450-0130 named no support paid then, so
+    # WAC 388-412-0005(4)-(5) applies as it stands.
+    wa_rca: [33, 0]
+
+- name: Three refugee couples in July 2024, under the rule for one person
+  period: 2024-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}}
+      citizen: {age: {2024: 39}, immigration_status: {2024: CITIZEN}, employment_income_before_lsr: {2024: 12_000}}
+      second_refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}}
+      with_pension: {age: {2024: 60}, immigration_status: {2024: CITIZEN}, pension_income: {2024: 7_200}}
+      third_refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, employment_income_before_lsr: {2024: 12_000}}
+      on_ssi: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, is_disabled: {2024: true}, receives_ssi: true, ssi: 943}
+    marital_units:
+      couple: {members: [refugee, citizen]}
+      pension_couple: {members: [second_refugee, with_pension]}
+      ssi_couple: {members: [third_refugee, on_ssi]}
+    spm_units:
+      home: {members: [refugee, citizen]}
+      pension_home: {members: [second_refugee, with_pension]}
+      ssi_home: {members: [third_refugee, on_ssi]}
+    households:
+      home: {members: [refugee, citizen], state_code: {2024: WA}}
+      pension_home: {members: [second_refugee, with_pension], state_code: {2024: WA}}
+      ssi_home: {members: [third_refugee, on_ssi], state_code: {2024: WA}}
+  output:
+    # WAC 388-450-0130(2), before WSR 24-11-019: the $450 for one person comes off.
+    # Half of $1,000 is $500: $450 - ($500 - $450) = $400, whoever earns it.
+    # $600 of pension: $450 - ($600 - $450) = $300.
+    wa_rca: [400, 300, 400]
+
+- name: Three refugee couples in August 2024, under the rule for the difference
+  period: 2024-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}}
+      citizen: {age: {2024: 39}, immigration_status: {2024: CITIZEN}, employment_income_before_lsr: {2024: 12_000}}
+      second_refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}}
+      with_pension: {age: {2024: 60}, immigration_status: {2024: CITIZEN}, pension_income: {2024: 7_200}}
+      third_refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, employment_income_before_lsr: {2024: 12_000}}
+      on_ssi: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, is_disabled: {2024: true}, receives_ssi: true, ssi: 943}
+    marital_units:
+      couple: {members: [refugee, citizen]}
+      pension_couple: {members: [second_refugee, with_pension]}
+      ssi_couple: {members: [third_refugee, on_ssi]}
+    spm_units:
+      home: {members: [refugee, citizen]}
+      pension_home: {members: [second_refugee, with_pension]}
+      ssi_home: {members: [third_refugee, on_ssi]}
+    households:
+      home: {members: [refugee, citizen], state_code: {2024: WA}}
+      pension_home: {members: [second_refugee, with_pension], state_code: {2024: WA}}
+      ssi_home: {members: [third_refugee, on_ssi], state_code: {2024: WA}}
+  output:
+    # WAC 388-450-0130(3): the difference of $570 - $450 = $120 comes off.
+    # ($1,000 - $500) / 2 = $250: $450 - ($250 - $120) = $320. $600 of pension
+    # leaves $480, more than the standard of $450.
+    wa_rca: [320, 0, 320]
+
+- name: A refugee's spouse without an eligible status, and one who pays support, in July 2024
+  period: 2024-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}}
+      no_status: {age: {2024: 39}, immigration_status: {2024: UNDOCUMENTED}, employment_income_before_lsr: {2024: 12_000}}
+      second_refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}}
+      pays_support: {age: {2024: 39}, immigration_status: {2024: CITIZEN}, employment_income_before_lsr: {2024: 12_000}, child_support_expense: {2024: 1_200}}
+    marital_units:
+      couple: {members: [refugee, no_status]}
+      support_couple: {members: [second_refugee, pays_support]}
+    spm_units:
+      home: {members: [refugee, no_status]}
+      support_home: {members: [second_refugee, pays_support]}
+    households:
+      home: {members: [refugee, no_status], state_code: {2024: WA}}
+      support_home: {members: [second_refugee, pays_support], state_code: {2024: WA}}
+  output:
+    # Half of $1,000 is $500. For a spouse without an eligible status, WAC
+    # 388-450-0116(3) took off the difference of $120 before August 2024 too:
+    # $450 - ($500 - $120) = $70. For a citizen the $450 for one person came off,
+    # and the section didn't name support paid: $450 - ($500 - $450) = $400.
+    wa_rca: [70, 400]
+
+- name: A refugee's spouse without an eligible status, and one who pays support, in August 2024
+  period: 2024-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}}
+      no_status: {age: {2024: 39}, immigration_status: {2024: UNDOCUMENTED}, employment_income_before_lsr: {2024: 12_000}}
+      second_refugee: {age: {2024: 39}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}}
+      pays_support: {age: {2024: 39}, immigration_status: {2024: CITIZEN}, employment_income_before_lsr: {2024: 12_000}, child_support_expense: {2024: 1_200}}
+    marital_units:
+      couple: {members: [refugee, no_status]}
+      support_couple: {members: [second_refugee, pays_support]}
+    spm_units:
+      home: {members: [refugee, no_status]}
+      support_home: {members: [second_refugee, pays_support]}
+    households:
+      home: {members: [refugee, no_status], state_code: {2024: WA}}
+      support_home: {members: [second_refugee, pays_support], state_code: {2024: WA}}
+  output:
+    # ($1,000 - $500) / 2 = $250, and $120 comes off for both couples: $450 -
+    # $130 = $320. The $100 of support comes off too now: $450 - $30 = $420.
+    wa_rca: [320, 420]
+
+- name: Child support paid comes off for RCA too
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {<<: *refugee, employment_income_before_lsr: {2026: 16_572}, child_support_expense: {2026: 1_200}}
+      married: *spouse
+      citizen: {<<: *citizen, employment_income_before_lsr: {2026: 10_800}, child_support_expense: {2026: 600}}
+    marital_units:
+      single: {members: [single]}
+      couple: {members: [married, citizen]}
+    spm_units:
+      single: {members: [single]}
+      couple: {members: [married, citizen]}
+    households:
+      single: {members: [single], state_code: {2026: WA}}
+      couple: {members: [married, citizen], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0105(4) and 388-450-0130(4). ($1,381 - $500) / 2 = $440.50,
+    # less $100: $450 - $340.50 = $109.50, paid as $109. For the couple, $200 -
+    # $120 - $50 = $30: $420.
+    wa_rca: [109, 420]
+
+- name: Care costs don't bring an RCA grant below $10 to a payment
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      works: {<<: *refugee, employment_income_before_lsr: {2026: 19_752}, child_support_expense: {2026: 120}}
+      gets_care: {<<: *spouse, pre_subsidy_childcare_expenses: {2026: 24}}
+      other_works: {<<: *refugee, employment_income_before_lsr: {2026: 19_752}, child_support_expense: {2026: 120}}
+      other_gets_care: {<<: *spouse, pre_subsidy_childcare_expenses: {2026: 60}}
+      works_at_10: {<<: *refugee, employment_income_before_lsr: {2026: 19_680}, child_support_expense: {2026: 120}}
+      gets_care_at_10: {<<: *spouse, pre_subsidy_childcare_expenses: {2026: 24}}
+    marital_units:
+      couple: {members: [works, gets_care]}
+      other: {members: [other_works, other_gets_care]}
+      at_10: {members: [works_at_10, gets_care_at_10]}
+    spm_units:
+      couple: {members: [works, gets_care]}
+      other: {members: [other_works, other_gets_care]}
+      at_10: {members: [works_at_10, gets_care_at_10]}
+    households:
+      couple: {members: [works, gets_care], state_code: {2026: WA}}
+      other: {members: [other_works, other_gets_care], state_code: {2026: WA}}
+      at_10: {members: [works_at_10, gets_care_at_10], state_code: {2026: WA}}
+  output:
+    # Two refugees, one of them cared for by somebody else (WAC 388-450-0170(4)).
+    # $570 - (($1,646 - $500) / 2 - $10) = $7, and at most $9 with $2 of care costs.
+    # With $5 it would be $12 before approval and nothing with aid. Without the
+    # support deduction $1,646 is above the gross limit. $1,640 leaves $10.
+    wa_rca: [0, 0, 10]
+
+- name: In March 2014 a single refugee gets the standard that is entered
+  period: 2014-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refugee: {age: {2014: 30}, immigration_status: {2014: REFUGEE}, years_since_us_entry: {2014: 0}}
+    spm_units:
+      unit: {members: [refugee], wa_tanf_payment_standard: 305, wa_tanf_countable_income: 0, wa_tanf_income_eligible: true, wa_tanf_resources_eligible: true}
+    households:
+      unit: {members: [refugee], state_code: {2014: WA}}
+  output:
+    # The model's standards start in 2015. Nobody else lives here, so nothing comes
+    # off the income for a person who can't get RCA.
+    wa_rca: 305
+
+- name: A refugee with a business loss who pays support, with a spouse on SSI, in July 2024
+  period: 2024-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      with_loss: &refugee_who_pays {age: {2024: 45}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, employment_income_before_lsr: {2024: 13_656}, self_employment_income_before_lsr: {2024: -7_920}, child_support_expense: {2024: 12}}
+      spouse_1: &refugee_with_ssi {age: {2024: 44}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, is_disabled: {2024: true}, receives_ssi: true, ssi: 943}
+      without_loss: {<<: *refugee_who_pays, self_employment_income_before_lsr: {2024: 0}}
+      spouse_2: *refugee_with_ssi
+    marital_units:
+      with_loss: {members: [with_loss, spouse_1]}
+      without_loss: {members: [without_loss, spouse_2]}
+    spm_units:
+      with_loss: {members: [with_loss, spouse_1]}
+      without_loss: {members: [without_loss, spouse_2]}
+    households:
+      with_loss: {members: [with_loss, spouse_1], state_code: {2024: WA}}
+      without_loss: {members: [without_loss, spouse_2], state_code: {2024: WA}}
+  output:
+    # The loss doesn't count (WAC 388-450-0085(4)). Until July 2024, WAC
+    # 388-450-0130(2) took the $450 for one person off the income: $1,138 / 2 - $450 =
+    # $119, and $450 - $119 = $331. With the loss of $660 and everybody in the unit
+    # it is the same: $570 - ($1,138 - $660) / 2 = $331.
+    wa_rca: [331, 331]

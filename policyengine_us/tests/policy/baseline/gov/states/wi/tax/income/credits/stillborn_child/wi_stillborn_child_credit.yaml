@@ -1,0 +1,80 @@
+# Wis. Stat. 71.07(8n)(b): the credit is allowed up to the amount of the tax,
+# in the order of 71.10(4)(ct). 2026 Form 1 instructions, PDF page 17, line 15.
+
+- name: Joint return with one stillbirth and enough tax
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: JOINT
+    tax_unit_stillborn_children: 1
+    wi_income_tax_before_credits: 5_000
+    wi_itemized_deduction_credit_potential: 0
+    wi_childcare_expense_credit_potential: 0
+  output:
+    wi_stillborn_child_credit_potential: 2_000
+    # min(2,000, 5,000) = 2,000.
+    wi_stillborn_child_credit: 2_000
+
+- name: The credit is limited by the tax
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: JOINT
+    tax_unit_stillborn_children: 1
+    wi_income_tax_before_credits: 1_500
+    wi_itemized_deduction_credit_potential: 0
+    wi_childcare_expense_credit_potential: 0
+  output:
+    # min(2,000, 1,500) = 1,500.
+    wi_stillborn_child_credit: 1_500
+    wi_income_tax_before_refundable_credits: 0
+
+- name: Earlier credits reduce the tax left for the stillborn child credit
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    tax_unit_stillborn_children: 1
+    wi_income_tax_before_credits: 1_200
+    wi_itemized_deduction_credit_potential: 300
+    wi_childcare_expense_credit_potential: 400
+  output:
+    # 1,200 - 300 - 400 = 500 left; min(1,000, 500) = 500.
+    wi_stillborn_child_credit: 500
+
+- name: No stillborn child credit on the retirement income exclusion path
+  # Wis. Stat. 71.05(6)(b)54m.d: a filer claiming the exclusion may claim no
+  # credit listed under 71.07.
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: JOINT
+    tax_unit_stillborn_children: 1
+    wi_income_tax_before_credits: 5_000
+    wi_itemized_deduction_credit_potential: 0
+    wi_childcare_expense_credit_potential: 0
+    wi_blind_worker_transportation_credit_potential: 0
+    wi_property_tax_credit_potential: 0
+    wi_married_couple_credit_potential: 0
+    wi_retirement_income_exclusion_elected: true
+  output:
+    wi_non_refundable_credits: 2_000
+    wi_non_refundable_credits_claimed: 0
+
+- name: The stillborn child credit is claimed on the standard path
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: JOINT
+    tax_unit_stillborn_children: 1
+    wi_income_tax_before_credits: 5_000
+    wi_itemized_deduction_credit_potential: 0
+    wi_childcare_expense_credit_potential: 0
+    wi_blind_worker_transportation_credit_potential: 0
+    wi_property_tax_credit_potential: 0
+    wi_married_couple_credit_potential: 0
+    wi_retirement_income_exclusion_elected: false
+  output:
+    wi_non_refundable_credits_claimed: 2_000
+    # 5,000 - 2,000 = 3,000.
+    wi_income_tax_before_refundable_credits: 3_000

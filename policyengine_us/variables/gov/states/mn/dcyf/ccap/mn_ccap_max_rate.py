@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.dcyf.ccap.mn_ccap_provider_rate import (
+    monthly_provider_rate,
+)
 
 
 class mn_ccap_max_rate(Variable):
@@ -14,15 +17,13 @@ class mn_ccap_max_rate(Variable):
         # Minn. Stat. 142E.17 subd. 1, 4-5 — maximum rates and quality
         # differentials.
         "https://www.revisor.mn.gov/statutes/cite/142E.17",
+        "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6442E-ENG#page=3",
+        "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6824C-ENG#page=3",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mn.dcyf.ccap
-        provider_rate = person("mn_ccap_provider_rate", period)
         quality_rating = person("mn_ccap_quality_rating", period)
-        # Higher-quality providers receive a 15% or 20% differential above the
-        # standard maximum rate. The differential is capped at the provider's
-        # actual charge downstream, where the benefit is capped at the family's
-        # pre-subsidy child care expenses.
         differential = p.quality_differential[quality_rating]
-        return provider_rate * (1 + differential)
+        # mn_ccap caps the adjusted maximum at the family's actual expenses.
+        return monthly_provider_rate(person, period, parameters, differential)

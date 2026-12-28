@@ -6,6 +6,8 @@ metadata:
   period: year
   label: Connecticut social security benefit adjustment rate
   reference:
+    - title: 2026 Form CT-1040 Connecticut Resident Income Tax Return Instructions, Social Security Benefit Adjustment Worksheet Line D
+      href: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=24
     - title: 2025 Form CT-1040 Connecticut Resident Income Tax Return Instructions
       href: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=24
     - title: 2024 Form CT-1040 Connecticut Resident Income Tax Return Instructions

@@ -69,3 +69,15 @@
     state_code: IL
   output:
     il_aabd_utility_allowance: 0
+
+- name: Area 1 coal allowance for households of four through seven
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: [4, 5, 6, 7]
+    county_str: [COOK_COUNTY_IL, COOK_COUNTY_IL, COOK_COUNTY_IL, COOK_COUNTY_IL]
+    coal_expense: [1200, 1200, 1200, 1200]
+    state_code: [IL, IL, IL, IL]
+  output:
+    # 89 Ill. Adm. Code § 113.259, Area 1 coal column.
+    il_aabd_utility_allowance: [24.2, 24.2, 24.2, 25.1]

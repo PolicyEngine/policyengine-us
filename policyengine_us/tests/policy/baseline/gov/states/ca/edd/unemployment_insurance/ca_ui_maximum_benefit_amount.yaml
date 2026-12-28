@@ -1,0 +1,72 @@
+# California UIC §1281(b)-(c): ceil(min(26 * WBA, 0.5 * base-period wages)).
+
+# EDD DE 4527, PDF page 52, worked example:
+# https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de4527.pdf#page=52
+# $19,728 high quarter yields $450 WBA.
+# min(26 * $450, $50,675 / 2) = min($11,700, $25,337.50) = $11,700.
+- name: EDD example - 26 times WBA caps maximum benefit
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 19_728
+    ca_ui_base_period_wages: 50_675
+  output:
+    ca_ui_weekly_benefit_amount: 450
+    ca_ui_maximum_benefit_amount: 11_700
+
+# One-quarter $1,300 qualifies; the $1,287–$1,312.99 bracket pays $53.
+# min(26 * $53, $1,300 / 2) = min($1,378, $650) = $650.
+- name: Base-period wage cap with only one quarter of wages
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_300
+    ca_ui_base_period_wages: 1_300
+  output:
+    ca_ui_monetarily_eligible: true
+    ca_ui_weekly_benefit_amount: 53
+    ca_ui_maximum_benefit_amount: 650
+
+# The $2,574.01–$2,600 bracket pays $100.
+# min(26 * $100, $5,197 / 2) = $2,598.50, rounded UP to $2,599.
+- name: Maximum benefit rounds up to whole dollar just below crossover
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 2_600
+    ca_ui_base_period_wages: 5_197
+  output:
+    ca_ui_weekly_benefit_amount: 100
+    ca_ui_maximum_benefit_amount: 2_599
+
+# Both caps equal $2,600 (26 * $100 and $5,200 / 2).
+- name: Maximum benefit caps equal
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 2_600
+    ca_ui_base_period_wages: 5_200
+  output:
+    ca_ui_maximum_benefit_amount: 2_600
+
+# min(26 * $100, $5,202 / 2) = min($2,600, $2,601) = $2,600.
+- name: Weekly benefit multiplier binds just above crossover
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 2_600
+    ca_ui_base_period_wages: 5_202
+  output:
+    ca_ui_maximum_benefit_amount: 2_600
+
+# $900 in high-quarter wages alone fails monetary eligibility:
+# $900 < $1,300 and $900 < $900 * 1.25 = $1,125.
+- name: Ineligible applicant receives no maximum benefit
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 900
+    ca_ui_base_period_wages: 900
+  output:
+    ca_ui_monetarily_eligible: false
+    ca_ui_maximum_benefit_amount: 0
