@@ -4,8 +4,8 @@
 # APTC-eligible Connecticut tax units at or below 175% FPL:
 #   slcsp_annual = annualized second-lowest-cost silver plan (sum of 12 monthly slcsp)
 #   ct_covered_connecticut = where(eligible, max(0, slcsp_annual - aca_ptc), 0)
-#   eligible = in_effect AND any(is_aca_ptc_eligible) AND aca_magi / aca_fpg <= 1.75
-#   (the exact ratio, not the truncated fraction)
+#   eligible = in_effect AND any(ct_covered_connecticut_eligible_person)
+#     AND aca_magi / aca_fpg <= 1.75 (the exact ratio, not the truncated fraction)
 # Scenario 1 DERIVES the whole federal ACA chain (aca_magi, aca_magi_fraction,
 # slcsp, aca_ptc) from raw employment_income for a 40-year-old single Connecticut
 # enrollee and then asserts the residual -- the highest-value test, since the CT
