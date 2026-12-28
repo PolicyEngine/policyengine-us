@@ -236,7 +236,7 @@
     pa_property_tax_or_rent_rebate_income: 50_000
     pa_property_tax_or_rent_rebate_eligible: true
 
-- name: Cohabiting spouses filing separately include both incomes
+- name: Case 4, cohabiting spouses filing separately include both incomes.
   period: 2026
   # $50,000 + $2,000 = $52,000, above the $50,080 income limit.
   # The sole homeowner's $2,000 in qualifying taxes yields no rebate.
@@ -257,7 +257,7 @@
     pa_property_tax_or_rent_rebate: [0, 0]
     state_property_tax_refunds: [0, 0]
 
-- name: Spousal income respects the shared exclusion and living arrangements
+- name: Case 5, spousal income respects the shared exclusion and living arrangements.
   period: 2026
   # Cohabiting separate filers count $48,000 in wages plus $3,000 in
   # death benefits ($4,000 + $4,000 - $5,000). The spouse's $1,000 loss
@@ -289,7 +289,7 @@
   output:
     pa_property_tax_or_rent_rebate_income: [51_000, 51_000, 50_000, 2_000, 52_000]
 
-- name: Zero income and nonpositive expenses in 2026
+- name: Case 6, zero income and nonpositive expenses in 2026.
   period: 2026
   # The $0 band pays up to $1,000. Twenty percent of $10,000 is $2,000,
   # so the first renter gets $1,000. A $1,000 capital loss leaves $0
@@ -316,7 +316,7 @@
     pa_property_tax_or_rent_rebate_eligible: [true, true, false, false]
     pa_property_tax_or_rent_rebate: [1_000, 200, 0, 0]
 
-- name: Separate filers living with roommates do not count roommate income
+- name: Case 7, separate filers living with roommates do not count roommate income.
   period: 2026
   # The claimant counts $50,000, below $50,080. The $2,000 in taxes
   # covers the $380 rebate. The roommate counts $2,000 and has no expense.
@@ -340,7 +340,7 @@
     pa_property_tax_or_rent_rebate: [380, 0]
     state_property_tax_refunds: [380, 0]
 
-- name: A spouse nets their own Pennsylvania rebate business income
+- name: Case 8, a spouse nets their own Pennsylvania rebate business income.
   period: 2026
   # The spouse nets $4,000 - $1,000 from their two sole proprietorships.
   # $47,000 + $3,000 = $50,000. The claimant's $2,000 in tax allows $380.
@@ -361,7 +361,7 @@
     pa_property_tax_or_rent_rebate: [380, 0]
     state_property_tax_refunds: [380, 0]
 
-- name: A nonfiling spouse's municipal interest counts for the Pennsylvania rebate
+- name: Case 9, a nonfiling spouse's municipal interest counts for the Pennsylvania rebate.
   period: 2026
   # $50,000 + $2,000 tax-exempt municipal interest = $52,000, above $50,080.
   input:
@@ -381,7 +381,7 @@
     pa_property_tax_or_rent_rebate: [0, 0]
     state_property_tax_refunds: [0, 0]
 
-- name: Non-death life insurance proceeds count in full for the Pennsylvania rebate
+- name: Case 10, non-death life insurance proceeds count in full for the Pennsylvania rebate.
   period: 2026
   # $49,000 + $2,000 in non-death proceeds = $51,000, above $50,080.
   input:
@@ -404,7 +404,7 @@
     pa_property_tax_or_rent_rebate: [0, 0]
     state_property_tax_refunds: [0, 0]
 
-- name: Pennsylvania rebate excludes spouse wages earned before moving in
+- name: Case 11, Pennsylvania rebate excludes spouse wages earned before moving in.
   period: 2026
   # The spouse earned all $2,000 before the July move-in. The claimant
   # counts $50,000 + $0 and receives $380. The spouse counts their own
@@ -429,7 +429,7 @@
     pa_property_tax_or_rent_rebate: [380, 0]
     state_property_tax_refunds: [380, 0]
 
-- name: Pennsylvania rebate applies the death benefit exclusion after residence timing
+- name: Case 12, Pennsylvania rebate applies the death benefit exclusion after residence timing.
   period: 2026
   # Only $4,000 of death benefits belong on the claimant's claim, so the
   # $5,000 exclusion leaves $49,000 in wages and a $380 rebate. The spouse
@@ -458,7 +458,7 @@
     pa_property_tax_or_rent_rebate: [380, 0]
     state_property_tax_refunds: [380, 0]
 
-- name: Separate insurance payments keep ordinary proceeds countable
+- name: Case 13, separate insurance payments keep ordinary proceeds countable.
   period: 2026
   # Each couple has $49,000 in wages and $2,000 in ordinary proceeds.
   # The $3,000 death benefit is fully excluded, so $51,000 yields $0.
@@ -505,7 +505,7 @@
     pa_property_tax_or_rent_rebate: [0, 0, 0, 0, 0, 0, 380, 0]
     state_property_tax_refunds: [0, 0, 0, 0, 0, 0, 380, 0]
 
-- name: Prior-year residence flag does not suppress the current spouse link
+- name: Case 14, prior-year residence flag does not suppress the current spouse link.
   period: 2026
   # While apart they count $50,000 and $2,000 separately. While together
   # both count $52,000, above the 2026 limit of $50,080.
@@ -531,7 +531,7 @@
     pa_property_tax_or_rent_rebate: [0, 0]
     state_property_tax_refunds: [0, 0]
 
-- name: A business loss while apart cannot offset a gain while living together
+- name: Case 15, a business loss while apart cannot offset a gain while living together.
   period: 2026
   # Annual spouse business income is $4,000 - $4,000 = $0. Removing
   # the $4,000 loss incurred before move-in leaves $4,000 for the
@@ -580,7 +580,7 @@
     pa_property_tax_or_rent_rebate: [0, 0, 0, 0, 380, 0]
     state_property_tax_refunds: [0, 0, 0, 0, 380, 0]
 
-- name: Joint return excludes the spouse's income before moving in
+- name: Case 16, joint return excludes the spouse's income before moving in.
   period: 2026
   # $52,000 - $2,000 of spouse wages before move-in leaves $50,000
   # and a $380 rebate. Both cases have $2,000 of property tax.
@@ -612,7 +612,7 @@
     pa_property_tax_or_rent_rebate: [380, 380]
     state_property_tax_refunds: [380, 380]
 
-- name: Linked spouse claimed by an adult child contributes their own income
+- name: Case 17, linked spouse claimed by an adult child contributes their own income.
   period: 2026
   # $50,000 + $2,000 of spouse municipal interest = $52,000 and no
   # rebate. The child's $30,000 belongs only to the child's return.
@@ -635,7 +635,7 @@
     pa_property_tax_or_rent_rebate: [0, 0]
     state_property_tax_refunds: [0, 0]
 
-- name: Death benefit exclusion includes $5,000 but leaves the next dollar
+- name: Case 18, death benefit exclusion includes $5,000 but leaves the next dollar.
   period: 2026
   # $50,080 + max($0, $5,000 - $5,000) yields $380. $50,081 exceeds
   # the limit after including $1 of the second claimant's $5,001.
@@ -655,7 +655,7 @@
     pa_property_tax_or_rent_rebate: [380, 0]
     state_property_tax_refunds: [380, 0]
 
-- name: A false cohabitation flag alone leaves two separate filers paired
+- name: Case 19, a false cohabitation flag alone leaves two separate filers paired.
   period: 2026
   # Only married people file separately (26 U.S.C. 1(d)), and the flag's
   # default is false. Each return counts $50,000 + $2,000 = $52,000, above
@@ -679,7 +679,7 @@
     pa_property_tax_or_rent_rebate_eligible: [false, false, false, false]
     pa_property_tax_or_rent_rebate: [0, 0, 0, 0]
 
-- name: Explicit singleton marital units prevent roommate inference
+- name: Case 20, explicit singleton marital units prevent roommate inference.
   period: 2026
   # The claimant's $50,000 is below $50,080 and gives a $380 rebate.
   # The roommate's $2,000 stays on their own return.
@@ -700,7 +700,7 @@
     pa_property_tax_or_rent_rebate_eligible: [true, false]
     pa_property_tax_or_rent_rebate: [380, 0]
 
-- name: Two separate filers inferred as spouses count full-year income without timing
+- name: Case 21, two separate filers inferred as spouses count full-year income without timing.
   period: 2026
   # $50,000 + $2,000 = $52,000, above $50,080 with no timing supplied.
   input:
@@ -722,7 +722,7 @@
     pa_property_tax_or_rent_rebate_eligible: [false, false, false, false]
     pa_property_tax_or_rent_rebate: [0, 0, 0, 0]
 
-- name: One spouse cannot use a business loss to offset the other's gain
+- name: Case 22, one spouse cannot use a business loss to offset the other's gain.
   period: 2026
   # $47,000 in wages and $4,000 of claimant profit give $51,000.
   # The spouse's $1,000 business loss cannot offset the claimant's profit.
@@ -742,7 +742,7 @@
     pa_property_tax_or_rent_rebate_eligible: [false, false]
     pa_property_tax_or_rent_rebate: [0, 0]
 
-- name: A 2025 claim uses that year's $48,110 ceiling
+- name: Case 23, a 2025 claim uses that year's $48,110 ceiling.
   period: 2025
   # $49,000 exceeds $48,110. The $2,000 in taxes yields no rebate.
   input:
@@ -755,7 +755,7 @@
     pa_property_tax_or_rent_rebate_eligible: false
     pa_property_tax_or_rent_rebate: 0
 
-- name: Entering every default gives the same rebate as leaving it out
+- name: Case 24, entering every default for one year gives the same rebate as leaving it out.
   period: 2026
   # Each return counts $15,000 + $3,000 = $18,000, in the $16,701 to $20,030
   # band, so the renter gets $460. The first couple enters nothing, the second
