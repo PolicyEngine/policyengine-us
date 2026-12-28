@@ -64,7 +64,9 @@ class ut_federal_deductions_for_taxpayer_credit(Variable):
             if deduction != "salt_deduction"
         ]
         fallback_itemized = add(tax_unit, period, deductions)
-        real_estate_tax = add(tax_unit, period, ["real_estate_taxes"])
+        property_taxes = add(
+            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        )
         reconstructed_itemized = fallback_itemized + salt_deduction
         # A positive federal total includes section 68's reduction. Preserve
         # the existing reconstruction when the total is zero.
@@ -76,7 +78,7 @@ class ut_federal_deductions_for_taxpayer_credit(Variable):
         if p_ut.deducted_only:
             # Allocate property tax within the actual federal SALT deduction,
             # which already reflects salt_cap and its income phase-down.
-            deducted_income_tax = max_(salt_deduction - real_estate_tax, 0)
+            deducted_income_tax = max_(salt_deduction - property_taxes, 0)
             limitation = p.itemized.limitation
             excluded_deductions = 0
             if not limitation.obbb.applies:

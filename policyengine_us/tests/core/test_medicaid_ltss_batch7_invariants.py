@@ -2886,7 +2886,9 @@ def test_batch7_round34_regressions():
         )
         assert int(sim_c1.populations["marital_unit"].count) == 1
 
-        # P2 #3b: Later axis overwrites earlier minor axis -> valid couple preserved.
+        # P2 #3b: A swept adult spouse keeps the couple in each cell. Core refuses
+        # two axes on the same input, person and period, so the sweep sets
+        # monthly_age once.
         sim_ov = Simulation(
             situation={
                 "people": {
@@ -2905,14 +2907,6 @@ def test_batch7_round34_regressions():
                 },
                 "axes": [
                     [
-                        {
-                            "name": "monthly_age",
-                            "index": 1,
-                            "min": 0,
-                            "max": 5,
-                            "count": 2,
-                            "period": PERIOD,
-                        },
                         {
                             "name": "monthly_age",
                             "index": 1,

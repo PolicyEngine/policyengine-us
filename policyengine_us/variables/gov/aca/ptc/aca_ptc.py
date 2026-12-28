@@ -8,7 +8,7 @@ class aca_ptc(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B",
+        "https://uscode.house.gov/us/usc/t26/s36B/",
         "https://www.ecfr.gov/current/title-26/section-1.36B-3#p-1.36B-3(d)(1)(ii)",
     )
     documentation = (

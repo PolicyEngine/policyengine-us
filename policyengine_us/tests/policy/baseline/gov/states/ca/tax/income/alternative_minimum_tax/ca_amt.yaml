@@ -53,7 +53,7 @@
   output:
     ca_amt: 0
 
-- name: The 2031 rate expiry exposes AMT for a single filer with $1 million of taxable income
+- name: No AMT in 2031 for a single filer with $1 million of taxable income and $1.4 million of AMTI
   period: 2031
   absolute_error_margin: 1
   input:
@@ -64,13 +64,29 @@
     ca_amt_exemption: 0
     ca_non_refundable_credits: 0
   output:
-    # Regular tax falls to 88,875.81 once the rates above 9.3% expire (see
-    # ca_income_tax_before_credits.yaml). Tentative minimum tax is .07 x 1,400,000 = 98,000,
-    # so AMT is 98,000 - 88,875.81 = 9,124.19 and total tax is 98,000.
-    # The regular tax uses the 2026 FTB schedule times 198.360243 / 177.11375.
-    ca_income_tax_before_credits: 88_875.81
-    ca_amt: 9_124.19
-    ca_income_tax_before_refundable_credits: 98_000
+    # Proposition 3 keeps the rates above 9.3% in 2031, so regular tax is 100,808.08
+    # (see ca_income_tax_before_credits.yaml). Tentative minimum tax .07 x 1,400,000
+    # = 98,000 is lower, so AMT is 0.
+    ca_income_tax_before_credits: 100_808.08
+    ca_amt: 0
+    ca_income_tax_before_refundable_credits: 100_808.08
+
+- name: AMT stacks on the 2031 regular tax for a single filer with $1.6 million of AMTI
+  period: 2031
+  absolute_error_margin: 1
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_taxable_income: 1_000_000
+    ca_amti: 1_600_000
+    ca_amt_exemption: 0
+    ca_non_refundable_credits: 0
+  output:
+    # Tentative minimum tax .07 x 1,600,000 = 112,000; regular tax 100,808.08,
+    # so AMT is 112,000 - 100,808.08 = 11,191.92 and total tax is 112,000.
+    ca_income_tax_before_credits: 100_808.08
+    ca_amt: 11_191.92
+    ca_income_tax_before_refundable_credits: 112_000
 
 
 - name: Excess employee deductions do not create California AMT below the exemption

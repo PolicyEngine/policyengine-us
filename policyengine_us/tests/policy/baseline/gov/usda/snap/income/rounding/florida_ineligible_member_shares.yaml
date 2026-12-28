@@ -1,0 +1,131 @@
+# Florida rounds the share of a yearly amount once, to the cent (manual 2410.0600).
+# Four fifths of each amount count, because one of five can't get SNAP.
+
+- name: Florida, one of five can't get SNAP, care of 246.87, 246.88 and 246.89 a month
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_0_0: {age: {2026: 35}, employment_income: {2026: 18_000.30}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_0_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_0_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_0_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_0_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      adult_1_0: {age: {2026: 35}, employment_income: {2026: 18_000.30}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_1_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_1_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_1_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_1_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      adult_2_0: {age: {2026: 35}, employment_income: {2026: 18_000.30}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_2_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_2_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_2_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_2_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      s0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3], housing_cost: {2026: 0}, childcare_expenses: {2026: 2_962.44}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      s1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3], housing_cost: {2026: 0}, childcare_expenses: {2026: 2_962.56}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      s2: {members: [adult_2_0, child_2_0, child_2_1, child_2_2, child_2_3], housing_cost: {2026: 0}, childcare_expenses: {2026: 2_962.68}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+    tax_units:
+      t0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3]}
+      t1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3]}
+      t2: {members: [adult_2_0, child_2_0, child_2_1, child_2_2, child_2_3]}
+    households:
+      h0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3], state_code: {2026: FL}}
+      h1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3], state_code: {2026: FL}}
+      h2: {members: [adult_2_0, child_2_0, child_2_1, child_2_2, child_2_3], state_code: {2026: FL}}
+  output:
+    snap_earned_income: [1_200.02, 1_200.02, 1_200.02]
+    snap_dependent_care_deduction: [237.00, 237.00, 237.01]
+    snap: {2026-06: [843, 843, 844], 2026-09: [843, 843, 844], 2026-10: [874, 874, 874]}
+
+- name: Florida, one of five can't get SNAP, rent of 609.87, 609.88 and 609.89 a month
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_0_0: {age: {2026: 35}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_0_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_0_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_0_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_0_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      adult_1_0: {age: {2026: 35}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_1_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_1_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_1_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_1_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      adult_2_0: {age: {2026: 35}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_2_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_2_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_2_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_2_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      s0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3], housing_cost: {2026: 7_318.44}, childcare_expenses: {2026: 0}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      s1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3], housing_cost: {2026: 7_318.56}, childcare_expenses: {2026: 0}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      s2: {members: [adult_2_0, child_2_0, child_2_1, child_2_2, child_2_3], housing_cost: {2026: 7_318.68}, childcare_expenses: {2026: 0}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+    tax_units:
+      t0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3]}
+      t1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3]}
+      t2: {members: [adult_2_0, child_2_0, child_2_1, child_2_2, child_2_3]}
+    households:
+      h0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3], state_code: {2026: FL}}
+      h1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3], state_code: {2026: FL}}
+      h2: {members: [adult_2_0, child_2_0, child_2_1, child_2_2, child_2_3], state_code: {2026: FL}}
+  output:
+    snap_excess_shelter_expense_deduction: [216.98, 216.98, 216.99]
+    snap: {2026-06: [837, 837, 838], 2026-10: [869, 869, 869]}
+
+- name: Florida, one of five can't get SNAP and pays child support of 1,904.76 and 1,904.77 a year
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_0_0: {age: {2026: 35}, employment_income: {2026: 18_000}, child_support_expense: {2026: 1_904.76}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_0_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_0_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_0_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_0_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      adult_1_0: {age: {2026: 35}, employment_income: {2026: 18_000}, child_support_expense: {2026: 1_904.77}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_1_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_1_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_1_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_1_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      s0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3], housing_cost: {2026: 0}, childcare_expenses: {2026: 0}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      s1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3], housing_cost: {2026: 0}, childcare_expenses: {2026: 0}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+    tax_units:
+      t0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3]}
+      t1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3]}
+    households:
+      h0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3], state_code: {2026: FL}}
+      h1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3], state_code: {2026: FL}}
+  output:
+    snap_countable_child_support_expense: [126.98, 126.98]
+    snap: {2026-06: [810, 810], 2026-10: [841, 841]}
+
+- name: Florida, one of five can't get SNAP, own work without costs and alimony
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_0_0: {age: {2026: 35}, self_employment_income: {2026: 18_000.51}, alimony_income: {2026: 3_944.77}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_0_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_0_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_0_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_0_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      adult_1_0: {age: {2026: 35}, self_employment_income: {2026: 18_000.52}, alimony_income: {2026: 3_944.77}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      child_1_0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_1_1: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_1_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_1_3: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      s0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3], housing_cost: {2026: 0}, childcare_expenses: {2026: 0}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+      s1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3], housing_cost: {2026: 0}, childcare_expenses: {2026: 0}, snap_utility_allowance: {2026-06: 0, 2026-09: 0, 2026-10: 0}, tanf: {2026-06: 0, 2026-09: 0, 2026-10: 0}}
+    tax_units:
+      t0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3]}
+      t1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3]}
+    households:
+      h0: {members: [adult_0_0, child_0_0, child_0_1, child_0_2, child_0_3], state_code: {2026: FL}}
+      h1: {members: [adult_1_0, child_1_0, child_1_1, child_1_2, child_1_3], state_code: {2026: FL}}
+  output:
+    snap_earned_income: [1_200.03, 1_200.03]
+    snap: {2026-06: [694, 694], 2026-10: [724, 724]}

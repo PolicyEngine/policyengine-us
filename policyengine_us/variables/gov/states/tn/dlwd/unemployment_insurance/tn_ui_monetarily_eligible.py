@@ -2,6 +2,15 @@ from policyengine_us.model_api import *
 
 
 class tn_ui_monetarily_eligible(Variable):
+    documentation = """
+    Whether a claimant's base-period wages earn a weekly benefit amount and
+    meet the tests of Tenn. Code Ann. § 50-7-301(d)(3)(B) and (C) and, when
+    those wages include wages paid before an earlier benefit year began,
+    whether wages since that year began meet the § 50-7-302(b)(1) test. tn_ui
+    says when to mark an earlier year for that test. A claimant who fails any
+    of them gets no benefits.
+    """
+
     value_type = bool
     entity = Person
     label = "Monetarily eligible for Tennessee Unemployment Insurance"
@@ -10,6 +19,7 @@ class tn_ui_monetarily_eligible(Variable):
     reference = (
         # PDF pages 285, 292
         "https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=285",
+        "https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume2_2026.pdf#page=36",
     )
 
     def formula_2026(person, period, parameters):
@@ -31,4 +41,11 @@ class tn_ui_monetarily_eligible(Variable):
             p.outside_high_quarter_wages_cap,
         )
         meets_other_quarters_test = outside_high_quarter >= minimum_outside_wages
-        return qualifies_for_wba & meets_base_period_test & meets_other_quarters_test
+        # Section 50-7-302(b)(1): wages since an earlier benefit year began.
+        meets_requalifying_test = person("tn_ui_meets_requalifying_test", period)
+        return (
+            qualifies_for_wba
+            & meets_base_period_test
+            & meets_other_quarters_test
+            & meets_requalifying_test
+        )

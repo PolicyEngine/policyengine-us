@@ -11,16 +11,20 @@ class is_medicare_eligible(Variable):
         "https://www.cms.gov/medicare/enrollment-renewal/health-plans/original-part-a-b\n"
         "Above link includes the following text:\n"
         "  Part A coverage begins the month the individual turns age 65\n"
-        "Only the age-65 and 24-month SSDI routes are modeled. The immediate "
-        "entitlement routes for ALS (42 U.S.C. 426(h)) and ESRD "
-        "(42 U.S.C. 426-1) are not, as the model has no inputs for those "
-        "conditions. Everyone is treated as grandfathered under "
+        "Four routes are modeled: age 65; 24 months of Social Security "
+        "disability benefits (42 U.S.C. 426(b)); Social Security disability "
+        "benefits for a person with ALS, without the 24-month wait (426(h)); "
+        "and end-stage renal disease (426-1), through the "
+        "meets_medicare_esrd_entitlement input. Everyone is treated as "
+        "grandfathered under "
         "42 U.S.C. 1395mmm(b)(1) through 2026, as the model has no input for "
         "enrollment on July 4, 2025."
     )
     reference = (
         "https://www.cms.gov/medicare/enrollment-renewal/health-plans/original-part-a-b",
         "https://www.law.cornell.edu/uscode/text/42/1395o#a",
+        "https://www.law.cornell.edu/uscode/text/42/426#h",
+        "https://www.law.cornell.edu/uscode/text/42/426-1",
         "https://www.law.cornell.edu/uscode/text/8/1611#b_3",
         "https://www.law.cornell.edu/uscode/text/42/1395mmm",
         # PDF pages 249-250
@@ -32,9 +36,14 @@ class is_medicare_eligible(Variable):
         is_age_eligible = person("age", period) >= p.min_age
         gets_ssdi = person("social_security_disability", period) > 0
         months = person("months_receiving_social_security_disability", period)
+        # 42 U.S.C. 426(h) waives the 24-month waiting period for a person with
+        # ALS who is entitled to disability benefits.
         is_disability_eligible = gets_ssdi & (
-            months >= p.min_months_receiving_social_security_disability
+            (months >= p.min_months_receiving_social_security_disability)
+            | person("has_als", period)
         )
+        # 42 U.S.C. 426-1: end-stage renal disease is a route of its own.
+        is_esrd_eligible = person("meets_medicare_esrd_entitlement", period)
         status = person("immigration_status", period)
         statuses = status.possible_values
         # 42 U.S.C. 1395mmm(a) limits Medicare to the statuses listed from 2027, with
@@ -62,5 +71,5 @@ class is_medicare_eligible(Variable):
             | (allowed & has_part_a_work_history)
         )
         return (is_age_eligible & can_enroll_at_age) | (
-            is_disability_eligible & allowed
+            (is_disability_eligible | is_esrd_eligible) & allowed
         )
