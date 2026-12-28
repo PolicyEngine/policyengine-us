@@ -1,0 +1,1 @@
+Correct Indiana energy assistance points and electric payments for program years 2021, 2023 and 2024. Allow applications to specify each resident's role and countable income for the most recent three months.
