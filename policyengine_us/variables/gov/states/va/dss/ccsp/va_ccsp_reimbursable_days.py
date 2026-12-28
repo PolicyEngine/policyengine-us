@@ -10,7 +10,9 @@ class va_ccsp_reimbursable_days(Variable):
         "authorized reimbursable absences or provider closures. The default of "
         "-1 means no entry, and the program then counts the person's average "
         "monthly attendance. A number entered for a year holds for each month. "
-        "A number entered for one month counts for that month only."
+        "A number entered for one month counts for that month only, unless "
+        "the same person also has a number for the year. Then the month's "
+        "number holds to the end of the year, so enter each month instead."
     )
     definition_period = MONTH
     unit = "days"
