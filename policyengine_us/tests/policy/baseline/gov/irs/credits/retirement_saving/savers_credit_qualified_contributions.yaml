@@ -283,3 +283,66 @@
   output:
     # $1,000 of IRA contributions + $0 of eligible deferrals = $1,000.
     savers_credit_qualified_contributions: 1_000
+
+- name: An employer-only split leaves another household's unreported split unchanged
+  period: 2025
+  input:
+    people:
+      sep_owner:
+        age: 40
+        self_employment_income: 30_000
+        self_employed_pension_contributions_desired: 2_000
+        self_employed_pension_elective_deferrals: 0
+      solo_owner:
+        age: 40
+        self_employment_income: 30_000
+        self_employed_pension_contributions_desired: 2_000
+    tax_units:
+      sep_return:
+        members: [sep_owner]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      solo_return:
+        members: [solo_owner]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+    households:
+      sep_household:
+        members: [sep_owner]
+      solo_household:
+        members: [solo_owner]
+  output:
+    self_employed_pension_elective_deferrals: [0, -1]
+    savers_credit_qualified_contributions: [0, 2_000]
+    # Half of $2,000, limited to 10% of ($20,000 - $15,750 - $850).
+    savers_credit: [0, 340]
+
+- name: Without a split the 2026 elective limit caps the deductible contribution for the credit
+  period: 2026
+  input:
+    age: 40
+    self_employment_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    # Of the $72,000 deductible, at most $24,500 can be elective.
+    self_employed_pension_contributions: 72_000
+    savers_credit_qualified_contributions: 24_500
+
+- name: Contributions larger than distributions without a self-employed split
+  period: 2023
+  input:
+    ira_compensation: 10_000
+    traditional_ira_contributions_desired: 1_000
+    traditional_401k_contributions_desired: 3_000
+    traditional_403b_contributions_desired: 2_000
+    roth_ira_contributions_desired: 1_000
+    roth_401k_contributions_desired: 1_000
+    roth_403b_contributions_desired: 1_000
+    self_employment_income: 10_000
+    self_employed_pension_contributions_desired: 1_000
+    able_contributions_person: 100
+    retirement_distributions: 1_000
+  output:
+    # $7,000 workplace + $2,000 IRA + $1,000 solo + $100 ABLE - $1,000.
+    savers_credit_qualified_contributions: 9_100
+    self_employed_pension_contribution_ald_person: 1_000
