@@ -847,3 +847,79 @@
     medicaid_category: ADULT
     medicaid_group: EXPANSION_ADULT
     is_medicaid_eligible: true
+
+# 42 CFR 435.603(d)(4). Only the higher standard gets the disregard.
+# For one person, ceil($15,960 x 1.33 / 12) x 12 = $21,228.
+- name: MA unrelated applicants on either side of the adult priority limit
+  period: 2026
+  input:
+    state_code: [MA, MA, MA]
+    age: [20, 20, 20]
+    employment_income: [21_227.99, 21_228, 21_228.01]
+  output:
+    medicaid_category: [ADULT, ADULT, YOUNG_ADULT]
+    is_medicaid_eligible: [true, true, true]
+
+- name: MA young adult coverage applies within the disregard and above the adult ceiling
+  period: 2026
+  input:
+    state_code: [MA, MA]
+    age: [20, 20]
+    employment_income: [21_600, 24_000]
+  output:
+    is_adult_for_medicaid: [true, false]
+    medicaid_category: [YOUNG_ADULT, YOUNG_ADULT]
+    is_medicaid_eligible: [true, true]
+
+# Two people, ceil($21,640 x 1.33 / 12) x 12 = $28,788.
+- name: NY dependent above the adult priority limit lives with a parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 101, employment_income: 29_000, is_tax_unit_head: true}
+      child:
+        age: 20
+        person_id: 102
+        parent_1_id: 101
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NY}
+  output:
+    medicaid_household_income: [29_000, 29_000]
+    medicaid_category: [ADULT, YOUNG_ADULT]
+
+# Three people, ceil($27,320 x 1.33 / 12) x 12 = $36,336.
+- name: ME dependent above the adult priority limit lives with two parents
+  period: 2026
+  input:
+    people:
+      first: {age: 45, person_id: 101, employment_income: 37_000, is_tax_unit_head: true}
+      second: {age: 45, person_id: 102, is_tax_unit_spouse: true}
+      child:
+        age: 19
+        person_id: 103
+        parent_1_id: 101
+        parent_2_id: 102
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [first, second, child]}
+    marital_units:
+      parents: {members: [first, second]}
+      student: {members: [child]}
+    households:
+      home: {members: [first, second, child], state_code: ME}
+  output:
+    medicaid_household_income: [37_000, 37_000, 37_000]
+    medicaid_category: [ADULT, ADULT, YOUNG_ADULT]
+
+# $15,960 x 1.35 = $21,546. The adult group has the highest standard.
+- name: IL adult without a young adult pathway keeps the disregard at 135 percent
+  period: 2026
+  input: {state_code: IL, age: 20, employment_income: 21_546}
+  output:
+    is_young_adult_for_medicaid: false
+    medicaid_category: ADULT

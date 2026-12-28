@@ -1,1 +1,1 @@
-Assign 19- and 20-year-olds who qualify for both Medicaid groups to the adult group first, so their costs receive the expansion federal match.
+Give the Medicaid adult group priority for 19- and 20-year-olds who also qualify under a higher young adult standard only up to the adult limit without the five-percentage-point disregard.

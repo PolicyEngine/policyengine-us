@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    medicaid_income_eligible,
+)
 
 
 class MedicaidCategory(Enum):
@@ -30,7 +33,8 @@ class medicaid_category(Variable):
     definition_period = YEAR
 
     def formula(person, period, parameters):
-        categories = parameters(period).gov.hhs.medicaid.eligibility.categories.covered
+        p = parameters(period).gov.hhs.medicaid.eligibility.categories
+        categories = p.covered
 
         # The adult group follows other mandatory coverage (42 CFR
         # 435.119(b)(4)) and precedes every optional group (42 U.S.C.
@@ -107,6 +111,18 @@ class medicaid_category(Variable):
         if adult in eligible and young in eligible:
             overlap = eligible[adult] & eligible[young]
             if overlap.any():
+                # 42 CFR 435.603(d)(4) reserves the five percentage points
+                # for eligibility under the highest applicable standard.
+                # https://www.ecfr.gov/current/title-42/section-435.603
+                state = person.household("state_code_str", period)
+                adult_limit = p.adult.income_limit[state]
+                higher_young_limit = p.young_adult.income_limit[state] > adult_limit
+                within_adult_standard = medicaid_income_eligible(
+                    person, period, parameters, adult_limit - 0.05
+                )
+                eligible[adult] = eligible[adult] & (
+                    ~overlap | ~higher_young_limit | within_adult_standard
+                )
                 subject = overlap & person(
                     "is_medicaid_work_requirement_in_effect", period
                 )
