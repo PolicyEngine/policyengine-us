@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.ed.pell_grant.sai.eligibility_type._external_
     children_claimed_elsewhere,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     has_parent_ids,
     household_member_indices,
     linked_child_count,
@@ -35,18 +36,20 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
     first = person("parent_1_id", period)
     second = person("parent_2_id", period)
     absent = where(first != 0, first, second)
-    # A younger filer on another return can be the grown child behind
-    # the count. Without links the child claimed away may be a grandchild.
+    # A filer on another return who is at least PARENT_AGE_GAP years younger can
+    # be the grown child behind the count. Without links the child claimed away
+    # may then be a grandchild. A partner or a younger sister is no such child.
     age = person("age", period)
     unit = person.tax_unit.reference_entity.members_entity_id
     unlinked_filer = ~person("is_tax_unit_dependent", period) & ~has_ids
+    grown_children = np.zeros(person.count)
     one_absent_parent = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
-        other_children += (
+        grown_children += (
             (member >= 0)
             & unlinked_filer[member]
             & (unit[member] != unit)
-            & (age[member] < age)
+            & (age - age[member] >= PARENT_AGE_GAP)
         )
         parent = absent[member]
         one_absent_parent |= (
@@ -56,10 +59,13 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
             & (parent != first)
             & (parent != second)
         )
-    # A younger filer can explain the count even when neither parent is named.
-    unexplained = count > linked + other_children
-    return (linked_child_count(person, period, children) > 0) | (
-        unexplained & (without_ids | one_absent_parent)
+    # A grown child can explain the count for any child claimed away. The other
+    # dependents at home explain it only for a child who names an absent parent.
+    unexplained = count > linked + grown_children
+    return (
+        (linked_child_count(person, period, children) > 0)
+        | (without_ids & unexplained)
+        | (one_absent_parent & (count > linked + grown_children + other_children))
     )
 
 

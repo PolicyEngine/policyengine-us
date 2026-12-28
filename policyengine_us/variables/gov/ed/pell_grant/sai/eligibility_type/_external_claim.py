@@ -24,9 +24,14 @@ def children_claimed_elsewhere(person, period, year, parameters):
     else:
         limits = parameters(year).gov.irs.dependent.ineligible_age
         student = person("is_full_time_student", year)
-        under_limit = person("age", year) < where(
-            student, limits.student, limits.non_student
-        )
+        # An age that isn't entered for the earlier year reads as 40. Nobody was
+        # older then than in the award year, so count back from that age instead.
+        age = person("age", year)
+        award_year_age = person("age", period)
+        years_between = period.start.year - year.start.year
+        age = where(age > award_year_age, award_year_age - years_between, age)
+        limit = where(student, limits.student, limits.non_student)
+        under_limit = (age >= 0) & (age < limit)
         qualifying = under_limit | person("is_permanently_and_totally_disabled", year)
 
     first = person("parent_1_id", period)

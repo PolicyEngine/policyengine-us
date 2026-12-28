@@ -652,9 +652,8 @@
       other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
   output:
     people:
-      # The missing 2024 age defaults to 40. No study or disability qualifies.
-      # 1.75 x $15,060 = $26,355 < $30,000 <= 3.5 x $15,060 = $52,710.
-      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 3.5, pell_grant: 740}
+      # The child is 10 in 2026, so 8 in 2024. $30,000 <= 2.25 x $20,440 = $45,990.
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
 
 - name: The earlier age also qualifies for the minimum grant
   period: 2026
@@ -1637,3 +1636,58 @@
   output:
     people:
       student: {pell_grant: 740}
+
+# The father claims the child from his own home, and no parent IDs are entered.
+# The student reports one child. A partner of 34, a sister of 30 or somebody 11
+# years younger isn't the student's child, so the child claimed away is.
+# $30,000 <= 2.25 x $20,440 = $45,990, so the maximum of $7,395. Somebody 12 years
+# younger can be the child behind the count: 1.75 x $15,060 = $26,355 < $30,000
+# <= 3.5 x $15,060 = $52,710, so $740.
+- name: A partner or a sister at home does not explain the student's child count
+  period: 2026
+  input:
+    people:
+      student1: {person_id: 1, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000, own_children_in_household: 1}
+      child1: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other1: {person_id: 3, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      partner1: {person_id: 4, age: 34, is_tax_unit_head: true}
+      student2: {person_id: 5, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000, own_children_in_household: 1}
+      child2: {person_id: 6, age: 7, is_tax_unit_dependent: true}
+      other2: {person_id: 7, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      sister2: {person_id: 8, age: 30, is_tax_unit_head: true}
+      student3: {person_id: 9, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000, own_children_in_household: 1}
+      child3: {person_id: 10, age: 7, is_tax_unit_dependent: true}
+      other3: {person_id: 11, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      friend3: {person_id: 12, age: 24, is_tax_unit_head: true}
+      student4: {person_id: 13, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000, own_children_in_household: 1}
+      child4: {person_id: 14, age: 7, is_tax_unit_dependent: true}
+      other4: {person_id: 15, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      daughter4: {person_id: 16, age: 23, is_tax_unit_head: true}
+    tax_units:
+      student1_unit: {members: [student1]}
+      other1_unit: {members: [other1, child1]}
+      partner1_unit: {members: [partner1]}
+      student2_unit: {members: [student2]}
+      other2_unit: {members: [other2, child2]}
+      sister2_unit: {members: [sister2]}
+      student3_unit: {members: [student3]}
+      other3_unit: {members: [other3, child3]}
+      friend3_unit: {members: [friend3]}
+      student4_unit: {members: [student4]}
+      other4_unit: {members: [other4, child4]}
+      daughter4_unit: {members: [daughter4]}
+    households:
+      home1: {members: [student1, child1, partner1], state_name: {2024: CA, 2026: CA}}
+      other1_home: {members: [other1], state_name: {2024: CA, 2026: CA}}
+      home2: {members: [student2, child2, sister2], state_name: {2024: CA, 2026: CA}}
+      other2_home: {members: [other2], state_name: {2024: CA, 2026: CA}}
+      home3: {members: [student3, child3, friend3], state_name: {2024: CA, 2026: CA}}
+      other3_home: {members: [other3], state_name: {2024: CA, 2026: CA}}
+      home4: {members: [student4, child4, daughter4], state_name: {2024: CA, 2026: CA}}
+      other4_home: {members: [other4], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student1: {pell_grant: 7395}
+      student2: {pell_grant: 7395}
+      student3: {pell_grant: 7395}
+      student4: {pell_grant: 740}
