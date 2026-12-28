@@ -28,12 +28,26 @@ def _ak_ssp_cash_budgets(person, period, parameters):
             / MONTHS_IN_YEAR
         )
 
+    def monthly_income(name, average):
+        # 7 AAC 40.350 uses income available in the month. Keep annual
+        # precision for sub-cent differences and for people whose monthly
+        # values are all zero because another household supplied inputs.
+        amount = person(name, period)
+        use_month = (np.abs(amount - average) >= 0.01) & (
+            person(name, year, options=[ADD]) != 0
+        )
+        return where(use_month, amount, average)
+
     student = _ssi_couple_income(
         person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
     )
-    earned = max_(0, monthly("ssi_earned_income") - student)
+    earned = monthly_income("ssi_marital_earned_income", monthly("ssi_earned_income"))
+    earned = max_(0, earned - student)
     # 7 AAC 40.320(a)(18) excludes a third of absent-parent support.
-    unearned = monthly("ssi_unearned_income") - person("ssi_child_support_exclusion", period)
+    average = monthly("ssi_unearned_income") - person(
+        "ssi_child_support_exclusion", period
+    )
+    unearned = monthly_income("ssi_marital_unearned_income", average)
     unearned += person(
         "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
     )
