@@ -32,7 +32,8 @@ def _ak_ssp_cash_budgets(person, period, parameters):
         person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
     )
     earned = max_(0, monthly("ssi_earned_income") - student)
-    unearned = monthly("ssi_unearned_income")
+    # 7 AAC 40.320(a)(18) excludes a third of absent-parent support.
+    unearned = monthly("ssi_unearned_income") - person("ssi_child_support_exclusion", period)
     unearned += person(
         "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
     )
