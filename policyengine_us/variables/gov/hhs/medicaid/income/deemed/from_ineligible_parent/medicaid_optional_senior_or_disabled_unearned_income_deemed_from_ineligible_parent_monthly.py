@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._applies_ssi_support_rule import (
+    applies_ssi_support_rule,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_parent._medicaid_parental_deeming import (
     medicaid_deeming_age,
     medicaid_parental_deeming_children,
@@ -28,6 +31,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     _spouse_filing_elsewhere,
     _with_spouse_unit,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
+    support_paid_from_income,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_child_allocation_scope import (
     ssi_parental_child_allocation_total,
 )
@@ -46,12 +52,13 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
     definition_period = MONTH
     reference = (
         "https://www.ecfr.gov/current/title-20/section-416.1165",
+        "https://www.ecfr.gov/current/title-20/section-416.1161#p-416.1161(a)(10)",
         "https://www.govinfo.gov/link/uscode/42/1396b",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-020-00/0805-020-15/",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm",
         "https://www.ecfr.gov/current/title-42/section-435.601#p-435.601(d)(2)",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-020-00/0805-020-05-definition-of-living-with-a-parent/",
-        # PDF pages 57, 83, 87, 90, 96
+        # PDF pages 57, 65, 83, 87, 90, 96
         "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=57",
     )
 
@@ -85,6 +92,22 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
         # income" (UPM 5020.70), which UPM 5020.75 C applies to medical
         # assistance.
         unearned = person("medicaid_senior_or_disabled_unearned_income", period)
+        # 20 CFR 416.1161(a)(10): leave out the support each parent pays, as
+        # SSI and Virginia (M0530.020 B.4) do.
+        support_from_unearned, support_from_earned = support_paid_from_income(
+            person,
+            period,
+            unearned,
+            earned,
+            applies_ssi_support_rule(person, period, ["VA"]),
+        )
+        unearned = unearned - support_from_unearned
+        earned = earned - support_from_earned
+
+        def student_earned(month):
+            return max_(
+                0, person("ssi_student_earned_income", month) - support_from_earned
+            )
 
         def parent_total(values):
             return eligible_child * tax_unit.sum(
@@ -109,7 +132,7 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             person,
             period,
             parameters,
-            lambda month: parent_total(person("ssi_student_earned_income", month)),
+            lambda month: parent_total(student_earned(month)),
             family_budget=True,
             deemor=True,
             pool_any=pool_any,
@@ -177,9 +200,7 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
                 person,
                 period,
                 parameters,
-                lambda month: va_parent_total(
-                    rows, person("ssi_student_earned_income", month)
-                ),
+                lambda month: va_parent_total(rows, student_earned(month)),
                 family_budget=True,
                 deemor=True,
             )

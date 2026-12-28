@@ -141,3 +141,15 @@
   output:
     # 1% of (1,500,000 - 1,000,000).
     mn_niit: 5_000
+
+- name: Minnesota counts a capital gain entered as a total in net investment income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 50
+    capital_gains: 1_500_000
+  output:
+    # Minn. Stat. 290.033(b): 1% of the amount "in excess of $1,000,000".
+    # 1% x (1,500,000 - 1,000,000) = 5,000.
+    mn_niit: 5_000

@@ -40,6 +40,13 @@ def allowances():
             "standard/by_household_size/amount.yaml",
             STANDARD.by_household_size.amount,
         ),
+        ("limited/main.yaml", UTILITY.limited.main),
+        ("single/electricity.yaml", UTILITY.single.electricity),
+        ("single/gas_and_fuel.yaml", UTILITY.single.gas_and_fuel),
+        ("single/phone.yaml", UTILITY.single.phone),
+        ("single/sewage.yaml", UTILITY.single.sewage),
+        ("single/trash.yaml", UTILITY.single.trash),
+        ("single/water.yaml", UTILITY.single.water),
         ("limited/by_household_size/amount.yaml", LIMITED_BY_SIZE),
         (
             "single/by_household_size/electricity.yaml",
@@ -209,8 +216,7 @@ def test_growth_method_matches_north_carolina_limited_amounts_for_fy2027(
 )
 def test_west_virginia_phone_amount_is_its_one_utility_standard(date, amount):
     assert UTILITY.single.phone.children["WV"](date) == amount
-    # The other files hold the same standard. Their fiscal 2027 amounts are
-    # projections that aren't rounded: 88 * 333.952 / 322.561 = 91.11.
+    # West Virginia publishes the same standard for each utility.
     for utility in ("electricity", "gas_and_fuel", "water", "sewage", "trash"):
         other = UTILITY.single.children[utility].children["WV"](date)
-        assert abs(other - amount) < 0.5
+        assert other == amount

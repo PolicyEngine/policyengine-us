@@ -22,9 +22,18 @@ class va_ccsp_countable_income(Variable):
         person = spm_unit.members
         # `age` is a YEAR-defined variable; use period.this_year so the
         # monthly formula picks up the annual age rather than age/12.
+        member = person("va_ccsp_family_member", period.this_year)
         is_adult = person("age", period.this_year) >= 18
         earned_per_person = add(person, period, p.earned_sources)
-        adult_earned_income = spm_unit.sum(earned_per_person * is_adult)
-        unearned_income = add(spm_unit, period, p.unearned_sources)
-        deductions = add(spm_unit, period, p.subtracts)
+        adult_earned_income = spm_unit.sum(earned_per_person * (member & is_adult))
+
+        def family_total(sources):
+            # Keep add's source-by-source aggregation order at income boundaries.
+            total = 0
+            for source in sources:
+                total = total + spm_unit.sum(person(source, period) * member)
+            return total
+
+        unearned_income = family_total(p.unearned_sources)
+        deductions = family_total(p.subtracts)
         return adult_earned_income + unearned_income - deductions

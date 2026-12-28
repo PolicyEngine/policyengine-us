@@ -464,3 +464,177 @@
   output:
     # 171 - 35 = 136, above the $135 standard.
     snap_excess_medical_expense_deduction: 136
+
+# Medical costs of $200.65 a month, $165.65 over the disregard. The method is in
+# parameters/gov/usda/snap/income/rounding.
+
+- name: North Carolina keeps the cents of medical costs.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: NC
+    other_medical_expenses: 2_407.80
+  output:
+    # 200.65 - 35
+    snap_excess_medical_expense_deduction: 165.65
+
+- name: Pennsylvania rounds medical costs to the nearest dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: PA
+    other_medical_expenses: 2_407.80
+  output:
+    # 165.65
+    snap_excess_medical_expense_deduction: 166
+
+- name: Ohio drops the cents of medical costs.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: OH
+    other_medical_expenses: 2_407.80
+  output:
+    # 165.65
+    snap_excess_medical_expense_deduction: 165
+
+- name: Michigan rounds total medical costs to the nearest dollar, though it drops the cents of income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: MI
+    other_medical_expenses: 2_407.80
+  output:
+    # BEM 556 line 13: 201 - 35, above the $165 standard.
+    snap_excess_medical_expense_deduction: 166
+
+# A standard deduction needs medical costs over $35 a month. Most states that round
+# do so before this test.
+
+- name: Massachusetts's printed example rounds $35.39 down to $35, which gives no deduction.
+  # DTA Online Guide, "Overview of Medical Expense Deduction": prescriptions of
+  # $12.50 and copays of $22.89. "Elena will not be credited with a medical expense
+  # deduction." With copays of $30 the total is $42.50, rounded to $43, "and she
+  # would be credited with the SMD of $155."
+  # https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/SNAP/ExpensesDeductions/Med_DeductionOvw.htm
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: {2025: 65, 2026: 66}
+    state_code: {2025: MA, 2026: MA}
+    other_medical_expenses: {2025: 424.68, 2026: 510} # 35.39 and 42.50 a month
+  output:
+    snap_excess_medical_expense_deduction:
+      2025-12: 0
+      2026-01: 155
+
+- name: Massachusetts's printed chart gives the excess over $35 from $191 of costs.
+  # The same page: "$36 to $190 per month", $155; "$191 a month or more", "Excess
+  # over $35".
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: {2025: 65, 2026: 66}
+    state_code: {2025: MA, 2026: MA}
+    other_medical_expenses: {2025: 2_284.80, 2026: 2_286} # 190.40 and 190.50 a month
+  output:
+    snap_excess_medical_expense_deduction:
+      2025-12: 155
+      # 191 - 35
+      2026-01: 156
+
+- name: Illinois drops the cents of total medical costs before it tests them.
+  # PM 13-01-05: "Once the individual expenses are totaled, drop cents." "If the
+  # qualifying member's total medical costs are $35 or less, do not allow a
+  # deduction."
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: {2025: 65, 2026: 66}
+    state_code: {2025: IL, 2026: IL}
+    other_medical_expenses: {2025: 431.88, 2026: 432} # 35.99 and 36 a month
+  output:
+    snap_excess_medical_expense_deduction:
+      2025-12: 0
+      2026-01: 150
+
+- name: Alabama rounds total medical costs before it tests them.
+  # POE Manual 1004.A: "For all households round the total of all medical expenses."
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: {2025: 65, 2026: 66}
+    state_code: {2025: AL, 2026: AL}
+    other_medical_expenses: {2025: 425.88, 2026: 426} # 35.49 and 35.50 a month
+  output:
+    snap_excess_medical_expense_deduction:
+      2025-12: 0
+      2026-01: 175
+
+- name: Michigan rounds total medical costs before it subtracts $35.
+  # BEM 556 lines 13-17. BEM 554 gives the standard deduction for costs of $36: "After
+  # subtracting $35, there is a remaining balance of $1."
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: {2025: 65, 2026: 66}
+    state_code: {2025: MI, 2026: MI}
+    other_medical_expenses: {2025: 425.88, 2026: 426} # 35.49 and 35.50 a month
+  output:
+    snap_excess_medical_expense_deduction:
+      2025-12: 0
+      2026-01: 165
+
+- name: Oregon tests medical costs with their cents.
+  # Eligibility notebook, July 2026, PDF page 256: "medical expenses of at least
+  # $35.01 if the individual is to receive the SMD".
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: {2025: 65, 2026: 66}
+    state_code: {2025: OR, 2026: OR}
+    other_medical_expenses: {2025: 420, 2026: 420.12} # 35 and 35.01 a month
+  output:
+    snap_excess_medical_expense_deduction:
+      2025-12: 0
+      2026-01: 170
+
+- name: Colorado tests medical costs with their cents before and after its rule changed on August 30, 2024.
+  # 10 CCR 2506-1, 4.407.61, as in force through August 29, 2024: "using exact dollars
+  # and cents", and "greater than thirty-five dollars ($35)".
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 65
+    state_code: CO
+    other_medical_expenses: 423.60 # 35.30 a month
+  output:
+    snap_excess_medical_expense_deduction:
+      2024-08: 165
+      2024-09: 165
+
+- name: Two people whose medical costs add up to exactly $35 a month get no standard deduction in Oregon.
+  # 10.49 + 409.51 = 420 a year. Each divided by 12 and stored in single
+  # precision, they add up to $35.000004.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 70, other_medical_expenses: {2026: 10.49}}
+      second: {age: 70, other_medical_expenses: {2026: 409.51}}
+    spm_units:
+      spm_unit:
+        members: [first, second]
+    tax_units:
+      tax_unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: OR
+  output:
+    snap_excess_medical_expense_deduction: 0
