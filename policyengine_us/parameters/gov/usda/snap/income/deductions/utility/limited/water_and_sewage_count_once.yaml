@@ -6,7 +6,8 @@ values:
   # with the model's limited allowance for Kentucky (active.yaml). The state's manual
   # (MS 5498) lists water and sewage as two items, but KRS 13A.130 voids agency
   # policy that expands a regulation. The model keeps the previous count of two
-  # for the year if any month of has_snap_qualifying_energy_assistance is missing.
+  # for the year if any month of has_snap_qualifying_energy_assistance is missing,
+  # and in a home with a member who can't get SNAP because of immigration status.
   2021-10-01:
     - KY
 metadata:

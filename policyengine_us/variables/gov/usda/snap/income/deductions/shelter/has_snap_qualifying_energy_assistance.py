@@ -20,7 +20,8 @@ class has_snap_qualifying_energy_assistance(Variable):
         "certified before July 4, 2025. Enter false from its next recertification. "
         "Enter true (1) or false (0) for all twelve months. A yearly entry sets "
         "all twelve. If any month is missing (-1), the household keeps the previous "
-        "utility calculation for the whole year. Only the states that are true in "
+        "utility calculation for the whole year. A home with a member who can't get "
+        "SNAP because of immigration status keeps it too. Only the states that are true in "
         "standard_with_energy_assistance read this, and where the law asks for an "
         "elderly or disabled member, an entry doesn't replace that condition."
     )

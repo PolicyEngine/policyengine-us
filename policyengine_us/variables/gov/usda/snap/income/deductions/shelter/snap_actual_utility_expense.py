@@ -15,7 +15,8 @@ class snap_actual_utility_expense(Variable):
         "that the household claims and verifies them. In Kentucky the model needs a year "
         "of qualifying assistance entries and, for a bill for electricity, piped or "
         "bottled gas, fuel oil, wood, coal or another heating fuel, explicit heating "
-        "and cooling expense flags."
+        "and cooling expense flags. It counts no bill in a home with a member who "
+        "can't get SNAP because of immigration status."
     )
     definition_period = MONTH
     reference = (
