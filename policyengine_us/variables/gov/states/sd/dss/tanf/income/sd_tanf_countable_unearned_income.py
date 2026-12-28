@@ -59,8 +59,8 @@ class sd_tanf_countable_unearned_income(Variable):
         share = np.divide(excess, room, out=np.zeros_like(cap), where=room > 0)
         exempt_interest = kept + (cap - kept) * min_(share, 1)
         income = unearned_income_without_support(person, period) - exempt_interest
-        # Support passed through to the assistance unit counts whoever at home has
-        # the entry, for example a grandmother who receives it for the child.
+        # Enter support on the child or someone in the same SPM unit.
+        # Only that unit counts the payment.
         support_received = person("sd_tanf_child_support_received", period)
         return income_of_members_and_parents(spm_unit, period, income) + spm_unit.sum(
             max_(support_received, 0)
