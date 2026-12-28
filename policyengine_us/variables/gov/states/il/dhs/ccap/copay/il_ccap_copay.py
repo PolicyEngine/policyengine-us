@@ -52,8 +52,16 @@ class il_ccap_copay(Variable):
             "il_ccap_non_parent_relative_child_only_tanf",
             period,
         ) | spm_unit("il_ccap_protective_care_copay_exempt", period)
-        # We do not model the $1 copayment for a parent who spends at least 75%
-        # of their scope of work in early childhood education and care, under
-        # 23 Ill. Adm. Code 2060.310(b); PolicyEngine has no occupation input.
-        assessed_copay = where(zero_copay, 0, assessed_table_copay)
+        # IDHS 04.02.01 caps the family copay for parents working in child care.
+        person = spm_unit.members
+        worker_parent = spm_unit.any(
+            person("is_tax_unit_head_or_spouse", period)
+            & person("il_ccap_works_in_child_care", period)
+        )
+        capped_copay = where(
+            worker_parent,
+            min_(assessed_table_copay, p.copay.fpl_minimum_amount),
+            assessed_table_copay,
+        )
+        assessed_copay = where(zero_copay, 0, capped_copay)
         return where(p.in_effect, assessed_copay, 0)

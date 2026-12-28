@@ -12,4 +12,4 @@ class is_in_substance_use_treatment_program(Variable):
         "populate; see PolicyEngine/microcosm#248."
     )
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/cfr/text/7/273.7#b_1_vi"
+    reference = "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(vi)"

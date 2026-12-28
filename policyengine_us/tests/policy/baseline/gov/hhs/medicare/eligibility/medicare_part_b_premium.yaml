@@ -225,8 +225,8 @@
     msp_asset_eligible: false
     ssi: 0  # Not an SSI recipient, so no state buy-in.
   output:
-    # ($209.50 standard + $209.50 adjustment) * 12 months
-    medicare_part_b_premium: 5_028
+    # ($209.40 standard + $209.40 adjustment) * 12 months (91 FR 74570)
+    medicare_part_b_premium: 5_025.60
 
 - name: 2027 separate filer above the falling top threshold.
   period: 2027
@@ -245,9 +245,9 @@
   output:
     # The top tier starts at $500,000 less the $112,000 unmarried threshold,
     # $388,000 (CMS's 2026 figure was $391,000). The 85 percent tier's
-    # adjustment is $487.00 * 209.50 / 202.90 = $502.84, rounded to $502.80.
-    # ($209.50 + $502.80) * 12 months
-    medicare_part_b_premium: 8_547.6
+    # adjustment is $502.40 (91 FR 74570).
+    # ($209.40 + $502.40) * 12 months
+    medicare_part_b_premium: 8_541.60
 
 - name: 2034 joint filers in the 65 percent tier.
   period: 2034
@@ -264,10 +264,10 @@
     msp_asset_eligible: false
     ssi: 0  # Not an SSI recipient, so no state buy-in.
   output:
-    # Joint 65 percent tier: $418,001 to $500,000. Adjustment $324.60 *
-    # 338.50 / 202.90 = $541.53, rounded to $541.50.
-    # ($338.50 + $541.50) * 12 months
-    medicare_part_b_premium: 10_560
+    # Joint 65 percent tier: $414,001 to $496,000. Adjustment $335.00 *
+    # 338.50 / 209.50 = $541.28, rounded to $541.30, on a $338.30 premium.
+    # ($338.30 + $541.30) * 12 months
+    medicare_part_b_premium: 10_555.20
 
 - name: A Part A-only enrollee pays no Part B premium.
   # A $40,000 pension is above the 135% FPL MSP limit, so with Part B

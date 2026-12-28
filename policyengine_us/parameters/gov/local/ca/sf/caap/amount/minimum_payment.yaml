@@ -1,0 +1,12 @@
+description: San Francisco County issues no County Adult Assistance Programs grant below this monthly amount.
+values:
+  # Preserve the prior calculation until the October 2026 manual documents the minimum.
+  2024-10-01: 0
+  2026-10-01: 5
+metadata:
+  unit: currency-USD
+  period: month
+  label: San Francisco County CAAP minimum payment
+  reference:
+    - title: CAAP Eligibility Manual, October 2026, 99.1-3 Earned Income & Asset Disregard (minimum grant)
+      href: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=558

@@ -571,9 +571,10 @@
         members: [claimant]
         state_code: CO
   output:
-    # Four $41,666.67 quarters give B = $166,666.68. Float32 stores B as
-    # $166,666.6875, which reads as one cent above 4 × H and 2 × C.
-    # The allowed reading error preserves eligibility. The January standard
+    # Four $41,666.67 quarters give B = $166,666.68. To the nearest cent the
+    # stored B is $166,666.69, one cent above 4 × H and 2 × C. The stored
+    # amounts, $166,666.6875, $41,666.671875 and $83,333.34375, are exactly 4
+    # to 1 to 2. The January standard
     # WBA floors 0.60 × $83,333.34 / 26 to $1,923, capped at $767.
     # The alternative floors 0.50 × $166,666.68 / 52 to $1,602, capped
     # at $844. B ≥ 40 × $844 = $33,760. Capping the two highest quarters

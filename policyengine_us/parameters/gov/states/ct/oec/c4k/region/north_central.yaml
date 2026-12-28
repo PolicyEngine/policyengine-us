@@ -1,4 +1,4 @@
-description: Connecticut defines these counties as the North Central region under the Care 4 Kids program.
+description: These counties approximate the Connecticut Care 4 Kids North Central region when the provider town is unavailable.
 values:
   2020-01-01:
     - HARTFORD_COUNTY_CT
@@ -7,7 +7,7 @@ values:
 metadata:
   unit: list
   period: year
-  label: Connecticut C4K North Central region counties
+  label: Connecticut C4K North Central region county approximation
   reference:
     - title: C4K Weekly Payment Rates Jul 2025-Jun 2026 - Towns Served by Region
       href: https://www.ctcare4kids.com/wp-content/uploads/2024/12/Care-4-Kids-Weekly-Payment-Rates-jul-june.2026.pdf#page=3

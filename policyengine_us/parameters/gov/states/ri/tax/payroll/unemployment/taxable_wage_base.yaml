@@ -12,6 +12,7 @@ values:
   2024-01-01: 29_200
   2025-01-01: 29_800
   2026-01-01: 30_800
+  2027-01-01: 32_000
 
 metadata:
   period: year
@@ -42,3 +43,5 @@ metadata:
       href: https://web.archive.org/web/20251221073715/https://dlt.ri.gov/press-releases/2026-tax-rates-unemployment-insurance-and-temporary-disability-insurance
     - title: Rhode Island General Laws Section 28-43-7
       href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-43/28-43-7.htm
+    - title: Rhode Island Department of Labor and Training, 2027 tax rates for unemployment insurance and temporary disability insurance (December 21, 2026)
+      href: https://dlt.ri.gov/press-releases/2027-tax-rates-unemployment-insurance-and-temporary-disability-insurance

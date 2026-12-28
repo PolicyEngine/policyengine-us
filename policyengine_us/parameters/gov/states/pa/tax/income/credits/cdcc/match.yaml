@@ -1,4 +1,4 @@
-description: Pennsylvania matches this percentage of the federal Child and Dependent Care Credit.
+description: Pennsylvania matches this share of the child and dependent care credit calculated using the 2022 federal rates before the federal tax liability limit.
 values:
   2022-01-01: 0.3
   2023-01-01: 1
@@ -7,6 +7,10 @@ metadata:
   period: year
   label: Pennsylvania Child and Dependent Care Credit match
   reference:
+    - title: Pennsylvania Fiscal Code section 1603-W(c)(2)
+      href: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?act=176&chpt=16W&iFrame=true&sessInd=0&smthLwInd=0&txtType=HTM&yr=1929
+    - title: Pennsylvania Department of Revenue, Treatment of P.L. 119-21, Child and Dependent Care Credit
+      href: https://www.pa.gov/agencies/revenue/resources/tax-law-policies-bulletins-notices/tax-cuts-and-jobs-one-big-beautiful-bill-acts
     - title: 2022 PA Schedule DC - Child and Dependent Care Enhancement Tax Credit (PA Schedule DC)
       href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2022/2022_pa-40dc.pdf#page=3
     - title: 2023 PA Schedule DC - Child and Dependent Care Enhancement Tax Credit (PA Schedule DC)

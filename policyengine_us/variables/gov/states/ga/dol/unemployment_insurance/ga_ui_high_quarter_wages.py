@@ -2,7 +2,13 @@ from policyengine_us.model_api import *
 
 
 class ga_ui_high_quarter_wages(Variable):
-    """Highest insured wages paid in a quarter of the regular base period.
+    documentation = """
+    Highest insured wages paid in a quarter of the regular base period of the
+    claim being modeled. ga_ui_base_period_wages says which quarters and which
+    wages to use, assigned federal service included.
+
+    For a claim that continues past January 1, enter the same amount again for
+    the new year. Left out, it grows with incomes.
 
     This is a direct input PolicyEngine cannot derive from annual data.
     """
