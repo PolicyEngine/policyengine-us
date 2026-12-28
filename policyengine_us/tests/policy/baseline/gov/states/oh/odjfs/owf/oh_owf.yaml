@@ -233,14 +233,14 @@
   period: 2026-04
   input:
     people:
-      parent: {age: 35}
-      child: {age: 7}
+      parent: {age: {2026: 35}}
+      child: {age: {2026: 7}}
     spm_units:
       new:
         members: [parent, child]
         oh_owf_application_date: "2026-04-16"
     households:
-      home: {members: [parent, child], state_code: OH}
+      home: {members: [parent, child], state_code: {2026: OH}}
   output:
     spm_units:
       new:
@@ -250,15 +250,15 @@
   period: 2026-04
   input:
     people:
-      other: {age: 32}
-      infant: {age: 1}
+      other: {age: {2026: 32}}
+      infant: {age: {2026: 1}}
     spm_units:
       ongoing:
         members: [other, infant]
         oh_owf_application_date: "2026-04-16"
         is_tanf_enrolled: true
     households:
-      separate: {members: [other, infant], state_code: OH}
+      separate: {members: [other, infant], state_code: {2026: OH}}
   output:
     spm_units:
       ongoing:
