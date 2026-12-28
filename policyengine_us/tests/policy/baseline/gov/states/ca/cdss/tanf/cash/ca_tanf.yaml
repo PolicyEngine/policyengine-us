@@ -705,7 +705,7 @@
   period: 2026
   input:
     people:
-      parent: 
+      parent:
         age: 36
         ca_tanf_earned_income_person:
           2026-01: 1_200
@@ -736,7 +736,7 @@
   period: 2025
   input:
     people:
-      parent: 
+      parent:
         age: 36
         ca_tanf_earned_income_person:
           2025-01: 2_441.99
@@ -752,7 +752,7 @@
           2025-11: 2_442
           2025-12: 2_442
       child: {age: 7}
-      other: 
+      other:
         age: 36
         ca_tanf_earned_income_person:
           2025-01: 2_442
@@ -782,11 +782,11 @@
     # $2,442 counts $921, leaving $9 withheld (MPP 44-315.34 and .5).
     ca_tanf: [10, 0]
 
-- name: A cent less in January changes only that month’s grant.
+- name: A cent less in January changes only that month’s grant before the October increase.
   period: 2026
   input:
     people:
-      parent: 
+      parent:
         age: 36
         ca_tanf_earned_income_person:
           2026-01: 2_441.99
@@ -802,7 +802,7 @@
           2026-11: 2_442
           2026-12: 2_442
       child: {age: 7}
-      other: 
+      other:
         age: 36
         ca_tanf_earned_income_person:
           2026-01: 2_442
@@ -901,3 +901,42 @@
     # up to the SNAP maximum for four, $782 x 9 + $835 x 3 = $9,543.
     ca_tanf: 0
     snap: 9_543
+
+- name: One parent on SSI cannot raise the eligibility threshold for two.
+  period: 2025
+  input:
+    people:
+      parent: {age: 36, employment_income: 31_919.99}
+      spouse: {age: 38, receives_ssi: true}
+      child: {age: 7}
+    spm_units:
+      family: {members: [parent, spouse, child], is_tanf_enrolled: true}
+    tax_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      family: {members: [parent, spouse, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 89-110.21 uses $930 x 12. ($31,919.99 - $7,200) / 2
+    # is $12,359.995, above that $11,160 limit.
+    ca_tanf: 0
+
+- name: A Fresno pension leaves no CalWORKs grant and restores SNAP.
+  period: 2022
+  input:
+    people:
+      parent: {age: 53, employment_income: 25_188, pension_income: 14_400}
+      child1: {age: 7}
+      child2: {age: 8}
+      child3: {age: 9}
+    spm_units:
+      family: {members: [parent, child1, child2, child3], is_tanf_enrolled: true}
+    tax_units:
+      family: {members: [parent, child1, child2, child3]}
+    households:
+      family: {members: [parent, child1, child2, child3], state_code: CA, county_str: FRESNO_COUNTY_CA}
+  output:
+    # ($2,099 - $550) / 2 + $1,200 = $1,974.50, above both $1,060
+    # and $1,295. Emergency SNAP brings the family to the maximum
+    # of $835 x 9 + $939 x 3 = $10,332.
+    ca_tanf: 0
+    snap: 10_332
