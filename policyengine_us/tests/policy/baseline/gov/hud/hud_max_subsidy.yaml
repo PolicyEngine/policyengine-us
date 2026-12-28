@@ -6,3 +6,37 @@
     hud_ttp: 210
   output:
     hud_max_subsidy: 240
+
+- name: Case 2, the tenant payment is above the Georgia DCA standard from September only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    tenant_pays_utilities: true
+    age: 40
+    employment_income: 36_000
+    pre_subsidy_rent: 12_000
+  output:
+    # 30% of $36,000, or $900 a month.
+    hud_ttp: 10_800
+    # January to August: 970 - 900 = 70. September to December: 873 is below 900.
+    hud_max_subsidy: 70 * 8
+    hud_hap: 70 * 8
+
+- name: Case 3, an entered payment standard replaces the Georgia DCA schedule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    receives_housing_assistance: true
+    pha_payment_standard: 10_800
+    hud_ttp: 3_600
+  output:
+    # The DCA rate of $970 a month would give 11_640 - 3_600 = 8_040.
+    hud_max_subsidy: 10_800 - 3_600

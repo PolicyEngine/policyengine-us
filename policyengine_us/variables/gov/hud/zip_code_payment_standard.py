@@ -4,7 +4,7 @@ from policyengine_us.parameters.gov.hud.payment_standards import (
     nearest_payment_standard_year,
 )
 
-# Published schedules cover 0-6 bedrooms; larger units add 15% of the
+# The Texas schedules cover 0-6 bedrooms; larger units add 15% of the
 # 6-bedroom value per additional bedroom.
 EXTRA_BEDROOM_INCREMENT = 0.15
 
