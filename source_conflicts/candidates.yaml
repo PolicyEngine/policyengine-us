@@ -29046,7 +29046,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13382
   state: open
-  note: PE-US follows Publication 501. Section 6012(f)(2) is one exception for all married people, and the IRS applies it with the joint base. The filing test for a joint return (tax_unit_is_required_to_file_under_section_6012.py) uses the same base. A dependent who must file still has the zero base on their own separate return.
+  note: PE-US follows Publication 501. Section 6012(f)(2) is one exception for all married people and compares their income with the deduction of a joint return, so PE-US uses the joint base. Publication 501 doesn't say which base a couple that files nothing has. The filing test for a joint return (tax_unit_is_required_to_file_under_section_6012.py) uses the same base. A dependent who must file still has the zero base on their own separate return.
 - id: us:filing-married-dependents-combined-income
   program: income-tax
   years:
