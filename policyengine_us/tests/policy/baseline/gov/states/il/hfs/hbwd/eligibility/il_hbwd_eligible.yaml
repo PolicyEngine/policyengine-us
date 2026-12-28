@@ -148,6 +148,9 @@
 # Wages of 18,000 are 113% of the 2026 guideline, within the adult limit, but a
 # permanent resident inside the five-year bar (8 USC 1613(a)) is not otherwise
 # eligible for medical assistance, so 120.510(b) does not bar the program.
+# NOTE: 120.310(b)(2) sets a five-year wait for this program too, which
+# il_hfs_immigration_status_eligible does not test, so il_hbwd_eligible is true
+# below only because of that gap.
 - name: Case 12, a permanent resident inside the five-year bar is not otherwise eligible.
   period: 2026
   input:
@@ -277,3 +280,22 @@
     medicaid_category: SSI_RECIPIENT
     il_hbwd_eligible:
       2026-01: true
+
+# Reported SSI is the only regular coverage: no SSI disability criteria are supplied,
+# so the aged, blind and disabled group is closed, and the adult group leaves out SSI
+# recipients that Illinois covers (42 CFR 435.119(b)(4)). Income is within the limit
+# with no spenddown, so 89 Ill. Adm. Code 120.510(b) bars the program.
+- name: Case 18, reported SSI receipt alone bars the program.
+  period: 2026
+  input:
+    state_code: IL
+    age: 40
+    is_disabled: true
+    receives_ssi: true
+    employment_income: 18_000
+  output:
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_adult_for_medicaid: false
+    medicaid_category: SSI_RECIPIENT
+    il_hbwd_eligible:
+      2026-01: false

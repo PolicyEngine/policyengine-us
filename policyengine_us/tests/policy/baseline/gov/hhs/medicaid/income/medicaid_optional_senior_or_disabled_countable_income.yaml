@@ -1324,42 +1324,43 @@
   output:
     medicaid_optional_senior_or_disabled_countable_income: 9_906.79
 
-# The same worker raising a grandchild, with child care costing 200 a month before
-# any subsidy and 120 hours worked a month. 89 Ill. Adm. Code 113.125(b), which
-# 120.370(a) applies, exempts up to 160 a month for one child at 100 or more hours,
-# so 160 more comes off each month: 9,906.79 - 160 x 12 = 7,986.79. The exemption
-# reads the cost before subsidies, so a child care subsidy would not lower it.
-- name: Illinois takes the child care exemption from the cost before any subsidy.
+# 89 Ill. Adm. Code 120.370(a) lists the employment expenses exempt for MANG(AABD),
+# and child care is not on the list, so 200 a month of care for a grandchild changes
+# nothing: 1,666.67 wages - 50 - 103.33 Social Security tax - 70.43 Illinois
+# withholding - 25 = 1,417.90 a month, above the 1,330 limit. Cash AABD's 160 a month
+# for one child (113.125(b)) would leave 1,257.90, within it.
+- name: Illinois does not deduct child care from wages.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      grandparent:
+      person1:
         age: 70
         is_tax_unit_head: true
-        employment_income: 12_000
+        employment_income: 20_000
         monthly_hours_worked: 1_440
-      grandchild:
+      person2:
         age: 5
         is_tax_unit_dependent: true
     tax_units:
       tax_unit:
-        members: [grandparent, grandchild]
+        members: [person1, person2]
     spm_units:
       spm_unit:
-        members: [grandparent, grandchild]
+        members: [person1, person2]
         spm_unit_pre_subsidy_childcare_expenses: 2_400
     marital_units:
-      grandparent:
-        members: [grandparent]
-      grandchild:
-        members: [grandchild]
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
     households:
       household:
-        members: [grandparent, grandchild]
+        members: [person1, person2]
         state_code: IL
   output:
-    medicaid_optional_senior_or_disabled_countable_income: [7_986.79, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [17_014.79, 0]
+    is_optional_senior_or_disabled_income_eligible: [false, true]
 
 # 120.330(a) counts all unearned income not specified as exempt, and 120.335 does
 # not exempt pensions: 1,340 - 25 = 1,315 a month, within the 1,330 limit.
@@ -1421,8 +1422,8 @@
     is_optional_senior_or_disabled_income_eligible: true
 
 # Each spouse is a client with one exemption (89 Ill. Adm. Code 120.335(a)(1)):
-# 920 - 25 = 895 each, or 1,790 together, within the guideline for two of
-# 21,640 / 12 = 1,803.33 a month. One shared exemption would give 1,815, above it.
+# 920 - 25 = 895 each, or 1,790 together, within the limit for two of 1,803 a month
+# (21,640 / 12 without the cents). One shared exemption would give 1,815, above it.
 - name: Illinois gives each spouse of a couple a 25-dollar exemption.
   period: 2026
   absolute_error_margin: 0.01
@@ -1448,7 +1449,7 @@
     is_optional_senior_or_disabled_income_eligible: [true, true]
     medicaid_category: [SENIOR_OR_DISABLED, SENIOR_OR_DISABLED]
 
-# 932 - 25 = 907 each, or 1,814 together, above the 1,803.33 guideline for two.
+# 932 - 25 = 907 each, or 1,814 together, above the limit for two of 1,803.
 - name: An Illinois couple above the guideline for two after both exemptions is not income eligible.
   period: 2026
   absolute_error_margin: 0.01
@@ -1536,3 +1537,49 @@
       2026-01: 986.50
     medicaid_optional_senior_or_disabled_countable_income: 225.60
     is_optional_senior_or_disabled_income_eligible: true
+
+# 42 CFR 435.602(a)(2)(i) counts only a spouse's income as available. The couple
+# counts 1,790 a month together, as above. Their roommate's 20,000 of wages, in the
+# default marital unit that holds all three, stays out of the couple's budget.
+- name: Illinois leaves a roommate's wages out of a couple's budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_tax_unit_head: true
+        social_security_retirement: 11_040
+      person2:
+        age: 70
+        is_tax_unit_spouse: true
+        social_security_retirement: 11_040
+      person3:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 20_000
+    tax_units:
+      couple:
+        members: [person1, person2]
+      roommate:
+        members: [person3]
+    families:
+      couple:
+        members: [person1, person2]
+      roommate:
+        members: [person3]
+    spm_units:
+      couple:
+        members: [person1, person2]
+      roommate:
+        members: [person3]
+    marital_units:
+      marital_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IL
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: [10_740, 10_740, 0]
+    is_optional_senior_or_disabled_income_eligible: [true, true, true]
