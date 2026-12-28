@@ -1,0 +1,14 @@
+description: Texas requires claimants with a prior benefit year to earn at least this multiple of the new weekly benefit amount after the start of that prior benefit year under the Unemployment Insurance program.
+
+values:
+  1993-09-01: 6
+
+metadata:
+  unit: /1
+  period: year
+  label: Texas UI prior benefit year requalification wages multiplier
+  reference:
+    - title: Tex. Labor Code § 207.021(a)(7)
+      href: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.021
+    - title: TWC Unemployment Benefits Handbook
+      href: https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11

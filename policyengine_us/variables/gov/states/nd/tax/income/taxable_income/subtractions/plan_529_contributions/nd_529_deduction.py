@@ -9,7 +9,7 @@ class nd_529_deduction(Variable):
     definition_period = YEAR
     reference = (
         "https://ndlegis.gov/cencode/t57c38.pdf#page=34",
-        "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf#page=14",
+        "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf#page=15",
     )
     defined_for = StateCode.ND
 

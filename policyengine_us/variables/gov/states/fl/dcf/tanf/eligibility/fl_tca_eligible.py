@@ -13,8 +13,12 @@ class fl_tca_eligible(Variable):
     defined_for = StateCode.FL
 
     def formula(spm_unit, period, parameters):
-        # Use federal demographic eligibility (minor child with deprived parent)
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        # A minor child, or a pregnancy far enough along (section 414.095(5)).
+        members = spm_unit.members
+        demographic_eligible = spm_unit.any(
+            members("fl_tca_minor_child", period)
+            | members("fl_tca_pregnancy_eligible", period)
+        )
 
         # Use federal immigration eligibility (at least one citizen or qualified immigrant)
         immigration_eligible = (

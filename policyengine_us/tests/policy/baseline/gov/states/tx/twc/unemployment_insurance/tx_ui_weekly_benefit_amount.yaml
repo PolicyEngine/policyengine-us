@@ -1,0 +1,59 @@
+# Tex. Labor Code §§ 207.002 and 207.006.
+
+# $2,505 / 25 = $100.20. Section 207.006 raises it to $101.
+- name: Texas UI rounds a fractional WBA up even below a half dollar
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 2_505
+  output:
+    tx_ui_weekly_benefit_amount: 101
+
+# $1,850 / 25 = $74, so apply the $75 minimum in force at the start of 2026.
+- name: Texas UI January minimum raises the weekly amount to 75 dollars
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 1_850
+  output:
+    tx_ui_weekly_benefit_amount: 75
+
+# $15,150 / 25 = $606, so apply the $605 maximum in force in September.
+- name: Texas UI September claim retains the 605 dollar maximum
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 15_150
+    tx_ui_claim_start_month: 9
+  output:
+    tx_ui_weekly_benefit_amount: 605
+
+# $1,875 / 25 = $75, so apply the increased $76 minimum beginning in October.
+- name: Texas UI October minimum raises the weekly amount to 76 dollars
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 1_875
+    tx_ui_claim_start_month: 10
+  output:
+    tx_ui_weekly_benefit_amount: 76
+
+# $15,475 / 25 = $619, which is payable under the higher October maximum.
+- name: Texas UI October claim at the new maximum
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 15_475
+    tx_ui_claim_start_month: 10
+  output:
+    tx_ui_weekly_benefit_amount: 619
+
+# $15,500 / 25 = $620, so apply the $619 maximum beginning in October.
+- name: Texas UI October weekly amount is capped at 619 dollars
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 15_500
+    tx_ui_claim_start_month: 10
+  output:
+    tx_ui_weekly_benefit_amount: 619

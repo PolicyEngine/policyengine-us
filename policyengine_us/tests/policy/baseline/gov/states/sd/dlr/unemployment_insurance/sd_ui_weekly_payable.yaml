@@ -1,0 +1,33 @@
+# SDCL 61-6-5: floor(WBA - 75% * max(earnings - $25, 0)); zero at earnings >= WBA.
+- name: Earnings at disregard receive full benefit
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 10_000, sd_ui_gross_weekly_earnings: 25}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people: {claimant: {sd_ui_weekly_payable: 200}}
+
+- name: Earnings above disregard reduce and round down
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 10_000, sd_ui_gross_weekly_earnings: 26}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people:
+      claimant:
+        # floor(200 - 0.75 * (26 - 25)) = floor(199.25) = 199.
+        sd_ui_weekly_payable: 199
+
+- name: Earnings equal WBA bar payment
+  period: 2026
+  input:
+    people:
+      claimant: {sd_ui_high_quarter_wages: 5_200, sd_ui_base_period_wages: 10_000, sd_ui_gross_weekly_earnings: 200}
+    households:
+      household: {members: [claimant], state_code: SD}
+  output:
+    people: {claimant: {sd_ui_weekly_payable: 0}}

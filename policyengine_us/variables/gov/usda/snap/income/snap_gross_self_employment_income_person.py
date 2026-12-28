@@ -7,8 +7,8 @@ class snap_gross_self_employment_income_person(Variable):
     definition_period = MONTH
     label = "SNAP gross self-employment income per person"
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.9#b_1",
-        "https://www.law.cornell.edu/cfr/text/7/273.11#a_2_ii",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(ii)",
     )
     unit = USD
 

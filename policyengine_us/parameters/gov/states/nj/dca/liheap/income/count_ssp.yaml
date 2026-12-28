@@ -1,0 +1,17 @@
+description: >-
+  New Jersey counts the state Supplemental Security Income supplement after excluding Lifeline under the Low Income Home Energy Assistance Program.
+  The rule is unverified for seasons before FY2024.
+values:
+  0000-01-01: false
+  2023-10-01: true
+metadata:
+  unit: bool
+  period: year
+  label: New Jersey LIHEAP counts the state SSI supplement
+  reference:
+  - title: New Jersey FY2024 LIHEAP State Plan, section 1.1, PDF page 4
+    href: https://liheapch.acf.gov/docs/2024/state-plans/NJ_Plan_2024.pdf#page=4
+  - title: New Jersey DCA, FY2024 LIHEAP Handbook, section 2.3.F.7, PDF page 13
+    href: https://www.nj.gov/dca/dhcr/offices/pdf/FY2024_Handbook_Updated.pdf#page=13
+  - title: New Jersey DCA, FY2025 LIHEAP Handbook, section 2.3.F.7, PDF page 12
+    href: https://nj.gov/dca/dhcr/offices/docs/FY2025%20LIEAP%20Program%20Handbook.pdf#page=12

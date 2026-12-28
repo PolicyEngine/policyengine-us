@@ -33,6 +33,13 @@ class or_retirement_credit_household_income(Variable):
         # ORS 316.157(2)(c): "Income" means federal adjusted gross income,
         # with the modifications below.
         agi = tax_unit("adjusted_gross_income", period)
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # That is adjusted gross income under the Internal Revenue Code of a
+            # past date (December 31, 2022 in the 2023 edition and December 31,
+            # 2023 in the 2025 edition), so a federal repeal of the loss
+            # deduction does not reach this credit. Take off the losses federal
+            # adjusted gross income no longer deducts.
+            agi = agi - tax_unit("loss_ald", period)
         # (2)(b): household income "does not include Social Security benefits
         # received by the taxpayer or the spouse", which (2)(f) defines as
         # IRC 86 benefits.
