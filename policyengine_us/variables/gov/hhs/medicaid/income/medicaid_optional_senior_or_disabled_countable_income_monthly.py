@@ -1,16 +1,17 @@
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
-    annual_input,
-)
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
-    _ssi_spouse_index,
+from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
+    _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
     medicaid_senior_or_disabled_marital_unearned_income,
 )
-from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
-    _apply_medicaid_optional_senior_or_disabled_exclusions,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_income,
+    _ssi_couple_total,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.il.dhs.aabd.income.expense._child_care_exemption import (
     il_aabd_child_care_exemption,
@@ -26,6 +27,7 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#m",
         "https://www.law.cornell.edu/cfr/text/42/435.601",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500820510",
         "https://www.kff.org/medicaid/medicaid-financial-eligibility-for-seniors-and-people-with-disabilities-findings-from-a-50-state-survey/",
         # Missouri MHABD budgeting order and rounding
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/",
@@ -48,6 +50,10 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.370",
         # Section 209(b) states deduct SSI payments from income
         "https://www.law.cornell.edu/cfr/text/42/435.121",
+        # One-third of a child's support payments: SSI, Minnesota, Virginia
+        "https://www.ecfr.gov/current/title-20/section-416.1124#p-416.1124(c)(11)",
+        "https://hcopub.dhs.state.mn.us/epm/2_3_3_3_2_2.htm",
+        "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=64",
     )
 
     def formula(person, period, parameters):
@@ -57,14 +63,10 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
 
-        pre_reduction_earned_income = person("ssi_marital_earned_income", period)
-        blind_disabled_working_student_income = person(
-            "ssi_blind_or_disabled_working_student_exclusion", period
+        exclusion = _ssi_couple_income(
+            person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
         )
-        earned_income = max_(
-            pre_reduction_earned_income - blind_disabled_working_student_income,
-            0,
-        )
+        earned_income = max_(0, person("ssi_marital_earned_income", period) - exclusion)
 
         # A couple's unearned income is combined as SSI combines it. It holds
         # the interest and dividends SSI excludes where the state counts them.
@@ -103,8 +105,8 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         )
         # Illinois budgets MANG(AABD) income by its own rules (89 Ill. Adm. Code
         # 120). 120.330(a) counts all unearned income not specified as exempt, so
-        # sources on SSI's list that AABD's list leaves out, such as pensions,
-        # count too. Rent counts as unearned: 120.360(b) limits earned income to
+        # sources on SSI's list that AABD's list leaves out count too. Rent is
+        # one of them (ssi_rental_income): 120.360(b) limits earned income to
         # wages and self-employment profits. A loss on one source is not income
         # and does not reduce another. In-kind income does not count: "Unearned
         # income in-kind shall be exempt" (120.340(b)). AABD's list includes SSI,
@@ -116,17 +118,12 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         il_other_sources = [
             source
             for source in gov.ssa.ssi.income.sources.unearned
-            if source not in il_aabd.sources.earned
-            and source not in il_aabd.sources.unearned
+            if source not in il_aabd.sources.unearned
         ]
         il_unearned = max_(
             sum(
                 max_(add(person, period, [source]), 0)
-                for source in [
-                    *il_aabd.sources.unearned,
-                    *il_other_sources,
-                    "rental_income",
-                ]
+                for source in [*il_aabd.sources.unearned, *il_other_sources]
             )
             - person("ssi", period),
             0,

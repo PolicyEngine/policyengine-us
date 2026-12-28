@@ -85,7 +85,7 @@ class nd_renters_refund_income(Variable):
         }
         deducted_exclusions = 0
         without_holder = 0
-        for name in p.excluded_deductions:
+        for name in above_the_line(parameters, period, p.excluded_deductions):
             excluded = max_(add(tax_unit, period, [name]), 0)
             if name in holders:
                 deducted_exclusions = deducted_exclusions + min_(

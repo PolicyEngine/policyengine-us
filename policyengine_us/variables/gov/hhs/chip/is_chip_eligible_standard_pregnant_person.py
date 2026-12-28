@@ -17,15 +17,15 @@ class is_chip_eligible_standard_pregnant_person(Variable):
     definition_period = YEAR
     reference = (
         "https://www.ssa.gov/OP_Home/ssact/title21/2110.htm",
-        "https://www.law.cornell.edu/uscode/text/42/1397ll#d_2_A",
-        "https://www.law.cornell.edu/uscode/text/42/1397gg#e_1_K",
+        "https://uscode.house.gov/us/usc/t42/s1397ll/#d-2-A",
+        "https://uscode.house.gov/us/usc/t42/s1397gg/#e-1-K",
         # PDF pages 2, 4, 7
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho21007.pdf#page=2",
         "https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels",
-        "https://www.law.cornell.edu/uscode/text/42/1397ll#d_2_C",
-        "https://www.law.cornell.edu/uscode/text/8/1611#a",
-        "https://www.law.cornell.edu/uscode/text/8/1641#b",
-        "https://www.law.cornell.edu/cfr/text/45/155.20",
+        "https://uscode.house.gov/us/usc/t42/s1397ll/#d-2-C",
+        "https://uscode.house.gov/us/usc/t8/s1611/#a",
+        "https://uscode.house.gov/us/usc/t8/s1641/#b",
+        "https://www.ecfr.gov/current/title-45/section-155.20",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho-12-002.pdf",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=28",
         # 210-RICR-30-00-1 § 1.6(A)(2)(b), version effective August 17, 2025.

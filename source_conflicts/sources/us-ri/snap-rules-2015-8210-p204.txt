@@ -1,0 +1,71 @@
+Source: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=204
+Pages 204-204, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+1016.35.40
+
+Work Registration
+
+REV:01/2002
+A household member who is applying simultaneously for SSI and SNAP benefits has
+the requirement for work registration waived until:
+*
+
+s/he is determined eligible for SSI and is thereby exempt
+from work registration; or,
+
+*
+
+s/he is determined ineligible for SSI and, when applicable,
+a determination of her/his work registration status must
+then be made through recertification procedures in
+accordance with Section 1016.35.35, or through other means.
+
+1016.40 (7 CFR 273.2)
+
+CATEGORICALLY ELIGIBLE HOUSEHOLDS
+
+REV:01/2002
+Any household (except those listed in Section 1016.40.20) in which all members
+receive, or are authorized to receive, RIW, GPA and/or SSI benefits is
+considered eligible for SNAP benefits because of its members' status as RIW,
+GPA and/or SSI recipients.
+A household which receives zero RIW benefits is considered as authorized to
+receive benefits from the RIW or SSI program.
+Categorical eligibility must also be assumed at recertification in the absence
+of a timely RIW redetermination. If a SNAP household is subsequently
+terminated from RIW benefits at the redetermination, the procedures in Section
+1018.05.15 pertaining to changes are followed.
+
+1016.40.05 (7 CFR 273.2)
+
+Eligibility Factors Deemed
+
+REV:10/2010
+The eligibility factors which are deemed for SNAP eligibility without the
+required verification because of the household's RIW, GPA or SSI status are:
+*
+*
+*
+*
+*
+
+the resource limit;
+the gross and net income limits;
+social security number information;
+sponsored immigrant information; and
+residency.
+
+The eligibility factors which are deemed for SNAP eligibility without the
+required verification because of the household's expanded categorical
+eligibility status due to receipt of a TANF-funded service are:
+*
+*
+
+the resource limit;
+the gross and net income limits.
+
+Supplemental Nutrition Assistance Program Rules and Regulations
+
+188
+
+

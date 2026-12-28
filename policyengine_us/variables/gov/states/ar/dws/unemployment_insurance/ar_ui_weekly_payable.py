@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ar_ui_weekly_payable(Variable):
@@ -17,7 +18,9 @@ class ar_ui_weekly_payable(Variable):
         p = parameters(period).gov.states.ar.dws.unemployment_insurance.partial
         weekly_benefit_amount = person("ar_ui_weekly_benefit_amount", period)
         gross_weekly_earnings = max_(person("ar_ui_gross_weekly_earnings", period), 0)
-        disregard = p.disregard_rate * weekly_benefit_amount
-        reduction = max_(gross_weekly_earnings - disregard, 0)
+        # Work in whole cents before rounding down.
+        benefit_cents = whole_cents(weekly_benefit_amount)
+        disregard_cents = np.round(p.disregard_rate * benefit_cents, 6)
+        reduction_cents = max_(whole_cents(gross_weekly_earnings) - disregard_cents, 0)
         # § 11-10-503(b) rounds a fractional partial benefit downward.
-        return np.floor(max_(weekly_benefit_amount - reduction, 0))
+        return np.floor(max_(benefit_cents - reduction_cents, 0) / 100)

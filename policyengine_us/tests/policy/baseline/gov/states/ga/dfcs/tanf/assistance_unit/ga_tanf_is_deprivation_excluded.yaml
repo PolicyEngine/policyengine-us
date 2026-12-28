@@ -1,0 +1,178 @@
+# Two-person standards: need $356, maximum grant $235.
+
+- name: Case 1, only the shared child and the stepfather are left out of a blended family.
+  period: 2026-01
+  input: &blended
+    people: &blended_people
+      person1: {age: 35, person_id: 1}
+      person2: &stepfather {age: 33, person_id: 2}
+      # The ten-year-old's father is absent.
+      person3: &older_child {age: 10, person_id: 3, parent_1_id: 1}
+      # Both parents of the three-year-old are home, able-bodied and out of work.
+      person4: &shared_child {age: 3, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      spm_unit: {members: &four_people [person1, person2, person3, person4]}
+    households:
+      household: {members: *four_people, state_code: GA}
+  output:
+    ga_tanf_is_deprived_child: [false, false, true, false]
+    ga_tanf_is_deprivation_excluded: [false, true, false, true]
+    ga_tanf_deprivation_eligible: true
+    ga_tanf_is_assistance_unit_member: [true, false, true, false]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf: 235
+
+- name: Case 2, the stepfather's surplus income is deemed to the unit.
+  period: 2026-01
+  input:
+    <<: *blended
+    people:
+      <<: *blended_people
+      # Veterans benefits for a partial disability do not show incapacity.
+      person2: &stepfather_with_income
+        <<: *stepfather
+        veterans_benefits: 7_200  # $600 per month
+  output:
+    ga_tanf_is_deprivation_excluded: [false, true, false, true]
+    # Section 1622: his needs and the shared child's are $356.
+    ga_tanf_deemed_income: 244  # $600 - $356
+    ga_tanf: 112  # $356 - $244
+
+- name: Case 3, an unmarried partner's income does not count.
+  period: 2026-01
+  input:
+    <<: *blended
+    people:
+      <<: *blended_people
+      person2: *stepfather_with_income
+    tax_units:
+      tax_unit1: {members: [person1, person3, person4]}
+      tax_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+  output:
+    # He is neither the older child's parent nor her stepparent.
+    ga_tanf_is_deprivation_excluded: [false, true, false, true]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf_deemed_income: 0
+    ga_tanf: 235
+
+- name: Case 4, both parents stay in when each has an older child of their own.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 35, person_id: 1}
+      person2: {age: 33, person_id: 2}
+      person3: {age: 10, person_id: 3, parent_1_id: 1}
+      person4: {age: 8, person_id: 4, parent_1_id: 2}
+      person5: {age: 3, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      spm_unit: {members: &five_people [person1, person2, person3, person4, person5]}
+    households:
+      household: {members: *five_people, state_code: GA}
+  output:
+    ga_tanf_is_deprivation_excluded: [false, false, false, false, true]
+    ga_tanf_assistance_unit_size: 4
+    ga_tanf: 330  # The four-person maximum, below the $500 standard of need.
+
+- name: Case 5, a minor parent stays in with her baby and her own parents' surplus is deemed.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 41, person_id: 1}
+      person2: {age: 43, person_id: 2, veterans_benefits: 7_200}  # $600 per month
+      person3: {age: 17, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      # The baby's father is absent.
+      person4: {age: 1, person_id: 4, parent_1_id: 3}
+    spm_units:
+      spm_unit: {members: *four_people}
+    households:
+      household: {members: *four_people, state_code: GA}
+  output:
+    ga_tanf_is_deprived_child: [false, false, false, true]
+    ga_tanf_is_deprivation_excluded: [true, true, false, false]
+    ga_tanf_assistance_unit_size: 2
+    # Section 1624: the needs of her two parents are $356.
+    ga_tanf_deemed_income: 244  # $600 - $356
+    ga_tanf: 112  # $356 - $244
+
+- name: Case 6, a pregnant stepmother's unborn child stays out of the unit.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 35, person_id: 1}
+      person2: {age: 33, person_id: 2, is_pregnant: true}
+      # The ten-year-old's mother is absent.
+      person3: *older_child
+      person4: *shared_child
+    spm_units:
+      spm_unit: {members: *four_people}
+    households:
+      household: {members: *four_people, state_code: GA}
+  output:
+    ga_tanf_is_deprivation_excluded: [false, true, false, true]
+    ga_tanf_unborn_children_in_unit: 0
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf: 235
+
+- name: Case 7, without parent ids each child is tested against the adults on the child's tax return.
+  period: 2026-01
+  input:
+    people:
+      # A couple and their child share a home with a single mother and hers.
+      person1: {age: 40}
+      person2: {age: 38}
+      person3: {age: 6}
+      person4: {age: 30}
+      person5: {age: 4}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5]}
+    spm_units:
+      spm_unit: {members: *five_people}
+    households:
+      household: {members: *five_people, state_code: GA}
+  output:
+    ga_tanf_is_deprived_child: [false, false, false, false, true]
+    ga_tanf_is_deprivation_excluded: [true, true, true, false, false]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf: 235
+
+- name: Case 8, a deprived child who fails the citizenship rule does not qualify the family.
+  period: 2026-01
+  input:
+    <<: *blended
+    people:
+      <<: *blended_people
+      person3: {<<: *older_child, immigration_status: UNDOCUMENTED}
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false, false, false]
+    # The shared child is a citizen and is not deprived.
+    ga_tanf_eligible: false
+    ga_tanf: 0
+
+- name: Case 9, a deprived minor mother stays in when her baby lives with both parents.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 40, person_id: 1}
+      # Her father is absent.
+      person2: {age: 17, person_id: 2, parent_1_id: 1}
+      # He is the baby's father and has no work.
+      person3: {age: 19, person_id: 3}
+      person4: {age: 1, person_id: 4, parent_1_id: 2, parent_2_id: 3}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person4]}
+      tax_unit2: {members: [person3]}
+    spm_units:
+      spm_unit: {members: *four_people}
+    households:
+      household: {members: *four_people, state_code: GA}
+  output:
+    ga_tanf_is_deprived_child: [false, true, false, false]
+    ga_tanf_is_deprivation_excluded: [false, false, true, true]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf: 235

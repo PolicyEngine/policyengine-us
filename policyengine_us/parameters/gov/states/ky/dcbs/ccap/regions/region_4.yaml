@@ -4,6 +4,7 @@ values:
     - BOONE_COUNTY_KY
     - BOURBON_COUNTY_KY
     - BOYLE_COUNTY_KY
+    - CLARK_COUNTY_KY  # DCC-300 (R.10/22), row 25
     - FAYETTE_COUNTY_KY
     - FRANKLIN_COUNTY_KY
     - JEFFERSON_COUNTY_KY
@@ -12,7 +13,6 @@ values:
     - MADISON_COUNTY_KY
     - PULASKI_COUNTY_KY
     - TAYLOR_COUNTY_KY
-    # - CLARK_COUNTY_KY  # Clark County not in PolicyEngine county_enum at the moment
 
 metadata:
   unit: list

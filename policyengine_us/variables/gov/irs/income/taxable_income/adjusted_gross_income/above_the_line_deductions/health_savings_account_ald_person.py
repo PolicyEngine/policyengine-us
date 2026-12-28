@@ -20,6 +20,6 @@ class health_savings_account_ald_person(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/223#d_1",
+        "https://uscode.house.gov/us/usc/t26/s223/#d-1",
         "https://www.irs.gov/pub/irs-pdf/i8889.pdf#page=2",
     )

@@ -7,5 +7,7 @@ metadata:
   period: year
   label: Wyoming LIEAP benefit holdback rate
   reference:
+    - title: FY2027 Benefit Matrix, Table 1 on all six fuel worksheets, 10% holdback
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=1
     - title: "FY2026 Benefit Matrix, visible Table 1 on all six fuel worksheets"
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WY_BenefitMatrix_2026.xlsx

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import worksheet_step
 
 
 class pell_grant_head_allowances(Variable):
@@ -16,16 +17,19 @@ class pell_grant_head_allowances(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087oo#c",
-        "https://www.law.cornell.edu/uscode/text/20/1087pp#b",
-        "https://www.law.cornell.edu/uscode/text/20/1087qq#b",
+        "https://uscode.house.gov/us/usc/t20/s1087oo/#c",
+        "https://uscode.house.gov/us/usc/t20/s1087pp/#b",
+        "https://uscode.house.gov/us/usc/t20/s1087qq/#b",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=11",
     )
 
     def formula(person, period, parameters):
         if not parameters(period).gov.ed.pell_grant.uses_sai:
             return 0
-        income_tax = person.tax_unit("pell_grant_head_income_tax_paid", period)
+        # A tax that was entered can have cents. The worksheet's line has none.
+        income_tax = worksheet_step(
+            person, period, person.tax_unit("pell_grant_head_income_tax_paid", period)
+        )
         payroll_tax = person.tax_unit("pell_grant_head_payroll_tax_allowance", period)
         ipa = person("pell_grant_head_income_protection_allowance", period)
         employment_expense = person(
