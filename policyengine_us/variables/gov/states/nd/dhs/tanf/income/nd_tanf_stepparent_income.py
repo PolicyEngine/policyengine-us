@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_ste
 )
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_deprivation_requirement import (
     entered_left_out_child,
+    names_entered_stepparent,
 )
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
     deductible_child_care,
@@ -27,12 +28,15 @@ def income_left(person, period, parameters, stepparent, child_care=0):
     earned = max_(wages - max_(wages * expense.rate, expense.minimum), 0)
 
     # None of the stepparent's own dependents is in the TANF household.
-    dependents = linked_child_count(person, year, person("is_tax_unit_dependent", year))
+    first, second = co_resident_parent_indices(person, year)
+    stepchild = names_entered_stepparent(person, period, first, second)
+    dependents = linked_child_count(
+        person, year, person("is_tax_unit_dependent", year) & ~stepchild
+    )
     # A stepparent has to support the parent's children too (N.D.C.C. 14-09-09).
     # The needs of one on SSI aren't in the grant.
-    first, second = co_resident_parent_indices(person, year)
-    names_stepparent = ((first >= 0) & stepparent[first]) | (
-        (second >= 0) & stepparent[second]
+    names_stepparent = ~stepchild & (
+        ((first >= 0) & stepparent[first]) | ((second >= 0) & stepparent[second])
     )
     on_ssi = person("nd_tanf_receives_ssi", period) & person(
         "is_tax_unit_dependent", year

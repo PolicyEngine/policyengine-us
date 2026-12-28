@@ -7,9 +7,14 @@
 # *_before_lsr / *_before_response input keys that production's Simulation
 # wrapper backfills (issue #8802). Outputs re-pinned to current model values
 # under the corrected inputs.
-# Sanity check (signature_30) - tx_ccs = $3,335.28/yr = TX Child Care Services
+# Sanity check (signature_30) - tx_ccs = $3,350.58/yr = TX Child Care Services
 # subsidy: min($6,000 pre-subsidy childcare expense, TX max reimbursement rate)
-# minus the income-based parent copay; tx_ccs_eligible = 1. The TX DART reduced-
+# minus the income-based parent copay; tx_ccs_eligible = 1. Income is $4,000 a
+# month and the size-4 state median is $108,284 / 12 = $9,023.67 through
+# September and $112,239 / 12 = $9,353.25 from October 2026 (TWC WD 15-26).
+# Copay rate, two children: 0.02 + (ratio - 0.01) x 0.0493 / 0.74 + 0.015 x
+# ratio = 5.5515%, then 5.4240%. Copay: $222.06, then $216.96. 9 x ($500 -
+# $222.0597) + 3 x ($500 - $216.9600) = $3,350.58. The TX DART reduced-
 # fare benefit also activates ($756/adult). Genuine TX state amounts (tx_tanf and
 # federal tanf remain $0). Federal programs additionally re-benchmark to TX:
 # child1 (age 8) shifts from Medicaid to CHIP ($1,456.51) as the family's 145.5%
@@ -281,7 +286,7 @@
         school_meal_tier: 0
         snap: 12015.0
         tanf: 0.0
-        tx_ccs: 3335.28
+        tx_ccs: 3350.58
         tx_tanf: 0.0
 - name: signature_48 (5 reqs, +4 dupes)
   period: 2026
@@ -534,7 +539,7 @@
         school_meal_tier: 0
         snap: 12015.0
         tanf: 0.0
-        tx_ccs: 3335.28
+        tx_ccs: 3350.58
         tx_tanf: 0.0
 - name: signature_74 (4 reqs)
   period: 2026
@@ -786,7 +791,7 @@
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
         tanf: 0.0
-        tx_ccs: 3335.28
+        tx_ccs: 3350.58
         tx_tanf: 0.0
 - name: signature_87 (3 reqs)
   period: 2026
@@ -1038,7 +1043,7 @@
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
         tanf: 0.0
-        tx_ccs: 3335.28
+        tx_ccs: 3350.58
         tx_tanf: 0.0
 - name: signature_97 (3 reqs, +1 dupes)
   period: 2026
@@ -1291,7 +1296,7 @@
         school_meal_tier: 0
         snap: 12015.0
         tanf: 0.0
-        tx_ccs: 3335.28
+        tx_ccs: 3350.58
         tx_tanf: 0.0
 - name: signature_149 (1 reqs)
   period: 2026
@@ -1543,7 +1548,7 @@
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
         tanf: 0.0
-        tx_ccs: 3335.28
+        tx_ccs: 3350.58
         tx_tanf: 0.0
 - name: signature_165 (1 reqs, +2 dupes)
   period: 2026
@@ -1799,5 +1804,5 @@
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
         tanf: 0.0
-        tx_ccs: 3335.28
+        tx_ccs: 3350.58
         tx_tanf: 0.0
