@@ -2,8 +2,13 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    household_member_indices,
     linked_child_count,
 )
+
+# Someone at least this many years younger may be a person's child. Not
+# parameterized because this is an imputation rather than a policy rule.
+PARENT_AGE_GAP = 15
 
 
 def counts_partly_named_child(person, period, covered):
@@ -11,9 +16,10 @@ def counts_partly_named_child(person, period, covered):
 
     A child's ids can name one parent and leave the other out. The filer may be
     the other parent of such a child on another return if they entered more
-    own_children_in_household than the ids and their own return explain: the
-    people at home whose ids name them, plus the younger dependents on their
-    return who don't name them and have room for another parent.
+    own_children_in_household than these explain: the people at home whose ids
+    name them, the younger dependents on their return who don't name them and
+    have room for another parent, and everyone without ids on another return
+    who is young enough to be their child, such as a grown child.
     """
     named_parents = (person("parent_1_id", period) != 0).astype(int) + (
         person("parent_2_id", period) != 0
@@ -34,8 +40,20 @@ def counts_partly_named_child(person, period, covered):
     names_own_filer = ((first >= 0) & (tax_unit[first] == tax_unit)) | (
         (second >= 0) & (tax_unit[second] == tax_unit)
     )
+    # A count that also fits people without ids shows nothing about the child.
+    couple = person.marital_unit.reference_entity.members_entity_id
+    possible_children = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        possible_children += (
+            (member >= 0)
+            & (named_parents[member] == 0)
+            & (tax_unit[member] != tax_unit)
+            & (couple[member] != couple)
+            & (age - age[member] >= PARENT_AGE_GAP)
+        )
     explained = (
-        linked_child_count(person, period)
+        possible_children
+        + linked_child_count(person, period)
         + person.tax_unit.sum(has_room)
         - linked_child_count(person, period, has_room & names_own_filer)
     )

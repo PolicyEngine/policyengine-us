@@ -279,3 +279,137 @@
       second_household: {<<: *second, state_code: MT}
   output:
     is_parent_for_medicaid_nfc: [true, false, true, false, false, false, true, false]
+
+# The count can also be a grown child who files alone and has no ids. Such a
+# count says nothing about the eligible child, so it doesn't open the group.
+- name: A Montana grandmother whose count of 2 is her own child and her grown daughter.
+  period: 2026
+  input: &grandmother
+    <<: *montana
+    people:
+      parent_a: {<<: *parent_a, age: 55}
+      child_13: {<<: *child_13, age: 12}
+      parent_b: {<<: *parent_b, age: 32}
+      child_10: *child_10
+  output: *only_parent_b
+
+- name: The same home with every default entered.
+  period: 2026
+  input:
+    <<: *grandmother
+    people:
+      parent_a: {<<: *parent_a, age: 55, parent_1_id: 0, parent_2_id: 0}
+      child_13: {<<: *child_13, age: 12, parent_2_id: 0, own_children_in_household: 0}
+      parent_b: {<<: *parent_b, age: 32, parent_1_id: 0, parent_2_id: 0}
+      child_10: {<<: *child_10, parent_2_id: 0, own_children_in_household: 0}
+  output: *only_parent_b
+
+- name: A Montana mother whose count of 2 is her own child and a grown child without ids.
+  period: 2026
+  input: &grown_child
+    people: &with_child_22
+      parent_a: *parent_a
+      child_13: *child_13
+      child_22: &child_22 {age: 22, person_id: 5, employment_income: 20_000, tax_unit_role_input: HEAD}
+      parent_b: *parent_b
+      child_10: *child_10
+    tax_units:
+      return_a: {members: [parent_a, child_13]}
+      return_22: {members: [child_22]}
+      return_b: {members: [parent_b, child_10]}
+    marital_units:
+      <<: *all_single
+      child_22_alone: {members: [child_22]}
+    households:
+      household: {members: [parent_a, child_13, child_22, parent_b, child_10], state_code: MT}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, true, false]
+
+- name: A count of 3 leaves room for the eligible child beside the grown child.
+  period: 2026
+  input:
+    <<: *grown_child
+    people:
+      <<: *with_child_22
+      parent_a: {<<: *parent_a, own_children_in_household: 3}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, false, true, false]
+
+- name: Somebody 15 years younger may be the parent's child.
+  period: 2026
+  input:
+    <<: *grown_child
+    people:
+      <<: *with_child_22
+      child_22: {<<: *child_22, age: 25}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, true, false]
+
+- name: Somebody 14 years younger isn't taken for the parent's child.
+  period: 2026
+  input:
+    <<: *grown_child
+    people:
+      <<: *with_child_22
+      child_22: {<<: *child_22, age: 26}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, false, true, false]
+
+- name: A much younger spouse who files separately isn't taken for the parent's child.
+  period: 2026
+  input:
+    <<: *grown_child
+    marital_units:
+      couple: {members: [parent_a, child_22]}
+      child_13_alone: {members: [child_13]}
+      parent_b_alone: {members: [parent_b]}
+      child_10_alone: {members: [child_10]}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, false, true, false]
+
+- name: A Hawaii grandmother whose count of 2 is her own child and her grown daughter leaves the group in 2016.
+  period: 2016
+  input:
+    <<: *hawaii
+    people:
+      parent_a: {<<: *hi_parent_a, age: 55}
+      child_9: *child_9
+      parent_b: {<<: *hi_parent_b, age: 32}
+      child_1: *child_1
+  output:
+    is_parent_for_medicaid_nfc: [false, false, true, false]
+
+- name: Two Montana homes in one run, of which only the second has a grown child.
+  period: 2026
+  input:
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      parent_b: *parent_b
+      child_10: *child_10
+      grandmother: {age: 55, person_id: 11, employment_income: 5_985, own_children_in_household: 2, tax_unit_role_input: HEAD}
+      her_child: {age: 12, person_id: 13, parent_1_id: 11, immigration_status: UNDOCUMENTED, tax_unit_role_input: DEPENDENT}
+      her_daughter: {age: 32, person_id: 12, employment_income: 2_170, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      her_grandchild: {age: 10, person_id: 14, parent_1_id: 12, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return_a: {members: [parent_a, child_13]}
+      return_b: {members: [parent_b, child_10]}
+      return_grandmother: {members: [grandmother, her_child]}
+      return_daughter: {members: [her_daughter, her_grandchild]}
+    marital_units:
+      <<: *all_single
+      grandmother_alone: {members: [grandmother]}
+      her_child_alone: {members: [her_child]}
+      her_daughter_alone: {members: [her_daughter]}
+      her_grandchild_alone: {members: [her_grandchild]}
+    families:
+      family: *first
+      second_family: &multigenerational {members: [grandmother, her_child, her_daughter, her_grandchild]}
+    spm_units:
+      spm_unit: *first
+      second_spm_unit: *multigenerational
+    households:
+      household: *home
+      second_household: {<<: *multigenerational, state_code: MT}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false, false, false, true, false]
