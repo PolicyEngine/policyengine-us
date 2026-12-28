@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    is_parent_of_child_in_spm_unit,
+)
 from policyengine_us.variables.gov.states.tn.dhs.ff._assistance_unit import (
     adult_parent,
     is_dependent_child,
@@ -20,9 +23,17 @@ def income_sources(person, period, parameters):
     return full, deem, child
 
 
-def group_earnings(spm_unit, period, parameters):
+def group_earnings(spm_unit, period, parameters, *, net=False):
     person = spm_unit.members
     full, _, child = income_sources(person, period, parameters)
+    if net:
+        # Rule .16(1)(b)1 disregards student wages only after the gross test.
+        year = period.this_year
+        student = person("is_full_time_student", year) | person(
+            "is_in_secondary_school", year
+        )
+        parent = is_parent_of_child_in_spm_unit(person, year, child)
+        full = full & ~(child & student & ~parent)
     return spm_unit.sum(where(full, person("tanf_gross_earned_income", period), 0))
 
 
