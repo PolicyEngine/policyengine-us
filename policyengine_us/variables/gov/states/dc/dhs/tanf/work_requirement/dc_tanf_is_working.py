@@ -24,13 +24,24 @@ class dc_tanf_is_working(Variable):
         # For 2-parent, work 35 hours pr week (combined)
         # Or 55 hours per week if family receives federally-funded childcare and
         # no adult has a disability (not modeled)
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        parent_hours = where(is_head_or_spouse, weekly_hours_worked, 0)
-        combined_parent_hours = spm_unit.sum(parent_hours)
+        # A parent on SSI isn't in the TANF unit. So for the other parent, a parent
+        # on SSI counts neither as a second parent nor for the hours. Someone who
+        # is no parent, such as a grown child, is tested on the hours of all
+        # parents in the home, on SSI or not.
+        is_parent = person("is_tax_unit_head_or_spouse", period)
+        is_member = person("dc_tanf_is_assistance_unit_member", period)
+        is_parent_in_unit = is_parent & is_member
+        parents = where(
+            is_parent, spm_unit.sum(is_parent_in_unit), spm_unit.sum(is_parent)
+        )
+        combined_parent_hours = where(
+            is_parent,
+            spm_unit.sum(is_parent_in_unit * weekly_hours_worked),
+            spm_unit.sum(is_parent * weekly_hours_worked),
+        )
         two_parent_requirement = combined_parent_hours >= p.two_parents.amount
-        is_two_parent_unit = spm_unit.sum(is_head_or_spouse) > 1
         return where(
-            is_two_parent_unit,
+            parents > 1,
             two_parent_requirement,
             single_parent_requirement,
         )

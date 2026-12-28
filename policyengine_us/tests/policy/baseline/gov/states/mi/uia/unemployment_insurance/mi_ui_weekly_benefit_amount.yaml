@@ -65,3 +65,23 @@
     mi_ui_dependent_allowance: 19.33
   output:
     mi_ui_weekly_benefit_amount: 530
+
+# $5,024.39 * 0.041 = $205.99999, rounded down to $205.
+- name: Wage-based amount just below a whole dollar rounds down
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_high_quarter_wages: 5_024.39
+    mi_ui_dependent_allowance: 0
+  output:
+    mi_ui_weekly_benefit_amount: 205
+
+# $2,870 * 0.041 + $19.33 = $117.67 + $19.33 = $137 exactly.
+- name: Wage-based amount and allowance add up to a whole dollar
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_high_quarter_wages: 2_870
+    mi_ui_dependent_allowance: 19.33
+  output:
+    mi_ui_weekly_benefit_amount: 137

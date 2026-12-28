@@ -626,3 +626,16 @@
     # Fixed-rate-by-bracket: $200,000 in third bracket ($100k-$250k) -> 2.96% rate
     # 200,000 * 0.0296 = 5,920
     md_local_income_tax_before_credits: 5_920
+
+- name: Frederick County rates do not change - $200,000 income (2027, single)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code_str: MD
+    county_str: FREDERICK_COUNTY_MD
+    filing_status: SINGLE
+    md_taxable_income: 200_000
+    md_must_file: true
+  output:
+    # Whole income at the top rate: 200,000 * 0.032 = 6,400
+    md_local_income_tax_before_credits: 6_400

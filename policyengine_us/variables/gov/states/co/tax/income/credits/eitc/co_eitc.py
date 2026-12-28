@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_like_amount,
     has_eitc_qualifying_child,
@@ -24,7 +25,7 @@ class co_eitc(Variable):
         federal_eitc = tax_unit("eitc", period)
         person = tax_unit.members
         age = person("age", period)
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         filer_has_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
         federal_identification = person(

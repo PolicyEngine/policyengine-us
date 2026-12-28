@@ -88,8 +88,8 @@
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
-    # 376 * 1.15 = 432.40
-    ct_c4k_payment_rate: 432.40
+    # 376 * 1.25 = 470.00
+    ct_c4k_payment_rate: 470.00
 
 - name: Case 7, center, full-time, preschool, accreditation bonus.
   period: 2025-01
@@ -120,8 +120,8 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 284 * (1 + 0.15 + 0.05) = 284 * 1.20 = 340.80
-    ct_c4k_payment_rate: 340.80
+    # 284 * (1 + 0.25 + 0.05) = 284 * 1.30 = 369.20
+    ct_c4k_payment_rate: 369.20
 
 - name: Case 9, recreational, full-time, preschool, Southwest.
   period: 2025-01
@@ -241,8 +241,8 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 291 * (1 + 0.15 + 0.05) = 291 * 1.20 = 349.20
-    ct_c4k_payment_rate: 349.20
+    # 291 * (1 + 0.25 + 0.05) = 291 * 1.30 = 378.30
+    ct_c4k_payment_rate: 378.30
 
 - name: Case 17, relative, full-time, special needs only.
   period: 2025-01
@@ -257,8 +257,8 @@
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
-    # 245 * 1.15 = 281.75
-    ct_c4k_payment_rate: 281.75
+    # 245 * 1.25 = 306.25
+    ct_c4k_payment_rate: 306.25
 
 - name: Case 18, center, half-time, infant/toddler, Southwest.
   period: 2025-01

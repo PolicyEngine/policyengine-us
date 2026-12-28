@@ -58,9 +58,17 @@ class co_premium_assistance(Variable):
         p = parameters(period).gov.states.co.doi.premium_assistance
         # Count members with a remaining premium, approximated by members
         # eligible for the federal ACA PTC. Regulation 4-2-78 Section 5.B has no
-        # member cap; the under-21 $0-premium exclusion is already applied
-        # through pays_aca_premium inside is_aca_ptc_eligible.
-        n = add(tax_unit, period, ["is_aca_ptc_eligible"])
+        # member cap, but pays nothing for a later child under 21 with a $0
+        # premium. Such a child can still get the federal credit when older
+        # children on the plan can't, so an enrollee who pays nothing is left
+        # out here.
+        person = tax_unit.members
+        covered_without_premium = person("is_aca_marketplace_enrollee", period) & ~(
+            person("pays_aca_premium", period)
+        )
+        n = tax_unit.sum(
+            person("is_aca_ptc_eligible", period) & ~covered_without_premium
+        )
         flat_monthly = where(
             n > 0,
             p.amount.first_member + p.amount.additional_member * (n - 1),

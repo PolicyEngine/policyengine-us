@@ -192,6 +192,7 @@
 - name: Case 6, adult group enrollee is ineligible when work requirements apply and are unmet.
   period: 2027
   input:
+    state_code: ID
     medicaid_category: ADULT
     immigration_status: CITIZEN
     medicaid_community_engagement_pass_through_eligible: false
@@ -201,6 +202,7 @@
 - name: Case 7, parent category remains eligible when adult group work requirements apply.
   period: 2027
   input:
+    state_code: ID
     medicaid_category: PARENT
     immigration_status: CITIZEN
   output:
@@ -209,6 +211,7 @@
 - name: Case 8, adult group enrollee meets work requirements through the income safe harbor.
   period: 2027
   input:
+    state_code: ID
     medicaid_category: ADULT
     immigration_status: CITIZEN
     employment_income: 6_960
@@ -294,6 +297,7 @@
 - name: Case 15, section 1115 MEC adult is ineligible when work requirements apply and are unmet.
   period: 2027
   input:
+    state_code: ID
     is_adult_for_medicaid: false
     is_medicaid_1115_mec_adult: true
     immigration_status: CITIZEN
@@ -306,6 +310,7 @@
 - name: Case 16, section 1115 MEC adult remains eligible when meeting the income safe harbor.
   period: 2027
   input:
+    state_code: ID
     is_adult_for_medicaid: false
     is_medicaid_1115_mec_adult: true
     immigration_status: CITIZEN

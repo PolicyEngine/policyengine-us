@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
-    _apply_ssi_exclusions,
+    _apply_ssi_exclusions_monthly,
 )
 
 
@@ -16,6 +16,8 @@ class nc_sa_countable_income(Variable):
         "http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/subchapter%20p%20rules.pdf#page=16",
         # PDF pages 168, 185-196, 204
         "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=168",
+        # Work expenses: subparagraph (A) for blind and (B) for other disabled workers
+        "https://www.law.cornell.edu/uscode/text/42/1382a#b_4",
     )
 
     def formula(person, period, parameters):
@@ -27,6 +29,51 @@ class nc_sa_countable_income(Variable):
             - person("ssi_blind_or_disabled_working_student_exclusion", period),
             0,
         )
+        # SA-3210 IV.B.4 allows qualifying impairment-related costs required for work.
+        # From age 65, 42 U.S.C. 1382a(b)(4) asks for SSI, or aid under an earlier
+        # state plan, in the month before the worker turned 65. SA-3210 IV.B.4.b(3)
+        # accepts RSDI as a disabled person too.
+        # Candidate: us-nc:special-assistance-work-expenses-at-65 until registered.
+        aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        under_age_limit = person("age_in_month", period) < aged_threshold
+        blind = person("is_blind", period.this_year)
+        disabled = person("meets_ssi_disability_criteria", period.this_year) | blind
+        age_65_continuation = person("nc_sa_irwe_age_65_continuation", period)
+        age_disability_eligible = where(under_age_limit, disabled, age_65_continuation)
+        working = person("medicaid_ltss_irwe_working_when_paid", period)
+        monthly_expenses = max_(
+            min_(
+                person("medicaid_ltss_irwe_monthly_payments", period),
+                person("nc_sa_irwe_monthly_basic_cost", period),
+            )
+            - max_(person("medicaid_ltss_irwe_monthly_reimbursements", period), 0)
+            - max_(person("medicaid_ltss_irwe_monthly_business_expenses", period), 0),
+            0,
+        )
+        # A one-time expense is deducted in its payment month.
+        nonrecurring_expense = max_(
+            min_(
+                person("medicaid_ltss_irwe_nonrecurring_payment", period),
+                person("nc_sa_irwe_nonrecurring_basic_cost", period),
+            )
+            - max_(person("medicaid_ltss_irwe_nonrecurring_reimbursement", period), 0)
+            - max_(
+                person("medicaid_ltss_irwe_nonrecurring_business_expenses", period), 0
+            ),
+            0,
+        )
+        # Pooled offsets cannot identify which item was reimbursed.
+        verified_net = person("nc_sa_irwe_verified_net_cost", period)
+        # SA-3210 V.C has SSI recipients keep the wages SSA budgeted, which callers supply.
+        federal = person("ssi", period)
+        receives_ssi = (federal > 0) | person("receives_ssi", period)
+        work_expense = where(
+            age_disability_eligible & working & ~receives_ssi,
+            where(
+                verified_net >= 0, verified_net, monthly_expenses + nonrecurring_expense
+            ),
+            0,
+        )
         # 10A NCAC 71P .0905 determines eligibility "using the income rules
         # governing the SSI Program found in ... 42 U.S.C. 1382a", so SSI's
         # interest and dividend exclusion (42 U.S.C. 1382a(b)(23)) applies
@@ -34,13 +81,17 @@ class nc_sa_countable_income(Variable):
         # as countable unearned income for people not on SSI.
         # Candidate: us-nc:special-assistance-interest-and-dividends until registered.
         unearned = max_(person("ssi_unearned_income", period), 0)
-        other_income = (
-            _apply_ssi_exclusions(
-                earned * MONTHS_IN_YEAR, unearned * MONTHS_IN_YEAR, parameters, period
-            )
-            / MONTHS_IN_YEAR
+        # The expenses of blind workers come off after the one-half exclusion, under
+        # 42 U.S.C. 1382a(b)(4)(A). SA-3210 IV.B.4-5 takes every worker's off before it.
+        # Candidate: us-nc:special-assistance-blind-work-expenses until registered.
+        other_income = _apply_ssi_exclusions_monthly(
+            earned,
+            unearned,
+            parameters,
+            period,
+            impairment_work_expense=where(blind, 0, work_expense),
+            blind_work_expense=where(blind, work_expense, 0),
         )
-        federal = person("ssi", period)
         setting = person("nc_sa_care_setting", period)
         settings = setting.possible_values
         facility = (setting == settings.ADULT_CARE_HOME) | (

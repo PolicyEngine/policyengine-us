@@ -52,3 +52,12 @@
     ri_ui_second_high_quarter_wages: 30_000
   output:
     ri_ui_weekly_benefit_amount: 777
+# .0385 * $10,389.61 = $399.999985, rounded down to $399.
+- name: Rhode Island weekly benefit amount just below a whole dollar rounds down
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 10_389.61
+    ri_ui_second_high_quarter_wages: 10_389.61
+  output:
+    ri_ui_weekly_benefit_amount: 399

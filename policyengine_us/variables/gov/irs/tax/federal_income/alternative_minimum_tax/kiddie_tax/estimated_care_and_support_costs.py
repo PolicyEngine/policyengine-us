@@ -17,7 +17,10 @@ class estimated_care_and_support_costs(Variable):
         "scholarship amount. If a student pays tuition and nobody enters it, "
         "the estimate is too low by the tuition. The IRC 1(g) support tests "
         "for filers and for dependents use the estimate only when "
-        "care_and_support_costs is not entered; entering that replaces it."
+        "care_and_support_costs is not entered; entering that replaces it. The "
+        "qualifying relative support test "
+        "(tax_filer_provides_over_half_of_support) uses the estimate only when "
+        "the filer's payments are entered without the costs."
     )
     definition_period = YEAR
     reference = (
