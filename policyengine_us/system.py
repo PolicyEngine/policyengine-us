@@ -66,6 +66,7 @@ from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
+from .tools.sc_oss_inputs import mark_full_oss_income_input, mark_oss_income_inputs
 from .tools.section_911 import validate_section_911_batch_inputs
 from .tools.ltss_home_share_inputs import install_ltss_home_share_sync
 from .tools.ltss_inputs import (
@@ -1408,6 +1409,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         situation = put_everyone_in_only_household(situation)
         situation = complete_missing_tax_unit_roles(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
+        situation = mark_oss_income_inputs(situation, default_period)
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods
@@ -5492,6 +5494,7 @@ class Simulation(
             self, super().set_input, variable_name, period, value
         ):
             super().set_input(variable_name, period, value)
+        mark_full_oss_income_input(self, variable_name, period)
         if _is_noop_s:
             return
         if getattr(self, "_ltss_init_done", False) or (
@@ -5510,6 +5513,19 @@ class Simulation(
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
+        if variable_name in {
+            "receives_tanf",
+            "is_tanf_enrolled",
+            "ak_atap_received_benefits_person",
+            "ak_atap_earnings_month_status",
+            "ak_atap_prior_earnings_months",
+            "ak_atap_work_incentive_eligible_person",
+        } and self.get_holder(
+            "ak_atap_countable_earned_income_person"
+        ).get_known_periods(self.branch_name):
+            # Newly supplied history can change later ATAP amounts even when
+            # no calculation previously read that month.
+            self.drop_computed_arrays()
 
 
 def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
