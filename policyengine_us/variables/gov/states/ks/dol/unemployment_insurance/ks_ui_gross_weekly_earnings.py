@@ -17,7 +17,8 @@ class ks_ui_gross_weekly_earnings(Variable):
     average. Still count a waiting week of this year in weeks_unemployed.
 
     For a claim that continues past January 1, enter the new year's amount even
-    if it has not changed. Left out, it grows with incomes.
+    if it has not changed. Left out, it grows with incomes. Enter the old year's
+    amount too. Left out, the weeks before January 1 count as paid in full.
 
     Direct input; annual data cannot derive earnings for a claimed week.
     """

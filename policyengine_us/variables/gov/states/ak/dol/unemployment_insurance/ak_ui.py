@@ -219,17 +219,26 @@ class ak_ui(Variable):
     the yearly increase in the maximum benefit after 2027 (HB 302, section 12).
 
     Qualifying children. Give each person a unique nonzero person_id and
-    each child the parent_1_id and parent_2_id of their parents. A child
-    under 18 counts for each named parent in the home, even on another
-    return. Without ids, the head and spouse count dependents under 18 on
-    their return only. If the ids establish that neither filer is a parent
+    each child the parent_1_id and parent_2_id of their parents. An unmarried
+    child under 18 counts for each named parent in the home, even on another
+    return. Marriage is assessed for the child using marital units and
+    filing roles. Filing alone or being claimed on a joint return does
+    not show marriage. The head and spouse count eligible dependents on
+    their return. If the ids establish that neither filer is a parent
     and a parent lives in the home, the child does not count for the filers.
+
+    Without parent ids, a positive own_children_in_household total can
+    cover children on another return when the household establishes how
+    many qualify. Children already counted are part of that total. If
+    grown or married children make it ambiguous, the estimate stays
+    unchanged. A parent missing from both the links and the count can
+    enter the qualifying total directly.
 
     For a grandchild, sibling or other relative on the return, enter only
     the qualifying children in ak_ui_qualifying_children, or 0 if none
     qualify. Such relatives need court-ordered guardianship to count as
-    legal wards. Leave -1 to use the estimate. The model does not check
-    whether a child is married. An entered ak_ui_dependent_allowance
+    legal wards. Leave -1 to use the estimate. A nonnegative count
+    replaces it before the three-child cap. An entered ak_ui_dependent_allowance
     replaces the weekly amount. Old claims keep $24 per child. For the
     annual limit with uncertain payments, only a positive allowance
     overrides that rate. Use a child count of 0 to specify none.
