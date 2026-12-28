@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._ssi import receives_ssi
 from policyengine_us.variables.gov.states.hi.dhs.tanf._home import count_at_home
 
 
@@ -22,4 +23,4 @@ class hi_tanf_deeming_spouse(Variable):
         in_unit = person("hi_tanf_unit_member", period)
         same_unit = person.spm_unit("hi_tanf_pregnancy_only", period)
         resident_spouse = count_at_home(person, in_unit, person.marital_unit) > 0
-        return ~in_unit & same_unit & resident_spouse & ~person("receives_ssi", period)
+        return ~in_unit & same_unit & resident_spouse & ~receives_ssi(person, period)

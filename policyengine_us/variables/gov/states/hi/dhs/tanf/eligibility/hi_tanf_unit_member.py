@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._ssi import receives_ssi
 
 
 class hi_tanf_unit_member(Variable):
@@ -18,4 +19,4 @@ class hi_tanf_unit_member(Variable):
     def formula(person, period, parameters):
         pregnancy_only = person.spm_unit("hi_tanf_pregnancy_only", period)
         included = ~pregnancy_only | person("hi_tanf_pregnant_applicant", period)
-        return included & ~person("receives_ssi", period)
+        return included & ~receives_ssi(person, period)

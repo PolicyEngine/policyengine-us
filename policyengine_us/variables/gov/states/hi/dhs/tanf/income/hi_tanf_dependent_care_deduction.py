@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._ssi import receives_ssi
 
 
 class hi_tanf_dependent_care_deduction(Variable):
@@ -26,7 +27,7 @@ class hi_tanf_dependent_care_deduction(Variable):
         is_adult = ~person("is_child", period.this_year)
         is_disabled_adult = is_adult & person("is_disabled", period.this_year)
         # An SSI recipient's care doesn't count: that adult isn't assisted here.
-        eligible_care = is_disabled_adult & ~person("receives_ssi", period)
+        eligible_care = is_disabled_adult & ~receives_ssi(person, period)
         adult_care_expenses = (
             np.floor(np.round(person("care_expenses", period), 2)) * eligible_care
         )

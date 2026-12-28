@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._ssi import receives_ssi
 
 
 class hi_tanf_work_eligible_person(Variable):
@@ -26,6 +27,6 @@ class hi_tanf_work_eligible_person(Variable):
             adult
             & (person("age_in_month", period) < 65)
             & ~person("is_disabled", period.this_year)
-            & ~person("receives_ssi", period)
+            & ~receives_ssi(person, period)
             & ~(person("social_security_disability", period) > 0)
         )
