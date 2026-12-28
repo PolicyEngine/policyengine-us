@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._qi_band import (
+    reaches_qi_band,
+)
 
 
 class is_qi_eligible(Variable):
@@ -42,10 +45,11 @@ class is_qi_eligible(Variable):
         fpg = person("msp_fpg", period)
         countable_income = person("msp_countable_income", period)
 
-        slmb_income_limit = fpg * p.slmb.fpl_limit
         qi_income_limit = fpg * p.qi.fpl_limit
 
-        income_at_or_above_slmb = countable_income >= slmb_income_limit
+        income_at_or_above_slmb = reaches_qi_band(
+            countable_income, fpg, p.slmb.fpl_limit
+        )
         income_below_qi = countable_income < qi_income_limit
         income_eligible = income_at_or_above_slmb & income_below_qi
 

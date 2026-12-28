@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._qi_band import (
+    reaches_qi_band,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
     other_medicaid_buy_in,
 )
@@ -56,8 +59,10 @@ class msp_part_b_premium_coverage(Variable):
             limits = parameters(
                 month
             ).gov.hhs.medicare.savings_programs.eligibility.income
-            in_qi_band = person("msp_countable_income", month) >= (
-                person("msp_fpg", month) * limits.slmb.fpl_limit
+            in_qi_band = reaches_qi_band(
+                person("msp_countable_income", month),
+                person("msp_fpg", month),
+                limits.slmb.fpl_limit,
             )
             eligible_for_coverage = (
                 enrolled
