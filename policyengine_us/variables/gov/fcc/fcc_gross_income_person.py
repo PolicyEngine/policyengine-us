@@ -7,12 +7,12 @@ from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
 )
 
 
-def gross_income_with_dependents(person, period, parameters):
+def gross_income_with_dependents(person, period, parameters, excluded_sources=()):
     dependent = person("is_tax_unit_dependent", period)
     filer_income = person("irs_gross_income", period)
     # A dependent can also be an inferred head, for whom
     # dependent_gross_income would return zero.
-    own = dependent_positive_income(person, period, parameters)
+    own = dependent_positive_income(person, period, parameters, excluded_sources)
     if "taxable_social_security" in parameters(period).gov.irs.gross_income.sources:
         own += person("dependent_taxable_social_security", period)
     # IRC 131 is a Part III exclusion under 47 CFR 54.400(f).
@@ -41,11 +41,16 @@ class fcc_gross_income_person(Variable):
         # income sources before 2010, the business loss limit before 2013 and
         # the limit on annual additions to a pension plan before 2015. Where
         # the calculation needs one, it stops, with a KeyError if the parameter
-        # is read by key. Only then does the gross income entered for each
-        # person count alone. A calculated irs_gross_income can't stand in,
-        # because it leaves dependents out.
+        # is read by key. Fall back to entered totals and dependent wages.
+        # Calculated irs_gross_income leaves dependents out.
         try:
-            return gross_income_with_dependents(person, period, parameters)
+            # Alaska's status list starts in 2015. Computing the dividend
+            # would prevent reconstruction for everyone in the array.
+            dividend = "ak_permanent_fund_dividend"
+            entered = has_input_for_period(person.simulation, dividend, period)
+            return gross_income_with_dependents(
+                person, period, parameters, excluded_sources=() if entered else (dividend,)
+            )
         except (KeyError, ParameterNotFoundError):
             if not has_input_for_period(person.simulation, "irs_gross_income", period):
                 raise
