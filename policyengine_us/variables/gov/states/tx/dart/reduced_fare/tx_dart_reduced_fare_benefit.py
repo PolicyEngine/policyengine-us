@@ -23,6 +23,11 @@ class tx_dart_reduced_fare_benefit(Variable):
             annual_savings += savings
             annual_veteran_savings += savings * p.reduced_fare.veteran_eligible
 
+        # With no veterans discount, eligibility established by defined_for
+        # (including an explicit input) applies to the entire year.
+        if annual_veteran_savings == 0:
+            return annual_savings
+
         # A veteran who is also in another group saves in every month.
         veteran_only = person("is_veteran", period) & ~person(
             "tx_dart_reduced_fare_non_veteran_eligible", period

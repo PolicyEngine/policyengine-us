@@ -284,3 +284,26 @@
     tx_dart_reduced_fare_non_veteran_eligible: [true, false]
     # Only the first veteran also saves $48 in January and February.
     tx_dart_reduced_fare_benefit: [726, 630]
+
+- name: Entered eligibility gives a veteran the full reduced fare saving in 2024
+  period: 2024
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    receives_snap: false
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    receives_tanf: false
+    wic: 0
+    receives_wic: false
+    is_medicare_eligible: false
+    tx_ceap: 0
+    tx_dart_reduced_fare_eligible: true
+  output:
+    # 12 x ($96 - $48).
+    tx_dart_reduced_fare_benefit: 576
