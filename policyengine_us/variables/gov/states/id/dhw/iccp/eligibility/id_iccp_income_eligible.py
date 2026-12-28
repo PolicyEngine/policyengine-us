@@ -17,13 +17,17 @@ class id_iccp_income_eligible(Variable):
         p = parameters(period).gov.states.id.dhw.iccp.income
         countable_income = spm_unit("id_iccp_countable_income", period)
         enrolled = spm_unit("id_iccp_enrolled", period)
+        initial_limit = spm_unit("id_iccp_fpg", period) * p.fpl_rate.initial_eligibility
         # The department's table rounds each limit up to a whole dollar. Round
         # to cents first so floating-point noise can't push a whole-dollar limit
         # up by one.
-        initial_limit = np.ceil(
-            np.round(
-                spm_unit("id_iccp_fpg", period) * p.fpl_rate.initial_eligibility, 2
-            )
+        # Until March 2017 income had to be less than the limit. That test rounds
+        # to a tenth of a cent, which stops floating-point noise from passing a
+        # family exactly at the limit.
+        meets_initial_limit = where(
+            p.income_at_limit_qualifies,
+            countable_income <= np.ceil(np.round(initial_limit, 2)),
+            np.round(countable_income, 3) < np.round(initial_limit, 3),
         )
         size = spm_unit("id_iccp_family_size", period)
         state = spm_unit.household("state_code_str", period.this_year)
@@ -44,4 +48,6 @@ class id_iccp_income_eligible(Variable):
             benefit_month_limit.astype(countable_income.dtype),
             annual_basis * continuing_rate,
         )
-        return countable_income <= where(enrolled, continuing_limit, initial_limit)
+        return where(
+            enrolled, countable_income <= continuing_limit, meets_initial_limit
+        )

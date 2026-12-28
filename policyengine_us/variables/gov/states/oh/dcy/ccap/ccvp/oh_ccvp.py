@@ -24,5 +24,5 @@ class oh_ccvp(Variable):
         # monthly payments.
         person = spm_unit.members
         rate = person("oh_ccvp_rate", period)
-        charge = person("pre_subsidy_childcare_expenses", period)
+        charge = person("oh_ccvp_child_charge", period)
         return spm_unit.sum(min_(rate, charge))

@@ -390,14 +390,14 @@ NEVADA_RULES = [
 def nevada_top(table, size, rate, month):
     """The highest whole-dollar monthly income that passes.
 
-    From October 2024 the charts print each limit as the nearest dollar. Earlier
-    limits keep their cents, and MS 316 rounds income to the nearest dollar, so the
-    highest passing income is the limit rounded down.
+    Each limit is the nearest dollar, except on the October 2023 chart. That chart
+    prints cents, and MS 316 rounds income to the nearest dollar, so the highest
+    passing income is its limit rounded down.
     """
     limit = NEVADA_SMI[table] * SMI_SIZE_FACTOR[size] * rate / 12
-    if month >= "2024-10":
-        return nearest_dollar(limit)
-    return math.floor(round(limit, 2))
+    if "2023-10" <= month < "2024-10":
+        return math.floor(round(limit, 2))
+    return nearest_dollar(limit)
 
 
 @pytest.mark.parametrize(

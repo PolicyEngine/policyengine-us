@@ -1,7 +1,7 @@
 description: Idaho limits initial income to this share of the federal poverty guidelines under the Idaho Child Care Program.
 # IDAPA 16.06.12.070 set the limit at 130% from at least 2013 and raised it to 175%
-# on April 6, 2023. Until March 2, 2017, the rule required income below 130%; the
-# model tests at or below the limit in every year.
+# on April 6, 2023. Until March 2, 2017, the rule required income below 130%, which
+# income_at_limit_qualifies carries.
 # The department moved new applicants back to 130% when it reopened applications on
 # January 13, 2025, to keep the program within its appropriation, and posts its
 # limits at that rate. IDAPA 16.06.12.070.01 still prints 175%, and IDAPA

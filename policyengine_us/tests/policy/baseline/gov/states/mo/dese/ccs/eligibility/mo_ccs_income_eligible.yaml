@@ -1136,7 +1136,8 @@
   output:
     # The chart's $5.00 row tops for sizes 1 to 20, except that the chart's
     # July 1, 2026 clarification applies the lower of that top and its 85% State
-    # Median Income row, which binds from size 17 ($12,766.15 for 17).
+    # Median Income row, which binds from size 17 ($12,766.15 for 17). The model's
+    # limit for 17 is $12,766.14, a cent below the chart's.
     mo_ccs_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
 
 - name: DESE's July 1, 2026 chart holds enrolled families to the lower of Transitional Level 2 and 85% of SMI at sizes 1 to 20.
@@ -1667,5 +1668,6 @@
           2026: MO
   output:
     # Transitional Level 2 tops for sizes 1 to 20, except that the 85% State
-    # Median Income row binds from size 10 ($11,141.38 for 10).
+    # Median Income row binds from size 10 ($11,141.38 for 10). The model's limit
+    # for 10 is $11,141.36, two cents below the chart's.
     mo_ccs_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]

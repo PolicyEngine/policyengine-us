@@ -12227,9 +12227,11 @@ candidates:
     briefing describes. The model holds the fiscal 2025 median for new applicants from October 1, 2025, and for
     continuing families from April 22, 2024, when the posted Continuation Income Scale ($106,563 for three) took
     effect. Before this change, the model moved new applicants to the fiscal 2026 median in January 2026 and kept
-    continuing families on the median MSDE froze at its 2021 level until January 2025. MSDE's sources don't settle
-    how to round the limit (75% of $149,249 for four is $111,936.75), so the model compares income with the unrounded
-    amount.
+    continuing families on the median MSDE froze at its 2021 level until January 2025. The regulation sets neither
+    percentage, since COMAR 13A.14.06.03(H) prints an older dollar scale. The 75% comes from MSDE's briefing and the
+    85% from 45 CFR 98.21(b). No source says how to round either one (75% of $149,249 for four is $111,936.75), so
+    the model compares income with the unrounded amount. MSDE's posted dollars differ from that amount by up to $1.23
+    a year. The largest gap is for seven people on the program, $171,263.23 against the posted $171,262.
 - id: us-md:ccs-copay-flat-schedule
   program: child-care-assistance
   years:

@@ -90,3 +90,42 @@
         members: [person1, person2, person3]
   output:
     id_iccp_fpg: 2_151.67
+
+- name: Case 5, the guideline leaves out an undocumented child, as the family size does.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 37}}
+      child: {age: {2026: 3}}
+      sibling: {age: {2026: 5}, immigration_status: {2026: UNDOCUMENTED}}
+    households:
+      household: {members: [parent, child, sibling], state_code: {2026: ID}}
+    spm_units:
+      spm_unit: {members: [parent, child, sibling]}
+  output:
+    id_iccp_family_size: 2
+    # 21,150 / 12, the 2025 guideline for two.
+    id_iccp_fpg: 1_762.50
+
+- name: Case 6, an entered guideline counts while the table uses the current year's.
+  period: 2024-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: ID}
+    spm_unit_size: {2024: 2}
+    spm_unit_fpg: {2024: 24_000}
+  output:
+    # 24,000 / 12.
+    id_iccp_fpg: 2_000
+
+- name: Case 7, an entered guideline doesn't replace the earlier year that the table prints.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: ID}
+    spm_unit_size: {2026: 2}
+    spm_unit_fpg: {2026: 24_000}
+  output:
+    # 21,150 / 12, the 2025 guideline for two.
+    id_iccp_fpg: 1_762.50

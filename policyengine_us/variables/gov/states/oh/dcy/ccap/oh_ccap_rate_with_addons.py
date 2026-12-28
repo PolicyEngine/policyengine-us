@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 
 
-def ohio_rate_with_addons(person, period, parameters, step_up_to_quality):
+def ohio_rate_with_addons(
+    person, period, parameters, customary_charge, step_up_to_quality
+):
     """The 5180:6-1-10 payment rate after its add-ons.
 
     The Child Care Choice Voucher passes step_up_to_quality=False: H.B. 96,
@@ -13,7 +15,6 @@ def ohio_rate_with_addons(person, period, parameters, step_up_to_quality):
     # of the Appendix A county rate and the provider's customary charge.
     p = parameters(period).gov.states.oh.dcy.ccap.addons
     base_rate = person("oh_ccap_base_rate", period)
-    customary_charge = person("pre_subsidy_childcare_expenses", period)
     capped_base = min_(base_rate, customary_charge)
 
     # (C)/(D): the higher of the Step Up To Quality bonus and the
@@ -78,5 +79,9 @@ class oh_ccap_rate_with_addons(Variable):
 
     def formula(person, period, parameters):
         return ohio_rate_with_addons(
-            person, period, parameters, step_up_to_quality=True
+            person,
+            period,
+            parameters,
+            customary_charge=person("pre_subsidy_childcare_expenses", period),
+            step_up_to_quality=True,
         )

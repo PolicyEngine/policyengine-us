@@ -48,7 +48,8 @@ class nv_ccdp_copay(Variable):
         else:
             # Each threshold of the flat schedule gives, as a share of SMI, the top
             # of the band below it. The charts from October 2024 print each top as
-            # the nearest dollar, and income above a top pays the next band.
+            # the nearest dollar, and income above a top pays the next band. The
+            # same rounding applies where this schedule stands in before July 2022.
             monthly_smi = spm_unit("nv_ccdp_smi", period)
             scale = p.amount
             copay = np.full_like(monthly_income, scale.amounts[0])

@@ -26,7 +26,11 @@ class oh_ccvp_rate(Variable):
         # special needs add-ons of 5180:6-1-10(D), (F) and (G) still apply.
         if p.pfcc_rates_in_effect:
             return ohio_rate_with_addons(
-                person, period, parameters, step_up_to_quality=False
+                person,
+                period,
+                parameters,
+                customary_charge=person("oh_ccvp_child_charge", period),
+                step_up_to_quality=False,
             )
         provider_type = person("oh_ccap_provider_type", period)
         age_group = person("oh_ccvp_child_age_group", period)

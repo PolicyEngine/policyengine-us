@@ -46,7 +46,8 @@ class nv_ccdp_income_eligible(Variable):
         # the protective-care pathway in nv_ccdp_copay / nv_ccdp_activity_eligible.
         share = where(enrolled, p.income.smi_renewal, p.income.smi_intake)
         income_limit = monthly_smi * share
-        # The charts from October 2024 print each limit as the nearest dollar.
+        # Except for the October 2023 chart, which prints cents, each limit is the
+        # nearest dollar.
         # Round to tenths of a cent first: that removes floating-point noise without
         # moving $5,469.495, the October 2025 amount for fifteen people, up to $5,470.
         if p.chart_rounds_to_nearest_dollar:
