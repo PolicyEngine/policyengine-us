@@ -14,9 +14,7 @@ TRUSTEES_CORE_THRESHOLD_ASSUMPTION: dict[str, Any] = {
         "Best-public Trustees tax-side approximation: keep Social Security "
         "benefit-tax thresholds fixed, but wage-index all federal income tax "
         "parameters that otherwise use IRS CPI uprating after 2034 using the "
-        "active NAWI path. Parameters that follow one of those, such as the "
-        "joint standard deduction at twice the single amount, follow it onto "
-        "the wage path. Amounts a statute indexes from a base amount, such "
+        "active NAWI path. Amounts a statute indexes from a base amount, such "
         "as the head of household standard deduction, round their increase "
         "over that base, as the statute does."
     ),
@@ -160,76 +158,10 @@ def _apply_wage_growth_to_parameter(
         )
 
 
-def _apply_leader_growth_to_follower(
-    parameter,
-    leader,
-    *,
-    start_year: int,
-    end_year: int,
-) -> None:
-    """Re-uprate a follower from its wage-indexed leader, as core does.
-
-    A follower names another parameter as its uprating index, as the joint
-    standard deduction names the single amount. Core chains it from its
-    last value by the leader's ratio and rounds it, so from ``start_year``
-    the follower takes its ``start_year - 1`` value times the leader's
-    growth since then.
-    """
-    uprating = parameter.metadata.get("uprating")
-    rounding = uprating.get("rounding") if isinstance(uprating, dict) else None
-    base_value = float(parameter(f"{start_year - 1}-01-01"))
-    base_leader = float(leader(f"{start_year - 1}-01-01"))
-    for year in range(start_year, end_year + 1):
-        leader_ratio = float(leader(f"{year}-01-01")) / base_leader
-        parameter.update(
-            period=f"year:{year}-01-01:1",
-            value=_round_amount(base_value * leader_ratio, rounding),
-        )
-
-
 def _federal_income_tax_roots(parameters) -> list:
     return [
         parameters.gov.irs,
     ]
-
-
-def _wage_indexing_plan(parameters) -> list[tuple[Any, Any]]:
-    """The parameters the reform re-projects, each with its leader.
-
-    First every IRS parameter that uprates by one of the assumption's CPI
-    indices, in tree order, with no leader; then each parameter that uprates
-    by one of those, such as the joint standard deduction, which follows
-    the single amount, with that leader; then their own followers, a
-    generation at a time. A leader always comes before its followers.
-    """
-    plan = []
-    seen = set()
-    leaders = {}
-    for root in _federal_income_tax_roots(parameters):
-        for parameter in _iter_updatable_parameters(
-            root,
-            uprating_parameter=TRUSTEES_CORE_THRESHOLD_ASSUMPTION[
-                "uprating_parameters"
-            ],
-        ):
-            if parameter.name in seen:
-                continue
-            seen.add(parameter.name)
-            plan.append((parameter, None))
-            leaders[parameter.name] = parameter
-    while leaders:
-        followers = {}
-        for root in _federal_income_tax_roots(parameters):
-            for parameter in _iter_updatable_parameters(
-                root, uprating_parameter=tuple(leaders)
-            ):
-                if parameter.name in seen:
-                    continue
-                seen.add(parameter.name)
-                plan.append((parameter, leaders[_uprating_parameter_name(parameter)]))
-                followers[parameter.name] = parameter
-        leaders = followers
-    return plan
 
 
 def trustees_core_threshold_parameters(parameters) -> list:
@@ -237,12 +169,19 @@ def trustees_core_threshold_parameters(parameters) -> list:
 
     The IRS parameters that uprate by one of
     ``TRUSTEES_CORE_THRESHOLD_ASSUMPTION["uprating_parameters"]``, in tree
-    order, then the parameters that follow one of them (the joint and
-    surviving spouse standard deductions follow the single amount) and
-    their own followers. The reform re-projects exactly these, in this
-    order; some keep their values, such as amounts of zero.
+    order. The reform re-projects exactly these, in this order; some keep
+    their values, such as amounts of zero.
     """
-    return [parameter for parameter, _ in _wage_indexing_plan(parameters)]
+    return [
+        parameter
+        for root in _federal_income_tax_roots(parameters)
+        for parameter in _iter_updatable_parameters(
+            root,
+            uprating_parameter=TRUSTEES_CORE_THRESHOLD_ASSUMPTION[
+                "uprating_parameters"
+            ],
+        )
+    ]
 
 
 def _parameters_have_long_run_projection(parameters, end_year: int) -> bool:
@@ -263,31 +202,22 @@ def create_trustees_core_thresholds_reform(
     This is an explicit scenario assumption, not default current law. It leaves
     Social Security benefit-tax thresholds unchanged and wage-indexes federal
     IRS parameters that otherwise use CPI-linked IRS uprating from
-    ``start_year``. Parameters that uprate by one of those follow it.
+    ``start_year``. It reads the NAWI path in force when it is applied, so list
+    it after a reform that changes that path.
     """
 
     def modify_parameters(parameters):
         if not _parameters_have_long_run_projection(parameters, end_year):
             return parameters
 
-        # The same plan trustees_core_threshold_parameters lists, leaders
-        # before their followers.
-        for parameter, leader in _wage_indexing_plan(parameters):
-            if leader is None:
-                _apply_wage_growth_to_parameter(
-                    parameter,
-                    parameters=parameters,
-                    start_year=start_year,
-                    end_year=end_year,
-                    projection_base_year=projection_base_year,
-                )
-            else:
-                _apply_leader_growth_to_follower(
-                    parameter,
-                    leader,
-                    start_year=start_year,
-                    end_year=end_year,
-                )
+        for parameter in trustees_core_threshold_parameters(parameters):
+            _apply_wage_growth_to_parameter(
+                parameter,
+                parameters=parameters,
+                start_year=start_year,
+                end_year=end_year,
+                projection_base_year=projection_base_year,
+            )
         return parameters
 
     class reform(Reform):
