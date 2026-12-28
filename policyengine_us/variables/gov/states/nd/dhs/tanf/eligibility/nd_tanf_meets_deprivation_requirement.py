@@ -117,19 +117,42 @@ def entered_outside_household(person, period):
 
 
 def is_grandchild_by_entry(person, period):
-    """The child whom a caretaker is entered as raising in place of the parents.
-
-    That is certain only if no other child on the return lacks a parent at home.
-    """
+    """Children whose entries show that neither caretaker is a parent."""
     year = period.this_year
     is_caretaker = person("nd_tanf_is_caretaker", period)
     qualifies = person("is_person_demographic_tanf_eligible", period)
     raises = is_caretaker & person("is_grandparent_raising_grandchild", year)
     first, second = co_resident_parent_indices(person, year)
     no_parent = qualifies & ~is_caretaker & (first < 0) & (second < 0)
-    return (
+    grandchild = (
         no_parent & (person.tax_unit.sum(no_parent) == 1) & person.tax_unit.any(raises)
     )
+    # Both caretakers have accounted for every own child by id. A child
+    # without ids can still have another parent in the home.
+    own = person("own_children_in_household", year)
+    if not np.any(no_parent) or not np.any(is_caretaker & (own > 0)):
+        return grandchild
+    accounted = (own > 0) & (own == linked_child_count(person, year))
+    relative = (
+        no_parent
+        & ~has_parent_ids(person, year)
+        & (person.tax_unit.sum(is_caretaker) == 2)
+        & (person.tax_unit.sum(is_caretaker & accounted) == 2)
+        & ~person.household.any(
+            entered_stepparent(person, period) | entered_left_out_child(person, period)
+        )
+    )
+    if np.any(relative):
+        age = person("age", year)
+        unit = person.tax_unit.reference_entity.members_entity_id
+        for member in household_member_indices(person):
+            caretaker = is_caretaker[member] & (unit[member] == unit)
+            relative &= ~(
+                (member >= 0)
+                & ~caretaker
+                & (age[member] - age >= MIN_YEARS_BETWEEN_PARENT_AND_CHILD)
+            )
+    return grandchild | relative
 
 
 def _is_able(person, period, parameters):
