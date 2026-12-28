@@ -20,5 +20,17 @@ class nh_fanf_dependent_child(Variable):
         age_limit = where(
             full_time_secondary, p.secondary_student_age_limit, p.non_student_age_limit
         )
-        # Use tax unit roles to identify children living with a caretaker.
-        return (age < age_limit) & ~person("is_tax_unit_head_or_spouse", year)
+        from policyengine_us.variables.household.demographic.person._parent_links import (
+            linked_child_count,
+        )
+
+        parent = (
+            person("is_parent", year)
+            | (person("own_children_in_household", year) > 0)
+            | (linked_child_count(person, year) > 0)
+        )
+        married = person.marital_unit.nb_persons() == 2
+        # A 12-year gap approximates living with a specified relative.
+        annual_age = person("age", year)
+        older_relative = person.spm_unit.max(annual_age) >= annual_age + 12
+        return (age < age_limit) & ~parent & ~married & older_relative

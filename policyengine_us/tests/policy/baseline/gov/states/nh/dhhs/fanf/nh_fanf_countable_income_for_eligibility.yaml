@@ -91,9 +91,10 @@
         members: [parent, child]
         state_code: {2026: NH}
   output:
-    # All $600 is excluded at 17 and counts at 18.
-    nh_fanf_countable_income_for_eligibility: {2026-05: 0, 2026-06: 600}
-    nh_fanf_countable_income: {2026-05: 0, 2026-06: 600}
+    # May excludes the dependent child’s $600. In June the 18-year-old
+    # is outside the assistance group and is not a parent, so $0 counts.
+    nh_fanf_countable_income_for_eligibility: {2026-05: 0, 2026-06: 0}
+    nh_fanf_countable_income: {2026-05: 0, 2026-06: 0}
 
 - name: A parent receives both SSI and Social Security.
   period: 2026-03

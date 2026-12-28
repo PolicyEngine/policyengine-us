@@ -20,6 +20,6 @@ class nh_fanf_gross_unearned_income(Variable):
 
     def formula(person, period, parameters):
         # Current He-W 654.04(c)-(d). Earlier years were not checked.
-        child = person("nh_fanf_dependent_child", period)
-        ssi = where(child, 0, fanf_amount(person("ssi", period)))
+        counts = person("nh_fanf_ssi_counts", period)
+        ssi = where(counts, fanf_amount(person("ssi", period)), 0)
         return fanf_amount(person("tanf_gross_unearned_income", period)) + ssi
