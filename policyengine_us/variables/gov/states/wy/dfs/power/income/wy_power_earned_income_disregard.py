@@ -18,5 +18,7 @@ class wy_power_earned_income_disregard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wy.dfs.power.income.disregard
+        # Per W.S. 42-2-103(e)(iv): $600 for any one recipient,
+        # $1,200 for married couples. Until June 2015: $200 and $400
         has_married_couple = spm_unit("wy_power_has_qualifying_married_couple", period)
         return where(has_married_couple, p.married_couple, p.individual)

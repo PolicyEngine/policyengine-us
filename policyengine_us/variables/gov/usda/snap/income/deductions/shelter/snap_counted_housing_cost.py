@@ -17,7 +17,9 @@ class snap_counted_housing_cost(Variable):
         "one, rent and property tax are split evenly like it. They also are if "
         "snap_calculated_tanf_splits_bills_evenly is true. Rent and property tax "
         "count for the person they are entered for, so enter them for the ineligible "
-        "member if that member pays them or is billed for them."
+        "member if that member pays them or is billed for them. Utility bills that "
+        "count without an allowance (snap_actual_utility_expense) are added later "
+        "and don't change how rent counts."
     )
     unit = USD
     reference = (
