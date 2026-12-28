@@ -28,7 +28,8 @@ def dependent_count(person, period, p):
         claimant_count = claimant_count + np.bincount(
             parent[extra], minlength=person.count
         )
-    return min_(claimant_count, p.max_dependents)
+    entered = person("ak_ui_qualifying_children", period)
+    return min_(where(entered >= 0, entered, claimant_count), p.max_dependents)
 
 
 class ak_ui_dependent_allowance(Variable):

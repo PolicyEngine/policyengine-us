@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
     constant_step_amount,
     continued_claim,
@@ -288,6 +289,10 @@ class ak_ui(Variable):
         base = constant_step_amount(wages, prior)
         count = dependent_count(person, period, schedule.dependents)
         allowance = count * schedule.dependents.amount
+        if has_input_for_period(person.simulation, "ak_ui_dependent_allowance", period):
+            entered = person("ak_ui_dependent_allowance", period)
+            # Core fills blanks with zero when another claimant enters an amount.
+            allowance = where(entered > 0, entered, allowance)
         earnings = person("ak_ui_gross_weekly_earnings", period)
         payable = weekly_payment(base, allowance, earnings, schedule.partial)
         maximum_weeks = person("ak_ui_max_weeks", period)
