@@ -66,6 +66,7 @@ from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
+from .tools.sc_oss_inputs import mark_full_oss_income_input, mark_oss_income_inputs
 from .tools.section_911 import validate_section_911_batch_inputs
 from .tools.ltss_home_share_inputs import install_ltss_home_share_sync
 from .tools.ltss_inputs import (
@@ -1408,6 +1409,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         situation = put_everyone_in_only_household(situation)
         situation = complete_missing_tax_unit_roles(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
+        situation = mark_oss_income_inputs(situation, default_period)
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods
@@ -5492,6 +5494,7 @@ class Simulation(
             self, super().set_input, variable_name, period, value
         ):
             super().set_input(variable_name, period, value)
+        mark_full_oss_income_input(self, variable_name, period)
         if _is_noop_s:
             return
         if getattr(self, "_ltss_init_done", False) or (
