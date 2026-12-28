@@ -141,8 +141,8 @@
     households:
       home: {members: [adult, worker, child], state_code: WY}
   output:
-    # 11,046 - 12 * (1,600 - 1,200) with all three still included.
-    wy_power: 6246
+    # §507: 6 * (847 + 882) - 12 * (600 - 600) = 10,374.
+    wy_power: 10_374
 
 - name: Married parents pool their limit with one job.
   period: 2026-10
