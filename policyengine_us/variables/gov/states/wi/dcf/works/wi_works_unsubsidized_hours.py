@@ -18,8 +18,10 @@ class wi_works_unsubsidized_hours(Variable):
     definition_period = MONTH
     defined_for = StateCode.WI
     documentation = (
-        "Usual weekly hours of the eligible custodial parent with the fewest hours, "
-        "averaged over all weeks of the year. W-2 places one parent at a time, "
+        "Usual weekly hours of the eligible custodial parent in a reported "
+        "employment position this month, averaged over all weeks of the year. "
+        "Without such a report, use the eligible parent with the fewest hours. "
+        "W-2 places one parent at a time, "
         "and the agency can place the parent who works less, so that parent's "
         "hours set the Community Service Job payment. Hours are annual inputs, "
         "so a parent who works part of the year reads as working fewer hours "
@@ -59,5 +61,7 @@ class wi_works_unsubsidized_hours(Variable):
             custodial_claimant,
             qualified_custodial,
         )
+        placed = qualified_custodial & person("wi_works_in_employment_position", period)
+        parents = where(spm_unit.project(spm_unit.any(placed)), placed, parents)
         fewest_hours = spm_unit.min(where(parents, hours, np.inf))
         return where(np.isfinite(fewest_hours), fewest_hours, 0)

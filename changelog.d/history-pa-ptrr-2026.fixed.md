@@ -1,1 +1,0 @@
-Count linked cohabiting spouses' income for Pennsylvania's Property Tax/Rent Rebate regardless of filing arrangement, exclude amounts earned while apart when reported, and preserve the death benefit exclusion for existing inputs. One owner's business losses now come off the same owner's business profits, for single filers too.

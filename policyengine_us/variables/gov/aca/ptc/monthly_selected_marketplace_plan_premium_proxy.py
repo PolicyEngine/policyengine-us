@@ -25,7 +25,7 @@ class monthly_selected_marketplace_plan_premium_proxy(Variable):
         "The selected plan premium for one month, using that month's bronze "
         "or silver price. Plan selection, take-up and enrollment remain annual "
         "inputs. The annual selected_marketplace_plan_premium_proxy sums these "
-        "amounts and continues to accept supplied annual premiums."
+        "amounts after adjusting for common family Medicaid months and continues to accept supplied annual premiums."
     )
 
     def formula(tax_unit, period, parameters):
@@ -40,6 +40,7 @@ class monthly_selected_marketplace_plan_premium_proxy(Variable):
         )
         return where(
             enrolls & pays_marketplace_premium,
-            selected_plan_premium,
+            selected_plan_premium
+            * tax_unit("marketplace_share_of_year_outside_family_medicaid", year),
             0,
         )

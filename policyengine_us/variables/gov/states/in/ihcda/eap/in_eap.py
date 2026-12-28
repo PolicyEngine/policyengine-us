@@ -22,8 +22,9 @@ class in_eap(Variable):
     documentation = (
         "Verified for FY2026 and FY2027. FY2025 uses the PY2024-25 benefit "
         "matrix for the income points, electric payments and fuel points that "
-        "differ from FY2026. Its other values, and all earlier years, use model "
-        "parameter backfilling and are unverified historical estimates."
+        "differ from FY2026. PY2021, PY2023 and PY2024 use their manuals' "
+        "points and electric payments. PY2022 and years before PY2021 retain "
+        "unverified estimates, as do the remaining backfilled values."
     )
     defined_for = "in_eap_eligible"
     reference = (

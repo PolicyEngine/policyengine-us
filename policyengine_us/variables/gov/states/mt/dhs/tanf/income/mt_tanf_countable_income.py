@@ -35,12 +35,21 @@ class mt_tanf_countable_income(Variable):
         return case_countable_income(*_income_before_child_support(spm_unit, period))
 
     def formula_2003_07_01(spm_unit, period, parameters):
+        from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
+            case_support_paid,
+        )
+
         person = spm_unit.members
         in_assistance_unit = person("mt_tanf_payment_eligible_parent", period) | person(
             "mt_tanf_payment_eligible_child", period
         )
         support = max_(person("mt_tanf_qualifying_child_support", period), 0)
-        monthly_support = spm_unit.sum(in_assistance_unit * support)
+        income = person(
+            "mt_tanf_earned_income_after_disregard_person", period
+        ) + person("mt_tanf_gross_unearned_income_person", period)
+        monthly_support = case_support_paid(
+            spm_unit, period, in_assistance_unit * support, in_assistance_unit * income
+        )
         return case_countable_income(
             *_income_before_child_support(spm_unit, period), monthly_support
         )
