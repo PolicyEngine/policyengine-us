@@ -59,8 +59,7 @@ class mo_qualified_health_insurance_premiums(Variable):
             max_(person("medical_expense_health_insurance_premiums", period), 0) * filer
         )
         person_se_ald = (
-            max_(person("self_employed_health_insurance_ald_person", period), 0)
-            * filer
+            max_(person("self_employed_health_insurance_ald_person", period), 0) * filer
         )
         tax_unit_se_ald = max_(
             tax_unit("self_employed_health_insurance_ald", period), 0
