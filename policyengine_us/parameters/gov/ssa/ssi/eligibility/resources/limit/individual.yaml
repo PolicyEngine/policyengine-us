@@ -1,6 +1,7 @@
 description: SSI resource limit for individuals.
 
 values:
+  1974-01-01: 1_500
   1985-01-01: 1_600
   1986-01-01: 1_700
   1987-01-01: 1_800
@@ -10,5 +11,7 @@ metadata:
   label: SSI resource limit for individuals
   unit: currency-USD
   reference:
+    - title: 42 U.S.C. 1382(a)(3)(B)
+      href: https://uscode.house.gov/us/usc/t42/s1382/#a_3
     - title: 20 CFR § 416.1205 - Limitation on resources.
       href: https://www.ecfr.gov/current/title-20/section-416.1205#p-416.1205(c)
