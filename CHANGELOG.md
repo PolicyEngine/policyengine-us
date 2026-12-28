@@ -1,3 +1,58 @@
+## [2.286.48] - 2026-12-28
+
+### Fixed
+
+- Applied Colorado’s child care asset and child status rules in the applicable years, and continued a reported approval until the next review, until income passes 85% of the state median or until the county closes the case.
+- Wyoming POWER now uses monthly shelter status when it varies within the year and excludes SSI recipients and their income. Parents whose only child receives SSI get the grant for themselves. For a parent and child with no income and a January-only subsidy in 2026, entering all twelve months raises annual benefits from $6,624 to $10,068.
+- Count untaxed Social Security and railroad benefits for Illinois Benefit Access, exclude independent adults from a claimant’s income and household size, and count supported residents across SPM units. Clarify when to update resident status.
+
+
+## [2.286.47] - 2026-12-28
+
+### Fixed
+
+- Count farm and partnership self-employment earnings and losses in each spouse’s earned income limit for the child and dependent care credit and dependent care assistance exclusion.
+- Calculated Social Security retirement benefits, and every amount that reads them, when each blank household entry holds its default.
+- Keep Georgia TANF's higher care limit through the second birthday month. Count each dependent child's own bill toward that child's limit and allow adult bills only for incapacitated adults, each with a separate limit.
+- Use Hawaii's Exhibit II monthly income limits and co-payment bands for the Child Care Subsidy. Count the size and income of the family unit only, which is the caretakers and children under 18, and add `hi_ccap_is_family_unit_member` to enter who belongs to it. Lift the income limit for a licensed foster parent of a child with protective services. Require a court-ordered child care plan for the separate protective-services exception and waive fees for families experiencing homelessness from October 2024.
+- Corrected Idaho TAFI eligibility for dependent children and pregnancy and counted available, nonexempt real-estate equity by assistance unit.
+- Corrected Illinois TANF budgeting for enrolled families and the first income test for applicants, including whole-dollar wages, the published payment levels and employment deductions, and a one-person deduction for an excluded spouse.
+- Started Louisiana FITAP pregnancy-only eligibility in month six, excluded SSI recipients from the filing unit for pregnancy eligibility and grant sizing, and excluded child support assigned to them from countable income.
+- Corrected Massachusetts CCFA infant and toddler age bands, preserved center-based rates through the last day of an existing placement, and used published part-day informal rates.
+- Correct Maryland TCA budgeting of earnings, child and SSI exclusions, self-employment disregards and applicant payments, and leave SSI recipients out of the assistance unit's size and income, from November 2022.
+- Michigan's homestead property tax credit now uses each owner's reported taxable value and falls back to assessed value when omitted.
+- Ohio's Residential State Supplement now pays applicants who qualify through its ordinary Medicaid route even if they decline Medicaid coverage.
+  Under the December 14, 2020 rule, an entered Medicaid enrollment no longer determines eligibility for monthly periods starting in January 2021. Applicants who qualify only through expansion Medicaid lose RSS. New RSS payments count as income for SNAP and can reduce benefits.
+  From August 1, 2016, Ohio Medicaid allows individuals and couples with countable resources equal to the limit to pass the aged, blind or disabled resource test.
+- Deduct federal HSA deductions and Pennsylvania ABLE contributions from Pennsylvania taxable income, subject to each spouse's own income limit.
+- Exclude rent for months when a Pennsylvania rent rebate claimant reports receiving cash public assistance.
+- Use South Carolina's published child care copay scales from October 2024, including the first paid band for families of 15 from October 2026, and update the income limit each October.
+- Exempted South Dakota Child Care Assistance families from the asset limit when the state approved a waiver for an eligible child's protective-services care request.
+- Corrected South Dakota TANF benefits for children living with relatives by counting eligible members, applying the appropriate payment standard, and excluding nonparent caretakers’ income.
+
+  Enter both parent IDs for each child, including IDs for absent parents. A sole adult can also report their own children, and a grandparent raising a grandchild can report that role. For an 18-year-old, report whether secondary school attendance is full-time. Where relationships or attendance remain uncertain, South Dakota TANF generally keeps the earlier calculation for the year. It counts everyone and all income, uses the parent table and applies shared living only when entered. In 2026 an unmarked 72-year-old grandparent with one young child gets $6,990 instead of $4,818, or $0 instead of $4,818 with income above the standard.
+
+  Without relationship entries, the model infers a parent only for a sole remaining adult who heads the return claiming all the children and is at least 12 years older than the youngest and at most 50 years older than the oldest. In the certified national file of 16 December 2026, among one-adult homes with a gap of 12 to 50 years from the oldest child, the adult was parent to all children in about 8,164,000 homes and to none in 168,000 (5,431 and 134 observations, about 48 to 1 weighted). Above 50 years the counts were 151,500 and 90,200, less than two to one.
+
+  With a 5-year-old, $500 in monthly wages and an adult roommate, a 35-year-old mother correctly gets $882 in 2026 instead of $3,054. An aunt with the same entries also gets $882, though she should get $4,818. Entering both absent parents’ IDs gives the child the $4,818 rate.
+- Exclude qualifying sheltered workshop wages of permanently and totally disabled people from the federal and New York qualifying relative income tests.
+- Count vehicle equity and apply resource limits by month for Washington TANF, SFA, and RCA.
+- Allocate Wyoming child care bills to the children who attend care so siblings without care no longer reduce the subsidy.
+- Exclude school earnings through age 18 from Nebraska ADC eligibility and payments.
+  Use Nebraska ADC assistance unit membership for need and payment standards while counting earnings of parents excluded for immigration status.
+- New York's 2021 earned income and child credits now count dependent care benefits above $5,000 as earnings also when 2021 earnings are entered, before the floor at zero when a business loss exceeds pay, and in the Empire State child credit. A single parent with children of 8, 14 and 16, $28,000 of pay and $10,500 of benefits previously got $476.44 too little. Families with a negative income now get the full additional child credit payment for 2021 and 2023, which was $0.
+- Wisconsin's 2021 earned income credit and Alabama's 2021 federal income tax deduction now use 2021 earnings, as both states' instructions ask, also when the federal earned income credit is worked out with 2019 earnings. A Wisconsin couple with three children, no earnings in 2021 and $16,643 in 2019 previously got $2,287.52 of credit instead of $0.
+- Correct Louisiana child care assistance at the minimum wage after labor supply changes, for split pay and fractional hours, and at the state's whole-dollar income limits. Count children claimed by a grandparent when the parent's reported child count leaves no other possibility. In 2026 this raises annual assistance from $10,296 to $11,088 for a parent earning $48,000 who reports both children, and from $0 to $11,088 for a parent working 15 hours whose second child has special needs.
+- New Mexico's medical care deduction now leaves out care that the state's law doesn't count, such as cosmetic surgery or glasses that no physician prescribed, once it is entered in the new input nm_medical_expenses_not_counted. A single filer without income who paid $2,400 for such glasses gets $0 instead of $600. The $8,850 that an earlier entry calls the most holds only if the model chooses between the standard deduction and itemizing. If a filer enters the standard deduction, there is no fixed upper limit: $50,000 of care gives $12,500.
+- Maine's income limit for the 529 plan subtraction now rounds taxable Social Security and dependent care benefits once for the return, and only a federal income entered for the same year replaces the model's own. A 2025 couple with Social Security and exactly $200,000 of federal adjusted gross income gets its $1,000 subtraction again.
+- Keep North Dakota TANF for a couple without parent ids for the whole year if child or spousal support comes in or goes out in any month, or if the family already gets TANF. Entries can now stand for a missing parent id: `nd_tanf_is_stepparent`, `nd_tanf_is_left_out_child`, `nd_tanf_is_outside_household`, and `is_grandparent_raising_grandchild` for a couple with one child at home whose parents live elsewhere.
+- For New Jersey WFNJ, a child with pay counts as out of school only if `is_in_k12_school` is false for that child. A student of 18 for whom `is_full_time_student` is false is left out of the assistance unit if entries show the parents or another pupil's pay is exempt; otherwise the family keeps its earlier grant. An `own_children_in_household` of 0 no longer blocks the newer income rules, unless a child's parent ids name that adult and no other parent at home.
+- Name the right filers on more New Mexico returns with somebody under 18: a filer who claims a married couple on the joint return for the year in which their own spouse died, a filer who claims an older sibling whose spouse files another return, and, where two couples under 18 share a joint return, the couple whose income is the return's adjusted gross income, even if the other couple has more. Two spouses under 18 who are alone on a return with another status than joint get the net capital gains deduction too, and on a separate return it is half of a joint return's.
+- Work out the payroll tax and employment expense allowances of a Pell Grant on wages after a 401(k) deferral and other payroll deductions, as on Form 1040, when the tax return from two years before the award year is entered. With that return, an income tax entered with cents counts in whole dollars, as on the worksheet.
+- Applied the federal section 68 limit to DC itemized deductions and corrected the treatment of investment interest, carryforwards and annual gain classifications when computing DC deductions and inferring the federal filing election.
+- Use Utah's 2025 DWS SSI supplement rates and apply the hosted couple rate when spouses receive shelter and buy their own meals. Count spouses who share care quarters when Medicaid pays half or less of their care.
+
+
 ## [2.286.46] - 2026-12-28
 
 ### Fixed

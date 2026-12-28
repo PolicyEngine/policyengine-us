@@ -16,3 +16,8 @@ class bond_assets(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0501140240",
         "https://secure.ssa.gov/poms.nsf/lnx/0501140250",
     )
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve cents in asset balances around million-dollar limits.
+        self.dtype = np.dtype(np.float64)
