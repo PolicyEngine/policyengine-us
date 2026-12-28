@@ -960,7 +960,7 @@
     # $1 > $0 with all other earnings zero.
     nc_scca_need_eligible: true
 
-- name: Inability to care for oneself alone does not establish caretaker incapacity
+- name: Inability to care for oneself establishes caretaker incapacity
   period: 2026-01
   input:
     people:
@@ -971,10 +971,10 @@
     households:
       home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
   output:
-    # Zero qualifying needs means $0 paid on the $12,000 / 12 bill.
-    nc_scca_need_eligible: false
-    nc_scca_entry_eligible: false
-    nc_scca: 0
+    # No income means no fee. min($12,000 / 12, $1,256) = $1,000.
+    nc_scca_need_eligible: true
+    nc_scca_entry_eligible: true
+    nc_scca: 1_000
 
 - name: An idle adult beside a disabled adult with no child need does not qualify
   period: 2026-01
@@ -1000,3 +1000,134 @@
   output:
     # The eligible child has zero documented needs, and the adult is over the age limit.
     nc_scca_need_eligible: false
+
+- name: A parent on Social Security disability benefits keeps care when no finding is entered
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, social_security_disability: 15_000}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    # $1,000 - ($15,000 / 12 x 10%) = $875.
+    nc_scca: 875
+
+- name: A parent on disability benefits from work keeps care when no finding is entered
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, disability_benefits: 15_000}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    # $1,000 - ($15,000 / 12 x 10%) = $875.
+    nc_scca: 875
+
+- name: A parent who reports SSI keeps care when no finding is entered
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, receives_ssi: true}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    # Chapter 7 doesn't count SSI, so there is no fee.
+    nc_scca: 1_000
+
+- name: A parent whom the model finds eligible for SSI keeps care when no finding is entered
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, meets_ssi_disability_criteria: true}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    nc_scca: 1_000
+
+- name: A working parent beside a parent on disability benefits keeps care
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 30, employment_income: 30_000}
+      other: {age: 30, social_security_disability: 6_000}
+      child: {age: 3}
+    spm_units:
+      family: {members: [worker, other, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [worker, other, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    # $1,000 - ($36,000 / 12 x 10%) = $700.
+    nc_scca: 700
+
+- name: One parent's disability benefits do not cover the other parent at home
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, social_security_disability: 15_000}
+      other: {age: 30}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, other, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: Social Security retirement benefits do not establish caretaker incapacity
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 67, social_security_retirement: 18_000}
+      child: {age: 3}
+    spm_units:
+      family: {members: [grandparent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [grandparent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: Another home's finding does not change this home
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 30, nc_scca_adult_incapacity: true}
+      child1: {age: 3}
+      parent2: {age: 30, social_security_disability: 15_000}
+      child2: {age: 3}
+      parent3: {age: 30}
+      child3: {age: 3}
+    tax_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2]}
+      third: {members: [parent3, child3]}
+    spm_units:
+      first: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      second: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      third: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      first: {members: [parent1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      second: {members: [parent2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+      third: {members: [parent3, child3], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: [true, true, false]
+    # $1,000 without income, $1,000 - $125, and no need.
+    nc_scca: [1_000, 875, 0]

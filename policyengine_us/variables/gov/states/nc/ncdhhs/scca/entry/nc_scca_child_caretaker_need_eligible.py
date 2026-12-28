@@ -42,10 +42,24 @@ class nc_scca_child_caretaker_need_eligible(Variable):
         limit = parameters(
             period
         ).gov.states.nc.ncdhhs.scca.need.activity_continuation_days
+        # .0905(b): the agency decides who can't work and can't provide care.
+        # An adult who can't care for themselves can't care for a child. For an
+        # adult on SSI or disability benefits, the entries don't show whether they
+        # can provide care, so they count when no finding is entered.
+        disability_benefits = add(
+            person, year, ["social_security_disability", "disability_benefits"]
+        )
+        incapacity = (
+            person("nc_scca_adult_incapacity", period)
+            | person("is_incapable_of_self_care", year)
+            | (disability_benefits > 0)
+            | (person("ssi", period) > 0)
+            | person("receives_ssi", period)
+        )
         has_need = (
             person("nc_scca_employment_eligible", period)
             | person("nc_scca_education_eligible", period)
-            | person("nc_scca_adult_incapacity", period)
+            | incapacity
             | person("nc_scca_has_work_first_referral", period)
             | person("nc_scca_in_seasonal_work_break", period)
             | ((days >= 0) & (days < limit))
