@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class VTCCFAPPrimaryCaretakerStatus(Enum):
@@ -37,9 +40,17 @@ class vt_ccfap_is_primary_caretaker(Variable):
     )
 
     def formula(person, period, parameters):
+        year = period.this_year
         status = person("vt_ccfap_primary_caretaker_status", period)
+        # One is_parent input anywhere gives everyone without one False, so a
+        # person's own child count and the children's parent ids count too.
+        is_parent = (
+            person("is_parent", year)
+            | (person("own_children_in_household", year) > 0)
+            | (linked_child_count(person, year) > 0)
+        )
         return where(
             status == VTCCFAPPrimaryCaretakerStatus.UNSPECIFIED,
-            person("is_parent", period.this_year),
+            is_parent,
             status == VTCCFAPPrimaryCaretakerStatus.PRIMARY_CARETAKER,
         )

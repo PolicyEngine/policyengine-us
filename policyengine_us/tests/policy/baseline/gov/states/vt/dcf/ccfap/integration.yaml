@@ -975,3 +975,117 @@
   output:
     # ($4,800 - $6,000) / 12 = -$100, so countable income is $0.
     vt_ccfap_countable_income: 0
+
+- name: Child counts identify caretakers beside a household that enters is_parent.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people:
+      grandmother: {age: {2026: 45}, employment_income: {2026: 45_000}}
+      grandfather: {age: {2026: 44}, employment_income: {2026: 45_000}}
+      minor_mother:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 8_000}
+      baby: &child_in_care
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        pre_subsidy_childcare_expenses: {2026: 25_740}
+      payer:
+        age: {2026: 28}
+        own_children_in_household: {2026: 2}
+        employment_income: {2026: 48_000}
+        vt_ccfap_child_support_verified_monthly: 500
+      payer_infant: *child_in_care
+      payer_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      reporter: &reporter
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income: {2026: 42_000}
+        vt_ccfap_child_support_verified_monthly: 500
+      reporter_infant: *child_in_care
+    tax_units:
+      return_1: {members: [grandmother, grandfather, minor_mother, baby]}
+      return_2: {members: [payer, payer_infant, payer_child]}
+      return_3: {members: [reporter, reporter_infant]}
+    spm_units:
+      family_1: {members: [grandmother, grandfather, minor_mother, baby]}
+      family_2: {members: [payer, payer_infant, payer_child]}
+      family_3: {members: [reporter, reporter_infant]}
+    households:
+      home_1:
+        members: [grandmother, grandfather, minor_mother, baby]
+        state_code: {2026: VT}
+      home_2:
+        members: [payer, payer_infant, payer_child]
+        state_code: {2026: VT}
+      home_3: {members: [reporter, reporter_infant], state_code: {2026: VT}}
+  output:
+    # The minor mother's wages count: ($45,000 * 2 + $8,000) / 12 = $8,166.67.
+    # Both payers' support comes off: $48,000 / 12 - $500 = $3,500 and
+    # $42,000 / 12 - $500 = $3,000.
+    vt_ccfap_countable_income: [8_166.67, 3_500, 3_000]
+    # $98,000 / $33,000 = 297% of FPL, so home 1 pays $150 a week:
+    # ($495 - $150) * 52 / 12 = $1,495. The others are under 175% of FPL and
+    # get $495 * 52 / 12 = $2,145.
+    vt_ccfap: [1_495, 2_145, 2_145]
+
+- name: A parent id alone identifies a minor caretaker.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people: &linked_people
+      grandmother:
+        person_id: {2026: 1}
+        age: {2026: 45}
+        employment_income: {2026: 45_000}
+      grandfather:
+        person_id: {2026: 2}
+        age: {2026: 44}
+        employment_income: {2026: 45_000}
+      minor_mother:
+        person_id: {2026: 3}
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 8_000}
+      baby:
+        <<: *child_in_care
+        person_id: {2026: 4}
+        parent_1_id: {2026: 3}
+    tax_units: &linked_tax_units
+      return_1: {members: [grandmother, grandfather, minor_mother, baby]}
+    spm_units: &linked_spm_units
+      family_1: {members: [grandmother, grandfather, minor_mother, baby]}
+    households: &linked_households
+      home_1:
+        members: [grandmother, grandfather, minor_mother, baby]
+        state_code: {2026: VT}
+  output:
+    # Same income and payment as with the child count.
+    vt_ccfap_countable_income: 8_166.67
+    vt_ccfap: 1_495
+
+- name: A parent id identifies a minor caretaker beside a household that enters is_parent.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people:
+      <<: *linked_people
+      reporter: {<<: *reporter, person_id: {2026: 5}}
+      reporter_infant: {<<: *child_in_care, person_id: {2026: 6}}
+    tax_units:
+      <<: *linked_tax_units
+      return_2: {members: [reporter, reporter_infant]}
+    spm_units:
+      <<: *linked_spm_units
+      family_2: {members: [reporter, reporter_infant]}
+    households:
+      <<: *linked_households
+      home_2: {members: [reporter, reporter_infant], state_code: {2026: VT}}
+  output:
+    vt_ccfap_countable_income: [8_166.67, 3_000]
+    vt_ccfap: [1_495, 2_145]
