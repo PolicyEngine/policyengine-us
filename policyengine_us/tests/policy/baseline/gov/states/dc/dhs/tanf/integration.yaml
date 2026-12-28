@@ -2002,3 +2002,1721 @@
     # older. With $3,000 the grant is 983 * 0.75 = $737.25 (803 * 0.94 = $754.82 without the parent on SSI,
     # and 629 * 0.94 = $591.26 by law). With one cent more, and with $3,500, there is no grant.
     dc_tanf: [737.25, 0, 0]
+
+- name: Case 51, Separate filer works 30 hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 4560}, weekly_hours_worked: {2026: 30}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # 30 meets the single rule but falls short of 35. (629 - 380 + 160) * 12.
+    dc_tanf: 4908
+
+- name: Case 52, Separate filer works 30 hours beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 4560}, weekly_hours_worked: {2026: 30}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # 30 meets the single rule but falls short of 35. (629 - 380 + 160) * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [4908, 7548]
+
+- name: Case 53, Support paid to the separate filer.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 3600}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # The $300 support and $160 wages are disregarded. 629 * 12.
+    dc_tanf: 7548
+
+- name: Case 54, Support paid to the separate filer beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 3600}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # The $300 support and $160 wages are disregarded. 629 * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [7548, 7548]
+
+- name: Case 55, Care paid by the family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 6000}, weekly_hours_worked: {2026: 35}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated], childcare_expenses: {2026: 4200}}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # Two care allowances of $175 cover 500 - 160. 629 * 12.
+    dc_tanf: 7548
+
+- name: Case 56, Care paid by the family beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 6000}, weekly_hours_worked: {2026: 35}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated], childcare_expenses: {2026: 4200}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # Two care allowances of $175 cover 500 - 160. 629 * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [7548, 7548]
+
+- name: Case 57, Separate filer could be the other parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 10680}, weekly_hours_worked: {2026: 35}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # 890 - 160 exceeds 629. Adding the SSI parent would pay (803 - 730) * 12.
+    dc_tanf: 0
+
+- name: Case 58, Separate filer could be the other parent beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 10680}, weekly_hours_worked: {2026: 35}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # 890 - 160 exceeds 629. Adding the SSI parent would pay (803 - 730) * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [0, 7548]
+
+- name: Case 59, Pooled savings.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}}
+      spouse: {age: {2027: 61}, ssi: {2027: 9600}, bank_account_assets: {2027: 100}}
+      filer: {age: {2027: 20}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}, spm_unit_cash_assets: {2027: 3500}}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+  output:
+    # 3,500 - 100 = 3,400, above the $3,000 limit.
+    dc_tanf: 0
+
+- name: Case 60, Pooled savings beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}}
+      spouse: {age: {2027: 61}, ssi: {2027: 9600}, bank_account_assets: {2027: 100}}
+      filer: {age: {2027: 20}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}, spm_unit_cash_assets: {2027: 3500}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # 3,500 - 100 = 3,400, above the $3,000 limit.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [0, 7548]
+
+- name: Case 61, Enrolled worker and a grown child.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}, employment_income: {2027: 18708}, weekly_hours_worked: {2027: 10}}
+      spouse: {age: {2027: 41}, ssi: {2027: 9600}}
+      filer: {age: {2027: 20}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+  output:
+    # (803 - (1,559 - 160) / 3) * (9 * .94 + 3 * .75).
+    dc_tanf: 3605.7
+
+- name: Case 62, Enrolled worker and a grown child beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}, employment_income: {2027: 18708}, weekly_hours_worked: {2027: 10}}
+      spouse: {age: {2027: 41}, ssi: {2027: 9600}}
+      filer: {age: {2027: 20}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # (803 - (1,559 - 160) / 3) * (9 * .94 + 3 * .75).
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [3605.7, 7548]
+
+- name: Case 63, Disability benefits leave less than the child grant.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 6048}}
+      filer: {age: {2027: 35}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+  output:
+    # (803 - 504) * (9 * .94 + 3 * .75), below the child grant of 504 * 12.
+    dc_tanf: 3202.29
+
+- name: Case 64, Disability benefits leave less than the child grant beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 6048}}
+      filer: {age: {2027: 35}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # (803 - 504) * (9 * .94 + 3 * .75), below the child grant of 504 * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [3202.29, 7548]
+
+- name: Case 65, Exempt caregiver and a grown child.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      kid1: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      kid2: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 62}}
+      filer: {age: {2027: 20}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, filer], state_code: {2027: DC}}
+  output:
+    # 1,136 * (9 * .94 + 3 * .75). Without the grown child, 983 * 12.
+    dc_tanf: 12166.56
+
+- name: Case 66, Exempt caregiver and a grown child beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      kid1: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      kid2: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 62}}
+      filer: {age: {2027: 20}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # 1,136 * (9 * .94 + 3 * .75). Without the grown child, 983 * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [12166.56, 7548]
+
+- name: Case 67, Only the SSI parent is linked.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 10}}
+      kid1: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 11}}
+      kid2: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 12}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, person_id: {2027: 1}}
+      filer: {age: {2027: 35}, person_id: {2027: 2}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, filer], state_code: {2027: DC}}
+  output:
+    # The other filer could be the second parent. 983 * (9 * .94 + 3 * .75).
+    dc_tanf: 10527.93
+
+- name: Case 68, Only the SSI parent is linked beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 10}}
+      kid1: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 11}}
+      kid2: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 12}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, person_id: {2027: 1}}
+      filer: {age: {2027: 35}, person_id: {2027: 2}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # The other filer could be the second parent. 983 * (9 * .94 + 3 * .75).
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [10527.93, 7548]
+
+- name: Case 69, Only the SSI parent works 35 hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 13200.0}, weekly_hours_worked: {2026: 35}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+  output:
+    # Deem 1,100 - 90 - 504 = 506. (629 - 506) * 12.
+    dc_tanf: 1476
+
+- name: Case 70, Only the SSI parent works 35 hours beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 13200.0}, weekly_hours_worked: {2026: 35}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # Deem 1,100 - 90 - 504 = 506. (629 - 506) * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [1476, 7548]
+
+- name: Case 71, Only the SSI parent works 10 hours beside a nonparent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 10}, parent_2_id: {2026: 99}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}, person_id: {2026: 1}, employment_income: {2026: 13200}, weekly_hours_worked: {2026: 10}}
+      filer: {age: {2026: 29}, person_id: {2026: 2}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # 1,100 - 90 - 504 = 506, above the child grant of 504.
+    dc_tanf: 0
+
+- name: Case 72, Only the SSI parent works 10 hours beside a nonparent beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 10}, parent_2_id: {2026: 99}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}, person_id: {2026: 1}, employment_income: {2026: 13200}, weekly_hours_worked: {2026: 10}}
+      filer: {age: {2026: 29}, person_id: {2026: 2}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # 1,100 - 90 - 504 = 506, above the child grant of 504.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [0, 7548]
+
+- name: Case 73, Two relatives with savings and current support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 6600}}
+      relative: {age: {2026: 38}, bank_account_assets: {2026: 2990}, weekly_hours_worked: {2026: 35}}
+      grandparent: {age: {2026: 67}, ssi: {2026: 9600}, bank_account_assets: {2026: 1970}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [relative]}
+      tax2: {members: [grandparent]}
+    spm_units:
+      unit: {members: [parent, kid0, relative, grandparent]}
+    households:
+      home: {members: [parent, kid0, relative, grandparent], state_code: {2026: DC}}
+  output:
+    # Support is disregarded. 803 * 12 is nearer to 629 * 12 than zero.
+    dc_tanf: 9636
+
+- name: Case 74, Two relatives with savings and current support beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 6600}}
+      relative: {age: {2026: 38}, bank_account_assets: {2026: 2990}, weekly_hours_worked: {2026: 35}}
+      grandparent: {age: {2026: 67}, ssi: {2026: 9600}, bank_account_assets: {2026: 1970}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [relative]}
+      tax2: {members: [grandparent]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, relative, grandparent]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, relative, grandparent], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # Support is disregarded. 803 * 12 is nearer to 629 * 12 than zero.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [9636, 7548]
+
+- name: Case 75, Two relatives with savings and care costs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}, employment_income: {2026: 7920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 0}}
+      relative: {age: {2026: 38}, bank_account_assets: {2026: 2990}, weekly_hours_worked: {2026: 35}}
+      grandparent: {age: {2026: 67}, ssi: {2026: 9600}, bank_account_assets: {2026: 1970}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [relative]}
+      tax2: {members: [grandparent]}
+    spm_units:
+      unit: {members: [parent, kid0, relative, grandparent], childcare_expenses: {2026: 2100}}
+    households:
+      home: {members: [parent, kid0, relative, grandparent], state_code: {2026: DC}}
+  output:
+    # (803 - (660 - 160 - 175)) * 12 is nearer to (629 - 325) * 12 than zero.
+    dc_tanf: 5736
+
+- name: Case 76, Two relatives with savings and care costs beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}, employment_income: {2026: 7920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 0}}
+      relative: {age: {2026: 38}, bank_account_assets: {2026: 2990}, weekly_hours_worked: {2026: 35}}
+      grandparent: {age: {2026: 67}, ssi: {2026: 9600}, bank_account_assets: {2026: 1970}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [relative]}
+      tax2: {members: [grandparent]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, relative, grandparent], childcare_expenses: {2026: 2100}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, relative, grandparent], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # (803 - (660 - 160 - 175)) * 12 is nearer to (629 - 325) * 12 than zero.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [5736, 7548]
+
+- name: Case 77, Five children with counts alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid1: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid2: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}, own_children_in_household: {2026: 5}}
+      filer: {age: {2026: 29}, veterans_benefits: {2026: 8400}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2, kid3, kid4]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # The 16-year age gap leaves a second family possible. Neither adult works.
+    dc_tanf: 0
+
+- name: Case 78, Five children with counts alone beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid1: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid2: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}, own_children_in_household: {2026: 5}}
+      filer: {age: {2026: 29}, veterans_benefits: {2026: 8400}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2, kid3, kid4]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # The 16-year age gap leaves a second family possible. Neither adult works.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [0, 7548]
+
+- name: Case 79, Five children with both parent ids.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 10}, parent_2_id: {2026: 99}}
+      kid1: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 11}, parent_2_id: {2026: 99}}
+      kid2: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 12}, parent_2_id: {2026: 99}}
+      kid3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 13}, parent_2_id: {2026: 99}}
+      kid4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 14}, parent_2_id: {2026: 99}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}, person_id: {2026: 1}}
+      filer: {age: {2026: 29}, veterans_benefits: {2026: 8400}, person_id: {2026: 2}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2, kid3, kid4]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # The unrelated filer and $700 are outside the unit. 1,136 * 12.
+    dc_tanf: 13632
+
+- name: Case 80, Five children with both parent ids beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 10}, parent_2_id: {2026: 99}}
+      kid1: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 11}, parent_2_id: {2026: 99}}
+      kid2: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 12}, parent_2_id: {2026: 99}}
+      kid3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 13}, parent_2_id: {2026: 99}}
+      kid4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 14}, parent_2_id: {2026: 99}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}, person_id: {2026: 1}}
+      filer: {age: {2026: 29}, veterans_benefits: {2026: 8400}, person_id: {2026: 2}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2, kid3, kid4]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # The unrelated filer and $700 are outside the unit. 1,136 * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [13632, 7548]
+
+- name: Case 81, Only the SSI parent works 34 hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 13200.0}, weekly_hours_worked: {2026: 34}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+  output:
+    # 34 falls short of 35, so the applicant fails the modeled hours test.
+    dc_tanf: 0
+
+- name: Case 82, Only the SSI parent works 34 hours beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 13200.0}, weekly_hours_worked: {2026: 34}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # 34 falls short of 35, so the applicant fails the modeled hours test.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [0, 7548]
+
+- name: Case 83, Only the SSI parent works 36 hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 13200.0}, weekly_hours_worked: {2026: 36}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+  output:
+    # 36 meets the rule. (629 - (1,100 - 90 - 504)) * 12.
+    dc_tanf: 1476
+
+- name: Case 84, Only the SSI parent works 36 hours beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 13200.0}, weekly_hours_worked: {2026: 36}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # 36 meets the rule. (629 - (1,100 - 90 - 504)) * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [1476, 7548]
+
+- name: Case 85, One cent below the wage allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 7127.88}, weekly_hours_worked: {2026: 35}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+  output:
+    # 593.99 < 90 + 504. 629 * 12.
+    dc_tanf: 7548
+
+- name: Case 86, One cent below the wage allowance beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 7127.88}, weekly_hours_worked: {2026: 35}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # 593.99 < 90 + 504. 629 * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [7548, 7548]
+
+- name: Case 87, Wages equal the allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 7128.0}, weekly_hours_worked: {2026: 35}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+  output:
+    # 594 - 90 - 504 = 0. 629 * 12.
+    dc_tanf: 7548
+
+- name: Case 88, Wages equal the allowance beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 7128.0}, weekly_hours_worked: {2026: 35}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # 594 - 90 - 504 = 0. 629 * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [7548, 7548]
+
+- name: Case 89, One cent above the wage allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 7128.12}, weekly_hours_worked: {2026: 35}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+  output:
+    # (629 - (594.01 - 90 - 504)) * 12.
+    dc_tanf: 7547.88
+
+- name: Case 90, One cent above the wage allowance beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}}
+      spouse: {age: {2026: 41}, ssi: {2026: 9600}, employment_income: {2026: 7128.12}, weekly_hours_worked: {2026: 35}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # (629 - (594.01 - 90 - 504)) * 12.
+    # The other family keeps 629 * 12 after the $160 wage disregard.
+    dc_tanf: [7547.88, 7548]
+
+- name: Case 91, disability income of $130.99 a month.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 1571.88}}
+      filer: {age: {2027: 35}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-09: true}}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+  output:
+    # (803 - 131) * .75 = 504. Above $131 the 6% cut stays.
+    # (803 - 130.99) * 0.75 rounds to $504.01.
+    dc_tanf: 504.01
+
+- name: Case 92, disability income of $130.99 a month beside another family.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 1571.88}}
+      filer: {age: {2027: 35}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-09: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # (803 - 131) * .75 = 504. Above $131 the 6% cut stays.
+    # (803 - 130.99) * 0.75 rounds to $504.01.
+    # The other family keeps $629 after the $160 wage disregard.
+    dc_tanf: [504.01, 629]
+
+- name: Case 93, disability income of $131 a month.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 1572}}
+      filer: {age: {2027: 35}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-09: true}}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+  output:
+    # (803 - 131) * .75 = 504. Above $131 the 6% cut stays.
+    # (803 - 131) * 0.75 rounds to $504.
+    dc_tanf: 504
+
+- name: Case 94, disability income of $131 a month beside another family.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 1572}}
+      filer: {age: {2027: 35}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-09: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # (803 - 131) * .75 = 504. Above $131 the 6% cut stays.
+    # (803 - 131) * 0.75 rounds to $504.
+    # The other family keeps $629 after the $160 wage disregard.
+    dc_tanf: [504, 629]
+
+- name: Case 95, disability income of $131.01 a month.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 1572.12}}
+      filer: {age: {2027: 35}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-09: true}}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+  output:
+    # (803 - 131) * .75 = 504. Above $131 the 6% cut stays.
+    # (803 - 131.01) * 0.94 rounds to $631.67.
+    dc_tanf: 631.67
+
+- name: Case 96, disability income of $131.01 a month beside another family.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 1572.12}}
+      filer: {age: {2027: 35}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-09: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # (803 - 131) * .75 = 504. Above $131 the 6% cut stays.
+    # (803 - 131.01) * 0.94 rounds to $631.67.
+    # The other family keeps $629 after the $160 wage disregard.
+    dc_tanf: [631.67, 629]
+
+- name: Case 97, Filer working 34 hours with a child of 12.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 56}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 4560}, weekly_hours_worked: {2026: 34}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # 30 <= 34 < 35, so keep (629 - 380 + 160) * 12.
+    dc_tanf: 4908
+
+- name: Case 98, Filer working 34 hours with a child of 12 beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 56}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 4560}, weekly_hours_worked: {2026: 34}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # 30 <= 34 < 35, so keep (629 - 380 + 160) * 12.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [4908, 7548]
+
+- name: Case 99, Current support of $213.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 56}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 2556}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # Current support is disregarded and 160 - 160 = 0. The grant is 629 * 12.
+    dc_tanf: 7548
+
+- name: Case 100, Current support of $213 beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 56}, ssi: {2026: 9600}}
+      filer: {age: {2026: 29}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 2556}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # Current support is disregarded and 160 - 160 = 0. The grant is 629 * 12.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [7548, 7548]
+
+- name: Case 101, Second parent earns $800 and separate filer receives $270.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 56}, ssi: {2026: 9600}}
+      filer: {age: {2026: 35}, veterans_benefits: {2026: 3240}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      second: {age: {2026: 42}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 9600}}
+    tax_units:
+      tax0: {members: [parent, second, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, second, kid0, filer, unrelated]}
+    households:
+      home: {members: [parent, second, kid0, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # 800 - 160 + 270 = 910, above 803. Including the SSI parent would pay (983 - 910) * 12.
+    dc_tanf: 0
+
+- name: Case 102, Second parent earns $800 and separate filer receives $270 beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 56}, ssi: {2026: 9600}}
+      filer: {age: {2026: 35}, veterans_benefits: {2026: 3240}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      second: {age: {2026: 42}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 9600}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, second, kid0]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, second, kid0, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, second, kid0, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # 800 - 160 + 270 = 910, above 803. Including the SSI parent would pay (983 - 910) * 12.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [0, 7548]
+
+- name: Case 103, Second parent works 20 hours and the 23-year-old files separately.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 11}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}, employment_income: {2027: 18708}, weekly_hours_worked: {2027: 20}}
+      spouse: {age: {2027: 41}, ssi: {2027: 9600}}
+      filer: {age: {2027: 23}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+  output:
+    # (803 - (1,559 - 160) / 3) * (9 * .94 + 3 * .75).
+    dc_tanf: 3605.7
+
+- name: Case 104, Second parent works 20 hours and the 23-year-old files separately beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 11}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}, employment_income: {2027: 18708}, weekly_hours_worked: {2027: 20}}
+      spouse: {age: {2027: 41}, ssi: {2027: 9600}}
+      filer: {age: {2027: 23}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # (803 - (1,559 - 160) / 3) * (9 * .94 + 3 * .75).
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [3605.7, 7548]
+
+- name: Case 105, Disability income and children aged 6 and 19.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 6}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 6048}}
+      filer: {age: {2027: 19}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+  output:
+    # (803 - 504) * (9 * .94 + 3 * .75). The child alone would receive 504 * 12.
+    dc_tanf: 3202.29
+
+- name: Case 106, Disability income and children aged 6 and 19 beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 6}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, social_security_disability: {2027: 6048}}
+      filer: {age: {2027: 19}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # (803 - 504) * (9 * .94 + 3 * .75). The child alone would receive 504 * 12.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [3202.29, 7548]
+
+- name: Case 107, Parent of 62 with a 26-year-old and three minors.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 12}, is_tax_unit_dependent: {2027: true}}
+      kid1: {age: {2027: 13}, is_tax_unit_dependent: {2027: true}}
+      kid2: {age: {2027: 14}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 62}}
+      filer: {age: {2027: 26}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, filer], state_code: {2027: DC}}
+  output:
+    # 1,136 * .75 < 983. The regular date gives 1,136 * (9 * .94 + 3 * .75).
+    dc_tanf: 12166.56
+
+- name: Case 108, Parent of 62 with a 26-year-old and three minors beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 12}, is_tax_unit_dependent: {2027: true}}
+      kid1: {age: {2027: 13}, is_tax_unit_dependent: {2027: true}}
+      kid2: {age: {2027: 14}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 62}}
+      filer: {age: {2027: 26}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # 1,136 * .75 < 983. The regular date gives 1,136 * (9 * .94 + 3 * .75).
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [12166.56, 7548]
+
+- name: Case 109, Parent of 62 with a 26-year-old and four minors.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 12}, is_tax_unit_dependent: {2027: true}}
+      kid1: {age: {2027: 13}, is_tax_unit_dependent: {2027: true}}
+      kid2: {age: {2027: 14}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 62}}
+      filer: {age: {2027: 26}}
+      kid3: {age: {2027: 15}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2, kid3]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, filer, kid3], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, filer, kid3], state_code: {2027: DC}}
+  output:
+    # 1,335 * .75 < 1,136. The regular date gives 1,335 * (9 * .94 + 3 * .75).
+    dc_tanf: 14297.85
+
+- name: Case 110, Parent of 62 with a 26-year-old and four minors beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 12}, is_tax_unit_dependent: {2027: true}}
+      kid1: {age: {2027: 13}, is_tax_unit_dependent: {2027: true}}
+      kid2: {age: {2027: 14}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 62}}
+      filer: {age: {2027: 26}}
+      kid3: {age: {2027: 15}, is_tax_unit_dependent: {2027: true}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2, kid3]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, filer, kid3], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, filer, kid3], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # 1,335 * .75 < 1,136. The regular date gives 1,335 * (9 * .94 + 3 * .75).
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [14297.85, 7548]
+
+- name: Case 111, Two children naming only one parent.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 10}}
+      kid1: {age: {2027: 12}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 11}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, person_id: {2027: 1}}
+      filer: {age: {2027: 35}, person_id: {2027: 2}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    households:
+      home: {members: [parent, kid0, kid1, filer], state_code: {2027: DC}}
+  output:
+    # Keep the unit of three and the regular date. 803 * (9 * .94 + 3 * .75).
+    dc_tanf: 8600.13
+
+- name: Case 112, Two children naming only one parent beside another family.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 10}}
+      kid1: {age: {2027: 12}, is_tax_unit_dependent: {2027: true}, parent_1_id: {2027: 1}, person_id: {2027: 11}}
+      parent: {age: {2027: 45}, ssi: {2027: 9600}, person_id: {2027: 1}}
+      filer: {age: {2027: 35}, person_id: {2027: 2}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, filer], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, kid1, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # Keep the unit of three and the regular date. 803 * (9 * .94 + 3 * .75).
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [8600.13, 7548]
+
+- name: Case 113, Child receives current support beside two relatives.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, child_support_received: {2026: 6000}}
+      parent: {age: {2026: 40}, employment_income: {2026: 0}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 0}}
+      relative: {age: {2026: 38}, bank_account_assets: {2026: 2900}, weekly_hours_worked: {2026: 0}}
+      grandparent: {age: {2026: 68}, ssi: {2026: 9600}, bank_account_assets: {2026: 1950}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [relative]}
+      tax2: {members: [grandparent]}
+    spm_units:
+      unit: {members: [parent, kid0, relative, grandparent]}
+    households:
+      home: {members: [parent, kid0, relative, grandparent], state_code: {2026: DC}}
+  output:
+    # The $500 is disregarded. 803 * 12 is nearer to 629 * 12 than zero.
+    dc_tanf: 9636
+
+- name: Case 114, Child receives current support beside two relatives beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, child_support_received: {2026: 6000}}
+      parent: {age: {2026: 40}, employment_income: {2026: 0}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 0}}
+      relative: {age: {2026: 38}, bank_account_assets: {2026: 2900}, weekly_hours_worked: {2026: 0}}
+      grandparent: {age: {2026: 68}, ssi: {2026: 9600}, bank_account_assets: {2026: 1950}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [relative]}
+      tax2: {members: [grandparent]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, relative, grandparent]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, relative, grandparent], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # The $500 is disregarded. 803 * 12 is nearer to 629 * 12 than zero.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [9636, 7548]
+
+- name: Case 115, Care costs beside two relatives.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}, employment_income: {2026: 7920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 0}}
+      relative: {age: {2026: 38}, bank_account_assets: {2026: 2900}, weekly_hours_worked: {2026: 0}}
+      grandparent: {age: {2026: 68}, ssi: {2026: 9600}, bank_account_assets: {2026: 1950}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [relative]}
+      tax2: {members: [grandparent]}
+    spm_units:
+      unit: {members: [parent, kid0, relative, grandparent], childcare_expenses: {2026: 2100}}
+    households:
+      home: {members: [parent, kid0, relative, grandparent], state_code: {2026: DC}}
+  output:
+    # (803 - 660 + 160 + 175) * 12 is nearer to (629 - 325) * 12 than zero.
+    dc_tanf: 5736
+
+- name: Case 116, Care costs beside two relatives beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 40}, employment_income: {2026: 7920}, weekly_hours_worked: {2026: 35}, child_support_received: {2026: 0}}
+      relative: {age: {2026: 38}, bank_account_assets: {2026: 2900}, weekly_hours_worked: {2026: 0}}
+      grandparent: {age: {2026: 68}, ssi: {2026: 9600}, bank_account_assets: {2026: 1950}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [relative]}
+      tax2: {members: [grandparent]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, relative, grandparent], childcare_expenses: {2026: 2100}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, relative, grandparent], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # (803 - 660 + 160 + 175) * 12 is nearer to (629 - 325) * 12 than zero.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [5736, 7548]
+
+- name: Case 117, Pooled total a cent below the limit after removing $100.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}}
+      spouse: {age: {2027: 61}, ssi: {2027: 9600}, bank_account_assets: {2027: 100}}
+      filer: {age: {2027: 20}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-09: true}, spm_unit_cash_assets: {2027: 3099.99}}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+  output:
+    # 3,099.99 - 100 < 3,000. 983 * .75 is nearer to 629 * .94 than 803 * .94.
+    dc_tanf: 737.25
+
+- name: Case 118, Pooled total a cent below the limit after removing $100 beside another family.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}}
+      spouse: {age: {2027: 61}, ssi: {2027: 9600}, bank_account_assets: {2027: 100}}
+      filer: {age: {2027: 20}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-09: true}, spm_unit_cash_assets: {2027: 3099.99}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # 3,099.99 - 100 < 3,000. 983 * .75 is nearer to 629 * .94 than 803 * .94.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [737.25, 629]
+
+- name: Case 119, Pooled total at the limit after removing $100.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}}
+      spouse: {age: {2027: 61}, ssi: {2027: 9600}, bank_account_assets: {2027: 100}}
+      filer: {age: {2027: 20}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-09: true}, spm_unit_cash_assets: {2027: 3100}}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+  output:
+    # 3,100 - 100 = 3,000. 983 * .75 is nearer to 629 * .94 than 803 * .94.
+    dc_tanf: 737.25
+
+- name: Case 120, Pooled total at the limit after removing $100 beside another family.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}}
+      spouse: {age: {2027: 61}, ssi: {2027: 9600}, bank_account_assets: {2027: 100}}
+      filer: {age: {2027: 20}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-09: true}, spm_unit_cash_assets: {2027: 3100}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # 3,100 - 100 = 3,000. 983 * .75 is nearer to 629 * .94 than 803 * .94.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [737.25, 629]
+
+- name: Case 121, Pooled total one cent above the limit after removing $100.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}}
+      spouse: {age: {2027: 61}, ssi: {2027: 9600}, bank_account_assets: {2027: 100}}
+      filer: {age: {2027: 20}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-09: true}, spm_unit_cash_assets: {2027: 3100.01}}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+  output:
+    # 3,100.01 - 100 > 3,000. The smaller unit fails the resource test.
+    dc_tanf: 0
+
+- name: Case 122, Pooled total one cent above the limit after removing $100 beside another family.
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      parent: {age: {2027: 40}}
+      spouse: {age: {2027: 61}, ssi: {2027: 9600}, bank_account_assets: {2027: 100}}
+      filer: {age: {2027: 20}}
+      neighbor: {age: {2027: 37}, weekly_hours_worked: {2027: 40}, employment_income: {2027: 1920}}
+      dependent: {age: {2027: 8}, is_tax_unit_dependent: {2027: true}}
+    tax_units:
+      tax0: {members: [parent, spouse, kid0]}
+      tax1: {members: [filer]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, spouse, kid0, filer], is_tanf_enrolled: {2027-09: true}, spm_unit_cash_assets: {2027: 3100.01}}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, spouse, kid0, filer], state_code: {2027: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2027: DC}}
+  output:
+    # 3,100.01 - 100 > 3,000. The smaller unit fails the resource test.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [0, 629]
+
+- name: Case 123, Five children with counts and a neighbor reporting parent status.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid1: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid2: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}, own_children_in_household: {2026: 5}}
+      filer: {age: {2026: 29}, veterans_benefits: {2026: 8400}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2, kid3, kid4]}
+      tax1: {members: [filer, unrelated]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated], state_code: {2026: DC}}
+  output:
+    # The 16-year age gap leaves a second family possible. Neither adult works.
+    dc_tanf: 0
+
+- name: Case 124, Five children with counts and a neighbor reporting parent status beside another family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kid0: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid1: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid2: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      kid4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      parent: {age: {2026: 45}, ssi: {2026: 9600}, own_children_in_household: {2026: 5}}
+      filer: {age: {2026: 29}, veterans_benefits: {2026: 8400}}
+      unrelated: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}, is_parent: {2026: true}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax0: {members: [parent, kid0, kid1, kid2, kid3, kid4]}
+      tax1: {members: [filer, unrelated]}
+      other_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated]}
+      other_unit: {members: [neighbor, dependent]}
+    households:
+      home: {members: [parent, kid0, kid1, kid2, kid3, kid4, filer, unrelated], state_code: {2026: DC}}
+      other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # The 16-year age gap leaves a second family possible. Neither adult works.
+    # The other family keeps $629 per month after the $160 wage disregard.
+    dc_tanf: [0, 7548]
