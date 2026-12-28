@@ -1,0 +1,1 @@
+Alabama's Family Assistance now rounds countable income to whole dollars before subtracting it from the payment standard, changing grants by at most about $6 a year. A family whose grant would be under $10 a month is now ineligible and receives nothing, up to about $114 less a year.

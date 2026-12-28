@@ -52,12 +52,20 @@ class in_ssp_rcap_eligible(Variable):
         pays_excess = person("in_ssp_rcap_pays_excess", period)
         income_eligible = (excess == 0) | (continuing & pays_excess)
 
-        spouse = _ssi_spouse_index(person, year)
-        lives_with_spouse = spouse >= 0
-        own_resources = person("in_ssp_rcap_countable_resources", period).astype(float)
-        resources = own_resources + where(
-            lives_with_spouse, own_resources[max_(spouse, 0)], 0
+        # 405 IAC 2-3-14(c)(2) adds the spouse and sets the higher limit "if
+        # the couple is living together". A spouse at home or in another kind
+        # of facility doesn't live with the resident.
+        spouse_index = _ssi_spouse_index(person, year)
+        spouse = np.maximum(spouse_index, 0)
+        arrangement = person("in_ssp_living_arrangement", period)
+        arrangements = arrangement.possible_values
+        licensed = arrangement == arrangements.LICENSED_RESIDENTIAL
+        county_home = arrangement == arrangements.UNLICENSED_RESIDENTIAL
+        lives_with_spouse = (spouse_index >= 0) & (
+            (licensed & licensed[spouse]) | (county_home & county_home[spouse])
         )
+        own_resources = person("in_ssp_rcap_countable_resources", period).astype(float)
+        resources = own_resources + where(lives_with_spouse, own_resources[spouse], 0)
         resource_limit = where(
             lives_with_spouse,
             rcap.resource_limit.with_spouse,
