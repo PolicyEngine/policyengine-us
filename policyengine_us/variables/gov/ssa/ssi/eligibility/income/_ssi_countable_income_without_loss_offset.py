@@ -63,7 +63,7 @@ def ssi_countable_income_without_loss_offset(
                 state_person,
                 period,
                 parameters,
-                earned=state_person("ssi_earned_income", period),
+                earned_income=state_person("ssi_earned_income", period),
                 spousal_deemed=0,
             )
             adjusted = where(separate_spouse, own_budget, adjusted)

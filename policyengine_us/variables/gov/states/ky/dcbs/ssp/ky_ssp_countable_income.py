@@ -89,7 +89,7 @@ def _ky_ssp_spouse_deemed_income(person, period, parameters, is_eligible_individ
         person, period, "ky_ssp_earned_income_deemed_from_ineligible_spouse"
     )
     spouse_earned = (
-        _ky_ssp_spouse_deemed_earned_income(person, period)
+        _ky_ssp_spouse_deemed_earned_income(person, period, parameters)
         if supplied_earned is None
         else supplied_earned / MONTHS_IN_YEAR
     )
@@ -113,7 +113,12 @@ def _ky_ssp_spouse_deemed_income(person, period, parameters, is_eligible_individ
         person,
         period,
         parameters,
-        individual_earned=person("ky_ssp_earned_income", period),
+        # As in SSI, the claimant's own student wages stay out of both budgets.
+        individual_earned=max_(
+            0,
+            person("ky_ssp_earned_income", period)
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+        ),
         spouse_earned=spouse_earned,
         spouse_unearned=spouse_unearned,
         deeming_applies=deeming_applies & is_eligible_individual,

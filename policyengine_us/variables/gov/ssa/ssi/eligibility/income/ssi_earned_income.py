@@ -12,17 +12,23 @@ def ssi_self_employment_net(person, period, sources):
     return add(person, period, business_sources) if business_sources else 0
 
 
-def ssi_nese_deduction(person, period, parameters):
-    """The statutory deduction from positive net self-employment profit."""
+def ssi_nese_deduction_rate(period, parameters):
+    """The share of positive net profit that section 411(a)(11) deducts."""
     p = parameters(period).gov
     rate = getattr(p.ssa.ssi.income, "historical_nese_deduction_rate", None)
-    if rate == 0:
-        return 0
-    net = ssi_self_employment_net(person, period, p.ssa.ssi.income.sources)
     if rate is None:
         tax = p.irs.self_employment.rate
         rate = p.irs.ald.misc.employer_share * (tax.social_security + tax.medicare)
-    return max_(net, 0) * rate
+    return rate
+
+
+def ssi_nese_deduction(person, period, parameters):
+    """The statutory deduction from positive net self-employment profit."""
+    rate = ssi_nese_deduction_rate(period, parameters)
+    if rate == 0:
+        return 0
+    sources = parameters(period).gov.ssa.ssi.income.sources
+    return max_(ssi_self_employment_net(person, period, sources), 0) * rate
 
 
 def ssi_earned_income_before_nese_deduction(person, period, parameters):

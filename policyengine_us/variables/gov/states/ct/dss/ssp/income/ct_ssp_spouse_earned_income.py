@@ -30,5 +30,8 @@ class ct_ssp_spouse_earned_income(Variable):
 
         # UPM 5020.70 C.3 uses the deemor's own earnings after business costs.
         return ssi_spouse_deemed_earned_income(
-            person, period, earned_income=person("ct_ssp_own_earned_income", period)
+            person,
+            period,
+            parameters,
+            earned_income=person("ct_ssp_own_earned_income", period),
         )

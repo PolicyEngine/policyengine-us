@@ -4,42 +4,49 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
+    ssi_student_exclusion,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_income_after_support import (
+    ineligible_spouse_income_after_support,
 )
 
 
-def _ineligible_spouse_income(person, period, income):
-    spouse = _ssi_spouse_index(person, period)
-    safe_spouse = np.maximum(spouse, 0)
-    has_ineligible_spouse = (spouse >= 0) & person("is_ssi_ineligible_spouse", period)[
-        safe_spouse
-    ]
-    return where(has_ineligible_spouse, income[safe_spouse], 0)
-
-
 def ssi_spouse_deemed_earned_income(
-    person, period, earned_income=None, allocations=None
+    person, period, parameters, earned_income=None, allocations=None
 ):
-    """Deduct any child allocations left after applying them to unearned income."""
-    if earned_income is None:
-        earned_income = person("ssi_earned_income_after_spousal_loss", period)
+    """The spouse's earnings after support paid, the student exclusion and allocations.
+
+    ``earned_income`` replaces each person's own monthly earnings for a state
+    that measures them by its own rules.
+    """
     if allocations is None:
         allocations = person("ssi_spousal_deeming_child_allocations", period)
-    earned = _ineligible_spouse_income(person, period, earned_income)
-    unearned = _ineligible_spouse_income(
-        person, period, person("ssi_unearned_income", period)
+    # First, (a) determine the ineligible spouse's income, less the support
+    # the spouse pays (416.1161(a)(10)).
+    unearned, earned = ineligible_spouse_income_after_support(
+        person, period, earned=earned_income
     )
+    # SI 00820.510 E.1 gives a student spouse a separate exclusion even if the
+    # claimant is also a working student.
+    student_exclusion = ssi_student_exclusion(
+        person,
+        period,
+        parameters,
+        lambda month: person("ssi_ineligible_spouse_student_earned_income", month),
+        deemor=True,
+    )
+    earned = max_(0, earned - student_exclusion)
+    # Next, (b) child allocations come off unearned income first, so only the
+    # remaining allocations come off earned income.
     return max_(0, earned - max_(0, allocations - unearned))
 
 
 def ssi_spouse_deemed_unearned_income(person, period, allocations=None):
-    """Deduct child allocations first from the ineligible spouse's unearned income."""
+    """The spouse's unearned income after support paid and child allocations."""
     if allocations is None:
         allocations = person("ssi_spousal_deeming_child_allocations", period)
-    unearned = _ineligible_spouse_income(
-        person, period, person("ssi_unearned_income", period)
-    )
+    unearned, _ = ineligible_spouse_income_after_support(person, period)
     return max_(0, unearned - allocations)
 
 
@@ -85,7 +92,12 @@ def ssi_spouse_deemed_income(
             "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", period
         )
     if individual_earned is None:
-        individual_earned = person("ssi_earned_income_after_spousal_loss", period)
+        # Both comparison budgets exclude the claimant's own student wages.
+        individual_earned = max_(
+            0,
+            person("ssi_earned_income_after_spousal_loss", period)
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+        )
 
     # SI 01320.150 B.1.a counts the claimant's ISM in both budgets, so their
     # difference applies the general exclusion once.

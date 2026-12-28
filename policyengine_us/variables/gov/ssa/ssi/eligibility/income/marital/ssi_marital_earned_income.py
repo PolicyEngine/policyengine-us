@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.ssi_couple_computation_applies import (
-    ssi_facility_separates_spouses,
-)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
 )
@@ -28,8 +25,9 @@ class ssi_marital_earned_income(Variable):
         pooled_earnings = _ssi_couple_income(
             person, period, "ssi_earned_income_after_spousal_loss"
         )
-        separate = person("ssi_claim_is_joint", period.this_year) & (
-            ssi_facility_separates_spouses(person, period)
+        # In a month with separate budgets, a spouse's loss stays out as well.
+        separate = person("ssi_claim_is_joint", period.this_year) & ~person(
+            "ssi_couple_computation_applies", period
         )
         return where(
             separate, max_(person("ssi_earned_income", period), 0), pooled_earnings

@@ -27,12 +27,12 @@ class ky_ssp_earned_income_deemed_from_ineligible_spouse(Variable):
 
     def formula(person, period, parameters):
         return sum(
-            _ky_ssp_spouse_deemed_earned_income(person, month)
+            _ky_ssp_spouse_deemed_earned_income(person, month, parameters)
             for month in period.get_subperiods(MONTH)
         )
 
 
-def _ky_ssp_spouse_deemed_earned_income(person, period):
+def _ky_ssp_spouse_deemed_earned_income(person, period, parameters):
     supplied = supplied_budget_value(
         person,
         period,
@@ -43,5 +43,8 @@ def _ky_ssp_spouse_deemed_earned_income(person, period):
         return supplied
 
     return ssi_spouse_deemed_earned_income(
-        person, period, earned_income=person("ky_ssp_earned_income", period)
+        person,
+        period,
+        parameters,
+        earned_income=person("ky_ssp_earned_income", period),
     )
