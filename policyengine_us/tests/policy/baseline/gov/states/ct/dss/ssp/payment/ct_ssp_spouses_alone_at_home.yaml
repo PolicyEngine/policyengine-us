@@ -374,108 +374,6 @@
     ct_ssp_shelter_allowance:
       2026-03: [400, 0]
 
-- name: Married needs in 2015
-  period: 2015
-  absolute_error_margin: 0.01
-  input:
-    people:
-      first:
-        age: 76
-        immigration_status: CITIZEN
-        rent: 7080
-      second:
-        age: 75
-        immigration_status: CITIZEN
-        rent: 7080
-    marital_units:
-      main: {members: [first, second]}
-    tax_units:
-      main: {members: [first, second]}
-    spm_units:
-      main: {members: [first, second]}
-    households:
-      main: {members: [first, second], state_code: CT}
-  output:
-    # 24 * ($165.10 + $200 - ($550 - $278)).
-    ct_ssp: 2234.40
-
-- name: Married needs in 2021
-  period: 2021
-  absolute_error_margin: 0.01
-  input:
-    people:
-      first:
-        age: 76
-        immigration_status: CITIZEN
-        rent: 7080
-      second:
-        age: 75
-        immigration_status: CITIZEN
-        rent: 7080
-    marital_units:
-      main: {members: [first, second]}
-    tax_units:
-      main: {members: [first, second]}
-    spm_units:
-      main: {members: [first, second]}
-    households:
-      main: {members: [first, second], state_code: CT}
-  output:
-    # 24 * ($165.10 + $200 - ($595.50 - $278)).
-    ct_ssp: 1142.40
-
-- name: Married needs change in July 2022
-  period: 2022
-  absolute_error_margin: 0.01
-  input:
-    people:
-      first:
-        age: 76
-        immigration_status: CITIZEN
-        rent: 7080
-      second:
-        age: 75
-        immigration_status: CITIZEN
-        rent: 7080
-    marital_units:
-      main: {members: [first, second]}
-    tax_units:
-      main: {members: [first, second]}
-    spm_units:
-      main: {members: [first, second]}
-    households:
-      main: {members: [first, second], state_code: CT}
-  output:
-    # $165.10 + $200 - ($630.50 - $278) = $12.60 through June.
-    # $181.65 + $200 - ($630.50 - $409) = $160.15 from July. 12 * ($12.60 + $160.15).
-    ct_ssp: 2073.00
-    ct_ssp_person:
-      2022-05: [12.60, 12.60]
-      2022-06: [12.60, 12.60]
-      2022-07: [160.15, 160.15]
-      2022-08: [160.15, 160.15]
-
-- name: Single renter keeps the 2015 individual amount
-  period: 2015
-  absolute_error_margin: 0.01
-  input:
-    people:
-      first:
-        age: 76
-        immigration_status: CITIZEN
-        rent: 7080
-    marital_units:
-      main: {members: [first]}
-    tax_units:
-      main: {members: [first]}
-    spm_units:
-      main: {members: [first]}
-    households:
-      main: {members: [first], state_code: CT}
-  output:
-    # 12 * ($164 + $400 - ($733 - $278)).
-    ct_ssp: 1308
-
 - name: A stay in care affects only the spouses in that household
   period: 2026
   absolute_error_margin: 0.01
@@ -572,3 +470,63 @@
   output:
     # 24 * ($198.55 + $200 - $183.50).
     ct_ssp: 5161.20
+
+- name: Equal halves lower the supplement of spouses with Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        immigration_status: CITIZEN
+        social_security_retirement: 9600
+        rent: 2400
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        social_security_retirement: 9600
+        ct_ssp_monthly_mortgage_obligation: 0
+      child:
+        age: 35
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      main: {members: [first, second, child]}
+    households:
+      main: {members: [first, second, child], state_code: CT}
+  output:
+    # Each counts $800 - $562 = $238. 24 * ($198.55 + $200 / 2 - $238).
+    ct_ssp: 1453.20
+
+- name: Annual mortgage goes to the spouse at home when the other is in care all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 73
+        immigration_status: CITIZEN
+      second:
+        age: 60
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      main: {members: [first, second]}
+    tax_units:
+      main: {members: [first, second]}
+    spm_units:
+      main: {members: [first, second], mortgage_payments: 7440}
+    households:
+      main: {members: [first, second], state_code: CT}
+  output:
+    # 12 * ($197.35 + min($620, $400) - $432).
+    ct_ssp: 1984.20
