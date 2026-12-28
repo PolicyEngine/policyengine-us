@@ -37,11 +37,11 @@ class ok_tanf_income_eligible(Variable):
                 p.child_only_need_standard.calc(unit_size),
             )
 
-        # Gross income test uses gross income (before disregards)
+        # Exclude student earnings before testing gross income (OAC 340:10-3-40).
         gross_income = spm_unit.sum(
             member
             * (
-                person("tanf_gross_earned_income", period)
+                person("ok_tanf_gross_earned_income_person", period)
                 + person("tanf_gross_unearned_income", period)
             )
         )

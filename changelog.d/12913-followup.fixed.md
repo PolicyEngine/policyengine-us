@@ -1,1 +1,0 @@
-Count only the applicant's family for Iowa Child Care Assistance from January 2027 when parent ids show whose child is in care: a teen parent's wages no longer end a younger sibling's subsidy, and the income of the teen's parents no longer ends the subsidy for the teen's baby.

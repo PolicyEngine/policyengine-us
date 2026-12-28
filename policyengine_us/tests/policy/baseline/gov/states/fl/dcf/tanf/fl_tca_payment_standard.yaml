@@ -1,6 +1,6 @@
-# Tests Florida TCA payment standard based on shelter tier and family size
-# Three shelter tiers: $0, $1-$50, >$50
-# Source: Florida Statutes 414.095(10), FAC 65A-4.220
+# Tests the Florida TCA payment standard by shelter tier and family size.
+# Florida Statutes 414.095(10) and DCF ESS Program Policy Manual
+# section 2420.0340 and Appendix A-5.
 
 - name: Case 1, size 1 zero shelter.
   period: 2024-01
@@ -144,3 +144,325 @@
   output:
     fl_tca_payment_standard: 726
     # Appendix A-5 size 14 Tier III (0 shelter) = $726.
+
+- name: Homeless parent and child with no rent receive Tier I.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+        is_homeless: true
+  output:
+    # Appendix A-5 size 2 Tier I: $241 standard - $0 income = $241 grant.
+    fl_tca_payment_standard:
+      2026-04: 241
+    fl_tca:
+      2026-04: 241
+
+- name: Homeless parent and child with $50 of rent receive Tier I.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+        pre_subsidy_rent: 600
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+        is_homeless: true
+  output:
+    # $600 / 12 = $50 rent. Homelessness qualifies for Tier I at any rent.
+    # Appendix A-5 size 2 Tier I: $241 standard - $0 income = $241 grant.
+    fl_tca_payment_standard:
+      2026-04: 241
+    fl_tca:
+      2026-04: 241
+
+- name: Parent and child paying only property tax receive Tier III.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+        real_estate_taxes: 1_200
+      child:
+        age: 8
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # $1,200 / 12 = $100 in property tax and $0 in purchased shelter.
+    # Appendix A-5 size 2 Tier III: $158 standard - $0 income = $158 grant.
+    fl_tca_payment_standard:
+      2026-04: 158
+    fl_tca:
+      2026-04: 158
+
+- name: Parent and child paying only association fees and insurance receive Tier III.
+  period: "2026"
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        homeowners_association_fees: 360
+        homeowners_insurance: 360
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # ($360 + $360) / 12 = $60 in related costs and $0 in purchased shelter.
+    # Appendix A-5 size 2 Tier III: $158 standard - $0 income = $158 grant.
+    fl_tca_payment_standard:
+      2026-04: 158
+    fl_tca:
+      2026-04: 158
+
+- name: A family in a free shelter receives Tier I until it moves into housing.
+  period: "2026"
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 8}
+      other_parent: {age: 32}
+      other_child: {age: 9}
+    spm_units:
+      family:
+        members: [parent, child]
+        fl_tca_shelter_status: {2026-04: HOMELESS_OR_IN_SHELTER, 2026-05: HOUSED}
+      other_family:
+        members: [other_parent, other_child]
+        fl_tca_shelter_status: {2026-05: HOUSED}
+    households:
+      home: {members: [parent, child], state_code: FL, is_homeless: false}
+      other_home:
+        members: [other_parent, other_child]
+        state_code: FL
+        is_homeless: true
+  output:
+    # April: free shelter and the annual fallback each give size-2 Tier I ($241).
+    # May: both families are housed and owe $0, so size-2 Tier III pays $158.
+    fl_tca_payment_standard: {2026-04: [241, 241], 2026-05: [158, 158]}
+
+- name: Public housing with zero actual rent obligation uses Tier III.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    receives_housing_assistance: true
+    pre_subsidy_rent: 1_200
+    # The separate rent output uses yearly assistance. TCA uses the monthly report.
+    housing_assistance: 1_200
+    fl_tca_housing_subsidy: {2026-04: 100}
+  output:
+    # $1,200 / 12 - $100 subsidy = $0, so size-2 Tier III pays $158.
+    rent: {2026-04: 0}
+    fl_tca_payment_standard: {2026-04: 158}
+
+- name: A reported tenant rent obligation of $50 uses Tier II.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    pre_subsidy_rent: 1_200
+    fl_tca_tenant_rent: {2026-04: 50}
+  output:
+    # Reported tenant rent is $50, so size-2 Tier II pays $205.
+    fl_tca_payment_standard: {2026-04: 205}
+
+- name: Rent split across two people totals exactly $50 monthly.
+  period: "2026"
+  input:
+    people:
+      adult1: {age: 32, pre_subsidy_rent: 0.48}
+      adult2: {age: 34, pre_subsidy_rent: 599.52}
+    households:
+      home: {members: [adult1, adult2], state_code: FL}
+  output:
+    # $0.48 / 12 + $599.52 / 12 = $0.04 + $49.96 = $50, so Tier II pays $205.
+    fl_tca_payment_standard: {2026-04: 205}
+
+- name: A property-tax credit leaves the mortgage obligation intact.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    mortgage_payments: 300
+    real_estate_taxes: -360
+  output:
+    # DCF 2420.0340 counts costs. $300 / 12 + $0 cost for a credit
+    # of $360 / 12 = $25 of shelter, Appendix A-5 size 2 Tier II.
+    fl_tca_payment_standard: {2026-04: 205}
+
+- name: A credit for one member does not cancel another member's tax cost.
+  period: "2026"
+  input:
+    people:
+      a: {real_estate_taxes: -360}
+      b: {real_estate_taxes: 300.12}
+    spm_units:
+      family: {members: [a, b], mortgage_payments: 300}
+    households:
+      home: {members: [a, b], state_code: FL}
+  output:
+    # ($300 + $300.12) / 12 = $50.01, Appendix A-5 size 2 Tier I.
+    fl_tca_payment_standard: {2026-04: 241}
+
+- name: A tax credit of one cent does not turn $50.01 of rent into $50.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    pre_subsidy_rent: 600.12
+    real_estate_taxes: -0.12
+  output:
+    # $600.12 / 12 = $50.01. The -$0.01 is not a cost, so Tier I pays $241.
+    fl_tca_payment_standard: {2026-04: 241}
+
+- name: A monthly tenant obligation or subsidy applies only in April.
+  period: "2026"
+  input:
+    people:
+      a: {pre_subsidy_rent: 1_200}
+      b: {pre_subsidy_rent: 1_200}
+      c: {pre_subsidy_rent: 1_200}
+    spm_units:
+      tenant:
+        members: [a]
+        spm_unit_size: 2
+        fl_tca_tenant_rent: {2026-04: 50}
+      subsidized:
+        members: [b]
+        spm_unit_size: 2
+        fl_tca_housing_subsidy: {2026-04: 100}
+      neither:
+        members: [c]
+        spm_unit_size: 2
+    households:
+      home_a: {members: [a], state_code: FL}
+      home_b: {members: [b], state_code: FL}
+      home_c: {members: [c], state_code: FL}
+  output:
+    # DCF 2420.0339 and 2420.0342. Gross rent = $1,200 / 12 = $100.
+    # April obligations are $50, $100 - $100 = $0 and $100.
+    # In May all owe $100. Appendix A-5, size 2.
+    fl_tca_payment_standard: {2026-04: [205, 158, 241], 2026-05: [241, 241, 241]}
+
+- name: Monthly reports override annual rent and preserve an explicit zero.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    pre_subsidy_rent: 1_200
+    fl_tca_tenant_rent: {2026-04: 0, 2026-06: 0.01, 2026-07: 49.99, 2026-08: 50.01}
+    fl_tca_housing_subsidy: {2026-04: 25, 2026-05: 50}
+  output:
+    # Actual April rent $0 takes precedence. May = $100 - $50 = $50.
+    # $0.01 through $50 is Tier II, $50.01 and September's $1,200 / 12 = $100 are Tier I.
+    fl_tca_payment_standard:
+      2026-04: 158
+      2026-05: 205
+      2026-06: 205
+      2026-07: 205
+      2026-08: 241
+      2026-09: 241
+
+- name: Zero monthly rent leaves other families' gross rent and subsidy intact.
+  period: "2026"
+  input:
+    people:
+      a: {age: 30, pre_subsidy_rent: 1_200}
+      a_child: {age: 8}
+      b: {age: 30, pre_subsidy_rent: 1_200}
+      b_child: {age: 8}
+      c: {age: 30, pre_subsidy_rent: 1_200}
+      c_child: {age: 8}
+    spm_units:
+      a_unit: {members: [a, a_child], fl_tca_tenant_rent: {2026-04: 0}}
+      b_unit: {members: [b, b_child]}
+      c_unit: {members: [c, c_child], fl_tca_housing_subsidy: {2026-04: 50}}
+    households:
+      a_home: {members: [a, a_child], state_code: FL}
+      b_home: {members: [b, b_child], state_code: FL}
+      c_home: {members: [c, c_child], state_code: FL}
+  output:
+    # $0, $1,200 / 12 = $100 and $1,200 / 12 - $50 = $50.
+    # Appendix A-5 size 2. With $0 income the grants equal the standards.
+    fl_tca_payment_standard: {2026-04: [158, 241, 205]}
+    fl_tca: {2026-04: [158, 241, 205]}
+
+- name: Mortgage interest, tenure and payments each establish purchased shelter.
+  period: "2026"
+  input:
+    people:
+      a: {age: 30, real_estate_taxes: 1_200, home_mortgage_interest: 6_000}
+      ac: {age: 8}
+      b: {age: 30, real_estate_taxes: 1_200}
+      bc: {age: 8}
+      c: {age: 30, real_estate_taxes: 1_200}
+      cc: {age: 8}
+      d: {age: 30, real_estate_taxes: 1_200, home_mortgage_interest: 6_000, child_support_received: 2_400}
+      dc: {age: 8}
+      e: {age: 30, real_estate_taxes: 1_200, child_support_received: 2_400}
+      ec: {age: 8}
+    spm_units:
+      interest: {members: [a, ac]}
+      tenure: {members: [b, bc]}
+      payments: {members: [c, cc], mortgage_payments: 7_200}
+      interest_support: {members: [d, dc]}
+      outright_support: {members: [e, ec]}
+    households:
+      home_a: {members: [a, ac], state_code: FL}
+      home_b: {members: [b, bc], state_code: FL, tenure_type: OWNED_WITH_MORTGAGE}
+      home_c: {members: [c, cc], state_code: FL}
+      home_d: {members: [d, dc], state_code: FL}
+      home_e: {members: [e, ec], state_code: FL, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # DCF 2420.0340. With a mortgage, tax alone exceeds $50 monthly.
+    # Without one, tax alone gives Tier III. Support is $2,400 / 12 = $200.
+    fl_tca_payment_standard: {2026-04: [241, 241, 241, 241, 158]}
+    fl_tca: {2026-04: [241, 241, 241, 41, 0]}
+
+- name: A yearly rent entry does not override another family's gross rent.
+  period: "2026"
+  input:
+    people:
+      a: {age: 30, pre_subsidy_rent: 1_200, rent: 0}
+      ac: {age: 8}
+      b: {age: 30, pre_subsidy_rent: 1_200}
+      bc: {age: 8}
+    spm_units:
+      tenant: {members: [a, ac], fl_tca_tenant_rent: {2026-04: 0}}
+      other: {members: [b, bc]}
+    households:
+      home_a: {members: [a, ac], state_code: FL}
+      home_b: {members: [b, bc], state_code: FL}
+  output:
+    # Only the first family reports zero. The second owes $1,200 / 12 = $100.
+    fl_tca_payment_standard: {2026-04: [158, 241]}
+    fl_tca: {2026-04: [158, 241]}
+
+- name: Annual rent five cents above twelve times the monthly threshold gives Tier I.
+  period: "2026"
+  input:
+    state_code: FL
+    spm_unit_size: 2
+    pre_subsidy_rent: 600.05
+  output:
+    # Section 414.095(10). $600.05 / 12 exceeds $50.
+    fl_tca_payment_standard: {2026-04: 241}

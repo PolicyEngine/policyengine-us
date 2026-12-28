@@ -338,3 +338,88 @@
     # 80 x 15 = 1,200 qualifies, but no weeks remain.
     ri_ui_meets_requalifying_test: true
     ri_ui: 0
+
+- name: Missing second quarter leaves the annual wage cap binding
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 15_000
+    ri_ui_base_period_wages: 20_000
+    weeks_unemployed: 26
+  output:
+    # $20,000 >= $19,200. The remaining $5,000 requires at least
+    # $1,666.67. floor(.0385 * 16,666.67 / 2) = $320.
+    # min(25 * $320, .33 * $20,000) = $6,600.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 320
+    ri_ui: 6_600
+
+- name: A reported zero cannot account for the remaining wages
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 15_000
+    ri_ui_second_high_quarter_wages: 0
+    ri_ui_base_period_wages: 20_000
+    weeks_unemployed: 26
+  output:
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+
+- name: Four equal quarters determine the missing second quarter
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 40_000
+    ri_ui_base_period_wages: 160_000
+    weeks_unemployed: 26
+  output:
+    # .0385 * $40,000 exceeds $745, so 25 weeks pay $18,625.
+    ri_ui_weekly_benefit_amount: 745
+    ri_ui: 18_625
+
+- name: Reporting the equal second quarter preserves the capped weekly rate
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 40_000
+    ri_ui_second_high_quarter_wages: 40_000
+    ri_ui_base_period_wages: 160_000
+    weeks_unemployed: 26
+  output:
+    ri_ui_weekly_benefit_amount: 745
+    ri_ui: 18_625
+
+- name: Reporting a second quarter affects only that claimant
+  period: 2026
+  input:
+    people:
+      a:
+        ri_ui_high_quarter_wages: 15_000
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 26
+      b:
+        ri_ui_high_quarter_wages: 15_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 26
+    families:
+      f1: {members: [a]}
+      f2: {members: [b]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+    tax_units:
+      t1: {members: [a]}
+      t2: {members: [b]}
+    spm_units:
+      s1: {members: [a]}
+      s2: {members: [b]}
+    households:
+      h1: {members: [a], state_code: RI}
+      h2: {members: [b], state_code: RI}
+  output:
+    # B's floor(.0385 * $17,000 / 2) = $327. Both hit the 33% cap.
+    ri_ui_monetarily_eligible: [true, true]
+    ri_ui_weekly_benefit_amount: [320, 327]
+    ri_ui: [6_600, 6_600]
