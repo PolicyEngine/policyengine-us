@@ -15,7 +15,7 @@ class medicaid_group(Variable):
     1. Disabled / SSI / medically-needy / Buy-In → AGED_DISABLED
     2. Pregnant                       → NON_EXPANSION_ADULT
     3. Parent                         → NON_EXPANSION_ADULT
-    4. Young adult (19-20)            → NON_EXPANSION_ADULT
+    4. Young adult (19-20) or former foster youth → NON_EXPANSION_ADULT
     5. Expansion adult                → EXPANSION_ADULT
     6. Any child category             → CHILD
     """
@@ -46,9 +46,11 @@ class medicaid_group(Variable):
             | person("is_optional_senior_or_disabled_for_medicaid", period)
         )
 
-        # Pregnant OR Parent OR Young adult (19–20) → NON_EXPANSION_ADULT
         non_expansion_adult = (
-            (cat == cats.PREGNANT) | (cat == cats.PARENT) | (cat == cats.YOUNG_ADULT)
+            (cat == cats.PREGNANT)
+            | (cat == cats.PARENT)
+            | (cat == cats.YOUNG_ADULT)
+            | (cat == cats.FORMER_FOSTER_YOUTH)
         )
 
         # Expansion adult → EXPANSION_ADULT
@@ -56,7 +58,10 @@ class medicaid_group(Variable):
 
         # Any child category → CHILD
         child = (
-            (cat == cats.INFANT) | (cat == cats.YOUNG_CHILD) | (cat == cats.OLDER_CHILD)
+            (cat == cats.INFANT)
+            | (cat == cats.YOUNG_CHILD)
+            | (cat == cats.OLDER_CHILD)
+            | (cat == cats.OPTIONAL_TARGETED_CHILD)
         )
 
         # Illinois HBI-specific mapping (for those who fail immigration check

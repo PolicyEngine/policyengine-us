@@ -1,0 +1,68 @@
+Source: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+Page 2, text extracted with pdftotext -layout (poppler) from the official PDF (created November 18, 2026).
+
+                                                                                              Page 2 of 4
+
+
+
+                                                                                       Gross Income
+                                                              Asset Limit of
+                             TANF/MOE Program                                             Limit of
+      States (44)                                              TANF/MOE
+                                Description                                             TANF/MOE
+                                                                Program
+                                                                                         Program 1
+                         All households are eligible
+                             (application refers to
+      Delaware                                             No limit on assets              200%
+                            pregnancy prevention
+                                     hotline)
+      District of        All households are eligible
+                                                           No limit on assets              200%
+      Columbia                     (brochure)
+                         All households are eligible
+       Florida                                             No limit on assets              200%
+                                     (notice)
+                         All households are eligible
+                              (TANF Community
+       Georgia                                             No limit on assets              130%
+                              Outreach Services
+                                    brochure)
+                         All households are eligible
+        Guam                                               No limit on assets              165%
+                                   (brochure)
+                         All households are eligible
+       Hawaii                                              No limit on assets              200%
+                                   (brochure)
+                         All households are eligible
+       Illinois                (guide to services          No limit on assets              165%
+                                    brochure)
+                         All households are eligible
+        Iowa               (notice of eligibility and      No limit on assets              160%
+                                    brochure)
+                         All households are eligible
+      Kentucky                                             No limit on assets              200%
+                                (resource guide)
+                         All households are eligible
+      Louisiana                                             SNAP asset limit 3             200%
+                                     (notice)
+                         All households are eligible
+        Maine                                              No limit on assets              200%
+                                (resource guide)
+                         All households are eligible
+      Maryland              (referral to services on       No limit on assets              200%
+                                   application)
+                         All households are eligible
+    Massachusetts                                          No limit on assets              200%
+                                   (brochure)
+                         All households are eligible
+      Michigan            (language on application         No limit on assets              200%
+                                   and notice)
+
+
+
+3
+  The asset limit is $3,000 for households without an elderly or disabled member. The asset limit is $4,750
+if at least one member of the household is age 60 or older or is disabled. These amounts are updated
+annually.
+

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md.msde.ccs.md_ccs_countable_income import (
+    reported_amount,
+)
 
 
 class medicaid_enrolled_for_ssi_state_supplement(Variable):
@@ -14,41 +17,63 @@ class medicaid_enrolled_for_ssi_state_supplement(Variable):
     )
     documentation = (
         "Medicaid enrollment condition for SSI/aged/blind/disabled state "
-        "supplement candidates only (state supplements that require Medicaid enrollment). "
-        "SSI recipients and aged, blind, or disabled RCAP candidates do not "
-        "need the SNAP/TANF community-engagement exclusion. Other consumers "
-        "must use medicaid_enrolled, which retains that exclusion."
+        "supplement candidates that require Medicaid enrollment. "
+        "Uses supplied enrollment or the supplied SNAP/TANF community "
+        "engagement exclusion when available. Otherwise it calculates "
+        "enrollment without the exclusion to avoid the dependency on SNAP. "
+        "Before the nationwide start of the requirement, people whose SPM "
+        "unit's January SNAP is entered keep their ordinary enrollment. "
+        "SSI-recipient Medicaid coverage and RCAP age, blindness, and "
+        "disability exemptions do not rely on that exclusion. Other "
+        "consumers must use medicaid_enrolled, which retains the exclusion."
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hhs.medicaid.eligibility.work_requirements
-        if not p.applies:
+        # Nebraska, Montana and Iowa apply the community engagement requirement
+        # to some applications and renewals in 2026, before the nationwide
+        # start. is_medicaid_eligible then reads the requirement, and with it
+        # SNAP, for everyone in the simulation, in every state.
+        if not person("is_medicaid_work_requirement_in_effect", period).any():
             return person("medicaid_enrolled", period)
 
         simulation = person.simulation
-        enrolled = simulation.get_array("medicaid_enrolled", period)
-        if enrolled is not None:
-            return enrolled
+        holder = simulation.get_holder("medicaid_enrolled")
+        branch_name = simulation.branch_name
+        if period in holder.get_input_periods(branch_name):
+            return holder.get_array(period, branch_name)
 
-        # SNAP counts these state supplements as income, so asking for receipt
-        # status here would recurse. SSP candidates qualify through SSI or
-        # age/blindness/disability independently of SNAP/TANF. Keep all other
-        # Medicaid conditions, take-up and supplied inputs in a private branch.
+        # A supplied exclusion breaks the dependency on SNAP, so use ordinary
+        # enrollment whether or not it was calculated first.
+        pass_through = "medicaid_community_engagement_pass_through_eligible"
+        january = period.first_month
+        if january in simulation.get_holder(pass_through).get_input_periods(
+            branch_name
+        ):
+            return person("medicaid_enrolled", period)
+
+        # SNAP counts these supplements as income. Calculate Medicaid without
+        # the SNAP/TANF exclusion to avoid recursing into SNAP.
         branch_name = f"{simulation.branch_name}_ssi_state_supplement_medicaid_{period}"
-        try:
-            branch = get_override_branch(
-                simulation,
-                branch_name,
-                period,
-                {
-                    "medicaid_community_engagement_pass_through_eligible": (
-                        period.first_month,
-                        np.zeros(person.count, dtype=bool),
-                    )
-                },
-            )
-            return branch.calculate("medicaid_enrolled", period)
-        finally:
-            # A branch clones cached arrays; retaining it would duplicate a
-            # substantial part of the full-population simulation in memory.
-            simulation.branches.pop(branch_name, None)
+        with temporary_override_branch(
+            simulation,
+            branch_name,
+            period,
+            {pass_through: (january, np.zeros(person.count, dtype=bool))},
+        ) as branch:
+            enrolled = branch.calculate("medicaid_enrolled", period)
+
+        # Before the nationwide start, an entered January SNAP amount breaks
+        # the dependency too. Core then stores an amount for every SPM unit,
+        # zero for those that entered none, so ordinary enrollment can be
+        # calculated for everyone. Use it only where the person's own SPM unit
+        # entered SNAP, so one household's entry leaves the others as they are.
+        p = parameters(period).gov.hhs.medicaid.eligibility.work_requirements
+        if p.applies or not has_input_for_period(simulation, "snap", january):
+            return enrolled
+        spm_unit = simulation.populations["spm_unit"]
+        _, entered = reported_amount(spm_unit, "snap", january)
+        return where(
+            spm_unit.project(entered),
+            person("medicaid_enrolled", period),
+            enrolled,
+        )

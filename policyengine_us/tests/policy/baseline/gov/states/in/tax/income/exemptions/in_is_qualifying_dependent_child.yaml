@@ -94,3 +94,23 @@
     # One full-time student under age 24 x 1,500 = 1,500.
     in_is_qualifying_dependent_child: [false, true]
     in_additional_exemptions: 1_500
+
+- name: Dependent who is not a child or ward of a filer does not qualify.
+  period: 2026
+  input:
+    state_code: IN
+    is_tax_unit_dependent: true
+    age: 10
+    in_is_child_or_ward_of_filer: false
+  output:
+    in_is_qualifying_dependent_child: false
+
+- name: Dependent child or ward of a filer under 19 qualifies.
+  period: 2026
+  input:
+    state_code: IN
+    is_tax_unit_dependent: true
+    age: 10
+    in_is_child_or_ward_of_filer: true
+  output:
+    in_is_qualifying_dependent_child: true

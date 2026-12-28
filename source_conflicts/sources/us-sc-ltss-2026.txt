@@ -1,0 +1,22 @@
+Source: https://msp.scdhhs.gov/mppm/ ; https://www.scdhhs.gov/sites/default/files/DHHS%20Form%20905%20Income%20Trust%20Packet.pdf
+Extracted: Verbatim South Carolina DHHS Medicaid Policy and Procedures Manual Sections 304.14, 304.15.02B, 304.19.01, and 304.19.06 on 2026-12-04
+
+=== SC MPPM 304.14 Spousal Impoverishment and Resources (Eff. 01/01/26) ===
+Total the couple’s countable resources.
+Subtract the spouse’s share of $66,480.
+After the spousal share is subtracted from the couple’s total countable resources, the remainder must meet the individual resource limit. The individual resource limit is $2,000 (or $9,950 if the individual can qualify under ABD criteria.)
+
+=== SC MPPM 304.15.02B Resource Allocation (Eff. 01/01/26) ===
+Determine the total value of the couple’s combined countable resources.
+Deduct the community spouse’s share, not to exceed $66,480, at both:
+The point of the initial eligibility determination, and
+The beginning of first continuous period of institutionalization.
+
+=== SC MPPM 304.19.01 Who May Be Covered Under this Provision (Eff. 06/01/06) ===
+Individuals who may be covered under this provision are individuals who:
+Reside in nursing facilities or receive Home and Community Based Services; and,
+Meet all eligibility requirements with the exception of their income exceeding the Medicaid Cap. There is no upward income limit for Income Trusts.
+
+=== SC MPPM 304.19.06 Income Eligibility (Eff. 06/01/06) ===
+Exclude any income placed into the trust.
+Count any income received outside of the Income Trust toward the Medicaid Cap.

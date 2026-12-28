@@ -1,17 +1,14 @@
 """Formula branches that calculate one period, under overridden inputs.
 
 A policyengine-core branch starts from every array its parent has cached when
-the branch is created and never sees the parent's later calculations. Before
-policyengine-core 3.33, ``set_input`` on the branch stored the new value
-without clearing anything that was calculated from the old one, so a branch
-answered any variable its parent had already calculated with the parent's
-value, whatever the branch's inputs said. From 3.33 it drops the values stored
-after the overridden variable was first stored anywhere in the simulation,
-which can include a choice the caller wants the branch to keep; pass such a
-choice as an input (as ``get_itemization_branch`` does for the claim of right
-method). A branch kept from another period also answers this
-period from a copy taken before any of this period was calculated, unlike the
-branch a simulation calculating only this period would create, so a later
+the branch is created and never sees the parent's later calculations.
+``set_input`` on the branch drops calculated values that may depend on the
+overridden variable (core's ``Simulation._drop_values_that_may_depend_on``
+decides which), which can include a choice the caller wants the branch to
+keep; pass such a choice as an input (as ``get_itemization_branch`` does for
+the claim of right method). A branch kept from another period also answers
+this period from a copy taken before any of this period was calculated, unlike
+the branch a simulation calculating only this period would create, so a later
 year came out differently when an earlier year had been calculated first.
 
 ``get_override_branch`` makes the override reach every value the branch
@@ -41,16 +38,37 @@ calculates:
 change the tax-benefit system rather than inputs: the caller swaps the system
 and drops the values of the formula variables it recalculates with
 ``drop_recomputed_values``, which keeps plain inputs.
+
+``temporary_override_branch`` is for a formula that needs its branch only for a
+moment: it opens one for a ``with`` block, then removes and empties it.
 """
 
-from typing import Dict, Iterable, Optional, Set, Tuple, Union
+from contextlib import contextmanager
+from typing import Callable, Dict, Iterable, Iterator, Optional, Set, Tuple, Union
+from weakref import WeakKeyDictionary, WeakSet
 
 import numpy as np
 from policyengine_core.periods import ETERNITY, Period
 from policyengine_core.periods import period as to_period
+from policyengine_core.populations import Population
 from policyengine_core.simulations import Simulation
 
 Override = Union[np.ndarray, Tuple[Period, np.ndarray]]
+
+# What a simulation keeps outside its populations that can hold arrays, and
+# its reference to its tax-benefit system.
+_HELD_OUTSIDE_POPULATIONS = (
+    "_fast_cache",
+    "_behavioral_response_measurements",
+    "_ltss_csra_resolved_cache",
+    "_ltss_explicit_companion_override_masks",
+    "branch_overrides",
+    "tax_benefit_system",
+)
+
+# The branches ``get_override_branch`` has replaced, under the simulation each
+# was made from. The references are weak, so this keeps none of them alive.
+_REPLACED: "WeakKeyDictionary[Simulation, WeakSet[Simulation]]" = WeakKeyDictionary()
 
 
 def _overrides(period: Period, inputs: Dict[str, Override]):
@@ -102,36 +120,6 @@ def _input_keys(branch: Simulation) -> Set[Tuple[str, str, Period]]:
             and branch.get_holder(key[0])._stores_user_input(key[2], key[1])
         )
     }
-
-
-def delete_input_values(holder, period=None, branch_name="default") -> None:
-    """Delete arrays and forget the inputs whose storage no longer exists.
-
-    Core 3.32.8 keeps deleted inputs in its replay record, making a later
-    formula result at that key look like supplied input. Forget the missing
-    slots before a clone can inherit that stale classification.
-    """
-    holder.delete_arrays(period, branch_name)
-    simulation = holder.simulation
-    input_keys = getattr(simulation, "_user_input_keys", None)
-    if input_keys is None:
-        return
-    eternal_period = to_period(ETERNITY)
-
-    def still_stored(key):
-        name, input_branch, input_period = key
-        if name != holder.variable.name:
-            return True
-        storage_period = (
-            eternal_period if holder._memory_storage.is_eternal else input_period
-        )
-        return f"{input_branch}:{storage_period}" in holder._memory_storage._arrays or (
-            holder._disk_storage is not None
-            and f"{input_branch}_{storage_period}" in holder._disk_storage._files
-        )
-
-    # Older core clones share this set; leave the source's record untouched.
-    simulation._user_input_keys = {key for key in input_keys if still_stored(key)}
 
 
 def has_input(simulation: Simulation, variable: str, period: Period) -> bool:
@@ -188,21 +176,32 @@ def drop_inherited_values(
     branch._fast_cache = {}
 
 
-def drop_recomputed_values(branch: Simulation, name_parts: Iterable[str]) -> None:
+def drop_recomputed_values(
+    branch: Simulation,
+    name_parts: Iterable[str],
+    *,
+    preserve_inputs: Iterable[str] = (),
+) -> None:
     """Drop the values of formula variables a pinned-rules branch recalculates.
 
     A branch that swaps in a pinned tax-benefit system recalculates every
-    formula variable whose name contains one of ``name_parts``, including one
-    the caller supplied: a supplied value is the current-law amount, which the
-    pinned rules replace. Plain inputs (no formula), such as ``takes_up_eitc``,
-    are facts the pinned rules don't change, so they are kept.
+    formula variable whose name contains one of ``name_parts``. By default this
+    also drops supplied current-law amounts. For exact variable names in
+    ``preserve_inputs``, keep only values supplied for that branch and period
+    or inherited as inputs. Plain inputs such as ``takes_up_eitc`` always stay.
     """
     name_parts = tuple(name_parts)
-    for name, variable in branch.tax_benefit_system.variables.items():
-        if any(part in name for part in name_parts) and (
-            variable.formulas or variable.adds or variable.subtracts
-        ):
-            branch.delete_arrays(name)
+    recomputed = {
+        name
+        for name, variable in branch.tax_benefit_system.variables.items()
+        if any(part in name for part in name_parts)
+        and (variable.formulas or variable.adds or variable.subtracts)
+    }
+    keep_inputs = recomputed.intersection(preserve_inputs)
+    if keep_inputs:
+        drop_inherited_values(branch, keep_inputs)
+    for name in recomputed - keep_inputs:
+        branch.delete_arrays(name)
 
 
 def get_override_branch(
@@ -233,19 +232,20 @@ def get_override_branch(
         or not _same_overrides(branch, overrides)
     ):
         del simulation.branches[name]
+        _REPLACED.setdefault(simulation, WeakSet()).add(branch)
         branch = None
     if branch is None:
         parent_knows_override = any(
             _is_known(simulation, variable, input_period)
             for variable, input_period, _ in overrides
         )
-        branch = simulation.get_branch(name)
-        branch.branch_period = period
-        if parent_knows_override or not inherit_calculated:
-            drop_inherited_values(branch)
-        for variable, input_period, value in overrides:
-            branch.set_input(variable, input_period, value)
-        branch.branch_overrides = overrides
+        with setting_up_branch(simulation, name) as branch:
+            branch.branch_period = period
+            if parent_knows_override or not inherit_calculated:
+                drop_inherited_values(branch)
+            for variable, input_period, value in overrides:
+                branch.set_input(variable, input_period, value)
+            branch.branch_overrides = overrides
     return branch
 
 
@@ -277,3 +277,107 @@ def get_branch_for_period(
     dropped and created again from the parent as it stands now.
     """
     return get_override_branch(simulation, name, period, {})
+
+
+def release_branch(branch: Simulation) -> None:
+    """Empty a branch that the formula which opened it has finished with.
+
+    Removing a branch from ``branches`` does not free its memory. While a
+    calculation runs, policyengine-core records every branch created during it,
+    and keeps the records until the outermost calculation returns. This drops
+    what the recorded object holds, and leaves what core compares in its
+    records: names, parents, child branches and counts of inputs. Arrays
+    already read from the branch keep their values. The branch can't calculate
+    afterwards, because it no longer has a tax-benefit system.
+
+    Branches created from it, at any depth, are emptied too, and so are those
+    ``get_override_branch`` has replaced; one it only refers to, such as a
+    shared current-law copy, is not. If a calculation is still running in any
+    of them, nothing is emptied.
+
+    Pass a branch, never the main simulation: that is emptied without an error.
+    """
+    family = [branch]
+    for member in family:
+        children = [*member.branches.values(), *_REPLACED.get(member, ())]
+        family += [child for child in children if child.parent_branch is member]
+    if any(member._open_frames for member in family):
+        return
+    for member in family:
+        for population in member.populations.values():
+            population._holders.clear()
+        state = vars(member)
+        for name, value in list(state.items()):
+            if name in _HELD_OUTSIDE_POPULATIONS or isinstance(value, Population):
+                del state[name]
+        member.populations = {}
+
+
+@contextmanager
+def setting_up_branch(simulation: Simulation, name: str) -> Iterator[Simulation]:
+    """Open the branch ``name`` for the block that sets it up. If the block
+    raises, its caller never gets the branch, so remove and empty it (see
+    ``release_branch``), unless it was there before.
+    """
+    known = simulation.branches.get(name)
+    branch = simulation.get_branch(name)
+    try:
+        yield branch
+    except BaseException:
+        if branch is not known and branch is not simulation:
+            simulation.branches.pop(name, None)
+            release_branch(branch)
+        raise
+
+
+@contextmanager
+def released(opened) -> Iterator[Simulation]:
+    """Enter ``opened``, a context manager that gives a branch, and empty the
+    branch once ``opened`` has ended (see ``release_branch``).
+    """
+    branch = None
+    try:
+        with opened as branch:
+            yield branch
+    finally:
+        if branch is not None:
+            release_branch(branch)
+
+
+@contextmanager
+def open_temporarily(
+    simulation: Simulation, name: str, open_branch: Callable[[], Simulation]
+) -> Iterator[Simulation]:
+    """Give the branch ``open_branch`` makes under ``name`` for one block, then
+    remove it and empty it (see ``release_branch``), even if the block raises.
+
+    A branch ``simulation`` already holds under ``name`` is set aside for the
+    block and put back as it was. In a simulation that is itself called
+    ``name``, core gives that simulation, which is neither removed nor emptied.
+    """
+    held = simulation.branches.pop(name, None)
+    branch = None
+    try:
+        branch = open_branch()
+        yield branch
+    finally:
+        # If opening failed, core may have registered the branch before that.
+        # A read-only simulation never registers one, so there ``open_branch``
+        # has to discard it (see ``setting_up_branch``).
+        registered = simulation.branches.get(name)
+        branch = registered if branch is None else branch
+        if branch is not None and branch is not simulation:
+            if registered is branch:
+                del simulation.branches[name]
+            release_branch(branch)
+        if held is not None:
+            simulation.branches[name] = held
+
+
+def temporary_override_branch(
+    simulation: Simulation, name: str, period: Period, inputs: Dict[str, Override]
+):
+    """``get_override_branch`` for one ``with`` block (see ``open_temporarily``)."""
+    return open_temporarily(
+        simulation, name, lambda: get_override_branch(simulation, name, period, inputs)
+    )

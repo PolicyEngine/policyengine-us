@@ -789,3 +789,169 @@
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
     il_personal_exemption: 2_375
+
+- name: 2024 Illinois single return with 1 claimed at $2775 base income
+  period: 2024
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head], filing_status: SINGLE, il_base_income: 2775}
+    households:
+      home: {members: [head], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2775
+
+- name: 2024 Illinois single return with 1 claimed at $2776 base income
+  period: 2024
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head], filing_status: SINGLE, il_base_income: 2776}
+    households:
+      home: {members: [head], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
+    il_personal_exemption: 0
+
+- name: 2024 Illinois joint return with 1 claimed at $2775 base income
+  period: 2024
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: false}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2775}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5550
+
+- name: 2024 Illinois joint return with 1 claimed at $2776 base income
+  period: 2024
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: false}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2776}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2775
+
+- name: 2024 Illinois joint return with 2 claimed at $5550 base income
+  period: 2024
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5550}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5550
+
+- name: 2024 Illinois joint return with 2 claimed at $5551 base income
+  period: 2024
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5551}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
+    il_personal_exemption: 0
+
+- name: 2025 Illinois joint return with 1 claimed at $2849.99 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: false}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2849.99}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5700
+
+- name: 2025 Illinois joint return with 1 claimed at $2850 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: false}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2850}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5700
+
+- name: 2025 Illinois joint return with 1 claimed at $2850.01 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: false}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2850.01}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2850
+
+- name: 2025 Illinois joint return with 2 claimed at $5699.99 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5699.99}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5700
+
+- name: 2025 Illinois joint return with 2 claimed at $5700 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5700}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5700
+
+- name: 2025 Illinois joint return with 2 claimed at $5700.01 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5700.01}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
+    il_personal_exemption: 0

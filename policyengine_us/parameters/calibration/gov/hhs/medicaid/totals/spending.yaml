@@ -21,8 +21,13 @@ metadata:
 # Each YYYY-01-01 entry holds spending in federal fiscal year YYYY (October of
 # the year before through September). For a single household,
 # medicaid_cost_if_enrolled divides it by the January YYYY count in
-# enrollment.yaml, so both files carry the same years. Later years reuse the
-# latest pair.
+# enrollment.yaml, so both files carry the same authored years (2020-2024).
+# After 2024, extend_medicaid_totals in uprating_extensions.py projects each
+# state's spending by unwinding-bridged CMS NHE per-enrollee medical-cost
+# growth (Table 1 NHE per capita in 2024-2025, Table 17 Medicaid spending per
+# enrollee in 2026-2034, Medicare Trustees long-range health spending glide in
+# 2035-2100) times CBO total population growth, keeping both single-household
+# and dataset per-enrollee costs on the same medical-cost path.
 AL:
   2020-01-01: 6_127_207_059
   2021-01-01: 6_831_000_000

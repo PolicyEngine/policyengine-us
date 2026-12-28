@@ -262,3 +262,28 @@
     # Itemized deductions: 10,000 gift + 0 other deductions.
     ar_itemized_deductions_indiv: 10_000
     ar_itemized_deductions_joint: 10_000
+
+- name: 2026, the second spouse gets the remainder, so the shares add to 100%
+  # Shared deduction: 2,000 + 10,000 - 2% * 100,000 = 10,000.
+  # AR3 line 33: 54,500 / 100,000 rounds to 55%. Line 35: 10,000 - 5,500.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        ar_agi_indiv: 54_500
+        unreimbursed_business_employee_expenses: 2_000
+      person2:
+        is_tax_unit_spouse: true
+        ar_agi_indiv: 45_500
+        other_limited_miscellaneous_deductions: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    ar_misc_deduction_indiv: 10_000
+    ar_itemized_deductions_indiv: [5_500, 4_500]

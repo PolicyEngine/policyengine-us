@@ -1,7 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_like_amount,
-    eitc_filer_is_qualifying_child_elsewhere,
+    has_eitc_qualifying_child,
 )
 
 
@@ -31,7 +32,7 @@ class co_eitc(Variable):
         person = tax_unit.members
         # Both routes use completed ages at the end of the tax year.
         age = np.floor(person("age", period))
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         filer_has_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
         federal_identification = person(
@@ -44,17 +45,13 @@ class co_eitc(Variable):
         # ITIN accepted in place of a Social Security number.
         qualifying_child_with_tin = person("is_eitc_qualifying_child", period) & has_tin
         child_count_with_tin = tax_unit.sum(qualifying_child_with_tin)
-        federal_eitc_parameters = parameters(period).gov.irs.credits.eitc
-        student = person("is_full_time_student", period)
-        federal_childless_age_floor = where(
-            student,
-            federal_eitc_parameters.eligibility.age.min_student,
-            federal_eitc_parameters.eligibility.age.min,
-        )
-        childless_filer_age_eligible = tax_unit.any(
-            is_head_or_spouse
-            & (age >= federal_childless_age_floor)
-            & (age <= federal_eitc_parameters.eligibility.age.max)
+        # The federal demographic test with these children counted. A unit
+        # with none in the count falls back on eitc_demographic_eligible,
+        # which from 2021 passes a filer who has any qualifying child
+        # (IRC 32(c)(1)(A)(i)) and otherwise applies the childless age and
+        # dependency rules.
+        demographic_eligible = (child_count_with_tin > 0) | tax_unit(
+            "eitc_demographic_eligible", period
         )
         # The state routes waive only the identification and age rules. A
         # filer without a qualifying child still must not be a dependent of
@@ -63,16 +60,20 @@ class co_eitc(Variable):
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
+        # Former IRC 32(c)(1)(F) barred a parent if no qualifying child could
+        # be counted (through 2020).
+        eligibility = parameters(period).gov.irs.credits.eitc.eligibility
+        if eligibility.qualifying_child_without_identification_bar:
+            demographic_eligible &= ~(
+                has_eitc_qualifying_child(tax_unit, period)
+                & (child_count_with_tin == 0)
+            )
         itin_eitc = calculate_eitc_like_amount(
             tax_unit,
             period,
             parameters,
             child_count_with_tin,
-            p.itin_expansion_in_effect
-            & (
-                (child_count_with_tin > 0)
-                | (childless_filer_age_eligible & ~filer_is_dependent)
-            ),
+            p.itin_expansion_in_effect & demographic_eligible,
             filer_has_tin,
         )
 
@@ -96,7 +97,7 @@ class co_eitc(Variable):
         under_25_demographic_eligible = (
             p_u25.in_effect
             & tax_unit.any(is_head_or_spouse & under_25_age_eligible)
-            & ~filer_is_dependent
+            & (~filer_is_dependent | has_eitc_qualifying_child(tax_unit, period))
         )
         under_25_eitc = calculate_eitc_like_amount(
             tax_unit,
@@ -107,7 +108,7 @@ class co_eitc(Variable):
             filer_has_federal_identification,
         )
         state_eitc = max_(federal_eitc, max_(itin_eitc, under_25_eitc))
-        filer_is_qualifying_child = eitc_filer_is_qualifying_child_elsewhere(
-            tax_unit, period
+        filer_is_qualifying_child = tax_unit(
+            "head_or_spouse_is_qualifying_child_of_another_taxpayer", period
         )
         return state_eitc * p.match * ~filer_is_qualifying_child

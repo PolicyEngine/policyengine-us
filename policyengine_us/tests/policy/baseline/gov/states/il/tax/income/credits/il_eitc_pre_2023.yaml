@@ -235,7 +235,7 @@
         age: 20
         employment_income: 10_000
         is_full_time_student: true
-        is_eitc_qualifying_child_elsewhere: true
+        is_qualifying_child_of_another_taxpayer: true
       child:
         age: 5
     tax_units:

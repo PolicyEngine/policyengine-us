@@ -1,7 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_like_amount,
-    eitc_filer_is_qualifying_child_elsewhere,
+    has_eitc_qualifying_child,
 )
 
 
@@ -27,17 +28,14 @@ class il_eitc(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.il.tax.income.credits.eitc
-        filer_is_qualifying_child = eitc_filer_is_qualifying_child_elsewhere(
-            tax_unit, period
-        )
         if not p.expansion_in_effect:
             # Before 2023 the IL EIC is a percentage of the federal credit
             # allowed, with no age or ITIN route (35 ILCS 5/212(a); Schedule
             # IL-E/EIC Step 4, lines 5 and 6).
-            return tax_unit("eitc", period) * p.match * ~filer_is_qualifying_child
+            return tax_unit("eitc", period) * p.match
         person = tax_unit.members
         age = person("age", period)
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # Same qualifying-child test as the federal eitc_child_count, with an
         # ITIN accepted in place of a Social Security number.
@@ -51,7 +49,7 @@ class il_eitc(Variable):
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        demographic_eligible = (child_count > 0) | (
+        demographic_eligible = has_eitc_qualifying_child(tax_unit, period) | (
             tax_unit.any(is_head_or_spouse & (age >= p.childless_min_age))
             & ~filer_is_dependent
         )
@@ -62,5 +60,8 @@ class il_eitc(Variable):
             child_count,
             demographic_eligible,
             filer_has_tin,
+        )
+        filer_is_qualifying_child = tax_unit(
+            "head_or_spouse_is_qualifying_child_of_another_taxpayer", period
         )
         return state_eitc * p.match * ~filer_is_qualifying_child

@@ -9,7 +9,9 @@ metadata:
     - ct_ssp_living_arrangement
   reference:
     - title: UPM 5030.15 - Unearned Income Disregards
-      href: https://www.ctdssmap.com/CTPortal/Information/Get/UPM#5030.15
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5030_15.doc
+    - title: UPM 5045.10 - Applied Income Calculation Method
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5045_10.doc
     - title: DSS Program Standards Chart (January 2026)
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-010126.pdf
     - title: DSS Program Standards Chart (October 2025)
@@ -20,6 +22,10 @@ metadata:
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ct.html
     - title: SSA State Assistance Programs for SSI Recipients, January 2005 - Connecticut
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2005/ct.html
+    - title: "DSS UP-11-10 - Facility State Supplement payment #page 1-2"
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Policy-Transmittals/2011/11-10.pdf#page=1
+    - title: DSS UP-12-07 - Disregarding unearned income, P-5030.15 item 9
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/policy-transmittals/2012/12-07.pdf?rev=1a8b5ae3dffd422da2bd7d8cd06a0a72#page=13
 
 COMMUNITY_ALONE:
   2005-01-01: 183
@@ -43,8 +49,8 @@ BOARDING_HOME:
   2026-01-01: 469.70
 
 MEDICAID_FACILITY:
-  2005-01-01: 183
-  2011-01-01: 278
-  2022-07-01: 409
-  2025-10-01: 535
-  2026-01-01: 562
+  # UPM 5045.10 C.1 (July 1, 1998), UPM 5030.15 C.1 (October 1, 2000) and
+  # P-5030.15 item 9 (January 1, 2013) give long-term care residents no
+  # disregard in this program. The standard disregard that UPM 5030.15 B.1.a
+  # lists for those residents applies to Medicaid (C.2.a).
+  2005-01-01: 0

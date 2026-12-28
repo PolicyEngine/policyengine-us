@@ -7,24 +7,25 @@ values:
   2025-04-11:
     - ssi
     - receives_ssi
-    - snap
-    - receives_snap
+    # SNAP receipt is recorded at the SPM-unit level; count it only for
+    # applicants who are not excluded from that unit (7 CFR 247.9(b)(1)).
+    - ks_dcf_csfp_snap_participant
     - fdpir
     # msp reflects computed Medicare Savings Program eligibility; the model
     # has no reported-receipt input for it, unlike receives_ssi and receives_snap.
     - msp
-    # Low Income Subsidy also qualifies under the state plan but is not modeled.
+    - receives_medicare_part_d_low_income_subsidy
 
 metadata:
   unit: list
   period: month
   label: Kansas Commodity Supplemental Food Program categorical income eligibility programs
   reference:
-    - title: Kansas CSFP State Plan - Categorical eligibility program list
-      href: https://www.dcf.ks.gov/services/ees/Documents/Food_Distribution_Programs/CSFPStatePlan.pdf#page=4
-    - title: Kansas CSFP State Plan - Effective date
+    - title: "Kansas CSFP State Plan - Effective date and categorical eligibility #page 2,4"
       href: https://www.dcf.ks.gov/services/ees/Documents/Food_Distribution_Programs/CSFPStatePlan.pdf#page=2
     - title: 7 CFR 247.9(b)(1) and (3) - Eligibility requirements
-      href: https://www.law.cornell.edu/cfr/text/7/247.9#b
+      href: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec247-9.pdf#page=1
+    - title: 7 USC 2015(f) - SNAP individual immigration eligibility
+      href: https://www.govinfo.gov/content/pkg/USCODE-2025-title7/html/USCODE-2025-title7-chap51-sec2015.htm
     - title: 7 CFR 247.6(a) - An approved State Plan is permanent until amended
       href: https://www.law.cornell.edu/cfr/text/7/247.6#a
