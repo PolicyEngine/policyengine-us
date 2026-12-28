@@ -33974,6 +33974,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
   state: ruled
   note: Codified Arizona regulation incorporating federal SSI methodology governs over agency manual text. The screen allows net self-employment losses to offset other earned income under A.A.C. R9-28-408 and 20 C.F.R. section 416.1111(b).
+- id: us-az:tanf-student-completion-before-19
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Must an 18-year-old cash assistance student be expected to finish before their 19th birthday?
+  sources:
+  - kind: statute
+    citation: A.R.S. section 46-101(8)
+    url: https://www.azleg.gov/ars/46/00101.htm
+  - kind: manual
+    citation: Arizona Cash and Nutrition Assistance Policy Manual FAA3.D05, Full-time Students
+    url: https://dbmefaapolicy.azdes.gov/FAA3/CA_Student_Criteria.html
+  readings:
+    statute: The student must reasonably be expected to complete the program before turning 19.
+    other: The criteria list allows expected completion before or during the month the student turns 19.
+  example: An 18-year-old student who turns 19 on November 5 and is expected to graduate on November 20 fails the statutory completion test.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_dependent_child.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11505
+  state: ruled
 - id: us-tn:medicaid-ltss-declined-csrma-initial-resources
   program: medicaid-ltss
   years:
