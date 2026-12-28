@@ -507,9 +507,9 @@
   period: 2024-10
   input:
     people:
-      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
-      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
-      woman: {age: 56, person_id: 3}
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 32400}, is_in_k12_school: {2024: false}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
     tax_units:
       g0: {members: [mother, baby]}
       g1: {members: [woman]}
@@ -520,7 +520,7 @@
     spm_units:
       g0: {members: [mother, baby, woman]}
     households:
-      h: {members: [mother, baby, woman], state_code: AR}
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
   output:
     ar_tea: 162
     snap: 132
@@ -530,9 +530,9 @@
   period: 2024-10
   input:
     people:
-      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 3, person_id: 1}
-      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
-      woman: {age: 56, person_id: 3}
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 32400}, is_in_k12_school: {2024: false}, parent_1_id: {2024: 3}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
     tax_units:
       g0: {members: [mother, baby]}
       g1: {members: [woman]}
@@ -543,7 +543,7 @@
     spm_units:
       g0: {members: [mother, baby, woman]}
     households:
-      h: {members: [mother, baby, woman], state_code: AR}
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
   output:
     ar_tea: 204
     snap: 120
@@ -553,9 +553,9 @@
   period: 2024-10
   input:
     people:
-      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 91, parent_2_id: 92, person_id: 1}
-      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
-      woman: {age: 56, person_id: 3}
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 32400}, is_in_k12_school: {2024: false}, parent_1_id: {2024: 91}, parent_2_id: {2024: 92}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
     tax_units:
       g0: {members: [mother, baby]}
       g1: {members: [woman]}
@@ -566,7 +566,7 @@
     spm_units:
       g0: {members: [mother, baby, woman]}
     households:
-      h: {members: [mother, baby, woman], state_code: AR}
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
   output:
     ar_tea: 162
     snap: 0
@@ -576,9 +576,9 @@
   period: 2024-10
   input:
     people:
-      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 36000, is_in_k12_school: false, person_id: 1}
-      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
-      woman: {age: 56, person_id: 3}
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 36000}, is_in_k12_school: {2024: false}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
     tax_units:
       g0: {members: [mother, baby]}
       g1: {members: [woman]}
@@ -589,7 +589,7 @@
     spm_units:
       g0: {members: [mother, baby, woman]}
     households:
-      h: {members: [mother, baby, woman], state_code: AR}
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
   output:
     ar_tea: 162
     snap: 60
@@ -599,9 +599,9 @@
   period: 2024-10
   input:
     people:
-      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 36000, is_in_k12_school: false, parent_1_id: 3, person_id: 1}
-      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
-      woman: {age: 56, person_id: 3}
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 36000}, is_in_k12_school: {2024: false}, parent_1_id: {2024: 3}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
     tax_units:
       g0: {members: [mother, baby]}
       g1: {members: [woman]}
@@ -612,7 +612,7 @@
     spm_units:
       g0: {members: [mother, baby, woman]}
     households:
-      h: {members: [mother, baby, woman], state_code: AR}
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
   output:
     ar_tea: 204
     snap: 48
@@ -622,9 +622,9 @@
   period: 2024-10
   input:
     people:
-      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 36000, is_in_k12_school: false, parent_1_id: 91, parent_2_id: 92, person_id: 1}
-      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
-      woman: {age: 56, person_id: 3}
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 36000}, is_in_k12_school: {2024: false}, parent_1_id: {2024: 91}, parent_2_id: {2024: 92}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
     tax_units:
       g0: {members: [mother, baby]}
       g1: {members: [woman]}
@@ -635,7 +635,7 @@
     spm_units:
       g0: {members: [mother, baby, woman]}
     households:
-      h: {members: [mother, baby, woman], state_code: AR}
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
   output:
     ar_tea: 162
     snap: 0
