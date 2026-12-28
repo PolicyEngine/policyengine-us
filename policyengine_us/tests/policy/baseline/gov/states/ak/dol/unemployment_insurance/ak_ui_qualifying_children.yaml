@@ -495,3 +495,278 @@
       home0: {members: [claimant, other, child1, child2, child3], state_code: AK}
   output:
     ak_ui: [9724, 0, 0, 0, 0]
+
+# Release 08-87 limits 21 x ($370 + $72) to 22 x ($248 + $72). Without children the limit is 22 x $248.
+- name: Own children on another return and no evidence in adjacent homes
+  period: 2009
+  input:
+    people:
+      reported_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 22, unemployment_insurance_benefit_year_start_day: -60, own_children_in_household: 3}
+      reported_other: {age: 35}
+      reported_child1: {age: 4, is_tax_unit_dependent: true}
+      reported_child2: {age: 9, is_tax_unit_dependent: true}
+      reported_child3: {age: 12, is_tax_unit_dependent: true}
+      unknown_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 22, unemployment_insurance_benefit_year_start_day: -60}
+      unknown_other: {age: 35}
+      unknown_child1: {age: 4, is_tax_unit_dependent: true}
+      unknown_child2: {age: 9, is_tax_unit_dependent: true}
+      unknown_child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      unit0: {members: [reported_claimant]}
+      unit1: {members: [reported_other, reported_child1, reported_child2, reported_child3]}
+      unit2: {members: [unknown_claimant]}
+      unit3: {members: [unknown_other, unknown_child1, unknown_child2, unknown_child3]}
+    marital_units:
+      unit0: {members: [reported_claimant]}
+      unit1: {members: [reported_other]}
+      unit2: {members: [reported_child1]}
+      unit3: {members: [reported_child2]}
+      unit4: {members: [reported_child3]}
+      unit5: {members: [unknown_claimant]}
+      unit6: {members: [unknown_other]}
+      unit7: {members: [unknown_child1]}
+      unit8: {members: [unknown_child2]}
+      unit9: {members: [unknown_child3]}
+    households:
+      reported: {members: [reported_claimant, reported_other, reported_child1, reported_child2, reported_child3], state_code: AK}
+      unknown: {members: [unknown_claimant, unknown_other, unknown_child1, unknown_child2, unknown_child3], state_code: AK}
+  output:
+    ak_ui: [7040, 0, 0, 0, 0, 5456, 0, 0, 0, 0]
+    ak_ui_dependent_allowance: [72, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ak_ui_max_weeks: [26, 0, 0, 0, 0, 26, 0, 0, 0, 0]
+
+# 22 x $248 = $5,456 even if the claimant reports three but enters zero qualifying children.
+- name: Defaults and an explicit Alaska zero leave the old maximum unchanged
+  period: 2009
+  input:
+    people:
+      defaults_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 22, unemployment_insurance_benefit_year_start_day: -60, person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, ak_ui_qualifying_children: -1}
+      defaults_other: {age: 35, person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, ak_ui_qualifying_children: -1}
+      defaults_child1: {age: 4, is_tax_unit_dependent: true, person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, ak_ui_qualifying_children: -1}
+      defaults_child2: {age: 9, is_tax_unit_dependent: true, person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, ak_ui_qualifying_children: -1}
+      defaults_child3: {age: 12, is_tax_unit_dependent: true, person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, ak_ui_qualifying_children: -1}
+      zero_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 22, unemployment_insurance_benefit_year_start_day: -60, own_children_in_household: 3, ak_ui_qualifying_children: 0}
+      zero_other: {age: 35}
+      zero_child1: {age: 4, is_tax_unit_dependent: true}
+      zero_child2: {age: 9, is_tax_unit_dependent: true}
+      zero_child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      unit0: {members: [defaults_claimant]}
+      unit1: {members: [defaults_other, defaults_child1, defaults_child2, defaults_child3]}
+      unit2: {members: [zero_claimant]}
+      unit3: {members: [zero_other, zero_child1, zero_child2, zero_child3]}
+    marital_units:
+      unit0: {members: [defaults_claimant]}
+      unit1: {members: [defaults_other]}
+      unit2: {members: [defaults_child1]}
+      unit3: {members: [defaults_child2]}
+      unit4: {members: [defaults_child3]}
+      unit5: {members: [zero_claimant]}
+      unit6: {members: [zero_other]}
+      unit7: {members: [zero_child1]}
+      unit8: {members: [zero_child2]}
+      unit9: {members: [zero_child3]}
+    households:
+      defaults: {members: [defaults_claimant, defaults_other, defaults_child1, defaults_child2, defaults_child3], state_code: AK}
+      zero: {members: [zero_claimant, zero_other, zero_child1, zero_child2, zero_child3], state_code: AK}
+  output:
+    ak_ui: [5456, 0, 0, 0, 0, 5456, 0, 0, 0, 0]
+
+# 22 x ($248 + 2 x $24) = $6,512 and 22 x ($248 + 3 x $24) = $7,040.
+- name: Own total includes dependents on the return and stops at three
+  period: 2009
+  input:
+    people:
+      overlap_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 22, unemployment_insurance_benefit_year_start_day: -60, own_children_in_household: 2}
+      overlap_other: {age: 35}
+      overlap_child1: {age: 4, is_tax_unit_dependent: true}
+      overlap_child2: {age: 9, is_tax_unit_dependent: true}
+      overlap_child3: {age: 12, is_tax_unit_dependent: true}
+      capped_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 22, unemployment_insurance_benefit_year_start_day: -60, own_children_in_household: 4}
+      capped_other: {age: 35}
+      capped_child1: {age: 4, is_tax_unit_dependent: true}
+      capped_child2: {age: 9, is_tax_unit_dependent: true}
+      capped_child3: {age: 12, is_tax_unit_dependent: true}
+      capped_child4: {age: 15, is_tax_unit_dependent: true}
+    tax_units:
+      unit0: {members: [overlap_claimant, overlap_child1]}
+      unit1: {members: [overlap_other, overlap_child2, overlap_child3]}
+      unit2: {members: [capped_claimant]}
+      unit3: {members: [capped_other, capped_child1, capped_child2, capped_child3, capped_child4]}
+    marital_units:
+      unit0: {members: [overlap_claimant]}
+      unit1: {members: [overlap_other]}
+      unit2: {members: [overlap_child1]}
+      unit3: {members: [overlap_child2]}
+      unit4: {members: [overlap_child3]}
+      unit5: {members: [capped_claimant]}
+      unit6: {members: [capped_other]}
+      unit7: {members: [capped_child1]}
+      unit8: {members: [capped_child2]}
+      unit9: {members: [capped_child3]}
+      unit10: {members: [capped_child4]}
+    households:
+      overlap: {members: [overlap_claimant, overlap_other, overlap_child1, overlap_child2, overlap_child3], state_code: AK}
+      capped: {members: [capped_claimant, capped_other, capped_child1, capped_child2, capped_child3, capped_child4], state_code: AK}
+  output:
+    ak_ui: [6512, 0, 0, 0, 0, 7040, 0, 0, 0, 0, 0]
+
+# Neither home establishes additional eligible children. Keep 22 x $248.
+- name: An adult child or an unresolved parent ID prevents inference
+  period: 2009
+  input:
+    people:
+      grown_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 22, unemployment_insurance_benefit_year_start_day: -60, own_children_in_household: 1}
+      grown_other: {age: 35}
+      grown_child1: {age: 20, is_tax_unit_dependent: true}
+      grown_child2: {age: 9, is_tax_unit_dependent: true}
+      partial_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 22, unemployment_insurance_benefit_year_start_day: -60, own_children_in_household: 3}
+      partial_other: {age: 35}
+      partial_child1: {age: 4, is_tax_unit_dependent: true, parent_1_id: 99}
+      partial_child2: {age: 9, is_tax_unit_dependent: true}
+      partial_child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      unit0: {members: [grown_claimant]}
+      unit1: {members: [grown_other, grown_child1, grown_child2]}
+      unit2: {members: [partial_claimant]}
+      unit3: {members: [partial_other, partial_child1, partial_child2, partial_child3]}
+    marital_units:
+      unit0: {members: [grown_claimant]}
+      unit1: {members: [grown_other]}
+      unit2: {members: [grown_child1]}
+      unit3: {members: [grown_child2]}
+      unit4: {members: [partial_claimant]}
+      unit5: {members: [partial_other]}
+      unit6: {members: [partial_child1]}
+      unit7: {members: [partial_child2]}
+      unit8: {members: [partial_child3]}
+    households:
+      grown: {members: [grown_claimant, grown_other, grown_child1, grown_child2], state_code: AK}
+      partial: {members: [partial_claimant, partial_other, partial_child1, partial_child2, partial_child3], state_code: AK}
+  output:
+    ak_ui: [5456, 0, 0, 0, 5456, 0, 0, 0, 0]
+
+# 22 x $320 less $1,736 leaves $5,304, enough for 10 x $320.
+- name: Own children on a continuing claim with prior payments
+  period: 2009
+  input:
+    people:
+      paid_claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefit_year_start_day: -60, unemployment_insurance_benefits_already_paid: 1736, own_children_in_household: 3}
+      paid_other: {age: 35}
+      paid_child1: {age: 4, is_tax_unit_dependent: true}
+      paid_child2: {age: 9, is_tax_unit_dependent: true}
+      paid_child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      unit0: {members: [paid_claimant]}
+      unit1: {members: [paid_other, paid_child1, paid_child2, paid_child3]}
+    marital_units:
+      unit0: {members: [paid_claimant]}
+      unit1: {members: [paid_other]}
+      unit2: {members: [paid_child1]}
+      unit3: {members: [paid_child2]}
+      unit4: {members: [paid_child3]}
+    households:
+      paid: {members: [paid_claimant, paid_other, paid_child1, paid_child2, paid_child3], state_code: AK}
+  output:
+    ak_ui: [3200, 0, 0, 0, 0]
+
+# AS 23.20.350(g)(1) excludes married children. After one waiting week pay 20 x $370.
+- name: Married minor as head or spouse including a positive own count
+  period: 2026
+  input:
+    people:
+      head_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, person_id: 1}
+      head_child: {age: 17, parent_1_id: 1, tax_unit_role_input: HEAD}
+      head_spouse: {age: 19, tax_unit_role_input: SPOUSE}
+      spouse_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, person_id: 11}
+      spouse_child: {age: 17, parent_1_id: 11, tax_unit_role_input: SPOUSE}
+      spouse_spouse: {age: 19, tax_unit_role_input: HEAD}
+      own_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, own_children_in_household: 1, person_id: 21}
+      own_child: {age: 17, parent_1_id: 21, tax_unit_role_input: HEAD}
+      own_spouse: {age: 19, tax_unit_role_input: SPOUSE}
+    tax_units:
+      unit0: {members: [head_claimant]}
+      unit1: {members: [head_child, head_spouse]}
+      unit2: {members: [spouse_claimant]}
+      unit3: {members: [spouse_child, spouse_spouse]}
+      unit4: {members: [own_claimant]}
+      unit5: {members: [own_child, own_spouse]}
+    marital_units:
+      unit0: {members: [head_claimant]}
+      unit1: {members: [head_child, head_spouse]}
+      unit2: {members: [spouse_claimant]}
+      unit3: {members: [spouse_child, spouse_spouse]}
+      unit4: {members: [own_claimant]}
+      unit5: {members: [own_child, own_spouse]}
+    households:
+      head: {members: [head_claimant, head_child, head_spouse], state_code: AK}
+      spouse: {members: [spouse_claimant, spouse_child, spouse_spouse], state_code: AK}
+      own: {members: [own_claimant, own_child, own_spouse], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 7400, 0, 0, 7400, 0, 0]
+
+# 20 x ($370 + $24) at 17, then 20 x $370 at 18 and 19.
+- name: Unmarried teen filing alone or claimed on a joint return and age cutoff
+  period: 2026
+  input:
+    people:
+      single_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, person_id: 1}
+      single_child: {age: 17, parent_1_id: 1, tax_unit_role_input: HEAD}
+      parents_claimant: {age: 35, tax_unit_role_input: HEAD, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, person_id: 11}
+      parents_child: {age: 17, parent_1_id: 11, tax_unit_role_input: DEPENDENT}
+      parents_parent: {age: 35, tax_unit_role_input: SPOUSE}
+      adult_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, person_id: 21}
+      adult_child: {age: 18, parent_1_id: 21, tax_unit_role_input: HEAD}
+      older_claimant: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, person_id: 31}
+      older_child: {age: 19, parent_1_id: 31, tax_unit_role_input: HEAD}
+    tax_units:
+      unit0: {members: [single_claimant]}
+      unit1: {members: [single_child]}
+      unit2: {members: [parents_claimant, parents_parent, parents_child]}
+      unit3: {members: [adult_claimant]}
+      unit4: {members: [adult_child]}
+      unit5: {members: [older_claimant]}
+      unit6: {members: [older_child]}
+    marital_units:
+      unit0: {members: [single_claimant]}
+      unit1: {members: [single_child]}
+      unit2: {members: [parents_claimant, parents_parent]}
+      unit3: {members: [parents_child]}
+      unit4: {members: [adult_claimant]}
+      unit5: {members: [adult_child]}
+      unit6: {members: [older_claimant]}
+      unit7: {members: [older_child]}
+    households:
+      single: {members: [single_claimant, single_child], state_code: AK}
+      parents: {members: [parents_claimant, parents_child, parents_parent], state_code: AK}
+      adult: {members: [adult_claimant, adult_child], state_code: AK}
+      older: {members: [older_claimant, older_child], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 7880, 0, 0, 7400, 0, 7400, 0]
+
+# Under the conditional schedule pay 20 x $470, or 20 x ($470 + $72) with one ward.
+- name: January 10 married child and explicit qualifying ward under HB 302
+  period: 2027
+  input:
+    people:
+      married_claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 13000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 10, person_id: 1}
+      married_child: {age: 17, parent_1_id: 1, tax_unit_role_input: HEAD}
+      married_spouse: {age: 19, tax_unit_role_input: SPOUSE}
+      ward_claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 13000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 10, person_id: 11, ak_ui_qualifying_children: 1}
+      ward_child: {age: 17, parent_1_id: 11, tax_unit_role_input: HEAD}
+      ward_spouse: {age: 19, tax_unit_role_input: SPOUSE}
+    tax_units:
+      unit0: {members: [married_claimant]}
+      unit1: {members: [married_child, married_spouse]}
+      unit2: {members: [ward_claimant]}
+      unit3: {members: [ward_child, ward_spouse]}
+    marital_units:
+      unit0: {members: [married_claimant]}
+      unit1: {members: [married_child, married_spouse]}
+      unit2: {members: [ward_claimant]}
+      unit3: {members: [ward_child, ward_spouse]}
+    households:
+      married: {members: [married_claimant, married_child, married_spouse], state_code: AK}
+      ward: {members: [ward_claimant, ward_child, ward_spouse], state_code: AK}
+  output:
+    ak_ui: [9400, 0, 0, 10840, 0, 0]
