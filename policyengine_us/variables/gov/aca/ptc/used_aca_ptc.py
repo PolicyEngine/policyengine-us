@@ -26,7 +26,7 @@ class used_aca_ptc(Variable):
         "Zero is a free month. Stored non-enrollment excludes estimated "
         "prices but allows supplied premiums. Elsewhere the annual cap "
         "treats a missing premium as zero and the credit "
-        "this is the lesser of aca_ptc and the coverage family's selected "
+        "is the lesser of aca_ptc and the coverage family's selected "
         "Marketplace plan premium (aca_ptc_coverage_family_premium), modeling "
         "the enrollment-premium cap in 26 CFR 1.36B-3(d)(1). The calculated "
         "selected premium is zero without modeled Marketplace enrollment. "
