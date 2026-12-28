@@ -15,11 +15,18 @@ def fanf_income_sum(spm_unit, period, name):
 
 
 def fanf_total_income(spm_unit, period, earned):
-    unearned = fanf_income_sum(spm_unit, period, "tanf_gross_unearned_income")
+    unearned = fanf_income_sum(spm_unit, period, "nh_fanf_gross_unearned_income")
+    # He-W 654.02(b)(5)-(6) and 654.20(b): subtract court-ordered support
+    # actually paid from combined income. Preserve monthly shares of annual amounts.
+    year = period.this_year
+    support_paid = (
+        fanf_income_sum(spm_unit, year, "child_support_expense")
+        + fanf_income_sum(spm_unit, year, "alimony_expense")
+    ) / 12
     # Remove double-precision residue from the disregard and deductions
     # well below the precision of the float32 monthly sources. Supplied
     # countable totals bypass this calculation and retain their full value.
-    return np.round(earned + unearned, 10)
+    return max_(np.round(earned + unearned - support_paid, 10), 0)
 
 
 class nh_fanf_countable_income(Variable):
@@ -29,6 +36,7 @@ class nh_fanf_countable_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://gc.nh.gov/rules/state_agencies/he-w600.html",
         "https://www.dhhs.nh.gov/sr_htm/html/sr_97-03_dated_02_97.htm",
         "https://www.dhhs.nh.gov/fam_htm/newfam.htm",
     )
