@@ -29,7 +29,12 @@ class hi_tanf_payment_standard(Variable):
         in_school = person("is_in_k12_school", year) | person(
             "is_in_secondary_school", year
         )
-        student_parent = minor_parent & in_school & person("is_full_time_student", year)
+        student_parent = (
+            minor_parent
+            & in_school
+            & person("is_full_time_student", year)
+            & ~person("hi_tanf_part_time_secondary_student", year)
+        )
         work_eligible = spm_unit.any(
             member & person("hi_tanf_work_eligible_person", period)
         )

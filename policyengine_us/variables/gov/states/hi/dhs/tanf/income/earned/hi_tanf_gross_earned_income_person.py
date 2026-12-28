@@ -27,9 +27,12 @@ class hi_tanf_gross_earned_income_person(Variable):
         year = period.this_year
         age = person("age_in_month", period)
         part_time_college = person("is_part_time_college_student", year)
-        full_time = person("is_full_time_student", year) & ~part_time_college
+        part_time = part_time_college | person(
+            "hi_tanf_part_time_secondary_student", year
+        )
+        full_time = person("is_full_time_student", year) & ~part_time
         secondary = person("is_in_secondary_school", year)
-        in_school = person("is_in_k12_school", year) | secondary | part_time_college
+        in_school = person("is_in_k12_school", year) | secondary | part_time
         minor = (age < 18) & ~person("hi_tanf_independent_minor_parent", period)
         dependent_at_18 = (
             (age >= 18) & (age < 19) & person("hi_tanf_lives_with_relative", period)
