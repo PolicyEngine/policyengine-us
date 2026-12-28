@@ -1,1 +1,0 @@
-Wyoming POWER now counts child support entered on a parent receiving SSI when the support is for a child in the assistance unit. A grown child identified as living with a parent no longer raises the grant by $672 a year for a family of three without income in 2026.
