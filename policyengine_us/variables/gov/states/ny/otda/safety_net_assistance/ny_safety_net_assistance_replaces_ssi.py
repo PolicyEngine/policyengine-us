@@ -25,6 +25,6 @@ class ny_safety_net_assistance_replaces_ssi(Variable):
         holder = person.get_holder("ny_ssp")
         branch = person.simulation.branch_name
         if period in holder.get_input_periods(branch):
-            entered = holder.get_array(period, branch)
+            entered = person("ny_ssp", period)
             return paid & identified & ~(entered > 0)
         return paid & identified
