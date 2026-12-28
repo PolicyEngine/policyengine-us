@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.wic.wic_category import wic_pregnancy_month
 
 
 class meets_wic_categorical_eligibility(Variable):
@@ -9,7 +10,7 @@ class meets_wic_categorical_eligibility(Variable):
     label = "Meets WIC categorical (program participation) eligibility"
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1786#d_2_A",
-        "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(d)(2)(vi)(A)",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec246-7.pdf#page=6",
     )
 
     def formula(person, period, parameters):
@@ -22,10 +23,11 @@ class meets_wic_categorical_eligibility(Variable):
             | spm_unit("receives_tanf", period)
             | spm_unit("nd_tanf_certified_eligible", period)
         )
-        # https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_iii
         receives_medicaid = person("medicaid_enrolled", period)
         # "is a member of a family in which a pregnant woman or an infant receives [Medicaid]."
-        pregnant = person("is_pregnant", period)
+        pregnant = person("is_pregnant", period.this_year) | wic_pregnancy_month(
+            person, period
+        )
         wic_category = person("wic_category", period)
         infant = wic_category == wic_category.possible_values.INFANT
         foster_child = person("ga_wic_foster_child", period)
@@ -35,6 +37,7 @@ class meets_wic_categorical_eligibility(Variable):
         return (
             foster_child
             | meets_snap_or_tanf_route
+            | spm_unit("ne_adc_has_unissued_grant", period)
             | receives_medicaid
             | pregnant_or_infant_medicaid_in_spmu
         )

@@ -1,0 +1,503 @@
+- name: Only students under 22 with an identified absent parent get the child support exclusion
+  period: 2026
+  input:
+    people:
+      parent: {age: 50, person_id: 1}
+      low:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 7
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 7200
+      middle:
+        age: 20
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 7
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 14400
+      high:
+        age: 20
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 7
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 22800
+      unknown:
+        age: 20
+        person_id: 5
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 14400
+      older:
+        age: 23
+        person_id: 6
+        parent_1_id: 1
+        parent_2_id: 7
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 14400
+    marital_units:
+      parent: {members: [parent]}
+      low: {members: [low]}
+      middle: {members: [middle]}
+      high: {members: [high]}
+      unknown: {members: [unknown]}
+      older: {members: [older]}
+    tax_units:
+      family: {members: [parent, low, middle, high, unknown, older]}
+    households:
+      home: {members: [parent, low, middle, high, unknown, older], state_code: AK}
+  output:
+    # $1,900 x 2/3 less $20 rounds to $1,247, leaving $109.
+    ak_ssp_eligible:
+      2026-06: [false, true, true, true, true, true]
+    ak_ssp:
+      2026-06: [0, 362, 362, 109, 176, 176]
+
+- name: Wages fall in July while the pension stays constant
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 1_440
+    employment_income: 31_212
+    ssi_marital_earned_income:
+      2026-01: 3101
+      2026-02: 3101
+      2026-03: 3101
+      2026-04: 3101
+      2026-05: 3101
+      2026-06: 3101
+      2026-07: 2101
+      2026-08: 2101
+      2026-09: 2101
+      2026-10: 2101
+      2026-11: 2101
+      2026-12: 2101
+  output:
+    ak_ssp:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 238
+      2026-08: 238
+      2026-09: 238
+      2026-10: 238
+      2026-11: 238
+      2026-12: 238
+
+- name: Monthly wages stop in June with no annual entry
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    ssi_marital_earned_income:
+      2026-01: 4200
+      2026-02: 4200
+      2026-03: 4200
+      2026-04: 4200
+      2026-05: 4200
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+  output:
+    ak_ssp:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 362
+      2026-07: 362
+      2026-08: 362
+      2026-09: 362
+      2026-10: 362
+      2026-11: 362
+      2026-12: 362
+
+- name: Monthly pension changes leave unrelated households on their own annual amounts
+  period: 2026
+  input:
+    people:
+      varying:
+        age: 70
+        pension_income: 17_520
+        ssi_marital_unearned_income:
+          2026-01: 1220
+          2026-02: 1220
+          2026-03: 1220
+          2026-04: 1220
+          2026-05: 1220
+          2026-06: 1220
+          2026-07: 1700
+          2026-08: 1700
+          2026-09: 1700
+          2026-10: 1700
+          2026-11: 1700
+          2026-12: 1700
+      empty: {age: 70}
+      constant: {age: 70, pension_income: 17_520}
+    households:
+      varying: {members: [varying], state_code: AK}
+      empty: {members: [empty], state_code: AK}
+      constant: {members: [constant], state_code: AK}
+    tax_units:
+      varying: {members: [varying]}
+      empty: {members: [empty]}
+      constant: {members: [constant]}
+    marital_units:
+      varying: {members: [varying]}
+      empty: {members: [empty]}
+      constant: {members: [constant]}
+  output:
+    ak_ssp:
+      2026-01: [156, 362, 0]
+      2026-02: [156, 362, 0]
+      2026-03: [156, 362, 0]
+      2026-04: [156, 362, 0]
+      2026-05: [156, 362, 0]
+      2026-06: [156, 362, 0]
+      2026-07: [0, 362, 0]
+      2026-08: [0, 362, 0]
+      2026-09: [0, 362, 0]
+      2026-10: [0, 362, 0]
+      2026-11: [0, 362, 0]
+      2026-12: [0, 362, 0]
+
+- name: Spouse in care with income above the deeming threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 14640
+      spouse:
+        age: 60
+        pension_income: 9000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [156, 0]
+
+- name: At home without income while spouse is in care
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 0
+      spouse:
+        age: 60
+        pension_income: 9000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [362, 0]
+
+- name: Spouse enters care for the full month of July
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 0
+      spouse:
+        age: 60
+        pension_income: 4800
+        ssi_lives_in_medical_treatment_facility: {2026-06: false, 2026-07: true}
+        ssi_medicaid_pays_majority_of_care: {2026-06: false, 2026-07: true}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [141, 0]
+      2026-07: [362, 0]
+
+- name: Claimant in care keeps the institutional payment
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 0
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      spouse:
+        age: 60
+        pension_income: 0
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [170, 0]
+
+- name: Monthly pensions of $900 and $100 with $0 shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 10800
+      spouse:
+        age: 60
+        pension_income: 1200
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [421, 0]
+
+- name: Monthly pensions of $900 and $100 with $200 shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 10800
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: {2026-04: 200, 2026-06: 200}
+      spouse:
+        age: 60
+        pension_income: 1200
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [421, 0]
+
+- name: Monthly pensions of $200 and $280 with $0 shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 71
+        pension_income: 2400
+      spouse:
+        age: 44
+        pension_income: 3360
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [241, 0]
+
+- name: Monthly pensions of $200 and $280 with $100 shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 71
+        pension_income: 2400
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: {2026-04: 100, 2026-06: 100}
+      spouse:
+        age: 44
+        pension_income: 3360
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [241, 0]
+
+- name: Monthly pensions of $200 and $280 with $250 shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 71
+        pension_income: 2400
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: {2026-04: 250, 2026-06: 250}
+      spouse:
+        age: 44
+        pension_income: 3360
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [241, 0]
+
+- name: Monthly pensions of $120 and $400 with $300 shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 1440
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: {2026-04: 300, 2026-06: 300}
+      spouse:
+        age: 60
+        pension_income: 4800
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [121, 0]
+
+- name: Monthly pensions of $200 and $700 with $0 shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 2400
+      spouse:
+        age: 60
+        pension_income: 8400
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [24, 0]
+
+- name: Monthly pensions of $200 and $700 with $200 shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 2400
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: {2026-04: 200, 2026-06: 200}
+      spouse:
+        age: 60
+        pension_income: 8400
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [24, 0]
+
+- name: Monthly pensions of $120 and $497 with $0 shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 1440
+      spouse:
+        age: 60
+        pension_income: 5964
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    ak_ssp:
+      2026-06: [24, 0]
+
+- name: Annual wages and pension without monthly entries
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 1_440
+    employment_income: 31_212
+  output:
+    ak_ssp:
+      2026-06: 0
+
+- name: Single claimant with outside shelter support
+  period: 2026
+  input:
+    state_code: AK
+    age: 84
+    pension_income: 12_396
+    ssi_receives_outside_shelter_support: true
+    ssi_shelter_support_value: {2026-04: 282, 2026-06: 282}
+  output:
+    ak_ssp:
+      2026-06: 343
+
+- name: Annual pension keeps cents until whole-dollar budget rounding
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 13_096.80
+  output:
+    ak_ssp:
+      2026-06: 285
+
+- name: Blind student keeps the existing student wage exclusion
+  period: 2026
+  input:
+    state_code: AK
+    age: 21
+    is_blind: true
+    is_full_time_student: true
+    employment_income: 28_919.88
+  output:
+    ak_ssp:
+      2026-04: 362
+      2026-05: 239
+      2026-06: 194
