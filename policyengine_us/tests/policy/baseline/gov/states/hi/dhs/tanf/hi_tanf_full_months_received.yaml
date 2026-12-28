@@ -148,21 +148,31 @@
     people:
       a: &teen {age: 17}
       infant_a: &infant {age: 1}
+    spm_units:
+      a: {members: [a, infant_a]}
+    households:
+      a: {members: [a, infant_a], state_code: HI}
+  output:
+    hi_tanf: 784
+
+# A school input overrides the age-based default for the whole simulation.
+- name: A minor parent out of school gets the reduction and siblings alone do not qualify
+  period: 2026-01
+  input:
+    people:
       b: {age: 17, is_in_k12_school: false}
       infant_b: *infant
       c: *teen
       sibling: {age: 15}
     spm_units:
-      a: {members: [a, infant_a]}
       b: {members: [b, infant_b]}
       c: {members: [c, sibling]}
     households:
-      a: {members: [a, infant_a], state_code: HI}
       b: {members: [b, infant_b], state_code: HI}
       c: {members: [c, sibling], state_code: HI}
   output:
     # The two teenagers in c have no qualifying relative.
-    hi_tanf: [784, 627, 0]
+    hi_tanf: [627, 0]
 
 - name: An only child on SSI qualifies the parent but adds no needs
   period: 2026-01
