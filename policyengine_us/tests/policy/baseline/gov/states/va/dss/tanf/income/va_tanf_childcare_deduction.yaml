@@ -542,3 +542,57 @@
     # max(-$600 / 12, $0) = $0. ($800 - $209) * 0.8 - $0 = $472.80.
     va_tanf_childcare_deduction: 0
     va_tanf_countable_earned_income: 472.80
+
+- name: Arlington parent working 40 hours with yearly defaults for all care inputs
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 40
+        va_tanf_dependent_care_expenses: {2026: -1}
+        va_tanf_dependent_care_monthly_hours: {2026: -1}
+        va_tanf_dependent_care_payer_id: {2026: 0}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses: {2026: -1}
+        va_tanf_dependent_care_monthly_hours: {2026: -1}
+        va_tanf_dependent_care_payer_id: {2026: 0}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    va_tanf_childcare_deduction: {2026-01: 175}
+    # Floor($489 - ($800 - $209) * 0.8 + $175) = $191.
+    # October's $217 deduction raises the grant to $197 for three months.
+    va_tanf: {2026-01: 191, 2026: 2310}
+
+- name: Arlington parent working 12 hours with yearly defaults for all care inputs
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 12
+        va_tanf_dependent_care_expenses: {2026: -1}
+        va_tanf_dependent_care_monthly_hours: {2026: -1}
+        va_tanf_dependent_care_payer_id: {2026: 0}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses: {2026: -1}
+        va_tanf_dependent_care_monthly_hours: {2026: -1}
+        va_tanf_dependent_care_payer_id: {2026: 0}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    va_tanf_childcare_deduction: {2026-01: 120}
+    # Floor($489 - ($800 - $209) * 0.8 + $120) = $136.
+    # October's $217 deduction raises the grant to $142 for three months.
+    va_tanf: {2026-01: 136, 2026: 1650}

@@ -81,7 +81,8 @@ class va_tanf_childcare_deduction(Variable):
         )
 
         costs = person("va_tanf_dependent_care_expenses", period)
-        itemized = costs != -1
+        # A blank annual input divides the -1 default across twelve months.
+        itemized = costs >= 0
         itemized_cost = max_(costs, 0)
         adult_cost = where(
             itemized, itemized_cost, max_(person("care_expenses", period), 0)
