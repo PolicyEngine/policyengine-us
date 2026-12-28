@@ -604,3 +604,45 @@
     tx_ccs: {2027-01: 390, 2027: 4680}
     household_child_care_subsidies: 4680
     childcare_expenses: 0
+
+- name: Dallas County family bill beside an unrelated family with an itemized bill
+  period: 2023
+  input:
+    people:
+      parent_a: &dallas_parent
+        age: 32
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 28_163
+      child_a: &dallas_child
+        age: 3
+        is_tax_unit_dependent: true
+        is_citizen_or_legal_immigrant: true
+        tx_ccs_provider_type: LCCC
+        tx_ccs_provider_rating: REG
+        tx_ccs_care_schedule: FULL_TIME
+        childcare_attending_days_per_month: 21
+      parent_b: *dallas_parent
+      child_b:
+        <<: *dallas_child
+        pre_subsidy_childcare_expenses: 4_800
+    spm_units:
+      a:
+        members: [parent_a, child_a]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      b:
+        members: [parent_b, child_b]
+        spm_unit_pre_subsidy_childcare_expenses: 4_800
+    households:
+      home_a:
+        members: [parent_a, child_a]
+        state_code: TX
+        county: DALLAS_COUNTY_TX
+      home_b:
+        members: [parent_b, child_b]
+        state_code: TX
+        county: DALLAS_COUNTY_TX
+  output:
+    # October 2023: $2,346.92 is above $2,054 and at most $2,465.
+    # Each pays $173. The bills leave $500 - $173 and $400 - $173.
+    tx_ccs:
+      2023-10: [327, 227]
