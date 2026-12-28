@@ -1,0 +1,35 @@
+Source: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partIII-sec139.htm
+Retrieved: 2026-12-10 UTC
+26 U.S.C. § 139(a)-(c), 2024 edition. Manually transcribed from official Government Publishing Office HTML, tags omitted and whitespace normalized. Also checked official PDF pp. 1–2: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partIII-sec139.pdf#page=1
+
+§139. Disaster relief payments
+
+(a) General rule
+
+Gross income shall not include any amount received by an individual as a qualified disaster relief payment.
+
+(b) Qualified disaster relief payment defined
+
+For purposes of this section, the term "qualified disaster relief payment" means any amount paid to or for the benefit of an individual—
+
+(1) to reimburse or pay reasonable and necessary personal, family, living, or funeral expenses incurred as a result of a qualified disaster,
+
+(2) to reimburse or pay reasonable and necessary expenses incurred for the repair or rehabilitation of a personal residence or repair or replacement of its contents to the extent that the need for such repair, rehabilitation, or replacement is attributable to a qualified disaster,
+
+(3) by a person engaged in the furnishing or sale of transportation as a common carrier by reason of the death or personal physical injuries incurred as a result of a qualified disaster, or
+
+(4) if such amount is paid by a Federal, State, or local government, or agency or instrumentality thereof, in connection with a qualified disaster in order to promote the general welfare,
+
+but only to the extent any expense compensated by such payment is not otherwise compensated for by insurance or otherwise.
+
+(c) Qualified disaster defined
+
+For purposes of this section, the term "qualified disaster" means—
+
+(1) a disaster which results from a terroristic or military action (as defined in section 692(c)(2)),
+
+(2) a federally declared disaster (as defined by section 165(i)(5)(A)),
+
+(3) a disaster which results from an accident involving a common carrier, or from any other event, which is determined by the Secretary to be of a catastrophic nature, or
+
+(4) with respect to amounts described in subsection (b)(4), a disaster which is determined by an applicable Federal, State, or local authority (as determined by the Secretary) to warrant assistance from the Federal, State, or local government or agency or instrumentality thereof.

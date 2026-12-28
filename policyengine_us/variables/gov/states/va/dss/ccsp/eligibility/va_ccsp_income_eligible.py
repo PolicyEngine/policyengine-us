@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.ccsp.eligibility._va_ccsp_named_parents import (
+    named_parents,
+)
 from policyengine_us.variables.gov.states.va.dss.ccsp.income.va_ccsp_smi import (
     annual_smi_for_month,
 )
@@ -57,7 +60,10 @@ class va_ccsp_income_eligible(Variable):
         caretaker = (role == roles.OTHER_CARETAKER) | (
             (role == roles.NOT_STATED) & grandparent
         )
-        has_parent = spm_unit.any(adult & (role == roles.PARENT))
+        _, all_in_care_have_parent = named_parents(spm_unit, period, adult, role)
+        has_parent = (
+            spm_unit.any(adult & (role == roles.PARENT)) | all_in_care_have_parent
+        )
         caretaker_family = spm_unit.any(adult & caretaker) & ~has_parent
         caretaker_limit = min_(fpg * p.other_caretaker_fpg_rate, exit_limit)
         initial_limit = where(caretaker_family, caretaker_limit, initial_limit)
