@@ -1,0 +1,764 @@
+- name: Both spouses earned $18,000 last year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 18000, 2026: 0}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+      b:
+        age: {2025: 68, 2026: 69}
+        employment_income: {2025: 18000, 2026: 0}
+    tax_units:
+      unit:
+        members: [a, b]
+    marital_units:
+      unit:
+        members: [a, b]
+    spm_units:
+      unit:
+        members: [a, b]
+    households:
+      unit:
+        members: [a, b]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # ($3,000 - $85) / 2 exceeds $1,450. Each gets 12 × ($1,491 - $480) / 2.
+    ssi_in_kind_support_month: [NOT_SHOWN, NOT_SHOWN]
+    ssi: [6066, 6066]
+
+- name: One spouse earned all $36,000 last year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 36000, 2026: 0}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+      b:
+        age: {2025: 68, 2026: 69}
+    tax_units:
+      unit:
+        members: [a, b]
+    marital_units:
+      unit:
+        members: [a, b]
+    spm_units:
+      unit:
+        members: [a, b]
+    households:
+      unit:
+        members: [a, b]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # The same joint limit applies when only one spouse earned wages.
+    ssi_in_kind_support_month: [NOT_SHOWN, NOT_SHOWN]
+    ssi: [6066, 6066]
+
+- name: Neither spouse earned wages last year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+      b:
+        age: {2025: 68, 2026: 69}
+    tax_units:
+      unit:
+        members: [a, b]
+    marital_units:
+      unit:
+        members: [a, b]
+    spm_units:
+      unit:
+        members: [a, b]
+    households:
+      unit:
+        members: [a, b]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # Each gets (12 × $1,491 - 10 × $480) / 2 under 20 CFR 416.420(a).
+    ssi_in_kind_support_month: [SECOND_MONTH_BEFORE, SECOND_MONTH_BEFORE]
+    ssi: [6546, 6546]
+
+- name: Wages ended before November and both months show zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 36000, 2026: 0}
+        ssi_marital_earned_income: {2025-11: 0, 2025-12: 0}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+      b:
+        age: {2025: 68, 2026: 69}
+        ssi_marital_earned_income: {2025-11: 0, 2025-12: 0}
+    tax_units:
+      unit:
+        members: [a, b]
+    marital_units:
+      unit:
+        members: [a, b]
+    spm_units:
+      unit:
+        members: [a, b]
+    households:
+      unit:
+        members: [a, b]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # The monthly entries override annual wages. Only ten payments count $480.
+    ssi_in_kind_support_month: [SECOND_MONTH_BEFORE, SECOND_MONTH_BEFORE]
+    ssi: [6546, 6546]
+
+- name: A new couple claim with presumed shelter value
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 36000, 2026: 0}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      b:
+        age: {2025: 68, 2026: 69}
+    tax_units:
+      unit:
+        members: [a, b]
+    marital_units:
+      unit:
+        members: [a, b]
+    spm_units:
+      unit:
+        members: [a, b]
+    households:
+      unit:
+        members: [a, b]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # Each gets 12 × ($1,491 - $497) / 2 under 20 CFR 416.420(b)(1)-(2).
+    ssi_in_kind_support_month: [NOT_SHOWN, NOT_SHOWN]
+    ssi: [5964, 5964]
+
+- name: Prior wages preclude continuous SSI for a single adult
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 36000, 2026: 0}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      unit:
+        members: [a]
+    marital_units:
+      unit:
+        members: [a]
+    spm_units:
+      unit:
+        members: [a]
+    households:
+      unit:
+        members: [a]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # All twelve payments count presumed support net of the exclusion at $994 / 3.
+    ssi_in_kind_support_month: NOT_SHOWN
+    ssi: 7952
+
+- name: No prior wages for a single adult
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      unit:
+        members: [a]
+    marital_units:
+      unit:
+        members: [a]
+    spm_units:
+      unit:
+        members: [a]
+    households:
+      unit:
+        members: [a]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # 12 × $994 - 10 × $994 / 3.
+    ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+    ssi: 8614.67
+
+- name: Unrelated households a cent below and above the prior Social Security limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 11843.99, 2026: 0}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      c:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 11844.01, 2026: 0}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      unit:
+        members: [a]
+      c:
+        members: [c]
+    marital_units:
+      unit:
+        members: [a]
+      c:
+        members: [c]
+    spm_units:
+      unit:
+        members: [a]
+      c:
+        members: [c]
+    households:
+      unit:
+        members: [a]
+        state_code: {2026: AL, 2025: AL}
+      c:
+        members: [c]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # 12 × ($967 + $20) = $11,844. Only the second person starts again.
+    ssi_in_kind_support_month: [SECOND_MONTH_BEFORE, NOT_SHOWN]
+    ssi: [8614.67, 7952]
+
+- name: Wages stop after June
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        ssi_marital_earned_income:
+          2026-01: 1600
+          2026-02: 1600
+          2026-03: 1600
+          2026-04: 1600
+          2026-05: 1600
+          2026-06: 1600
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+    tax_units:
+      unit:
+        members: [a]
+    marital_units:
+      unit:
+        members: [a]
+    spm_units:
+      unit:
+        members: [a]
+    households:
+      unit:
+        members: [a]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # ($1,600 - $65) / 2 + $280 exceeds $994. July through December pay 6 × $714.
+    ssi_in_kind_support_month: NOT_SHOWN
+    ssi: 4284
+
+- name: The same wages spread evenly over twelve months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        ssi_marital_earned_income:
+          2026-01: 800
+          2026-02: 800
+          2026-03: 800
+          2026-04: 800
+          2026-05: 800
+          2026-06: 800
+          2026-07: 800
+          2026-08: 800
+          2026-09: 800
+          2026-10: 800
+          2026-11: 800
+          2026-12: 800
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+    tax_units:
+      unit:
+        members: [a]
+    marital_units:
+      unit:
+        members: [a]
+    spm_units:
+      unit:
+        members: [a]
+    households:
+      unit:
+        members: [a]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # 2 × ($994 - $357.50) + 10 × ($994 - $367.50 - $280).
+    ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+    ssi: 4738
+
+- name: January wages alone interrupt SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {2025: 70, 2026: 71}
+        ssi_marital_earned_income:
+          2026-01: 2200
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+    tax_units:
+      unit:
+        members: [a]
+    marital_units:
+      unit:
+        members: [a]
+    spm_units:
+      unit:
+        members: [a]
+    households:
+      unit:
+        members: [a]
+        state_code: {2026: AL, 2025: AL}
+  output:
+    # ($2,200 - $85) / 2 exceeds $994. February through December pay 11 × $714.
+    ssi_in_kind_support_month: NOT_SHOWN
+    ssi: 7854
+
+- name: November and December 1984 show no help
+  period: 1985
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {1984: 70, 1985: 71}
+        ssi_receives_outside_shelter_support:
+          1984-11: false
+          1984-12: false
+          1985-11: true
+          1985-12: true
+        ssi_shelter_support_value: {1985-11: 60, 1985-12: 60}
+    tax_units:
+      unit:
+        members: [a]
+    marital_units:
+      unit:
+        members: [a]
+    spm_units:
+      unit:
+        members: [a]
+    households:
+      unit:
+        members: [a]
+        state_code: {1985: AL, 1984: AL}
+  output:
+    # Help starting in November 1985 first counts in 1986. 12 × $325.
+    ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+    ssi: 3900
+
+- name: No entries for the end of 1984
+  period: 1985
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {1984: 70, 1985: 71}
+        ssi_receives_outside_shelter_support: {1985-11: true, 1985-12: true}
+        ssi_shelter_support_value: {1985-11: 60, 1985-12: 60}
+    tax_units:
+      unit:
+        members: [a]
+    marital_units:
+      unit:
+        members: [a]
+    spm_units:
+      unit:
+        members: [a]
+    households:
+      unit:
+        members: [a]
+        state_code: {1985: AL, 1984: AL}
+  output:
+    # The fallback counts two months of help. 12 × $325 - 2 × ($60 - $20).
+    ssi_in_kind_support_month: NOT_SHOWN
+    ssi: 3820
+
+- name: November and December 1985 show no help
+  period: 1986
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: {1985: 70, 1986: 71}
+        ssi_receives_outside_shelter_support:
+          1985-11: false
+          1985-12: false
+          1986-11: true
+          1986-12: true
+        ssi_shelter_support_value: {1986-11: 60, 1986-12: 60}
+    tax_units:
+      unit:
+        members: [a]
+    marital_units:
+      unit:
+        members: [a]
+    spm_units:
+      unit:
+        members: [a]
+    households:
+      unit:
+        members: [a]
+        state_code: {1986: AL, 1985: AL}
+  output:
+    # Help starting in November 1986 first counts in 1987. 12 × $336.
+    ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+    ssi: 4032
+
+- name: December unearned income alone breaks continuity
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: {2025: 70, 2026: 71}
+        ssi_marital_unearned_income: {2025-11: 0, 2025-12: 988}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: true
+          2026-02: true
+    households:
+      home:
+        members: [adult]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # $988 - $20 exceeds $967. January counts its own support.
+    ssi_in_kind_support_month: NOT_SHOWN
+    ssi:
+      2026-01: 662.67
+
+- name: The individual resource limit rises in January 1985
+  period: 1985
+  input:
+    people:
+      adult:
+        age: {1984: 70, 1985: 71}
+        ssi_countable_resources: {1984: 1501, 1985: 1501}
+  output:
+    # 42 U.S.C. 1382(a)(3)(B) raises $1,500 to $1,600.
+    meets_ssi_resource_test:
+      1984-12: false
+      1985-01: true
+
+- name: The couple resource limit rises in January 1985
+  period: 1985
+  input:
+    people:
+      a:
+        age: {1984: 70, 1985: 71}
+        ssi_countable_resources: {1984: 2251, 1985: 2251}
+      b:
+        age: {1984: 68, 1985: 69}
+    marital_units:
+      couple:
+        members: [a, b]
+    tax_units:
+      joint:
+        members: [a, b]
+    households:
+      home:
+        members: [a, b]
+  output:
+    # 42 U.S.C. 1382(a)(3)(A) raises $2,250 to $2,400.
+    meets_ssi_resource_test:
+      1984-12: [false, false]
+      1985-01: [true, true]

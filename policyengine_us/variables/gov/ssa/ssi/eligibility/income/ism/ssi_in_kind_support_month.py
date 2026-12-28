@@ -52,11 +52,24 @@ def _budget(person, year, parameters):
     earned = income("ssi_earned_income")
     unearned = income("ssi_unearned_income")
 
-    def ends_ssi(support):
+    def annualized(name, month, annual):
+        monthly = person(name, month).astype(float) * MONTHS_IN_YEAR
+        # A twelfth stored as float32 can lose a fraction of a cent,
+        # especially when combining spouses. Keep the original annual
+        # cents in that case, but respect a different monthly amount.
+        return where(
+            np.isclose(monthly, annual, rtol=2e-7, atol=0),
+            annual,
+            np.round(monthly, 2),
+        )
+
+    def ends_ssi(month, support):
+        wages = annualized("ssi_marital_earned_income", month, earned)
+        other = annualized("ssi_marital_unearned_income", month, unearned)
         # Income of 'not more than' the rate leaves someone eligible
         # (42 U.S.C. 1382(a)). Three decimals keep a half cent of earnings
         # and drop the rounding of the one-third fraction.
-        countable = _apply_ssi_exclusions(earned, unearned + support, parameters, year)
+        countable = _apply_ssi_exclusions(wages, other + support, parameters, year)
         return np.round(countable, 3) > limit
 
     return presumed, ends_ssi
@@ -72,10 +85,14 @@ class ssi_in_kind_support_month(Variable):
     documentation = (
         "An SSI payment counts the in-kind support of the second month before "
         "it (20 CFR 416.420(a)), so January counts November's. That holds for "
-        "someone who was eligible in November and December and whom support "
-        "never makes ineligible. To show it, enter the food and shelter "
-        "inputs for both of those months, as true or false, with the person's "
-        "age and other facts for that year. Support that raises income above "
+        "someone eligible continuously from November through the payment year. "
+        "To show it, enter the food and shelter "
+        "inputs for November and December of the prior year, as true or false, with the person's "
+        "age, income and other facts for that year. Annual wages are spread "
+        "evenly unless monthly marital income is supplied. Enter both months "
+        "for every household in the calculation. A yes-or-no input cannot "
+        "distinguish a missing entry for one person from false when another "
+        "person supplies it. Support that raises income above "
         "the SSI limit ends SSI in its own month instead (42 U.S.C. "
         "1382(c)(1)). When the entries show neither, shelter counts in the "
         "month of the payment. Food then counts in the second month before "
@@ -141,11 +158,16 @@ class ssi_in_kind_support_month(Variable):
         def ended(month, presumed, ends_ssi):
             value = larger(person(VALUE, month)).astype(float) * MONTHS_IN_YEAR
             support = where(value > 0, min_(np.round(value, 2), presumed), presumed)
-            return larger(helped(month)) & ends_ssi(support)
+            return larger(helped(month)) & ends_ssi(month, support)
 
         presumed, ends_ssi = _budget(person, period, parameters)
         months_helped = sum(larger(helped(month)) for month in months)
         months_ended = sum(ended(month, presumed, ends_ssi) for month in months)
+        # Eligibility depends on each month's own income (42 U.S.C. 1382(c)(1)).
+        # After a break, the first payment uses its own month (416.420(b)(1)).
+        continuous_income = np.ones(person.count, dtype=bool)
+        for month in months:
+            continuous_income &= ~ends_ssi(month, 0)
         # We also leave out students' wages, which have their own exclusion,
         # and a couple in which one spouse fails the citizenship condition
         # (issue 10481).
@@ -156,7 +178,10 @@ class ssi_in_kind_support_month(Variable):
             & ordinary_budget(months)
         )
         payment_month = (
-            known & (months_helped > 0) & (months_ended == months_helped) & ~ends_ssi(0)
+            known
+            & (months_helped > 0)
+            & (months_ended == months_helped)
+            & continuous_income
         )
 
         def year_total(name):
@@ -173,12 +198,14 @@ class ssi_in_kind_support_month(Variable):
                     shown = shown & ~(year_total(name) > 0)
             presumed, ends_ssi = _budget(person, last_year, parameters)
             for month in months_before:
-                shown = shown & person("is_ssi_eligible", month)
+                shown = shown & person("is_ssi_eligible", month) & ~ends_ssi(month, 0)
                 shown = shown & ~ended(month, presumed, ends_ssi)
                 if not entered[VALUE]:
                     value_used = year_total(VALUE) > 0
                     shown = shown & ~(helped(month) & value_used)
-            second_month = known & for_both(shown) & (months_ended == 0)
+            second_month = (
+                known & for_both(shown & continuous_income) & (months_ended == 0)
+            )
 
         return select(
             [second_month, payment_month],
