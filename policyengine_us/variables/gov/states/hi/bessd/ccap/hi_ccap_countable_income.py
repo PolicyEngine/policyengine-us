@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
+    family_members,
+)
 
 
 class hi_ccap_countable_income(Variable):
@@ -63,7 +66,7 @@ def annual_income_cents(spm_unit, period, parameters):
     year = period.this_year
     p = parameters(period).gov.states.hi.bessd.ccap
     # HAR 17-798.3-10(a) counts the income of the people in the family size.
-    family_member = person("hi_ccap_is_family_unit_member", year)
+    family_member = family_members(person, year, parameters)
     minor_student = (person("age", year) < p.age.minor_age_limit) & person(
         "is_full_time_student", year
     )

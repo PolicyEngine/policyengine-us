@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
+    family_members,
+)
 from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_countable_income import (
     annual_income_cents,
     within_monthly_limit,
@@ -51,7 +54,7 @@ class hi_ccap_income_eligible(Variable):
         p = parameters(period).gov.states.hi.bessd.ccap.age
         licensed = spm_unit.any(
             person("is_tax_unit_head_or_spouse", year)
-            & person("hi_ccap_is_family_unit_member", year)
+            & family_members(person, year, parameters)
             & person("is_licensed_foster_parent", period)
         )
         child_in_care = spm_unit.any(

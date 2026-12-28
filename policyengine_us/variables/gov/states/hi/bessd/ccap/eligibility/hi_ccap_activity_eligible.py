@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_dependent_parent import (
     PARENT_AGE_GAP,
 )
+from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
+    family_entered,
+    family_members,
+)
 
 
 class hi_ccap_activity_eligible(Variable):
@@ -21,37 +25,45 @@ class hi_ccap_activity_eligible(Variable):
 
     def formula_2021_08_06(spm_unit, period, parameters):
         caretakers = activity_caretakers(spm_unit, period.this_year, parameters)
-        dependents = dependent_caretakers(spm_unit, period.this_year)
+        dependents = dependent_caretakers(spm_unit, period.this_year, parameters)
         return activity_eligible(spm_unit, period, caretakers, dependents)
 
 
 def activity_caretakers(spm_unit, year, parameters):
-    # HAR 17-798.3-9(b)(3) and -15(1) test the same caretakers. Keep
-    # the original filers if no family member is a head or spouse.
+    # HAR 17-798.3-9(b)(3) and -15(1) test the same caretakers.
     person = spm_unit.members
-    filers = person("is_tax_unit_head_or_spouse", year)
-    family = person("hi_ccap_is_family_unit_member", year)
-    caretakers = filers & family
-    caretakers = where(spm_unit.project(spm_unit.any(caretakers)), caretakers, filers)
-    # While a child has an empty parent entry, a filer outside the family may
-    # be the second parent. In the Census supplements of 2023 to 2026, an idle
-    # filer less than 15 years from a working parent's age is the second
-    # parent in 924 homes and somebody else in 451. Keep testing that filer.
+    in_unit = person.spm_unit.any
     p = parameters(year).gov.states.hi.bessd.ccap.age
     age = person("age", year)
     child = age < p.protective_child_limit
-    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    filers = person("is_tax_unit_head_or_spouse", year)
+    family = family_members(person, year, parameters)
+    entered = family_entered(person, year)
     adult = family & ~child
-    unsettled = (spm_unit.sum(adult) == 1) & spm_unit.any(child & open_slot)
+    # Keep the original filers if no family member is a head or spouse. If the
+    # home entered such a family for a child, its adults are the caretakers.
+    others = where(entered & in_unit(child) & in_unit(adult), adult, filers)
+    caretakers = filers & family
+    caretakers = where(in_unit(caretakers), caretakers, others)
+    # While a child in care has an empty parent entry, a filer outside the
+    # family may be the second parent. In the Census supplements of 2023 to
+    # 2026, an idle filer less than 15 years from a working parent's age is
+    # the second parent in 924 homes and somebody else in 451. Keep testing
+    # that filer, unless the home entered its family.
+    in_care = child & (person("childcare_hours_per_week", year) > 0)
+    in_care = where(in_unit(in_care), in_care, child)
+    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    unsettled = (spm_unit.sum(adult) == 1) & spm_unit.any(in_care & open_slot)
     adult_age = spm_unit.project(spm_unit.max(where(adult, age, 0)))
     similar_age = abs(age - adult_age) < PARENT_AGE_GAP
-    return caretakers | (filers & spm_unit.project(unsettled) & similar_age)
+    possible_parent = filers & ~entered & similar_age
+    return caretakers | (possible_parent & spm_unit.project(unsettled))
 
 
-def dependent_caretakers(spm_unit, year):
+def dependent_caretakers(spm_unit, year, parameters):
     person = spm_unit.members
-    return person("hi_ccap_is_dependent_parent", year) & person(
-        "hi_ccap_is_family_unit_member", year
+    return person("hi_ccap_is_dependent_parent", year) & family_members(
+        person, year, parameters
     )
 
 
