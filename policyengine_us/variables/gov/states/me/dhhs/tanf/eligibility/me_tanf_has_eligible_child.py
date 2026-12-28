@@ -20,4 +20,4 @@ class me_tanf_has_eligible_child(Variable):
             age_limit.student,
             age_limit.non_student,
         )
-        return spm_unit.any(person("age", year) < limit)
+        return spm_unit.any(person("age_in_month", period) < limit)

@@ -6,18 +6,23 @@ brackets:
       2025-10-01: 1
   - threshold:
       2025-10-01: 14_913
+      2026-10-01: 15_350
     amount:
       2025-10-01: 2
   - threshold:
       2025-10-01: 29_825
+      2026-10-01: 30_700
     amount:
       2025-10-01: 3
   - threshold:
       2025-10-01: 44_738
+      2026-10-01: 46_050
     amount:
       2025-10-01: 4
+  # The FY2027 matrix prints four bands for this size, so .inf retires this bracket.
   - threshold:
       2025-10-01: 59_650
+      2026-10-01: .inf
     amount:
       2025-10-01: 5
 metadata:
@@ -29,3 +34,5 @@ metadata:
   reference:
     - title: Mississippi FY2026 benefit matrix, household size 9, page 3
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/MS_BenefitMatrix_Heat-Cool_2026.pdf#page=3
+    - title: Mississippi FY2027 LIHEAP State Plan, 2027 LIHEAP Benefit Matrix, household size 9
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=50

@@ -6,4 +6,6 @@ class medicaid_tax_dependent_exception_non_custodial_parent(Variable):
     entity = Person
     label = "Medicaid MAGI tax-dependent exception for a child claimed by a non-custodial parent"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.603#f_2_iii"
+    reference = (
+        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(f)(2)(iii)"
+    )

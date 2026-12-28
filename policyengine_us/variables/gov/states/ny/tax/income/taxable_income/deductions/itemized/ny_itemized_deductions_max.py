@@ -27,8 +27,8 @@ class ny_itemized_deductions_max(Variable):
     - NY-specific college tuition deduction addition per § 615(d)
     """
     adds = [
-        # Federal deductions that don't differ from pre-TCJA
-        "charitable_deduction",
+        # New York follows current federal rules with its own recipient exception.
+        "ny_charitable_deduction",
         # Federal interest components with NY's pre-TCJA mortgage interest
         "ny_interest_deduction",
         # NY-specific pre-TCJA versions

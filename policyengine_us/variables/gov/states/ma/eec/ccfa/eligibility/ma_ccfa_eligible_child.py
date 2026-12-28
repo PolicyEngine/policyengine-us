@@ -11,7 +11,7 @@ class ma_ccfa_eligible_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ma.eec.ccfa.age_threshold
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_disabled = person("is_disabled", period)
         age_limit = where(is_disabled, p.disabled_child, p.child)
         age_eligible = age < age_limit

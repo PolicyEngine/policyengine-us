@@ -1,0 +1,15 @@
+description: Massachusetts requires a claimant paid in an earlier benefit year to be paid wages of at least this multiple of that year's weekly benefit rate before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # Section 31: "not less than three times his weekly benefit rate for said
+  # previous benefit year." The multiple is older than 2026, but its start date
+  # is not verified. January 1, 2026 starts the model's coverage of this test.
+  2026-01-01: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: Massachusetts UI requalifying wage multiple of the prior weekly benefit rate
+  reference:
+    - title: Mass. Gen. Laws ch. 151A, § 31
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section31
