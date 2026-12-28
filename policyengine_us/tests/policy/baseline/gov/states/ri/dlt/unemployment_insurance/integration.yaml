@@ -37,3 +37,20 @@
     weeks_unemployed: 10
   output:
     ri_ui: 1_800
+# 2027 minimum wage of $17: the high quarter meets 200 * $17 = $3,400 exactly
+# and the base period is just above 400 * $17 = $6,800. floor(.0385 * ($3,400 + $1,150) / 2) =
+# floor($87.59) = $87, the 2027 minimum. MBA = floor(min(33% * $6,810, 26 * $87))
+# = $2,247. 10 - 1 waiting = 9; 9 * $87 = $783.
+- name: Rhode Island claimant at the 2027 wage minimums
+  period: 2027
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 3_400
+    ri_ui_second_high_quarter_wages: 1_150
+    ri_ui_base_period_wages: 6_810
+    weeks_unemployed: 10
+  output:
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 87
+    ri_ui_maximum_benefit_amount: 2_247
+    ri_ui: 783

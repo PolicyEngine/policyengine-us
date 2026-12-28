@@ -1,0 +1,17 @@
+description: Delaware provides Temporary Assistance for Needy Families to applicants without children from this month of pregnancy.
+
+# The sources don't say when this rule began. October 2011 is the first month for
+# which the model computes a Delaware grant.
+# Month nine stands in for the expected month of birth.
+values:
+  2011-10-01: 9
+
+metadata:
+  unit: month
+  period: month
+  label: Delaware TANF first eligible pregnancy month
+  reference:
+    - title: Delaware DHSS TANF eligibility guidance
+      href: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+    - title: Delaware Social Services Manual, section 3028.2
+      href: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=39

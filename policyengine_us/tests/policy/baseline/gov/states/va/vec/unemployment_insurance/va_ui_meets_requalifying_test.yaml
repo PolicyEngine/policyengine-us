@@ -1,0 +1,2181 @@
+# Va. Code § 60.2-614: a claimant paid in an earlier benefit year needs 30 days or
+# 240 hours of work for one covered employer since that year began, and then a total
+# or partial separation from that employer.
+#
+# Main history, used unless a case says otherwise. The earlier benefit year began on
+# Sunday, February 9, 2025 and paid benefits. The new claim takes effect 52 weeks
+# later, on Sunday, February 8, 2026, so its base period is October 2024 to September
+# 2025. Pay from before the earlier year can sit in all of October to December 2024
+# and in January 1 to February 8, 2025. Work from October 2025 on counts toward the
+# test but is outside the base period. All work is for covered Virginia employers and
+# is paid in the month it is done.
+#
+# The claimant was paid $12,000 in October to December 2024 and $6,000 from January 1
+# to February 7, 2025, and did the later work from October 2025 on. The two quarters
+# hold 18,000. Weekly benefit amount (WBA): ceil((18,000 - 3,000) / 50) - 1 = 299
+# steps above 112, so 411. Base-period wages of 18,000 are below 19,232.01, so 12
+# weeks and a maximum of 12 x 411 = 4,932. One week is the unpaid waiting week, so 10
+# weeks out of work pay 9 x 411 = 3,699.
+#
+# Cases 1 to 16, 19 and 23 to 28 use these wages. Cases 17, 18, 20, 21, 22, 29 and 30
+# state their own. Cases 31 to 34 repeat earlier claimants, with their wages. Cases 35,
+# 38 and 39 use these wages, and Cases 36 and 37 state their own.
+
+- name: Case 1, exactly 30 days, with fewer than 240 hours.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Thirty four-hour days from October to December 2025, then a layoff. 30 >= 30. No
+    # pay since the earlier year is entered, because the test has no wage amount.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 3_699
+
+- name: Case 2, one day and a hundredth of an hour short.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 29
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 239.99
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # 29 < 30 and 239.99 < 240. The model then sets every Virginia amount to zero.
+    va_ui_meets_requalifying_test: false
+    va_ui_monetarily_eligible: false
+    va_ui_weekly_benefit_amount: 0
+    va_ui: 0
+
+- name: Case 3, exactly 240 hours, on fewer than 30 days.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Twenty twelve-hour days. 240 >= 240.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 3_699
+
+- name: Case 4, more than 30 days, with fewer than 240 hours.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 45
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 180
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # 45 >= 30. Forty-five four-hour days.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 3_699
+
+- name: Case 5, more than 240 hours, on fewer than 30 days.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 25
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 250
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # 250 >= 240. Twenty-five ten-hour days.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 3_699
+
+- name: Case 6, more than both counts, marked both ways.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 60
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 480
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # 60 >= 30 and 480 >= 240. Either count is enough, and both together pass too.
+    # A claimant who was paid had a benefit year, so both history inputs are true in
+    # life.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 3_699
+
+- name: Case 7, enough days and hours in a job that goes on unchanged.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 225
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 56
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 280
+        va_ui_separated_from_requalifying_employer: false
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Five-hour shifts every Monday, Wednesday and Friday from October 1, 2025 to
+    # February 6, 2026, 56 in all, and the same shifts since, for $225 a week. 56 >= 30
+    # and 56 x 5 = 280 >= 240, but the claimant is not separated from the job.
+    va_ui_meets_requalifying_test: false
+    va_ui_monetarily_eligible: false
+    va_ui_weekly_benefit_amount: 0
+    va_ui: 0
+
+- name: Case 8, the same part-time job with its hours cut.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 150
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 56
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 280
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # The employer in Case 7 ends the Friday shift from February 8, 2026, a partial
+    # separation, which leaves $150 a week. 411 - (150 - 100) = 361, and 9 x 361 =
+    # 3,249.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 3_249
+
+- name: Case 9, a paid claimant with no work entered, marked both ways.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # A claimant who was paid had a benefit year, so both are true in life. 0 < 30 and 0
+    # < 240, and no separation is entered.
+    va_ui_meets_requalifying_test: false
+    va_ui_monetarily_eligible: false
+    va_ui_weekly_benefit_amount: 0
+    va_ui: 0
+
+- name: Case 10, a separation with no work entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # The claimant left work before the earlier year began and has done none since. That
+    # separation is not one that followed the work, so the entry is a mistake. 0 < 30
+    # and 0 < 240.
+    va_ui_meets_requalifying_test: false
+    va_ui_monetarily_eligible: false
+    va_ui_weekly_benefit_amount: 0
+    va_ui: 0
+
+- name: Case 11, a first claim, on the default history.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # No earlier benefit year, so no test.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 3_699
+
+- name: Case 12, an earlier year that paid nothing, no work since.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # The claimant served only the unpaid waiting week in the earlier year. The statute
+    # asks for work only after a year "during which he received benefits".
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 3_699
+
+- name: Case 13, an earlier year that paid nothing, enough work since.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 60
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 480
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # The claimant in Case 12 with work that would meet the test. There is no test, and
+    # the work does no harm.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 3_699
+
+- name: Case 14, pay and the earlier weekly amount do not count, paid year or not.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # A deliberately conflicting entry: $20,000 of pay with no days or hours. It checks
+    # only that the model does not read the pay inputs or the earlier weekly amount. The
+    # first claimant's earlier year paid benefits: 0 < 30 and 0 < 240. The second's paid
+    # nothing, so there is no test.
+    va_ui_meets_requalifying_test: [false, true]
+    va_ui_monetarily_eligible: [false, true]
+    va_ui_weekly_benefit_amount: [0, 411]
+    va_ui: [0, 3_699]
+
+- name: Case 15, two jobs that meet the test only when added up.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Employer A gave 20 days and 140 hours in October 2025 and employer B gave 20 days
+    # and 140 hours in November and December, each followed by a layoff. One job is
+    # entered: 20 < 30 and 140 < 240. The sum, 40 days and 280 hours, would pass.
+    va_ui_meets_requalifying_test: false
+    va_ui_monetarily_eligible: false
+    va_ui_weekly_benefit_amount: 0
+    va_ui: 0
+
+- name: Case 16, days just short and hours well short, not added together.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 29
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 116
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Twenty-nine four-hour days. 29 + 116 / 8 = 43.5 would pass 30, but days and hours
+    # do not add up. 29 < 30 and 116 < 240.
+    va_ui_meets_requalifying_test: false
+    va_ui_monetarily_eligible: false
+    va_ui_weekly_benefit_amount: 0
+    va_ui: 0
+
+- name: Case 17, $3,000 in two quarters, one cent below and exactly met.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_499.99
+        va_ui_base_period_wages: 2_999.99
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_500
+        va_ui_base_period_wages: 3_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # Each was paid 1,500 in October to December 2024 and the rest for 30 four-hour days
+    # in July to September 2025, then laid off. Both meet the new test. 2,999.99 <
+    # 3,000, so the first fails that minimum alone. The second gets the 112 WBA for 12
+    # weeks at most: 9 x 112 = 1,008, below 12 x 112 = 1,344.
+    va_ui_meets_requalifying_test: [true, true]
+    va_ui_monetarily_eligible: [false, true]
+    va_ui_weekly_benefit_amount: [0, 112]
+    va_ui: [0, 1_008]
+
+- name: Case 18, wages in one base-period quarter only.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 5_000
+        va_ui_second_high_quarter_wages: 0
+        va_ui_base_period_wages: 5_000
+        va_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Paid 5,000 in October to December 2024 and then for 30 four-hour days from October
+    # to December 2025, after the base period. 5,000 >= 3,000, but 1 < 2 quarters, so
+    # the claimant fails that test alone.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: false
+    va_ui_weekly_benefit_amount: 0
+    va_ui: 0
+
+- name: Case 19, work done after the new claim is filed.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 24
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # No work between February 9, 2025 and the new claim. Twenty-four ten-hour days from
+    # March 2 to April 2, 2026, then a layoff. weeks_unemployed holds only the 8 weeks
+    # after that: 7 x 411 = 2,877.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 411
+    va_ui: 2_877
+
+- name: Case 20, a claim on the July 2026 benefit table.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 8
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # The earlier year began Sunday, August 31, 2025. The new claim takes effect Sunday,
+    # August 30, 2026, on the base period April 2025 to March 2026: 12,000 in April to
+    # June 2025 and 6,000 in July and August 2025. Thirty four-hour days in April to
+    # June 2026, then a layoff. WBA = 160 + 299 = 459, and 7 x 459 = 3,213.
+    va_ui_meets_requalifying_test: true
+    va_ui_monetarily_eligible: true
+    va_ui_weekly_benefit_amount: 459
+    va_ui: 3_213
+
+- name: Case 21, carry-over only, the history stays the same in 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: {2026: 8}
+        va_ui_high_quarter_wages: {2026: 12_000, 2027: 12_000}
+        va_ui_second_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        va_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        va_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: {2026: 30}
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: {2026: 120}
+        va_ui_separated_from_requalifying_employer: {2026: true}
+      person2:
+        va_ui_claim_effective_month: {2026: 8}
+        va_ui_high_quarter_wages: {2026: 12_000, 2027: 12_000}
+        va_ui_second_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        va_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        va_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: {2026: 29}
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: {2026: 239.99}
+        va_ui_separated_from_requalifying_employer: {2026: true}
+      person3:
+        va_ui_claim_effective_month: {2026: 8}
+        va_ui_high_quarter_wages: {2026: 12_000, 2027: 12_000}
+        va_ui_second_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        va_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        va_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: {2026: 30}
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: {2026: 120}
+        va_ui_separated_from_requalifying_employer: {2026: true}
+      person4:
+        va_ui_claim_effective_month: {2026: 8}
+        va_ui_high_quarter_wages: {2026: 12_000, 2027: 12_000}
+        va_ui_second_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        va_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        va_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 8, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: {2026: 29}
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: {2026: 239.99}
+        va_ui_separated_from_requalifying_employer: {2026: true}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: VA, 2027: VA}
+  output:
+    # This checks only how entered values carry over. The claimant in Case 20 and one
+    # who fell short claim 6 weeks in 2027. The wages are entered again, and the work is
+    # not. Had the hours grown with incomes, the second would pass. 2027 carries the
+    # July 2026 table, and the model charges a new waiting week: 5 x 459 = 2,295. The
+    # last two are the same claimants with the earlier year marked in both inputs.
+    unemployment_insurance_has_prior_benefit_year: [false, false, true, true]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true, true]
+    va_ui_days_worked_for_one_employer_since_prior_benefit_year: [30, 29, 30, 29]
+    va_ui_hours_worked_for_one_employer_since_prior_benefit_year:
+      - 120
+      - 239.99
+      - 120
+      - 239.99
+    va_ui_separated_from_requalifying_employer: [true, true, true, true]
+    va_ui_meets_requalifying_test: [true, false, true, false]
+    va_ui_monetarily_eligible: [true, false, true, false]
+    va_ui_weekly_benefit_amount: [459, 0, 459, 0]
+    va_ui: [2_295, 0, 2_295, 0]
+
+- name: Case 22, claimants who fall short in 2026 and work on into 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: {2026: 8}
+        va_ui_high_quarter_wages: {2026: 12_000, 2027: 12_000}
+        va_ui_second_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        va_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        va_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 0, 2027: 6}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year:
+          2026: 19
+          2027: 24
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year:
+          2026: 190
+          2027: 240
+        va_ui_separated_from_requalifying_employer: {2026: false, 2027: true}
+      person2:
+        va_ui_claim_effective_month: {2026: 8}
+        va_ui_high_quarter_wages: {2026: 12_000, 2027: 12_000}
+        va_ui_second_high_quarter_wages: {2026: 6_000, 2027: 6_000}
+        va_ui_base_period_wages: {2026: 18_000, 2027: 18_000}
+        va_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 0, 2027: 6}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year:
+          2026: 19
+          2027: 23
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year:
+          2026: 190
+          2027: 230
+        va_ui_separated_from_requalifying_employer: {2026: false, 2027: true}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: VA, 2027: VA}
+  output:
+    # The wages, claim dates and earlier year of Case 20, with no work from September
+    # 2025 until December 7, 2026. Each works ten hours every weekday from December 7
+    # except January 1, 19 days by December 31. The first is laid off after 5 more on
+    # January 8, 2027: 240 >= 240. The second is laid off after 4 more: 23 < 30 and 230
+    # < 240. The 6 weeks in 2027 follow the layoff: 5 x 459 = 2,295.
+    va_ui_meets_requalifying_test: [true, false]
+    va_ui_monetarily_eligible: [true, false]
+    va_ui_weekly_benefit_amount: [459, 0]
+    va_ui: [2_295, 0]
+
+- name: Case 23, three claimants in one household.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 29
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 116
+        va_ui_separated_from_requalifying_employer: true
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 60
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 480
+        va_ui_separated_from_requalifying_employer: true
+      person3:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # The claimants in Cases 16, 6 and 11. Each is tested alone.
+    va_ui_meets_requalifying_test: [false, true, true]
+    va_ui_monetarily_eligible: [false, true, true]
+    va_ui_weekly_benefit_amount: [0, 411, 411]
+    va_ui: [0, 3_699, 3_699]
+
+- name: Case 24, a household outside Virginia.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    # The claimant in Case 1 in Maryland. Virginia benefits go only to Virginia
+    # households in the model.
+    va_ui_meets_requalifying_test: false
+    va_ui_monetarily_eligible: false
+    va_ui_weekly_benefit_amount: 0
+    va_ui: 0
+
+- name: Case 25, only one of the two counts entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_separated_from_requalifying_employer: true
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # The claimants in Cases 1 and 3, each leaving the count that falls short blank. 30
+    # >= 30, and 240 >= 240.
+    va_ui_meets_requalifying_test: [true, true]
+    va_ui_monetarily_eligible: [true, true]
+    va_ui_weekly_benefit_amount: [411, 411]
+    va_ui: [3_699, 3_699]
+
+- name: Case 26, one count met in a job that goes on unchanged.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 180
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 56
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 224
+        va_ui_separated_from_requalifying_employer: false
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 28
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 280
+        va_ui_separated_from_requalifying_employer: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # The first works the shifts of Case 7 for four hours each: 56 >= 30, and 224 < 240.
+    # The second works ten hours every Monday and Thursday from November 3, 2025 to
+    # February 5, 2026, and the same since: 28 < 30, and 280 >= 240. Neither is
+    # separated from the job.
+    va_ui_meets_requalifying_test: [false, false]
+    va_ui_monetarily_eligible: [false, false]
+    va_ui_weekly_benefit_amount: [0, 0]
+    va_ui: [0, 0]
+
+- name: Case 27, an earlier year that paid nothing, every other mix of work.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+        va_ui_separated_from_requalifying_employer: true
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person3:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+        va_ui_separated_from_requalifying_employer: true
+      person4:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 180
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 56
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 224
+        va_ui_separated_from_requalifying_employer: false
+      person5:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 28
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 280
+        va_ui_separated_from_requalifying_employer: false
+      person6:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 225
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 56
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 280
+        va_ui_separated_from_requalifying_employer: false
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: VA
+  output:
+    # The work of Cases 15, 1, 3, 26 (both claimants) and 7. There is no test, so all
+    # six pass. The last three still work: 411 - (180 - 100) = 331, 411 - (300 - 100) =
+    # 211 and 411 - (225 - 100) = 286, each for 9 weeks.
+    va_ui_meets_requalifying_test: [true, true, true, true, true, true]
+    va_ui_monetarily_eligible: [true, true, true, true, true, true]
+    va_ui_weekly_benefit_amount: [411, 411, 411, 411, 411, 411]
+    va_ui: [3_699, 3_699, 3_699, 2_979, 1_899, 2_574]
+
+- name: Case 28, enough work with the separation left blank.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # The claimant in Case 1, marked as paid in one input and in both, with the layoff
+    # not entered. 30 >= 30, but the separation is false until it is entered, even with
+    # no weekly earnings.
+    va_ui_meets_requalifying_test: [false, false]
+    va_ui_monetarily_eligible: [false, false]
+    va_ui_weekly_benefit_amount: [0, 0]
+    va_ui: [0, 0]
+
+- name: Case 29, a paid earlier year, the weekly and yearly maximums and earnings.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 25_000
+        va_ui_second_high_quarter_wages: 20_000
+        va_ui_base_period_wages: 65_000
+        va_ui_quarters_with_wages: 4
+        weeks_unemployed: 28
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 960
+        va_ui_separated_from_requalifying_employer: true
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person3:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 8_030
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 14_030
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 332.25
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person4:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 25_000
+        va_ui_second_high_quarter_wages: 20_000
+        va_ui_base_period_wages: 65_000
+        va_ui_quarters_with_wages: 4
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 960
+        va_ui_separated_from_requalifying_employer: true
+      person5:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person6:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 8_030
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 14_030
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 332.25
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: VA
+  output:
+    # Three claimants, marked as paid in one input and then in both. All were paid for
+    # work until February 7, 2025, and their benefit year began February 9.
+    # The first was paid 12,000 in October to December 2024 and 8,000 from January 1 to
+    # February 7, 2025, then 20,000 in April to June and 25,000 in July to September
+    # for 120 eight-hour days, before a layoff on September 30. 45,000 is in the top
+    # row, so WBA = 430. 65,000 of base-period wages gives 26 weeks: 27 x 430 = 11,610,
+    # above the maximum of 26 x 430 = 11,180.
+    # The second is the claimant in Case 1, out of work for 14 weeks: 13 x 411 = 5,343,
+    # above the maximum of 12 x 411 = 4,932.
+    # The third was paid 8,030 and 6,000 in the quarters of the main history, did the
+    # work of Case 1, and has a new part-time job of 22.15 hours a week at $15. WBA =
+    # 112 + ceil((14,030 - 3,000) / 50) - 1 = 112 + 220 = 332. Earnings of 332.25 are
+    # above the WBA but below 332 + 100. 332.25 - 100 = 232.25, rounded up to 233, and
+    # 9 x (332 - 233) = 891.
+    va_ui_meets_requalifying_test: [true, true, true, true, true, true]
+    va_ui_monetarily_eligible: [true, true, true, true, true, true]
+    va_ui_weekly_benefit_amount: [430, 411, 332, 430, 411, 332]
+    va_ui: [11_180, 4_932, 891, 11_180, 4_932, 891]
+
+- name: Case 30, the same three claimants after an earlier year that paid nothing.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 25_000
+        va_ui_second_high_quarter_wages: 20_000
+        va_ui_base_period_wages: 65_000
+        va_ui_quarters_with_wages: 4
+        weeks_unemployed: 28
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 960
+        va_ui_separated_from_requalifying_employer: true
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person3:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 8_030
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 14_030
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 332.25
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # The three claimants of Case 29, whose earlier year paid nothing. There is no
+    # test, and the amounts are the same.
+    va_ui_meets_requalifying_test: [true, true, true]
+    va_ui_monetarily_eligible: [true, true, true]
+    va_ui_weekly_benefit_amount: [430, 411, 332]
+    va_ui: [11_180, 4_932, 891]
+
+- name: Case 31, claimants above again, with the earlier year marked in both inputs.
+  period: 2026
+  input:
+    people:
+      person1: # Case 2
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 29
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 239.99
+        va_ui_separated_from_requalifying_employer: true
+      person2: # Case 3
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+        va_ui_separated_from_requalifying_employer: true
+      person3: # Case 4
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 45
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 180
+        va_ui_separated_from_requalifying_employer: true
+      person4: # Case 5
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 25
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 250
+        va_ui_separated_from_requalifying_employer: true
+      person5: # Case 7
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 225
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 56
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 280
+        va_ui_separated_from_requalifying_employer: false
+      person6: # Case 10
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person7: # Case 17, person1
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_499.99
+        va_ui_base_period_wages: 2_999.99
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person8: # Case 17, person2
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_500
+        va_ui_base_period_wages: 3_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person9: # Case 18
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 5_000
+        va_ui_second_high_quarter_wages: 0
+        va_ui_base_period_wages: 5_000
+        va_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person10: # Case 20
+        va_ui_claim_effective_month: 8
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person11: # Case 25, person1
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_separated_from_requalifying_employer: true
+      person12: # Case 25, person2
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+        state_code: VA
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # the earlier year marked in both inputs. The result is the same.
+    va_ui_meets_requalifying_test:
+      - false # Case 2
+      - true # Case 3
+      - true # Case 4
+      - true # Case 5
+      - false # Case 7
+      - false # Case 10
+      - true # Case 17, person1
+      - true # Case 17, person2
+      - true # Case 18
+      - true # Case 20
+      - true # Case 25, person1
+      - true # Case 25, person2
+    va_ui_monetarily_eligible:
+      - false # Case 2
+      - true # Case 3
+      - true # Case 4
+      - true # Case 5
+      - false # Case 7
+      - false # Case 10
+      - false # Case 17, person1
+      - true # Case 17, person2
+      - false # Case 18
+      - true # Case 20
+      - true # Case 25, person1
+      - true # Case 25, person2
+    va_ui:
+      - 0 # Case 2
+      - 3_699 # Case 3
+      - 3_699 # Case 4
+      - 3_699 # Case 5
+      - 0 # Case 7
+      - 0 # Case 10
+      - 0 # Case 17, person1
+      - 1_008 # Case 17, person2
+      - 0 # Case 18
+      - 3_213 # Case 20
+      - 3_699 # Case 25, person1
+      - 3_699 # Case 25, person2
+
+- name: Case 32, claimants above again, with the earlier year marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # Case 14, person1
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
+        unemployment_insurance_wages_since_prior_benefit_year: 20_000
+    households:
+      household:
+        members:
+          - person1
+        state_code: VA
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # the earlier year marked only as paid. The result is the same.
+    va_ui_meets_requalifying_test:
+      - false # Case 14, person1
+    va_ui_monetarily_eligible:
+      - false # Case 14, person1
+    va_ui:
+      - 0 # Case 14, person1
+
+- name: Case 33, claimants above again, with an earlier year that paid nothing.
+  period: 2026
+  input:
+    people:
+      person1: # Case 17, person1
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_499.99
+        va_ui_base_period_wages: 2_999.99
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person2: # Case 17, person2
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_500
+        va_ui_base_period_wages: 3_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person3: # Case 18
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 5_000
+        va_ui_second_high_quarter_wages: 0
+        va_ui_base_period_wages: 5_000
+        va_ui_quarters_with_wages: 1
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+      person4: # Case 20
+        va_ui_claim_effective_month: 8
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+        state_code: VA
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # an earlier year that paid nothing. The result is the same.
+    va_ui_meets_requalifying_test:
+      - true # Case 17, person1
+      - true # Case 17, person2
+      - true # Case 18
+      - true # Case 20
+    va_ui_monetarily_eligible:
+      - false # Case 17, person1
+      - true # Case 17, person2
+      - false # Case 18
+      - true # Case 20
+    va_ui:
+      - 0 # Case 17, person1
+      - 1_008 # Case 17, person2
+      - 0 # Case 18
+      - 3_213 # Case 20
+
+- name: Case 34, claimants above again, with no earlier year marked.
+  period: 2026
+  input:
+    people:
+      person1: # Case 1
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+        va_ui_separated_from_requalifying_employer: true
+    households:
+      household:
+        members:
+          - person1
+        state_code: VA
+  output:
+    # The claimant of Case 1 with no earlier year marked. va_ui says to leave the work
+    # blank then. Entered anyway, it changes nothing.
+    va_ui_meets_requalifying_test:
+      - true # Case 1
+    va_ui_monetarily_eligible:
+      - true # Case 1
+    va_ui:
+      - 3_699 # Case 1
+
+- name: Case 35, pay and the earlier weekly amount do not replace the work.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        unemployment_insurance_wages_since_prior_benefit_year: 2_100
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 1_800
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person3:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_600
+        unemployment_insurance_wages_since_prior_benefit_year: 3_600
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+      person4:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 180
+        va_ui_separated_from_requalifying_employer: false
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 1_800
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person5:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.85
+        unemployment_insurance_wages_since_prior_benefit_year: 3_599.85
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 29
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 239.99
+      person6:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        unemployment_insurance_wages_since_prior_benefit_year: 2_100
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+      person7:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 1_800
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person8:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_600
+        unemployment_insurance_wages_since_prior_benefit_year: 3_600
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+      person9:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 180
+        va_ui_separated_from_requalifying_employer: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_800
+        unemployment_insurance_wages_since_prior_benefit_year: 1_800
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person10:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.85
+        unemployment_insurance_wages_since_prior_benefit_year: 3_599.85
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 29
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 239.99
+      person11:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: false
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        unemployment_insurance_wages_since_prior_benefit_year: 2_100
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+        state_code: VA
+  output:
+    # Unlike Case 14, each claimant has work, and pay for it at $15 an hour. The earlier
+    # weekly amount was $378. Marked both ways and then only as paid: the 20 seven-hour
+    # days of Case 15, then a layoff; the 30 four-hour days of Case 1, then a layoff;
+    # the 20 twelve-hour days of Case 3, then a layoff; 30 four-hour days in a job that
+    # goes on, for $180 a week; and the work of Case 2, then a layoff. The first has a
+    # new job that pays $120 a week, and the third and fifth one that pays $300: 9 x
+    # (411 - (300 - 100)) = 1,899. The last claimant is the first with no earlier year
+    # marked and no separation, an incomplete entry, so there is no test: 9 x (411 -
+    # (120 - 100)) = 3,519.
+    va_ui_meets_requalifying_test:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - true
+      - true
+      - false
+      - false
+      - true
+    va_ui_monetarily_eligible:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - true
+      - true
+      - false
+      - false
+      - true
+    va_ui: [0, 3_699, 1_899, 0, 0, 0, 3_699, 1_899, 0, 0, 3_519]
+
+- name: Case 36, returning claimants, partial benefits and the July maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 19_232.01
+        va_ui_quarters_with_wages: 3
+        weeks_unemployed: 16
+        va_ui_gross_weekly_earnings: 150
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person2:
+        va_ui_claim_effective_month: 8
+        va_ui_high_quarter_wages: 25_000
+        va_ui_second_high_quarter_wages: 20_000
+        va_ui_base_period_wages: 45_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person3:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 19_232.01
+        va_ui_quarters_with_wages: 3
+        weeks_unemployed: 16
+        va_ui_gross_weekly_earnings: 150
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person4:
+        va_ui_claim_effective_month: 8
+        va_ui_high_quarter_wages: 25_000
+        va_ui_second_high_quarter_wages: 20_000
+        va_ui_base_period_wages: 45_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person5:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 19_232.01
+        va_ui_quarters_with_wages: 3
+        weeks_unemployed: 16
+        va_ui_gross_weekly_earnings: 150
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person6:
+        va_ui_claim_effective_month: 8
+        va_ui_high_quarter_wages: 25_000
+        va_ui_second_high_quarter_wages: 20_000
+        va_ui_base_period_wages: 45_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 8
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: VA
+  output:
+    # Two claimants, after an earlier year marked unpaid, then both ways, then only as
+    # paid. The first is the claimant in Case 1 with $1,232.01 more, paid in April to
+    # June 2025. 19,232.01 is the least that gives 13 weeks, so the maximum is 13 x 411
+    # = 5,343. A new job pays $150 a week: 411 - (150 - 100) = 361, and 15 x 361 = 5,415
+    # is held to 5,343. The maximum is in dollars: 13 weeks at 361 would be 4,693. The
+    # second has the dates and work of Case 20, and was paid 25,000 in April to June
+    # 2025 and 20,000 from July 1 to August 30, 2025. 45,000 is in the top row of the
+    # July table: 7 x 478 = 3,346, below the maximum of 26 x 478 = 12,428.
+    va_ui_meets_requalifying_test: [true, true, true, true, true, true]
+    va_ui_weekly_benefit_amount: [411, 478, 411, 478, 411, 478]
+    va_ui_max_weeks: [13, 26, 13, 26, 13, 26]
+    va_ui_maximum_benefit_amount: [5_343, 12_428, 5_343, 12_428, 5_343, 12_428]
+    va_ui_weekly_payable: [361, 478, 361, 478, 361, 478]
+    va_ui: [5_343, 3_346, 5_343, 3_346, 5_343, 3_346]
+
+- name: Case 37, returning claimants, three quarters of wages, and cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_499.99
+        va_ui_base_period_wages: 3_999.99
+        va_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000.01
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000.01
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 75
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person3:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_499.99
+        va_ui_base_period_wages: 3_999.99
+        va_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person4:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000.01
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000.01
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 75
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person5:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_499.99
+        va_ui_base_period_wages: 3_999.99
+        va_ui_quarters_with_wages: 3
+        weeks_unemployed: 10
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+      person6:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000.01
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000.01
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 75
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 30
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 120
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: VA
+  output:
+    # Two claimants, after an earlier year marked unpaid, then both ways, then only as
+    # paid. The first is the first claimant in Case 17 with $1,000 more, paid from
+    # January 1 to February 7, 2025. The three quarters hold 3,999.99, but the highest
+    # two hold 2,999.99, below 3,000. The second is the claimant in Case 1 with one cent
+    # more in October to December 2024. The two quarters hold 18,000.01: ceil((18,000.01
+    # - 3,000) / 50) - 1 = 300 steps, so 412. A new job pays $75 a week, which is within
+    # the $100 that takes nothing off: 9 x 412 = 3,708, below 12 x 412 = 4,944.
+    va_ui_meets_requalifying_test: [true, true, true, true, true, true]
+    va_ui_monetarily_eligible: [false, true, false, true, false, true]
+    va_ui_weekly_benefit_amount: [0, 412, 0, 412, 0, 412]
+    va_ui_max_weeks: [0, 12, 0, 12, 0, 12]
+    va_ui_weekly_payable: [0, 412, 0, 412, 0, 412]
+    va_ui: [0, 3_708, 0, 3_708, 0, 3_708]
+
+- name: Case 38, pay and a separation with the days, the hours or both left blank.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        unemployment_insurance_wages_since_prior_benefit_year: 2_100
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        unemployment_insurance_wages_since_prior_benefit_year: 2_100
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+      person3:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        unemployment_insurance_wages_since_prior_benefit_year: 2_100
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+      person4:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        unemployment_insurance_wages_since_prior_benefit_year: 2_100
+      person5:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        unemployment_insurance_wages_since_prior_benefit_year: 2_100
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+      person6:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        unemployment_insurance_wages_since_prior_benefit_year: 2_100
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: VA
+  output:
+    # Incomplete entries for the first claimant in Case 35, who worked 20 days and 140
+    # hours for $2,100 and was laid off: neither count entered, then only the days, then
+    # only the hours. The earlier year is marked both ways, then only as paid. A blank
+    # count is 0, and pay does not fill it in: 0 < 30 and 0 < 240, 20 < 30 and 0 < 240,
+    # and 0 < 30 and 140 < 240.
+    va_ui_meets_requalifying_test: [false, false, false, false, false, false]
+    va_ui_monetarily_eligible: [false, false, false, false, false, false]
+    va_ui_weekly_benefit_amount: [0, 0, 0, 0, 0, 0]
+    va_ui: [0, 0, 0, 0, 0, 0]
+
+- name: Case 39, high pay and weekly earnings do not make up for days or hours.
+  period: 2026
+  input:
+    people:
+      person1:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+        unemployment_insurance_wages_since_prior_benefit_year: 4_200
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+      person2:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+        unemployment_insurance_wages_since_prior_benefit_year: 4_200
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+      person3:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+        unemployment_insurance_wages_since_prior_benefit_year: 4_200
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+      person4:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+      person5:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_200
+        unemployment_insurance_wages_since_prior_benefit_year: 7_200
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 24
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+      person6:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+        unemployment_insurance_wages_since_prior_benefit_year: 4_200
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+      person7:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+        unemployment_insurance_wages_since_prior_benefit_year: 4_200
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 140
+      person8:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+        unemployment_insurance_wages_since_prior_benefit_year: 4_200
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+      person9:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 300
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 20
+      person10:
+        va_ui_claim_effective_month: 2
+        va_ui_high_quarter_wages: 12_000
+        va_ui_second_high_quarter_wages: 6_000
+        va_ui_base_period_wages: 18_000
+        va_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        va_ui_gross_weekly_earnings: 120
+        va_ui_separated_from_requalifying_employer: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 378
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_200
+        unemployment_insurance_wages_since_prior_benefit_year: 7_200
+        va_ui_days_worked_for_one_employer_since_prior_benefit_year: 24
+        va_ui_hours_worked_for_one_employer_since_prior_benefit_year: 240
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+        state_code: VA
+  output:
+    # Five claimants marked both ways, then the same five only as paid. Each of the
+    # first four worked 20 days and 140 hours for one employer in October 2025, at $30
+    # an hour, for $4,200, and was laid off. That is more than 10 x the earlier weekly
+    # amount of 378, but the test has no wage amount: 20 < 30 and 140 < 240. The second
+    # has a new job at $300 a week, and 300 is not a count of hours. The third and
+    # fourth have that job too, but are incomplete entries, the third with no hours
+    # entered and the fourth with no hours or pay. A blank count is 0. The fifth worked
+    # 24 ten-hour days from October to December 2025, was laid off, and has a new job at
+    # $120 a week: 240 >= 240, and 9 x (411 - (120 - 100)) = 3,519.
+    va_ui_meets_requalifying_test:
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+    va_ui_monetarily_eligible:
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+    va_ui_weekly_benefit_amount: [0, 0, 0, 0, 411, 0, 0, 0, 0, 411]
+    va_ui: [0, 0, 0, 0, 3_519, 0, 0, 0, 0, 3_519]

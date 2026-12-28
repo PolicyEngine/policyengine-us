@@ -9,6 +9,7 @@ values:
   2024-01-01: 14_300
   2025-01-01: 14_800
   2026-01-01: 15_400
+  2027-01-01: 16_100
 
 metadata:
   period: year
@@ -21,3 +22,5 @@ metadata:
       href: https://labor.vermont.gov/sites/labor/files/doc_library/1-19-C101-Bulletin.pdf#page=1
     - title: Vermont Department of Labor, Quarterly Reporting and Taxable Wage Information (taxable wage base by year from 2020)
       href: https://labor.vermont.gov/unemployment-insurance/ui-employers/quarterly-reporting-taxable-wage-information
+    - title: Vermont Department of Labor, release on the 2027 unemployment insurance taxable wage base (November 9, 2026)
+      href: https://labor.vermont.gov/press-release/vermont-department-labor-announces-unemployment-insurance-taxable-wage-base-2027

@@ -9,16 +9,16 @@ from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium impor
 STATE_MARKETPLACE_PREMIUM_SUBSIDIES = (
     "assigned_ca_premium_subsidy",
     "assigned_co_premium_assistance",
-    "ct_covered_connecticut",
+    "assigned_ct_covered_connecticut",
     "assigned_ct_temporary_premium_assistance",
-    "ma_connector_care",
-    "md_premium_assistance",
-    "nj_njhps",
+    "assigned_ma_connector_care",
+    "assigned_md_premium_assistance",
+    "assigned_nj_njhps",
     "assigned_nm_premium_assistance",
     "assigned_nm_puente_health_premium_assistance",
     "assigned_ri_rimap",
-    "vt_premium_assistance",
-    "wa_cascade_care_savings",
+    "assigned_vt_premium_assistance",
+    "assigned_wa_cascade_care_savings",
 )
 
 

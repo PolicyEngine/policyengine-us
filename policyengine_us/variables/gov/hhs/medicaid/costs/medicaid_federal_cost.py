@@ -12,7 +12,7 @@ class medicaid_federal_cost(Variable):
     unit = USD
     definition_period = YEAR
     reference = "https://uscode.house.gov/us/usc/t42/s1396b/"
-    defined_for = "medicaid_enrolled"
+    defined_for = "medicaid_enrolled_for_any_month"
 
     def formula(person, period, parameters):
         return person("medicaid_cost", period) * person(

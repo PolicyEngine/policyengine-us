@@ -61,9 +61,6 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
     "ut_ctc": {
         "reforms/states/ut/ut_refundable_eitc.py",
     },
-    "ut_eitc": {
-        "reforms/states/ut/child_poverty_eitc/ut_fully_refundable_eitc_reform.py",
-    },
     "ut_retirement_credit": {
         "reforms/states/ut/ut_refundable_eitc.py",
     },

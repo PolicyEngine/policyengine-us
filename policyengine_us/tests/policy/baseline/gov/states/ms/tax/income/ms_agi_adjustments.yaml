@@ -8,3 +8,23 @@
     health_savings_account_ald: 150
   output:
     ms_agi_adjustments: 500
+
+- name: Alimony paid under a 2018 divorce comes off Mississippi income
+  period: 2025
+  input:
+    state_code: MS
+    alimony_expense: 12_000
+    divorce_year: 2018
+  output:
+    # Line 53: deductible to the extent the federal return allows.
+    ms_agi_adjustments: 12_000
+
+- name: Alimony paid under a 2019 divorce does not come off Mississippi income
+  period: 2025
+  input:
+    state_code: MS
+    alimony_expense: 12_000
+    divorce_year: 2019
+  output:
+    # Not deductible on the federal return, so not on line 53.
+    ms_agi_adjustments: 0
