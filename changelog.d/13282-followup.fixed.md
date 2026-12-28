@@ -1,0 +1,5 @@
+Connecticut and Maine unemployment insurance now stop the children's allowance when the first claim ends if the filers have separate marital units and every child's two distinct parent IDs exclude the second filer. For sisters or roommates claiming 10 and 26 weeks in 2026, the one-child total falls from $18,390 to $18,150 in Connecticut and from $14,225 to $13,825 in Maine. With three children it falls from $19,170 to $18,450 and from $15,475 to $14,275, respectively. Connecticut's total for a sister with a $1,300 claim falls from $6,690 to $6,450.
+
+Connecticut now counts a nonworking spouse only in a couple. The total for unmarried parents with a pregnant or disabled first claimant falls from $18,630 to $18,390. With a sister who has no wages or claim and a mother claiming 26 weeks, it falls from $13,780 to $13,390.
+
+Parents and stepparents keep the one-child totals of $18,390 and $14,225. Without marital units, the model can infer a couple from the adults' ages on one return. With a missing or repeated parent ID, the second filer can still be a parent. Both cases keep the same children's allowance.
