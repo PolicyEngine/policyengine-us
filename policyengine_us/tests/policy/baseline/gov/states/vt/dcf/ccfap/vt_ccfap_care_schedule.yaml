@@ -154,3 +154,53 @@
   output:
     # 5 * 10.1 = 50.5 hours > 50 = extended care
     vt_ccfap_care_schedule: [EXTENDED_CARE]
+
+- name: Mixed schedules in two households at the part-time and extended care limits
+  period: 2026-01
+  input:
+    people:
+      weekly:
+        childcare_hours_per_week: 35
+      below_25:
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 4.998
+      at_25:
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 5
+      above_25:
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 5.002
+      both:
+        childcare_hours_per_week: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+      below_50:
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 9.998
+      at_50:
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 10
+      above_50:
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 10.002
+    households:
+      first:
+        members: [weekly, below_25, at_25, above_25]
+        state_code: VT
+      second:
+        members: [both, below_50, at_50, above_50]
+        state_code: VT
+  output:
+    # CCFAP I B 3: up to 25 hours is part time and over 50 is extended.
+    # First: 35 weekly, then 5 x (4.998, 5, 5.002) = 24.99, 25, 25.01.
+    # Second: 20 weekly overrides 5 x 7, then 5 x (9.998, 10, 10.002)
+    # = 49.99, 50, 50.01.
+    vt_ccfap_care_schedule:
+      - FULL_TIME
+      - PART_TIME
+      - PART_TIME
+      - FULL_TIME
+      - PART_TIME
+      - FULL_TIME
+      - FULL_TIME
+      - EXTENDED_CARE

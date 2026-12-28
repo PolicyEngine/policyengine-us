@@ -7,8 +7,8 @@ class ks_ui_maximum_benefit_amount(Variable):
     weekly benefit amount times the maximum weeks, with any fraction of a
     dollar dropped (K.S.A. 44-704(g) and (j)).
 
-    A claimant who falls short of ks_ui_meets_requalifying_test loses some
-    wages (44-705(e)), so that claim uses ks_ui_base_period_wages_after_removal
+    A claimant who falls short of ks_ui_meets_requalifying_test can lose wages
+    (44-705(e)), so that claim uses ks_ui_base_period_wages_after_removal
     and the weekly benefit amount those wages give.
     """
 
