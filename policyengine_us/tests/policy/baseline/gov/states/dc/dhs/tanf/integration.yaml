@@ -4056,6 +4056,283 @@
   output:
     dc_tanf: 6048
 
+# The second dependent outside the grant raises the allowance to $629.
+# Wages above $719 reduce the child's $504 or the couple's $629 grant.
+- name: Case 143, Parent and second child on SSI with $700 monthly wages, counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8400}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+  output:
+    dc_tanf: 6048
+
+- name: Case 144, Parent and second child on SSI with $700 monthly wages, counts, beside a parent reporting parenthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8400}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+      neighbor: {age: {2026: 37}, is_parent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+      nearby_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+      nearby_spm_units: {members: [neighbor, dependent]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+      nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    dc_tanf: [6048, 7548]
+
+- name: Case 145, Parent and second child on SSI with $718.99 monthly wages, counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8627.88}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+  output:
+    dc_tanf: 6048
+
+- name: Case 146, Parent and second child on SSI with $718.99 monthly wages, counts, beside a parent reporting parenthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8627.88}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+      neighbor: {age: {2026: 37}, is_parent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+      nearby_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+      nearby_spm_units: {members: [neighbor, dependent]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+      nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    dc_tanf: [6048, 7548]
+
+- name: Case 147, Parent and second child on SSI with $719 monthly wages, counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8628}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+  output:
+    dc_tanf: 6048
+
+- name: Case 148, Parent and second child on SSI with $719 monthly wages, counts, beside a parent reporting parenthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8628}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+      neighbor: {age: {2026: 37}, is_parent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+      nearby_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+      nearby_spm_units: {members: [neighbor, dependent]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+      nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    dc_tanf: [6048, 7548]
+
+- name: Case 149, Parent and second child on SSI with $719.01 monthly wages, counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8628.12}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+  output:
+    dc_tanf: 6047.88
+
+- name: Case 150, Parent and second child on SSI with $719.01 monthly wages, counts, beside a parent reporting parenthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8628.12}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+      neighbor: {age: {2026: 37}, is_parent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+      nearby_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+      nearby_spm_units: {members: [neighbor, dependent]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+      nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    dc_tanf: [6047.88, 7548]
+
+- name: Case 151, Parent and second child on SSI with $1100 monthly wages, counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 13200}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+  output:
+    dc_tanf: 1476
+
+- name: Case 152, Parent and second child on SSI with $1100 monthly wages, counts, beside a parent reporting parenthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 13200}, own_children_in_household: {2026: 2}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+      neighbor: {age: {2026: 37}, is_parent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+      nearby_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+      nearby_spm_units: {members: [neighbor, dependent]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+      nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    dc_tanf: [1476, 7548]
+
+- name: Case 153, Parent supporting an unrelated dependent, counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8400}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+  output:
+    dc_tanf: 6048
+
+- name: Case 154, Parent supporting an unrelated dependent, counts, beside a parent reporting parenthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 8400}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, is_parent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax: {members: [recipient, child, second]}
+      nearby_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [recipient, child, second]}
+      nearby_spm_units: {members: [neighbor, dependent]}
+    households:
+      home: {members: [recipient, child, second], state_code: {2026: DC}}
+      nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    dc_tanf: [6048, 7548]
+
+- name: Case 155, Couple supporting a child on SSI, open.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 13200}}
+      caregiver: {age: {2026: 40}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+    tax_units:
+      tax: {members: [recipient, caregiver, child, second]}
+    spm_units:
+      unit: {members: [recipient, caregiver, child, second]}
+    households:
+      home: {members: [recipient, caregiver, child, second], state_code: {2026: DC}}
+  output:
+    dc_tanf: 2976
+
+- name: Case 156, Couple supporting a child on SSI, open, beside a parent reporting parenthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 40}, ssi: {2026: 9600}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 13200}}
+      caregiver: {age: {2026: 40}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      second: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9600}}
+      neighbor: {age: {2026: 37}, is_parent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax: {members: [recipient, caregiver, child, second]}
+      nearby_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [recipient, caregiver, child, second]}
+      nearby_spm_units: {members: [neighbor, dependent]}
+    households:
+      home: {members: [recipient, caregiver, child, second], state_code: {2026: DC}}
+      nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    dc_tanf: [2976, 7548]
+
 - name: Case 157, Both parents of the infant in Case 19 report one child.
   period: 2026-09
   input:

@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
     dc_tanf_receives_ssi,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
     linked_child_count,
 )
 
@@ -61,11 +62,21 @@ def deemed_parent_wages(person, period, parameters):
     # can show a parent even when raising a child alone. With unclear entries,
     # count wages only if the grant depends on the adult's hours or an
     # unrelated child's separate filer is left out.
-    count_wages = adult & ~others_named & (
-        parent | (may_be_parent & (must_work | separate_filer))
+    count_wages = (
+        adult
+        & ~others_named
+        & (parent | (may_be_parent & (must_work | separate_filer)))
     )
     wages = person("dc_tanf_gross_earned_income", period).astype(np.float64)
-    allowance = parameters(period).gov.states.dc.dhs.tanf.standard_payment.amount["1"]
+    # § 4-205.22(b)(2)(B) covers the parent and dependents on their
+    # return who live here and whose needs the grant does not cover.
+    dependent = person("is_tax_unit_dependent", year) & ~member
+    units = home.reference_entity.members_entity_id
+    size = np.ones(person.count, dtype=int)
+    for index in group_member_indices(person.tax_unit):
+        size += (index >= 0) & (units[index] == units) & dependent[index]
+    payment = parameters(period).gov.states.dc.dhs.tanf.standard_payment
+    allowance = payment.amount[min_(size, payment.max_unit_size)]
     # Apply the allowance once against net wages plus the parent's own
     # income. Support belongs to the children and is handled separately.
     other = person("dc_tanf_gross_unearned_income", period).astype(np.float64)
