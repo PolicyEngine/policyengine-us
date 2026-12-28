@@ -17,37 +17,31 @@ class wi_works_countable_resources(Variable):
     defined_for = StateCode.WI
 
     def formula(spm_unit, period, parameters):
-        person = spm_unit.members
-        member = person("wi_works_group_member", period)
-        liquid_assets = spm_unit("spm_unit_cash_assets", period) - spm_unit.sum(
-            where(
-                member,
-                0,
-                add(
-                    person,
-                    period,
-                    ["bank_account_assets", "stock_assets", "bond_assets"],
-                ),
-            )
-        )
+        liquid_assets = spm_unit("spm_unit_cash_assets", period)
         vehicle_value = spm_unit.household("household_vehicles_value", period)
         p = parameters(period).gov.states.wi.dcf.works.asset
         countable_vehicle = max_(vehicle_value - p.vehicle_exclusion, 0)
-        household = spm_unit.household
-        available = person("wi_works_available_other_real_estate_equity", period)
-        has_share = available >= 0
-        reported_equity = spm_unit.sum(where(member & has_share, available, 0))
+        return liquid_assets + countable_vehicle
 
-        # A household total can be assigned when the whole household is in the
-        # group or the group contains all identified second-residence owners.
-        owner = person("second_residence_value", period) > 0
-        owners_in_group = spm_unit.sum(member & owner)
-        can_assign_total = (spm_unit.sum(member) == household.nb_persons()) | (
-            (owners_in_group > 0) & (owners_in_group == household.sum(owner))
+    def formula_2011_01_01(spm_unit, period, parameters):
+        person = spm_unit.members
+        member = person("wi_works_group_member", period)
+        known = spm_unit("wi_works_group_is_known", period)
+        liquid_assets = spm_unit("spm_unit_cash_assets", period)
+        # A large excluded balance can erase cents from the unit total.
+        # Sum the retained balances directly, keeping extra reported cash.
+        cents = sum(
+            np.round(person(name, period).astype(np.float64) * 100)
+            for name in ("bank_account_assets", "stock_assets", "bond_assets")
         )
-        household_equity = household("household_other_real_estate_equity", period)
-        legacy_equity = where(can_assign_total, max_(household_equity, 0), 0)
-        other_real_estate = where(
-            household.any(has_share), reported_equity, legacy_equity
-        )
-        return liquid_assets + countable_vehicle + other_real_estate
+        group_cash = spm_unit.sum(where(member, cents, 0))
+        if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", period):
+            reported = np.round(liquid_assets.astype(np.float64) * 100)
+            group_cash += max_(reported - spm_unit.sum(cents), 0)
+        cash = where(known & spm_unit.any(~member), group_cash / 100, liquid_assets)
+        available = person("wi_works_available_other_real_estate_equity", period)
+        equity = spm_unit.sum(where(member, max_(available, 0), 0))
+        vehicle_value = spm_unit.household("household_vehicles_value", period)
+        p = parameters(period).gov.states.wi.dcf.works.asset
+        countable_vehicle = max_(vehicle_value - p.vehicle_exclusion, 0)
+        return cash + countable_vehicle + where(known, equity, 0)

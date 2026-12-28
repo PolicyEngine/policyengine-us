@@ -12,9 +12,9 @@ class wi_works_group_member(Variable):
     entity = Person
     label = "Member of the Wisconsin Works group modeled in this SPM unit"
     documentation = (
-        "Supply membership for every person in the situation when the inference "
-        "does not describe the applicant's group. Each SPM unit can model one "
-        "W-2 group."
+        "Identify parents with parent_1_id and parent_2_id. Use a consistent "
+        "ID outside the household for each absent parent. Report custody with "
+        "wi_works_parent_1_has_custody and wi_works_parent_2_has_custody."
     )
     definition_period = YEAR
     reference = "https://docs.legis.wisconsin.gov/document/statutes/49.141(1)(s)"

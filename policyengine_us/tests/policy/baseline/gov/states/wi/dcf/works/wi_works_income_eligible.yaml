@@ -165,6 +165,7 @@
       child:
         age: {2026: 8}
         parent_1_id: {2026: 1}
+        parent_2_id: {2026: 99}
       roommate:
         age: {2026: 35}
     tax_units:

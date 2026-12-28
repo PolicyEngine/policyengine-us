@@ -62,6 +62,7 @@
           2026: 33
         is_tax_unit_head_or_spouse:
           2026: true
+        wi_works_available_other_real_estate_equity: {2026: 15_000}
         second_residence_value:
           2026: 20_000
       child:
@@ -146,6 +147,7 @@
         parent_1_id: {2026: 1}
       owner:
         age: {2026: 65}
+        wi_works_available_other_real_estate_equity: {2026: 15_000}
         second_residence_value: {2026: 20_000}
     tax_units:
       family: {members: [parent, child]}
@@ -194,5 +196,51 @@
         household_other_real_estate_equity: 15_000
   output:
     # $1,000 + $1,500 available share + $0 unavailable share = $2,500.
+    wi_works_countable_resources: 2_500
+    wi_works_resources_eligible: true
+
+- name: An excluded adult's large balance does not erase the last cent.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        bank_account_assets: 2_105.87
+        stock_assets: 384.60
+        bond_assets: 9.54
+      child: {age: 9, parent_1_id: 1}
+      grown: {age: 20, parent_1_id: 1, bank_account_assets: 1_000_000}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      grown: {members: [grown]}
+    spm_units:
+      unit: {members: [parent, child, grown]}
+    households:
+      home: {members: [parent, child, grown], state_code: WI}
+  output:
+    # The parent's three balances total $2,500.01.
+    wi_works_resources_eligible: false
+
+- name: Cash reported only at the unit level stays with the group.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, bank_account_assets: 2_400}
+      child: {age: 9, parent_1_id: 1}
+      grown: {age: 20, parent_1_id: 1, stock_assets: 500}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      grown: {members: [grown]}
+    spm_units:
+      unit:
+        members: [parent, child, grown]
+        spm_unit_cash_assets: 3_000
+    households:
+      home: {members: [parent, child, grown], state_code: WI}
+  output:
+    # $2,400 plus $3,000 - $2,900 in unassigned cash.
     wi_works_countable_resources: 2_500
     wi_works_resources_eligible: true

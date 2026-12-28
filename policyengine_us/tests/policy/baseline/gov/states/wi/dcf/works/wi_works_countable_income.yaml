@@ -76,7 +76,7 @@
         state_code:
           2026: WI
   output:
-    # $1,800 + $0 for the child's wages is below the $2,074 limit.
+    # $1,800 + $0 for the child's wages is below the $2,073.83 monthly limit in whole cents.
     wi_works_countable_income: 1_800
     wi_works_income_eligible: true
     wi_works: 653
@@ -248,6 +248,7 @@
   input:
     state_code: {2009: WI}
     age: {2009: 33}
+    tanf_gross_unearned_income: 0
     tanf_gross_earned_income: 1_000
   output:
     # $1,000 in earnings and $0 in unearned income.
@@ -281,7 +282,8 @@
         state_code: {2026: WI}
   output:
     # Wis. Stat. 49.141(1)(i) sets no custody test for a nonmarital coparent.
-    # $3,000 exceeds $27,320 × 115% ÷ 12 = $2,618.17 for three.
+    # $27,320 × 115% ÷ 12 is $2,618.16 plus two thirds of a cent.
+    # Both $2,618.17 and $3,000 exceed the limit for three.
     wi_works_custodial_parent: [true, false, false]
     wi_works_group_member: {2026: [true, true, true]}
     wi_works_countable_income: 3_000

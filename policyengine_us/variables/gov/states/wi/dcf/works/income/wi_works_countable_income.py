@@ -20,21 +20,12 @@ class wi_works_countable_income(Variable):
     defined_for = StateCode.WI
 
     def formula(spm_unit, period, parameters):
-        # The federal TANF income-source lists start in July 2010. Before that,
-        # count only entered amounts.
-        person = spm_unit.members
-        income = person.filled_array(0.0)
-        if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
-            income = income + person("tanf_gross_earned_income", period)
-        if has_input_for_period(
-            person.simulation, "tanf_gross_unearned_income", period
-        ):
-            # The unearned total includes child support, which doesn't count.
-            unearned = person("tanf_gross_unearned_income", period)
-            income = income + unearned - person("child_support_received", period)
-        return spm_unit.sum(income)
+        earned = spm_unit.sum(spm_unit.members("tanf_gross_earned_income", period))
+        unearned = spm_unit.sum(spm_unit.members("tanf_gross_unearned_income", period))
+        support = spm_unit.sum(spm_unit.members("child_support_received", period))
+        return earned + unearned - support
 
-    def formula_2010_07_01(spm_unit, period, parameters):
+    def formula_2011_01_01(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
         member = person("wi_works_group_member", year)
@@ -46,8 +37,21 @@ class wi_works_countable_income(Variable):
         unearned = person("tanf_gross_unearned_income", period)
         # The federal TANF unearned-income total includes regular child support.
         child_support = person("child_support_received", period)
-        return spm_unit.sum(
-            where(member & ~dependent_child, earnings, 0)
-            + where(member & adult & ~dependent_child, ssi, 0)
-            + where(member, unearned - child_support, 0)
+
+        # Recover annual cents before combining the monthly amounts.
+        def annual_cents(amount):
+            return np.round(amount.astype(np.float64) * MONTHS_IN_YEAR * 100)
+
+        cents = (
+            where(~dependent_child, annual_cents(earnings), 0)
+            + where(adult & ~dependent_child, annual_cents(ssi), 0)
+            + annual_cents(unearned)
+            - annual_cents(child_support)
         )
+        group = spm_unit.sum(where(member, cents, 0)) / (100 * MONTHS_IN_YEAR)
+        whole_unit = (
+            spm_unit.sum(earnings)
+            + spm_unit.sum(unearned)
+            - spm_unit.sum(child_support)
+        )
+        return where(spm_unit("wi_works_group_is_known", year), group, whole_unit)

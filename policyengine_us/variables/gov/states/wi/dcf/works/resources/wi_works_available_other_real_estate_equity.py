@@ -10,8 +10,8 @@ class wi_works_available_other_real_estate_equity(Variable):
     documentation = (
         "Enter each owner's nonnegative share of non-homestead equity after "
         "legal debts. Report zero for an unavailable share or underwater "
-        "property. If any owner reports a value, supply shares for all owners "
-        "in the household. The default of -1 means no share was reported."
+        "property. An omitted share (-1) adds nothing for that person, even "
+        "when household_other_real_estate_equity is entered."
     )
     default_value = -1
     unit = USD

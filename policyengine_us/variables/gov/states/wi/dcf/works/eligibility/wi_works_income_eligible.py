@@ -49,11 +49,13 @@ class wi_works_income_eligible(Variable):
             _annual_guideline(size, state_group, year, parameters),
         )
         # Candidate: us-wi:works-income-limit-calculation
-        # Compare cent-denominated income to the statutory amount. Round
-        # floating-point noise in the limit without rounding up to a cent.
-        limit_cents = np.round(
-            np.asarray(annual_fpg, dtype=np.float64) * p.rate * 100 / MONTHS_IN_YEAR,
-            8,
+        limit_cents = np.round(annual_fpg.astype(np.float64) * p.rate * 100)
+        income_cents = np.round(
+            countable_income.astype(np.float64) * MONTHS_IN_YEAR * 100
         )
-        income_cents = np.round(np.asarray(countable_income, dtype=np.float64) * 100)
-        return income_cents <= limit_cents
+        unit_limit = spm_unit("spm_unit_fpg", period) * p.rate
+        return where(
+            spm_unit("wi_works_group_is_known", year),
+            income_cents <= limit_cents,
+            countable_income <= unit_limit,
+        )
