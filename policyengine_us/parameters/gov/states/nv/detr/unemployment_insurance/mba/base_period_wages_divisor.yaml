@@ -1,0 +1,16 @@
+description: Nevada limits total benefits in a benefit year to base period wages divided by this number under the Unemployment Insurance program.
+
+values:
+  # NRS 612.355(1)(b): "One-third of the person's total wages for employment
+  # by employers during the person's base period". Stored as a divisor so
+  # one-third is exact. The section history line shows no amendment after
+  # 1983, so this text was in force by 2000-01-01.
+  2000-01-01: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: Nevada UI maximum benefit amount base period wages divisor
+  reference:
+    - title: NRS 612.355(1)(b)
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec355

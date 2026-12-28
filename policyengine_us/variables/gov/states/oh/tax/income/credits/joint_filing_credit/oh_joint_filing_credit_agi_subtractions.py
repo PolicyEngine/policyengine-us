@@ -13,4 +13,13 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
     )
     defined_for = StateCode.OH
 
-    adds = "gov.states.oh.tax.income.credits.joint_filing.agi_subtractions"
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.oh.tax.income.credits.joint_filing
+        if above_the_line(parameters, period, ["loss_ald"]):
+            return add(person, period, p.agi_subtractions)
+        # A reform repealed the loss deduction, so AGI includes each of these
+        # amounts with no loss taken off (irs_gross_income).
+        included = 0
+        for source in p.agi_subtractions:
+            included = included + max_(0, person(source, period))
+        return included

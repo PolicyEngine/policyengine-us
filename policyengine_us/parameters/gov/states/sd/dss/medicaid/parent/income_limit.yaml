@@ -1,0 +1,49 @@
+description: South Dakota limits Medicaid parent and caretaker relative income to these monthly dollar amounts.
+metadata:
+  propagate_metadata_to_children: true
+  economy: false
+  household: false
+amount:
+  description: South Dakota limits Medicaid parent and caretaker relative income to this monthly amount by family size, before five percent of the federal poverty guidelines for that family size.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: South Dakota Medicaid parent income limit
+    breakdown:
+      - range(1, 11)
+    breakdown_label:
+      - Family size
+    reference:
+      - title: ARSD 67:46:12:08, Income limit - Parent/caretaker relative (41 SDR 7, effective July 29, 2014)
+        href: https://sdlegislature.gov/Rules/Administrative/67:46:12:08
+  1:
+    2014-07-29: 563
+  2:
+    2014-07-29: 703
+  3:
+    2014-07-29: 796
+  4:
+    2014-07-29: 885
+  5:
+    2014-07-29: 977
+  6:
+    2014-07-29: 1_070
+  7:
+    2014-07-29: 1_160
+  8:
+    2014-07-29: 1_249
+  9:
+    2014-07-29: 1_340
+  10:
+    2014-07-29: 1_431
+max_household_size:
+  description: South Dakota lists the parent and caretaker relative income limit through this family size.
+  metadata:
+    unit: person
+    period: year
+    label: South Dakota Medicaid parent income limit maximum family size
+    reference:
+      - title: ARSD 67:46:12:08, Income limit - Parent/caretaker relative (41 SDR 7, effective July 29, 2014)
+        href: https://sdlegislature.gov/Rules/Administrative/67:46:12:08
+  values:
+    2014-07-29: 10
