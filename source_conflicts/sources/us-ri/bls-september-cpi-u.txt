@@ -1,0 +1,11 @@
+Source: https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_us_table.htm
+September column transcribed from the BLS historical CPI-U HTML table.
+
+Consumer Price Index for All Urban Consumers (CPI-U), all items, U.S. city average, not seasonally adjusted
+Year | September index | September percent change from 12 months ago
+2021 | 274.310 | 5.4
+2022 | 296.808 | 8.2
+2023 | 307.789 | 3.7
+2024 | 315.301 | 2.4
+2025 | 324.800 | 3.0
+2026 | 336.940 | 3.7

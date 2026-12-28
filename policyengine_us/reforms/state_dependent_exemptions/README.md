@@ -1,44 +1,39 @@
-The following adjustments have been made in this reform:
-Alabama: Neutralize dependent exemptions
-California: Remove the dependent exemption structure from `ca_exemptions`
-Georgia: Remove the dependent exemption structure from `ga_exemptions`
-Hawaii: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`
-Illinois: Neutralize dependent exemptions
-Indiana: Change the `tax_unit_size` to `head_spouse_count`
-Iowa: Remove the dependent exemption structure from `ia_exemption_credit`
-Kansas: Before 2024, count one ordinary exemption per filer who cannot be claimed as a dependent. From 2024, keep the filing-status amount.
-Louisiana: Neutralize dependent exemptions
-Maryland: Keep the filers’ own exemptions, including $3,200 for a low-income single filer who can be claimed.
-Massachusetts: Remove the dependent exemption structure from `ma_income_tax_exemption_threshold`
-Michigan: Keep the filers’ own exemptions and the special disability and qualified disabled veteran allowances. Remove ordinary dependent exemptions that the claimant filing exception restores.
-Minnesota: Neutralize dependent exemptions
-Mississippi: Neutralize dependent exemptions
-Montana: Neutralize the dependent exemptions person
-Nebraska: Keep the personal exemption credit for each filer who is ineligible for a federal child or dependent credit on another return.
-New Jersey: Neutralize dependent exemptions
-New Mexico: Neutralize the deduction for certain dependents
-New York: Neutralize dependent exemptions
-North Carolina: Neutralize the child deduction
-Ohio: Remove `is_tax_unit_dependent` from the exemption eligibility criteria
-Oklahoma: Remove the dependents from the total exemptions
-Rhode Island: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`
-South Carolina: Neutralize dependent exemptions
-Utah: Neutralize the personal exemption amount
-Vermont: Keep the taxpayer’s exemption when eligible. On a joint return, also keep the spouse’s exemption when eligible.
-Virginia: Only apply the personal exemptions to a head or spouse who cannot be claimed as a dependent
-West Virginia: Keep $2,000 per independent filer and $500 per filer who can be claimed as a dependent.
-Wisconsin: Change the `exemptions_count` to `head_spouse_count_not_dependent_elsewhere`
-Arizona: Neutralize dependent exemptions
-Arkansas: Neutralize dependent exemptions
-Delaware: Count eligible filers in `de_personal_credit_potential`. The applied credit remains limited by tax liability. Filing Status 4 uses `de_personal_credit_indv` and retains its dependent allocation.
-Idaho: Neutralize dependent exemptions CTC
-Iowa: Change the `tax_unit_size` to `head_spouse_count`
-Kentucky: Change the `tax_unit_size` in family_size to `head_spouse_count`
-Maine: Neutralize dependent exemptions
-Oklahoma: Remove CTC portion and update return
+# Repeal of state dependent exemptions
 
-The reform preserves the claimable-filer restriction on ordinary personal exemptions
-or credits in California, Delaware, Hawaii, Kansas before 2024, Ohio, Oklahoma,
-Rhode Island, Vermont, Virginia, and Wisconsin. A claimable filer keeps their
-own allowance in Georgia, Indiana, Iowa, Kansas from 2024, Maryland, and
-Massachusetts. Kentucky keeps the filer in its family-size calculation.
+When you enable the reform, PolicyEngine makes these changes.
+
+- In Alabama, remove the dependent exemption.
+- In Arizona, remove the dependent tax credit.
+- In Arkansas, remove the dependent personal credit.
+- In California, keep eligible personal, blind and senior credits and remove dependent credits.
+- In Delaware, remove dependent personal credits on both joint and combined separate returns. Keep personal credits for filers who cannot be claimed on another return, subject to the credit limits.
+- In Georgia, keep the personal exemption by filing status when it applies.
+- In Hawaii, keep regular and aged exemptions for filers who cannot be claimed on another return.
+- In Idaho, remove the child tax credit.
+- In Illinois, remove the dependent exemption.
+- In Indiana, keep each filer's base exemption and remove the base exemption for dependents, the additional exemption for qualifying children and the adoption exemption.
+- In Iowa, count filers and the head-of-household, age and blindness additions for the exemption credit.
+- In Kansas, keep the filing-status, head-of-household and veteran amounts when they apply. For years before the filing-status amounts apply, count filers who cannot be claimed on another return for the consolidated exemption.
+- In Kentucky, count filers toward the family size credit threshold.
+- In Louisiana, remove the dependent exemption.
+- In Maine, remove the dependent exemption credit.
+- In Maryland, use the filing-status count for personal exemptions, including filers who can be claimed on another return, such as the $3,200 exemption for a low-income single filer who can be claimed.
+- In Massachusetts, exclude dependents from the no-tax-status threshold and remove their exemptions from Part B taxable income.
+- In Michigan, remove dependent personal exemptions, including those a claimable filer can take under the filing exception. Keep the claimable-filer allowance and the stillbirth, disability and disabled veteran exemptions where they apply.
+- In Minnesota, remove the dependent exemptions.
+- In Mississippi, remove the dependent exemption.
+- In Montana, remove the per-person dependent exemption.
+- In Nebraska, keep the personal exemption credit for each filer who does not qualify for a federal child or dependent credit on another return.
+- In New Jersey, remove the dependent exemption.
+- In New Mexico, remove the deduction for certain dependents.
+- In New York, remove the child dependent exemptions.
+- In North Carolina, remove the child deduction.
+- In Ohio, limit the personal exemption to filers who cannot be claimed on another return.
+- In Oklahoma, keep the regular exemptions for filers who cannot be claimed on another return and retain the age and blindness additions. Use the child care share for the combined child care and child tax credit.
+- In Rhode Island, apply the income reduction to exemptions for filers who cannot be claimed on another return.
+- In South Carolina, remove the dependent exemption.
+- In Utah, remove the dependent exemption amount from the taxpayer credit calculation.
+- In Vermont, count the head and, on a joint return, the spouse when they cannot be claimed on another return.
+- In Virginia, keep the regular personal exemption for filers who cannot be claimed on another return.
+- In West Virginia, give each claimable filer the $500 base amount and each other filer the regular amount. Apply the $500 fallback when the unit has no eligible or claimable filer.
+- In Wisconsin, keep the base exemption for filers who cannot be claimed on another return.

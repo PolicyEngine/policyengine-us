@@ -1,0 +1,1 @@
+Wisconsin Works now tests co-resident spouses and co-parents across SPM units for a single grant, recognizes children with missing parent links, and uses the reported participant’s hours. Reported state SSI payments and marriage now affect eligibility, and weekly hours can be calculated before September 1997.

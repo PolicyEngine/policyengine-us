@@ -1,0 +1,19 @@
+description: Washington uses this statewide average weekly wage to set the weekly benefit limits for new claims under the Unemployment Insurance program.
+
+values:
+  2025-07-06: 1_830
+  2026-07-05: 1_919
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Washington UI statewide average weekly wage
+  reference:
+    - title: "RCW 50.20.120(3) and (4)"
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=50.20.120
+    - title: "Washington ESD, 2026 average annual wage and benefit limits notice"
+      href: https://esd.wa.gov/about-us/news-release/2026/new-average-annual-wage-estimates-adjust-unemployment-insurance-and-paid-leave-benefits
+    - title: "Washington ESD, 2025 average annual wage and benefit limits notice"
+      href: https://esd.wa.gov/about-us/news-release/2025/washingtons-average-wage-increased-95160-2024
+    - title: "RCW 50.04.355(2)(b)"
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=50.04.355

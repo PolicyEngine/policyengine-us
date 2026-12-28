@@ -7,5 +7,5 @@ class general_business_credit(Variable):
     definition_period = YEAR
     label = "General business credit"
     documentation = "General business credit from Form 3800"
-    reference = "https://www.law.cornell.edu/uscode/text/26/38"
+    reference = "https://uscode.house.gov/us/usc/t26/s38/"
     unit = USD

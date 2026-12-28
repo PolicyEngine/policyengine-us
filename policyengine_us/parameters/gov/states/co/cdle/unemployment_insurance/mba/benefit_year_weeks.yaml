@@ -1,0 +1,10 @@
+description: Colorado defines the regular benefit year as this number of calendar weeks under the Unemployment Insurance program.
+values:
+  1990-04-03: 52
+metadata:
+  unit: week
+  period: year
+  label: Colorado UI benefit year weeks
+  reference:
+    - title: C.R.S. § 8-70-111(1)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1250

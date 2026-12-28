@@ -1,0 +1,187 @@
+# Georgia Power Income Qualified Discount, rider IQD-1: end-to-end households.
+#
+# Discount: $24.00 non-fuel + $9.50 fuel = $33.50 a month, capped at the month's
+# electricity bill.
+# Qualifications: (a) age 65 or older with household combined income at or below
+# 200% of the federal poverty level for the household size; (b) receipt of SSDI or
+# SSI; (c) a Housing Choice Voucher. Only (a) has an income test.
+#
+# January 2026 uses the 2026 HHS poverty guidelines: $15,960 for the first person
+# plus $5,680 for each further person.
+#   One person:   2 x $15,960 = $31,920 a year, $2,660.00 a month.
+#   Two people:   2 x $21,640 = $43,280 a year, $3,606.67 a month.
+#   Three people: 2 x $27,320 = $54,640 a year, $4,553.33 a month.
+#
+# Each case is a January test, so annual inputs stay annual and
+# ga_power_iqd_countable_income is checked as one twelfth of the annual amount.
+
+# A grandmother with $1,300 a month in Social Security lives with her daughter, who
+# works full time at $15 an hour ($15 x 2,080 hours = $31,200), and a grandchild.
+- name: Case 1, senior living with a working daughter and a grandchild qualifies.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        social_security_retirement: 15_600
+      person2:
+        age: 40
+        employment_income_before_lsr: 31_200
+      person3:
+        age: 10
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        pre_subsidy_electricity_expense: 2_400
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Combined income of all members: $15,600 + $31,200 = $46,800 a year,
+    # $3,900.00 a month. Modeled SSI is zero (the grandmother's $1,300 is above the
+    # $994 SSI payment rate) and modeled TANF is zero (income is far above Georgia's
+    # gross income ceiling).
+    ga_power_iqd_countable_income: 3_900
+    # Three-person limit: $4,553.33 a month. $3,900.00 <= $4,553.33. The income is
+    # over the two-person limit ($3,606.67), so the child counts in household size.
+    ga_power_iqd_income_eligible: true
+    # Qualification (a): a household member is 72 and the income test is met.
+    ga_power_iqd_eligible: true
+    # Bill: $2,400 a year, $200.00 a month. min($33.50, $200.00) = $33.50.
+    ga_power_iqd: 33.5
+
+# A married couple. One spouse has $2,000 a month in Social Security and a $1,000
+# monthly pension; the other has $1,200 a month in Social Security.
+- name: Case 2, senior couple over the two-person income limit receives no discount.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 68
+        social_security_retirement: 24_000
+        taxable_private_pension_income: 12_000
+      person2:
+        age: 66
+        social_security_retirement: 14_400
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        pre_subsidy_electricity_expense: 1_800
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # $24,000 + $12,000 + $14,400 = $50,400 a year, $4,200.00 a month. Modeled SSI
+    # is zero: the couple's income is above the SSI couple rate.
+    ga_power_iqd_countable_income: 4_200
+    # Two-person limit: $3,606.67 a month. $4,200.00 > $3,606.67.
+    ga_power_iqd_income_eligible: false
+    # Both are over 65, but the income test fails, nobody receives SSDI or SSI and
+    # there is no voucher.
+    ga_power_iqd_eligible: false
+    # Bill: $1,800 a year, $150.00 a month, but the household is not eligible.
+    ga_power_iqd: 0
+
+# A disabled adult with a small SSDI benefit of $600 a month, topped up by SSI, in
+# an apartment with a $30 monthly electricity bill.
+- name: Case 3, SSDI and SSI recipient with a small bill has the discount capped.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        meets_ssi_disability_criteria: true
+        social_security_disability: 7_200
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        pre_subsidy_electricity_expense: 360
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # Modeled SSI: the 2026 federal rate of $994 less countable income of
+    # $600 SSDI - $20 general exclusion = $580. $994 - $580 = $414 a month.
+    ssi: 414
+    # SSDI $7,200 + SSI $414 x 12 = $4,968: $12,168 a year, $1,014.00 a month.
+    ga_power_iqd_countable_income: 1_014
+    # One-person limit: $2,660.00 a month. $1,014.00 <= $2,660.00. The test does not
+    # decide eligibility here, because nobody is 65.
+    ga_power_iqd_income_eligible: true
+    # Qualification (b): the adult receives SSDI and SSI.
+    ga_power_iqd_eligible: true
+    # Bill: $360 a year, $30.00 a month. min($33.50, $30.00) = $30.00.
+    ga_power_iqd: 30
+
+# A single parent with a Housing Choice Voucher and two children, earning a $30,000
+# salary and paying the electricity bill.
+- name: Case 4, working parent with a housing voucher and two children qualifies.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income_before_lsr: 30_000
+      person2:
+        age: 8
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        receives_housing_assistance: true
+        pre_subsidy_electricity_expense: 1_800
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Wages only: $30,000 a year, $2,500.00 a month. Modeled TANF is zero: $2,500 is
+    # above Georgia's gross income ceiling for three ($424 x 1.85 = $784.40). The
+    # housing subsidy is not counted as income.
+    ga_power_iqd_countable_income: 2_500
+    # Three-person limit: $4,553.33 a month. $2,500.00 <= $4,553.33. The test does
+    # not decide eligibility here, because nobody is 65.
+    ga_power_iqd_income_eligible: true
+    # Qualification (c): the household has a voucher.
+    ga_power_iqd_eligible: true
+    # Bill: $1,800 a year, $150.00 a month. min($33.50, $150.00) = $33.50.
+    ga_power_iqd: 33.5

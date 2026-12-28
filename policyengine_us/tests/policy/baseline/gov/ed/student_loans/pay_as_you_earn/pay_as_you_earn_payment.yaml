@@ -325,7 +325,7 @@
     # give min(59.46, 111.02) = 59.46.
     pay_as_you_earn_payment: [27.76, 0]
 
-- name: Case 13, a payment within half a cent below 5 dollars rounds to 5 and rises to 10.
+- name: Case 13, a payment within half a cent below 5 dollars is zero.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -344,9 +344,9 @@
         members: [person1]
         state_code: TX
   output:
-    # 24,539.52 - 23,940 = 599.52; 10% x 599.52 / 12 = 4.996, which rounds to
-    # 5.00 and rises to 10 (the modeling choice in the documentation).
-    pay_as_you_earn_payment: 10
+    # 24,539.52 - 23,940 = 599.52; 10% x 599.52 / 12 = 4.996 < 5, so
+    # 685.209(g)(1)(iii)(A) makes it 0. The test uses the unrounded amount.
+    pay_as_you_earn_payment: 0
 
 - name: Case 14, both spouses' FFEL loans enter the proration of each spouse's capped amount.
   period: 2026-01
@@ -377,3 +377,125 @@
     # 444.0820; balance shares 1/6 and 1/3 ((g)(1)(i) x (g)(1)(ii)).
     # min(600, 222.0410) / 6 = 37.01 and min(600, 444.0820) / 3 = 148.03.
     pay_as_you_earn_payment: [37.01, 148.03]
+
+- name: Case 15, a tax dependent pays on their own income and a family of one.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        federal_student_loan_balance: 15_000
+        federal_student_loan_interest_rate: 0.06
+        income_driven_repayment_dependent_adjusted_gross_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 10% x (30,000 - 1.5 x 15,960) / 12 = 50.50, under the dependent's own
+    # standard payment of 166.53. The parent's return would give
+    # 10% x (90,000 - 1.5 x 21,640) / 12 = 479.50, capped at 166.53.
+    pay_as_you_earn_payment: [0, 50.5]
+
+- name: Case 16, a tax dependent's own standard payment caps their payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        federal_student_loan_balance: 20_000
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 20
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        federal_student_loan_balance: 3_000
+        federal_student_loan_interest_rate: 0.06
+        income_driven_repayment_dependent_adjusted_gross_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 40_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # person1: 10% x (40,000 - 1.5 x 21,640) / 12 = 62.83, alone in the
+    # proration. person2: 10% x (60,000 - 23,940) / 12 = 300.50, capped at
+    # the 50 dollar minimum standard payment on 3,000 (amortized 33.31).
+    pay_as_you_earn_payment: [62.83, 50]
+
+- name: A dependent who supports their own child has a family of two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 22
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        own_children_in_household: 1
+        federal_student_loan_balance: 15_000
+        federal_student_loan_interest_rate: 0.06
+        income_driven_repayment_dependent_adjusted_gross_income: 30_000
+      person3:
+        age: 1
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # 1.5 x 21,640 = 32,460 > 30,000, so 0. A family of one would give
+    # 10% x (30,000 - 23,940) / 12 = 50.50.
+    pay_as_you_earn_payment:
+      2026-10: [0, 0, 0]
+
+- name: A payment less than a hundredth of a cent below 5 dollars is still zero.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        federal_student_loan_balance: 30_000
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        adjusted_gross_income: 24_539.99
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # 10% x (24,539.99 - 23,940) / 12 = 4.99992 < 5, so 685.209(g)(1)(iii)(A)
+    # makes it 0. The float32 tolerance in the test is narrower than this gap.
+    pay_as_you_earn_payment: 0

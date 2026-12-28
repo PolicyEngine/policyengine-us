@@ -1,0 +1,33 @@
+Source: https://labor.alaska.gov/unemployment/calculator/index-2026-2027.html
+The page title, notice, dependent allowance table, the first two and last seven rows of the benefits table, and the "last updated" line, read 2026-12-22 from the page's rendered text. The rest of the page is left out, including the wage entry form and the other rows of the benefits table, and blank lines are added between paragraphs. Table cells are separated by " | ".
+
+UI Benefits Calculator
+
+Important Notice
+
+The purpose of this page is to provide quick reference for estimating potential benefit amounts if you were to file your claim this week.
+
+This estimate is not a claim or a guarantee of benefits.
+
+Dependent Allowance
+
+CLAIM STARTED IN 2026 | CLAIM STARTED IN 2027
+Dependent Allowance $24.00 | Dependent Allowance $72.00
+# of Dependents 3 | # of Dependents 3
+Maximum Allowance $72.00 | Maximum Allowance $216.00
+
+Benefits Table - Claim started in 2026 vs 2027
+
+BASE PERIOD WAGES AT LEAST | BUT LESS THAN | WEEKLY BENEFIT 2026 | WEEKLY BENEFIT 2027
+- | 2,500 | $0 | $0
+2,500 | 2,750 | $56 | $56
+[rows left out]
+47,500 | 47,750 | $370 | $459
+47,750 | 48,000 | $370 | $462
+48,000 | 48,250 | $370 | $464
+48,250 | 48,500 | $370 | $466
+48,500 | 48,750 | $370 | $469
+48,750 | 49,000 | $370 | $470
+49,000 | - | $370 | $470
+
+last updated: October 29, 2026
