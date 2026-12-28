@@ -514,3 +514,123 @@
     tx_tanf_recognizable_needs_test:
       2026-09: [true, false, true, false]
       2026-10: [true, false, true, false]
+
+- name: June receipt affects July through October without supplying any paid uses.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p7: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 5953.49}
+      c8: &case2_child {age: 5}
+      c9: *case2_child
+      c10: *case2_child
+      c11: *case2_child
+    spm_units:
+      june: {members: &case2_june [p7, c8, c9, c10, c11], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    tax_units:
+      june: {members: *case2_june}
+    households:
+      june: {members: *case2_june, state_code: TX}
+  output:
+    # Net monthly wages are $376.124… so two thirds pass $250.75 and 67% fails.
+    tx_tanf_recognizable_needs_test:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    tx_regular_tanf:
+      2026-01: 258
+      2026-02: 258
+      2026-03: 258
+      2026-04: 258
+      2026-05: 258
+      2026-06: 472.39
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 479.39
+      2026-11: 265
+      2026-12: 265
+      2026: 2771.75
+
+- name: September lookback is specific to each family and stops after May.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p12: {age: 30, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: {2026-09: 428}}
+      p13: {age: 30, is_tax_unit_head_or_spouse: true}
+      c14: &case3_child {age: 5}
+      p15: {age: 30, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: {2026-09: 428}}
+      p16: {age: 30, is_tax_unit_head_or_spouse: true}
+      c17: *case3_child
+      p18: {age: 30, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: {2026-09: 428}}
+      p19: {age: 30, is_tax_unit_head_or_spouse: true}
+      c20: *case3_child
+    spm_units:
+      may: {members: &case3_may [p12, p13, c14], is_tanf_enrolled: {2026-04: false, 2026-05: true, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false}}
+      april: {members: &case3_april [p15, p16, c17], is_tanf_enrolled: {2026-04: true, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false}}
+      neither: {members: &case3_neither [p18, p19, c20], is_tanf_enrolled: {2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false}}
+    tax_units:
+      may: {members: *case3_may}
+      april: {members: *case3_april}
+      neither: {members: *case3_neither}
+    households:
+      may: {members: *case3_may, state_code: TX}
+      april: {members: *case3_april, state_code: TX}
+      neither: {members: *case3_neither, state_code: TX}
+  output:
+    # $206.36 fails for May, while $205.33… passes for both applicants.
+    tx_tanf_recognizable_needs_test:
+      2026-09: [false, true, true]
+    tx_regular_tanf:
+      2026-09: [0, 211.64, 211.64]
+
+- name: January lookback includes enrollment in September of the prior year.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p21: {age: 30, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: {2026-01: 428}}
+      p22: {age: 30, is_tax_unit_head_or_spouse: true}
+      c23: &case4_child {age: 5}
+    spm_units:
+      prior: {members: &case4_prior [p21, p22, c23], is_tanf_enrolled: {2025-09: true, 2025-10: false, 2025-11: false, 2025-12: false, 2026-01: false}}
+    tax_units:
+      prior: {members: *case4_prior}
+    households:
+      prior: {members: *case4_prior, state_code: TX}
+  output:
+    # $308 × 0.67 exceeds $206.
+    tx_tanf_recognizable_needs_test:
+      2026-01: false
+    tx_regular_tanf:
+      2026-01: 0
+
+- name: The four-month rule begins with the October 2015 revision.
+  period: 2015
+  input:
+    people:
+      p210: {age: 30, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: {2015-09: 428, 2015-10: 428, 2015-11: 428}}
+      p211: {age: 30, is_tax_unit_head_or_spouse: true}
+      c212: &case11_child {age: 5}
+    spm_units:
+      first: {members: &case11_first [p210, p211, c212], receives_tanf: {2015-06: true, 2015-07: false, 2015-08: false, 2015-09: false, 2015-10: false, 2015-11: false}, tx_tanf_budgetary_needs: {2015-09: 824, 2015-10: 824, 2015-11: 824}, tx_tanf_countable_unearned_income: 0, tx_tanf_dependent_care_deduction: 0}
+    tax_units:
+      first: {members: *case11_first}
+    households:
+      first: {members: *case11_first, state_code: TX}
+  output:
+    # September and October count $206.36. November is month five and counts $205.33….
+    tx_tanf_recognizable_needs_test:
+      2015-09: false
+      2015-10: false
+      2015-11: true
