@@ -24,3 +24,31 @@
     filing_status: JOINT
   output:
     va_must_file: false
+
+- name: Single tax unit with incomes with cents that add to exactly $11,950 must file
+  period: 2025
+  input:
+    state_code: VA
+    age: 40
+    filing_status: SINGLE
+    employment_income: 11_212.27
+    taxable_interest_income: 88.38
+    dividend_income: 649.35
+  output:
+    # 11,212.27 + 88.38 + 649.35 = 11,950.00. Va. Code 58.1-321(A)(1) excuses a
+    # single individual with "less than $11,950".
+    va_must_file: true
+
+- name: Single tax unit with incomes with cents that add to $11,949.99 must not file
+  period: 2025
+  input:
+    state_code: VA
+    age: 40
+    filing_status: SINGLE
+    employment_income: 11_212.27
+    taxable_interest_income: 88.38
+    dividend_income: 649.34
+  output:
+    # 11,212.27 + 88.38 + 649.34 = 11,949.99. Va. Code 58.1-321(A)(1) excuses a
+    # single individual with "less than $11,950".
+    va_must_file: false

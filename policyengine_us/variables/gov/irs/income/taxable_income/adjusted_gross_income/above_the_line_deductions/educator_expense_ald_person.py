@@ -16,11 +16,13 @@ class educator_expense_ald_person(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/62#a_2_D",
-        "https://www.law.cornell.edu/uscode/text/26/62#d",
+        "https://uscode.house.gov/us/usc/t26/s62/#a-2-D",
+        "https://uscode.house.gov/us/usc/t26/s62/#d",
     )
 
     def formula(person, period, parameters):
+        if not above_the_line(parameters, period, ["educator_expense_ald"]):
+            return 0
         expenses = max_(0, person("educator_expense", period))
         cap = parameters(period).gov.irs.ald.educator_expense.cap
         return min_(expenses, cap)

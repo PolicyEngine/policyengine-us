@@ -389,8 +389,9 @@
     exemptions: 0.0
     taxable_income: 2000.0
     income_tax_before_credits: 200.0
-    eitc: 3253.26
-    income_tax: -4653.26
+    # Rev. Proc. 2018-18, section 3.05(1): 3,461 - 0.1598 * (20,000 - 18,660).
+    eitc: 3_246.87
+    income_tax: -4_646.87  # -1,400 refundable CTC - 3,246.87 EITC
     employee_payroll_tax: 1530.0
 
 - name: Case 11, 2018 joint children matches the independent tax reference.
@@ -442,8 +443,9 @@
     exemptions: 0.0
     taxable_income: 16000.0
     income_tax_before_credits: 1600.0
-    eitc: 2430.64
-    income_tax: -4830.639999999999
+    # Rev. Proc. 2018-18, section 3.05(1): 5,716 - 0.2106 * (40,000 - 24,350).
+    eitc: 2_420.11
+    income_tax: -4_820.11  # -2,400 refundable CTC - 2,420.11 EITC
     employee_payroll_tax: 3060.0
 
 - name: Case 12, 2018 joint ctc phaseout matches the independent tax reference.
