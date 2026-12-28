@@ -132,15 +132,20 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         marital_unit = person.marital_unit
         household_id = person.household.reference_entity.members_entity_id
         tax_unit_id = tax_unit.members_entity_id
-        living_together = (
+        same_household_couple = (
             (marital_unit.nb_persons() == 2)
             & marital_unit.any(head)
             & (marital_unit.min(household_id) == marital_unit.max(household_id))
-            & ~marital_unit("marital_unit_lived_apart", period)
         )
         same_return = marital_unit.min(tax_unit_id) == marital_unit.max(tax_unit_id)
-        joint_spouse = living_together & same_return & head_or_spouse & ~head
-        linked_across_returns = living_together & ~same_return
+        # Joint returns already include both incomes. Use the spouse's
+        # timing entries even when the couple lived apart all year.
+        joint_spouse = same_household_couple & same_return & head_or_spouse & ~head
+        linked_across_returns = (
+            same_household_couple
+            & ~same_return
+            & ~marital_unit("marital_unit_lived_apart", period)
+        )
         cross_return_head = linked_across_returns & head
 
         # Remove while-apart business income or loss before flooring line 10.
