@@ -63,7 +63,7 @@
     current_pregnancy_month:
       2026-10: 2
   output:
-    # October's month 2 and November's default month 0 are both below 7.
+    # October's month 2 carries forward to November, and 2 is below 7.
     # The pregnancy-only route fails, so both grants are $0.
     nm_works_eligible:
       2026-10: false
