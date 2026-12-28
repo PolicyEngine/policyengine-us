@@ -37,7 +37,6 @@ class dc_gac_earned_income_after_disregard_person(Variable):
             + person("dc_gac_mandatory_payroll_deductions", period)
             + person("dc_gac_cost_of_producing_income", period)
         )
-        # Source conflict us-dc:gac-child-gross-earnings
         return where(
             part_time_student & works_full_time,
             max_(earnings - student_deduction, 0),
