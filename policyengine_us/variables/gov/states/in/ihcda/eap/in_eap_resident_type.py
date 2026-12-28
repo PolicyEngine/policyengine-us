@@ -18,7 +18,12 @@ class in_eap_resident_type(Variable):
     definition_period = YEAR
     defined_for = StateCode.IN
     label = "Resident type for Indiana EAP"
-    documentation = "If omitted, the model estimates membership from other inputs."
+    documentation = (
+        "From PY2021, Indiana excludes exchange students, foster children and "
+        "guests staying under three months. It also excludes boarders from "
+        "PY2021 through PY2025. If omitted, the model estimates membership "
+        "from other inputs."
+    )
     reference = (
         # Sections 3.2 and 3.3.
         "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2025-2024.07.31.pdf#page=19",
