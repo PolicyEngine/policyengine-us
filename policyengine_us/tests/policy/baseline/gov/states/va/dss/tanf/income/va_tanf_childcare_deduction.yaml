@@ -296,7 +296,7 @@
     # Round $489 - $352.80 = $136.20 down to $136.
     va_tanf: 136
 
-- name: Another worker's hours do not raise the part-time care cap
+- name: Without a payer only two part-time workers get the lower care cap
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -328,9 +328,9 @@
           max: 30
           index: 1
   output:
-    # Without a payer link, the 18-hour caretaker limits the disregard
-    # to min($2,100 / 12, $120) = $120 at each of the other worker's hours.
-    va_tanf_childcare_deduction: [120, 120, 120]
+    # Pay without hours or 30 hours leaves the payer uncertain, so use
+    # min($2,100 / 12, $175). At 15 hours both workers have a $120 cap.
+    va_tanf_childcare_deduction: [175, 120, 175]
 
 - name: Virginia weekly care cap with November and December 2022 hours
   period: 2022
@@ -455,15 +455,15 @@
   period: 2026-01
   input:
     people:
-      parent: {age: 30, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 12}
-      child: {age: 5, is_tax_unit_dependent: true}
+      parent: {age: 30, person_id: 101, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 12}
+      child: {age: 5, is_tax_unit_dependent: true, va_tanf_dependent_care_payer_id: 101}
       grandmother: {age: 55, is_tax_unit_dependent: false, employment_income_before_lsr: 12_000, weekly_hours_worked_before_lsr: 40}
     spm_units:
       family: {members: [parent, child, grandmother], childcare_expenses: 2_100}
     households:
       home: {members: [parent, child, grandmother], state_code: VA}
   output:
-    # The 12-hour parent pays $2,100 / 12 = $175. The disregard is $120.
+    # The named 12-hour parent pays, so min($2,100 / 12, $120) = $120.
     va_tanf_childcare_deduction: 120
 
 - name: Virginia caps paid adult care without using an unpaid child's cap
@@ -596,3 +596,35 @@
     # Floor($489 - ($800 - $209) * 0.8 + $120) = $136.
     # October's $217 deduction raises the grant to $142 for three months.
     va_tanf: {2026-01: 136, 2026: 1650}
+
+- name: Named 18-hour payer keeps the part-time cap at every second worker schedule
+  period: 2026-01
+  input:
+    people:
+      first_parent: {age: 30, person_id: 101, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 18}
+      second_parent: {age: 30, employment_income_before_lsr: 9_600}
+      child: {age: 5, is_tax_unit_dependent: true, va_tanf_dependent_care_payer_id: 101}
+    spm_units:
+      family: {members: [first_parent, second_parent, child], childcare_expenses: 2_100}
+    households:
+      home: {members: [first_parent, second_parent, child], state_code: VA}
+    axes:
+      - - {name: weekly_hours_worked_before_lsr, period: 2026, count: 3, min: 0, max: 30, index: 1}
+  output:
+    # The same payer gets min($2,100 / 12, $120) at all three schedules.
+    va_tanf_childcare_deduction: [120, 120, 120]
+
+- name: Full-time grandmother shares the SPM unit and the payer is unspecified
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 101, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 12}
+      child: {age: 5, is_tax_unit_dependent: true}
+      grandmother: {age: 55, is_tax_unit_dependent: false, employment_income_before_lsr: 12_000, weekly_hours_worked_before_lsr: 40}
+    spm_units:
+      family: {members: [parent, child, grandmother], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child, grandmother], state_code: VA}
+  output:
+    # The workers differ and no payer is named, so min($2,100 / 12, $175) = $175.
+    va_tanf_childcare_deduction: 175
