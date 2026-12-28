@@ -15,7 +15,8 @@ class assigned_aca_ptc(Variable):
         "takes up subsidized Marketplace coverage (effective_takes_up_aca), "
         "and zero otherwise. This is the amount before the cap at the coverage "
         "family's selected-plan premium applied by used_aca_ptc, except in "
-        "California from 2027, where both use the applied monthly credit."
+        "California from 2027, where both use monthly amounts. A stored "
+        "false enrollment excludes modeled premiums from used credit only."
     )
     unit = USD
     definition_period = YEAR

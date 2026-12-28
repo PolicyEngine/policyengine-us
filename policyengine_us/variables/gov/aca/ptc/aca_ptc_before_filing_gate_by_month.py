@@ -104,19 +104,36 @@ def applied_aca_ptc_by_month(tax_unit, period):
     return applied
 
 
-def paid_coverage_month_credit(tax_unit, period):
+def paid_coverage_month_credit(tax_unit, period, *, check_enrollment=False):
     """Return the credits for the Marketplace months of a unit that takes up coverage.
 
     Reported months of family Medicaid have no dates. They limit how many
     months the credit pays for, so a month that already has no premium isn't
     taken off a second time.
     """
-    applied = applied_aca_ptc_by_month(tax_unit, period).sum(axis=0)
+    applied = applied_aca_ptc_by_month(tax_unit, period)
+    # Enrollment itself reads assigned credit. Only a stored answer can
+    # restrict the used credit, and an entered premium still counts.
+    if check_enrollment and has_input_for_period(
+        tax_unit.simulation, "enrolls_in_aca_marketplace", period
+    ):
+        enrolled = tax_unit("enrolls_in_aca_marketplace", period)
+        for index, month in enumerate(period.get_subperiods(MONTH)):
+            supplied = enrolled.copy()
+            for name, date in (
+                ("monthly_selected_marketplace_plan_premium_proxy", month),
+                ("selected_marketplace_plan_premium_proxy", period),
+                ("monthly_enrolled_coverage_family_premium", month),
+                ("aca_ptc_coverage_family_premium", period),
+            ):
+                if has_input_for_period(tax_unit.simulation, name, date):
+                    supplied |= tax_unit(name, date) >= 0
+            applied[index] *= supplied
     premiums = creditable_premiums(tax_unit, period.get_subperiods(MONTH))
     premium_months = max_(1, (premiums > 0).sum(axis=0))
     share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
     paid = min_(1, MONTHS_IN_YEAR * share / premium_months)
-    return applied * paid * tax_unit("effective_takes_up_aca", period)
+    return applied.sum(axis=0) * paid * tax_unit("effective_takes_up_aca", period)
 
 
 def used_coverage_month_credit(tax_unit, period, parameters, annual_formula):
@@ -124,7 +141,7 @@ def used_coverage_month_credit(tax_unit, period, parameters, annual_formula):
     if not use_monthly.any():
         return annual_formula(tax_unit, period, parameters)
 
-    used = paid_coverage_month_credit(tax_unit, period)
+    used = paid_coverage_month_credit(tax_unit, period, check_enrollment=True)
     if use_monthly.all():
         return used
     return where(use_monthly, used, annual_formula(tax_unit, period, parameters))
