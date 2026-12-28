@@ -417,8 +417,9 @@
       one: {members: [a, b], state_code: CT}
       two: {members: [c, d], state_code: CT}
   output:
-    # Only $3,600 / 12 rent and the reported $250 count, both below $400.
-    ct_ssp_shelter_allowance: [300, 0, 250, 0]
+    # Only $3,600 / 12 rent and the reported $250 count. Pooling would give
+    # $150 and $125 each. UPM 4520.15 C.2 allows $200 in a shared home.
+    ct_ssp_shelter_allowance: [200, 0, 200, 0]
 
 - name: Only the spouses share joint rent when individual shares are unknown
   period: 2026-01

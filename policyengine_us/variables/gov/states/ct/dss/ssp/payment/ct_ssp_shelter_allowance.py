@@ -73,6 +73,21 @@ class ct_ssp_shelter_allowance(Variable):
         shelter_cost = rent + mortgage_share
 
         max_allowance = p.shelter_allowance[arrangement]
+        # UPM 4520.15 C.2 gives Level 2 to whoever shares a bathroom or
+        # kitchen "with another individual", relatives included. Where
+        # everybody pays a rent of their own, the home can be commercial
+        # housing, which keeps Level 1 (C.1.a(1)). ct_ssp_lives_with_others
+        # settles that case through the living arrangement.
+        household = person.household
+        at_home = max_allowance > 0
+        shares_home = (household.sum(at_home) > 1) & household.any(
+            at_home & (rent <= 0)
+        )
+        max_allowance = where(
+            shares_home,
+            min_(max_allowance, p.shelter_allowance.COMMUNITY_SHARED),
+            max_allowance,
+        )
         # DSS P-4520.05 divides the couple's costs equally when alone
         # or when sharing a home without determined individual shares.
         joint = person("ct_ssp_joint_shelter_obligation", period)
