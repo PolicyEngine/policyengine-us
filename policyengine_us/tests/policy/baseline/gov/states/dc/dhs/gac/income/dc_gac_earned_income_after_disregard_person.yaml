@@ -193,3 +193,15 @@
   output:
     # $300 - $7.50 - $22.95 = $269.55.
     dc_gac_earned_income_after_disregard_person: 269.55
+
+- name: Before payroll rates begin only the fixed disregard applies
+  period: 2012-01
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    dc_gac_monthly_wages: 300
+    dc_gac_is_part_time_student: true
+    dc_gac_is_full_time_employed: true
+  output:
+    # $300 - $7.50 = $292.50.
+    dc_gac_earned_income_after_disregard_person: 292.50

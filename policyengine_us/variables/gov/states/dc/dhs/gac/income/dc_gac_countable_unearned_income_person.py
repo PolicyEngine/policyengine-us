@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
 
 
+def recurring_workers_compensation(person, period):
+    compensation = person("workers_compensation", period)
+    lump_sum = person("dc_gac_workers_compensation_lump_sum", period)
+    return max_(compensation - lump_sum, 0)
+
+
 class dc_gac_countable_unearned_income_person(Variable):
     value_type = float
     entity = Person
@@ -17,19 +23,13 @@ class dc_gac_countable_unearned_income_person(Variable):
         return person("dc_tanf_gross_unearned_income", period)
 
     def formula_1999_04_20(person, period, parameters):
-        compensation = person("workers_compensation", period)
-        lump_sum = person("dc_gac_workers_compensation_lump_sum", period)
-        return max_(compensation - lump_sum, 0)
+        return recurring_workers_compensation(person, period)
 
     def formula_2001_01_01(person, period, parameters):
         shared_income = person("dc_tanf_gross_unearned_income", period)
         rental_income = person("rental_income", period)
         income_excluding_rental_losses = shared_income - min_(rental_income, 0)
-        recurring_compensation = (
-            dc_gac_countable_unearned_income_person.formula_1999_04_20(
-                person, period, parameters
-            )
-        )
+        recurring_compensation = recurring_workers_compensation(person, period)
         # The shared TANF list does not include railroad annuities.
         railroad = person("railroad_benefits_excluding_lump_sums", period)
         return (

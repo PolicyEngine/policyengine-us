@@ -122,3 +122,29 @@
   output:
     # $2,400 / 12 + max(-$1,200 / 12, $0) = $200.
     dc_gac_countable_unearned_income_person: 200
+
+- name: Pension and interest within a cent of a whole dollar
+  period: 2026-01
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, pension_income: 2700, interest_income: 299.88}
+      adult1: {age: 40}
+      child1: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, pension_income: 541.20, interest_income: 2458.80}
+      adult2: {age: 40}
+      child2: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, pension_income: 2700, interest_income: 300.12}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+      unit1: {members: [adult1, child1], state_code: DC}
+      unit2: {members: [adult2, child2], state_code: DC}
+  output:
+    # Floor($504 less $249.99, $250.00 or $250.01 respectively).
+    dc_gac: [254, 254, 253]

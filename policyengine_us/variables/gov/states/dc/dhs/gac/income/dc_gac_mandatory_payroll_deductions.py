@@ -17,5 +17,6 @@ class dc_gac_mandatory_payroll_deductions(Variable):
         exempt = person("fica_pre_tax_contributions", period)
         covered_wages = max_(wages - exempt, 0)
         return covered_wages * (
-            p.social_security.rate.employee + p.medicare.rate.employee
+            getattr(p.social_security.rate, "employee", 0)
+            + getattr(p.medicare.rate, "employee", 0)
         )
