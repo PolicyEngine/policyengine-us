@@ -802,11 +802,9 @@
       works: {members: [working_parent, student_of_worker, child_of_worker], state_code: {2026: WA}}
   output:
     # By law the grant is $570 for the student and the child, and the student's wages
-    # don't count (WAC 388-450-0070(2)(a)). The model counts the parents in the unit
-    # too. The wages make up for that: $706 - ($772 - $500) / 2 = $570, and $833 -
-    # ($1,026 - $500) / 2 = $570. A parent who earns $1,000 has $250 that counts,
-    # more than the difference of $706 - $570 = $136 (WAC 388-450-0106(3)). Then
-    # $706 - $250 = $456 is right without the student's $500.
+    # don't count (WAC 388-450-0070(2)(a)). The parents are outside the unit.
+    # At $1,000 of parent wages, deduct $706 - $570 = $136 from the $250
+    # that counts (WAC 388-450-0106(3)). Pay $570 - ($250 - $136) = $456.
     wa_tanf: [570, 570, 456]
 
 - name: A mother in the five-year bar gets SFA next to a citizen child on SSI
