@@ -109,3 +109,112 @@ def test_part_b_calculation_order(year, shared):
                 )
             else:
                 expected[name] = value.copy()
+
+
+@pytest.mark.parametrize("year", [2022, 2026, 2027])
+def test_part_b_cases_with_workers_and_childcare(year):
+    """Run the standalone premium cases together across unrelated households."""
+    import yaml
+
+    root = Path(__file__).parents[1] / "policy/baseline/gov/hhs/medicare"
+    situations = {
+        key: {}
+        for key in (
+            "people",
+            "households",
+            "families",
+            "spm_units",
+            "tax_units",
+            "marital_units",
+        )
+    }
+    expected = []
+
+    def add_home(state, people, premium, magi=0, child=False):
+        home = str(len(situations["households"]))
+        members = []
+        for index, inputs in enumerate(people):
+            key = f"{home}_{index}"
+            members.append(key)
+            situations["people"][key] = {
+                name: value if isinstance(value, dict) else {str(year): value}
+                for name, value in inputs.items()
+            }
+        for group in ("families", "spm_units", "tax_units", "households"):
+            situations[group][home] = {"members": members}
+        situations["households"][home]["state_code"] = {str(year): state}
+        situations["tax_units"][home]["medicare_irmaa_magi_two_years_prior"] = {
+            str(year): magi
+        }
+        if child:
+            for key in members:
+                situations["marital_units"][key] = {"members": [key]}
+        else:
+            situations["marital_units"][home] = {"members": members}
+        expected.extend(np.atleast_1d(premium))
+
+    for path in (
+        "eligibility/medicaid_part_b_buy_in_all_groups.yaml",
+        "savings_programs/category/qi_band_lower_end.yaml",
+    ):
+        for case in yaml.safe_load((root / path).read_text()):
+            inputs = case["input"]
+            if case["period"] != year or "medicaid_enrolled" in inputs:
+                continue
+            due = case["output"]["medicare_part_b_premium"]
+            if "people" in inputs:
+                add_home(
+                    inputs["households"]["home"]["state_code"],
+                    list(inputs["people"].values()),
+                    due,
+                )
+            else:
+                state = inputs.pop("state_code")
+                magi = inputs.pop("medicare_irmaa_magi_two_years_prior", 0)
+                add_home(state, [inputs], due, magi)
+
+    for state in ("PA", "IL"):
+        add_home(
+            state,
+            [
+                {"age": 36, "employment_income_before_lsr": 25000},
+                {"age": 4, "pre_subsidy_childcare_expenses": 6000},
+            ],
+            [0, 0],
+            child=True,
+        )
+    sim = Simulation(situation=situations)
+    actual = sim.calculate("medicare_part_b_premium", str(year))
+    np.testing.assert_array_equal(
+        np.rint(actual.astype(float) * 100), np.rint(np.array(expected) * 100)
+    )
+
+
+@pytest.mark.parametrize("enrolled", [True, False])
+def test_enrollment_input_defaults_other_households_to_main(enrolled):
+    year = "2026"
+    people = {}
+    for name, pension, expenses in (
+        ("reported", 24840, 23340),
+        ("qi", 20100, 18600),
+        ("above", 25300, 23200),
+        ("declined", 20100, 18600),
+    ):
+        people[name] = {
+            "age": {year: 70},
+            "medicare_quarters_of_coverage": {year: 40},
+            "taxable_pension_income": {year: pension},
+            "other_medical_expenses": {year: expenses},
+        }
+    people["reported"]["medicaid_enrolled"] = {year: enrolled}
+    people["declined"]["takes_up_medicaid_if_eligible"] = {year: False}
+    situation = {"people": people}
+    for group in ("households", "families", "spm_units", "tax_units", "marital_units"):
+        situation[group] = {key: {"members": [key]} for key in people}
+    for home in situation["households"].values():
+        home["state_code"] = {year: "GA"}
+    actual = Simulation(situation=situation).calculate("medicare_part_b_premium", year)
+    np.testing.assert_array_equal(
+        np.rint(actual.astype(float) * 100),
+        [0 if enrolled else 243480, 0, 243480, 243480],
+    )

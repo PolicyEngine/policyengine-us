@@ -360,3 +360,59 @@
     msp_part_b_premium_coverage: 3_000
   output:
     medicare_part_b_premium: 0
+
+- name: California pays only the standard premium with no current income and prior MAGI of $500000 in 2025
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 65
+    is_medicare_eligible: true
+    medicare_irmaa_magi_two_years_prior: 500000
+    msp_income_eligible: false
+    msp_asset_eligible: false
+    ssi: 0
+  output:
+    medicare_part_b_premium: 5326.8
+
+- name: California pays only the standard premium with no current income and prior MAGI of $109000 in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 65
+    is_medicare_eligible: true
+    medicare_irmaa_magi_two_years_prior: 109000
+    msp_income_eligible: false
+    msp_asset_eligible: false
+    ssi: 0
+  output:
+    medicare_part_b_premium: 0
+
+- name: California pays only the standard premium with no current income and prior MAGI of $109001 in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 65
+    is_medicare_eligible: true
+    medicare_irmaa_magi_two_years_prior: 109001
+    msp_income_eligible: false
+    msp_asset_eligible: false
+    ssi: 0
+  output:
+    medicare_part_b_premium: 974.4
+
+- name: California pays only the standard premium with no current income and prior MAGI of $160000 in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 65
+    is_medicare_eligible: true
+    medicare_irmaa_magi_two_years_prior: 160000
+    msp_income_eligible: false
+    msp_asset_eligible: false
+    ssi: 0
+  output:
+    medicare_part_b_premium: 2512.8
