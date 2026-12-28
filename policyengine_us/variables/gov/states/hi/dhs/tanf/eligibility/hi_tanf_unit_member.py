@@ -9,10 +9,13 @@ class hi_tanf_unit_member(Variable):
     # HAR 17-656.1-15(e): a unit that qualifies only through a pregnancy is the
     # pregnant person alone.
     reference = (
-        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=18"
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=18",
+        # HAR 17-656.1-17(a) excludes SSI recipients and their income.
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=19",
     )
     defined_for = StateCode.HI
 
     def formula(person, period, parameters):
         pregnancy_only = person.spm_unit("hi_tanf_pregnancy_only", period)
-        return ~pregnancy_only | person("hi_tanf_pregnant_applicant", period)
+        included = ~pregnancy_only | person("hi_tanf_pregnant_applicant", period)
+        return included & ~person("receives_ssi", period)

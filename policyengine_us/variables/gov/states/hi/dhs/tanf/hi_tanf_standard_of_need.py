@@ -12,6 +12,8 @@ class hi_tanf_standard_of_need(Variable):
         # HAR 17-678-4, PDF pages 7-8.
         "https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7",
         "https://aspe.hhs.gov/2006-hhs-poverty-guidelines",
+        # HAR 17-656.1-15(d) and 17-656.1-17(a).
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=19",
     )
     defined_for = StateCode.HI
 
@@ -20,6 +22,7 @@ class hi_tanf_standard_of_need(Variable):
         size = where(
             spm_unit("hi_tanf_pregnancy_only", period),
             1,
-            spm_unit("spm_unit_size", period.this_year),
+            spm_unit("spm_unit_size", period.this_year)
+            - spm_unit.sum(spm_unit.members("receives_ssi", period)),
         )
         return standard_of_need(size, p)
