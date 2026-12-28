@@ -5,6 +5,7 @@ class mn_ccap_provider_hours_per_day(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
+    quantity_type = STOCK
     unit = "hour"
     label = (
         "Daily hours scheduled and authorized with the modeled Minnesota CCAP provider"

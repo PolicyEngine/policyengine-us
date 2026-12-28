@@ -5,6 +5,7 @@ class mn_ccap_qualifying_hours_per_week(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
+    quantity_type = STOCK
     unit = "hour"
     label = "Average weekly hours qualifying for Minnesota CCAP at the high-quality provider"
     documentation = (

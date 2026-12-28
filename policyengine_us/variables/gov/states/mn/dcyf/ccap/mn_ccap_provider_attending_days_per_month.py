@@ -5,6 +5,7 @@ class mn_ccap_provider_attending_days_per_month(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
+    quantity_type = STOCK
     unit = "day"
     label = "Monthly attendance days with the modeled Minnesota CCAP provider"
     documentation = (
