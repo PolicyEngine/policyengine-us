@@ -15,7 +15,8 @@
       2024-06: [false, false, false, false, true, false, false]
       2024-07: [false, false, false, false, false, false, false]
   output:
-    acp: [360, 360, 0, 0, 0, 900, 0]
+    # January to April at the full $30 or $75, and $14 or $35 for May (FCC DA 24-342).
+    acp: [134, 134, 0, 0, 0, 335, 0]
 
 - name: WIC for unrelated two-year-olds in January, March and October
   period: 2024
@@ -68,7 +69,7 @@
         members: [october_parent, october_child]
         state_code: OH
   output:
-    acp: [360, 0, 0]
+    acp: [134, 0, 0]
 
 - name: Late SNAP alone cannot qualify a schoolchild, but a migratory child still qualifies
   period: 2024
@@ -139,7 +140,7 @@
         members: [migratory_parent, migratory_child]
         state_code: OH
   output:
-    acp: [0, 360, 0, 360]
+    acp: [0, 134, 0, 134]
 
 - name: Only the household with positive entered Lifeline keeps the May route
   period: 2024
@@ -153,7 +154,8 @@
       2024-05: [true, true, false, false, false]
       2024-10: [true, true, true, true, true]
   output:
-    acp: [30, 0, 0, 0, 0]
+    # $30 a year after Lifeline is $2.50 a month, for January to May.
+    acp: [12.5, 0, 0, 0, 0]
 
 - name: Earlier enrollment supplied for both Lifeline amounts despite October SNAP
   period: 2024
@@ -167,7 +169,7 @@
       2024-10: [true, true]
     is_acp_eligible: [true, true]
   output:
-    acp: [30, 30]
+    acp: [12.5, 12.5]
 
 - name: March SNAP alone cannot cover either an early bill or a full year
   period: 2024
@@ -181,7 +183,7 @@
   output:
     acp: [0, 0]
 
-- name: Prior enrollment restores the early bill and the annual cap
+- name: Prior enrollment restores the discount for a small and a large bill
   period: 2024
   input:
     age: [35, 35]
@@ -192,7 +194,7 @@
       2024-03: [true, true]
     is_acp_eligible: [true, true]
   output:
-    acp: [30, 360]
+    acp: [12.5, 134]
 
 - name: Income and independent Lifeline still qualify with default monthly reports
   period: 2024
@@ -234,7 +236,7 @@
     wic: *no_payments
     ssi: *no_payments
   output:
-    acp: [360, 360, 0]
+    acp: [134, 134, 0]
 
 - name: October WIC in 2023
   period: 2023
@@ -288,6 +290,6 @@
         members: [parent, child]
         state_code: OH
   output:
-    # The approval stands, and gives $360 under the list in force.
+    # The approval stands, and gives $134 under the list in force.
     is_approved_for_free_or_reduced_price_school_meals: true
     acp: 0
