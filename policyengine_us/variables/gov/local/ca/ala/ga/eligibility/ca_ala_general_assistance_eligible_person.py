@@ -17,12 +17,16 @@ class ca_ala_general_assistance_eligible_person(Variable):
         immigration_status_eligible = person(
             "ca_ala_general_assistance_immigration_status_eligible", period
         )
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi_or_ssp = (
+            (person("ssi", period) > 0)
+            | person("receives_ssi", period)
+            | (person("ca_state_supplement_person", period) > 0)
+        )
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         return (
             age_eligible
             & personal_property_eligible
             & immigration_status_eligible
-            & ~receives_ssi
+            & ~receives_ssi_or_ssp
             & is_head_or_spouse
         )
