@@ -165,3 +165,85 @@ def test_explicit_residence_and_support_defaults_preserve_completion():
     for inputs in (situation, defaults):
         result = complete_missing_tax_unit_roles(inputs, "2025")
         assert result["people"]["child"]["is_tax_unit_dependent"] == {"2025": True}
+
+
+@pytest.mark.parametrize(
+    "known",
+    [
+        {"tax_unit_role_input": "SPOUSE"},
+        {"is_tax_unit_spouse": True},
+        {"is_tax_unit_dependent": False},
+    ],
+)
+def test_known_minor_prevents_guessing_a_second_spouse(known):
+    people = {
+        "adult": {"age": 40, "is_tax_unit_dependent": False},
+        "parent": {"age": 67, "is_tax_unit_dependent": True},
+        "spouse": {"age": 17, **known},
+        "child": {"age": 16},
+    }
+    situation = {
+        "people": people,
+        "tax_units": {"family": {"members": list(people), "filing_status": "JOINT"}},
+    }
+    result = complete_missing_tax_unit_roles(situation, "2025")
+    assert result["people"]["child"]["is_tax_unit_dependent"] == {"2025": True}
+
+
+@pytest.mark.parametrize(
+    "minor, pairs",
+    [
+        ({"is_child": True}, None),
+        ({"monthly_age": {f"2025-{m:02}": 17 for m in range(1, 13)}}, None),
+        ({"age": 16}, {"single": {"members": ["adult"]}}),
+    ],
+)
+def test_spouse_guess_requires_yearly_age_and_no_marital_units(minor, pairs):
+    people = {
+        "adult": {"age": 40, "is_tax_unit_dependent": False},
+        "older": {"age": 19, "is_tax_unit_dependent": True},
+        "minor": minor,
+    }
+    situation = {
+        "people": people,
+        "tax_units": {"family": {"members": list(people), "filing_status": "JOINT"}},
+    }
+    if pairs is not None:
+        situation["marital_units"] = pairs
+    result = complete_missing_tax_unit_roles(situation, "2025")
+    assert result["people"]["minor"]["is_tax_unit_dependent"] == {"2025": True}
+
+
+def test_minor_on_another_return_in_same_home_prevents_spouse_guess():
+    situation = {
+        "people": {
+            "adult": {"age": 32, "is_tax_unit_dependent": False},
+            "child": {"age": 16},
+            "spouse": {"age": 17, "is_tax_unit_head": True},
+        },
+        "tax_units": {
+            "family": {"members": ["adult", "child"], "cohabitating_spouses": True},
+            "other": {"members": ["spouse"]},
+        },
+        "households": {"home": {"members": ["adult", "child", "spouse"]}},
+    }
+    result = complete_missing_tax_unit_roles(situation, "2025")["people"]
+    assert result["adult"]["is_tax_unit_head"] == {"2025": True}
+    assert result["child"]["is_tax_unit_dependent"] == {"2025": True}
+
+
+@pytest.mark.parametrize("age, filled", [(17, False), (18, True), (19, True)])
+def test_prior_pay_still_identifies_lone_adults_after_wages_end(age, filled):
+    situation = {
+        "people": {
+            "head": {"age": 41, "is_tax_unit_head": True},
+            "spouse": {"age": 40, "is_tax_unit_spouse": True},
+            "worker": {"age": age, "employment_income": {"2024": 1, "2025": 0}},
+        },
+        "tax_units": {
+            "couple": {"members": ["head", "spouse"]},
+            "single": {"members": ["worker"]},
+        },
+    }
+    worker = complete_missing_tax_unit_roles(situation, "2025")["people"]["worker"]
+    assert ("is_tax_unit_head" in worker) is filled

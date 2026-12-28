@@ -275,22 +275,30 @@ defaults. A null value leaves a gap. An explicit false settles only that flag.
   as a spouse and nobody in the unit has a specified `tax_unit_role_input`.
   This skips an adult without pay who is alone in a unit and lives with a
   couple whose head and spouse flags are both true, because they may be the
-  couple's relative.
+  couple's relative. For this check, any nonzero pay entered through the
+  year counts, even if the adult's pay has since ended.
 - If anyone supplies `is_tax_unit_dependent`, a child under 18 missing that
   flag becomes a dependent if someone else in the unit is an adult, a head
   or explicitly marked as a nondependent, and isn't marked as a dependent.
   This skips people entered as a head or a spouse and people with a
   specified `tax_unit_role_input`. It also skips a minor with wages or
   self-employment or farm income, who may file, unless their head and spouse
-  flags are both false. Each kind of pay uses the latest year entered up to
-  this year. A $0 entry ends earlier pay unless another entry for that kind
+  flags are both false. For people under 18, each kind of pay uses the
+  latest year entered through this year. A $0 entry ends earlier pay unless
+  another entry for that kind
   in the same year is nonzero.
 - Identify a spouse under 18 with `is_tax_unit_spouse: true` or a supplied
   two-person marital unit. A `JOINT` return with fewer than two adults also
-  suppresses completion. With one nondependent adult and exactly one minor
-  without role entries, a joint return still protects the couple even with
-  adult dependents. So does `cohabitating_spouses: true` unless a nonjoint
-  status is entered or another tax unit's adult lives in the home.
+  suppresses completion. With adult dependents on a joint return, the model
+  treats a person without role entries as the possible spouse only if their
+  yearly age is 16 or 17, there is one nondependent adult, everyone else is
+  explicitly a dependent and the request supplies no marital units. The age
+  limit narrows the guess. It is not a legal age requirement.
+- With no filing status, `cohabitating_spouses: true` allows the same guess
+  only if someone in the request has a head entry for the year, the adult has
+  none and nobody from another tax unit shares the home. Living together
+  never sets joint filing status. Enter `is_tax_unit_spouse: true` for the
+  spouse or `filing_status: JOINT` for the return.
 
 The model leaves the dependent flag blank in three more cases.
 
