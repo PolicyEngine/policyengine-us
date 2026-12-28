@@ -1,11 +1,17 @@
 """Shared helpers for state EITC formulas that partially track federal rules."""
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.period_branch import get_branch_for_period, has_input
+from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+    NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES,
+)
 from policyengine_us.tools.section_911 import elects_section_911_exclusion
 
 
-def eitc_filing_requirement_met(tax_unit, period):
-    """Mirror the federal EITC filing condition used in the baseline formula."""
+def eitc_filing_requirement_met(tax_unit, period, *, use_filing_input=False):
+    """Infer federal filing or use a supplied filing fact for a state credit."""
+    if use_filing_input and has_input(tax_unit.simulation, "tax_unit_is_filer", period):
+        return tax_unit("tax_unit_is_filer", period)
 
     is_required = tax_unit("tax_unit_is_required_to_file", period)
     files_voluntarily = tax_unit("would_file_taxes_voluntarily", period)
@@ -26,6 +32,17 @@ def has_eitc_qualifying_child(tax_unit, period):
     )
 
 
+def meets_eitc_maximum_age(tax_unit, period, parameters):
+    """Maryland waives only the minimum in IRC 32(c)(1)(A)(ii)(II)."""
+    person = tax_unit.members
+    maximum = parameters.gov.irs.credits.eitc.eligibility.age.max(period)
+    # The maximum is in completed years. Either spouse can qualify.
+    return tax_unit.any(
+        ~person("is_tax_unit_dependent", period)
+        & (np.floor(person("age", period)) <= maximum)
+    )
+
+
 def eitc_section_911_eligible(tax_unit, period):
     """26 U.S.C. 32(c)(1)(C): no EITC for anyone claiming section 911 benefits.
 
@@ -34,6 +51,186 @@ def eitc_section_911_eligible(tax_unit, period):
     """
 
     return ~elects_section_911_exclusion(tax_unit, period)
+
+
+SSN_LIMITATION_WAIVED_BRANCH = "eitc_without_ssn_limitation"
+
+
+def keep_return_as_filed(branch, tax_unit, period):
+    """Give `branch` the AGI and behavioral responses of `tax_unit`'s simulation.
+
+    A state credit that recomputes the federal EITC takes the amounts on the
+    federal return as filed. The Maryland booklet (Instruction 18) has an ITIN
+    filer calculate "the federal earned income credit disregarding the SSN
+    requirement", and the Maine worksheet has the filer complete a "pro forma"
+    federal EIC worksheet; the federal worksheet takes AGI from the return
+    (2024 Form 1040 instructions, Worksheet A, line 3: "Enter the amount from
+    Form 1040 or 1040-SR, line 11"). As inputs, the branch's AGI and
+    responses cannot move with the changed credit, through the itemization
+    election (whose 2020-2021 charitable deduction is above the line) or a
+    response measured on the branch's own marginal rates. The credit is then
+    computed on actual earnings, capital gains and AGI.
+    """
+
+    person = tax_unit.members
+    variables = branch.tax_benefit_system.variables
+    for variable in NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES:
+        if not variables[variable].is_neutralized:
+            branch.set_input(variable, period, person(variable, period))
+    branch.set_input(
+        "adjusted_gross_income", period, tax_unit("adjusted_gross_income", period)
+    )
+
+
+def identification_with_state_eitc_waiver(person, period, valid_ssn):
+    """Apply the state's identification rule to a person covered by the waiver.
+
+    36 M.R.S. 5219-S(7) accepts an ITIN "or a social security number ... on or
+    before the due date for filing the return for the taxable year". The text
+    leaves open whether the date limits the ITIN too. Maine Revenue Services
+    applies it to both numbers, so this does as well.
+    """
+    has_tin = valid_ssn | person("has_tin", period)
+    in_maine = person.household("state_code", period) == StateCode.ME
+    if not in_maine.any():
+        return has_tin
+    issued_late = in_maine & ~person("me_eitc_tin_issued_by_due_date", period)
+    return has_tin & ~issued_late
+
+
+# Discard supplied results downstream of the state overrides.
+EITC_IDENTIFICATION_OUTPUTS = (
+    "filer_meets_eitc_identification_requirements",
+    "eitc_demographic_eligible",
+    "eitc_eligible",
+    "eitc_young_child_count",  # Working Parents Tax Relief Act reform
+    "eitc_maximum",
+    "eitc_phase_in_rate",
+    "eitc_phased_in",
+    "eitc_phase_out_start",
+    "eitc_phase_out_rate",
+    "eitc_reduction",
+)
+
+
+def federal_eitc_tax_unit(tax_unit, period):
+    """Return the calculation, units to recompute and filing condition.
+
+    Maryland uses the allowable credit (10-704(c)-(d)) subject to the
+    joint return requirement in IRC 32(d). Maine uses the federal filing
+    fact for 5219-S(7) and the ordinary credit. The same inputs apply
+    whichever state first creates the shared branch.
+    """
+    waived = tax_unit("state_eitc_ssn_limitation_waived", period)
+    person = tax_unit.members
+    valid_ssn = person("meets_eitc_identification_requirements", period)
+    state = tax_unit.household("state_code", period)
+    person_waived = tax_unit.project(waived)
+    accepted = identification_with_state_eitc_waiver(person, period, valid_ssn)
+    accepted = accepted & (valid_ssn | person_waived)
+    # Without 5219-S(7), IRC 32(m) requires the work SSN itself to
+    # have been issued in time, even if an ITIN met the deadline.
+    late_work_ssn = tax_unit.project(state == StateCode.ME) & ~person(
+        "me_eitc_ssn_issued_by_due_date", period
+    )
+    accepted = accepted & (person_waived | ~late_work_ssn)
+    # The model's federal credit ignores issuance dates, but the return's own
+    # figures reflect them. Recompute if the state differs from either.
+    federal_ids = person("eitc_identification_accepted", period)
+    timely_federal_ids = federal_ids & ~late_work_ssn
+    child = person("is_eitc_qualifying_child", period)
+    relevant = person("is_tax_unit_head_or_spouse", period) | child
+    id_changed = tax_unit.any(
+        relevant & ((accepted != federal_ids) | (accepted != timely_federal_ids))
+    )
+
+    inferred = eitc_filing_requirement_met(tax_unit, period)
+    known = eitc_filing_requirement_met(tax_unit, period, use_filing_input=True)
+    # IRC 32(d)(1) requires a joint federal return. Under 32(d)(2)(B), a
+    # separated spouse who passes the marital test counts as unmarried.
+    files = known | ((state == StateCode.MD) & ~tax_unit("tax_unit_is_joint", period))
+    filing_changed = (files != inferred) | (files != known)
+    # A known filer's positive federal credit already reflects the return, so
+    # keep it. A zero may only mean the propensities predicted no return.
+    refigure = (files != known) | (
+        (files != inferred) & (tax_unit("eitc", period) == 0)
+    )
+    changed = id_changed | refigure
+    if not changed.any():
+        return tax_unit, changed, files
+
+    branch = get_branch_for_period(
+        tax_unit.simulation, SSN_LIMITATION_WAIVED_BRANCH, period
+    )
+    branch.delete_arrays("eitc")
+    for name in EITC_IDENTIFICATION_OUTPUTS:
+        if name in branch.tax_benefit_system.variables:
+            branch.delete_arrays(name)
+    keep_return_as_filed(branch, tax_unit, period)
+    branch.set_input("eitc_ssn_limitation_waived", period, waived)
+    # Set only the EITC identification test. Other credits retain their
+    # federal SSN rules, including in itemization branches.
+    branch.set_input("eitc_identification_accepted", period, accepted)
+    # IRC 32(c)(3)(D) filters the count by identification. A supplied federal
+    # count doesn't say which children it includes, so where the state treats
+    # anyone's number differently, count the children themselves.
+    branch.set_input(
+        "eitc_child_count",
+        period,
+        where(
+            id_changed,
+            tax_unit.sum(child & accepted),
+            tax_unit("eitc_child_count", period),
+        ),
+    )
+    if filing_changed.any():
+        # The federal formula ORs three inputs. A known nonfiler must
+        # clear all three, even if a propensity or requirement is true.
+        for name in (
+            "tax_unit_is_required_to_file",
+            "would_file_if_eligible_for_refundable_credit",
+        ):
+            branch.set_input(name, period, tax_unit(name, period) & files)
+        voluntary = tax_unit("would_file_taxes_voluntarily", period)
+        branch.set_input(
+            "would_file_taxes_voluntarily",
+            period,
+            where(filing_changed, files, voluntary),
+        )
+    return branch.tax_unit, changed, files
+
+
+def state_federal_eitc(tax_unit, period):
+    """Keep the original credit for units unaffected by the state rules."""
+    federal, changed, files = federal_eitc_tax_unit(tax_unit, period)
+    credit = where(changed, federal("eitc", period), tax_unit("eitc", period))
+    # A reform of the federal amount can omit the federal filing inputs.
+    return where(files, credit, 0)
+
+
+def pro_forma_federal_eitc(tax_unit, federal, period, branch_name, eligible, changed):
+    """Evaluate the final federal formula under the state's age exception.
+
+    Both calculations bypass filing and take-up inside the branch. Maryland
+    applies IRC 32(d) to the result. Identification uses the original return.
+    """
+    recompute = (
+        changed
+        | (eligible != tax_unit("eitc_eligible", period))
+        | ~tax_unit("takes_up_eitc", period)
+        | ~eitc_filing_requirement_met(tax_unit, period)
+    )
+    if not recompute.any():
+        return tax_unit("eitc", period)
+
+    branch = get_branch_for_period(federal.simulation, branch_name, period)
+    branch.delete_arrays("eitc")
+    keep_return_as_filed(branch, federal, period)
+    true = np.ones(federal.count, dtype=bool)
+    branch.set_input("eitc_eligible", period, eligible)
+    branch.set_input("takes_up_eitc", period, true)
+    branch.set_input("would_file_taxes_voluntarily", period, true)
+    return where(recompute, branch.tax_unit("eitc", period), tax_unit("eitc", period))
 
 
 def eitc_filing_status_eligible(

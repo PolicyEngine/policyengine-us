@@ -1348,7 +1348,14 @@ def adjust_part_d_lis_resource_limit_for_inflation(
 
 
 def extend_part_d_lis_resource_limits(parameters: ParameterNode, end_year: int) -> None:
-    """Project the CPI-indexed Part D low-income subsidy resource limits.
+    limits = parameters.gov.hhs.medicare.part_d.low_income_subsidy.eligibility.resources.limit
+    extend_medicare_resource_limits(limits, parameters.gov.bls.cpi, end_year)
+
+
+def extend_medicare_resource_limits(
+    limits: ParameterNode, cpi: ParameterNode, end_year: int
+) -> None:
+    """Project the CPI-indexed resource limits for Extra Help or Medicare Savings Programs.
 
     Each year after the last value in the YAML, the individual and couple
     limits each become the previous year's limit raised by the change from
@@ -1362,8 +1369,6 @@ def extend_part_d_lis_resource_limits(parameters: ParameterNode, end_year: int) 
     parameter tree is built: a reform that changes one year's limit does not
     carry through to later years.
     """
-    limits = parameters.gov.hhs.medicare.part_d.low_income_subsidy.eligibility.resources.limit
-    cpi = parameters.gov.bls.cpi
     for limit in (limits.individual, limits.couple):
         first_projected_year = 1 + max(
             int(value.instant_str[:4]) for value in limit.values_list
@@ -3272,6 +3277,14 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # 1395w-114(a)(3)(E)(i). Must run after the CPI-U extension above so
     # projected Septembers are available.
     extend_part_d_lis_resource_limits(parameters, end_year=END_YEAR)
+
+    # MSP uses the same September CPI-U adjustment on its own limits
+    # under 42 U.S.C. 1396d(p)(1)(C) and 1395w-114(a)(3)(D).
+    extend_medicare_resource_limits(
+        parameters.gov.hhs.medicare.savings_programs.eligibility.asset,
+        parameters.gov.bls.cpi,
+        end_year=END_YEAR,
+    )
 
     # Federal Medicaid CSRA bounds and MMMNA maximum use cumulative CPI-U
     # since September 1988, rather than chaining annual rounded changes.
