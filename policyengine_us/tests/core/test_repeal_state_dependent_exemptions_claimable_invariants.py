@@ -1,7 +1,7 @@
 """Repealing state dependent exemptions keeps each state's rule for a filer
 who can be claimed as a dependent on another return.
 
-The contributed reform `repeal_state_dependent_exemptions` overrides 21 state
+The contributed reform `repeal_state_dependent_exemptions` overrides state
 formulas so that they count only the filers' own exemptions. Where a state's
 baseline gives no personal exemption to a filer whom another taxpayer can
 claim, the override keeps that rule; where the baseline lets such a filer keep

@@ -1554,3 +1554,41 @@
   output:
     # No TIN means no federal credit elsewhere. One filer × $171 = $171.
     ne_exemptions: 171
+
+- name: Indiana - a claimable filer has no dependent exemption before or after the repeal starts
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input: &claimable_before_repeal
+    people:
+      head:
+        age: {2025: 20, 2026: 21}
+        employment_income: {2025: 8_000, 2026: 8_000}
+        is_tax_unit_head: {2025: true, 2026: true}
+        claimable_as_dependent_on_another_return: {2025: true, 2026: true}
+        dependent_claimant_filing_exception: {2025: false, 2026: false}
+      spouse:
+        age: {2025: 22, 2026: 23}
+        employment_income: {2025: 8_000, 2026: 8_000}
+        is_tax_unit_spouse: {2025: true, 2026: true}
+      child:
+        age: {2025: 8, 2026: 9}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+    tax_units:
+      unit: {members: [head, spouse, child], filing_status: {2025: JOINT, 2026: JOINT}}
+    households:
+      home: {members: [head, spouse, child], state_code: {2025: IN, 2026: IN}}
+  output:
+    # Both years: 2 filers x $1,000. The child adds nothing in 2025 either,
+    # since a filer whom another taxpayer can claim has no dependents.
+    in_base_exemptions: {2025: 2_000, 2026: 2_000}
+
+- name: Massachusetts - a claimable filer has no dependent addition before or after the repeal starts
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    <<: *claimable_before_repeal
+    households:
+      home: {members: [head, spouse, child], state_code: {2025: MA, 2026: MA}}
+  output:
+    # Both years: $7,600 + $8,800 + 0 x $1,000 = $16,400.
+    ma_income_tax_exemption_threshold: {2025: 16_400, 2026: 16_400}
