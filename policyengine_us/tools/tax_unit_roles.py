@@ -124,13 +124,64 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                     and partners.count(pairs[name]) == 2
                 }
                 adult_count = sum(bool(adults[name]) for name in members)
-                if adult_count < min(2, len(members)) and _files_jointly(
-                    situation, unit, year, default_period
-                ):
+                filers = [
+                    name
+                    for name in members
+                    if adults[name] and not _is_true(inputs[name].get(_DEPENDENT))
+                ]
+                minors = [
+                    name
+                    for name in members
+                    if adults[name] is False
+                    and not {_HEAD, _SPOUSE, _DEPENDENT}.intersection(inputs[name])
+                    and _enum_name(inputs[name].get(_ROLE, "UNSPECIFIED"))
+                    == "UNSPECIFIED"
+                ]
+                entries = (
+                    situation["tax_units"][unit[1]]
+                    if unit and unit[0] == "supplied"
+                    else {}
+                )
+                statuses = {
+                    _enum_name(value)
+                    for start, value in _dated_values(
+                        entries, "filing_status", default_period
+                    )
+                    if start is None or start.year == year
+                }
+                joint = "JOINT" in statuses
+                if joint and adult_count < min(2, len(members)):
                     married.update(members)
+                elif len(filers) == len(minors) == 1 and (
+                    joint
+                    or (
+                        not statuses
+                        and _is_true(
+                            _value_in_year(
+                                entries,
+                                "cohabitating_spouses",
+                                year,
+                                default_period,
+                                False,
+                                True,
+                            )
+                        )
+                        and not any(
+                            adults[other]
+                            and membership[other] != unit
+                            and homes[other] == homes[filers[0]]
+                            for other in people
+                        )
+                    )
+                ):
+                    married.update((filers[0], minors[0]))
                 for name, variable in _missing_roles(
                     members, inputs, adults, years, year, earners, married
                 ):
+                    if variable == _DEPENDENT and _ruled_out(
+                        people[name], year, default_period
+                    ):
+                        continue
                     additions.setdefault(variable, {})[name] = True
 
             for variable, flags in additions.items():
@@ -193,23 +244,46 @@ def _adult(person, row, supplied, year, default_period):
 
 def _has_pay(person, year, default_period):
     """Whether pay is entered for the year or carries into it."""
-    return any(
-        _to_age_number(value) != 0
-        for variable in _PAY
-        for start, value in _dated_values(person, variable, default_period)
-        if start is None or start.year <= year
-    )
+    for variable in _PAY:
+        latest = None
+        for start, value in reversed(_dated_values(person, variable, default_period)):
+            entered = start.year if start else year
+            if entered > year:
+                continue
+            if latest is not None and entered != latest:
+                break
+            latest = entered
+            if _to_age_number(value) != 0:
+                return True
+    return False
 
 
-def _files_jointly(situation, unit, year, default_period):
-    """Whether a joint return is entered for the tax unit in the year."""
-    if unit is None or unit[0] != "supplied":
+def _ruled_out(person, year, default_period):
+    """Apply only explicit exclusions under 26 USC 152(c), (d) and (e)."""
+
+    def flag(variable, default=False):
+        return _is_true(
+            _value_in_year(person, variable, year, default_period, default, True)
+        )
+
+    resident = flag("eitc_child_lived_with_taxpayer_more_than_half_year", True)
+    if not resident and flag("claimed_as_dependent_on_another_return"):
+        return True
+    if flag("is_related_to_head_or_spouse", True):
         return False
-    entries = situation["tax_units"][unit[1]]
-    return any(
-        _enum_name(value) == "JOINT"
-        for start, value in _dated_values(entries, "filing_status", default_period)
-        if start is None or start.year == year
+    if not resident or not flag("lived_with_tax_filer_all_year", True):
+        return True
+    # The share has a formula, so only an entry this year counts.
+    share = 0
+    for start, value in _dated_values(
+        person, "share_of_care_and_support_costs_paid_by_tax_filer", default_period
+    ):
+        if start is None or start.year == year:
+            share = _to_age_number(value)
+    return (
+        share is not None
+        and 0 < share <= 0.5
+        and not flag("is_claimed_under_multiple_support_agreement")
     )
 
 
