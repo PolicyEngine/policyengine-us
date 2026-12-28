@@ -30,9 +30,13 @@ class wi_works_countable_resources(Variable):
         liquid_assets = spm_unit("spm_unit_cash_assets", period)
         # A large excluded balance can erase cents from the unit total.
         # Sum the retained balances directly, keeping extra reported cash.
-        cents = sum(
-            np.round(person(name, period).astype(np.float64) * 100)
-            for name in ("bank_account_assets", "stock_assets", "bond_assets")
+        bank = person("bank_account_assets", period)
+        stock = person("stock_assets", period)
+        bonds = person("bond_assets", period)
+        cents = (
+            np.round(bank.astype(np.float64) * 100)
+            + np.round(stock.astype(np.float64) * 100)
+            + np.round(bonds.astype(np.float64) * 100)
         )
         group_cash = spm_unit.sum(where(member, cents, 0))
         if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", period):
