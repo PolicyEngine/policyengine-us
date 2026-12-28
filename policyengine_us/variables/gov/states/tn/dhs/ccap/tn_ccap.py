@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     itemizes_childcare_charges,
     reports_childcare_charge,
@@ -44,7 +47,18 @@ class tn_ccap(Variable):
         # Itemized provider charges take precedence over a family total.
         # A reported zero means free care and takes no share of a pooled bill.
         itemized = itemizes_childcare_charges(spm_unit, year)
-        shares_bill = in_care & ~reports_childcare_charge(person, year)
+        unpriced = ~reports_childcare_charge(person, year)
+        shares_bill = in_care & unpriced
+        sharing = "shares_childcare_bill"
+        entered = reported(person, sharing, year)
+        if entered.any():
+            # Core fills omitted answers with False. Keep each person's
+            # schedule unless they answered, and fall back by family if
+            # the answers leave nobody to pay for.
+            assigned = where(entered, person(sharing, year), in_care) & unpriced
+            shares_bill = where(
+                spm_unit.project(spm_unit.any(assigned)), assigned, shares_bill
+            )
         count = spm_unit.sum(shares_bill)
         bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         # Split the original bill directly so eligible 18-year-olds share
