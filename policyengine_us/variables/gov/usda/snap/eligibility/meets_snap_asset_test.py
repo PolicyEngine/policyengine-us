@@ -6,7 +6,9 @@ class meets_snap_asset_test(Variable):
     entity = SPMUnit
     label = "Meets SNAP asset test"
     documentation = (
-        "Whether the SPM unit's financial resources are within SNAP's allowable limit"
+        "Whether the SPM unit's financial resources are within SNAP's allowable "
+        "limit for the requested month. A calendar-year request returns December's "
+        "result. To check a specific month, request a YYYY-MM period such as 2026-09."
     )
     definition_period = MONTH
     reference = (

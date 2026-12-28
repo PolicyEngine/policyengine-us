@@ -15,8 +15,6 @@ class snap_allotment_before_eligibility(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.10#e_2_ii",
-        "https://www.govinfo.gov/content/pkg/CFR-2017-title7-vol4/pdf/CFR-2017-title7-vol4-sec273-10.pdf#page=8",
-        "https://www.govinfo.gov/content/pkg/FR-2017-01-06/pdf/2016-30663.pdf#page=30",
         # 7 CFR 273.10(e)(2)(iii): outside the initial month, a household of three
         # or more entitled to no benefits is denied, or certified with its
         # participation suspended.
@@ -40,10 +38,7 @@ class snap_allotment_before_eligibility(Variable):
     unit = USD
 
     def formula(spm_unit, period, parameters):
-        expected_contribution = spm_unit("snap_expected_contribution", period)
-        max_allotment = spm_unit("snap_max_allotment", period)
-        min_allotment = spm_unit("snap_min_allotment", period)
-        allotment = max_(min_allotment, max_allotment - expected_contribution)
+        allotment = spm_unit("snap_federal_allotment_before_eligibility", period)
 
         # Maryland, DC and New Jersey raise a federal benefit below their
         # minimum to that minimum. Maryland's law covers a household that
@@ -75,16 +70,16 @@ class snap_allotment_before_eligibility(Variable):
             & gets_federal_benefit
         )
         allotment = where(md_top_up, max_(allotment, p_md.amount), allotment)
+        # An emergency allotment is federal money too, so it leaves no benefit
+        # under the DC or New Jersey minimum. Here both supplements start after
+        # the last emergency allotment, so only a reform can overlap them.
         p_dc = parameters(period).gov.states.dc.dhs.snap.min_allotment
-        dc_top_up = p_dc.in_effect & (state_code == "DC") & gets_federal_benefit
+        dc_ea_in_effect = bool(p_ea.allowed) and bool(p_ea.in_effect.DC)
+        dc_supplement_paid = bool(p_dc.in_effect) and not dc_ea_in_effect
+        dc_top_up = dc_supplement_paid & (state_code == "DC") & gets_federal_benefit
         allotment = where(dc_top_up, max_(allotment, p_dc.amount), allotment)
         p_nj = parameters(period).gov.states.nj.snap
-        nj_top_up = p_nj.in_effect & (state_code == "NJ") & gets_federal_benefit
-        allotment = where(nj_top_up, max_(allotment, p_nj.amount), allotment)
-
-        p = parameters(period).gov.usda.snap
-        larger_unit = (
-            spm_unit("snap_unit_size", period) > p.min_allotment.maximum_household_size
-        )
-        uplift = larger_unit & np.isin(allotment, p.low_allotment_uplift)
-        return allotment + uplift
+        nj_ea_in_effect = bool(p_ea.allowed) and bool(p_ea.in_effect.NJ)
+        nj_supplement_paid = bool(p_nj.in_effect) and not nj_ea_in_effect
+        nj_top_up = nj_supplement_paid & (state_code == "NJ") & gets_federal_benefit
+        return where(nj_top_up, max_(allotment, p_nj.amount), allotment)

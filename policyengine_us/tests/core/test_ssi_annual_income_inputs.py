@@ -46,6 +46,9 @@ def make_small_system(parameters):
     names = (
         "parent_1_id",
         "parent_2_id",
+        "co_resident_parent_1_index",
+        "co_resident_parent_2_index",
+        "ssi_co_resident_spouse_index",
         "age",
         "is_full_time_student",
         "is_full_time_college_student",
@@ -59,6 +62,8 @@ def make_small_system(parameters):
         "is_ssi_ineligible_spouse",
         "ssi_earned_income",
         "ssi_unearned_income",
+        "ssi_student_earned_income",
+        "ssi_ineligible_spouse_student_earned_income",
         "child_support_expense",
         "alimony_expense",
         "ssi_spousal_deeming_child_allocations",

@@ -1,7 +1,7 @@
 description: Wisconsin counts these sources as unearned income under the Home Energy Assistance Program.
 # Gift income beyond financial_assistance, tribal per capita payments and land
-# contract interest have no input. PY27 Table 3.6 ignores gambling winnings;
-# FFY2027 is not encoded.
+# contract interest have no input. PY26 Table 3.4 counts gambling winnings;
+# PY27 Table 3.6 ignores them from October 1, 2026.
 values:
   2025-10-01:
     - ssi
@@ -21,6 +21,23 @@ values:
     - estate_income
     - financial_assistance
     - survivor_benefits
+  2026-10-01:
+    - ssi
+    # The state SSI line excludes SSI-E (wi_ssi_e).
+    - wi_ssp_regular
+    - wi_cts
+    - pension_income
+    - military_retirement_income
+    - veterans_benefits
+    - workers_compensation
+    - disability_benefits
+    - alimony_income
+    - child_support_received
+    - strike_benefits
+    - general_assistance
+    - estate_income
+    - financial_assistance
+    - survivor_benefits
 metadata:
   unit: list
   period: year
@@ -28,3 +45,7 @@ metadata:
   reference:
     - title: "Wisconsin PY26 WHEAP Manual, sections 3.3.2-3.3.3 and Table 3.4 #page 48-49,55-58"
       href: https://web.archive.org/web/20260428215048/https://energyandhousing.wi.gov/Documents/WHEAP/WheapManual_PY26.pdf#page=48
+    - title: "Wisconsin PY27 WHEAP Manual, sections 3.3.7 and 3.3.9, Tables 3.4 and 3.6 #page 55-58,60"
+      href: https://web.archive.org/web/20261009134911/https://energyandhousing.wi.gov/Documents/WHEAP/WheapManual_PY27.pdf#page=55
+    - title: Wisconsin LIHEAP State Plan FFY2027, section 1.9
+      href: https://energyandhousing.wi.gov/Documents/WHEAP/LiheapPlan_FFY2027.pdf#page=3

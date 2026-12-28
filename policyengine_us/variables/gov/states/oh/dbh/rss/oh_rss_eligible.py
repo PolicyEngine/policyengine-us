@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
+    supplement_medicaid_enrolled,
+)
 
 
 class oh_rss_eligible(Variable):
@@ -27,9 +30,6 @@ class oh_rss_eligible(Variable):
         # 15-16). RSS pays the difference between countable income and its
         # income standard in cash, so a candidate who meets SSI's other
         # criteria but whose income is too high for SSI meets the condition.
-        medicaid = person(
-            "medicaid_enrolled_for_ssi_state_supplement", period.this_year
-        )
         state_supplement_only = person("is_ssi_eligible", period) & (
             person("uncapped_ssi", period) <= 0
         )
@@ -40,9 +40,11 @@ class oh_rss_eligible(Variable):
         # B.2.b lists Ohio among the States that do not supplement 1619(a)
         # payments; the model follows the Ohio rules (candidate
         # us:ssi-state-supplement-section-1619a-recipients).
-        return (
+        candidate = (
             person("oh_rss_certified", period)
             & (person("age", period.this_year) >= p.minimum_age)
             & person("is_ssi_aged_blind_disabled", period.this_year)
-            & (medicaid | state_supplement_only)
+        )
+        return (candidate & state_supplement_only) | supplement_medicaid_enrolled(
+            person, period, candidate & ~state_supplement_only, "OH"
         )

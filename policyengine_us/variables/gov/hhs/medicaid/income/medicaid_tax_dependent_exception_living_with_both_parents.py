@@ -46,7 +46,7 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
             (tax_unit[first] == tax_unit[second])
             & ((head[first] & spouse[second]) | (spouse[first] & head[second]))
             & joint[first]
-            & person.tax_unit("tax_unit_is_filer", period)[first]
+            & person.tax_unit("medicaid_expects_to_file", period)[first]
         )
         # A known claiming tax unit elsewhere claims the child by a parent when
         # a co-resident parent is its head or spouse.

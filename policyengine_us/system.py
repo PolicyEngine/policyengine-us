@@ -72,6 +72,7 @@ from .tools.ltss_inputs import (
 )
 from .tools.part_d_lis_payment_inputs import (
     install_part_d_lis_payment_allocation_tracking,
+    name_msp_months,
 )
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.ltss_mn_inputs import (
@@ -1397,6 +1398,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import math
         import numpy as np
 
+        situation = name_msp_months(situation)
         situation = put_everyone_in_only_household(situation)
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
@@ -3313,12 +3315,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             if reform is None:
                 reform = ()
-            reform = (reform, structural_reform)
+            if structural_reform is not None:
+                reform = (reform, structural_reform)
 
             for parameter in self.parameters.get_descendants():
                 parameter.modified = False
 
-            self.apply_reform_set(reform)
+            if reform:
+                self.apply_reform_set(reform)
         finally:
             self.__dict__.pop("_refreshing_series_in_construction", None)
 
@@ -7593,6 +7597,80 @@ class Microsimulation(
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
+
+
+# Lookups that hold positions in one simulation's list of people, and what to
+# supply instead. A saved position names someone else once the list changes.
+_ROW_LOOKUPS = {
+    "co_resident_parent_1_index": "parent_1_id",
+    "co_resident_parent_2_index": "parent_2_id",
+    "ssi_co_resident_spouse_index": "marital units and tax roles",
+}
+# Person-level lookups that many formulas read in place of a helper function.
+_SHARED_PERSON_LOOKUPS = (
+    *_ROW_LOOKUPS,
+    "is_ssi_married",
+    "is_ssi_married_and_co_resident",
+    "ssi_student_earned_income",
+    "ssi_ineligible_spouse_student_earned_income",
+)
+
+
+def _drop_shared_person_lookups(simulation):
+    """Make a simulation work out the shared lookups again. Supplied values stay."""
+    populations = getattr(simulation, "populations", None) or {}
+    holders = getattr(populations.get("person"), "_holders", {})
+    used = [name for name in _SHARED_PERSON_LOOKUPS if name in holders]
+    for name in used:
+        holders[name]._drop_computed()
+    if used:
+        for key in [key for key in simulation._fast_cache if key[0] in used]:
+            del simulation._fast_cache[key]
+
+
+def _install_shared_person_lookup_hooks():
+    """Refresh the shared lookups when a stored value is set or deleted.
+
+    A lookup stored by one calculation, such as adjusted gross income, would
+    otherwise give the next one, such as SSI, the parents from before the
+    change. Core drops the calculated values that may depend on a change only
+    when an input is set on a branch. ``Simulation.set_input`` and
+    ``Simulation.delete_arrays`` go through these holder methods too.
+    """
+    from policyengine_core.holders import Holder
+
+    original_set_input = Holder.set_input
+    if getattr(original_set_input, "_refreshes_shared_person_lookups", False):
+        return
+    original_delete_arrays = Holder.delete_arrays
+
+    @wraps(original_set_input)
+    def set_input(self, *args, **kwargs):
+        name = self.variable.name
+        if name in _ROW_LOOKUPS:
+            raise ValueError(
+                f"{name} can't be supplied: it holds positions in one "
+                f"simulation's list of people. Supply {_ROW_LOOKUPS[name]} instead."
+            )
+        result = original_set_input(self, *args, **kwargs)
+        simulation = self.simulation
+        # On a branch, Core has done this and more.
+        if getattr(simulation, "parent_branch", None) is None:
+            _drop_shared_person_lookups(simulation)
+        return result
+
+    @wraps(original_delete_arrays)
+    def delete_arrays(self, *args, **kwargs):
+        result = original_delete_arrays(self, *args, **kwargs)
+        _drop_shared_person_lookups(self.simulation)
+        return result
+
+    set_input._refreshes_shared_person_lookups = True
+    Holder.set_input = set_input
+    Holder.delete_arrays = delete_arrays
+
+
+_install_shared_person_lookup_hooks()
 
 
 def _install_ltss_core_delete_hook():

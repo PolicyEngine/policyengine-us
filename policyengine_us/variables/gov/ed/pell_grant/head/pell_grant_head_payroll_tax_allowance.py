@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    from_income_year,
+    worksheet_step,
+)
 
 
 class pell_grant_head_payroll_tax_allowance(Variable):
@@ -23,21 +27,30 @@ class pell_grant_head_payroll_tax_allowance(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        payroll = parameters(period).gov.irs.payroll
         p = parameters(period).gov.ed.pell_grant.sai.allowances.payroll
-        earnings = max_(0, tax_unit("tax_unit_earned_income", period))
-        filing_status = tax_unit("filing_status", period)
-        additional_medicare_threshold = payroll.medicare.additional.exclusion[
-            filing_status
-        ]
-        hospital_insurance = (
-            earnings * payroll.medicare.rate.employee
-            + max_(0, earnings - additional_medicare_threshold)
-            * payroll.medicare.additional.rate
-        )
-        joint = filing_status == filing_status.possible_values.JOINT
-        base = payroll.social_security.cap * where(
-            joint, p.joint_oasdi_base_multiple, 1
-        )
-        oasdi = min_(earnings, base) * payroll.social_security.rate.employee
-        return hospital_insurance + oasdi
+
+        def amount(year):
+            payroll = parameters(year).gov.irs.payroll
+            earnings = max_(0, tax_unit("tax_unit_earned_income", year))
+            if year != period:
+                # In 64-bit, so that a half dollar rounds as on the worksheet.
+                earnings = earnings.astype(float)
+            filing_status = tax_unit("filing_status", year)
+            additional_medicare_threshold = payroll.medicare.additional.exclusion[
+                filing_status
+            ]
+            hospital_insurance = (
+                earnings * payroll.medicare.rate.employee
+                + max_(0, earnings - additional_medicare_threshold)
+                * payroll.medicare.additional.rate
+            )
+            joint = filing_status == filing_status.possible_values.JOINT
+            base = payroll.social_security.cap * where(
+                joint, p.joint_oasdi_base_multiple, 1
+            )
+            oasdi = min_(earnings, base) * payroll.social_security.rate.employee
+            return worksheet_step(
+                tax_unit, period, hospital_insurance
+            ) + worksheet_step(tax_unit, period, oasdi)
+
+        return from_income_year(tax_unit, period, amount)
