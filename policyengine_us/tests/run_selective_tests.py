@@ -776,13 +776,20 @@ def main():
         sys.exit(0)
 
     # Map to test paths and run tests
-    test_paths = runner.map_files_to_tests(changed_files)
-
-    test_paths = runner.limit_test_paths(test_paths, changed_files)
-
-    if not test_paths:
+    mapped_paths = runner.map_files_to_tests(changed_files)
+    if not mapped_paths:
         print("\nNo relevant tests found for changed files.")
-        print("Quick Feedback deferred to the full suite jobs for exhaustive coverage.")
+        sys.exit(0)
+
+    test_paths = runner.limit_test_paths(mapped_paths, changed_files)
+    if test_paths != mapped_paths:
+        # A draft runs this script without the full suite jobs beside it.
+        print(
+            "\nOn a draft pull request, the full suite jobs start only when it is "
+            "marked ready for review."
+        )
+    if not test_paths:
+        print("\nNo tests ran.")
         sys.exit(0)
 
     sys.exit(

@@ -1,0 +1,105 @@
+# Who a family's one child care bill is for (BEM 706 pp. 1-3, RFT 270 pp. 3-5).
+# The parent works 40 hours a week: 40 x 2 + 10 hours of travel = 90 authorized
+# hours in two weeks (BEM 710 p. 1). There are 26 pay periods in a year.
+# $36,000 / 12 = $3,000 a month puts a family of two or three in the $15 band.
+
+- name: An 18-year-old without care takes no share of the infant's bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &family
+    people:
+      parent: &parent {age: 34, employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+      infant: &infant {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+      student: &student {age: 18, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+    tax_units: {tax_unit: {members: &members [parent, infant, student]}}
+    spm_units: {spm_unit: {members: *members, spm_unit_pre_subsidy_childcare_expenses: 12_000}}
+    households: {household: {members: *members, state_code: MI}}
+  output:
+    # The $12,000 bill is below the infant's 7.15 x 90 x 26 = $16,731, so it is
+    # the limit all year. One child pays 15 x 26 = $390. 12,000 - 390 = 11,610.
+    mi_ccap: 11_610
+
+- name: Zeros entered for hours and parent ids change nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      parent: {<<: *parent, childcare_hours_per_week: 0, parent_1_id: 0, parent_2_id: 0}
+      infant: {<<: *infant, childcare_hours_per_week: 0, parent_1_id: 0, parent_2_id: 0}
+      student: {<<: *student, childcare_hours_per_week: 0, parent_1_id: 0, parent_2_id: 0}
+  output:
+    # As above: 12,000 - 390 = 11,610.
+    mi_ccap: 11_610
+
+- name: A disabled student of 18 without hours takes no share of the infant's bill.
+  period: &oct 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent_oct {age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      infant: &infant_oct {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}}
+      student: &student_oct {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, is_disabled: {2026: true}, is_in_secondary_school: {2026: true}}
+    tax_units: &tax_oct {tax_unit: {members: *members}}
+    spm_units: &spm_oct {spm_unit: {members: *members, spm_unit_pre_subsidy_childcare_expenses: {2026: 18_000}}}
+    households: &home_oct {household: {members: *members, state_code: {2026: MI}}}
+  output:
+    # Only the infant is in care: min(18,000 / 12, 7.15 x 90 x 26 / 12) =
+    # min(1,500, 1,394.25), less 15 x 26 / 12 = 32.50, is 1,361.75.
+    mi_ccap_child_in_care: [false, true, false]
+    mi_ccap_family_contribution: 15
+    mi_ccap: 1_361.75
+
+- name: A disabled student of 18 with hours shares the family bill.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_oct
+      infant: {<<: *infant_oct, childcare_hours_per_week: {2026: 40}}
+      student: {<<: *student_oct, childcare_hours_per_week: {2026: 40}}
+    tax_units: *tax_oct
+    spm_units: *spm_oct
+    households: *home_oct
+  output:
+    # Each has half of the bill, 18,000 / 12 / 2 = 750, which is below 1,394.25
+    # for the infant and 4.90 x 90 x 26 / 12 = 955.50 for the student.
+    # 2 x 750 - 2 x 32.50 = 1,435.
+    mi_ccap_child_in_care: [false, true, true]
+    mi_ccap_family_contribution: 30
+    mi_ccap: 1_435
+
+- name: Two children under 13 share a family bill equally.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_oct
+      infant: *infant_oct
+      student: {<<: *infant_oct, age: {2026: 4}}
+    tax_units: *tax_oct
+    spm_units: *spm_oct
+    households: *home_oct
+  output:
+    # Each has 18,000 / 12 / 2 = 750, which is below 1,394.25 for the infant and
+    # 5.05 x 90 x 26 / 12 = 984.75 for the child of 4. 1,500 - 65 = 1,435.
+    mi_ccap_child_in_care: [false, true, true]
+    mi_ccap_family_contribution: 30
+    mi_ccap: 1_435
+
+- name: A child with its own bill keeps it beside an 18-year-old without care.
+  period: *oct
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_oct
+      infant: {<<: *infant_oct, pre_subsidy_childcare_expenses: {2026: 12_000}}
+      student: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}}
+    tax_units: *tax_oct
+    spm_units: {spm_unit: {members: *members}}
+    households: *home_oct
+  output:
+    # 12,000 / 12 - 32.50 = 967.50.
+    mi_ccap_child_in_care: [false, true, false]
+    mi_ccap_family_contribution: 15
+    mi_ccap: 967.5

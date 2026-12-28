@@ -1,16 +1,19 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.chip.chip_federal_share import enhanced_fmap
 
 
 class medicaid_federal_share(Variable):
     value_type = float
     entity = Person
-    label = "Medicaid federal share (FMAP applicable to enrollee)"
+    label = "Federal share of Medicaid costs across enrolled months"
     documentation = (
         "Federal medical assistance percentage applied to this enrollee's "
         "Medicaid expenditures. Uses the ACA expansion FMAP for expansion "
-        "adults (42 U.S.C. 1396d(y)) and the state's regular FMAP for all "
+        "adults (42 U.S.C. 1396d(y)) outside reported family Medicaid "
+        "months, regular FMAP for those months when available, the enhanced CHIP match for optional "
+        "targeted children (42 U.S.C. 1397ee(b)(1)) and regular FMAP for all "
         "other enrollment groups (42 U.S.C. 1396d(b)). Title XIX pays only "
-        "for an enrollee in a Medicaid group who meets the federal "
+        "for an enrollee in a Medicaid group or with part-year family coverage who meets the federal "
         "immigration test. 42 U.S.C. 1396b(v)(1) bars payment for "
         "noncitizens who are neither permanent residents nor permanently "
         "residing under color of law. 8 U.S.C. 1611 and 1613 limit federal "
@@ -40,6 +43,9 @@ class medicaid_federal_share(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396d",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-119.pdf",
+        "https://www.medicaid.gov/sites/default/files/2021-01/macpro-ig-transitional-medical-assistance.pdf#page=2",
+        "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title42-section1397ee&num=0&edition=prelim",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1611",
         "https://www.law.cornell.edu/uscode/text/8/1613",
@@ -49,7 +55,7 @@ class medicaid_federal_share(Variable):
         "https://www.medicaid.gov/medicaid/spa/downloads/RI-22-0024.pdf#page=7",
         "https://www.medicaid.gov/CHIP/Downloads/RI-22-0026.pdf#page=2",
     )
-    defined_for = "medicaid_enrolled"
+    defined_for = "medicaid_enrolled_for_any_month"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.medicaid.cost_share
@@ -57,22 +63,31 @@ class medicaid_federal_share(Variable):
         regular_fmap = p.fmap[state]
         category = person("medicaid_category", period)
         categories = category.possible_values
+        part_year = person("medicaid_part_year_family_coverage", period)
         # Title XIX pays for a noncitizen only within 42 U.S.C. 1396b(v)(1)
         # and (5) and 8 U.S.C. 1611 and 1613, apart from emergency services
         # under (v)(2) and the lawfully residing option under (v)(4).
         # is_federal_medicaid_immigration_status_eligible applies those
         # limits, (v)(4) included; is_medicaid_immigration_status_eligible
         # also counts state-funded coverage.
-        federally_matched_route = (category != categories.NONE) & person(
+        federally_matched_route = ((category != categories.NONE) | part_year) & person(
             "is_federal_medicaid_immigration_status_eligible", period
         )
         no_federal_medicaid_match = ~federally_matched_route
+        # Mandatory family coverage precedes expansion (42 CFR 435.119(b)(4)).
+        # Keep the expansion rate where the regular table is missing.
+        family_share = where(
+            regular_fmap > 0,
+            person("medicaid_transitional_coverage_fraction", period),
+            0,
+        )
+        adult_fmap = regular_fmap * family_share + p.expansion_fmap * (1 - family_share)
         return select(
             [
                 no_federal_medicaid_match,
-                category == categories.ADULT,
-                category != categories.NONE,
+                (category == categories.ADULT) & ~part_year,
+                category == categories.OPTIONAL_TARGETED_CHILD,
             ],
-            [0, p.expansion_fmap, regular_fmap],
-            default=0,
+            [0, adult_fmap, enhanced_fmap(regular_fmap)],
+            default=regular_fmap,
         )

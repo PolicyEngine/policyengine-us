@@ -72,8 +72,8 @@
   output:
     # 40,000 / 12 = 3,333.33 a month.
     il_aabd_gross_unearned_income: 3_333.33
-    # 3,333.33 - 25 = 3,308.33, above the 851.33 need standard
-    # (788.90 grant + 62.43 personal allowance), so no AABD.
+    # 3,333.33 - 25 = 3,308.33, above the 879.33 need standard
+    # (816.90 grant + 62.43 personal allowance), so no AABD.
     il_aabd_countable_unearned_income: 3_308.33
     il_aabd: 0
 
@@ -89,6 +89,40 @@
   output:
     # 40,000 / 12 = 3,333.33 a month.
     il_aabd_gross_unearned_income: 3_333.33
-    # 3,333.33 - 25 = 3,308.33 > 851.33 need standard, so no AABD.
+    # 3,333.33 - 25 = 3,308.33 > 879.33 need standard, so no AABD.
     il_aabd_countable_unearned_income: 3_308.33
     il_aabd: 0
+
+- name: Outside-spouse support leaves the Cash wage disregard available.
+  period: 2025-12
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 70 }
+    ssi: 0
+    alimony_income: { "2025": 240 }
+    il_aabd_gross_earned_income: 25
+    il_aabd_expense_exemption_person: 0
+  output:
+    # $240 / 12 = $20 in countable spousal support. All $25 is available
+    # for wages, so $25 - $25 = $0 in countable earnings.
+    il_aabd_gross_unearned_income: 20
+    il_aabd_flat_exemption_excess_over_unearned_income: 25
+    il_aabd_countable_unearned_income: 20
+    il_aabd_earned_income_after_exemption_person: 0
+
+- name: A stock-sale loss does not offset outside-spouse support
+  period: 2025-12
+  input:
+    state_code: {"2025": IL}
+    age: {"2025": 70}
+    alimony_income: {"2025": 240}
+    short_term_capital_gains: {"2025": -120}
+    ssi: 0
+    il_aabd_gross_earned_income: 25
+    il_aabd_expense_exemption_person: 0
+  output:
+    # 240 / 12 = 20 support, plus zero profits. All 25 goes to wages.
+    il_aabd_flat_exemption_excess_over_unearned_income: 25
+    il_aabd_countable_unearned_income: 20
+    il_aabd_earned_income_after_exemption_person: 0
+    il_hbi_senior_countable_income: 20

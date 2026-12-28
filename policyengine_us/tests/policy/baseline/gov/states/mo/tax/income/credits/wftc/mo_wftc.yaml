@@ -23,13 +23,15 @@
   output:
     mo_wftc: 0
 - name: Introduced in 2023
+  # RSMo 143.177.3(1) allows the credit "[b]eginning with the 2023 calendar
+  # year", so 2022 has none. This case gave 10% x $100 = $10 before.
   period: 2022
   input:
     state_code: MO
     eitc: 100
     mo_income_tax_before_credits: 1000000
   output:
-    mo_wftc: 10
+    mo_wftc: 0
 - name: Married filing separately filers receive no credit
   period: 2023
   input:
@@ -77,3 +79,28 @@
   output:
     # min(10% x 5,000, 100 - 60) = 40, per Form MO-WFTC Lines 7-10.
     mo_wftc: 40
+
+- name: Missouri high school filer aged 20 in 2021, two years before the state credit
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 20
+        is_in_k12_school: true
+        employment_income: 14_000
+    tax_units:
+      unit_1:
+        members: [filer]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household_1:
+        members: [filer]
+        state_code: MO
+  output:
+    # Federal: $1,502 - 15.3% x ($14,000 - $11,610) = $1,136.33.
+    eitc: 1_136.33
+    mo_wftc_eligible: false
+    mo_wftc_potential: 0
+    mo_wftc: 0

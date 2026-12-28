@@ -1,6 +1,9 @@
 from policyengine_us.model_api import MONTH, np
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-from policyengine_us.tools.part_d_lis_payment_inputs import payment_allocation
+from policyengine_us.tools.part_d_lis_payment_inputs import (
+    msp_payment_entered,
+    payment_allocation,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
@@ -71,16 +74,45 @@ def dated_ssi_receipt(person, period):
     return receives_ssi
 
 
-def reported_msp_participation(person, period, *, require_monthly_report=False):
-    """Find reported MSP payments, using dated evidence where timing matters."""
+def msp_eligible_in_month(person, month):
+    """MSP eligibility in a month: modeled from 2015, supplied before then."""
+    if month.start.year >= FIRST_MODELED_YEAR:
+        return person("msp_eligible", month)
+    # Modeled MSP eligibility needs federal Medicaid screening parameters.
+    supplied = monthly_input(person, month, "msp_eligible")
+    return person.filled_array(False) if supplied is None else supplied
+
+
+def msp_eligibility_proxy(person, period):
+    """Find MSP eligibility in any month, to stand in for participation."""
+    eligible = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        eligible |= msp_eligible_in_month(person, month)
+    return eligible
+
+
+def reported_msp_participation(person, period):
+    """Find reported MSP payments, dated or not."""
     participates = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
-        payment = monthly_input(person, month, "msp")
-        if payment is not None:
-            received_payment = payment > 0
-            if require_monthly_report and received_payment.any():
-                allocated = payment_allocation(person, month, "msp")
-                if allocated is not None:
-                    received_payment &= ~allocated
-            participates |= received_payment
+        participates |= msp_payment_entered(person, month, dated=True)
+        participates |= msp_payment_entered(person, month, dated=False)
+    return participates
+
+
+def dated_msp_participation(person, period, *, use_eligibility):
+    """Find MSP participation in these months of a year.
+
+    A payment entered for a month counts in that month. A yearly total
+    confirms participation without its months, so it counts in a month in
+    which the person is also eligible for the program, if use_eligibility.
+    """
+    participates = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        participates |= msp_payment_entered(person, month, dated=True)
+        if not use_eligibility:
+            continue
+        undated = msp_payment_entered(person, month, dated=False)
+        if undated.any():
+            participates |= undated & msp_eligible_in_month(person, month)
     return participates

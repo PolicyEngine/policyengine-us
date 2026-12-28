@@ -13,8 +13,8 @@ class is_medicaid_ltss_financial_threshold_eligible(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.236",
-        "https://www.law.cornell.edu/uscode/text/42/1396p",
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5",
+        "https://uscode.house.gov/us/usc/t42/s1396p/",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/",
     )
 
     def formula_2026_01_01(person, period, parameters):
