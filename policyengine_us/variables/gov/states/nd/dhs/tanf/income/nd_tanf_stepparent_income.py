@@ -3,12 +3,16 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_ste
     paid_premiums,
     spouse_index,
 )
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_deprivation_requirement import (
+    entered_left_out_child,
+)
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
     deductible_child_care,
     stepparent_pays_child_care,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
     linked_child_count,
 )
 
@@ -36,7 +40,20 @@ def income_left(person, period, parameters, stepparent, child_care=0):
     children_on_ssi = linked_child_count(person, year, on_ssi & ~names_stepparent)
     spouse = spouse_index(person, period)
     parents_children = where(spouse >= 0, children_on_ssi[spouse], 0)
-    size = min_(dependents + parents_children, p.benefit.max_children).astype(int)
+    # A child who is entered as left out is a child of both. A child on SSI without ids
+    # is one of the two spouses'. Both count here, also where no id says so.
+    qualifies = person("is_person_demographic_tanf_eligible", period)
+    both_ids = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    left_out = entered_left_out_child(person, period) & ~both_ids
+    by_entry = where(
+        on_ssi,
+        qualifies & ~has_parent_ids(person, year),
+        left_out & ~names_stepparent,
+    )
+    size = min_(
+        dependents + parents_children + person.spm_unit.sum(by_entry),
+        p.benefit.max_children,
+    ).astype(int)
     own_needs = p.benefit.standard_of_need[np.ones_like(size)][size]
 
     # Support is the income of the child it is for, and it is entered for that
