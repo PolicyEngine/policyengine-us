@@ -614,7 +614,8 @@
         members: [head, spouse, child1]
         state_code: ME
   output:
-    # The couple keeps the whole result of January 1, without the allowance for the spouse.
+    # The spouse's filing day is open, and nothing shows that the head's claim runs out. So no
+    # allowance passes: 400 + 25 and 2 x 623.
     me_ui: [425, 1_246, 0]
 
 - name: An open filing day and an own child if the head's claim runs out
