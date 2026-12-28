@@ -19,10 +19,15 @@ class ut_fep_demographic_eligible(Variable):
         age = person("age", year)
         secondary = person("is_in_secondary_school", year)
         full_time = person("is_full_time_student", year)
-        completion_verified = person("ut_fep_school_completion_verified", period)
-        older_child = (
-            (age < p.student_age_limit) & secondary & full_time & completion_verified
+        completion = person("ut_fep_school_completion_verified", period)
+        answer = completion.possible_values
+        # is_full_time_student is false at 18 unless somebody enters it, so it can't
+        # tell a part-time student from a blank entry. Without the school's answer,
+        # secondary school alone decides.
+        qualifies = (completion == answer.NOT_STATED) | (
+            full_time & (completion == answer.VERIFIED)
         )
+        older_child = (age < p.student_age_limit) & secondary & qualifies
         child = (age < p.child_age_limit) | older_child
 
         due_date = person("ut_fep_verified_due_date", period)
