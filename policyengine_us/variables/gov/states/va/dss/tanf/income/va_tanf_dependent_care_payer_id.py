@@ -13,8 +13,8 @@ class va_tanf_dependent_care_payer_id(Variable):
         "unspecified. Without a payer, the part-time limit applies only "
         "when at least one adult works and all working adults are part-time "
         "caretakers. If no worker is part time, full-time limits apply. "
-        "Otherwise a bill without a payer keeps the whole unit's pooled "
-        "deduction. For a child claimed elsewhere, enter costs and payer "
-        "hours to establish the individual limits. The SPM unit represents "
-        "the assistance unit."
+        "Otherwise a bill without a payer counts up to the full-time limit "
+        "of its own recipient. For a child claimed elsewhere, enter costs "
+        "and payer hours to establish the individual limits. The SPM unit "
+        "represents the assistance unit."
     )

@@ -146,7 +146,6 @@ class va_tanf_childcare_deduction(Variable):
         child_cost = where(itemized, itemized_cost, spm_unit.project(remaining_cost))
         has_cost = (child & (child_cost > 0)) | (incapacitated_adult & (adult_cost > 0))
         missing_payer = person("va_tanf_dependent_care_payer_id", period) == 0
-        ambiguous = mixed_workers & spm_unit.any(has_cost & missing_payer)
         # For a child on a separate return, keep the previous unit deduction
         # until both the allocation of costs and the payer's hours are known.
         costs_known = (spm_unit.sum(child) == 1) | ~spm_unit.any(child & ~itemized)
@@ -156,7 +155,7 @@ class va_tanf_childcare_deduction(Variable):
             ~costs_known | spm_unit.any(has_cost & ~hours_known)
         )
         return where(
-            ambiguous | unresolved,
+            unresolved,
             pooled_deduction(
                 spm_unit, period, full_time_cap, dependent | incapacitated_adult
             ),

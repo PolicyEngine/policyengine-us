@@ -1378,3 +1378,64 @@
     # The grandmother's child is the mother, so her 12 hours set no limit.
     va_tanf_childcare_deduction: {2026-01: 175}
     va_tanf: {2026-01: 289, 2026: 3486}
+
+- name: One child's bill of $350 and an unknown payer with different hours
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 101, employment_income_before_lsr: 8400, weekly_hours_worked_before_lsr: 40}
+      spouse: {age: 32, person_id: 102, employment_income_before_lsr: 2400, weekly_hours_worked_before_lsr: 12}
+      child: {age: 5, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 4200}
+      older: {age: 8, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 0}
+    tax_units:
+      return: {members: [parent, spouse, child, older]}
+    spm_units:
+      unit: {members: [parent, spouse, child, older], childcare_expenses: 4200}
+    households:
+      home: {members: [parent, spouse, child, older], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Either parent may pay, so the higher limit of $175 stays, and the older
+    # child's unused limit doesn't pay for the younger one: min($350, $175).
+    # Floor($681 - ($900 - $223) * 0.8 + $175) = $314, and $319 from October.
+    va_tanf_childcare_deduction: {2026-01: 175}
+    va_tanf: {2026-01: 314, 2026: 3783}
+
+- name: A total of $350 for two children and an unknown payer with different hours
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 101, employment_income_before_lsr: 8400, weekly_hours_worked_before_lsr: 40}
+      spouse: {age: 32, person_id: 102, employment_income_before_lsr: 2400, weekly_hours_worked_before_lsr: 12}
+      child: {age: 5, is_tax_unit_dependent: true}
+      older: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, spouse, child, older]}
+    spm_units:
+      unit: {members: [parent, spouse, child, older], childcare_expenses: 4200}
+    households:
+      home: {members: [parent, spouse, child, older], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Nobody entered which child the $350 is for, so both limits of $175 count.
+    # Floor($681 - ($900 - $223) * 0.8 + $350) = $489, and $494 from October.
+    va_tanf_childcare_deduction: {2026-01: 350}
+    va_tanf: {2026-01: 489, 2026: 5883}
+
+- name: The part-time parent pays for one child and nobody entered who pays for the other
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 101, employment_income_before_lsr: 8400, weekly_hours_worked_before_lsr: 40}
+      spouse: {age: 32, person_id: 102, employment_income_before_lsr: 2400, weekly_hours_worked_before_lsr: 12}
+      child: {age: 5, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2100, va_tanf_dependent_care_payer_id: 102}
+      older: {age: 8, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2100}
+    tax_units:
+      return: {members: [parent, spouse, child, older]}
+    spm_units:
+      unit: {members: [parent, spouse, child, older], childcare_expenses: 4200}
+    households:
+      home: {members: [parent, spouse, child, older], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # min($175, $120) + min($175, $175) = $295.
+    # Floor($681 - ($900 - $223) * 0.8 + $295) = $434, and $439 from October.
+    va_tanf_childcare_deduction: {2026-01: 295}
+    va_tanf: {2026-01: 434, 2026: 5223}
