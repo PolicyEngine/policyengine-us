@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class co_ccap_eligible(Variable):
@@ -10,6 +11,8 @@ class co_ccap_eligible(Variable):
         "Report application and redetermination in their actual months. "
         "An earlier eligibility input can record a current authorization. "
         "A reported decision continues until the next review or eligibility input. "
+        "An approval ends earlier in the first month with income above the "
+        "redetermination limit, and only a new review or input restores it. "
         "Once a family reports co_ccap_child_has_authorized_care for a month, that "
         "input tracks its case instead. A later month without authorized care is a "
         "new application, or a closed case if both review flags are false."
@@ -60,7 +63,24 @@ class co_ccap_eligible(Variable):
         decision_months = (
             reported[entry] | reported[redetermination] | reported[authorization]
         )
-        for month in sorted(decision_months):
+        first = min(decision_months, default=period)
+        later_months = (
+            MONTHS_IN_YEAR * (period.start.year - first.start.year)
+            + period.start.month
+            - first.start.month
+        )
+        for month in [first.offset(n, MONTH) for n in range(later_months + 1)]:
+            # Income above 85% of state median income ends an approval between
+            # reviews (3.114(A)(1)). The limit has no value before the first
+            # modeled year.
+            if has_decision.any() and month.start.year >= FIRST_MODELED_YEAR:
+                within_limit = spm_unit(
+                    "co_ccap_re_determination_income_eligible", month
+                )
+                eligible = where(has_decision, eligible & within_limit, eligible)
+            if month not in decision_months:
+                continue
+
             if month in reported[authorization]:
                 authorized = spm_unit(authorization, month) > 0
                 has_decision = has_decision | authorized

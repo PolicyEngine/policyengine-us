@@ -1,1 +1,1 @@
-Applied Colorado’s child care asset and child status rules in the applicable years, and continued a reported approval until the next review or until the county closes the case.
+Applied Colorado’s child care asset and child status rules in the applicable years, and continued a reported approval until the next review, until income passes 85% of the state median or until the county closes the case.
