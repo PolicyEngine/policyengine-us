@@ -89,8 +89,9 @@ class mn_msa_living_arrangement(Variable):
         "own minor children included, or if the federal SSI living "
         "arrangement is another person's household. Somebody in a Medicaid "
         "facility does not count as sharing the household. From 2019, people "
-        "with SSI of their own count as living alone while is_homeless is "
-        "true, a blind child with a parent included, unless their federal SSI "
+        "with SSI of their own count as living alone if homeless (is_homeless) "
+        "or displaced (mn_msa_is_displaced_by_disaster for either member "
+        "of a qualifying couple), unless their federal SSI "
         "living arrangement is another person's household. "
         "Since January 2018 the state also treats a person in a shared home "
         "as living alone if they are a separate household: somebody who 'Is "
@@ -174,7 +175,7 @@ class mn_msa_living_arrangement(Variable):
             # Medicaid facility (arrangement D) doesn't count, and SSI's
             # reduced rate (arrangement B) still means living with others,
             # below. A spouse's SSI counts only for a couple in the community.
-            # The model has no entry for a disaster.
+            # Displacement applies to the guests, not their hosts.
             own_ssi = (person("ssi", period) > 0) & ~in_medicaid_facility
             receives_ssi = where(
                 both_qualify,
@@ -182,7 +183,13 @@ class mn_msa_living_arrangement(Variable):
                 own_ssi,
             )
             homeless = person.household("is_homeless", period.this_year)
-            shares_home = shares_home & ~(homeless & receives_ssi)
+            displaced = person("mn_msa_is_displaced_by_disaster", period)
+            displaced = where(
+                both_qualify,
+                _ssi_couple_total(person, period.this_year, displaced.astype(int)) > 0,
+                displaced,
+            )
+            shares_home = shares_home & ~((homeless | displaced) & receives_ssi)
         in_anothers_home = (
             federal_arrangement
             == federal_arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
