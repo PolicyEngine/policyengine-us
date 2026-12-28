@@ -102,7 +102,7 @@ class ct_ssp_shelter_allowance(Variable):
             & (max_allowance > 0)
             & (max_allowance[spouse_row] > 0)
             & (
-                (household.nb_persons() == 2)
+                (household.sum(at_home) == 2)
                 | joint
                 | joint[spouse_row]
                 | shares_unknown
