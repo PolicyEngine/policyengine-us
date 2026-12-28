@@ -32,4 +32,6 @@ class is_aca_marketplace_immigration_status_eligible(Variable):
             ineligible |= (immigration_status_str == "DACA") & np.isin(
                 state_code, daca_ineligible_states
             )
-        return ~ineligible
+        # An asylum applicant needs a work permit or an age under 14 to be
+        # lawfully present (45 CFR 155.20), with or without the credit.
+        return ~ineligible & person("meets_aca_pending_asylum_requirements", period)

@@ -1,1 +1,1 @@
-Model valid nonimmigrant status and pending asylum applications for health coverage, SNAP income counting, cash assistance and the Alaska dividend. Apply the narrower premium tax credit status list from 2027.
+Model valid nonimmigrant status and pending asylum applications for health coverage, SNAP income counting, cash assistance and the Alaska dividend. Apply the narrower premium tax credit status list from 2027. Give asylum applicants without lawful presence the state-funded coverage of undocumented residents.

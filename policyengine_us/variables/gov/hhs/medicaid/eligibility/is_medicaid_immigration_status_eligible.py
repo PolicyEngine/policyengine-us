@@ -27,21 +27,12 @@ class is_medicaid_immigration_status_eligible(Variable):
             "is_federal_medicaid_immigration_status_eligible", period
         )
 
-        # Special handling for undocumented immigrants in states that cover them
+        # Special handling for undocumented immigrants in states that cover
+        # them. Asylum applicants without lawful presence follow the same rules.
         undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
-        )
+        ) | person("is_asylum_applicant_without_lawful_presence", period)
         state = person.household("state_code_str", period)
-        # DC Health Care Alliance lists no immigration restriction. Include
-        # applicants outside the lawful presence categories in its proxy.
-        dc_applicant = (
-            (state == "DC")
-            & (
-                immigration_status
-                == immigration_status.possible_values.ASYLUM_APPLICANT
-            )
-            & ~person("has_medicaid_lawfully_residing_immigration_status", period)
-        )
         state_covers_undocumented = p.undocumented_immigrant[state].astype(bool)
         # Some states cover undocumented immigrants only during pregnancy and
         # the postpartum period, or only at age 65 or older.
@@ -55,7 +46,7 @@ class is_medicaid_immigration_status_eligible(Variable):
         # continuation does.
         pregnant = person("is_pregnant_for_medicaid_nfc", period)
         aged = person("is_ssi_aged", period)
-        undocumented_eligible = (undocumented | dc_applicant) & (
+        undocumented_eligible = undocumented & (
             state_covers_undocumented
             | (covers_pregnancy & pregnant)
             | (covers_aged & aged)

@@ -17,6 +17,7 @@ class wa_apple_health_expansion_immigration_status_eligible(Variable):
 
     Eligible immigration statuses:
     - Undocumented immigrants
+    - ASYLUM_APPLICANT without lawful presence
 
     Excluded:
     - U.S. citizens (eligible for regular Medicaid/QHPs)
@@ -32,11 +33,12 @@ class wa_apple_health_expansion_immigration_status_eligible(Variable):
     def formula(person, period, parameters):
         immigration_status = person("immigration_status", period)
 
-        # Only undocumented immigrants are eligible
+        # Only undocumented immigrants and asylum applicants without lawful
+        # presence are eligible.
         # They are ineligible for federal Medicaid and federal ACA subsidies
         undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
-        )
+        ) | person("is_asylum_applicant_without_lawful_presence", period)
 
         # NOTE: Qualified immigrants in the federal 5-year bar (e.g., LPRs
         # who've been in the US less than 5 years) are technically excluded

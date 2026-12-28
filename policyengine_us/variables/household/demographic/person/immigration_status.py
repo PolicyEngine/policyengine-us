@@ -44,10 +44,9 @@ class immigration_status(Variable):
         "and supply any asylum-based employment authorization and pending days "
         "as of the start of the year. Use ASYLEE once asylum is granted. "
         "For Medicaid and CHIP, the model assumes a NONIMMIGRANT child or "
-        "pregnant person meets state residency requirements. State-funded "
-        "coverage in California, Colorado and Washington does not yet read "
-        "ASYLUM_APPLICANT. Use UNDOCUMENTED for an applicant without lawful "
-        "presence when modeling those programs."
+        "pregnant person meets state residency requirements. State programs "
+        "that cover undocumented residents also cover an ASYLUM_APPLICANT "
+        "without lawful presence."
     )
 
     def formula(person, period, parameters):

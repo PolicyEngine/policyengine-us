@@ -21,7 +21,8 @@ class wa_cascade_care_savings_member_eligible(Variable):
         "credit; the model identifies those outside the federal tax family "
         "(someone another taxpayer can claim, or a dependent of a return with "
         "such a filer), since Policy Section 4(2) does not exclude them. "
-        "Group 3 members are undocumented residents who lack minimum essential "
+        "Group 3 members are undocumented residents and asylum applicants "
+        "without lawful presence who lack minimum essential "
         "coverage through a state medical assistance program: they are excluded "
         "if eligible for Washington Apple Health Expansion (undocumented adults) "
         "or Apple Health for Kids (children under 19), per Policy Section "
@@ -38,7 +39,7 @@ class wa_cascade_care_savings_member_eligible(Variable):
         immigration_status = person("immigration_status", period)
         undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
-        )
+        ) | person("is_asylum_applicant_without_lawful_presence", period)
         # Group 3 excludes members with minimum essential coverage through a
         # state medical assistance program (Policy Section 4(1)(f)): Apple
         # Health Expansion covers undocumented adults and Apple Health for Kids
