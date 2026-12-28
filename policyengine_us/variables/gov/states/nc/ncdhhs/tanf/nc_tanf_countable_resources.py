@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.cash_assets import cash_assets_without
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
 )
@@ -29,7 +30,6 @@ class nc_tanf_countable_resources(Variable):
         # checking account that is the month's income deposited for the
         # family's needs, but bank_account_assets has no such split, so the
         # full balance counts.
-        total = spm_unit("spm_unit_cash_assets", period)
         # .0407(b)(1)-(2): a parent's resources count unless the parent
         # receives SSI, and a child's count only if the child is in the
         # payment. The excluded members' share is subtracted
@@ -64,6 +64,4 @@ class nc_tanf_countable_resources(Variable):
         components = spm_unit.simulation.tax_benefit_system.get_variable(
             "spm_unit_cash_assets"
         ).adds
-        person_assets = add(person, period, components)
-        excluded_assets = spm_unit.sum(person_assets * excluded)
-        return max_(total - excluded_assets, 0)
+        return cash_assets_without(spm_unit, period, excluded, components)
