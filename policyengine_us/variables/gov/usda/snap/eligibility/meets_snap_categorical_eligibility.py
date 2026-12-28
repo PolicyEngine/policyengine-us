@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
+    under_age_limit,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     savings_by_person,
@@ -33,7 +34,12 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     p = parameters(period).gov
     snap = p.usda.snap
     person = spm_unit.members
-    disregarded = person("ar_tea_qualifying_child", period) & (
+    age_limit = p.states.ar.dhs.tea.eligibility.child_age_limit
+    # A minor parent can belong to the unit without being a qualifying child.
+    minor_member = person("ar_tea_unit_member", period) & under_age_limit(
+        person, period, age_limit
+    )
+    disregarded = (person("ar_tea_qualifying_child", period) | minor_member) & (
         person("ar_tea_gross_earned_income", period) == 0
     )
     wages = add(
