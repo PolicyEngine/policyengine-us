@@ -27,21 +27,22 @@ class il_bap_eligible(Variable):
         # Keep the existing income measure for the alternative test when
         # support is uncertain. AGI includes taxable Social Security but no
         # railroad benefits (320 ILCS 25/3.07(D), (E)).
-        benefits = person("social_security", period).astype(np.float64) + person(
-            "railroad_benefits", period
-        )
+        railroad = person("railroad_benefits", period).astype(np.float64)
         income = (
-            benefits
+            railroad
+            + person("social_security", period)
             + person("adjusted_gross_income_person", period)
             - person("taxable_social_security", period)
         )
-        # On their own claim a dependent uses their own return. Restore
-        # excluded interest for each claimant and spouse (25/3.07(A)).
+        # As in Illinois FPP, use the federal AGI calculated for the
+        # dependent's own filing test and its matching untaxed benefits.
+        # The filer's AGI calculation leaves out the dependent's wages.
         dependent_income = (
-            benefits
-            + person("dependent_adjusted_gross_income", period)
-            - person("dependent_taxable_social_security", period)
+            railroad
+            + person("medicaid_adjusted_gross_income_person", period)
+            + person("dependent_tax_exempt_social_security", period)
         )
+        # Restore excluded interest for claimant and spouse (25/3.07(A)).
         own_income = where(dependent, dependent_income, income) + person(
             "tax_exempt_interest_income", period
         )
