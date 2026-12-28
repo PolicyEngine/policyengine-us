@@ -60,7 +60,9 @@ def test_afa_activation_preserves_section_911_rules_across_years():
         assert not afa.calculate(BAR, year)[0]
         # Section 32(c)(1)(C) continues to deny EITC under AFA.
         assert afa.calculate("eitc", year)[0] == 0
-        expected = 825 if year == 2040 else afa.calculate("ctc", year)[0]
+        # In 2040 full refundability has expired. Sections 933 and 24(d)
+        # exclude local wages from the 15% route, leaving 7.65% × $8,000 = $612.
+        expected = 612 if year == 2040 else afa.calculate("ctc", year)[0]
         assert expected > 0
         for credit in CREDITS:
             assert afa.calculate(credit, year)[0] == pytest.approx(expected)
