@@ -1,0 +1,65 @@
+- name: Separate returns before the credit began
+  # Both returns get zero before 2024, even with two children aged five or less.
+  period: 2023
+  input:
+    people:
+      grandparent: {age: 46, person_id: 1, employment_income: 42000}
+      parent: {age: 18, person_id: 2, parent_1_id: 1, employment_income: 12500}
+      spouse: {age: 34, person_id: 3, employment_income: 55000}
+      baby: {age: 1, person_id: 4, parent_1_id: 2, pre_subsidy_childcare_expenses: 6000}
+      child: {age: 5, person_id: 5, parent_1_id: 3, pre_subsidy_childcare_expenses: 0, childcare_attending_days_per_month: 0}
+    marital_units:
+      grandparent: {members: [grandparent]}
+      parents: {members: [parent, spouse]}
+      baby: {members: [baby]}
+      child: {members: [child]}
+    tax_units:
+      older: {members: [grandparent]}
+      younger: {members: [parent, spouse, baby, child]}
+    spm_units:
+      family: {members: [grandparent, parent, spouse, baby, child]}
+    households:
+      home: {members: [grandparent, parent, spouse, baby, child], state_code: NE}
+  output:
+    ne_refundable_ctc: [0, 0]
+    ne_refundable_ctc_eligible_child: [false, false, false, false, false]
+
+- name: A parent paying for infant care in 2023
+  # 6000 - 7% × 30000 = 3900 subsidy. Section 77-7203 starts in 2024.
+  period: 2023
+  input:
+    people:
+      parent: {age: 32, employment_income: 30000}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, baby], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3900
+    ne_refundable_ctc: 0
+    ne_refundable_ctc_eligible_child: [false, false]
+
+- name: The same infant care when the credit begins
+  # 6000 - 7% × 30000 = 3900. A paid balance and 30000 ≤ 75000 give 1 × 2000.
+  period: 2024
+  input:
+    people:
+      parent: {age: 32, employment_income: 30000}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, baby], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3900
+    ne_refundable_ctc: 2000
+
+- name: Only ages wages and a bill in 2026
+  # 6000 - 7% × 30000 = 3900. One dependent under six and 30000 ≤ 75000 give 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, employment_income: 30000}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, baby], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3900
+    ne_refundable_ctc: 2000
