@@ -1,0 +1,51 @@
+# The ages of the deprivation test have no value before 2015 in the model.
+- name: ND, 2012, savings of $1,000
+  period: 2012-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        bank_account_assets: 1000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+  output:
+    nd_tanf_resources_eligible: true
+    nd_tanf_countable_unearned_income: 0
+
+- name: ND, 2009, savings of $100,000
+  period: 2009-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        bank_account_assets: 100000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+  output:
+    nd_tanf_resources_eligible: false

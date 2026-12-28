@@ -67,18 +67,14 @@ class nj_wfnj_family_settled(Variable):
     - The weekly hours of every earner in the months when they matter, February to
       July. Where somebody here pays support, wages without hours leave every month
       open, and so does self-employment that isn't enough to show them.
-    - The school of a child of 10 or older who earns money:
-      is_in_secondary_school or nj_wfnj_is_middle_school_student. If
-      is_full_time_student is entered for somebody, it has to be true for the pupil.
-      Entered for one person, is_in_k12_school is false for all people without an
-      entry, in other families too. So it shows a school leaver only if false is
-      entered for the child who earns, that child is at least 16, and nobody else in
-      the unit is in school by it, under 6, or 16 or 17.
-    - Whether a student of 18 goes to school full-time. If false is entered for them on
-      is_full_time_student, they aren't a child (nj_wfnj_part_time_student). They are
-      left out of the unit if ids or a parent's count show whose children everybody
-      is, or if the pay of another pupil is exempt. Otherwise the family keeps its
-      previous grant.
+    - School for earners of 10 or older. At 16 or 17 a dependent who isn't a
+      parent is presumed full-time unless their own is_in_k12_school or
+      is_full_time_student is false. A false on full-time school settles
+      the earnings rule even when another child could have left school.
+      A K-12 false alone shows a school leaver only if nobody else in the
+      unit is in K-12 by that entry, under 6, or 16 or 17.
+    - A part-time student of 18 identified by nj_wfnj_part_time_student
+      is left out of every settled family, regardless of parent entries.
 
     Pay of a cent or more entered for even one month counts for the whole calendar year
     when checking school and the hours of a family that pays support. If either
@@ -239,19 +235,25 @@ class nj_wfnj_family_settled(Variable):
             & ~others_may_be_out
             & ~person.spm_unit.any(person("is_in_k12_school", year))
         )
+        # A part-time pupil and a school leaver both have countable pay.
+        part_time_teen = (
+            old_enough_to_leave
+            & (age < ADULT_AGE)
+            & ~person("is_parent", year)
+            & entered_for(person, "is_full_time_student", year)
+            & ~person("is_full_time_student", year)
+        )
         school_unknown = (
             child
             & earns
             & ~exempt
             & ~left_school
+            & ~part_time_teen
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
-        # A student of 18 is a child only in full-time school. Leaving them out can lower
-        # the grant, so the entries have to show the parents. A pupil with pay loses more
-        # without the exemption than the family does without the student.
+        # Keep the family open all year if the newly countable pay lacks hours.
+        hours_unknown = hours_unknown | (part_time_teen & earns & ~left_school & ~known)
         part_time_student = person("nj_wfnj_part_time_student", period)
-        pupil_earns = spm_unit.any(earns & exempt)
-        left_out = part_time_student & spm_unit.project(may_lower | pupil_earns)
         # A stepparent can be the only adult named by the child.
         lone_stepparent = spm_unit.any(child & adult_named) & ~spm_unit.any(
             child & other_parent
@@ -259,5 +261,5 @@ class nj_wfnj_family_settled(Variable):
         parent_unclear = parent_unclear | lone_stepparent
         settled = (may_lower | may_raise) & ~parent_unclear
         # The pay of somebody outside the unit doesn't matter.
-        unclear = where(part_time_student, ~left_out, hours_unknown | school_unknown)
+        unclear = ~part_time_student & (hours_unknown | school_unknown)
         return settled & ~spm_unit.any(unclear)

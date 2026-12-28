@@ -1,8 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions_reduction import (
-    section_68_reduction_given_itemized_deductions,
-)
 from policyengine_us.variables.gov.states.dc.tax.income.deductions.dc_investment_interest_deduction import (
+    dc_adjusted_itemized_amount,
+    dc_federal_itemization,
     dc_investment_interest_adjustment,
 )
 
@@ -10,25 +9,34 @@ from policyengine_us.variables.gov.states.dc.tax.income.deductions.dc_investment
 def itemized_deductions_at_agi(tax_unit, period, parameters, dc_agi):
     """DC itemized deductions with the phase-out figured on dc_agi."""
     # Calculation F, lines a-f, removes federal SALT and adds real estate taxes.
-    itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
     uncapped_property_taxes = add(tax_unit, period, ["real_estate_taxes"])
     investment_interest = tax_unit("dc_investment_interest_deduction", period)
     interest_adjustment = dc_investment_interest_adjustment(
         tax_unit, period, investment_interest
     )
-    dc_itm_deds = itm_deds_less_salt + uncapped_property_taxes + interest_adjustment
+    in_dc = tax_unit.household("state_code", period) == StateCode.DC
+    interest_adjustment = where(in_dc, interest_adjustment, 0)
+    itm_deds_less_salt = dc_adjusted_itemized_amount(
+        tax_unit, period, "itemized_deductions_less_salt", interest_adjustment
+    )
+    dc_itm_deds = itm_deds_less_salt + uncapped_property_taxes
     limitation = parameters(period).gov.irs.deductions.itemized.limitation
     if limitation.applies and limitation.obbb.applies:
         federal_reduction = tax_unit(
             "itemized_taxable_income_deductions_reduction", period
         )
-        federal_total = tax_unit("total_itemized_taxable_income_deductions", period)
-        corrected_reduction = section_68_reduction_given_itemized_deductions(
-            tax_unit, period, parameters, federal_total + interest_adjustment
-        )
-        dc_itm_deds = dc_itm_deds - where(
-            interest_adjustment == 0, federal_reduction, corrected_reduction
-        )
+        if np.any(interest_adjustment != 0):
+            # Section 68 also depends on the section 199A taxable income cap.
+            federal_return = dc_federal_itemization(
+                tax_unit, period, interest_adjustment
+            )
+            corrected_reduction = federal_return.calculate(
+                "itemized_taxable_income_deductions_reduction", period
+            )
+            federal_reduction = where(
+                interest_adjustment == 0, federal_reduction, corrected_reduction
+            )
+        dc_itm_deds = dc_itm_deds - federal_reduction
     dc_itm_deds = max_(0, dc_itm_deds)
     exempt_deds = investment_interest + add(
         tax_unit,

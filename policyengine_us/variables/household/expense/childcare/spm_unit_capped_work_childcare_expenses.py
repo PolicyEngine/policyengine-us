@@ -91,6 +91,14 @@ class spm_unit_capped_work_childcare_expenses(Variable):
             )
             kept_by_providers = max_(above_bills - after_school_paid, 0)
             subsidies = subsidies - kept_by_providers
+            # School Readiness covers only regular care. A directly entered
+            # subsidy with no modeled payment keeps the ordinary treatment.
+            in_florida = spm_unit.household("state_code", period) == StateCode.FL
+            if np.any(in_florida):
+                # The subsidies no longer hold what providers keep above the bills.
+                covered = min_(subsidies, spm_unit("fl_sr", period) - above_bills)
+                beyond_regular = max_(covered - regular_expenses, 0)
+                subsidies = subsidies - where(in_florida, beyond_regular, 0)
             out_of_pocket_expenses = (
                 regular_expenses + after_school_expenses - subsidies - absorbed
             )
