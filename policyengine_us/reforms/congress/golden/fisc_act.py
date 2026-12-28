@@ -63,17 +63,22 @@ def create_fisc_act() -> Reform:
             return capped_credit * eligible_caregiver_present
 
     def modify_parameters(parameters):
-        parameters.gov.irs.credits.refundable.update(
-            start=instant("2026-01-01"),
-            stop=instant("2035-12-31"),
-            value=[
-                "eitc",
-                "refundable_american_opportunity_credit",
-                "recovery_rebate_credit",
-                "refundable_payroll_tax_credit",
-                "family_income_supplement_credit",
-            ],
-        )
+        # Change the list in force, which an earlier reform may have changed.
+        # refundable_ctc comes off it as well as being set to zero below: a
+        # child tax credit reform applied later can replace the variable.
+        refundable = parameters.gov.irs.credits.refundable
+        for year in range(2026, 2036):
+            own = "family_income_supplement_credit"
+            others = [
+                credit
+                for credit in refundable(f"{year}-01-01")
+                if credit not in ("refundable_ctc", own)
+            ]
+            refundable.update(
+                start=instant(f"{year}-01-01"),
+                stop=instant(f"{year}-12-31"),
+                value=[*others, own],
+            )
         return parameters
 
     class reform(Reform):

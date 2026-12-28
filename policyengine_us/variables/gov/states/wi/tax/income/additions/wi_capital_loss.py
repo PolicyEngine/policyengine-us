@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
-    filer_schedule_d_lines,
-)
 
 
 class wi_capital_loss(Variable):
@@ -13,15 +10,13 @@ class wi_capital_loss(Variable):
     reference = (
         "https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleWDf.pdf#page=2",
         "https://www.revenue.wi.gov/TaxForms2022/2022-ScheduleWDf.pdf#page=2",
+        "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWD-Inst.pdf#page=2",
     )
     defined_for = StateCode.WI
 
     def formula(tax_unit, period, parameters):
-        # Schedule WD line 18 combines the filers' gains and losses, including
-        # capital gain distributions on line 14.
-        netcg = filer_schedule_d_lines(tax_unit, period).line_16
+        # Schedule WD, Line 18: the filers' own net gain or loss
+        net_gain_loss = tax_unit("wi_net_capital_gain_loss", period)
         # return Schedule WD, Line 28, as a positive amount as on form
-        p = parameters(period).gov.states.wi.tax.income.additions
-        filing_status = tax_unit("filing_status", period)
-        limit = p.capital_loss.limit[filing_status]
-        return where(netcg < 0, min_(limit, -netcg), 0)
+        limit = tax_unit("wi_capital_loss_limit", period)
+        return min_(limit, max_(0, -net_gain_loss))

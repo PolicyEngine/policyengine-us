@@ -1,0 +1,22 @@
+description: California pays the wood, propane and oil liquid fuel benefit to households heating with these fuels under the Low Income Home Energy Assistance Program.
+# The WPO payment tables are Liquid Fuels and Wood, Wood Pellets, Logs (plan
+# pp. 200-201). The CSD 43 intake form lets the benefit go to a propane, fuel
+# oil or kerosene bill and asks about kerosene under its WPO section, so
+# kerosene takes the liquid fuel table. No table gives kerosene its own rate.
+values:
+  2025-10-01:
+    - PROPANE
+    - FUEL_OIL
+    - KEROSENE
+
+metadata:
+  unit: list
+  period: year
+  label: California LIHEAP liquid heating fuels
+  reference:
+    - title: "California FY2027 LIHEAP State Plan, 2027 WPO Payment Tables #page 200-201"
+      href: https://www.csd.ca.gov/Shared%20Documents/2027-Final-LIHEAP-State-Plan.pdf#page=200
+    - title: "California FY2026 LIHEAP State Plan, WPO Payment Tables #page 187-188"
+      href: https://www.csd.ca.gov/Shared%20Documents/2026-Final-LIHEAP-State-Plan.pdf#page=187
+    - title: CSD 43 Energy Intake Form (Rev. 10/2022), Pay Bill and Wood, Propane or Fuel Oil Service (WPO) sections
+      href: https://www.eldoradocounty.ca.gov/files/assets/county/v/1/documents/services/assistance-programs/heap-application-new.pdf#page=5

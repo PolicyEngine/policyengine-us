@@ -1,0 +1,33 @@
+# P.A. 26-35, section 18, PDF pages 21 and 34.
+- name: Qualifying honor guard compensation is not subtracted before tax year 2026
+  period: 2025
+  input:
+    state_code: CT
+    employment_income: 600
+    ct_funeral_honor_guard_compensation: 600
+  output:
+    ct_funeral_honor_guard_subtraction: 0
+    ct_subtractions: 0
+    ct_agi: 600
+
+- name: Qualifying honor guard wages are fully subtracted starting in 2026
+  period: 2026
+  input:
+    state_code: CT
+    employment_income: 600
+    ct_funeral_honor_guard_compensation: 600
+  output:
+    adjusted_gross_income: 600
+    ct_funeral_honor_guard_subtraction: 600
+    ct_subtractions: 600
+    ct_agi: 0
+
+- name: Ordinary military or civilian wages without qualifying compensation are not subtracted
+  period: 2026
+  input:
+    state_code: CT
+    employment_income: 50_000
+  output:
+    ct_funeral_honor_guard_subtraction: 0
+    ct_subtractions: 0
+    ct_agi: 50_000

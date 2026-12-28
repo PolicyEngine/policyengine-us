@@ -19,4 +19,10 @@ class ri_property_tax_income(Variable):
         "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf#page=2",
     )
     defined_for = StateCode.RI
-    adds = "gov.states.ri.tax.income.credits.property_tax.income_sources"
+
+    def formula(tax_unit, period, parameters):
+        p = parameters(period).gov.states.ri.tax.income.credits.property_tax
+        # Federal AGI has no loss to add back when a reform repeals the loss
+        # deduction.
+        sources = without_repealed_deductions(parameters, period, p.income_sources)
+        return add(tax_unit, period, sources)

@@ -7,7 +7,7 @@ class eitc_agi_limit(Variable):
     label = "Maximum AGI to qualify for EITC"
     documentation = "Used for state-level policies, not EITC computations"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/32#a"
+    reference = "https://uscode.house.gov/us/usc/t26/s32/#a"
     unit = USD
 
     def formula(tax_unit, period, parameters):

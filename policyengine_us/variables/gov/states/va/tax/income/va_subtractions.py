@@ -16,6 +16,8 @@ class va_subtractions(Variable):
         # their own return), so only the head's and spouse's amounts count.
         total_subtractions = tax_unit_non_dep_add(
             tax_unit, period, p.subtractions
-        ) + tax_unit("va_other_subtractions", period)
+        ) + add(
+            tax_unit, period, ["va_conformity_subtraction", "va_other_subtractions"]
+        )
         # Prevent negative subtractions from acting as additions
         return max_(0, total_subtractions)

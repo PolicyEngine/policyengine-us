@@ -14,6 +14,8 @@ class co_social_security_subtraction_indv(Variable):
         # C.R.S. 39-22-104(4)(f)(III)(A)
         "https://leg.colorado.gov/sites/default/files/2024a_1142_signed.pdf#page=2",
         "https://tax.colorado.gov/sites/tax/files/documents/Book104_2025.pdf#page=18",
+        # C.R.S. 39-22-104(4)(f)(II), Colorado Revised Statutes 2024, page 390
+        "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=390",
     )
     definition_period = YEAR
 
@@ -25,7 +27,6 @@ class co_social_security_subtraction_indv(Variable):
         social_security_survivors = person("social_security_survivors", period)
         age = person("age", period)
         # Only head and spouse can claim this subtraction
-        eligible_social_security_survivors = social_security_survivors
         eligible_taxable_social_security = taxable_social_security
         # If the filer is 65 or older, they can claim full subtarction
         # If the filer is between 65 and 55, they can claim a capped amount
@@ -53,8 +54,19 @@ class co_social_security_subtraction_indv(Variable):
             qualifies_for_cap_increase, eligible_taxable_social_security, cap
         )
         capped_middle_amount = min_(eligible_taxable_social_security, middle_cap)
-        # If the filer is under 55, they can claim a capped amount of ss survivors
-        capped_younger_amount = min_(eligible_social_security_survivors, cap)
+        # Under 55, only benefits received because of the original
+        # beneficiary's death count, and only to the extent included in
+        # federal AGI (C.R.S. 39-22-104(4)(f)(II)). The statute doesn't say how
+        # to split a person's taxable benefits between survivor and other
+        # benefits, so the model allocates them in proportion to gross benefits.
+        social_security = person("social_security", period)
+        survivor_share = np.zeros_like(social_security)
+        has_benefits = social_security > 0
+        survivor_share[has_benefits] = (
+            social_security_survivors[has_benefits] / social_security[has_benefits]
+        )
+        taxable_survivors = taxable_social_security * min_(survivor_share, 1)
+        capped_younger_amount = min_(taxable_survivors, cap)
         return select(
             [
                 age >= p.age_threshold.older,

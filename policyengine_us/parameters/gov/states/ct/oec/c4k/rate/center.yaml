@@ -6,7 +6,7 @@ metadata:
   label: Connecticut C4K center weekly rates
   breakdown:
     - ct_c4k_care_level
-    - ct_c4k_region
+    - ct_c4k_provider_region
     - ct_c4k_age_group
   reference:
     - title: C4K Weekly Payment Rates Jan-Jun 2024

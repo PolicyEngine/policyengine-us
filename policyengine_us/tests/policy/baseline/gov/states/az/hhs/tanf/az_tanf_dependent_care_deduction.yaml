@@ -201,3 +201,56 @@
     # ARS 46-292(P)(1) covers a DEPENDENT household member; a
     # non-dependent adult adds nothing to the cap: min(100, 0) = 0.
     az_tanf_dependent_care_deduction: 0
+
+- name: Reported child care needed for work is deductible before 2021
+  period: 2019-07
+  input:
+    people:
+      parent: {employment_income_before_lsr: {2019: 3600}}
+      child: {age: {2019: 5}, is_tax_unit_dependent: {2019: true}}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: {2019: 1200}}
+    households:
+      home: {members: [parent, child], state_code: {2019: AZ}}
+  # A.R.S. § 46-292(P)(1). $1,200 / 12 = $100. ($300 - $90) × 70% - $100 = $47.
+  output:
+    az_tanf_dependent_care_deduction: 100
+    az_tanf_countable_income: 47
+
+- name: Reported bills straddle the subsidy list start and the monthly cap
+  period: 2020-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      child: {age: {2020: 5, 2021: 6}, is_tax_unit_dependent: {2020: true, 2021: true}}
+      other: {age: {2020: 5, 2021: 6}, is_tax_unit_dependent: {2020: true, 2021: true}}
+    spm_units:
+      first: {members: [child], childcare_expenses: {2020: 2099.88, 2021: 2100.12}}
+      second: {members: [other], childcare_expenses: {2020: -120, 2021: 2100}}
+    households:
+      one: {members: [child], state_code: {2020: AZ, 2021: AZ}}
+      two: {members: [other], state_code: {2020: AZ, 2021: AZ}}
+  output:
+    # $2,099.88 / 12 = $174.99. Floor -$10 at zero and cap $175.01 at $175.
+    az_tanf_dependent_care_deduction:
+      2020-12: [174.99, 0]
+      2021-01: [175, 175]
+
+- name: Reported costs take priority before the 2015 backdating boundary
+  period: 2014-12
+  input:
+    people:
+      parent:
+        employment_income_before_lsr: {2014: 3600, 2015: 3600}
+      child:
+        age: {2014: 5, 2015: 6}
+        is_tax_unit_dependent: {2014: true, 2015: true}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: {2014: 1200, 2015: 1200}}
+    households:
+      home: {members: [parent, child], state_code: {2014: AZ, 2015: AZ}}
+  output:
+    # A.R.S. § 46-292(P)(1). $1,200 / 12 = $100, below $175 in both months.
+    # ($3,600 / 12 - $90) × 70% - $100 = $47.
+    az_tanf_dependent_care_deduction: {"2014-12": 100, "2015-01": 100}
+    az_tanf_countable_income: {"2014-12": 47, "2015-01": 47}
