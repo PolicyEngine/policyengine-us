@@ -1,6 +1,15 @@
 from policyengine_us.model_api import *
 
 
+def has_monthly_wages_this_year(simulation, period):
+    # Core can carry December's value into a blank month in the next year.
+    holder = simulation.get_holder("monthly_wages_outside_work_study")
+    return any(
+        entry.start.year == period.start.year and entry.start <= period.start
+        for entry in holder.get_input_periods(simulation.branch_name)
+    )
+
+
 class snap_earned_income_person(Variable):
     value_type = float
     entity = Person
@@ -9,7 +18,7 @@ class snap_earned_income_person(Variable):
     documentation = (
         "Each person's monthly wages that count for SNAP: none for a pupil whose "
         "earnings are excluded, only those from other jobs for a Federal Work-Study "
-        "participant (monthly_wages_outside_work_study if entered for the month, "
+        "participant (monthly_wages_outside_work_study if entered in the same calendar year, "
         "otherwise a twelfth of wages_outside_work_study), and all for anyone else. "
         "Self-employment income is added in snap_earned_income."
     )
@@ -36,8 +45,9 @@ class snap_earned_income_person(Variable):
         # A participant's entry for the month replaces the year's wages. It can be
         # more than a twelfth of them, because it is for pay in some months only.
         monthly_wages = person("monthly_wages_outside_work_study", period)
+        entered = has_monthly_wages_this_year(person.simulation, period)
         counted = where(
-            participant & (monthly_wages >= 0),
+            participant & entered & (monthly_wages >= 0),
             earned - person("employment_income", period) + monthly_wages,
             earned - work_study_pay,
         )
