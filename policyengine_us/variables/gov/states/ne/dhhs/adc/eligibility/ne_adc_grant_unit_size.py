@@ -10,11 +10,13 @@ class ne_adc_grant_unit_size(Variable):
     defined_for = StateCode.NE
 
     def formula(spm_unit, period, parameters):
-        return spm_unit("spm_unit_size", period.this_year)
+        return spm_unit("ne_adc_unit_size", period)
 
     def formula_2015_07_01(spm_unit, period, parameters):
         immigration_eligible = spm_unit.members(
             "ne_adc_immigration_status_eligible", period.this_year
         )
-        excluded_members = spm_unit.sum(~immigration_eligible)
-        return max_(spm_unit("spm_unit_size", period.this_year) - excluded_members, 0)
+        # Only subtract people still included in the assistance unit.
+        members = spm_unit.members("ne_adc_unit_member", period)
+        excluded_members = spm_unit.sum(members & ~immigration_eligible)
+        return max_(spm_unit("ne_adc_unit_size", period) - excluded_members, 0)

@@ -8,5 +8,5 @@ class farm_operations_income(Variable):
     unit = USD
     documentation = "Income from active farming operations. Schedule F. Do not include this income in self-employment income."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/199A#c_3_A"
+    reference = "https://uscode.house.gov/us/usc/t26/s199A/#c-3-A"
     uprating = "calibration.gov.irs.soi.farm_income"

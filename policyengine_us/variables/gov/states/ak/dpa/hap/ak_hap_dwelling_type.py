@@ -24,6 +24,7 @@ class ak_hap_dwelling_type(Variable):
     default_value = AKHAPDwellingType.TWO_BEDROOM_HOUSE
     entity = SPMUnit
     definition_period = YEAR
+    defined_for = StateCode.AK
     label = "Alaska HAP dwelling type"
     reference = (
         "http://dpaweb.hss.state.ak.us/manuals/HAP/3004/3004-5_grant_computation.htm"

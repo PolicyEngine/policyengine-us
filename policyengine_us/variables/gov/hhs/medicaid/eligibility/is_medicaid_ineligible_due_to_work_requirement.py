@@ -9,9 +9,10 @@ class is_medicaid_ineligible_due_to_work_requirement(Variable):
     reference = "https://www.congress.gov/bill/119th-congress/house-bill/1/text"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hhs.medicaid.eligibility.work_requirements
+        federal_applies = person("is_medicaid_work_requirement_in_effect", period)
+        has_federal_work_requirement = federal_applies.any()
         ar_p = parameters(period).gov.states.ar.dhs.medicaid.work_requirements
-        if not p.applies and not ar_p.applies:
+        if not has_federal_work_requirement and not ar_p.applies:
             return False
 
         category = person("medicaid_category", period)
@@ -20,7 +21,7 @@ class is_medicaid_ineligible_due_to_work_requirement(Variable):
         ) & person("is_medicaid_immigration_status_eligible", period)
 
         federal_barred = False
-        if p.applies:
+        if has_federal_work_requirement:
             applicable_adult = person(
                 "is_medicaid_work_requirement_applicable_adult", period
             )
@@ -28,7 +29,8 @@ class is_medicaid_ineligible_due_to_work_requirement(Variable):
                 "medicaid_work_requirement_eligible", period
             )
             federal_barred = (
-                federal_medicaid_eligible
+                federal_applies
+                & federal_medicaid_eligible
                 & applicable_adult
                 & ~work_requirement_eligible
             )

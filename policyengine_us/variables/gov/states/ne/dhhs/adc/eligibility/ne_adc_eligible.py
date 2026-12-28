@@ -34,7 +34,7 @@ class ne_adc_eligible(Variable):
     def formula_2015_07_01(spm_unit, period, parameters):
         members = spm_unit.members
         p = parameters(period).gov
-        age = members("age", period.this_year)
+        age = members("age_in_month", period)
         is_student = members("is_in_secondary_school", period)
         age_limits = p.hhs.tanf.cash.eligibility.age_limit
         dependent_child = age < where(
