@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_unit_member import (
+    _receives_ssi,
+)
 
 
 class wy_power_payment_standard(Variable):
@@ -38,9 +41,8 @@ class wy_power_payment_standard(Variable):
             axis=0,
         )
         # Code S applies when the unit excludes an SSI recipient.
-        shelter_qualified = (
-            qualified & (mixed | ~in_subsidized_housing) & (excluded == 0)
-        )
+        has_ssi = spm_unit.any(_receives_ssi(spm_unit.members, period))
+        shelter_qualified = qualified & (mixed | ~in_subsidized_housing) & ~has_ssi
         # Per Table II: Sizes 7-12 have same payment standard
         standard = where(
             shelter_qualified,

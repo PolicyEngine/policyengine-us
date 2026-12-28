@@ -724,3 +724,59 @@
     people:
       parent1:
         medicaid_household_income: 4_500
+
+- name: Medicaid income leaves out energy relief that a reform counts as taxable_ak_energy_relief
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, taxable_ak_energy_relief]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    # $26,539 of wages + the $1,000 dividend + $200 of energy relief.
+    irs_gross_income: 27_739
+    # The premium tax credit uses the year's income.
+    aca_magi: 27_739
+    # $26,539 + $1,000. The limit is $27,540.
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539
+    is_medicaid_eligible: true
+
+- name: Medicaid income leaves out energy relief that a reform counts as ak_energy_relief
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    # The same $27,739 as when the reform counts taxable_ak_energy_relief.
+    irs_gross_income: 27_739
+    # The premium tax credit uses the year's income.
+    aca_magi: 27_739
+    # $26,539 + $1,000. The limit is $27,540.
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539
+    is_medicaid_eligible: true
+
+- name: Medicaid income leaves out a 2023 energy relief payment that a reform taxes directly
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief]
+    age: 40
+    employment_income: 23_500
+    ak_energy_relief: 662
+    state_code: AK
+  output:
+    # Current law leaves the payment out of gross income.
+    taxable_ak_energy_relief: 0
+    # $23,500 of wages + the $1,312 dividend + $662 of energy relief.
+    irs_gross_income: 25_474
+    # $23,500 + $1,312. The limit is 138% of the $18,210 Alaska poverty
+    # guideline, rounded up to $2,095 a month, or $25,140 a year.
+    medicaid_magi: 24_812
+    medicaid_household_income: 24_812
+    is_medicaid_eligible: true

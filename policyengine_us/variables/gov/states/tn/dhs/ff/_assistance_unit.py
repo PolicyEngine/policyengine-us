@@ -15,11 +15,16 @@ def assistance_unit_size(spm_unit, period):
 
 def is_caretaker(person, period, parameters):
     year = period.this_year
-    age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     student = person("is_in_secondary_school", year)
-    adult = person("age", year) >= where(
-        student, age_limit.student, age_limit.non_student
-    )
+    if parameters.gov.hhs.tanf.cash.eligibility.age_limit.non_student(period) is None:
+        # The federal age limits start in July 2010 in the model, and the
+        # payment standards in November 2008.
+        adult = person("is_adult", year) & ~student
+    else:
+        age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        adult = person("age", year) >= where(
+            student, age_limit.student, age_limit.non_student
+        )
     parent = person("is_parent", year) & adult
     # Identify parents before exclusions so an excluded parent does not
     # transfer caretaker status to a different adult in the same unit.

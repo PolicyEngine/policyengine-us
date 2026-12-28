@@ -7,11 +7,25 @@ values:
     - social_security
     - total_unemployment_compensation
     - veterans_benefits
+    # GA Regulations 9-5-1.1, 9-5-1.14, 9-5-1.58 and 9-5-1.83.
+    - pension_income
+    - military_retirement_income
+    - retirement_distributions
+    # GA Regulations 9-5-1.82. Rental losses cannot offset other income.
+    - rental_income
+    - interest_income
+    - ordinary_dividend_income
 
 metadata:
   unit: list
   period: year
   label: Alameda County General Assistance income sources
   reference:
-    - title: Alameda County GA-Regulations 
+    - title: "Alameda County General Assistance Regulations, 9-5-1 #page 29-31"
       href: https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=29
+    # The revision of August 1, 2014, on the county's page on October 8, 2014, and December 26, 2017. Both
+    # copies count these sources and leave out the income of an SSI/SSP spouse, as the revision of January 8, 2019, does.
+    - title: Alameda County General Assistance Regulations, revised August 1, 2014, 9-5-1 (archived October 8, 2014)
+      href: https://web.archive.org/web/20141008195619/http://www.alamedasocialservices.org/public/services/county_policies_and_regulations/GA_Regulations/index.cfm
+    - title: Alameda County General Assistance Regulations, revised August 1, 2014, 9-5-1 (archived December 26, 2017)
+      href: https://web.archive.org/web/20171226184504/http://www.alamedasocialservices.org/public/services/county_policies_and_regulations/GA_Regulations/index.cfm

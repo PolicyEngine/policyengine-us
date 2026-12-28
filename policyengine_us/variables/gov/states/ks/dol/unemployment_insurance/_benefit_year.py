@@ -85,6 +85,31 @@ def continues_last_years_claim(person, period):
     )
 
 
+def has_earnings_without_weeks(person, year):
+    """Return whether each person's inputs give weekly earnings but no weeks out of work.
+
+    Zero weeks count as left out, as has_weeks_entered says.
+    """
+    earnings = "ks_ui_gross_weekly_earnings"
+    has_earnings = has_input_for_period(person.simulation, earnings, year)
+    lacks_weeks = ~has_weeks_entered(person, year)
+    return has_earnings & (person(earnings, year) > 0) & lacks_weeks
+
+
+def leaves_out_last_years_weeks(person, period):
+    """Return whether last year has the claim's start day and earnings, but not its weeks.
+
+    Then its earnings show what a week with earnings paid, but not how many such weeks
+    there were.
+    """
+    return is_last_years_claim(
+        person,
+        period,
+        LONGEST_BENEFIT_YEAR_DAYS,
+        is_entered=has_earnings_without_weeks,
+    )
+
+
 def leaves_paid_weeks_open(person, period):
     """Return whether nothing shows how many weeks paid an amount entered as paid.
 

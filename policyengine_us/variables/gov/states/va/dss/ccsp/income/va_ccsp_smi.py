@@ -4,7 +4,7 @@ from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 def annual_smi_for_month(spm_unit, period, parameters):
     """Use the annual HHS table in effect in the benefit month."""
-    size = spm_unit("spm_unit_size", period.this_year)
+    size = spm_unit("va_ccsp_family_size", period.this_year)
     state = spm_unit.household("state_code_str", period.this_year)
     return smi(size, state, period, parameters)
 
