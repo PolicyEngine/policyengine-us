@@ -1,0 +1,1 @@
+Count pensions, military retirement income, retirement distributions, positive rental income, interest and dividends for Alameda County General Assistance. Exclude SSI and state supplement recipients and their income.
