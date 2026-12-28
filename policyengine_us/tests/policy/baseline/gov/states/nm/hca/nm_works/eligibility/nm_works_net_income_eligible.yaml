@@ -16,7 +16,7 @@
         members: [person1, person2]
         state_code: NM
   output:
-    # $0 <= $439 = eligible
+    # $0 < $439 = eligible
     nm_works_net_income_eligible: true
 
 - name: Case 2, countable income below standard is eligible.
@@ -37,10 +37,10 @@
         members: [person1, person2]
         state_code: NM
   output:
-    # $300 <= $439 = eligible
+    # $300 < $439 = eligible
     nm_works_net_income_eligible: true
 
-- name: Case 3, countable income at standard is eligible.
+- name: Case 3, countable income at standard is ineligible.
   period: 2024-01
   input:
     people:
@@ -52,14 +52,14 @@
       spm_unit:
         members: [person1, person2]
         nm_works_countable_income: 439
-        nm_works_maximum_benefit: 439
     households:
       household:
         members: [person1, person2]
         state_code: NM
   output:
-    # $439 <= $439 = eligible (boundary)
-    nm_works_net_income_eligible: true
+    # $439 equals the two-person standard, so the group fails the strict test.
+    nm_works_maximum_benefit: 439
+    nm_works_net_income_eligible: false
 
 - name: Case 4, countable income above standard is ineligible.
   period: 2024-01
@@ -104,5 +104,98 @@
         members: [person1, person2, person3, person4]
         state_code: NM
   output:
-    # $500 <= $663 = eligible
+    # $500 < $663 = eligible
     nm_works_net_income_eligible: true
+
+- name: A parent at the net income standard is ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 12_036}
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NM}
+  output:
+    # ($12,036 / 12 - $125) / 2 = $439, equal to the $439 standard.
+    nm_works_countable_income: 439
+    nm_works_net_income_eligible: false
+    nm_works_eligible: false
+    nm_works: 0
+
+- name: October 2023 countable income at the standard fails the strict test.
+  period: 2023-10
+  input:
+    state_code: {2023: NM}
+    spm_unit_size: {2023: 2}
+    nm_works_countable_income: 439
+  output:
+    # $439 equals the $439 standard effective October 2023.
+    nm_works_net_income_eligible: false
+
+- name: January 2026 standard for a nine-person benefit group.
+  period: 2026-01
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 9}
+    is_demographic_tanf_eligible: true
+    nm_works_countable_income: 1_245
+  output:
+    # $1,245 < $1,134 + $112 = $1,246. The grant is $1,246 - $1,245 = $1.
+    nm_works_maximum_benefit: 1_246
+    nm_works_net_income_eligible: true
+    nm_works: 1
+
+- name: October 2026 standard for a three-person benefit group.
+  period: 2026-10
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 3}
+    is_demographic_tanf_eligible: true
+    nm_works_countable_income: 549
+  output:
+    # $549 < $550. The grant is $550 - $549 = $1.
+    nm_works_maximum_benefit: 550
+    nm_works_net_income_eligible: true
+    nm_works: 1
+
+- name: Earnings and unemployment add to the exact size-two net cutoff.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 1_512.48}
+        total_unemployment_compensation: {2026: 5_261.76}
+      child:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2026: NM}
+  output:
+    # ($126.04 - $125) / 2 + $438.48 = $439, equal to the $439 standard.
+    nm_works_countable_income: 439
+    nm_works_net_income_eligible: false
+    nm_works_eligible: false
+    nm_works: 0
