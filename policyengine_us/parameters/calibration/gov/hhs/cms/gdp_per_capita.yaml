@@ -1,0 +1,38 @@
+description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this per capita Gross Domestic Product series in the National Health Expenditure Accounts, which the IRS uses under Rev. Proc. 2014-37 to measure income growth for ACA applicable percentage indexing.
+metadata:
+  unit: currency-USD
+  label: CMS NHEA Gross Domestic Product per capita
+  reference:
+  # Table01 National Health Expenditures and Selected Economic Indicators,
+  # "Per Capita Amount" block, Row 38 "Gross Domestic Product". ZIP
+  # Last-Modified 2026-09-03, sha256
+  # 264f822618a5e1829138aea57cc6c8bf45bbaf072a72898fef5547f7ece6cd70,
+  # retrieved 2026-12-06 from
+  # https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/projected
+  - title: CMS National Health Expenditure Projections 2025-2034, Table 1
+    href: https://www.cms.gov/files/zip/nhe-projections-tables.zip
+values:
+  # Historical.
+  2013-01-01: 53_279
+  2014-01-01: 55_105
+  2015-01-01: 56_775
+  2016-01-01: 57_867
+  2017-01-01: 59_907
+  2018-01-01: 62_703
+  2019-01-01: 65_024
+  2020-01-01: 64_246
+  2021-01-01: 71_208
+  2022-01-01: 77_761
+  2023-01-01: 82_330
+  2024-01-01: 85_888
+  # Projections.
+  2025-01-01: 89_588
+  2026-01-01: 93_752
+  2027-01-01: 97_171
+  2028-01-01: 100_528
+  2029-01-01: 104_054
+  2030-01-01: 107_757
+  2031-01-01: 111_652
+  2032-01-01: 115_663
+  2033-01-01: 119_816
+  2034-01-01: 124_127

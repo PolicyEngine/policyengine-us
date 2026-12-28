@@ -60,7 +60,7 @@ class ca_yctc(Variable):
         separate = filing_status == filing_status.possible_values.SEPARATE
         separate_loss_limit = parameters(
             period
-        ).gov.irs.capital_gains.loss_limit.SEPARATE
+        ).gov.irs.ald.loss.capital.max.SEPARATE
         limited_capital_gains = where(
             has_pro_forma_agi & separate,
             max_(-separate_loss_limit, unlimited_capital_gains),

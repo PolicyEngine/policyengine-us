@@ -132,7 +132,11 @@
     taxable_unemployment_compensation: [0, 0, 0]
 
 - name: Case 5, modeled or reported compensation is removed from the dependent's own AGI once.
-  period: 2024
+  # 2026: al_ui counts in modeled unemployment compensation from 2026, the
+  # first year of the rebuilt Alabama model. The IRC 85(c) exclusion amount
+  # is 0 after 2020 and the 2026 above-the-line deductions keep the early
+  # withdrawal penalty, so every expectation matches the earlier 2024 case.
+  period: 2026
   input:
     people:
       person1:
@@ -159,9 +163,11 @@
         members: [person1, person2, person3]
         state_code: AL
   output:
-    # The modeled state amount flows through when nothing is reported;
-    # a nonzero report takes precedence. Both totals enter modified AGI,
-    # then leave the exclusion AGI, which is 12_000 - 100 for each child.
+    # The modeled state amount (the al_ui input of 6_000) flows through when
+    # nothing is reported; a nonzero report takes precedence. Both totals
+    # enter modified AGI (12_000 - 100 + 6_000 = 17_900 and 12_000 - 100 +
+    # 4_000 = 15_900), then leave the exclusion AGI, which is 12_000 - 100 =
+    # 11_900 for each child. With no exclusion, all of it is taxable.
     total_unemployment_compensation: [0, 6_000, 4_000]
     dependent_taxable_ss_magi: [0, 17_900, 15_900]
     dependent_taxable_uc_agi: [0, 11_900, 11_900]
@@ -201,3 +207,540 @@
     dependent_taxable_uc_agi: [0, 12_000]
     taxable_unemployment_compensation: [0, 0]
     tax_exempt_unemployment_compensation: [0, -500]
+
+- name: Case 7, a dependent's taxable dependent care benefits and the IRA deduction they allow both count.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 47
+        employment_income: 65_000
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        dividend_income: 150_000
+        traditional_ira_contributions: 5_500
+        unemployment_compensation: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 3,500 + 2,000 + 150,000 - 5,500 = 150,000, which is not below the
+    # cutoff, so all 5,000 is taxable.
+    dependent_taxable_uc_agi: [0, 150_000]
+    taxable_unemployment_compensation: [0, 5_000]
+
+- name: Case 8, a dependent's taxable dependent care benefits can lift their own AGI over the cutoff.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 47
+        employment_income: 65_000
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        dividend_income: 146_000
+        unemployment_compensation: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 3,500 + 2,000 + 146,000 = 151,500 (Form 1040 line 1, 3b), above the
+    # cutoff, so all 5,000 is taxable.
+    dependent_taxable_uc_agi: [0, 151_500]
+    taxable_unemployment_compensation: [0, 5_000]
+
+- name: Case 9, a dependent's wages, benefits, interest and dividends add up to $149,999.99.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 47
+        employment_income: 65_000
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500.17 plus $1,999.83 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 1_999.83
+        taxable_interest_income: 1_234.57
+        dividend_income: 143_265.42
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 5,500.00 + 1,234.57 + 143,265.42 = 149,999.99,
+    # below the cutoff, so all 6,000 is excluded.
+    taxable_unemployment_compensation: [0, 0]
+
+- name: Case 10, a dependent's wages, benefits, interest and dividends add up to $150,000.00.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 47
+        employment_income: 65_000
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500.17 plus $1,999.83 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 1_999.83
+        taxable_interest_income: 1_234.58
+        dividend_income: 143_265.42
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 5,500.00 + 1,234.58 + 143,265.42 = 150,000.00,
+    # not below the cutoff, so all 6,000 is taxable.
+    taxable_unemployment_compensation: [0, 6_000]
+
+- name: Case 11, wages, a 401(k) deferral and interest without care benefits add up to $150,000.00.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person1:
+        age: 46
+        employment_income: 52_000
+      person2:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 80_000.01
+        traditional_401k_contributions: 1_000.02
+        taxable_interest_income: 71_000.01
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 80,000.01 - 1,000.02 + 71,000.01 = 150,000.00, not below the cutoff.
+    taxable_unemployment_compensation: [0, 6_000]
+    dependent_adjusted_gross_income: [0, 156_000]
+
+- name: Case 12, one cent more in the 401(k) makes it $149,999.99.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person1:
+        age: 46
+        employment_income: 52_000
+      person2:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 80_000.01
+        traditional_401k_contributions: 1_000.03
+        taxable_interest_income: 71_000.01
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 80,000.01 - 1,000.03 + 71,000.01 = 149,999.99, below the cutoff.
+    taxable_unemployment_compensation: [0, 0]
+
+- name: Case 13, wages and two kinds of dividends add up to $150,000.00.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person1:
+        age: 46
+        employment_income: 52_000
+      person2:
+        age: 21
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 22_668.01
+        qualified_dividend_income: 55_341.88
+        non_qualified_dividend_income: 71_990.11
+        unemployment_compensation: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      person1:
+        members: [person1]
+      person2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 22,668.01 + 55,341.88 + 71,990.11 = 150,000.00, not below the cutoff.
+    taxable_unemployment_compensation: [0, 6_000]
+
+- name: Case 14, open care benefits keep the income as added in 32 bits, right at the cutoff.
+  # Two homes. In the first, the toddler is the student's own child. In the second,
+  # the one parent id names somebody elsewhere. Either way the benefits may be
+  # excluded, and nobody reports line 26. If they are taxable, the income is
+  # 80,000 + 1,000 + 69,999.99 = 150,999.99 and all 10,200 is taxable. If they are
+  # excluded, it is 149,999.99 and nothing is. In 32 bits, 80,000 + 69,999.99 is
+  # 150,000.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      claimant_a:
+        person_id: 1
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_a:
+        person_id: 2
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 81_000
+        dependent_care_employer_benefits: 1_000
+        taxable_interest_income: 69_999.99
+        unemployment_compensation: 10_200
+      toddler_a:
+        person_id: 3
+        parent_1_id: 2
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+      claimant_b:
+        person_id: 11
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_b:
+        person_id: 12
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 81_000
+        dependent_care_employer_benefits: 1_000
+        taxable_interest_income: 69_999.99
+        unemployment_compensation: 10_200
+      toddler_b:
+        person_id: 13
+        parent_1_id: 99
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit_a:
+        members: [claimant_a, student_a]
+      toddler_unit_a:
+        members: [toddler_a]
+      claimant_unit_b:
+        members: [claimant_b, student_b]
+      toddler_unit_b:
+        members: [toddler_b]
+    marital_units:
+      claimant_a:
+        members: [claimant_a]
+      student_a:
+        members: [student_a]
+      toddler_a:
+        members: [toddler_a]
+      claimant_b:
+        members: [claimant_b]
+      student_b:
+        members: [student_b]
+      toddler_b:
+        members: [toddler_b]
+    households:
+      home_a:
+        members: [claimant_a, student_a, toddler_a]
+        state_code: TX
+      home_b:
+        members: [claimant_b, student_b, toddler_b]
+        state_code: TX
+  output:
+    taxable_unemployment_compensation: [0, 10_200, 0, 0, 10_200, 0]
+    # 150,000 + 10,200 + 1,000.
+    dependent_adjusted_gross_income: [0, 161_200, 0, 0, 161_200, 0]
+
+- name: Case 15, the same homes, and line 26 says that the benefits are taxable.
+  # 80,000 + 1,000 + 69,999.99 = 150,999.99, above the cutoff.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      claimant_a:
+        person_id: 1
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_a:
+        person_id: 2
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 81_000
+        dependent_care_employer_benefits: 1_000
+        taxable_interest_income: 69_999.99
+        unemployment_compensation: 10_200
+        taxable_dependent_care_benefits_reported: 1_000
+      toddler_a:
+        person_id: 3
+        parent_1_id: 2
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+      claimant_b:
+        person_id: 11
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_b:
+        person_id: 12
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 81_000
+        dependent_care_employer_benefits: 1_000
+        taxable_interest_income: 69_999.99
+        unemployment_compensation: 10_200
+        taxable_dependent_care_benefits_reported: 1_000
+      toddler_b:
+        person_id: 13
+        parent_1_id: 99
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit_a:
+        members: [claimant_a, student_a]
+      toddler_unit_a:
+        members: [toddler_a]
+      claimant_unit_b:
+        members: [claimant_b, student_b]
+      toddler_unit_b:
+        members: [toddler_b]
+    marital_units:
+      claimant_a:
+        members: [claimant_a]
+      student_a:
+        members: [student_a]
+      toddler_a:
+        members: [toddler_a]
+      claimant_b:
+        members: [claimant_b]
+      student_b:
+        members: [student_b]
+      toddler_b:
+        members: [toddler_b]
+    households:
+      home_a:
+        members: [claimant_a, student_a, toddler_a]
+        state_code: TX
+      home_b:
+        members: [claimant_b, student_b, toddler_b]
+        state_code: TX
+  output:
+    taxable_unemployment_compensation: [0, 10_200, 0, 0, 10_200, 0]
+    dependent_adjusted_gross_income: [0, 161_199.99, 0, 0, 161_199.99, 0]
+
+- name: Case 16, the same homes, and line 26 says that the benefits are excluded.
+  # 80,000 + 69,999.99 = 149,999.99, below the cutoff, so all 10,200 is excluded.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      claimant_a:
+        person_id: 1
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_a:
+        person_id: 2
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 81_000
+        dependent_care_employer_benefits: 1_000
+        taxable_interest_income: 69_999.99
+        unemployment_compensation: 10_200
+        taxable_dependent_care_benefits_reported: 0
+      toddler_a:
+        person_id: 3
+        parent_1_id: 2
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+      claimant_b:
+        person_id: 11
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student_b:
+        person_id: 12
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 81_000
+        dependent_care_employer_benefits: 1_000
+        taxable_interest_income: 69_999.99
+        unemployment_compensation: 10_200
+        taxable_dependent_care_benefits_reported: 0
+      toddler_b:
+        person_id: 13
+        parent_1_id: 99
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit_a:
+        members: [claimant_a, student_a]
+      toddler_unit_a:
+        members: [toddler_a]
+      claimant_unit_b:
+        members: [claimant_b, student_b]
+      toddler_unit_b:
+        members: [toddler_b]
+    marital_units:
+      claimant_a:
+        members: [claimant_a]
+      student_a:
+        members: [student_a]
+      toddler_a:
+        members: [toddler_a]
+      claimant_b:
+        members: [claimant_b]
+      student_b:
+        members: [student_b]
+      toddler_b:
+        members: [toddler_b]
+    households:
+      home_a:
+        members: [claimant_a, student_a, toddler_a]
+        state_code: TX
+      home_b:
+        members: [claimant_b, student_b, toddler_b]
+        state_code: TX
+  output:
+    taxable_unemployment_compensation: [0, 0, 0, 0, 0, 0]
+    dependent_adjusted_gross_income: [0, 149_999.99, 0, 0, 149_999.99, 0]
+
+- name: Case 17, a sibling without care benefits is tested in whole cents beside a student whose benefits are open.
+  # The student is the one in case 14. The sibling's income is 80,000 + 69,999.99 =
+  # 149,999.99, below the cutoff, so all 10,200 is excluded.
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      claimant:
+        person_id: 1
+        age: 47
+        tax_unit_role_input: HEAD
+        employment_income: 220_000
+      student:
+        person_id: 2
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 81_000
+        dependent_care_employer_benefits: 1_000
+        taxable_interest_income: 69_999.99
+        unemployment_compensation: 10_200
+      sibling:
+        person_id: 4
+        age: 21
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        employment_income: 80_000
+        taxable_interest_income: 69_999.99
+        unemployment_compensation: 10_200
+      toddler:
+        person_id: 3
+        parent_1_id: 2
+        age: 2
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit:
+        members: [claimant, student, sibling]
+      toddler_unit:
+        members: [toddler]
+    marital_units:
+      claimant:
+        members: [claimant]
+      student:
+        members: [student]
+      sibling:
+        members: [sibling]
+      toddler:
+        members: [toddler]
+    households:
+      home:
+        members: [claimant, student, sibling, toddler]
+        state_code: TX
+  output:
+    taxable_unemployment_compensation: [0, 10_200, 0, 0]

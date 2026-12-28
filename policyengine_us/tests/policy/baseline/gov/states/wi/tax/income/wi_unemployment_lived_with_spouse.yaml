@@ -1,0 +1,68 @@
+- name: A blank return uses the shared home even when the other spouse answers yes
+  period: 2026
+  input:
+    people:
+      alex: {age: 40, taxable_unemployment_compensation: 600}
+      sam: {age: 38, taxable_unemployment_compensation: 600}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+        wi_unemployment_lived_with_spouse: true
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+    households:
+      home: {members: [alex, sam], state_code: WI}
+  output:
+    # 2026 Schedule SB, box B. Both subtract $600 - min($600, $13,000 / 2) = $0.
+    wi_unemployment_compensation_subtraction: [0, 0]
+    wi_unemployment_spouse_residence: [true, true]
+
+- name: An entered no and a decree keep the ordinary base alongside an unanswered spouse
+  period: 2026
+  input:
+    people:
+      alex: {age: 40, taxable_unemployment_compensation: 600}
+      sam: {age: 38, taxable_unemployment_compensation: 600}
+      pat: {age: 45, taxable_unemployment_compensation: 600}
+      lee:
+        age: 42
+        taxable_unemployment_compensation: 600
+        is_separated: true
+        is_separated_under_decree: true
+    marital_units:
+      couple: {members: [alex, sam]}
+      other_couple: {members: [pat, lee]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+        wi_unemployment_lived_with_spouse: true
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+        wi_unemployment_lived_with_spouse: false
+      third:
+        members: [pat]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+      fourth:
+        members: [lee]
+        filing_status: SINGLE
+        adjusted_gross_income: 13_000
+        cohabitating_spouses: true
+    households:
+      home: {members: [alex, sam], state_code: WI}
+      other_home: {members: [pat, lee], state_code: WI}
+  output:
+    # Box B gives $600 - min($600, $6,500) = $0 for Alex and Pat.
+    # Sam and Lee subtract $600 - ($13,000 - $12,000) / 2 = $100.
+    wi_unemployment_compensation_subtraction: [0, 100, 0, 100]
+    wi_unemployment_spouse_residence: [true, false, true, false]

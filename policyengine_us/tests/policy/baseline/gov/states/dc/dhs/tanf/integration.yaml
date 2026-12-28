@@ -190,3 +190,1163 @@
     # (1_000 - 160) * (1 - 2/3) = 280 a month; the GAC child's income is then removed.
     dc_tanf_countable_income: 280 * 12
     dc_tanf: (629 - 280) * 12  # 4_188
+
+- name: Case 8, a parent on SSI brings the child neither the higher savings limit nor a second person's payment.
+  period: 2025
+  input:
+    people:
+      parent: {age: 65, ssi: 9_600, bank_account_assets: 1_000}
+      child: {age: 8, is_tax_unit_dependent: true, bank_account_assets: 3_500}
+      unrelated_child:
+        age: 10
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        bank_account_assets: 129_000.02
+      parent_2: {age: 65, ssi: 9_600, bank_account_assets: 1_750}
+      child_2: {age: 8, is_tax_unit_dependent: true, bank_account_assets: 2_750.01}
+      unrelated_child_2:
+        age: 10
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        bank_account_assets: 262_144
+    spm_units:
+      unit: {members: [parent, child, unrelated_child]}
+      unit_2: {members: [parent_2, child_2, unrelated_child_2]}
+    tax_units:
+      tax_unit: {members: [parent, child, unrelated_child]}
+      tax_unit_2: {members: [parent_2, child_2, unrelated_child_2]}
+    households:
+      home: {members: [parent, child, unrelated_child], state_code: DC}
+      home_2: {members: [parent_2, child_2, unrelated_child_2], state_code: DC}
+  output:
+    # The first child's $3,500 is over the $3,000 limit. The second child's
+    # $2,750.01 is under it and pays the one-person amount:
+    # 490 * 9 + 504 * 3 = 4_410 + 1_512 = 5_922
+    dc_tanf: [0, 5_922]
+
+- name: Case 9, child support counts in 2024 whether the parent on SSI or the child has it.
+  period: 2024
+  input:
+    people:
+      parent: {age: 65, ssi: 9_600, child_support_received: 3_600}
+      child: {age: 8, is_tax_unit_dependent: true}
+      parent_2: {age: 65, ssi: 9_600}
+      child_2: {age: 8, is_tax_unit_dependent: true, child_support_received: 3_600}
+    spm_units:
+      unit: {members: [parent, child]}
+      unit_2: {members: [parent_2, child_2]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+      home_2: {members: [parent_2, child_2], state_code: DC}
+  output:
+    # $300 a month less the $150 disregard leaves $150.
+    # (450 - 150) * 9 + (490 - 150) * 3 = 2_700 + 1_020 = 3_720
+    dc_tanf: [3_720, 3_720]
+
+- name: Case 10, the same families in 2025.
+  period: 2025
+  input:
+    people:
+      parent: {age: 65, ssi: 9_600, child_support_received: 3_600}
+      child: {age: 8, is_tax_unit_dependent: true}
+      parent_2: {age: 65, ssi: 9_600}
+      child_2: {age: 8, is_tax_unit_dependent: true, child_support_received: 3_600}
+    spm_units:
+      unit: {members: [parent, child]}
+      unit_2: {members: [parent_2, child_2]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+      home_2: {members: [parent_2, child_2], state_code: DC}
+  output:
+    # All child support is disregarded from October 2025.
+    # (490 - 150) * 9 + 504 * 3 = 3_060 + 1_512 = 4_572
+    dc_tanf: [4_572, 4_572]
+
+- name: Case 11, the same families in 2026.
+  period: 2026
+  input:
+    people:
+      parent: {age: 65, ssi: 9_600, child_support_received: 3_600}
+      child: {age: 8, is_tax_unit_dependent: true}
+      parent_2: {age: 65, ssi: 9_600}
+      child_2: {age: 8, is_tax_unit_dependent: true, child_support_received: 3_600}
+    spm_units:
+      unit: {members: [parent, child]}
+      unit_2: {members: [parent_2, child_2]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      tax_unit_2: {members: [parent_2, child_2]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+      home_2: {members: [parent_2, child_2], state_code: DC}
+  output:
+    dc_tanf: [6_048, 6_048]  # 504 * 12
+
+- name: Case 12, support of a parent on SSI is unallocated when one of two children gets SSI.
+  period: 2025-09
+  input:
+    people:
+      parent: {age: {2025: 65}, ssi: {2025: 9_600}, child_support_received: {2025: 6_000}}
+      child: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      child_on_ssi: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9_600}}
+      parent_2: {age: {2025: 65}, ssi: {2025: 9_600}, child_support_received: {2025: 6_000}}
+      child_2: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      child_3: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+    spm_units:
+      unit: {members: [parent, child, child_on_ssi]}
+      unit_2: {members: [parent_2, child_2, child_3]}
+    tax_units:
+      tax_unit: {members: [parent, child, child_on_ssi]}
+      tax_unit_2: {members: [parent_2, child_2, child_3]}
+    households:
+      home: {members: [parent, child, child_on_ssi], state_code: {2025: DC}}
+      home_2: {members: [parent_2, child_2, child_3], state_code: {2025: DC}}
+  output:
+    # No beneficiary is named, so retain all three members and count $500 - $150.
+    # Without a child on SSI all of it counts: $500 - $150 = $350.
+    dc_tanf_countable_unearned_income: [350, 350]
+    dc_tanf: [431, 262]  # 781 - 350 and 612 - 350
+
+- name: Case 13, the wages and benefits of a parent on SSI do not count, and a child on SSI qualifies the caretaker.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 65}
+        ssi: {2026: 3_600}
+        employment_income: {2026: 8_400}
+        veterans_benefits: {2026: 1_200}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent: {age: {2026: 62}}
+      grandchild_on_ssi: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9_600}}
+      parent_on_ssi: {age: {2026: 65}, ssi: {2026: 9_600}}
+      child_on_ssi: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9_600}}
+    spm_units:
+      unit: {members: [parent, child]}
+      unit_2: {members: [grandparent, grandchild_on_ssi]}
+      unit_3: {members: [parent_on_ssi, child_on_ssi]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      tax_unit_2: {members: [grandparent, grandchild_on_ssi]}
+      tax_unit_3: {members: [parent_on_ssi, child_on_ssi]}
+    households:
+      home: {members: [parent, child], state_code: {2026: DC}}
+      home_2: {members: [grandparent, grandchild_on_ssi], state_code: {2026: DC}}
+      home_3: {members: [parent_on_ssi, child_on_ssi], state_code: {2026: DC}}
+  output:
+    # One person is in each of the first two units: $504 - $0 = $504. Nobody is
+    # in the third.
+    dc_tanf_assistance_unit_size: [1, 1, 0]
+    dc_tanf_countable_income: [0, 0, 0]
+    dc_tanf_eligible: [true, true, false]
+    dc_tanf: [504, 504, 0]
+
+- name: Case 14, the pregnancy of a woman on SSI does not bring her husband a TANF grant.
+  period: 2026-10
+  input:
+    people:
+      woman_on_ssi:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        is_disabled: {2026: true}
+        ssi: {2026: 9_600}
+      husband: {age: {2026: 62}}
+      woman: {age: {2026: 30}, is_pregnant: {2026: true}, is_full_time_college_student: {2026: true}}
+    marital_units:
+      couple: {members: [woman_on_ssi, husband]}
+      single: {members: [woman]}
+    spm_units:
+      unit: {members: [woman_on_ssi, husband], dc_tanf_meets_work_requirements: {2026-10: true}}
+      unit_2: {members: [woman], dc_tanf_meets_work_requirements: {2026-10: true}}
+    tax_units:
+      tax_unit: {members: [woman_on_ssi, husband]}
+      tax_unit_2: {members: [woman]}
+    households:
+      home: {members: [woman_on_ssi, husband], state_code: {2026: DC}}
+      home_2: {members: [woman], state_code: {2026: DC}}
+  output:
+    dc_tanf: [0, 504]
+
+- name: Case 15, an unrelated child's wages do not count for the caretaker's TANF.
+  period: 2026-10
+  input:
+    people:
+      caretaker: {age: {2026: 61}}
+      grandchild: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      unrelated_student:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 6_000}
+    spm_units:
+      unit: {members: [caretaker, grandchild, unrelated_student]}
+    tax_units:
+      tax_unit: {members: [caretaker, grandchild, unrelated_student]}
+    households:
+      home: {members: [caretaker, grandchild, unrelated_student], state_code: {2026: DC}}
+  output:
+    # D.C. Code 4-205.05a(e) disregards a full-time student's earnings for GAC.
+    dc_tanf_countable_income: 0
+    dc_tanf: 629
+    dc_gac: 504
+
+- name: Case 16, an unrelated pregnant 18-year-old does not make a TANF unit for a caretaker on SSI.
+  period: 2026-10
+  input:
+    people:
+      caretaker: {age: {2026: 65}, ssi: {2026: 9_600}, bank_account_assets: {2026: 5_000}}
+      unrelated_18:
+        age: {2026: 18}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+    spm_units:
+      unit:
+        members: [caretaker, unrelated_18]
+        dc_tanf_meets_work_requirements: {2026-10: true}
+    tax_units:
+      tax_unit: {members: [caretaker, unrelated_18]}
+    households:
+      home: {members: [caretaker, unrelated_18], state_code: {2026: DC}}
+  output:
+    # Neither the caretaker nor a relative is in the unit.
+    dc_tanf_eligible: false
+    dc_tanf: 0
+
+- name: Case 17, a parent on SSI has no work rule to meet, and a parent in the unit does.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_on_ssi_2: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 40}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_4: {age: {2026: 40}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent_on_ssi, child], is_tanf_enrolled: {2026-09: true}}
+      unit_2: {members: [parent_on_ssi_2, child_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_3, child_3], is_tanf_enrolled: {2026-09: true}}
+      unit_4: {members: [parent_4, child_4], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi, child]}
+      tax_unit_2: {members: [parent_on_ssi_2, child_2]}
+      tax_unit_3: {members: [parent_3, child_3]}
+      tax_unit_4: {members: [parent_4, child_4]}
+    households:
+      home: {members: [parent_on_ssi, child], state_code: {2026: DC}}
+      home_2: {members: [parent_on_ssi_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, child_4], state_code: {2026: DC}}
+  output:
+    # Nobody works. The first two units are the child alone: $504.
+    # The third loses 6% of the two-person payment: 629 * 0.94 = 591.26.
+    dc_tanf: [504, 504, 591.26, 0]
+
+- name: Case 18, the hours of a parent on SSI do not meet the work rule for the other parent.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2026: 47}, bank_account_assets: {2026: 3_000}}
+      parent_on_ssi_1: {age: {2026: 30}, ssi: {2026: 9_600}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 8_400}, bank_account_assets: {2026: 1_750}}
+      older_child_1: {age: {2026: 11}, is_tax_unit_dependent: {2026: true}}
+      child_1: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 47}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 8_400}, bank_account_assets: {2026: 3_000}}
+      parent_on_ssi_2: {age: {2026: 30}, ssi: {2026: 9_600}, bank_account_assets: {2026: 1_750}}
+      older_child_2: {age: {2026: 11}, is_tax_unit_dependent: {2026: true}}
+      child_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 47}}
+      parent_on_ssi_3: {age: {2026: 30}, ssi: {2026: 9_600}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 8_400}}
+      older_child_3: {age: {2026: 11}, is_tax_unit_dependent: {2026: true}}
+      child_3: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent_1, parent_on_ssi_1, older_child_1, child_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_2, parent_on_ssi_2, older_child_2, child_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_3, parent_on_ssi_3, older_child_3, child_3], is_tanf_enrolled: {2026-09: true}}
+    tax_units:
+      tax_unit: {members: [parent_1, parent_on_ssi_1, older_child_1, child_1]}
+      tax_unit_2: {members: [parent_2, parent_on_ssi_2, older_child_2, child_2]}
+      tax_unit_3: {members: [parent_3, parent_on_ssi_3, older_child_3, child_3]}
+    households:
+      home: {members: [parent_1, parent_on_ssi_1, older_child_1, child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, parent_on_ssi_2, older_child_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, parent_on_ssi_3, older_child_3, child_3], state_code: {2026: DC}}
+  output:
+    # One parent and two children are in each unit: $803. In the second the parent
+    # in the unit has the job: 803 - (700 - 160) = 263. The third is enrolled and
+    # loses 6%: 803 * 0.94 = 754.82.
+    dc_tanf: [0, 263, 754.82]
+
+- name: Case 19, the other parent of an infant is exempt when one parent gets SSI.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      parent_on_ssi: {age: {2026: 35}, ssi: {2026: 9_600}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 8_400}}
+      infant: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 35}}
+      parent_on_ssi_2: {age: {2026: 30}, ssi: {2026: 9_600}}
+      infant_2: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 30}}
+      other_parent_3: {age: {2026: 35}}
+      infant_3: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+      parent_4: {age: {2026: 30}}
+      other_parent_4: {age: {2026: 35}}
+      infant_4: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, parent_on_ssi, infant], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_2, parent_on_ssi_2, infant_2], is_tanf_enrolled: {2026-09: true}}
+      unit_3: {members: [parent_3, other_parent_3, infant_3], is_tanf_enrolled: {2026-09: true}}
+      unit_4: {members: [parent_4, other_parent_4, infant_4], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent, parent_on_ssi, infant]}
+      tax_unit_2: {members: [parent_2, parent_on_ssi_2, infant_2]}
+      tax_unit_3: {members: [parent_3, other_parent_3, infant_3]}
+      tax_unit_4: {members: [parent_4, other_parent_4, infant_4]}
+    households:
+      home: {members: [parent, parent_on_ssi, infant], state_code: {2026: DC}}
+      home_2: {members: [parent_2, parent_on_ssi_2, infant_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, other_parent_3, infant_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, other_parent_4, infant_4], state_code: {2026: DC}}
+  output:
+    # D.C. Code 4-205.19g exempts a single custodial parent of a child under 12
+    # months. In the last two families both parents are in the unit, and nobody
+    # works: 803 * 0.94 = 754.82 and $0.
+    dc_tanf: [629, 629, 754.82, 0]
+
+- name: Case 20, 30 hours of work are enough when the other adult gets SSI.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 25}, weekly_hours_worked: {2026: 30}, employment_income: {2026: 4_800}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent_on_ssi: {age: {2026: 66}, ssi: {2026: 9_600}}
+      parent_2: {age: {2026: 40}, weekly_hours_worked: {2026: 30}, employment_income: {2026: 4_800}}
+      parent_on_ssi_2: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 40}, weekly_hours_worked: {2026: 30}, employment_income: {2026: 4_800}}
+      other_parent_3: {age: {2026: 45}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child, grandparent_on_ssi], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_2, parent_on_ssi_2, child_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_3, other_parent_3, child_3], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      tax_unit_2: {members: [grandparent_on_ssi]}
+      tax_unit_3: {members: [parent_2, parent_on_ssi_2, child_2]}
+      tax_unit_4: {members: [parent_3, other_parent_3, child_3]}
+    households:
+      home: {members: [parent, child, grandparent_on_ssi], state_code: {2026: DC}}
+      home_2: {members: [parent_2, parent_on_ssi_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, other_parent_3, child_3], state_code: {2026: DC}}
+  output:
+    # Two people are in each of the first two units: 629 - (400 - 160) = 389. Two
+    # parents in one unit need 35 hours together.
+    dc_tanf: [389, 389, 0]
+
+- name: Case 21, the wages of another adult count against the smaller payment only if a parent has them.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_1: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_520}}
+      parent_on_ssi_2: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_2: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_520}, own_children_in_household: {2026: 1}}
+      parent_on_ssi_3: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grown_child_3: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 16_320}}
+      parent_on_ssi_4: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grown_child_4: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 16_320}, own_children_in_household: {2026: 1}}
+      parent_on_ssi_5: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child_5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_5: {age: {2026: 35}, weekly_hours_worked: {2026: 30}, employment_income: {2026: 1_920}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, other_adult_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_on_ssi_2, child_2, other_adult_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_on_ssi_3, child_3, grown_child_3], is_tanf_enrolled: {2026-09: true}}
+      unit_4: {members: [parent_on_ssi_4, child_4, grown_child_4], is_tanf_enrolled: {2026-09: true}}
+      unit_5: {members: [parent_on_ssi_5, child_5, other_adult_5], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1]}
+      tax_unit_2: {members: [other_adult_1]}
+      tax_unit_3: {members: [parent_on_ssi_2, child_2]}
+      tax_unit_4: {members: [other_adult_2]}
+      tax_unit_5: {members: [parent_on_ssi_3, child_3, grown_child_3]}
+      tax_unit_6: {members: [parent_on_ssi_4, child_4, grown_child_4]}
+      tax_unit_7: {members: [parent_on_ssi_5, child_5]}
+      tax_unit_8: {members: [other_adult_5]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, other_adult_1], state_code: {2026: DC}}
+      home_2: {members: [parent_on_ssi_2, child_2, other_adult_2], state_code: {2026: DC}}
+      home_3: {members: [parent_on_ssi_3, child_3, grown_child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_on_ssi_4, child_4, grown_child_4], state_code: {2026: DC}}
+      home_5: {members: [parent_on_ssi_5, child_5, other_adult_5], state_code: {2026: DC}}
+  output:
+    # Nothing says if the adult in the first home and the grown child in the third are
+    # parents. A relative is not in the unit, and the child alone would get $504. So the
+    # parent on SSI stays in: 803 - (460 - 160) = 503 and
+    # (803 - (1_360 - 160) / 3) * 0.94 = 378.82.
+    # The second and fourth homes enter a parent: 629 - 300 = 329 and 629 - 400 = 229.
+    # In the last home no wages count (160 - 160 = 0): $629.
+    dc_tanf: [503, 329, 378.82, 229, 629]
+
+- name: Case 22, the hours of a parent on SSI count until another adult is entered as a parent.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 40}, ssi: {2026: 9_600}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 4_800}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_1: {age: {2026: 35}}
+      parent_on_ssi_2: {age: {2026: 40}, ssi: {2026: 9_600}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 4_800}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_2: {age: {2026: 35}, own_children_in_household: {2026: 1}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, other_adult_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_on_ssi_2, child_2, other_adult_2], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1]}
+      tax_unit_2: {members: [other_adult_1]}
+      tax_unit_3: {members: [parent_on_ssi_2, child_2]}
+      tax_unit_4: {members: [other_adult_2]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, other_adult_1], state_code: {2026: DC}}
+      home_2: {members: [parent_on_ssi_2, child_2, other_adult_2], state_code: {2026: DC}}
+  output:
+    # A relative has no work rule to meet, and the child alone would get $504. So the
+    # parent on SSI stays in: 803 - (400 - 160) = 563. A parent who does not work gets $0.
+    dc_tanf: [563, 0]
+
+- name: Case 23, child support of an adult on SSI with an own tax return.
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2025: 40}, weekly_hours_worked: {2025: 35}, employment_income: {2025: 1_920}}
+      child_1: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      adult_on_ssi_1: {age: {2025: 66}, ssi: {2025: 9_600}, child_support_received: {2025: 3_600}}
+      parent_2: {age: {2025: 40}, weekly_hours_worked: {2025: 35}, employment_income: {2025: 1_920}}
+      child_2: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      adult_on_ssi_2: {age: {2025: 39}, ssi: {2025: 9_600}, child_support_received: {2025: 3_600}, own_children_in_household: {2025: 1}}
+    spm_units:
+      unit: {members: [parent_1, child_1, adult_on_ssi_1], is_tanf_enrolled: {2025-09: false}}
+      unit_2: {members: [parent_2, child_2, adult_on_ssi_2], is_tanf_enrolled: {2025-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [adult_on_ssi_1]}
+      tax_unit_3: {members: [parent_2, child_2]}
+      tax_unit_4: {members: [adult_on_ssi_2]}
+    households:
+      home: {members: [parent_1, child_1, adult_on_ssi_1], state_code: {2025: DC}}
+      home_2: {members: [parent_2, child_2, adult_on_ssi_2], state_code: {2025: DC}}
+  output:
+    # A grandparent has no support for this child, and the unit of two would get $612.
+    # Until a parent is entered, the adult stays in: 781 - (300 - 150) = 631. For a
+    # parent it is 612 - 150 = 462.
+    dc_tanf: [631, 462]
+
+- name: Case 24, two adults who each claim a child may be two families or a couple.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_1: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      other_child_1: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      parent_on_ssi_2: {age: {2026: 40}, ssi: {2026: 9_600}, own_children_in_household: {2026: 1}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_2: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, own_children_in_household: {2026: 1}}
+      other_child_2: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      parent_on_ssi_3: {age: {2026: 40}, ssi: {2026: 9_600}, person_id: {2026: 31}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 32}, parent_1_id: {2026: 31}, parent_2_id: {2026: 91}}
+      other_adult_3: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, person_id: {2026: 33}}
+      other_child_3: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 34}, parent_1_id: {2026: 33}, parent_2_id: {2026: 92}}
+      parent_on_ssi_4: {age: {2026: 40}, ssi: {2026: 9_600}, person_id: {2026: 41}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 42}, parent_1_id: {2026: 41}, parent_2_id: {2026: 43}}
+      other_adult_4: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, person_id: {2026: 43}}
+      other_child_4: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 44}, parent_1_id: {2026: 43}, parent_2_id: {2026: 41}}
+      parent_on_ssi_5: {age: {2026: 40}, ssi: {2026: 9_600}, own_children_in_household: {2026: 2}}
+      child_5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_5: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, own_children_in_household: {2026: 2}}
+      other_child_5: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, other_adult_1, other_child_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_on_ssi_2, child_2, other_adult_2, other_child_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_on_ssi_3, child_3, other_adult_3, other_child_3], is_tanf_enrolled: {2026-09: false}}
+      unit_4: {members: [parent_on_ssi_4, child_4, other_adult_4, other_child_4], is_tanf_enrolled: {2026-09: false}}
+      unit_5: {members: [parent_on_ssi_5, child_5, other_adult_5, other_child_5], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1]}
+      tax_unit_2: {members: [other_adult_1, other_child_1]}
+      tax_unit_3: {members: [parent_on_ssi_2, child_2]}
+      tax_unit_4: {members: [other_adult_2, other_child_2]}
+      tax_unit_5: {members: [parent_on_ssi_3, child_3]}
+      tax_unit_6: {members: [other_adult_3, other_child_3]}
+      tax_unit_7: {members: [parent_on_ssi_4, child_4]}
+      tax_unit_8: {members: [other_adult_4, other_child_4]}
+      tax_unit_9: {members: [parent_on_ssi_5, child_5]}
+      tax_unit_10: {members: [other_adult_5, other_child_5]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, other_adult_1, other_child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_on_ssi_2, child_2, other_adult_2, other_child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_on_ssi_3, child_3, other_adult_3, other_child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_on_ssi_4, child_4, other_adult_4, other_child_4], state_code: {2026: DC}}
+      home_5: {members: [parent_on_ssi_5, child_5, other_adult_5, other_child_5], state_code: {2026: DC}}
+  output:
+    # Two sisters with a child each are two units (D.C. Code 4-205.15(a)): 504 + 629 =
+    # $1,133. The model pays one unit, so without an entry, and in homes 2 and 3 with one,
+    # the parent on SSI stays in: $983. In homes 4 and 5 the entries show that both
+    # children have both parents, so one parent and two children get $803.
+    dc_tanf: [983, 983, 983, 803, 803]
+
+- name: Case 25, a grown child at home may be the parent of the youngest child.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}}
+      grown_child_1: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+      small_child_1: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      parent_on_ssi_2: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_2: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}}
+      grown_child_2: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}}
+      small_child_2: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      parent_on_ssi_3: {age: {2026: 45}, ssi: {2026: 9_600}, person_id: {2026: 31}}
+      child_3: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, person_id: {2026: 32}, parent_1_id: {2026: 31}, parent_2_id: {2026: 91}}
+      grown_child_3: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 33}, parent_1_id: {2026: 31}, parent_2_id: {2026: 91}}
+      small_child_3: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 34}, parent_1_id: {2026: 33}, parent_2_id: {2026: 92}}
+      parent_on_ssi_4: {age: {2026: 45}, ssi: {2026: 9_600}, person_id: {2026: 41}}
+      child_4: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, person_id: {2026: 42}, parent_1_id: {2026: 41}, parent_2_id: {2026: 91}}
+      grown_child_4: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 43}, parent_1_id: {2026: 41}, parent_2_id: {2026: 91}}
+      small_child_4: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 44}, parent_1_id: {2026: 41}, parent_2_id: {2026: 91}}
+      parent_on_ssi_5: {age: {2026: 45}, ssi: {2026: 9_600}, own_children_in_household: {2026: 3}}
+      child_5: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}}
+      grown_child_5: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+      small_child_5: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      parent_on_ssi_6: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_6: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}}
+      grown_child_6: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+      small_child_6: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, grown_child_1, small_child_1], is_tanf_enrolled: {2026-09: true}}
+      unit_2: {members: [parent_on_ssi_2, child_2, grown_child_2, small_child_2], is_tanf_enrolled: {2026-09: true}}
+      unit_3: {members: [parent_on_ssi_3, child_3, grown_child_3, small_child_3], is_tanf_enrolled: {2026-09: true}}
+      unit_4: {members: [parent_on_ssi_4, child_4, grown_child_4, small_child_4], is_tanf_enrolled: {2026-09: true}}
+      unit_5: {members: [parent_on_ssi_5, child_5, grown_child_5, small_child_5], is_tanf_enrolled: {2026-09: true}}
+      unit_6: {members: [parent_on_ssi_6, child_6, grown_child_6, small_child_6], is_tanf_enrolled: {2026-09: true}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1, grown_child_1, small_child_1]}
+      tax_unit_2: {members: [parent_on_ssi_2, child_2, grown_child_2, small_child_2]}
+      tax_unit_3: {members: [parent_on_ssi_3, child_3, grown_child_3, small_child_3]}
+      tax_unit_4: {members: [parent_on_ssi_4, child_4, grown_child_4, small_child_4]}
+      tax_unit_5: {members: [parent_on_ssi_5, child_5, grown_child_5, small_child_5]}
+      tax_unit_6: {members: [parent_on_ssi_6, child_6, grown_child_6, small_child_6]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, grown_child_1, small_child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_on_ssi_2, child_2, grown_child_2, small_child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_on_ssi_3, child_3, grown_child_3, small_child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_on_ssi_4, child_4, grown_child_4, small_child_4], state_code: {2026: DC}}
+      home_5: {members: [parent_on_ssi_5, child_5, grown_child_5, small_child_5], state_code: {2026: DC}}
+      home_6: {members: [parent_on_ssi_6, child_6, grown_child_6, small_child_6], state_code: {2026: DC}}
+  output:
+    # Nobody works, so a unit with an adult loses 6%. If the grown child is the parent,
+    # there are two units: 504 + 629 * 0.94 = 1,095.26. The model pays one, so the parent
+    # on SSI stays in: 983 * 0.94 = 924.02. Homes 4 and 5 show brothers and sisters:
+    # 803 * 0.94 = 754.82. In home 6 the grown child of 20 is too young to be a parent of
+    # the child of 10.
+    dc_tanf: [924.02, 924.02, 924.02, 754.82, 754.82, 754.82]
+
+- name: Case 26, other homes where children are on two tax returns.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}}
+      daughter_1: {age: {2026: 22}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 8_400}}
+      small_child_1: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      grandparent_on_ssi_2: {age: {2026: 66}, ssi: {2026: 9_600}}
+      parent_2: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_parent_2: {age: {2026: 30}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      other_child_2: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      parent_on_ssi_3: {age: {2026: 40}, ssi: {2026: 9_600}}
+      parent_3: {age: {2026: 41}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      relative_3: {age: {2026: 35}}
+      other_child_3: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      parent_on_ssi_4: {age: {2026: 45}, ssi: {2026: 9_600}, person_id: {2026: 41}}
+      child_4: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, person_id: {2026: 42}, parent_1_id: {2026: 41}, parent_2_id: {2026: 91}}
+      daughter_4: {age: {2026: 22}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 8_400}, person_id: {2026: 43}, parent_1_id: {2026: 41}, parent_2_id: {2026: 91}}
+      small_child_4: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 44}, parent_1_id: {2026: 43}, parent_2_id: {2026: 92}}
+      grandparent_on_ssi_5: {age: {2026: 66}, ssi: {2026: 9_600}, person_id: {2026: 51}}
+      parent_5: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, person_id: {2026: 52}, parent_1_id: {2026: 51}, parent_2_id: {2026: 91}}
+      child_5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 53}, parent_1_id: {2026: 52}, parent_2_id: {2026: 54}}
+      other_parent_5: {age: {2026: 30}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, person_id: {2026: 54}}
+      other_child_5: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 55}, parent_1_id: {2026: 52}, parent_2_id: {2026: 54}}
+      parent_on_ssi_6: {age: {2026: 40}, ssi: {2026: 9_600}, person_id: {2026: 61}}
+      parent_6: {age: {2026: 41}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, person_id: {2026: 62}}
+      child_6: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 63}, parent_1_id: {2026: 61}, parent_2_id: {2026: 62}}
+      relative_6: {age: {2026: 35}, person_id: {2026: 64}}
+      other_child_6: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 65}, parent_1_id: {2026: 64}, parent_2_id: {2026: 91}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, daughter_1, small_child_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [grandparent_on_ssi_2, parent_2, child_2, other_parent_2, other_child_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_on_ssi_3, parent_3, child_3, relative_3, other_child_3], is_tanf_enrolled: {2026-09: true}}
+      unit_4: {members: [parent_on_ssi_4, child_4, daughter_4, small_child_4], is_tanf_enrolled: {2026-09: false}}
+      unit_5: {members: [grandparent_on_ssi_5, parent_5, child_5, other_parent_5, other_child_5], is_tanf_enrolled: {2026-09: false}}
+      unit_6: {members: [parent_on_ssi_6, parent_6, child_6, relative_6, other_child_6], is_tanf_enrolled: {2026-09: true}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1]}
+      tax_unit_2: {members: [daughter_1, small_child_1]}
+      tax_unit_3: {members: [grandparent_on_ssi_2]}
+      tax_unit_4: {members: [parent_2, child_2]}
+      tax_unit_5: {members: [other_parent_2, other_child_2]}
+      tax_unit_6: {members: [parent_on_ssi_3, parent_3, child_3]}
+      tax_unit_7: {members: [relative_3, other_child_3]}
+      tax_unit_8: {members: [parent_on_ssi_4, child_4]}
+      tax_unit_9: {members: [daughter_4, small_child_4]}
+      tax_unit_10: {members: [grandparent_on_ssi_5]}
+      tax_unit_11: {members: [parent_5, child_5]}
+      tax_unit_12: {members: [other_parent_5, other_child_5]}
+      tax_unit_13: {members: [parent_on_ssi_6, parent_6, child_6]}
+      tax_unit_14: {members: [relative_6, other_child_6]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, daughter_1, small_child_1], state_code: {2026: DC}}
+      home_2: {members: [grandparent_on_ssi_2, parent_2, child_2, other_parent_2, other_child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_on_ssi_3, parent_3, child_3, relative_3, other_child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_on_ssi_4, child_4, daughter_4, small_child_4], state_code: {2026: DC}}
+      home_5: {members: [grandparent_on_ssi_5, parent_5, child_5, other_parent_5, other_child_5], state_code: {2026: DC}}
+      home_6: {members: [parent_on_ssi_6, parent_6, child_6, relative_6, other_child_6], state_code: {2026: DC}}
+  output:
+    # By law 504 + (629 - 540) = $593, 629 + 629 = $1,258 and 629 + 591.26 = $1,220.26.
+    # Everybody in one unit gets 983 - (700 - 160) = $443, $1,136 and $1,136. Homes 4 to 6
+    # have the parent ids. Two families stay as they are. In home 5 the two adults are a
+    # couple with both children in common, so two parents and two children get $983.
+    dc_tanf: [443, 1_136, 1_136, 443, 983, 1_136]
+
+- name: Case 27, an adult who claims the child may be a parent or a grandparent.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_1: {age: {2026: 62}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_520}}
+      adult_on_ssi_1: {age: {2026: 66}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      adult_2: {age: {2026: 62}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_520}, person_id: {2026: 21}}
+      adult_on_ssi_2: {age: {2026: 66}, ssi: {2026: 9_600}, person_id: {2026: 22}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 23}, parent_1_id: {2026: 91}, parent_2_id: {2026: 92}}
+      adult_3: {age: {2026: 62}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_520}, person_id: {2026: 31}}
+      adult_on_ssi_3: {age: {2026: 66}, ssi: {2026: 9_600}, person_id: {2026: 32}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 33}, parent_1_id: {2026: 31}, parent_2_id: {2026: 32}}
+    spm_units:
+      unit: {members: [adult_1, adult_on_ssi_1, child_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [adult_2, adult_on_ssi_2, child_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [adult_3, adult_on_ssi_3, child_3], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [adult_1, adult_on_ssi_1, child_1]}
+      tax_unit_2: {members: [adult_2, adult_on_ssi_2, child_2]}
+      tax_unit_3: {members: [adult_3, adult_on_ssi_3, child_3]}
+    households:
+      home: {members: [adult_1, adult_on_ssi_1, child_1], state_code: {2026: DC}}
+      home_2: {members: [adult_2, adult_on_ssi_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [adult_3, adult_on_ssi_3, child_3], state_code: {2026: DC}}
+  output:
+    # For parents: 629 - (460 - 160) = $329. A grandparent is in the unit only on request
+    # (D.C. Code 4-205.15(d)), and the child alone would get $504. Parent ids of other
+    # people show that, and the adult on SSI stays in: 803 - 300 = $503.
+    dc_tanf: [329, 503, 329]
+
+- name: Case 28, two children on one tax return are brothers and sisters unless their ids differ.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caretaker_on_ssi_1: {age: {2026: 66}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_child_1: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      caretaker_on_ssi_2: {age: {2026: 66}, ssi: {2026: 9_600}, person_id: {2026: 21}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 22}, parent_1_id: {2026: 91}, parent_2_id: {2026: 92}}
+      other_child_2: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 23}, parent_1_id: {2026: 93}, parent_2_id: {2026: 94}}
+      caretaker_on_ssi_3: {age: {2026: 66}, ssi: {2026: 9_600}, person_id: {2026: 31}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 32}, parent_1_id: {2026: 91}, parent_2_id: {2026: 92}}
+      other_child_3: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 33}, parent_1_id: {2026: 91}, parent_2_id: {2026: 92}}
+    spm_units:
+      unit: {members: [caretaker_on_ssi_1, child_1, other_child_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [caretaker_on_ssi_2, child_2, other_child_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [caretaker_on_ssi_3, child_3, other_child_3], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [caretaker_on_ssi_1, child_1, other_child_1]}
+      tax_unit_2: {members: [caretaker_on_ssi_2, child_2, other_child_2]}
+      tax_unit_3: {members: [caretaker_on_ssi_3, child_3, other_child_3]}
+    households:
+      home: {members: [caretaker_on_ssi_1, child_1, other_child_1], state_code: {2026: DC}}
+      home_2: {members: [caretaker_on_ssi_2, child_2, other_child_2], state_code: {2026: DC}}
+      home_3: {members: [caretaker_on_ssi_3, child_3, other_child_3], state_code: {2026: DC}}
+  output:
+    # Cousins are two units: 504 + 504 = $1,008. The model pays one, so the caretaker on
+    # SSI stays in if the ids show it: $803.
+    dc_tanf: [629, 803, 629]
+
+- name: Case 29, small child support of an adult on SSI counts with the support of others.
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2025: 40}, weekly_hours_worked: {2025: 35}, employment_income: {2025: 1_920}, child_support_received: {2025: 3_600}}
+      child_1: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      adult_on_ssi_1: {age: {2025: 66}, ssi: {2025: 9_600}, child_support_received: {2025: 1_800}}
+      parent_2: {age: {2025: 40}, weekly_hours_worked: {2025: 35}, employment_income: {2025: 1_920}, child_support_received: {2025: 3_600}}
+      child_2: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      parent_on_ssi_2: {age: {2025: 39}, ssi: {2025: 9_600}, child_support_received: {2025: 1_800}, own_children_in_household: {2025: 1}}
+      parent_3: {age: {2025: 40}, weekly_hours_worked: {2025: 35}, employment_income: {2025: 1_920}}
+      child_3: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      adult_on_ssi_3: {age: {2025: 66}, ssi: {2025: 9_600}, child_support_received: {2025: 1_800}}
+    spm_units:
+      unit: {members: [parent_1, child_1, adult_on_ssi_1], is_tanf_enrolled: {2025-09: false}}
+      unit_2: {members: [parent_2, child_2, parent_on_ssi_2], is_tanf_enrolled: {2025-09: false}}
+      unit_3: {members: [parent_3, child_3, adult_on_ssi_3], is_tanf_enrolled: {2025-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [adult_on_ssi_1]}
+      tax_unit_3: {members: [parent_2, child_2]}
+      tax_unit_4: {members: [parent_on_ssi_2]}
+      tax_unit_5: {members: [parent_3, child_3]}
+      tax_unit_6: {members: [adult_on_ssi_3]}
+    households:
+      home: {members: [parent_1, child_1, adult_on_ssi_1], state_code: {2025: DC}}
+      home_2: {members: [parent_2, child_2, parent_on_ssi_2], state_code: {2025: DC}}
+      home_3: {members: [parent_3, child_3, adult_on_ssi_3], state_code: {2025: DC}}
+  output:
+    # A grandparent's $150 isn't for this child: 612 - (300 - 150) = $462 by law. Without
+    # an entry the adult stays in: 781 - (450 - 150) = $481. For a parent: 612 - 300 =
+    # $312. In the last home the disregard of $150 covers all support.
+    dc_tanf: [481, 312, 612]
+
+- name: Case 30, savings of an adult who may be a relative.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_1: {age: {2026: 35}, bank_account_assets: {2026: 3_500}}
+      grandparent_on_ssi_1: {age: {2026: 70}, ssi: {2026: 9_600}}
+      parent_2: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_2: {age: {2026: 35}, bank_account_assets: {2026: 3_500}, own_children_in_household: {2026: 1}}
+      grandparent_on_ssi_2: {age: {2026: 70}, ssi: {2026: 9_600}}
+      parent_3: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, person_id: {2026: 31}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 32}, parent_1_id: {2026: 31}, parent_2_id: {2026: 91}}
+      other_adult_3: {age: {2026: 35}, bank_account_assets: {2026: 3_500}, person_id: {2026: 33}}
+      grandparent_on_ssi_3: {age: {2026: 70}, ssi: {2026: 9_600}, person_id: {2026: 34}}
+      parent_4: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_4: {age: {2026: 35}, bank_account_assets: {2026: 3_000}}
+      grandparent_on_ssi_4: {age: {2026: 70}, ssi: {2026: 9_600}}
+      parent_5: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 8_400}}
+      child_5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_5: {age: {2026: 35}, bank_account_assets: {2026: 3_000}}
+      grandparent_on_ssi_5: {age: {2026: 70}, ssi: {2026: 9_600}, bank_account_assets: {2026: 2_000}}
+      parent_6: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 8_400}}
+      child_6: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_6: {age: {2026: 35}, bank_account_assets: {2026: 3_000}, own_children_in_household: {2026: 1}}
+      grandparent_on_ssi_6: {age: {2026: 70}, ssi: {2026: 9_600}, bank_account_assets: {2026: 2_000}}
+    spm_units:
+      unit: {members: [parent_1, child_1, other_adult_1, grandparent_on_ssi_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_2, child_2, other_adult_2, grandparent_on_ssi_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_3, child_3, other_adult_3, grandparent_on_ssi_3], is_tanf_enrolled: {2026-09: false}}
+      unit_4: {members: [parent_4, child_4, other_adult_4, grandparent_on_ssi_4], is_tanf_enrolled: {2026-09: false}}
+      unit_5: {members: [parent_5, child_5, other_adult_5, grandparent_on_ssi_5], is_tanf_enrolled: {2026-09: false}}
+      unit_6: {members: [parent_6, child_6, other_adult_6, grandparent_on_ssi_6], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_1, child_1]}
+      tax_unit_2: {members: [other_adult_1]}
+      tax_unit_3: {members: [grandparent_on_ssi_1]}
+      tax_unit_4: {members: [parent_2, child_2]}
+      tax_unit_5: {members: [other_adult_2]}
+      tax_unit_6: {members: [grandparent_on_ssi_2]}
+      tax_unit_7: {members: [parent_3, child_3]}
+      tax_unit_8: {members: [other_adult_3]}
+      tax_unit_9: {members: [grandparent_on_ssi_3]}
+      tax_unit_10: {members: [parent_4, child_4]}
+      tax_unit_11: {members: [other_adult_4]}
+      tax_unit_12: {members: [grandparent_on_ssi_4]}
+      tax_unit_13: {members: [parent_5, child_5]}
+      tax_unit_14: {members: [other_adult_5]}
+      tax_unit_15: {members: [grandparent_on_ssi_5]}
+      tax_unit_16: {members: [parent_6, child_6]}
+      tax_unit_17: {members: [other_adult_6]}
+      tax_unit_18: {members: [grandparent_on_ssi_6]}
+    households:
+      home: {members: [parent_1, child_1, other_adult_1, grandparent_on_ssi_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, child_2, other_adult_2, grandparent_on_ssi_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, child_3, other_adult_3, grandparent_on_ssi_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, child_4, other_adult_4, grandparent_on_ssi_4], state_code: {2026: DC}}
+      home_5: {members: [parent_5, child_5, other_adult_5, grandparent_on_ssi_5], state_code: {2026: DC}}
+      home_6: {members: [parent_6, child_6, other_adult_6, grandparent_on_ssi_6], state_code: {2026: DC}}
+  output:
+    # A relative's savings don't count by law, and parent and child would get $629. $3,500
+    # is over the limit of $3,000 for a unit without anybody of 60 or older, so the
+    # grandparent stays in, unless the other adult is a parent. With $3,000 the
+    # grandparent is out. In homes 5 and 6 the grandparent's $2,000 no longer count: 803 -
+    # (700 - 160) = 263 for two parents. If the other adult is a relative, it would be 629
+    # - 540 = $89 by law.
+    dc_tanf: [983, 0, 983, 803, 263, 263]
+
+- name: Case 31, the work sanction is still 6% in October 2026.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2026: 40}}
+      parent_on_ssi_1: {age: {2026: 41}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 40}}
+      other_parent_2: {age: {2026: 41}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 40}}
+      other_parent_3: {age: {2026: 41}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grown_child_3: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent_1, parent_on_ssi_1, child_1], is_tanf_enrolled: {2026-10: true}}
+      unit_2: {members: [parent_2, other_parent_2, child_2], is_tanf_enrolled: {2026-10: true}}
+      unit_3: {members: [parent_3, other_parent_3, child_3, grown_child_3], is_tanf_enrolled: {2026-10: true}}
+    tax_units:
+      tax_unit: {members: [parent_1, parent_on_ssi_1, child_1]}
+      tax_unit_2: {members: [parent_2, other_parent_2, child_2]}
+      tax_unit_3: {members: [parent_3, other_parent_3, child_3, grown_child_3]}
+    households:
+      home: {members: [parent_1, parent_on_ssi_1, child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, other_parent_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, other_parent_3, child_3, grown_child_3], state_code: {2026: DC}}
+  output:
+    # D.C. Code 4-205.19f and its note: 25% applies as of October 1, 2027. 629 * 0.94 =
+    # 591.26 and 803 * 0.94 = 754.82. The model also counts the grown child of the third
+    # family: 983 * 0.94 = 924.02.
+    dc_tanf: [591.26, 754.82, 924.02]
+
+- name: Case 32, a pregnant adult at home may be a family of her own.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grown_child_1: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, is_pregnant: {2026: true}}
+      parent_on_ssi_2: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      partner_2: {age: {2026: 35}, is_pregnant: {2026: true}, own_children_in_household: {2026: 1}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, grown_child_1], is_tanf_enrolled: {2026-09: true}}
+      unit_2: {members: [parent_on_ssi_2, child_2, partner_2], is_tanf_enrolled: {2026-09: true}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1, grown_child_1]}
+      tax_unit_2: {members: [parent_on_ssi_2, child_2]}
+      tax_unit_3: {members: [partner_2]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, grown_child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_on_ssi_2, child_2, partner_2], state_code: {2026: DC}}
+  output:
+    # A pregnant woman can be a unit of her own, and then the child's unit gets $504. The
+    # model pays one unit, so the parent on SSI stays in: 803 * 0.94 = 754.82. The child's
+    # other parent is in one unit with the child: 629 * 0.94 = 591.26.
+    dc_tanf: [754.82, 591.26]
+
+- name: Case 33, two unmarried parents of an infant, with a grandparent on SSI who works.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2026: 30}, own_children_in_household: {2026: 1}}
+      infant_1: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+      other_parent_1: {age: {2026: 28}, own_children_in_household: {2026: 1}}
+      grandparent_on_ssi_1: {age: {2026: 69}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 14_400}, ssi: {2026: 4_800}}
+      parent_2: {age: {2026: 30}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, own_children_in_household: {2026: 1}}
+      infant_2: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+      other_parent_2: {age: {2026: 28}, own_children_in_household: {2026: 1}}
+      grandparent_on_ssi_2: {age: {2026: 69}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 14_400}, ssi: {2026: 4_800}}
+    spm_units:
+      unit: {members: [parent_1, infant_1, other_parent_1, grandparent_on_ssi_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_2, infant_2, other_parent_2, grandparent_on_ssi_2], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_1, infant_1]}
+      tax_unit_2: {members: [other_parent_1]}
+      tax_unit_3: {members: [grandparent_on_ssi_1]}
+      tax_unit_4: {members: [parent_2, infant_2]}
+      tax_unit_5: {members: [other_parent_2]}
+      tax_unit_6: {members: [grandparent_on_ssi_2]}
+    households:
+      home: {members: [parent_1, infant_1, other_parent_1, grandparent_on_ssi_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, infant_2, other_parent_2, grandparent_on_ssi_2], state_code: {2026: DC}}
+  output:
+    # The grandparent's wages no longer count. The Code asks an applicant only for an
+    # assessment and an orientation (D.C. Code 4-205.19b(a)(2)), so both families get
+    # $803. The model's work rule for applicants exempts both parents of an infant if each
+    # files an own return.
+    dc_tanf: [803, 803]
+
+- name: Case 34, only the child on SSI receives support.
+  period: 2025-09
+  input:
+    people:
+      parent_1: {age: {2025: 65}, child_support_received: {2025: 1799.88}}
+      child_1: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_2: {age: {2025: 65}, child_support_received: {2025: 1800}}
+      child_2: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_3: {age: {2025: 65}, child_support_received: {2025: 1800.12}}
+      child_3: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_4: {age: {2025: 65}, child_support_received: {2025: 3600}}
+      child_4: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_5: {age: {2025: 65}, child_support_received: {2025: 7200}}
+      child_5: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_6: {age: {2025: 65}}
+      child_6: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}, child_support_received: {2025: 7200}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, child_2]}
+      unit_3: {members: [parent_3, child_3]}
+      unit_4: {members: [parent_4, child_4]}
+      unit_5: {members: [parent_5, child_5]}
+      unit_6: {members: [parent_6, child_6]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_parent_2: {members: [parent_2, child_2]}
+      tax_parent_3: {members: [parent_3, child_3]}
+      tax_parent_4: {members: [parent_4, child_4]}
+      tax_parent_5: {members: [parent_5, child_5]}
+      tax_parent_6: {members: [parent_6, child_6]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: {2025: DC}}
+      home_2: {members: [parent_2, child_2], state_code: {2025: DC}}
+      home_3: {members: [parent_3, child_3], state_code: {2025: DC}}
+      home_4: {members: [parent_4, child_4], state_code: {2025: DC}}
+      home_5: {members: [parent_5, child_5], state_code: {2025: DC}}
+      home_6: {members: [parent_6, child_6], state_code: {2025: DC}}
+  output:
+    # The child's support is outside the unit even above $150. The parent gets $490.
+    dc_tanf: [490, 490, 490, 490, 490, 490]
+
+- name: Case 35, support on the parent or on the children.
+  period: 2024-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_1: {age: {2024: 65}, child_support_received: {2024: 3120}}
+      child_1: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+      parent_2: {age: {2024: 65}, ssi: {2024: 9600}, child_support_received: {2024: 11400}}
+      child_2: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}}
+      second_2: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+      parent_3: {age: {2024: 65}, ssi: {2024: 9600}}
+      child_3: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}, child_support_received: {2024: 11400}}
+      second_3: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+      parent_4: {age: {2024: 65}, ssi: {2024: 9600}}
+      child_4: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}}
+      second_4: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}, child_support_received: {2024: 11400}}
+      parent_5: {age: {2024: 65}, ssi: {2024: 9600}, child_support_received: {2024: 1800}}
+      child_5: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}}
+      second_5: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+      parent_6: {age: {2024: 65}, ssi: {2024: 9600}, child_support_received: {2024: 1800.12}}
+      child_6: {age: {2024: 8}, is_tax_unit_dependent: {2024: true}}
+      second_6: {age: {2024: 6}, is_tax_unit_dependent: {2024: true}, ssi: {2024: 9600}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, child_2, second_2]}
+      unit_3: {members: [parent_3, child_3, second_3]}
+      unit_4: {members: [parent_4, child_4, second_4]}
+      unit_5: {members: [parent_5, child_5, second_5]}
+      unit_6: {members: [parent_6, child_6, second_6]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_parent_2: {members: [parent_2, child_2, second_2]}
+      tax_parent_3: {members: [parent_3, child_3, second_3]}
+      tax_parent_4: {members: [parent_4, child_4, second_4]}
+      tax_parent_5: {members: [parent_5, child_5, second_5]}
+      tax_parent_6: {members: [parent_6, child_6, second_6]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: {2024: DC}}
+      home_2: {members: [parent_2, child_2, second_2], state_code: {2024: DC}}
+      home_3: {members: [parent_3, child_3, second_3], state_code: {2024: DC}}
+      home_4: {members: [parent_4, child_4, second_4], state_code: {2024: DC}}
+      home_5: {members: [parent_5, child_5, second_5], state_code: {2024: DC}}
+      home_6: {members: [parent_6, child_6, second_6], state_code: {2024: DC}}
+  output:
+    # The only child's $260 is excluded. Unallocated $950 leaves $800 after
+    # the disregard, more than $712. Assigned to the eligible child it exceeds
+    # $450 too. Assigned to the child on SSI it leaves $450. At $150 nothing
+    # counts. A cent above it keeps the three-person grant less that cent.
+    dc_tanf: [450, 0, 0, 450, 450, 711.99]
+
+- name: Case 36, the children share $600 only when each share is entered.
+  period: 2025-09
+  input:
+    people:
+      parent_1: {age: {2025: 65}, child_support_received: {2025: 7200}}
+      child_1: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      second_1: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_2: {age: {2025: 65}}
+      child_2: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, child_support_received: {2025: 3600}}
+      second_2: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}, child_support_received: {2025: 3600}}
+      parent_3: {age: {2025: 65}}
+      child_3: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}, child_support_received: {2025: 7200}}
+      second_3: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}}
+      parent_4: {age: {2025: 65}}
+      child_4: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      second_4: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, ssi: {2025: 9600}, child_support_received: {2025: 7200}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, second_1]}
+      unit_2: {members: [parent_2, child_2, second_2]}
+      unit_3: {members: [parent_3, child_3, second_3]}
+      unit_4: {members: [parent_4, child_4, second_4]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1, second_1]}
+      tax_parent_2: {members: [parent_2, child_2, second_2]}
+      tax_parent_3: {members: [parent_3, child_3, second_3]}
+      tax_parent_4: {members: [parent_4, child_4, second_4]}
+    households:
+      home_1: {members: [parent_1, child_1, second_1], state_code: {2025: DC}}
+      home_2: {members: [parent_2, child_2, second_2], state_code: {2025: DC}}
+      home_3: {members: [parent_3, child_3, second_3], state_code: {2025: DC}}
+      home_4: {members: [parent_4, child_4, second_4], state_code: {2025: DC}}
+  output:
+    # Unallocated support leaves $781 - $450. With shares entered, deduct
+    # only support for the child in the unit above $150 from $612.
+    dc_tanf: [331, 462, 162, 612]
+
+- name: Case 37, a unit total alone does not identify savings of a parent on SSI.
+  period: 2026-09
+  input:
+    people:
+      parent_1: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_4: {age: {2026: 65}, ssi: {2026: 9600}, bank_account_assets: {2026: 500}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_5: {age: {2026: 65}, ssi: {2026: 9600}, bank_account_assets: {2026: 499.99}}
+      child_5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_6: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_6: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_7: {age: {2026: 65}, ssi: {2026: 9600}}
+      child_7: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_8: {age: {2026: 65}, ssi: {2026: 9600}, bank_account_assets: {2026: 500}}
+      child_8: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 3000.01}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1], spm_unit_cash_assets: {2026: 3000}}
+      unit_2: {members: [parent_2, child_2], spm_unit_cash_assets: {2026: 3000.01}}
+      unit_3: {members: [parent_3, child_3], spm_unit_cash_assets: {2026: 3500}}
+      unit_4: {members: [parent_4, child_4], spm_unit_cash_assets: {2026: 3500}}
+      unit_5: {members: [parent_5, child_5], spm_unit_cash_assets: {2026: 3500}}
+      unit_6: {members: [parent_6, child_6], spm_unit_cash_assets: {2026: 4500}}
+      unit_7: {members: [parent_7, child_7], spm_unit_cash_assets: {2026: 4500.01}}
+      unit_8: {members: [parent_8, child_8]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_parent_2: {members: [parent_2, child_2]}
+      tax_parent_3: {members: [parent_3, child_3]}
+      tax_parent_4: {members: [parent_4, child_4]}
+      tax_parent_5: {members: [parent_5, child_5]}
+      tax_parent_6: {members: [parent_6, child_6]}
+      tax_parent_7: {members: [parent_7, child_7]}
+      tax_parent_8: {members: [parent_8, child_8]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, child_4], state_code: {2026: DC}}
+      home_5: {members: [parent_5, child_5], state_code: {2026: DC}}
+      home_6: {members: [parent_6, child_6], state_code: {2026: DC}}
+      home_7: {members: [parent_7, child_7], state_code: {2026: DC}}
+      home_8: {members: [parent_8, child_8], state_code: {2026: DC}}
+  output:
+    # At $3,000 the child gets $504. An unresolved total above $3,000
+    # retains both people and the $4,500 limit. A listed $500 leaves
+    # $3,000, but $499.99 leaves one cent too much. The last household
+    # lists accounts only and stays over the limit.
+    dc_tanf: [504, 629, 629, 504, 0, 629, 0, 0]
+
+- name: Case 38, a disabled parent or an older grandparent on SSI lists savings.
+  period: 2026-09
+  input:
+    people:
+      parent_1: {age: {2026: 40}, ssi: {2026: 9600}, is_disabled: {2026: true}, weekly_hours_worked: {2026: 35}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 40}, ssi: {2026: 9600}, is_disabled: {2026: true}, weekly_hours_worked: {2026: 35}, bank_account_assets: {2026: 500}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 40}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent_3: {ssi: {2026: 9600}, age: {2026: 70}}
+      parent_4: {age: {2026: 40}, employment_income: {2026: 1920}, weekly_hours_worked: {2026: 35}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent_4: {ssi: {2026: 9600}, age: {2026: 70}, bank_account_assets: {2026: 500}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1], spm_unit_cash_assets: {2026: 3500}}
+      unit_2: {members: [parent_2, child_2], spm_unit_cash_assets: {2026: 3500}}
+      unit_3: {members: [parent_3, child_3, grandparent_3], spm_unit_cash_assets: {2026: 3500}}
+      unit_4: {members: [parent_4, child_4, grandparent_4], spm_unit_cash_assets: {2026: 3500}}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_parent_2: {members: [parent_2, child_2]}
+      tax_parent_3: {members: [parent_3, child_3]}
+      tax_grandparent_3: {members: [grandparent_3]}
+      tax_parent_4: {members: [parent_4, child_4]}
+      tax_grandparent_4: {members: [grandparent_4]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, child_3, grandparent_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, child_4, grandparent_4], state_code: {2026: DC}}
+  output:
+    # Listing $500 leaves $3,000 and removes the SSI recipient.
+    # The parent's $160 monthly earnings are fully disregarded.
+    dc_tanf: [629, 504, 803, 629]
+
+- name: Case 39, the working grandparent is the parent of the adult on SSI.
+  period: 2026-09
+  input:
+    people:
+      parent_1: {age: {2026: 40}, ssi: {2026: 9600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent_1: {age: {2026: 65}, employment_income: {2026: 5508}, weekly_hours_worked: {2026: 35}, own_children_in_household: {2026: 1}}
+      parent_2: {age: {2026: 40}, ssi: {2026: 9600}, person_id: {2026: 21}, parent_1_id: {2026: 23}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 22}, parent_1_id: {2026: 21}, parent_2_id: {2026: 91}}
+      grandparent_2: {age: {2026: 65}, employment_income: {2026: 5508}, weekly_hours_worked: {2026: 35}, person_id: {2026: 23}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, grandparent_1]}
+      unit_2: {members: [parent_2, child_2, grandparent_2]}
+    tax_units:
+      tax_parent_1: {members: [parent_1, child_1]}
+      tax_grandparent_1: {members: [grandparent_1]}
+      tax_parent_2: {members: [parent_2, child_2]}
+      tax_grandparent_2: {members: [grandparent_2]}
+    households:
+      home_1: {members: [parent_1, child_1, grandparent_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, child_2, grandparent_2], state_code: {2026: DC}}
+  output:
+    # The grandparent's one child is the adult. The same grant with either
+    # entry is $803 - ($459 - $160) = $504, the child's rate alone.
+    dc_tanf: [504, 504]

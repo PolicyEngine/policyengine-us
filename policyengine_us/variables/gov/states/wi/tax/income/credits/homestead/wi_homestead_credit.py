@@ -13,6 +13,10 @@ class wi_homestead_credit(Variable):
         "https://www.revenue.wi.gov/TaxForms2022/2022-Form1f.pdf#page=3",
         "https://www.revenue.wi.gov/TaxForms2022/2022-Form1-Inst.pdf#page=28",
         "https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf",
+        # Wis. Stat. 71.54(3): the qualified credit minimum.
+        "https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=153",
+        # Table B, first row: a line 18 amount of .01 to 10 gives a credit of 10.
+        "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=26",
     )
     defined_for = "wi_homestead_eligible"
 
@@ -24,4 +28,6 @@ class wi_homestead_credit(Variable):
         phase_out_start = p.homestead.phase_out.start
         phase_out_rate = p.homestead.phase_out.rate
         phase_out = max_(0, hincome - phase_out_start) * phase_out_rate
-        return max_(0, capped_ptax - phase_out) * p.homestead.rate
+        credit = max_(0, capped_ptax - phase_out) * p.homestead.rate
+        # A credit above zero but below the minimum is raised to the minimum.
+        return where(credit > 0, max_(credit, p.homestead.minimum), 0)

@@ -54,3 +54,29 @@
   absolute_error_margin: 0.1
   output:
     ca_scc_general_assistance_earned_income_deductions: 10
+
+- name: Case 5, a repayment of excess advance premium tax credit is not withheld from earnings.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        is_tax_unit_head_or_spouse: true
+        employment_income: 12_000
+        employee_social_security_tax: 0
+        employee_medicare_tax: 0
+        ca_employee_state_disability_insurance_contribution: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+        income_tax_before_credits: 1_300
+        excess_advance_ptc_repayment: 100
+        state_withheld_income_tax: 0
+        state_income_tax: 0
+    households:
+      household:
+        members: [person1]
+        in_scc: true
+  absolute_error_margin: 0.1
+  output:
+    # (1,300 - 100) / 12
+    ca_scc_general_assistance_earned_income_deductions: 100

@@ -45,3 +45,18 @@
     # - Aug-Dec (months 8-12): $1,000 * 50% * 5 = $2,500 (50% disregard)
     # Total: $0 + $1,500 + $2,500 = $4,000
     nj_wfnj_countable_earned_income_person: 4_000
+
+- name: Under 20 hours a week the 50% disregard starts after the first month
+  period: 2026
+  input:
+    people:
+      part_time: {age: 30, weekly_hours_worked_before_lsr: 15, employment_income_before_lsr: 1_920}
+      twenty_hours: {age: 30, weekly_hours_worked_before_lsr: 20, employment_income_before_lsr: 1_920}
+    households:
+      home: {members: [part_time, twenty_hours], state_code: NJ}
+  output:
+    # $160 a month. July: 50% for 15 hours, 75% for 20 hours.
+    nj_wfnj_countable_earned_income_person:
+      2026-01: [0, 0]
+      2026-07: [80, 40]
+      2026-08: [80, 80]

@@ -1,0 +1,237 @@
+# 68 O.S. 5012 counts income "received", and OAC 710:50-15-96(c), which has
+# the force of law under 75 O.S. 308.2(C), leaves out "income that is
+# considered deferred". Form 538-S: "Do not include income deferred for
+# federal income tax purposes, for example: Tax deductible contributions to
+# a 401K or to a traditional IRA. This income will be included when
+# distributed". The property tax credit has no such exclusion
+# (ok_gross_income.yaml).
+
+- name: OK sales tax credit gross income at exactly the 20,000 limit once a 403(b) deferral is left out
+  period: 2026
+  input:
+    age: 40
+    employment_income: 21_000
+    traditional_403b_contributions: 1_000
+    state_code: OK
+  output:
+    # 20,000 Box 1 wages + 1,000 deferred = 21,000 of gross household income.
+    ok_gross_income: 21_000
+    # 21,000 - 1,000 = 20,000 <= 20,000: 1 * 40 = 40.
+    ok_stc_gross_income: 20_000
+    ok_stc: 40
+
+- name: OK sales tax credit gross income just above the 20,000 limit with a 403(b) deferral left out
+  period: 2026
+  input:
+    age: 40
+    employment_income: 21_001
+    traditional_403b_contributions: 1_000
+    state_code: OK
+  output:
+    # 21,001 - 1,000 = 20,001 > 20,000, and a single filer aged 40 with no
+    # dependents has no second pathway.
+    ok_stc_gross_income: 20_001
+    ok_stc: 0
+
+- name: OK sales tax credit gross income leaves out only the deductible part of an IRA contribution
+  period: 2026
+  input:
+    age: 40
+    employment_income: 27_000
+    traditional_ira_contributions: 9_000
+    state_code: OK
+  output:
+    # IRC 219(b)(1) and (5): the 2026 deduction limit is 7,500 below age 50.
+    # The other 1,500 is not deferred for federal income tax purposes.
+    traditional_ira_deduction: 7_500
+    ok_gross_income: 27_000
+    # 27,000 - 7,500 = 19,500 <= 20,000: 1 * 40 = 40.
+    ok_stc_gross_income: 19_500
+    ok_stc: 40
+
+- name: OK sales tax credit gross income leaves out the deferrals of another tax unit in the household
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        real_estate_taxes: 300
+        ssi: 0
+        ok_ssp: 0
+      son:
+        age: 40
+        employment_income: 30_000
+        traditional_401k_contributions: 12_000
+    tax_units:
+      senior:
+        members: [head]
+      son_unit:
+        members: [son]
+    households:
+      household:
+        members: [head, son]
+        state_code: OK
+  output:
+    # 18,000 Box 1 wages + 12,000 deferred = 30,000 for the whole household.
+    ok_gross_income: [30_000, 30_000]
+    # 30,000 - 12,000 = 18,000 <= 20,000, so each return gets 1 * 40 = 40.
+    ok_stc_gross_income: [18_000, 18_000]
+    ok_stc: [40, 40]
+    # The property tax credit counts the deferral: 30,000 > 12,000.
+    ok_ptc: [0, 0]
+
+- name: OK sales tax credit gross income counts a dependent's taxable care benefits that box 10 doesn't hold
+  # Form 538-S counts income "whether the income was taxable or not", such as
+  # "a dependent care reimbursement account".
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_head: true
+        taxable_pension_income: 51_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 3_500
+        # Last year's benefits used this year (Form 2441 lines 13 and 26).
+        taxable_dependent_care_benefits_reported: 2_000
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+    households:
+      household:
+        members: [claimant, student]
+        state_code: OK
+  output:
+    traditional_ira_deduction: [0, 5_500]
+    # 51,000 + 3,500 + 2,000 - 5,500 = 51,000, above the 50,000 limit.
+    ok_stc_gross_income: 51_000
+    ok_stc: 0
+
+- name: OK sales tax credit gross income with a toddler who could be the student's own qualifying person
+  # The benefits can be excluded if they paid for the student's own child (IRC
+  # 21(e)(5); Treas. Reg. 1.21-1(b)(5)). The IRA deduction is then 3,500, and
+  # otherwise 5,500. Until line 26 is reported, it stays at box 1 wages.
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        person_id: 1
+        is_tax_unit_head: true
+        taxable_pension_income: 49_000
+      student:
+        age: 20
+        person_id: 2
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+      toddler:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+        is_incapable_of_self_care: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit:
+        members: [claimant, student]
+      toddler_unit:
+        members: [toddler]
+    households:
+      home:
+        members: [claimant, student, toddler]
+        state_code: OK
+  output:
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    dependent_adjusted_gross_income: [0, 2_000, 0]
+    # 49,000 + 3,500 + 2,000 - 3,500 = 51,000, above the 50,000 limit.
+    ok_stc_gross_income: [51_000, 51_000]
+    ok_stc: [0, 0]
+
+- name: OK sales tax credit gross income with the same toddler and a reported line 26 of zero
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        person_id: 1
+        is_tax_unit_head: true
+        taxable_pension_income: 49_000
+      student:
+        age: 20
+        person_id: 2
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        taxable_dependent_care_benefits_reported: 0
+        traditional_ira_contributions: 5_500
+      toddler:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+        is_incapable_of_self_care: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit:
+        members: [claimant, student]
+      toddler_unit:
+        members: [toddler]
+    households:
+      home:
+        members: [claimant, student, toddler]
+        state_code: OK
+  output:
+    dependent_traditional_ira_deduction: [0, 3_500, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]
+    # The household received the excluded 2,000 too, so 51,000 as above.
+    ok_stc_gross_income: [51_000, 51_000]
+    ok_stc: [0, 0]
+
+- name: OK sales tax credit gross income with the same toddler and a reported line 26 of $2,000
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        person_id: 1
+        is_tax_unit_head: true
+        taxable_pension_income: 49_000
+      student:
+        age: 20
+        person_id: 2
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        taxable_dependent_care_benefits_reported: 2_000
+        traditional_ira_contributions: 5_500
+      toddler:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+        is_incapable_of_self_care: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      claimant_unit:
+        members: [claimant, student]
+      toddler_unit:
+        members: [toddler]
+    households:
+      home:
+        members: [claimant, student, toddler]
+        state_code: OK
+  output:
+    dependent_traditional_ira_deduction: [0, 5_500, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]
+    # 49,000 + 3,500 + 2,000 - 5,500 = 49,000. Two exemptions of 40.
+    ok_stc_gross_income: [49_000, 49_000]
+    ok_stc: [80, 0]

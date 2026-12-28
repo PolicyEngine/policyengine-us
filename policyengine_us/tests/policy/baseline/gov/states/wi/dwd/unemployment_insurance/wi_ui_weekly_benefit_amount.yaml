@@ -1,0 +1,99 @@
+# Wisconsin Statutes § 108.05(1)(r).
+# DWD Weekly Benefit Rate Chart (UCB-10-2-P), file pages 1–2:
+# https://dwd.wisconsin.gov/sites/default/files/2026-08/wbrchart.pdf
+
+# floor(4% × $1,349.99) = floor($53.9996) = $53, below the $54 minimum.
+- name: High-quarter wages one cent below the minimum yield no weekly benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        wi_ui_high_quarter_wages: 1_349.99
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_weekly_benefit_amount: 0
+
+# The first row of the DWD chart gives $54 at $1,350. floor(4% × $1,350) = $54.
+- name: High-quarter wages at the minimum yield a 54 dollar weekly benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        wi_ui_high_quarter_wages: 1_350
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_weekly_benefit_amount: 54
+
+# floor(4% × $2,524.99) = floor($100.9996) = $100.
+- name: The weekly benefit rate rounds down to a whole dollar
+  period: 2026
+  input:
+    people:
+      claimant:
+        wi_ui_high_quarter_wages: 2_524.99
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_weekly_benefit_amount: 100
+
+# floor(4% × $9,249.99) = floor($369.9996) = $369.
+- name: High-quarter wages one cent below the maximum threshold yield 369 dollars
+  period: 2026
+  input:
+    people:
+      claimant:
+        wi_ui_high_quarter_wages: 9_249.99
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_weekly_benefit_amount: 369
+
+# The final row of the DWD chart gives $370 at $9,250. floor(4% × $9,250) = $370.
+- name: High-quarter wages at the maximum threshold yield 370 dollars
+  period: 2026
+  input:
+    people:
+      claimant:
+        wi_ui_high_quarter_wages: 9_250
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_weekly_benefit_amount: 370
+
+# floor(4% × $9,275) = $371. The $370 statutory maximum applies.
+- name: A calculated weekly benefit above the statutory maximum caps at 370 dollars
+  period: 2026
+  input:
+    people:
+      claimant:
+        wi_ui_high_quarter_wages: 9_275
+    households:
+      household:
+        members: [claimant]
+        state_code: WI
+  output:
+    people:
+      claimant:
+        wi_ui_weekly_benefit_amount: 370
