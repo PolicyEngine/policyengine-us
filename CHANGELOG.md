@@ -1,3 +1,19 @@
+## [2.286.38] - 2026-12-28
+
+### Fixed
+
+- Use a child's September age for the Illinois CCAP Table B minimum age through May when that age is entered, and the age in the month of care when it isn't.
+- Kentucky CCAP now splits one bill for a family's child care among the children who attend, instead of all children, when calculating reimbursement. That includes a disabled or court-supervised 18-year-old who lives with a younger child. If a child in care is outside the program, the bill is still split among all children.
+- Applied Montana's qualifying active-duty military pay subtraction beginning in tax year 2024 and preserved the federal taxable Social Security amount.
+- Apply Texas's zero-allotment SNAP eligibility rule to households of three or more. Texas CEAP now counts SNAP receipt instead of SNAP eligibility: receipt in every month qualifies a household, and receipt in no month doesn't.
+- Corrected Wisconsin Works applicant eligibility for families in multi-household calculations and for residents authorized to work by status, the infant and at-risk pregnancy grants, and the selection of whose hours determine Community Service Job payments.
+- Alaska child care assistance now excludes a grandparent or other relative when each eligible child's parent entries identify a resident adult parent and the relative is outside the family. In 2027, a parent earning $84,000 with a grandparent earning $12,000 gets $2,700 less a year, and a parent earning $30,000 with a grandparent earning $60,000 gets $6,900 more. Without parent entries, everyone in the SPM unit still counts, so the first household keeps $2,700 a year it should not receive.
+- Enable Covered Connecticut premium assistance for the full calendar years 2023 through 2025, and pay it only for members who meet the statute's age, family and Medicaid rules and, outside 2026 and 2027, only with a silver plan.
+- Use the applicant's own Medicaid modified adjusted gross income, including the applicant's own untaxed Social Security, to determine Illinois Family Planning Program eligibility.
+- Charge Indiana Hoosier Healthwise Package C premiums above, not at, 150%, 175%, 200% and 225% of the poverty line, and none for March 2020 through July 2024, when the state had paused them.
+- Add Missouri's month-by-month MHF parent income limit for 2014 on, including the January-March tables, the table's $386 for three people from April 2017 and the July 2021 move to adult expansion. The yearly limit for three people in 2017 falls from $387 to $386 a month. No other yearly limit changes.
+
+
 ## [2.286.37] - 2026-12-28
 
 ### Changed
