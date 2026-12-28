@@ -143,6 +143,8 @@ def tax_family_income(tax_unit, period, parameters, side, own, gains):
         + cents(tax_unit("other_net_gain", period), side)
         + cents(tax_unit("section_911_excluded_income", period), side)
     )
+    # Section 461(l) disallows the part above the business loss limit.
+    total = total + cents(tax_unit("excess_business_loss", period), side)
     total = total - capital_loss_deduction(
         tax_unit, period, parameters, tax_unit.sum(filer * gains), -side
     )

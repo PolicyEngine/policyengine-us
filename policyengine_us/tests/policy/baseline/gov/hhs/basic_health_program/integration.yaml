@@ -1707,3 +1707,38 @@
       over_group: {members: [over_mother, over_teen, over_father], state_code: OR}
   output:
     is_basic_health_program_eligible: [false, false, true, false, false, false]
+
+- name: Oregon limits a claimed student’s business loss under section 461(l)
+  # 291,640 + 20,000 - 256,000 = 55,640 > 54,640 for three.
+  # With $2,000 less the family has $53,640. Pregnancy adds no tax family member.
+  period: 2026
+  input:
+    people:
+      over_worker: {age: 43, is_tax_unit_head: true, employment_income: 291640, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_student: {age: 21, is_tax_unit_head: true, is_full_time_student: true, employment_income: 20000, self_employment_income: -270000, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      under_worker: {age: 43, is_tax_unit_head: true, employment_income: 289640, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      under_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      under_student: {age: 21, is_tax_unit_head: true, is_full_time_student: true, employment_income: 20000, self_employment_income: -270000, medicaid_claiming_tax_unit_id: 3, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      over_return: {members: [over_worker, over_spouse], tax_unit_id: 1}
+      over_other: {members: [over_student], tax_unit_id: 2}
+      under_return: {members: [under_worker, under_spouse], tax_unit_id: 3}
+      under_other: {members: [under_student], tax_unit_id: 4}
+    marital_units:
+      over_worker_unit: {members: [over_worker, over_spouse]}
+      over_student_unit: {members: [over_student]}
+      under_worker_unit: {members: [under_worker, under_spouse]}
+      under_student_unit: {members: [under_student]}
+    spm_units:
+      over_group: {members: [over_worker, over_spouse, over_student]}
+      under_group: {members: [under_worker, under_spouse, under_student]}
+    families:
+      over_group: {members: [over_worker, over_spouse, over_student]}
+      under_group: {members: [under_worker, under_spouse, under_student]}
+    households:
+      over_group: {members: [over_worker, over_spouse, over_student], state_code: OR}
+      under_group: {members: [under_worker, under_spouse, under_student], state_code: OR}
+  output:
+    is_basic_health_program_eligible: [false, false, false, true, false, true]
+    basic_health_program: [0, 0, 0, 0]
