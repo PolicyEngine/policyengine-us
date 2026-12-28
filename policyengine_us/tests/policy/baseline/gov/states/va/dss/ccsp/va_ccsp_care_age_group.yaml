@@ -139,3 +139,40 @@
   output:
     # 59 months < 60 -> preschool
     va_ccsp_care_age_group: PRESCHOOL
+
+- name: A five-year-old who has yet to start kindergarten receives the preschool rate.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 0
+        immigration_status: CITIZEN
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 5
+        childcare_attending_days_per_month: 23
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    va_ccsp_care_age_group:
+      2026: [SCHOOL_AGE, PRESCHOOL]
+    people:
+      child:
+        va_ccsp_daily_mrr: 42
+    # Accomack center care: min($12,000 / 12, $42 x 23) - $0 = $966.
+    va_ccsp: 966
