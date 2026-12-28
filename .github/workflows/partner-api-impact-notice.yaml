@@ -101,12 +101,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
-          run=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=${STATE_ARTIFACT}&per_page=100" \
-            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty') || run=""
-          if [ -n "$run" ] && ! gh run download "$run" --repo "$GITHUB_REPOSITORY" \
-            --name "$STATE_ARTIFACT" --dir notice-state; then
-            echo "::warning::Could not restore the last notice; this push starts a new one."
-          fi
+          runs=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=${STATE_ARTIFACT}&per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | reverse | .[].workflow_run.id // empty') || runs=""
+          # A workflow in the PR itself can save an artifact with this name.
+          # Use the newest one that a pull_request_target run of this workflow saved.
+          for run in $runs; do
+            saved_by=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run}" \
+              --jq '"\(.event) \(.path)"') || saved_by=""
+            if [ "$saved_by" != "pull_request_target .github/workflows/partner-api-impact-notice.yaml" ]; then
+              continue
+            fi
+            if ! gh run download "$run" --repo "$GITHUB_REPOSITORY" \
+              --name "$STATE_ARTIFACT" --dir notice-state; then
+              echo "::warning::Could not restore the last notice; this push starts a new one."
+            fi
+            break
+          done
       - name: Notify Slack
         if: steps.partner-files.outputs.changed == 'true'
         id: notice

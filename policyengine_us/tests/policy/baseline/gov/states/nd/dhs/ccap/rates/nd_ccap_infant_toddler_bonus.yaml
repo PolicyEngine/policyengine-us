@@ -164,6 +164,30 @@
     # Release 26.1, p. 1: providers with a QRIS rating of 2 or higher.
     nd_ccap_infant_toddler_bonus: [0, 0, 0, 0]
 
+- name: From January 2026 a step 2 rating does not make up for a missing license.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center_infant:
+        age: {2026: 0.5}
+        nd_ccap_provider_type: {2026-01: CENTER}
+        nd_ccap_provider_qris_step: {2026-01: STEP_2}
+        childcare_hours_per_week: {2026: 40}
+      self_declared_infant:
+        age: {2026: 0.5}
+        nd_ccap_provider_type: {2026-01: SELF_DECLARED_TRIBAL}
+        # Invented: the rating applies to licensed providers. It tests the
+        # license rule by itself.
+        nd_ccap_provider_qris_step: {2026-01: STEP_2}
+        childcare_hours_per_week: {2026: 40}
+    households:
+      household:
+        members: [center_infant, self_declared_infant]
+        state_code: {2026: ND}
+  output:
+    nd_ccap_infant_toddler_bonus: [200, 0]
+
 - name: December 2025 infant bonus excludes the disability supplement.
   period: 2025-12
   absolute_error_margin: 0.01

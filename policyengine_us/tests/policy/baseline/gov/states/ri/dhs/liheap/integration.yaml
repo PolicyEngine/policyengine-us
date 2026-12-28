@@ -1,6 +1,8 @@
 # Sources for the expected values in this file:
 # - FY2026 Grant Amounts and Income Eligibility (one page; rows A-I and the income
 #   table): https://liheapch.acf.gov/docs/2026/benefits-matricies/RI_BenefitMatrix_2026.pdf
+# - FY2027 Grant Amounts and Income Eligibility (one page, dated August 2026; Cases 6-7):
+#   https://liheapch.acf.gov/docs/2027/benefits-matrices/RI_BenefitMatrix_2027.pdf#page=1
 # - DHS LIHEAP Manual (2019), sections II.B, III and III.E-III.H (pages 5-6, 12, 14-21):
 #   https://ripuc.ri.gov/eventsactions/docket/4290-DHS-DR-PUC%203-6%20attachment%20LIHEAP%20Manual%202020%20-%20Final.pdf#page=5
 # - FY2026 application instructions, Appendix H, page 2 (full-time students):
@@ -261,3 +263,97 @@
     # The base payment does not apply eligibility: row E Natural Gas 159 + 350 = 509.
     ri_liheap_base_payment: 509
     ri_liheap: 0
+
+# A single parent aged 34 with part-time wages of 15,000 and two school-age children, no
+# child care costs, no RI Works and no SSI. She buys her own fuel oil.
+- name: Case 6, a single parent of two receives the FY2027 row A delivered fuel grant.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 34
+        immigration_status: CITIZEN
+        is_full_time_student: false
+        ssi: 0
+        employment_income: 15_000
+      person2:
+        age: 9
+        immigration_status: CITIZEN
+        ssi: 0
+      person3:
+        age: 6
+        immigration_status: CITIZEN
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 0
+        childcare_expenses: 0
+        child_care_subsidies: 0
+        heating_type: FUEL_OIL
+        fuel_oil_expense: 2_400
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: RI
+        is_in_public_housing: false
+  output:
+    has_heating_expense: true
+    ri_liheap_household_size: 3
+    ri_liheap_income: 15_000
+    # FY2027 chart, 60% SMI annual, three people.
+    ri_liheap_income_limit: 70_124
+    # 15,000 <= 20,490 (75%, three people): row A.
+    ri_liheap_income_band: 1
+    ri_liheap_eligible: true
+    # Row A Deliverables 895; delivered fuel gets no utility enhancement.
+    ri_liheap_base_payment: 895
+    ri_liheap: 895
+
+# Two adults aged 45 and 43, one working for 30,000 a year, who heat with propane.
+- name: Case 7, a two person household receives the FY2027 row D delivered fuel grant.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        immigration_status: CITIZEN
+        is_full_time_student: false
+        ssi: 0
+        employment_income: 30_000
+      person2:
+        age: 43
+        immigration_status: CITIZEN
+        is_full_time_student: false
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+        childcare_expenses: 0
+        child_care_subsidies: 0
+        heating_type: PROPANE
+        bottled_gas_expense: 2_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
+        is_in_public_housing: false
+  output:
+    has_heating_expense: true
+    ri_liheap_household_size: 2
+    ri_liheap_income: 30_000
+    # FY2027 chart, 60% SMI annual, two people.
+    ri_liheap_income_limit: 56_767
+    # 27,050 (125%) < 30,000 <= 32,460 (150%): row D.
+    ri_liheap_income_band: 4
+    ri_liheap_eligible: true
+    # Row D Deliverables 732; delivered fuel gets no utility enhancement.
+    ri_liheap_base_payment: 732
+    ri_liheap: 732

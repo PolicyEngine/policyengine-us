@@ -1,0 +1,66 @@
+Source: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=133
+Pages 133-133, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+REV. MAY 21, 2016
+MANUAL LETTER #20-2016
+
+NEBRASKA DEPARTMENT OF
+HEALTH AND HUMAN SERVICES
+
+SNAP
+475 NAC 3-003.01H7
+
+When a Simplified Reporting (SR) household reports a move or a change in the
+source of utilities during the certification period, the utility allowance must be redetermined based on the current physical address and household circumstances.
+When a Transitional Benefit Reporting (TBR) household reports a move or change in
+the source of utilities during the certification period, the information is acted on at the
+next recertification.
+3-003.02 Income Eligibility Standards: Applicant households must meet the income eligibility
+standards of the Supplemental Nutrition Assistance Program as follows:
+1.
+
+2.
+3.
+
+4.
+
+Households containing a member who is elderly or disabled must meet the net
+monthly income eligibility standards;
+Gross and Net Income eligibility tables are located at 475-000-201.
+Households which do not contain an elderly or disabled member must meet both the
+gross and net monthly income eligibility standards; and
+Households which are categorically eligible are not required to meet either the gross
+or net monthly income standard. Eligible one or two-person households whose
+income exceeds the net income limits are entitled to the minimum monthly benefit
+listed at 475-000-201 except during an initial month if the benefit prorates to less
+than the minimum monthly benefit. If the initial month’s benefit is prorated to $10,
+$11, $12, or $13, the prorated amount is issued.
+Households which are ERP eligible must meet both the ERP gross and net income
+standards listed at 475-000-202. One or two person households who contain an
+elderly/disabled member and are over the gross income levels must go through the
+regular SNAP eligibility criteria. If eligible, the household will then receive the
+minimum monthly benefit listed at 475-000-201.
+
+There is no minimum allotment for a one or two person household that is eligible for
+ERP only. A household may meet the net income level but not be entitled to benefits
+because their income is above the income level for which SNAP benefits are issued.
+These households will be denied by the automated system.
+{Effective 07/17/2013}
+3-003.02A Gross Monthly Income Eligibility Standards: Gross income refers to income
+after any allowable income exclusions have been applied. Households which do not
+include an elderly or disabled member and are not categorically eligible must be under the
+gross monthly income standard for their household size. Households which are
+determined to be eligible under gross monthly income standards must also pass the net
+monthly income standards. Households which include one or more elderly or disabled
+household members are exempt from the gross monthly income standard. If the
+household income exceeds the gross income limits, the automated system will deny or
+close the case when a final budget is processed.
+{Effective 1/3/2005}
+3-003.02B Net Monthly Income Eligibility Standards: Net income refers to income after
+all deductions have been applied. These standards are used for all households in
+determining benefit amounts. Eligible one or two-person households which are
+categorically eligible qualify for a minimum monthly benefit listed at 475-000-201 even if
+their income exceeds the net monthly income limits.
+{Effective 6/28/11}
+
+

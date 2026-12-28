@@ -169,3 +169,40 @@
     # al_ui_monetarily_eligible is defined only for Alabama -> 0.
     al_ui_monetarily_eligible: false
     al_ui: 0
+
+- name: Case 9, two claimants paid $275 a week in a prior benefit year, only one of whom has requalified.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        al_ui_high_quarter_wages: 10_400
+        al_ui_second_high_quarter_wages: 10_400
+        al_ui_base_period_wages: 31_200
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        weeks_unemployed: 20
+      person2:
+        age: 44
+        al_ui_high_quarter_wages: 10_400
+        al_ui_second_high_quarter_wages: 10_400
+        al_ui_base_period_wages: 31_200
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AL
+  output:
+    # Both need 8 x 275 = 2,200 of insured wages since the prior benefit year
+    # began. Person 1 has 1,500 and gets nothing.
+    al_ui_meets_requalifying_test: [false, true]
+    al_ui_monetarily_eligible: [false, true]
+    # The weekly benefit amount shows either way. Person 2 gets
+    # min(19 x 275 = 5,225, 14 x 275 = 3,850) = 3,850, as in Case 1.
+    al_ui_weekly_benefit_amount: [275, 275]
+    al_ui: [0, 3_850]
+    modeled_state_unemployment_compensation: [0, 3_850]

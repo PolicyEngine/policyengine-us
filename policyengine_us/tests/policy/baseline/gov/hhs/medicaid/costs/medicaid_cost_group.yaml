@@ -125,3 +125,303 @@
       - ADULT_OTHER
       - DISABLED
       - DISABLED
+
+- name: Each program disability alone puts a person under 65 in DISABLED, and is_disabled alone does not.
+  period: 2026
+  input:
+    people:
+      ssi_criteria_only:
+        age: 40
+        meets_ssi_disability_criteria: true
+      blind_only:
+        age: 40
+        is_blind: true
+      benefit_reported_name:
+        age: 40
+        social_security_disability_reported: 18_000
+      benefit_public_name:
+        age: 40
+        social_security_disability: 18_000
+      one_dollar_benefit:
+        age: 40
+        social_security_disability: 1
+      zero_benefit:
+        age: 40
+        social_security_disability: 0
+      retirement_benefit_only:
+        age: 63
+        social_security_retirement: 18_000
+      survey_child:
+        age: 12
+        is_disabled: true
+      survey_parent:
+        age: 35
+        is_disabled: true
+        is_parent: true
+      survey_other_adult:
+        age: 40
+        is_disabled: true
+    tax_units:
+      tu1:
+        members: [ssi_criteria_only]
+      tu2:
+        members: [blind_only]
+      tu3:
+        members: [benefit_reported_name]
+      tu4:
+        members: [benefit_public_name]
+      tu5:
+        members: [one_dollar_benefit]
+      tu6:
+        members: [zero_benefit]
+      tu7:
+        members: [retirement_benefit_only]
+      tu8:
+        members: [survey_child]
+      tu9:
+        members: [survey_parent]
+      tu10:
+        members: [survey_other_adult]
+    households:
+      household:
+        members:
+          - ssi_criteria_only
+          - blind_only
+          - benefit_reported_name
+          - benefit_public_name
+          - one_dollar_benefit
+          - zero_benefit
+          - retirement_benefit_only
+          - survey_child
+          - survey_parent
+          - survey_other_adult
+        state_code: NJ
+  output:
+    # MACPAC MACStats (February 2026) Exhibit 22, PDF page 70: the disabled
+    # category is people under 65 who qualify on the basis of disability.
+    # benefit_reported_name and benefit_public_name supply the benefit under
+    # different names in one simulation, and both count.
+    medicaid_cost_group:
+      - DISABLED
+      - DISABLED
+      - DISABLED
+      - DISABLED
+      - DISABLED
+      - ADULT_OTHER
+      - ADULT_OTHER
+      - CHILD
+      - ADULT_PARENT_OR_PREGNANT
+      - ADULT_OTHER
+
+- name: DISABLED ends at 65 and stays below LTSS and HCBS_LTSS.
+  period: 2026
+  input:
+    people:
+      ssi_criteria_64:
+        age: 64
+        meets_ssi_disability_criteria: true
+      ssi_criteria_65:
+        age: 65
+        meets_ssi_disability_criteria: true
+      blind_64:
+        age: 64
+        is_blind: true
+      blind_65:
+        age: 65
+        is_blind: true
+      benefit_64:
+        age: 64
+        social_security_disability: 18_000
+      benefit_65:
+        age: 65
+        social_security_disability: 18_000
+      survey_64:
+        age: 64
+        is_disabled: true
+      benefit_in_facility:
+        age: 45
+        social_security_disability: 18_000
+        is_in_medicaid_facility: true
+      benefit_with_hcbs:
+        age: 45
+        social_security_disability: 18_000
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2026-01: HCBS
+      ssi_criteria_in_facility:
+        age: 17
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_facility: true
+    tax_units:
+      tu1:
+        members: [ssi_criteria_64]
+      tu2:
+        members: [ssi_criteria_65]
+      tu3:
+        members: [blind_64]
+      tu4:
+        members: [blind_65]
+      tu5:
+        members: [benefit_64]
+      tu6:
+        members: [benefit_65]
+      tu7:
+        members: [survey_64]
+      tu8:
+        members: [benefit_in_facility]
+      tu9:
+        members: [benefit_with_hcbs]
+      tu10:
+        members: [ssi_criteria_in_facility]
+    households:
+      household:
+        members:
+          - ssi_criteria_64
+          - ssi_criteria_65
+          - blind_64
+          - blind_65
+          - benefit_64
+          - benefit_65
+          - survey_64
+          - benefit_in_facility
+          - benefit_with_hcbs
+          - ssi_criteria_in_facility
+        state_code: NJ
+  output:
+    medicaid_cost_group:
+      - DISABLED
+      - AGED
+      - DISABLED
+      - AGED
+      - DISABLED
+      - AGED
+      - ADULT_OTHER
+      - LTSS
+      - HCBS_LTSS
+      - LTSS
+
+- name: A disability benefit reported for an earlier year still counts in a later year.
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 45
+        social_security_disability:
+          2024: 18_000
+    households:
+      household:
+        members: [recipient]
+        state_code: NJ
+  output:
+    medicaid_cost_group: DISABLED
+
+- name: Ending disability benefits leaves a recipient's cost group unchanged.
+  period: 2026
+  input:
+    gov.contrib.ssa.benefit_levers.payable.share: 0
+    people:
+      recipient:
+        age: 45
+        social_security_disability: 18_000
+    households:
+      household:
+        members: [recipient]
+        state_code: NJ
+  output:
+    social_security_disability: 0
+    medicaid_cost_group: DISABLED
+
+- name: Reported SSI in any single month puts a person under 65 in DISABLED, whatever its month.
+  period: 2026
+  input:
+    people:
+      january_only:
+        age: 40
+        receives_ssi:
+          2026-01: true
+      june_only:
+        age: 12
+        receives_ssi:
+          2026-06: true
+      december_only:
+        age: 64
+        receives_ssi:
+          2026-12: true
+      never:
+        age: 40
+        receives_ssi: false
+      senior:
+        age: 65
+        receives_ssi: true
+    tax_units:
+      tu1:
+        members: [january_only]
+      tu2:
+        members: [june_only]
+      tu3:
+        members: [december_only]
+      tu4:
+        members: [never]
+      tu5:
+        members: [senior]
+    households:
+      household:
+        members: [january_only, june_only, december_only, never, senior]
+        state_code: NJ
+  output:
+    medicaid_cost_group: [DISABLED, DISABLED, DISABLED, ADULT_OTHER, AGED]
+
+- name: An SSI amount supplied for the year or for one month puts a person under 65 in DISABLED.
+  period: 2026
+  input:
+    people:
+      year_amount:
+        age: 40
+        is_disabled: true
+        ssi: 11_000
+      june_amount:
+        age: 12
+        ssi:
+          2026-06: 900
+      no_amount:
+        age: 40
+        is_disabled: true
+        ssi: 0
+      senior:
+        age: 65
+        ssi: 11_000
+    tax_units:
+      tu1:
+        members: [year_amount]
+      tu2:
+        members: [june_amount]
+      tu3:
+        members: [no_amount]
+      tu4:
+        members: [senior]
+    households:
+      household:
+        members: [year_amount, june_amount, no_amount, senior]
+        state_code: NJ
+  output:
+    medicaid_cost_group: [DISABLED, DISABLED, ADULT_OTHER, AGED]
+
+- name: SSI that the model calculates does not put a person in DISABLED.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person:
+        age: 40
+        is_disabled: true
+        # Set directly, so that SSI is paid while no trait of the group holds.
+        is_ssi_disabled: true
+    households:
+      household:
+        members: [person]
+        state_code: NJ
+  output:
+    # The 2026 individual Federal benefit rate is $994 a month. New Jersey's
+    # state supplement is a separate variable.
+    ssi: 11_928
+    medicaid_cost_group: ADULT_OTHER

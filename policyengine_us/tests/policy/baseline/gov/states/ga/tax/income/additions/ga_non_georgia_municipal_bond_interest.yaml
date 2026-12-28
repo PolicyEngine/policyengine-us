@@ -1,0 +1,86 @@
+- name: Only the out-of-state portion of municipal interest enters Georgia income
+  period: 2026
+  input:
+    people:
+      outside:
+        age: 70
+        employment_income: 40_000
+        social_security_retirement: 20_000
+        taxable_ira_distributions: 10_000
+        tax_exempt_interest_income: 20_000
+        ga_non_georgia_municipal_bond_interest: 20_000
+      local:
+        age: 70
+        employment_income: 40_000
+        social_security_retirement: 20_000
+        taxable_ira_distributions: 10_000
+        tax_exempt_interest_income: 20_000
+      mixed:
+        age: 70
+        employment_income: 40_000
+        social_security_retirement: 20_000
+        taxable_ira_distributions: 10_000
+        tax_exempt_interest_income: 20_000
+        ga_non_georgia_municipal_bond_interest: 8_000
+    tax_units:
+      first:
+        members: [outside]
+      second:
+        members: [local]
+      third:
+        members: [mixed]
+    households:
+      first:
+        members: [outside]
+        state_code: GA
+      second:
+        members: [local]
+        state_code: GA
+      third:
+        members: [mixed]
+        state_code: GA
+  output:
+    # IT-511 pp. 20, 47 and Rule 560-7-4-.02(3), (4)(b).
+    # Add the taxable share first, then exclude it with $5,000 wages + $10,000 IRA.
+    ga_additions: [20_000, 0, 8_000]
+    ga_retirement_exclusion: [35_000, 15_000, 23_000]
+    # $67,000 federal AGI - $17,000 Social Security + addition - exclusion.
+    ga_agi: [35_000, 35_000, 35_000]
+    # ($35,000 - $15,000) x 4.99% = $998.
+    ga_income_tax: [998, 998, 998]
+
+- name: An ineligible filer owes Georgia tax on other states' bond interest
+  period: 2026
+  input:
+    state_code: GA
+    age: 61
+    employment_income: 40_000
+    tax_exempt_interest_income: 20_000
+    ga_non_georgia_municipal_bond_interest: 20_000
+  output:
+    # Age 61 is below 62. Schedule 1 line 1 adds $20,000 to $40,000 wages.
+    ga_retirement_exclusion: 0
+    ga_agi: 60_000
+    # ($60,000 - $15,000) x 4.99% = $2,245.50.
+    ga_income_tax: 2_245.50
+
+- name: A dependent's municipal bond interest stays off the parent's return
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+        tax_exempt_interest_income: 1_000
+        ga_non_georgia_municipal_bond_interest: 1_000
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      family:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # Schedule 1 line 1 includes only the parent's $0, excluding the child's $1,000.
+    ga_additions: 0

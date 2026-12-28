@@ -4,17 +4,29 @@ from policyengine_us.model_api import *
 class spm_unit_head_spouse_earned_cap(Variable):
     value_type = float
     entity = SPMUnit
-    label = "SPM unit lower-earner cap for the reference person and spouse/partner"
+    label = "SPM unit cap on child care expenses from the head's and spouse's pay"
     definition_period = YEAR
     unit = USD
+    documentation = (
+        "The most child care the SPM subtracts. Take the work expense for each "
+        "person's own weeks of work off the earnings of the reference person "
+        "and of their spouse or partner. The cap is the smaller amount left, "
+        "and at least zero. The Census Bureau's technical document caps child "
+        "care combined with other work-related expenses at the lowest earner's "
+        "pay. The public CPS ASEC files take each person's own work expense "
+        "off first, with no age test."
+    )
+    reference = "https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17"
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         is_reference_person = person("is_household_head", period)
         has_reference_person = spm_unit.any(is_reference_person)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        # A reference person claimed as a dependent shares a tax unit with their
+        # parents, who are not their spouse or partner.
         is_reference_person_spouse = (
-            person.tax_unit.any(is_reference_person)
+            person.tax_unit.any(is_reference_person & is_head_or_spouse)
             & is_head_or_spouse
             & ~is_reference_person
         )
@@ -35,10 +47,8 @@ class spm_unit_head_spouse_earned_cap(Variable):
             is_head_or_spouse,
         )
         earned_income = person("spm_work_childcare_earnings", period)
-        eligible_earnings = eligible_people * np.maximum(earned_income, 0)
-
-        count_head_or_spouse = spm_unit.sum(eligible_people)
-        total_earned = spm_unit.sum(eligible_earnings)
-        max_earned = spm_unit.max(eligible_earnings)
-
-        return where(count_head_or_spouse > 1, total_earned - max_earned, total_earned)
+        weeks_worked = np.clip(person("weeks_worked", period), 0, 52)
+        weekly_amount = parameters(period).gov.census.spm.work_expense.weekly_amount
+        remaining_earnings = max_(earned_income - weeks_worked * weekly_amount, 0)
+        lowest = spm_unit.min(where(eligible_people, remaining_earnings, np.inf))
+        return where(spm_unit.any(eligible_people), lowest, 0)
