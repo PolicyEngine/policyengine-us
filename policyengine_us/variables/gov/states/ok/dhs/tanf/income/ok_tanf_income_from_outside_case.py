@@ -10,16 +10,19 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
     member = person("ok_tanf_is_assistance_unit_member", period)
     outside = person("ok_tanf_adult_outside_case", period) & ~member
     ssi = _receives_ssi(person, period)
-    # OAC 340:10-3-26(2): income that somebody else receives on behalf of a
-    # member counts, so the child's support does, also if they get SSI.
-    support_received = max_(person("child_support_received", period), 0)
-    # OAC 340:10-3-57(e), numbered (e)(1)(A) to (E) before September 2025.
-    dependent = person("is_tax_unit_dependent", period.this_year)
-    # The model counts no income of a spouse on SSI, with or without the entry.
-    # Without marital units, spouse inference can miss separate returns.
     year = period.this_year
+    dependent = person("is_tax_unit_dependent", year)
     age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     adult = (person("age", year) >= age_limit.non_student) & ~dependent
+    # OAC 340:10-3-26(2): an SSI or SSP recipient may receive support
+    # for a member. If a child is excluded, the payee alone is ambiguous.
+    support_received = max_(person("child_support_received", period), 0)
+    excluded_child = ~member & ~adult & ~outside
+    excluded_adult = ~member & adult & (ssi | (person("ok_ssp", period) > 0))
+    support_payee = outside | (excluded_adult & ~person.spm_unit.any(excluded_child))
+
+    # OAC 340:10-3-57(e), numbered (e)(1)(A) to (E) before September 2025.
+    # Without marital units, spouse inference can miss separate returns.
     separate_return_spouse = (
         adult
         & person.family("is_married", year)
@@ -28,6 +31,7 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
         & ~person.tax_unit.any(adult & member)
         & ~person.family.any(adult & person("is_separated", year))
     )
+    # The model counts no income of a spouse on SSI, with or without the entry.
     spouse = outside & ~ssi & (person.marital_unit.any(member) | separate_return_spouse)
     if ssi_dependent_exempts:
         spouse = spouse & ~person.tax_unit.any(dependent & ssi)
@@ -43,7 +47,7 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
     # (4): support paid to people outside the home.
     support_paid = add(person, period, ["child_support_expense", "alimony_expense"])
     share = max_(net_earned + unearned - needs - max_(support_paid, 0), 0)
-    return spm_unit.sum(outside * support_received + spouse * share)
+    return spm_unit.sum(support_payee * support_received + spouse * share)
 
 
 class ok_tanf_income_from_outside_case(Variable):
@@ -58,7 +62,9 @@ class ok_tanf_income_from_outside_case(Variable):
         "income of a stepparent or of another member's spouse. The spouse is "
         "the other person in the member's marital unit or, on separate returns, "
         "the only other nondependent adult in a family entered as married "
-        "when neither adult is separated. The model doesn't "
+        "when neither adult is separated. Support received by an adult excluded "
+        "by SSI or the state supplement also counts unless a child at home "
+        "is outside the case. The model doesn't "
         "deduct the care costs of the spouse's own dependents."
     )
     reference = (
