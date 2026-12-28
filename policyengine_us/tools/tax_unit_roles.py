@@ -16,13 +16,22 @@ _SPOUSE = "is_tax_unit_spouse"
 _DEPENDENT = "is_tax_unit_dependent"
 _ROLE = "tax_unit_role_input"
 _INPUTS = (_HEAD, _SPOUSE, _DEPENDENT, _ROLE, "age", "monthly_age", "is_child")
+_PAY = (
+    "employment_income",
+    "employment_income_before_lsr",
+    "self_employment_income",
+    "self_employment_income_before_lsr",
+    "sstb_self_employment_income",
+    "sstb_self_employment_income_before_lsr",
+    "farm_operations_income",
+)
 
 
 def complete_missing_tax_unit_roles(situation, default_period=None):
     """Restore a lone head and minor dependents only in years with partial flags."""
     if not isinstance(situation, dict):
         return situation
-    for key in ("people", "tax_units"):
+    for key in ("people", "tax_units", "households", "marital_units"):
         groups = situation.get(key, {})
         if not isinstance(groups, dict) or any(
             not isinstance(group, dict) for group in groups.values()
@@ -56,6 +65,15 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
         units = {}
         for name in people:
             units.setdefault(membership[name], []).append(name)
+        homes = _membership(situation, "households", people)
+        pairs = _membership(situation, "marital_units", people)
+        partners = list(pairs.values())
+        swept = {
+            axis.get("index") or 0
+            for dimension in axes
+            for axis in dimension
+            if axis.get("name") in _PAY
+        }
 
         changed = {}
         for year in years[_HEAD] | years[_DEPENDENT]:
@@ -73,10 +91,45 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                 name: _adult(person, inputs[name], supplied, year, default_period)
                 for name, person in people.items()
             }
+            earners = {
+                name
+                for index, (name, person) in enumerate(people.items())
+                if index in swept or _has_pay(person, year, default_period)
+            }
+            # Homes of a couple whose head and spouse are both entered.
+            couple_homes = {
+                homes[name]
+                for members in units.values()
+                if any(_is_true(inputs[member].get(_HEAD)) for member in members)
+                for name in members
+                if _is_true(inputs[name].get(_SPOUSE))
+            }
             additions = {}
-            for members in units.values():
+            for unit, members in units.items():
+                # An adult without pay may be the couple's relative.
+                if (
+                    len(members) == 1
+                    and members[0] not in earners
+                    and homes[members[0]] in couple_homes
+                ):
+                    continue
+                # Spouses on one return are nobody's dependents, and neither
+                # is the only filer (26 USC 152(b)(2)).
+                married = {
+                    name
+                    for name in members
+                    for partner in members
+                    if name != partner
+                    and pairs[name] == pairs[partner] is not None
+                    and partners.count(pairs[name]) == 2
+                }
+                adult_count = sum(bool(adults[name]) for name in members)
+                if adult_count < min(2, len(members)) and _files_jointly(
+                    situation, unit, year, default_period
+                ):
+                    married.update(members)
                 for name, variable in _missing_roles(
-                    members, inputs, adults, years, year
+                    members, inputs, adults, years, year, earners, married
                 ):
                     additions.setdefault(variable, {})[name] = True
 
@@ -138,7 +191,29 @@ def _adult(person, row, supplied, year, default_period):
     return age >= _ADULT_AGE
 
 
-def _missing_roles(members, inputs, adults, years, year):
+def _has_pay(person, year, default_period):
+    """Whether pay is entered for the year or carries into it."""
+    return any(
+        _to_age_number(value) != 0
+        for variable in _PAY
+        for start, value in _dated_values(person, variable, default_period)
+        if start is None or start.year <= year
+    )
+
+
+def _files_jointly(situation, unit, year, default_period):
+    """Whether a joint return is entered for the tax unit in the year."""
+    if unit is None or unit[0] != "supplied":
+        return False
+    entries = situation["tax_units"][unit[1]]
+    return any(
+        _enum_name(value) == "JOINT"
+        for start, value in _dated_values(entries, "filing_status", default_period)
+        if start is None or start.year == year
+    )
+
+
+def _missing_roles(members, inputs, adults, years, year, earners, married):
     """Yield only positive flags. An explicit false settles just its own role."""
     assigned = {
         name
@@ -149,7 +224,11 @@ def _missing_roles(members, inputs, adults, years, year):
     grown = [name for name in members if adults[name]]
     if year in years[_HEAD] and len(grown) == 1 and not heads and not assigned:
         adult = grown[0]
-        if _HEAD not in inputs[adult] and not _is_true(inputs[adult].get(_SPOUSE)):
+        if (
+            adult not in married
+            and _HEAD not in inputs[adult]
+            and not _is_true(inputs[adult].get(_SPOUSE))
+        ):
             heads.add(adult)
             yield adult, _HEAD
             if _is_true(inputs[adult].get(_DEPENDENT)):
@@ -158,21 +237,23 @@ def _missing_roles(members, inputs, adults, years, year):
     if year not in years[_DEPENDENT]:
         return
     # A potential recipient has none of these three traits, so the filer
-    # must be a different member.
-    if not (
-        grown
-        or heads
-        or any(
-            _DEPENDENT in inputs[name] and not _is_true(inputs[name][_DEPENDENT])
-            for name in members
-        )
+    # must be a different member. A dependent can't be the filer.
+    if not any(
+        (adults[name] or name in heads or _DEPENDENT in inputs[name])
+        and not _is_true(inputs[name].get(_DEPENDENT))
+        for name in members
     ):
         return
+    # A minor with pay may file, unless they are neither head nor spouse.
+    may_file = married | {
+        name for name in earners if not {_HEAD, _SPOUSE} <= inputs[name].keys()
+    }
     for name in members:
         if (
             adults[name] is False
             and name not in assigned
             and name not in heads
+            and name not in may_file
             and _DEPENDENT not in inputs[name]
             and not _is_true(inputs[name].get(_SPOUSE))
         ):

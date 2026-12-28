@@ -96,3 +96,26 @@ def test_unlisted_adult_preserves_scalar_in_other_year_and_supplied_roles():
         "2025": True,
     }
     assert result["people"]["assigned"] == situation["people"]["assigned"]
+
+
+@pytest.mark.parametrize(
+    "pay, index, filled",
+    [
+        ({}, 0, True),
+        ({}, 2, False),
+        ({"employment_income": {"2024": 500}}, 0, False),
+        ({"employment_income": {"2026": 500}}, 0, True),
+    ],
+)
+def test_swept_or_carried_pay_leaves_a_minor_to_the_caller(pay, index, filled):
+    axis = {"name": "employment_income", "period": "2025", "index": index}
+    situation = {
+        "people": {
+            "parent": {"age": {"2025": 40}},
+            "older": {"age": {"2025": 8}, "is_tax_unit_dependent": {"2025": True}},
+            "younger": {"age": {"2025": 16}, **pay},
+        },
+        "axes": [[{**axis, "min": 0, "max": 5000, "count": 2}]],
+    }
+    result = complete_missing_tax_unit_roles(situation, "2025")
+    assert ("is_tax_unit_dependent" in result["people"]["younger"]) is filled

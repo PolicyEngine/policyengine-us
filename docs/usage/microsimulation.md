@@ -273,11 +273,20 @@ defaults. A null value leaves a gap. An explicit false settles only that flag.
 - If anyone supplies `is_tax_unit_head`, the only adult in a unit without a
   head becomes its head if their head flag is missing, they are not marked
   as a spouse and nobody in the unit has a specified `tax_unit_role_input`.
+  This skips an adult without pay who is alone in a unit and lives with a
+  couple whose head and spouse flags are both true, because they may be the
+  couple's relative.
 - If anyone supplies `is_tax_unit_dependent`, a child under 18 missing that
   flag becomes a dependent if someone else in the unit is an adult, a head
-  or explicitly marked as a nondependent. This skips heads, spouses and
-  people with a specified `tax_unit_role_input`. Enter false for a minor
-  who files alone and true for each adult dependent.
+  or explicitly marked as a nondependent, and isn't marked as a dependent.
+  This skips people entered as a head or a spouse and people with a
+  specified `tax_unit_role_input`. It also skips a minor with wages or
+  self-employment or farm income, who may file, unless their head and spouse
+  flags are both false. Enter false for a minor who files alone, and true for
+  each adult dependent and each minor with pay who is a dependent.
+- Both rules skip a couple with a spouse under 18: two members of a unit who
+  share a supplied two-person marital unit, and a unit with a JOINT
+  `filing_status` input but fewer than two adults. Enter their roles.
 
 An `is_child` input overrides the age test. Age 18 is the model's cutoff for
 inferring these roles. [26 USC 152(c)](https://www.law.cornell.edu/uscode/text/26/152)
@@ -285,6 +294,7 @@ also allows some older children to qualify. With two or more adults the
 model leaves a missing head unresolved when another unit supplies a head.
 Supply the roles of both adults, including any spouse. These rules skip
 datasets, flat inputs and sweeps over age, monthly age, child status or roles.
+A person whose pay is swept counts as having pay.
 They do not restore complete `tax_unit_role_input` roles overridden by another
 unit's head or dependent flags.
 

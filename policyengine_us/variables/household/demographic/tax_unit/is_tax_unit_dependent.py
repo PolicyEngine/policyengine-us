@@ -20,9 +20,10 @@ class is_tax_unit_dependent(Variable):
         "head, but the return leaves out their income and deductions. "
         "When somebody in a situation has a value for this variable, a person "
         "under 18 without one is still a dependent if their tax unit has "
-        "somebody who can file; enter false for a minor who files alone. "
-        "An adult without a value isn't a dependent then, so enter true for "
-        "each adult dependent."
+        "somebody else who can file, unless the minor has pay or a spouse; "
+        "enter false for a minor who files alone. An adult or a minor with "
+        "pay without a value isn't a dependent then, so enter true for each "
+        "of them who is one."
     )
 
     def formula(person, period, parameters):
