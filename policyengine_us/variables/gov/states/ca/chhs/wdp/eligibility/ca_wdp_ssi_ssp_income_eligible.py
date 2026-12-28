@@ -10,9 +10,9 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
     label = "California 250 Percent Working Disabled Program SSI/SSP income eligible"
     definition_period = YEAR
     documentation = (
-        "The annual answer represents monthly eligibility. Requiring both "
-        "income tests to pass together in more than six months minimizes "
-        "the number of months misclassified by a single annual answer. "
+        "Both income tests must pass together in more than six months. "
+        "With monthly pay, counting starts in the first paid month. "
+        "Under 19, passing both tests carries through the rest of the year. "
         "Whether this person passes a first-pass SSI/SSP income screen for "
         "California's 250% Working Disabled Program after disregarding the "
         "worker's modeled earned income and modeled disability income. This "
@@ -20,7 +20,7 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
         "SSI/SSP-eligible if not for earned income. An ineligible spouse's "
         "earned and unearned income counts when WDP spousal deeming applies. "
         "What is left of the parents' income after SSI's allowances counts "
-        "for an applicant under 18. A nonblind minor who is a dependent or lives "
+        "for an applicant under 18. An unmarried nonblind minor who is a dependent or lives "
         "with a linked parent "
         "has the level for a disabled minor, and a blind person of any age "
         "the one for the blind. For two spouses who both apply, this is the "
@@ -36,6 +36,7 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
         "one."
     )
     reference = (
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xml/CFR-2025-title42-vol4-sec435-926.xml",
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/medi-cal/non-magi/250-percent-wdp.html",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820A.pdf#page=1",

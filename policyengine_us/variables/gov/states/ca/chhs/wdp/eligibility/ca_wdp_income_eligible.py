@@ -10,9 +10,9 @@ class ca_wdp_income_eligible(Variable):
     label = "California 250 Percent Working Disabled Program income eligible"
     definition_period = YEAR
     documentation = (
-        "The annual answer represents monthly eligibility. Requiring both "
-        "income tests to pass together in more than six months minimizes "
-        "the number of months misclassified by a single annual answer. "
+        "Both income tests must pass together in more than six months. "
+        "With monthly pay, counting starts in the first paid month. "
+        "Under 19, passing both tests carries through the rest of the year. "
         "Whether this person passes the California 250% Working Disabled "
         "Program net family income test. If both tests pass separately in a "
         "majority of months but not together, this test returns false. "
@@ -36,6 +36,7 @@ class ca_wdp_income_eligible(Variable):
         "another one."
     )
     reference = (
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xml/CFR-2025-title42-vol4-sec435-926.xml",
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=1",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=2",
