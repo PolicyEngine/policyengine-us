@@ -45,7 +45,11 @@ def agi_surtax_reform() -> Reform:
         definition_period = YEAR
         unit = USD
 
-        adds = ["income_tax_before_surtax", "agi_surtax"]
+        adds = [
+            "income_tax_before_surtax",
+            "excess_advance_ptc_repayment",
+            "agi_surtax",
+        ]
 
     class reform(Reform):
         def apply(self):

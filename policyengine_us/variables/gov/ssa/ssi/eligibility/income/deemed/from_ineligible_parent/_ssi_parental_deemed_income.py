@@ -16,6 +16,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     _spouse_filing_elsewhere,
     _with_spouse_unit,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
+    support_paid_from_income,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_child_allocation_scope import (
     ssi_parental_child_allocation_total,
 )
@@ -39,13 +42,15 @@ def ssi_parental_deeming_recipients(person, period):
     return _ssi_eligible_apart_from_means(person, period) & person("is_child", period)
 
 
-def _child_deeming_limit(person, period, parameters):
+def _child_deeming_limit(person, period, parameters, child_support_excluded=True):
     """Deemed unearned income that would reduce this child's SSI to zero."""
     p = parameters(period).gov.ssa.ssi.income.exclusions
     student = person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
     earned = max_(0, person("ssi_earned_income", period) - student - p.earned)
-    unearned = person("ssi_unearned_income", period) + person(
-        "ssi_in_kind_support_and_maintenance_monthly", period
+    unearned = (
+        person("ssi_unearned_income", period)
+        - child_support_excluded * person("ssi_child_support_exclusion", period)
+        + person("ssi_in_kind_support_and_maintenance_monthly", period)
     )
     # Once unearned income uses the general exclusion, each further dollar
     # reduces payment dollar for dollar. Before then it displaces a dollar
@@ -67,6 +72,9 @@ def ssi_parental_deemed_income(
     split_between_children=True,
     deeming_children=None,
     earned_income=None,
+    support_deducted=True,
+    support_off_unearned=True,
+    child_support_excluded=True,
 ):
     """Income deemed to each eligible child from ineligible parents in a month.
 
@@ -83,6 +91,12 @@ def ssi_parental_deemed_income(
     `deeming_children` can replace the federal child definition for both
     the recipients and the parents who deem to them.
     `earned_income` lets a state supply its own monthly earnings per person.
+    `support_deducted` is False, for everyone or per person, where a program
+    doesn't take off the support a parent pays. `support_off_unearned` is
+    False for a state that takes it off earnings only, not off unearned
+    income first. `child_support_excluded` is False, for everyone or per
+    person, where a program counts a child's support payments in full when it
+    divides the parents' income between the children.
     """
     if recipients is None:
         recipients = ssi_parental_deeming_recipients(person, period)
@@ -134,6 +148,13 @@ def ssi_parental_deemed_income(
     if unearned is None:
         unearned = person("ssi_unearned_income", period)
 
+    # 416.1161(a)(10): leave out the support each parent pays.
+    support_from_unearned, support_from_earned = support_paid_from_income(
+        person, period, unearned * support_off_unearned, earned, support_deducted
+    )
+    unearned = unearned - support_from_unearned
+    earned = earned - support_from_earned
+
     def parent_total(values):
         return eligible_child * tax_unit.sum(
             values * ineligible_parent
@@ -151,7 +172,9 @@ def ssi_parental_deemed_income(
         person,
         period,
         parameters,
-        lambda month: parent_total(_student_earned_for(month)),
+        lambda month: parent_total(
+            max_(0, _student_earned_for(month) - support_from_earned)
+        ),
         family_budget=True,
         deemor=True,
         pool_any=lambda mask: pool_total(mask & eligible_child) > 0,
@@ -195,7 +218,7 @@ def ssi_parental_deemed_income(
     if federal_children and np.any(shared):
         # SI 01320.630 C and E.2: only children still receiving a payment
         # share the excess. Each pass caps at least one more child's share.
-        limit = _child_deeming_limit(person, period, parameters)
+        limit = _child_deeming_limit(person, period, parameters, child_support_excluded)
         # Only redistribute while at least one sibling remains below limit;
         # otherwise keep full income on the remaining child(ren) for spenddown.
         for _ in range(int(np.max(divisor))):

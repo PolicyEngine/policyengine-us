@@ -72,6 +72,23 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         # parent, such as a 20-year-old living at home with a baby, is read
         # as meeting their own requirement, so their adult group coverage
         # counts for their parent even when the baby has no coverage.
+        #
+        # The branch also sets the premium that decides whether the child's
+        # tax unit buys a Marketplace plan. A child whose tax unit has no
+        # parent under this requirement faces the same premium either way. A
+        # child in a parent's tax unit is priced here without that parent,
+        # who has Medicaid in the branch. That tax unit may buy a plan with
+        # the parent on it but not for the child alone. If no other child
+        # bars the parent, neither answer is then stable: Medicaid for the
+        # parent would end the child's plan, and with it the parent's
+        # eligibility. The requirement is not met, so no parent gets Medicaid
+        # on the strength of a plan that their Medicaid would end.
+        #
+        # A co-resident second parent who files a separate return gets the
+        # branch's answer too. They then fail the requirement although the
+        # child ends up on a plan with the first parent, and although their
+        # own Medicaid would not change that plan. Judging them on the final
+        # plan would take a second branch.
         simulation = person.simulation
         branch_name = (
             f"{simulation.branch_name}_medicaid_adult_group_child_coverage_{period}"

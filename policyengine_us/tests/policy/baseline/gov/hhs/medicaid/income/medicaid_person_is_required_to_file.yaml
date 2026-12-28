@@ -545,3 +545,89 @@
       parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD, claimed_as_dependent_on_another_return: true}
       child: {age: 18, employment_income: 1, tax_unit_role_input: DEPENDENT}
   output: *child_excluded
+
+- name: A single dependent whose incomes with cents add to exactly the 2025 limit is not required to file.
+  # Pub. 501 (2025), Table 2: gross income more than the larger of $1,350 or
+  # earned income plus $450. The limit is $3,886.14 + $450 = $4,336.14.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 17
+        employment_income: 3_886.14
+        taxable_interest_income: 368.98
+        dividend_income: 81.02
+    tax_units:
+      tax_unit:
+        members: [person1]
+  output:
+    # 3,886.14 + 368.98 + 81.02 = 4,336.14.
+    medicaid_person_is_required_to_file: false
+
+- name: A single dependent whose incomes with cents add to a cent above the 2025 limit is required to file.
+  # Pub. 501 (2025), Table 2: gross income more than the larger of $1,350 or
+  # earned income plus $450. The limit is $3,886.14 + $450 = $4,336.14.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 17
+        employment_income: 3_886.14
+        taxable_interest_income: 368.98
+        dividend_income: 81.03
+    tax_units:
+      tax_unit:
+        members: [person1]
+  output:
+    # 3,886.14 + 368.98 + 81.03 = 4,336.15.
+    medicaid_person_is_required_to_file: true
+
+- name: A dependent child whose incomes with cents add to exactly the 2026 limit is required to file.
+  # 26 U.S.C. 6012(a)(1)(A)(i): a return is excused only below the limited
+  # basic standard deduction, $3,997.41 + $450 = $4,447.41. The parent's
+  # $25,000 is above the 2026 single amount, $16,100.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD}
+      child:
+        age: 17
+        employment_income: 3_997.41
+        taxable_interest_income: 286.77
+        dividend_income: 163.23
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    households:
+      household: {members: [parent, child]}
+  output:
+    # 3,997.41 + 286.77 + 163.23 = 4,447.41.
+    medicaid_person_is_required_to_file: [true, true]
+
+- name: A dependent child whose incomes with cents add to a cent under the 2026 limit is not required to file.
+  # 26 U.S.C. 6012(a)(1)(A)(i): a return is excused only below the limited
+  # basic standard deduction, $3,997.41 + $450 = $4,447.41. The parent's
+  # $25,000 is above the 2026 single amount, $16,100.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000, tax_unit_role_input: HEAD}
+      child:
+        age: 17
+        employment_income: 3_997.41
+        taxable_interest_income: 286.77
+        dividend_income: 163.22
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    households:
+      household: {members: [parent, child]}
+  output:
+    # 3,997.41 + 286.77 + 163.22 = 4,447.40.
+    medicaid_person_is_required_to_file: [true, false]

@@ -428,3 +428,169 @@
   output:
     # IRC 152(d)(1)(B) and (D), Rev. Proc. 2023-34 section 3.24.
     is_qualifying_relative_dependent: [false, true, false, false]
+
+- name: Incomes with cents that add to exactly the exemption amount fail the income test.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      adult_child:
+        age: 25
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        employment_income: 4_161.34
+        taxable_interest_income: 249.82
+        dividend_income: 638.84
+    tax_units:
+      tax_unit:
+        members: [parent, adult_child]
+    households:
+      household:
+        members: [parent, adult_child]
+  output:
+    # 4,161.34 + 249.82 + 638.84 = 5,050.00. IRC 152(d)(1)(B): gross income must
+    # be "less than" the exemption amount, $5,050 for 2024.
+    is_qualifying_relative_dependent: [false, false]
+
+- name: Incomes with cents that add to a cent under the exemption amount pass the income test.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      adult_child:
+        age: 25
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        employment_income: 4_161.34
+        taxable_interest_income: 249.82
+        dividend_income: 638.83
+    tax_units:
+      tax_unit:
+        members: [parent, adult_child]
+    households:
+      household:
+        members: [parent, adult_child]
+  output:
+    # 4,161.34 + 249.82 + 638.83 = 5,049.99. IRC 152(d)(1)(B): gross income must
+    # be "less than" the exemption amount, $5,050 for 2024.
+    is_qualifying_relative_dependent: [false, true]
+
+- name: An unrelated person must live with the filer all year, and a relative need not.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      friend_all_year:
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+      friend_from_march:
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: false
+      friend_from_october:
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+      brother_living_elsewhere:
+        age: 70
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit:
+        members: [filer, friend_all_year, friend_from_march, friend_from_october, brother_living_elsewhere]
+  output:
+    # IRC 152(d)(2)(H) covers the friends and needs the same home "for the
+    # taxable year". IRC 152(d)(2)(B) covers the brother wherever he lives.
+    is_qualifying_relative_dependent: [false, true, false, false, true]
+
+- name: A relative or an unrelated person must get over half of their support from the filer.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother_40_percent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 8_000
+        care_and_support_costs: 20_000
+      father_60_percent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 12_000
+        care_and_support_costs: 20_000
+      friend_40_percent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        care_and_support_payments_from_tax_filer: 8_000
+        care_and_support_costs: 20_000
+    tax_units:
+      unit:
+        members: [filer, mother_40_percent, father_60_percent, friend_40_percent]
+  output:
+    # IRC 152(d)(1)(C): over half of 20,000 is more than 10,000.
+    is_qualifying_relative_dependent: [false, false, true, false]
+
+- name: One parent failing the support test leaves the other parent as before.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+      father:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_costs: 20_000
+    tax_units:
+      unit: {members: [filer, mother, father]}
+  output:
+    # The filer pays none of the father's 20,000. Nothing is entered for the
+    # mother, so her support test is met.
+    is_qualifying_relative_dependent: [false, true, false]
+
+- name: A multiple support agreement replaces the support test but no other test.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_claimed_under_multiple_support_agreement: true
+        care_and_support_payments_from_tax_filer: 8_000
+        care_and_support_costs: 20_000
+      father_at_income_limit:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_claimed_under_multiple_support_agreement: true
+        dependent_gross_income: 5_050
+      friend_from_october:
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_claimed_under_multiple_support_agreement: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, mother, father_at_income_limit, friend_from_october]}
+  output:
+    # IRC 152(d)(3) applies "for purposes of paragraph (1)(C)" alone. Gross
+    # income must still be less than $5,050 (Rev. Proc. 2023-34 section 3.24),
+    # and an unrelated person must still live with the filer all year.
+    is_qualifying_relative_dependent: [false, true, false, false]

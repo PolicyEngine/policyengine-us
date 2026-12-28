@@ -266,3 +266,49 @@
     # 47 U.S.C. 1752(a)(6): WIC is listed in (E). (A) adds the Lifeline lists,
     # which hold SSI for every household and TANF on Tribal land.
     is_acp_eligible: [true, true, true, false, false]
+
+- name: Family whose incomes with cents add to exactly 200% of FPG is eligible
+  period: 2023
+  input:
+    age: 40
+    employment_income: 28_023.88
+    taxable_interest_income: 303.99
+    dividend_income: 832.13
+    state_code: TX
+    lifeline: 0
+    snap: 0
+    head_start: false
+    fdpir: 0
+    tanf: 0
+    ebb: 0
+    medicaid_enrolled: false
+    pell_grant: 0
+    wic: 0
+    is_on_tribal_land: false
+  output:
+    # 28,023.88 + 303.99 + 832.13 = 29,160.00. The 2023 guideline for one person
+    # is $14,580, and 200% of it is $29,160.
+    is_acp_eligible: true
+
+- name: Family whose incomes with cents add to a cent above 200% of FPG is ineligible
+  period: 2023
+  input:
+    age: 40
+    employment_income: 28_023.88
+    taxable_interest_income: 303.99
+    dividend_income: 832.14
+    state_code: TX
+    lifeline: 0
+    snap: 0
+    head_start: false
+    fdpir: 0
+    tanf: 0
+    ebb: 0
+    medicaid_enrolled: false
+    pell_grant: 0
+    wic: 0
+    is_on_tribal_land: false
+  output:
+    # 28,023.88 + 303.99 + 832.14 = 29,160.01. The 2023 guideline for one person
+    # is $14,580, and 200% of it is $29,160.
+    is_acp_eligible: false

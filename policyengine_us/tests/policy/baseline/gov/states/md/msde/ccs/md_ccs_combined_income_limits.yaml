@@ -1,0 +1,72 @@
+# Limits reached when several people's incomes are added together.
+
+- name: Nine applicants with two earners qualify below the limit but not one cent above.
+  period: 2025-01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 70_000}
+      parent2: {age: 35, employment_income: 87_830.81}
+      child1: &child {age: 5}
+      child2: *child
+      child3: *child
+      child4: *child
+      child5: *child
+      child6: *child
+      child7: *child
+      parent3: {age: 35, employment_income: 70_000}
+      parent4: {age: 35, employment_income: 87_830.82}
+      child8: *child
+      child9: *child
+      child10: *child
+      child11: *child
+      child12: *child
+      child13: *child
+      child14: *child
+    spm_units:
+      below:
+        members: &below [parent1, parent2, child1, child2, child3, child4, child5, child6, child7]
+      above:
+        members: &above [parent3, parent4, child8, child9, child10, child11, child12, child13, child14]
+    households:
+      first: {members: *below, state_code: MD}
+      second: {members: *above, state_code: MD}
+  output:
+    # The size factor is 0.52 + 0.16 × 5 + 0.03 × 3 = 1.41.
+    # The initial limit is $149,249 × 1.41 × 0.75 = $157,830.8175 per year.
+    # $70,000 + $87,830.81 = $157,830.81 is under it. $157,830.82 exceeds it.
+    md_ccs_income_eligible: [true, false]
+
+- name: One 30 percent deduction covers self-employment and business sales together.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 76_000
+        self_employment_income: 12_000
+        long_term_capital_gains: 3_600
+      parent2: {age: 31, md_ccs_business_property_sale_proceeds: 18_000}
+      child1: {age: 3}
+      parent3:
+        age: 30
+        employment_income: 78_000
+        self_employment_income: 12_000
+        long_term_capital_gains: 3_600
+      parent4: {age: 31, md_ccs_business_property_sale_proceeds: 18_000}
+      child2: {age: 3}
+    spm_units:
+      below: {members: &below_three [parent1, parent2, child1]}
+      above: {members: &above_three [parent3, parent4, child2]}
+    households:
+      first: {members: *below_three, state_code: MD}
+      second: {members: *above_three, state_code: MD}
+  output:
+    # COMAR 13A.14.06.03F(8)(a)(i) deducts 30% from business income.
+    # The personal gain is excluded under 13A.14.06.02B(28)(c)(v).
+    # ($12,000 + $18,000) × 0.70 = $21,000 of business income counts.
+    # ($76,000 + $21,000) / 12 = $8,083.33 and ($78,000 + $21,000) / 12 = $8,250.
+    md_ccs_countable_income: [8_083.33, 8_250]
+    # The initial limit is $154,117 × 0.84 × 0.75 = $97,093.71 per year.
+    # $97,000 is below it and $99,000 is above it.
+    md_ccs_income_eligible: [true, false]

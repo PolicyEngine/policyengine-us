@@ -1,0 +1,181 @@
+# One parent and a child aged 5 in Pennsylvania, 2025. At $23,000 of wages the
+# head of household standard deduction ($23,625) leaves no regular tax. The
+# child care credit rate is 35% less 1 point for each $2,000 or part of it above
+# $15,000: 8,000 / 2,000 = 4 points, so 31%. With $3,000 of child care costs the
+# credit before the tax limit is 31% x 3,000 = $930, and with $2,000 it is 31% x
+# 2,000 = $620. The Child Tax Credit is $2,200, of which min(1,700, 15% x (23,000
+# - 2,500) = 3,075) = 1,700 can be refunded, leaving 500 that needs tax to
+# offset. Income is 23,000 / 20,440 = 112% of the poverty line, so the most this
+# family can repay for 2025 is $750 (Form 8962 instructions, Table 5, PDF page
+# 18); every repayment at $23,000 of wages below stays under it.
+
+- name: Case 1, a family whose only federal tax is a $100 repayment gets $100 of child care credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 23_000
+        is_tax_unit_head: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+        excess_advance_ptc_repayment: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # Form 1040 line 18: 0 + 100.
+    income_tax_before_credits: 100
+    cdcc_potential: 930
+    # Form 2441 Credit Limit Worksheet: 100 - 0 = 100.
+    cdcc_credit_limit: 100
+    cdcc: 100
+    # The credit uses all the tax: 100 - 100 = 0 (Form 1040 line 22).
+    income_tax_capped_non_refundable_credits: 100
+    income_tax_before_refundable_credits: 0
+    # Pennsylvania pays 100% of the credit before the federal tax limit to a
+    # filer who receives a federal credit.
+    pa_cdcc: 930
+
+- name: Case 2, the same family without a repayment has no tax to offset and gets no credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 23_000
+        is_tax_unit_head: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    excess_advance_ptc_repayment: 0
+    income_tax_before_credits: 0
+    cdcc_credit_limit: 0
+    cdcc: 0
+    income_tax_before_refundable_credits: 0
+    pa_cdcc: 0
+
+- name: Case 3, a repayment $1 below the child care credit still limits it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 23_000
+        is_tax_unit_head: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2_000
+        excess_advance_ptc_repayment: 619
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # 31% x 2,000.
+    cdcc_potential: 620
+    # min(620, 619).
+    cdcc: 619
+    income_tax_before_refundable_credits: 0
+
+- name: Case 4, a repayment above the child care credit leaves tax for the Child Tax Credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 23_000
+        is_tax_unit_head: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2_000
+        excess_advance_ptc_repayment: 700
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    income_tax_before_credits: 700
+    # The whole credit: 31% x 2,000 = 620 is below the 700 limit.
+    cdcc: 620
+    # Schedule 8812 Credit Limit Worksheet A: 700 - 620 = 80.
+    ctc_tax_liability_after_preceding_credits: 80
+    # The $500 nonrefundable part of the Child Tax Credit takes the last 80.
+    income_tax_capped_non_refundable_credits: 700
+    refundable_ctc: 1_700
+    income_tax_before_refundable_credits: 0
+
+- name: Case 5, a family with enough regular tax keeps the same credits and pays the repayment.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80_000
+        is_tax_unit_head: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+        excess_advance_ptc_repayment: 500
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # Taxable income 80,000 - 23,625 = 56,375. Tax: 10% x 17,000 = 1,700, and
+    # 12% x (56,375 - 17,000 = 39,375) = 4,725: 6,425. Plus 500 = 6,925.
+    income_tax_before_surtax: 6_425
+    income_tax_before_credits: 6_925
+    # 20% x 3,000, as without the repayment.
+    cdcc: 600
+    # 6,925 - 600 - 2,200 = 4,125, which is 500 more than the 3,625 without it.
+    income_tax_before_refundable_credits: 4_125
+
+- name: Case 6, income tax net of the credit counts the advance payments that were repaid.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    # 2,000 of other tax and the 300 repayment.
+    income_tax: 2_300
+    assigned_aca_ptc: 1_000
+    excess_advance_ptc_repayment: 300
+  output:
+    # 2,300 - (1,000 + 300), the same as 2,000 - 1,000 without a repayment.
+    income_tax_excluding_ptc: 1_000
