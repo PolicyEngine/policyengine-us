@@ -1,0 +1,1 @@
+Corrected Louisiana FITAP grants for families receiving SSI. In 2026, a parent on SSI with $200 monthly Social Security and one child gets $2,928 a year. With two children and $500 monthly child support reported by the parent on SSI, the family gets $0 a year. A parent whose only child receives SSI gets $0 a year unless a pregnancy qualifies.
