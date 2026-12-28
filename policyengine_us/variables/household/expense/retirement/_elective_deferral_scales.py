@@ -13,6 +13,12 @@ def reaches_regular_limit(traditional, roth, regular_limit):
     return cents >= np.rint(regular_limit * 100)
 
 
+def _room_per_dollar(room, amount):
+    """The share of an amount that the room covers, also below one dollar."""
+    asked = amount > 0
+    return where(asked, room / where(asked, amount, 1), 1)
+
+
 def elective_deferral_scales(
     person, period, parameters, allowance, *, use_actual=False
 ):
@@ -28,8 +34,8 @@ def elective_deferral_scales(
     shared = supplied_amount(person, "elective_deferral_contribution_scale", period)
     if shared is None:
         # Only 403(b) deferrals can use the long-service increase.
-        combined = (limit + allowance) / max_((t401 + r401) + (t403 + r403), 1)
-        shared = min_(min_(combined, limit / max_(t401 + r401, 1)), 1)
+        combined = _room_per_dollar(limit + allowance, (t401 + r401) + (t403 + r403))
+        shared = min_(min_(combined, _room_per_dollar(limit, t401 + r401)), 1)
 
     # Both coverage flags are false before the Roth requirement starts.
     covered_401 = person("k401_roth_catch_up_required", period)
@@ -42,8 +48,8 @@ def elective_deferral_scales(
     pretax = min_(
         shared,
         min_(
-            pretax_limit / max_(capped_401 + capped_403, 1),
-            regular / max_(capped_401, 1),
+            _room_per_dollar(pretax_limit, capped_401 + capped_403),
+            _room_per_dollar(regular, capped_401),
         ),
     )
 
