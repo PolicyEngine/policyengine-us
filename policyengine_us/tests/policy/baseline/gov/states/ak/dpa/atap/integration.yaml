@@ -712,3 +712,41 @@
     households: *ak_home
   output:
     ak_atap: 633.61
+
+- name: A gap in monthly payments without an earnings count keeps the applicant deduction
+  period: 2026-02
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: *worker
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: &payment_gap {2026-01: true, 2026-02: false, 2026-03: true}
+    households: *ak_home
+  output:
+    # ($1,908 - ($800 - $90)) x $821 / $1,908 = $515.49.
+    ak_atap: 515.49
+
+- name: A count of sixty months changes only the reporting family's grant during a gap
+  period: 2026-02
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: *worker
+      child: *school_child
+      other: {<<: *worker, ak_atap_prior_earnings_months: {2026-02: 60}}
+      dependent: *school_child
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: *payment_gap}
+      second: {members: [other, dependent], receives_tanf: *payment_gap}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [other, dependent]}
+    households:
+      <<: *ak_home
+      second: {members: [other, dependent], state_code: {2025: AK, 2026: AK}}
+  output:
+    # After 60 months, ($1,908 - ($800 - $150)) x $821 / $1,908 = $541.31.
+    ak_atap: [515.49, 541.31]

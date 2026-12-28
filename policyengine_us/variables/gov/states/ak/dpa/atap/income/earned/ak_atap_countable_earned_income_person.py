@@ -21,6 +21,13 @@ class ak_atap_countable_earned_income_person(Variable):
             established_months >= 0, established_months, history_months
         )
 
+        # During a reported break in unit payments, keep the applicant
+        # deduction unless the worker's earnings count establishes a tier.
+        if (recent_receipt & (established_months < 0)).any():
+            recent_receipt = recent_receipt & (
+                (established_months >= 0) | ~_receipt_gap(person, period)
+            )
+
         # Under 7 AAC 45.480(a)(1)(B), the $90 deduction tests need
         # after four months without payment. For an enrolled family's
         # grant, subsection (b) uses $150 plus the percentage.
@@ -42,6 +49,27 @@ class ak_atap_countable_earned_income_person(Variable):
         initial = max_(gross_earned - p.deductions.initial_work_deduction, 0)
         after_flat = max_(gross_earned - p.work_incentive.flat, 0)
         return where(use_incentive, after_flat - after_flat * rate, initial)
+
+
+def _receipt_gap(person, period):
+    # An unpaid month between payments differs from a record that ends
+    # with nonreceipt. Check reported payments on both sides per unit.
+    simulation = person.simulation
+    months = simulation.get_holder("receives_tanf").get_input_periods(
+        simulation.branch_name
+    )
+    before = person.filled_array(False)
+    after = person.filled_array(False)
+    if period not in months:
+        return before
+    for month in months:
+        if month.unit != MONTH or month.size != 1:
+            continue
+        if month.start < period.start:
+            before |= person.spm_unit("receives_tanf", month)
+        elif month.start > period.start:
+            after |= person.spm_unit("receives_tanf", month)
+    return before & ~person.spm_unit("receives_tanf", period) & after
 
 
 def _prior_input_months(person, period, variable):
