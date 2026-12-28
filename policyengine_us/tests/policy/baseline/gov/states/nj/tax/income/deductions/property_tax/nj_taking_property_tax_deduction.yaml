@@ -385,3 +385,164 @@
   output:
     nj_ctc_qualifying_children: 0
     nj_taking_property_tax_deduction: false
+
+- name: Two-child renter keeps the property credit in 2017
+  # 34,500 - 1,000 - 2 x 1,500 = 30,500. Rent x 18% gives a 1,800 deduction.
+  # Tax at 1.75% above 20,000 is 463.75 before and 432.25 after deduction.
+  # No NJ care credit yet. 31.50 < 50, so 463.75 - 50 - 774.45 = -360.70.
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &two_child_renter
+    people:
+      parent:
+        age: 32
+        employment_income: 34_500
+        rent: 10_000
+      younger:
+        age: 3
+      older:
+        age: 5
+    families:
+      family:
+        members: [parent, younger, older]
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        childcare_expenses: 6_000
+    households:
+      household:
+        members: [parent, younger, older]
+        state_code: NJ
+  output:
+    cdcc: 1_300
+    nj_cdcc: 0
+    nj_taking_property_tax_deduction: false
+    nj_property_tax_credit: 50
+    nj_income_tax: -360.70
+
+- name: Two-child renter keeps the property credit in 2018
+  # 34,500 - 1,000 - 2 x 1,500 = 30,500. Rent x 18% gives a 1,800 deduction.
+  # Tax at 1.75% above 20,000 is 463.75 before and 432.25 after deduction.
+  # Care credit is 30% x 1,500 = 450 or 40% x 1,500 = 600, usable up to
+  # 432.25. The deduction leaves zero, the credit leaves 13.75 - 50.
+  # 13.75 - 50 - 880.64 NJ EITC = -916.89.
+  period: 2018
+  absolute_error_margin: 0.01
+  input: *two_child_renter
+  output:
+    cdcc: 1_500
+    nj_cdcc: 450
+    nj_taking_property_tax_deduction: false
+    nj_property_tax_credit: 50
+    nj_income_tax: -916.89
+
+- name: Two-child renter keeps the property credit in 2019
+  # 34,500 - 1,000 - 2 x 1,500 = 30,500. Rent x 18% gives a 1,800 deduction.
+  # Tax at 1.75% above 20,000 is 463.75 before and 432.25 after deduction.
+  # Care credit is 30% x 1,500 = 450 or 40% x 1,500 = 600, usable up to
+  # 432.25. The deduction leaves zero, the credit leaves 13.75 - 50.
+  # 13.75 - 50 - 1,002.31 NJ EITC = -1,038.56.
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *two_child_renter
+  output:
+    cdcc: 1_500
+    nj_cdcc: 450
+    nj_taking_property_tax_deduction: false
+    nj_property_tax_credit: 50
+    nj_income_tax: -1_038.56
+
+- name: Two-child renter keeps the property credit in 2020
+  # 34,500 - 1,000 - 2 x 1,500 = 30,500. Rent x 18% gives a 1,800 deduction.
+  # Tax at 1.75% above 20,000 is 463.75 before and 432.25 after deduction.
+  # Care credit is 30% x 1,500 = 450 or 40% x 1,500 = 600, usable up to
+  # 432.25. The deduction leaves zero, the credit leaves 13.75 - 50.
+  # 13.75 - 50 - 1,090.08 NJ EITC = -1,126.33.
+  period: 2020
+  absolute_error_margin: 0.01
+  input: *two_child_renter
+  output:
+    cdcc: 1_500
+    nj_cdcc: 450
+    nj_taking_property_tax_deduction: false
+    nj_property_tax_credit: 50
+    nj_income_tax: -1_126.33
+
+- name: Federal care credit alone does not affect the 2017 choice
+  # 1,800 x 1.75% = 31.50 < 50 before the state credit began.
+  period: 2017
+  input: &care_credit_choice
+    state_code: NJ
+    filing_status: SINGLE
+    nj_property_tax_deduction_eligible: true
+    nj_taxable_income_before_property_tax_deduction: 30_500
+    nj_potential_property_tax_deduction: 1_800
+    cdcc: 1_500
+    count_cdcc_eligible: 2
+  output:
+    nj_taking_property_tax_deduction: false
+
+- name: Nonrefundable care credit leaves only $13.75 to save in 2020
+  # 463.75 - 450 = 13.75 versus max(432.25 - 600, 0) = 0.
+  period: 2020
+  input: *care_credit_choice
+  output:
+    nj_taking_property_tax_deduction: false
+
+- name: Refundable care credit favors the deduction in 2021
+  # 31.50 + (50% - 40%) x 1,500 = 181.50 > 50.
+  period: 2021
+  input: *care_credit_choice
+  output:
+    nj_taking_property_tax_deduction: true
+
+- name: One-child renter uses the full care credit increase in 2020
+  # 33,000 - 2,500 = 30,500. Rent x 18% = 1,800. Federal credit = 26% x 3,000.
+  # Before EITC the credit costs 463.75 - 30% x 780 - 50 = 179.75.
+  # The deduction costs 432.25 - 40% x 780 = 120.25.
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 32
+        employment_income: 33_000
+        rent: 10_000
+      child:
+        age: 3
+    families:
+      family:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: 3_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    cdcc: 780
+    nj_taking_property_tax_deduction: true
+    nj_cdcc: 312
+    nj_property_tax_credit: 0
+
+- name: One qualifying person limits both care credits to $500 in 2020
+  # 10% and 20% of 5,000 give 500 and 1,000 before the 500 cap.
+  # Only the tax saving counts, 600 x 5.525% = 33.15 < 50.
+  period: 2020
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_property_tax_deduction_eligible: true
+    nj_taxable_income_before_property_tax_deduction: 50_500
+    nj_potential_property_tax_deduction: 600
+    cdcc: 5_000
+    count_cdcc_eligible: 1
+  output:
+    nj_taking_property_tax_deduction: false
