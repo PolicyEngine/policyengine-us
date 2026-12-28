@@ -1,0 +1,1 @@
+Restore Marin County General Relief, up to $387 a month for one person or $636 for a married couple, for eligible applicants who live with an unmarried partner, parent or housemate receiving CAPI in a separate case, and pay the couple amount only to two eligible applicants who are married to each other.
