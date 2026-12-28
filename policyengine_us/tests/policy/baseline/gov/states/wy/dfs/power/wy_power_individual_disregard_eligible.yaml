@@ -185,8 +185,8 @@
     households:
       home: {members: [adult, worker, child], state_code: WY}
   output:
-    # 11,046 - 12 * (1,600 - 1,200) on the default schedule.
-    wy_power: 6246
+    # §506 and code M: 6 * (620 + 646) - 12 * (1,000 + 600 - 1,200) = 2,796.
+    wy_power: 2_796
 
 - name: A student's parent link leaves unrelated unmarried workers independent.
   period: 2026
@@ -345,3 +345,74 @@
   output:
     # 6 * (902 + 939) - 12 * (600 - 600) = 11,046.
     wy_power: 11_046
+
+- name: A young parent's age and shelter schedule affect only their own POWER unit.
+  period: 2026
+  input:
+    people:
+      minor_grand: {age: 42, person_id: 1, employment_income_before_lsr: 0}
+      minor: {age: 17, parent_1_id: 1, person_id: 2, employment_income_before_lsr: 3000}
+      minor_baby: {age: 1, parent_2_id: 2}
+      lower_grand: {age: 42, person_id: 1, employment_income_before_lsr: 1200}
+      lower: {age: 17, parent_1_id: 1, person_id: 2, employment_income_before_lsr: 1200}
+      lower_baby: {age: 1, parent_2_id: 2}
+      student_grand: {age: 42, person_id: 1, employment_income_before_lsr: 1200}
+      student: {age: 18, parent_1_id: 1, person_id: 2, employment_income_before_lsr: 600, is_in_secondary_school: true, rent: 9600}
+      student_baby: {age: 1, parent_2_id: 2}
+      disqualified_grand: {age: 42, person_id: 1, employment_income_before_lsr: 1200}
+      disqualified: {age: 18, parent_1_id: 1, person_id: 2, employment_income_before_lsr: 600, is_in_secondary_school: true}
+      disqualified_baby: {age: 1, parent_2_id: 2}
+      adult_grand: {age: 42, person_id: 1, employment_income_before_lsr: 1200}
+      adult: {age: 19, parent_1_id: 1, person_id: 2, employment_income_before_lsr: 600}
+      adult_baby: {age: 1, parent_2_id: 2}
+      missing_grand: {age: 42, person_id: 1, employment_income_before_lsr: 0}
+      missing: {age: 17, parent_1_id: 1, person_id: 2, employment_income_before_lsr: 3000}
+      missing_baby: {age: 1}
+      zero_grand: {age: 42, person_id: 1, employment_income_before_lsr: 0}
+      zero: {age: 17, parent_1_id: 1, person_id: 2, employment_income_before_lsr: 3000, own_children_in_household: 0}
+      zero_baby: {age: 1, parent_2_id: 0}
+      pupil_grand: {age: 42, person_id: 1, employment_income_before_lsr: 1200}
+      pupil: {age: 18, parent_1_id: 1, person_id: 2, employment_income_before_lsr: 600, is_in_secondary_school: true}
+    tax_units:
+      minor_grand: {members: [minor_grand]}
+      minor: {members: [minor, minor_baby]}
+      lower_grand: {members: [lower_grand]}
+      lower: {members: [lower, lower_baby]}
+      student_grand: {members: [student_grand]}
+      student: {members: [student, student_baby]}
+      disqualified_grand: {members: [disqualified_grand]}
+      disqualified: {members: [disqualified, disqualified_baby]}
+      adult_grand: {members: [adult_grand]}
+      adult: {members: [adult, adult_baby]}
+      missing_grand: {members: [missing_grand]}
+      missing: {members: [missing, missing_baby]}
+      zero_grand: {members: [zero_grand]}
+      zero: {members: [zero, zero_baby]}
+      pupil_grand: {members: [pupil_grand]}
+      pupil: {members: [pupil]}
+    spm_units:
+      minor: {members: [minor_grand, minor, minor_baby]}
+      lower: {members: [lower_grand, lower, lower_baby], wy_power_shelter_qualified: false}
+      student: {members: [student_grand, student, student_baby]}
+      disqualified: {members: [disqualified_grand, disqualified, disqualified_baby], wy_power_shelter_qualified: false}
+      adult: {members: [adult_grand, adult, adult_baby]}
+      missing: {members: [missing_grand, missing, missing_baby]}
+      zero: {members: [zero_grand, zero, zero_baby]}
+      pupil: {members: [pupil_grand, pupil]}
+    households:
+      minor: {members: [minor_grand, minor, minor_baby], state_code: WY}
+      lower: {members: [lower_grand, lower, lower_baby], state_code: WY}
+      student: {members: [student_grand, student, student_baby], state_code: WY}
+      disqualified: {members: [disqualified_grand, disqualified, disqualified_baby], state_code: WY}
+      adult: {members: [adult_grand, adult, adult_baby], state_code: WY}
+      missing: {members: [missing_grand, missing, missing_baby], state_code: WY}
+      zero: {members: [zero_grand, zero, zero_baby], state_code: WY}
+      pupil: {members: [pupil_grand, pupil], state_code: WY}
+  output:
+    # Each worker earns below $600 monthly. Code M retains three people
+    # at 17, 6 * (620 + 646) = 7,596. At 18 and 19 only two remain,
+    # 6 * (847 + 882) = 10,374 or 6 * (541 + 563) = 6,624 without shelter.
+    # Missing and zero IDs leave three on 6 * (902 + 939) = 11,046.
+    # The pupil without a baby remains with the adult on the two-person rate.
+    wy_power_countable_income: [0, 0, 0, 0, 0, 0, 0, 0]
+    wy_power: [7_596, 7_596, 10_374, 6_624, 10_374, 11_046, 11_046, 10_374]
