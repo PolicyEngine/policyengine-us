@@ -16,7 +16,7 @@ from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny
 )
 
 
-def ny_pre_arpa_federal_eitc(tax_unit, period):
+def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
     """The federal credit under pre-ARPA (2020) rules, which New York and New
     York City use for tax year 2021 (IT-215 line 10)."""
     simulation = tax_unit.simulation
@@ -31,8 +31,7 @@ def ny_pre_arpa_federal_eitc(tax_unit, period):
         # IT-215-I, caution for lines 6 and 8: elected earnings bypass
         # Worksheet A. Compare federal credits before the branch changes
         # AGI, earnings and the applicable federal rules.
-        parameters = simulation.tax_benefit_system.parameters(period)
-        election_year = parameters.gov.irs.credits.eitc.election_year
+        election_year = parameters(period).gov.irs.credits.eitc.election_year
         current = tax_unit("eitc_earned_income", period)
         prior = election_earnings(tax_unit, period, election_year)
         maximum = tax_unit("eitc_maximum", period)
@@ -94,7 +93,7 @@ class ny_eitc(Variable):
             # ARPA (March 11, 2021) expanded the federal EITC but NY
             # does not conform. Recompute the federal EITC with
             # pre-ARPA (2020) parameter values.
-            federal_eitc = ny_pre_arpa_federal_eitc(tax_unit, period)
+            federal_eitc = ny_pre_arpa_federal_eitc(tax_unit, period, parameters)
         else:
             # IT-215: the federal credit recomputed with recomputed federal
             # AGI (IT-201 line 19a) when it differs from federal AGI.
