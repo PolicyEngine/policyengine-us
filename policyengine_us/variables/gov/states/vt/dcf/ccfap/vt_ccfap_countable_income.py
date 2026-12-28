@@ -15,10 +15,6 @@ class vt_ccfap_countable_income(Variable):
         "https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1110-Income-Eligibility-and-Household-Size.pdf#page=3",
     )
 
-    def formula(spm_unit, period, parameters):
-        sources = parameters(period).gov.states.vt.dcf.ccfap.income.sources
-        return add(spm_unit, period, sources)
-
     def formula_2009_02_01(spm_unit, period, parameters):
         # Model February using the regulation in effect from February 9.
         date = max(period.start, instant("2009-02-09"))
