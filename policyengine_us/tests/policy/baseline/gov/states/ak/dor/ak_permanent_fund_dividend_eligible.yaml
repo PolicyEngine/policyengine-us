@@ -777,3 +777,37 @@
   output:
     ak_permanent_fund_dividend: [0, 0, 0, 1_000]
     ak_energy_relief: [0, 0, 0, 200]
+
+- name: Two homes that enter their state only by FIPS code
+  period: 2026
+  # AS 43.23.005(a)(3). Washington (53) in 2025 pays 0 + 0.
+  # Alaska (2) in both years pays 1,000 + 200.
+  input:
+    people: {mover: {age: 40}, long_term: {age: 40}}
+    households:
+      moved: {members: [mover], state_fips: {2025: 53, 2026: 2}}
+      stayed: {members: [long_term], state_fips: {2025: 2, 2026: 2}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]
+
+- name: Two people who enter the qualifying-year state as a string
+  period: 2026
+  # AS 43.23.005(a)(3). Washington in 2025 pays 0 + 0. Alaska pays 1,000 + 200.
+  input:
+    age: [40, 40]
+    state_code: {2026: [AK, AK]}
+    state_code_str: {2025: [WA, AK]}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]
+
+- name: An Alaskan who enters only the Alaska flag
+  period: 2026
+  # AS 43.23.005(a)(2). No other history is known, so the payment is 1,000 + 200.
+  input:
+    age: 40
+    AK: true
+  output:
+    ak_permanent_fund_dividend: 1_000
+    ak_energy_relief: 200
