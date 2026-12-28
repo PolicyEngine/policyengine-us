@@ -854,6 +854,7 @@
     pension_income: 30450.01
     sc_ccap_is_new_applicant:
       2026-10: true
+      2026-11: false
   output:
     sc_ccap_child_income_eligible:
       2026-10: false
