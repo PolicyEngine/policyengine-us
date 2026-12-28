@@ -1,1 +1,0 @@
-Clarify that ny_drive_clean_vehicle_cost is the manufacturer's suggested base price before options and delivery, and add ny_drive_clean_purchased_after_june_30_2021 so 2021 vehicle purchases after June 30 use the July 1, 2021 New York Drive Clean rebate amounts and base price limit.

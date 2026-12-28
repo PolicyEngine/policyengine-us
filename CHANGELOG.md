@@ -1,3 +1,37 @@
+## [2.292.1] - 2026-12-28
+
+### Fixed
+
+- Update separate CHIP benefits with fiscal 2025 spending and enrollment and grow later prices with CMS projections of CHIP spending per enrollee.
+  Kentucky and Oregon retain their fiscal 2024 prices with CMS growth because their fiscal 2025 counts were only 152 and 452 children, respectively.
+  After CMS projections end in 2034, prices grow at the rate the model assumes for health spending per person.
+- Corrected how Colorado Works counts current child support for eligibility, including the six-month average above $500 at renewal, and excluded child support from cash grants.
+- Corrected Delaware TANF child wage exclusions, per-earner work deductions, time-limited earnings disregards, and income eligibility limits.
+- Require a qualifying caretaker or child-specific need for North Carolina child care assistance. Apply voucher rates and fee waivers to the care each child qualifies for. Continue care through certification after in-home Child Protective Services referrals close and during qualifying seasonal work interruptions.
+- New Hampshire FANF leaves out the wages of a dependent child who is a full-time student, counts the SSI of a parent including an identified minor parent without a relative at least 12 years older in the same household, subtracts court-ordered support paid, and treats a family with aid in the last six months as a recipient. The SSI of a relative who is not the parent stays out where the child’s parent IDs, the parent’s count of own children or the grandparent input shows it. Where nothing is entered, the only adult or married couple of a fitting age counts as the parents, so the aid for a child raised by another relative on SSI can be up to $8,520 a year too low until that is entered. For a child of 16 or 17 who has left school, enter `is_in_k12_school` as false, and leave out support that is paid without a court order: otherwise the aid can be up to $12,984 a year too high for a family of two.
+- Added Utah child care assistance inputs for monthly pay records, three months of business records, and the split of weekly hours between a job and a business. Where they are entered, the minimum wage is tested with these records, and for each kind of work apart if the split is entered.
+- Apply Virginia TANF's $120 part-time dependent care cap using the payer's employment schedule and each dependent's qualifying care costs.
+  Each child or incapacitated adult has a separate limit of $120 a month when the payer works part time.
+  A household with both full-time and part-time workers keeps the full-time limits until `va_tanf_dependent_care_payer_id` identifies the payer.
+  A child claimed elsewhere counts once the child's costs and the payer's hours are known.
+  Entering costs for only some months or children can change the grant, so enter them for every month and child. In the 2026 infant examples, a blank December bill changes it by $176.
+  In 2026, use `own_children_in_household` to distinguish a working grown daughter from a spouse on the same return, a $660 annual difference in the Arlington example.
+- Oklahoma TANF now counts a full-time student's wages when the student is the parent in a separate case. In 2026, a 17-year-old earning $600 a month at 15 hours a week with a one-year-old child, both claimed by the grandmother in another case, receives $0 instead of $2,460 a year.
+- Fixed Idaho TAFI eligibility for child-only applications and minor parents from July 2021, and for households with foster care payments or AABD cash from July 2026.
+- Clarify that ny_drive_clean_vehicle_cost is the manufacturer's suggested base price before options and delivery, and add ny_drive_clean_purchased_after_june_30_2021 so 2021 vehicle purchases after June 30 use the July 1, 2021 New York Drive Clean rebate amounts and base price limit.
+- Fix missing tax-unit roles for children whose pay ended or whose residence or support rules out dependency.
+  Only under 18 does a later zero end earlier pay, and not on a joint return with fewer than two adults who aren't dependents. Neither a joint return with a dependent adult nor living together identifies a spouse under 18. Enter the head, the spouse and each dependent.
+
+  Two examples need explicit entries. For a self-supporting child after wages end, enter `is_tax_unit_dependent: false` to avoid $6,169 too little tax in 2027. For an unrelated part-year resident with $12,000 of survivor benefits, enter a separate tax unit to avoid $2,448 too much instead of $500 too little in 2025.
+- Use entered Marketplace premiums to identify coverage months after family Medicaid when the month counts match. A Texas parent with two children earning $33,000 in 2025 gets $6,600 instead of $4,200 for July through December. Restore regular federal Medicaid matching rates for fiscal years 2015 through 2017. For a DC caretaker in 2017, the District pays $1,791.89 instead of $5,972.96 and the federal government pays $4,181.07.
+- Washington's senior and disabled property tax exemption now adds back deducted losses and early withdrawal penalties and counts dependent claimants and reported spouses or domestic partners. Texas Lifeline now recognizes qualifying preschool lunches and reported free lunch approvals, worth $42 a year.
+- WIC now counts pregnancies entered by month from 2015 onward. A single entry runs through month nine unless an earlier end is entered.
+- Mississippi TANF now excludes identified stepparents in settled cases and counts their trial budget surplus once in each income test. This corrects eight regression cases: the child of a mother on SSI with and without support, the minimum payment, a stepfather with an adult dependent, student wages, a minor mother's wages, a minor mother named as payee, support paid to a mother, and a stepfather working full time. For the 2024 examples the annual grant falls from $385 to $176 with one child and from $976 to $833 with twins.
+- Count pensions, military retirement income, retirement distributions, positive rental income, interest and dividends for Alameda County General Assistance. Exclude SSI and state supplement recipients and their income. Give each adult or married couple in a home a grant, income test and property limit of their own.
+- Cap Massachusetts Child Care Financial Assistance family fees at 7% of income, before support paid is deducted, from July 2024. Apply the October 2026 fee brackets, exempt families at or below their federal poverty guideline, and charge families larger than twelve only on income above their own guideline.
+- Fix Virginia TANF eligibility for a parent and child in their own SPM unit when an unrelated housemate claims them both as tax dependents.
+
+
 ## [2.292.0] - 2026-12-28
 
 ### Added
