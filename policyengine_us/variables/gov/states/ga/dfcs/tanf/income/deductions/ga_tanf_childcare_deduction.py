@@ -34,11 +34,17 @@ class ga_tanf_childcare_deduction(Variable):
         # A child who files a return is claimed elsewhere, not a dependent on
         # that return. Count the child only with a charge of their own: a
         # family total doesn't show care for a teenager who files.
+        # A minor heading a return with a dependent child may be paying
+        # for that child's care. Leave the bill pooled even without parent IDs.
+        filing_with_child = person("is_tax_unit_head", year) & person.tax_unit.any(
+            dependent & ~adult
+        )
         claimed_child = (
             person("claimed_as_dependent_on_another_return", year)
             & reports_childcare_charge(person, year)
             & (charges > 0)
             & ~person("is_parent", year)
+            & ~filing_with_child
         )
         minor = (dependent | claimed_child) & ~adult
         incapacitated_adult = adult & person(

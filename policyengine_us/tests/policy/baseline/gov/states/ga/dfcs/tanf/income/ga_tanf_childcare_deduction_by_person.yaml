@@ -840,3 +840,57 @@
     # Neither parent worked, so the shared child and the first parent stay out.
     ga_tanf_is_assistance_unit_member: [false, false, true, true]
     ga_tanf: 235
+
+- name: A minor filing with a baby can pay for care while a child filing alone has a separate bill
+  period: 2026-01
+  input:
+    people:
+      grandmother: &earner
+        age: 45
+        employment_income_before_lsr: 9_000
+        is_tax_unit_head: true
+        is_tax_unit_dependent: false
+      daughter:
+        age: 17
+        employment_income_before_lsr: 0
+        is_tax_unit_head: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+        pre_subsidy_childcare_expenses: 2_400
+      baby: {age: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      parent: *earner
+      younger:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_100
+      older:
+        age: 9
+        is_tax_unit_head: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+        pre_subsidy_childcare_expenses: 2_100
+    tax_units:
+      grandmother_return: {members: [grandmother]}
+      mother_return: {members: [daughter, baby]}
+      parent_return: {members: [parent, younger]}
+      child_return: {members: [older]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [daughter]}
+      m3: {members: [baby]}
+      m4: {members: [parent]}
+      m5: {members: [younger]}
+      m6: {members: [older]}
+    spm_units:
+      first: {members: &generations [grandmother, daughter, baby], child_care_subsidies: 0, is_tanf_enrolled: true}
+      second: {members: &siblings [parent, younger, older], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households:
+      h1: {members: *generations, state_code: GA}
+      h2: {members: *siblings, state_code: GA}
+  output:
+    ga_tanf_assistance_unit_size: [3, 3]
+    ga_tanf_childcare_deduction: [200, 350]
+    # PAMMS 1605, 1615 and Appendix A. The baby's $200 limit gives
+    # $424 - ($750 - $250 - $200) = $124. Two $175 bills give $274.
+    ga_tanf: [124, 274]
