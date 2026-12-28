@@ -1,3 +1,17 @@
+## [2.292.3] - 2026-12-28
+
+### Fixed
+
+- Applied higher Medicare Savings Program income limits in Connecticut, the District of Columbia, Indiana, Maine, Massachusetts, New York (QMB only), Rhode Island, Vermont and Washington. People newly covered by QMB or SLMB can lose medically needy Medicaid if they needed the Part B premium to meet their spend-down. Wider QI limits preserve that expense for Medicaid, although the model can still credit the premium ($2,434.80 in 2026) to someone excluded from QI by Medicaid.
+
+
+## [2.292.2] - 2026-12-28
+
+### Fixed
+
+- California now allows the Foster Youth Tax Credit only when the return receives a positive California Earned Income Tax Credit.
+
+
 ## [2.292.1] - 2026-12-28
 
 ### Fixed
