@@ -20,8 +20,10 @@ class ca_itemizes(Variable):
         entry = tax_unit("ca_separate_return", period)
         methods = entry.possible_values
         return select(
-            [separate & (entry == methods.PARTNER_ITEMIZES),
-             separate & (entry == methods.PARTNER_TAKES_STANDARD)],
+            [
+                separate & (entry == methods.PARTNER_ITEMIZES),
+                separate & (entry == methods.PARTNER_TAKES_STANDARD),
+            ],
             [True, False],
             default=itemized > standard,
         )

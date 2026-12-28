@@ -65,7 +65,9 @@ class ca_yctc(Variable):
         limits = parameters(period).gov.irs.ald.loss.capital.max
         gain = filer_schedule_d_lines(tax_unit, period).line_16
         difference = max_(-limits.SEPARATE, gain) - max_(-limits[federal], gain)
-        limited_capital_gains = limited_capital_gains + where(recalculated, difference, 0)
+        limited_capital_gains = limited_capital_gains + where(
+            recalculated, difference, 0
+        )
         total_income = (
             tax_unit("ca_agi", period) - limited_capital_gains + unlimited_capital_gains
         )
