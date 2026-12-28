@@ -22,7 +22,7 @@ class sc_ccap_copay(Variable):
         monthly_income = spm_unit("sc_ccap_countable_income", period)
         tier_count = len(p.smi_tier_ratios.thresholds)
 
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("sc_ccap_family_size", period)
         max_size = int(p.max_family_size)
         fee_scale_size = min_(size, max_size)
 

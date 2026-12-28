@@ -15,6 +15,9 @@ class sc_ccap_activity_eligible(Variable):
         p = parameters(period).gov.states.sc.dss.ccap.eligibility
         person = spm_unit.members
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        if period.start.year >= 2025:
+            outside = person("sc_ccap_is_outside_family", period.this_year)
+            is_head_or_spouse = is_head_or_spouse & ~outside
         hours_worked = person("weekly_hours_worked", period.this_year)
         meets_work_requirement = hours_worked >= p.activity_hours
         is_student = person("is_full_time_student", period.this_year)
