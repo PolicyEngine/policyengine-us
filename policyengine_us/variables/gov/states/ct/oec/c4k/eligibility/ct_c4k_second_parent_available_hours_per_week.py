@@ -12,7 +12,8 @@ class ct_c4k_second_parent_available_hours_per_week(Variable):
     documentation = (
         "Enter only the requested weekly care hours that overlap with hours "
         "when the applicant's spouse or the child's other parent lives with "
-        "the child and is available and capable of providing care."
+        "the child and is available and capable of providing care. The entry "
+        "counts only with the child's childcare_hours_per_week."
     )
 
     def formula(person, period, parameters):

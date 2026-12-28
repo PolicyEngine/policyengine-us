@@ -27,8 +27,9 @@ class ct_c4k_eligible_child(Variable):
             "ct_c4k_second_parent_available_hours_per_week", period
         )
         requested_hours = person("childcare_hours_per_week", period.this_year)
+        # Without requested hours, available hours can't show that all are covered.
         covers_all_hours = full_availability | (
-            (available_hours > 0) & (available_hours >= requested_hours)
+            (requested_hours > 0) & (available_hours >= requested_hours)
         )
         preserve_care = person("ct_c4k_preserve_certified_care", period)
         second_parent_blocks_care = covers_all_hours & ~preserve_care
