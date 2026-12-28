@@ -15,7 +15,10 @@ class filer_tax_exempt_social_security(Variable):
         "filers' amount directly."
     )
     definition_period = YEAR
-    reference = "https://www.irs.gov/pub/irs-prior/p915--2025.pdf#page=5"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/26/86",
+        "https://www.irs.gov/pub/irs-prior/p915--2025.pdf#page=5",
+    )
 
     def formula(tax_unit, period, parameters):
         total_name = "tax_exempt_social_security"

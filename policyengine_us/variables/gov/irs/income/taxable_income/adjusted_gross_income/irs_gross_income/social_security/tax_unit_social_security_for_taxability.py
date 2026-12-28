@@ -12,6 +12,7 @@ class tax_unit_social_security_for_taxability(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.law.cornell.edu/uscode/text/26/86",
         "https://www.irs.gov/pub/irs-prior/p915--2025.pdf#page=5",
         "https://www.irs.gov/faqs/social-security-income",
     )
