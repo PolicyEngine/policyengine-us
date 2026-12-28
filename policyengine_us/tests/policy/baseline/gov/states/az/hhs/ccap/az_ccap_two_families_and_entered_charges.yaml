@@ -764,3 +764,107 @@
   output:
     # 12 x 830 for one paid child and 12 x 3 x 830 for three sharing a bill.
     az_ccap: [9960, 29880]
+
+- name: No parent links to resolve two applications
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, employment_income: 10000, weekly_hours_worked_before_lsr: 35}
+      second: {age: 35, employment_income: 10000, weekly_hours_worked_before_lsr: 35}
+      child1: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 4800}
+      child2: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 4800}
+      child3: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 4800}
+      child4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 4800}
+      child5: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 4800}
+      child6: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 13200}
+      child7: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 13200}
+    tax_units:
+      return0: {members: [mother, child1, child2, child3, child4]}
+      return1: {members: [second, child5, child6, child7]}
+    spm_units:
+      unit: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7]}
+    households:
+      home: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7], state_code: AZ}
+  output:
+    # 12 x (3,100 - 60) until the second application is identifiable.
+    az_ccap: 36480
+
+- name: A single return suggests a couple despite separate children
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, employment_income: 10000, weekly_hours_worked_before_lsr: 35, person_id: 1}
+      second: {age: 35, employment_income: 10000, weekly_hours_worked_before_lsr: 35, person_id: 2}
+      child1: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child2: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child3: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child5: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 4800}
+      child6: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 13200}
+      child7: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 13200}
+    tax_units:
+      return0: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7]}
+    spm_units:
+      unit: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7]}
+    households:
+      home: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7], state_code: AZ}
+  output:
+    # 12 x (3,100 - 60) until the second application is identifiable.
+    az_ccap: 36480
+
+- name: Distinct marital units resolve the two applications
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, employment_income: 10000, weekly_hours_worked_before_lsr: 35, person_id: 1}
+      second: {age: 35, employment_income: 10000, weekly_hours_worked_before_lsr: 35, person_id: 2}
+      child1: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child2: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child3: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child5: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 4800}
+      child6: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 13200}
+      child7: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 13200}
+    tax_units:
+      return0: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7]}
+    spm_units:
+      unit: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7]}
+    households:
+      home: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7], state_code: AZ}
+    marital_units:
+      mother: {members: [mother]}
+      second: {members: [second]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+      child4: {members: [child4]}
+      child5: {members: [child5]}
+      child6: {members: [child6]}
+      child7: {members: [child7]}
+  output:
+    # 12 x (5 x 400 + 2 x 830) = 43,920.
+    az_ccap: 43920
+
+- name: Two returns and resident links resolve the two applications
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, employment_income: 10000, weekly_hours_worked_before_lsr: 35, person_id: 1}
+      second: {age: 35, employment_income: 10000, weekly_hours_worked_before_lsr: 35, person_id: 2}
+      child1: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child2: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child3: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child5: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 4800}
+      child6: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 13200}
+      child7: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 13200}
+    tax_units:
+      return0: {members: [mother, child1, child2, child3, child4]}
+      return1: {members: [second, child5, child6, child7]}
+    spm_units:
+      unit: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7]}
+    households:
+      home: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7], state_code: AZ}
+  output:
+    # 12 x (5 x 400 + 2 x 830) = 43,920.
+    az_ccap: 43920
