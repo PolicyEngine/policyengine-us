@@ -364,14 +364,14 @@ def test_id_tafi_uprating_divorce_and_id_state_code_str():
 
 
 def test_id_tafi_r11_precision_and_status_regressions():
-    """Verify delete_arrays + date selector, precision-only branch invalidation,
-    situation subminimum, multi-year/fractional-cent allocations, zero-net
+    """Verify delete_arrays + date selector, stored branch values,
+    situation precision, multi-year/fractional-cent allocations, zero-net
     cancellation, high-income annual exactness, unmarried minor parent student,
     and disabled-veteran surviving spouse status."""
     tbs = _get_base_tbs()
 
     # 1. Deleting February after $365.96 allocation and setting date selector
-    #    2026-02-01 to $9.9999 pays $0 (never resurrects stale $10 sidecar record).
+    #    to $9.9999 on February 1 pays $0 because $9.9999 is below $10.
     sim1 = Simulation(
         tax_benefit_system=tbs,
         situation=_base_sit(wages=0, ss_parent=0, ss_child=0),
@@ -382,23 +382,25 @@ def test_id_tafi_r11_precision_and_status_regressions():
     sim1.set_input("id_tafi_grant_standard", "2026-02-01", [9.9999])
     assert sim1.calculate("id_tafi", "2026-02")[0] == pytest.approx(0.0)
 
-    # 2. Replacing $9.9999996 with $10.0 on a calculated branch invalidates cache ($10).
+    # 2. Both branch entries store as $10 in float32. Section 254 pays $10.
+    # The next possible grant below it is $10 - $1/6,000, about $9.99983.
     sim2 = Simulation(
         tax_benefit_system=tbs,
         situation=_base_sit(wages=0, ss_parent=0, ss_child=0),
     )
     b2 = sim2.get_branch("prec_collision")
     b2.set_input("id_tafi_grant_standard", "2026-01", [9.9999996])
-    assert b2.calculate("id_tafi", "2026-01")[0] == pytest.approx(0.0)
+    assert b2.calculate("id_tafi", "2026-01")[0] == pytest.approx(10.0)
     b2.set_input("id_tafi_grant_standard", "2026-01", [10.0])
     assert b2.calculate("id_tafi", "2026-01")[0] == pytest.approx(10.0)
 
-    # 3. Situation monthly subminimum $9.9999996 preserves precision before float32 narrowing ($0).
+    # 3. The situation also stores $9.9999996 as $10, payable under section 254.
+    # With annual cents the next lower grant is $10 - $1/6,000, about $9.99983.
     sit3 = _base_sit(wages=0, ss_parent=0, ss_child=0)
     sit3["spm_units"]["unit"]["id_tafi_grant_standard"] = {"2026-01": 9.9999996}
     assert Simulation(tax_benefit_system=tbs, situation=sit3).calculate(
         "id_tafi", "2026-01"
-    )[0] == pytest.approx(0.0)
+    )[0] == pytest.approx(10.0)
 
     # 4. Multi-year allocation (year:2026:2) leaving $10/mo pays $410.14 in 2026.
     sim4 = Simulation(
@@ -505,3 +507,15 @@ def test_id_tafi_r11_precision_and_status_regressions():
     assert Simulation(tax_benefit_system=tbs, situation=sit9).calculate(
         "id_tafi", "2026-01"
     )[0] == pytest.approx(189.0)
+
+
+def test_id_tafi_branch_crosses_minimum_payment():
+    sim = Simulation(
+        tax_benefit_system=_get_base_tbs(),
+        situation=_base_sit(wages=0, ss_parent=0, ss_child=0),
+    )
+    branch = sim.get_branch("minimum_payment")
+    branch.set_input("id_tafi_grant_standard", "2026-01", [9.9999])
+    assert branch.calculate("id_tafi", "2026-01")[0] == pytest.approx(0.0)
+    branch.set_input("id_tafi_grant_standard", "2026-01", [10.0])
+    assert branch.calculate("id_tafi", "2026-01")[0] == pytest.approx(10.0)

@@ -504,7 +504,9 @@
       hh: {members: [parent, teen], state_code: {2026: ID}}
   output:
     id_tafi_countable_earned_income: 120
-    id_tafi: 189
+    # Sections 010.06 and 125.01 require a child under 18. The only child
+    # is 18, so the family gets $0 even though 60% of $200 is $120.
+    id_tafi: 0
 
 - name: Child-only caretaker grant exempts oldest minor sibling's student wages
   period: 2026-01
