@@ -25,7 +25,7 @@ class ks_tanf_payment_withheld(Variable):
         # Read the calculated grant, not ks_tanf, which is also $0 when it is
         # entered as $0 or abolished. An eligible unit whose grant rounds down
         # to $0 gets no payment either.
-        grant = ks_tanf_grant_before_minimum(spm_unit, period)
+        grant = ks_tanf_grant_before_minimum(spm_unit, period, parameters)
         minimum_payment = parameters(period).gov.states.ks.dcf.tanf.minimum_payment
         takes_up = spm_unit("takes_up_tanf_if_eligible", period.this_year)
         abolished = parameters(period).gov.hhs.tanf.abolish_tanf

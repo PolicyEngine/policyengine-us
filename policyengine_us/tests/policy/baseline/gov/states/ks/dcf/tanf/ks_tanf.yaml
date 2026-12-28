@@ -396,3 +396,26 @@
     ks_tanf_monthly_assistance_unit_size: [1, 2]
     ks_tanf_countable_income: [90, 90]
     ks_tanf: [78, 219]
+
+- name: Annual cents survive the earnings disregard and removal of assigned support
+  period: 2026-02
+  input:
+    state_code: {2026: KS}
+    ks_tanf_monthly_assistance_unit_size: 11
+    employment_income_before_lsr: {2026: 1_290.25}
+    pension_income: {2026: 9_431.90}
+    child_support_received: {2026: 395.78}
+    is_demographic_tanf_eligible: true
+    ks_tanf_child_earned_income_exempt: false
+    axes:
+      - - name: pension_income
+          period: 2026
+          min: 9431.89
+          max: 9431.91
+          count: 3
+  output:
+    # Table I: 454 + 7 * 61 = 881. KEESM 6220 excludes assigned support.
+    # (9,431.90 + (1,290.25 - 1,080) * 0.4) / 12 = 793 exactly.
+    # An extra annual cent puts the deficit below $88 (KEESM 7402).
+    ks_tanf_maximum_benefit: [881, 881, 881]
+    ks_tanf: [88, 88, 87]

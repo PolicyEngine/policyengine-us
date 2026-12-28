@@ -1,15 +1,74 @@
 import numpy as np
 
-# Yearly amounts in whole cents give a monthly countable income that is a
-# multiple of $0.000167. Half of that separates a real difference from the error
-# of a stored 32-bit amount, which is usually below $0.00006 at these sizes.
-HALF_THE_SMALLEST_DIFFERENCE = 0.00008
+from policyengine_us.model_api import MONTHS_IN_YEAR, has_input_for_period
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
+    income_counts,
+)
+
+# Work in annual cents until the final division. Restore the cents of each
+# yearly input before adding sources or applying percentage disregards.
+ANNUAL_CENTS_PER_MONTHLY_DOLLAR = 100 * MONTHS_IN_YEAR
 
 
-def storage_error(amount):
-    """How far a stored amount of this size can be from the true one.
+def annual_cents(person, name, period):
+    return np.rint(person(name, period.this_year).astype(np.float64) * 100)
 
-    One step between neighboring 32-bit numbers is larger from $1,024 up.
-    """
-    step = np.spacing(np.abs(amount).astype(np.float32))
-    return np.maximum(step, HALF_THE_SMALLEST_DIFFERENCE)
+
+def entered_cents(entity, name, period):
+    return entity(name, period).astype(np.float64) * ANNUAL_CENTS_PER_MONTHLY_DOLLAR
+
+
+def gross_cents(person, period, parameters, kind):
+    name = f"tanf_gross_{kind}_income"
+    if has_input_for_period(person.simulation, name, period):
+        return entered_cents(person, name, period)
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources
+    total = np.zeros(person.count, dtype=np.float64)
+    for source in sources[kind]:
+        total += annual_cents(person, source, period)
+    return total
+
+
+def earned_cents(spm_unit, period, parameters):
+    person = spm_unit.members
+    counted = income_counts(person, period) & ~person(
+        "ks_tanf_child_earned_income_exempt", period
+    )
+    name = "ks_tanf_earned_income_after_deductions"
+    if has_input_for_period(person.simulation, name, period):
+        after = entered_cents(person, name, period)
+    else:
+        p = parameters(period).gov.states.ks.dcf.tanf.income.earned_income_disregard
+        wages = gross_cents(person, period, parameters, "earned")
+        excess = np.maximum(wages - p.flat * ANNUAL_CENTS_PER_MONTHLY_DOLLAR, 0)
+        after = excess * (100 - 100 * p.rate) / 100
+    care = annual_cents(spm_unit, "childcare_expenses", period)
+    member = person("ks_tanf_is_monthly_assistance_unit_member", period)
+    care += spm_unit.sum(annual_cents(person, "care_expenses", period) * member)
+    return np.maximum(spm_unit.sum(after * counted) - care, 0)
+
+
+def unearned_cents(spm_unit, period, parameters):
+    person = spm_unit.members
+    return spm_unit.sum(
+        gross_cents(person, period, parameters, "unearned")
+        * income_counts(person, period)
+    )
+
+
+def countable_cents(spm_unit, period, parameters):
+    # Respect directly supplied monthly totals. Otherwise avoid passing
+    # intermediate results through the model's float32 monthly holders.
+    name = "ks_tanf_countable_income"
+    if has_input_for_period(spm_unit.simulation, name, period):
+        return entered_cents(spm_unit, name, period)
+    total = np.zeros(spm_unit.count, dtype=np.float64)
+    for name, calculate in (
+        ("ks_tanf_countable_earned_income", earned_cents),
+        ("ks_tanf_countable_unearned_income", unearned_cents),
+    ):
+        if has_input_for_period(spm_unit.simulation, name, period):
+            total += entered_cents(spm_unit, name, period)
+        else:
+            total += calculate(spm_unit, period, parameters)
+    return total

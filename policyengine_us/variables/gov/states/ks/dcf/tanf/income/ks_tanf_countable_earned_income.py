@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
-    income_counts,
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_storage_helpers import (
+    ANNUAL_CENTS_PER_MONTHLY_DOLLAR,
+    earned_cents,
 )
 
 
@@ -28,24 +29,6 @@ class ks_tanf_countable_earned_income(Variable):
         #
         # Per KEESM 6410: a child's earned income is exempt as income in the
         # month received, so it is excluded from countable earned income.
-        person = spm_unit.members
-        is_member = income_counts(person, period)
-        child_income_exempt = person("ks_tanf_child_earned_income_exempt", period)
-        earned_after_deductions = person(
-            "ks_tanf_earned_income_after_deductions", period
-        )
-        counted = is_member & ~child_income_exempt
-        countable_earned = spm_unit.sum(earned_after_deductions * counted)
-        # Per K.A.R. 30-4-111(b)(3) and KEESM 7211: after the $90 and 60%
-        # disregards, deduct reasonable expenses for child care or for the
-        # care of an incapacitated person. Kansas applies no dollar cap.
-        # KEESM 7211 requires the cared-for dependent to be a member.
-        childcare_expenses = spm_unit("childcare_expenses", period)
-        incapacitated_care_expenses = spm_unit.sum(
-            person("care_expenses", period)
-            * person("ks_tanf_is_monthly_assistance_unit_member", period)
-        )
-        return max_(
-            countable_earned - childcare_expenses - incapacitated_care_expenses,
-            0,
+        return (
+            earned_cents(spm_unit, period, parameters) / ANNUAL_CENTS_PER_MONTHLY_DOLLAR
         )

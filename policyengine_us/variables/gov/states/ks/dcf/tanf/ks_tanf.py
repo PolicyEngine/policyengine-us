@@ -3,11 +3,13 @@ from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assista
     income_counts,
 )
 from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_storage_helpers import (
-    storage_error,
+    ANNUAL_CENTS_PER_MONTHLY_DOLLAR,
+    annual_cents,
+    countable_cents,
 )
 
 
-def ks_tanf_grant_before_minimum(spm_unit, period):
+def ks_tanf_grant_before_minimum(spm_unit, period, parameters):
     """Return the whole-dollar monthly grant before the minimum payment."""
     # Per K.A.R. 30-4-100 and KEESM 6220 (Assigned Support Retained by
     # CSS, TANF only):
@@ -19,25 +21,17 @@ def ks_tanf_grant_before_minimum(spm_unit, period):
     # We treat all received child support as assigned to the state at the
     # moment; we don't track CSS retention status.
     maximum_benefit = spm_unit("ks_tanf_maximum_benefit", period)
-    countable_income = spm_unit("ks_tanf_countable_income", period)
-    # Subtract only assistance-unit members' child support, matching the
-    # SSI exclusion applied to countable income (KEESM 4113).
+    countable = countable_cents(spm_unit, period, parameters)
     person = spm_unit.members
-    is_member = income_counts(person, period)
-    assigned_child_support = spm_unit.sum(
-        person("child_support_received", period) * is_member
+    support = spm_unit.sum(
+        annual_cents(person, "child_support_received", period)
+        * income_counts(person, period)
     )
-    benefit_countable_income = (
-        countable_income.astype(np.float64) - assigned_child_support
+    # KEESM 7402 and K.A.R. 30-4-140(a): round down only the final payment.
+    deficit = maximum_benefit.astype(np.float64) * ANNUAL_CENTS_PER_MONTHLY_DOLLAR - (
+        countable - support
     )
-    benefit = max_(
-        maximum_benefit.astype(np.float64) - benefit_countable_income,
-        0,
-    )
-    # KEESM 7402 and K.A.R. 30-4-140(a): "All money payments shall be
-    # rounded down to the next lowest dollar." Only the error of a stored
-    # amount counts as the next dollar, so a $9.999667 deficit is $9.
-    return np.floor(benefit + storage_error(maximum_benefit))
+    return np.floor(max_(deficit, 0) / ANNUAL_CENTS_PER_MONTHLY_DOLLAR)
 
 
 class ks_tanf(Variable):
@@ -56,7 +50,7 @@ class ks_tanf(Variable):
     defined_for = "ks_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
-        payment = ks_tanf_grant_before_minimum(spm_unit, period)
+        payment = ks_tanf_grant_before_minimum(spm_unit, period, parameters)
         # K.A.R. 30-4-140(a) and KEESM 1512.5: no payment is issued below the
         # minimum, and the unit stays a recipient (ks_tanf_payment_withheld).
         # We don't prorate the application month at the moment (KEESM 7401).
