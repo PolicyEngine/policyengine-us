@@ -46,3 +46,29 @@
     # After the 20% earned disregard: 14,400 and 9,600 fall in utility
     # payment bands 2 and 1, respectively; 60,000 fails gross eligibility.
     ne_liheap: [550, 0, 700]
+
+# 475 NAC 3-002.02(A)(ii) counts income from self-employment as earned (page 28 of the text
+# in effect from July 28, 2026). A share of a business the member does not work in is not
+# self-employment, so it is unearned under 3-002.02(B)(xi).
+# https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=28
+- name: Case 4, partnership and S corporation income is earned except for the passive part.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45]
+    employment_income: [0, 0, 0, 0, 12_000]
+    partnership_income: [19_500, 0, 19_500, 4_000, -5_000]
+    s_corp_income: [0, 19_500, 0, 0, 0]
+    passive_partnership_s_corp_income: [0, 0, 6_000, 10_000, 0]
+    ssi: [0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+  output:
+    # Unit 3: 19,500 - 6,000 = 13,500. Unit 4 nets $10,000 of passive income with a $6,000
+    # loss from a second business, which does not offset it. Unit 5's loss does not offset
+    # wages.
+    ne_liheap_active_partnership_s_corp_income: [19_500, 19_500, 13_500, 0, 0]
+    ne_liheap_earned_income: [19_500, 19_500, 13_500, 0, 12_000]
+    ne_liheap_gross_income: [19_500, 19_500, 19_500, 10_000, 12_000]

@@ -76,3 +76,45 @@
     self_employed_pension_contribution_ald_person: 0
   output:
     sstb_qualified_business_income: 99_000
+
+- name: A singer with the occupation requirement met excludes deductible tips
+  period: 2025
+  input: &singer
+    age: 40
+    treasury_tipped_occupation_code: 206
+    sstb_self_employment_income: 300
+    tip_income: 100
+    tip_income_deduction_occupation_requirement_met: true
+  output:
+    sstb_qualified_business_income: 200
+    qualified_business_income: 0
+
+- name: A singer using the legacy service business flag gets the same exclusion
+  period: 2025
+  input: {<<: *singer, sstb_self_employment_income: 0, self_employment_income: 300, business_is_sstb: true}
+  output:
+    qualified_business_income: 200
+    sstb_qualified_business_income: 0
+
+- name: A singer without an occupation override retains the service profit
+  period: 2025
+  input: &no_relief
+    age: 40
+    treasury_tipped_occupation_code: 206
+    sstb_self_employment_income: 300
+    tip_income: 100
+  output:
+    sstb_qualified_business_income: 300
+
+- name: Legacy service profit also stays intact without an override
+  period: 2025
+  input: {<<: *no_relief, sstb_self_employment_income: 0, self_employment_income: 300, business_is_sstb: true}
+  output:
+    qualified_business_income: 300
+
+- name: An occupation override cannot identify which profitable business earned tips
+  period: 2025
+  input: {<<: *singer, self_employment_income: 300, sstb_self_employment_income: 100}
+  output:
+    qualified_business_income: 300
+    sstb_qualified_business_income: 100

@@ -1,0 +1,1 @@
+Applied Nebraska ADC’s $10 minimum and whole-dollar rounding from July 2015, preserved exact-dollar grants, and kept the categorical eligibility for Head Start, WIC and SNAP of enrolled families whose grant is below the minimum.
