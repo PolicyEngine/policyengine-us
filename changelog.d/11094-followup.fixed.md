@@ -1,0 +1,1 @@
+Fixed the shared Medicaid and CHIP income test to include the monthly ceiling and reject the next distinguishable cent. In Ohio in 2026, uninsured children in a household of eight qualify at $117,588 a year and fail at $117,588.01. A supplied income level still controls the inclusive ratio comparison.

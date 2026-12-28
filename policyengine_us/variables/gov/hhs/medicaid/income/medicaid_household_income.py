@@ -14,6 +14,14 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def annual_income_in_cents(amount, period):
+    """Restore whole cents only when they round-trip through source storage."""
+    cents = amount.astype(np.float64) * 100
+    nearest = np.rint(cents)
+    restored = where((nearest / 100).astype(amount.dtype) == amount, nearest, cents)
+    return restored * MONTHS_IN_YEAR if period.unit == MONTH else restored
+
+
 class medicaid_household_income(Variable):
     value_type = float
     entity = Person
@@ -53,7 +61,11 @@ class medicaid_household_income(Variable):
 
     def formula(person, period, parameters):
         non_filer_rules = person("medicaid_uses_non_filer_rules", period)
-        member_income = person("medicaid_household_income_member", period)
+        # Sum in double-precision cents so offsetting members' cents cancel
+        # exactly. Keep fractions of a cent that the source distinguishes.
+        member_income = annual_income_in_cents(
+            person("medicaid_household_income_member", period), period
+        )
         required_to_file = person("medicaid_person_is_required_to_file", period)
         non_filing_dependent = person("medicaid_is_tax_dependent", period) & (
             ~required_to_file
@@ -61,7 +73,7 @@ class medicaid_household_income(Variable):
         tax_member_income = where(
             non_filing_dependent,
             0,
-            person("medicaid_magi_person", period),
+            annual_income_in_cents(person("medicaid_magi_person", period), period),
         )
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         head_spouse_count = person.tax_unit("head_spouse_count", period)
@@ -148,4 +160,4 @@ class medicaid_household_income(Variable):
         )
         # Each member's MAGI-based income can be negative; only the
         # household's total is floored.
-        return max_(0, household_income)
+        return max_(0, household_income) / 100
