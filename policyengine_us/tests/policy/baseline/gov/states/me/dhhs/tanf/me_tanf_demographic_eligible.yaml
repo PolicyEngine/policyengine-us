@@ -59,7 +59,7 @@
     is_pregnant: true
     current_pregnancy_month: 99
   output:
-    # There is no date to establish a gap of 0 to 90 days.
+    # There is no date, and 99 is above 10, the last month that counts.
     me_tanf_demographic_eligible: false
 
 - name: A past due date falls outside the window.
@@ -120,3 +120,36 @@
   output:
     # The yearly age of 18 is below 19, and 19 in August is below 22.
     me_tanf_demographic_eligible: true
+
+- name: Without a due date, months 7 to 10 of pregnancy count.
+  period: 2026-01
+  input:
+    people:
+      month_6: {age: 30, is_pregnant: true, current_pregnancy_month: 6}
+      month_7: {age: 30, is_pregnant: true, current_pregnancy_month: 7}
+      month_10: {age: 30, is_pregnant: true, current_pregnancy_month: 10}
+      month_11: {age: 30, is_pregnant: true, current_pregnancy_month: 11}
+      not_pregnant: {age: 30, current_pregnancy_month: 8}
+      late_date:
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: 8
+        me_tanf_expected_delivery_date: "2026-04-02"
+    spm_units:
+      month_6: {members: [month_6]}
+      month_7: {members: [month_7]}
+      month_10: {members: [month_10]}
+      month_11: {members: [month_11]}
+      not_pregnant: {members: [not_pregnant]}
+      late_date: {members: [late_date]}
+    households:
+      month_6: {members: [month_6], state_code: ME}
+      month_7: {members: [month_7], state_code: ME}
+      month_10: {members: [month_10], state_code: ME}
+      month_11: {members: [month_11], state_code: ME}
+      not_pregnant: {members: [not_pregnant], state_code: ME}
+      late_date: {members: [late_date], state_code: ME}
+  output:
+    # 7 and 10 are the first and last month that count. The last person's due date
+    # is 91 days after January 1, and the date goes before the month.
+    me_tanf_demographic_eligible: [false, true, true, false, false, false]

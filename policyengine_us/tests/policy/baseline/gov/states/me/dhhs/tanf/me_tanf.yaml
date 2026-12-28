@@ -135,3 +135,37 @@
     # Two people without income: 9 * $686 + 3 * $705 = $8,289. The other family's
     # entry of full-time attendance doesn't change the first family's result.
     me_tanf: [8_289, 8_289]
+
+- name: A year of pregnancy with a due date, a receipt date or the month of pregnancy.
+  period: 2026
+  input:
+    people:
+      due_date:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2026-04-01"
+      receipt_date:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2026-04-02"
+      month:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month: {2026-01: 7, 2026-02: 8, 2026-03: 9, 2026-04: 0}
+    spm_units:
+      due_date: {members: [due_date]}
+      receipt_date:
+        members: [receipt_date]
+        me_tanf_benefit_receipt_date: {2026-01: "2026-01-02"}
+      month: {members: [month]}
+    households:
+      due_date: {members: [due_date], state_code: ME}
+      receipt_date: {members: [receipt_date], state_code: ME}
+      month: {members: [month], state_code: ME}
+  output:
+    # A due date entered for the year counts in each month: January 1 is 90 days
+    # before April 1, and April 1 is 0 days before it. 4 * $436 = $1,744.
+    # January 2 is 90 days before April 2. From February on, the first of the month
+    # counts, so May 1 is after the due date. 4 * $436 = $1,744.
+    # Months 7, 8 and 9: 3 * $436 = $1,308.
+    me_tanf: [1_744, 1_744, 1_308]
