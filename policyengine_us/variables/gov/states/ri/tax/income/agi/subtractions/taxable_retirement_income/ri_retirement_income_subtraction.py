@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ri.tax.income.agi.subtractions.taxable_retirement_income.ri_retirement_income_subtraction_eligible import (
+    retirement_birth_year,
+)
 
 
 class ri_retirement_income_subtraction(Variable):
@@ -8,7 +11,9 @@ class ri_retirement_income_subtraction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-II/44-30-12.htm"
+        "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-II/44-30-12.htm",
+        "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf#page=10",
+        "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-02/PUB_2026-01_Retirement_Income_Guide.pdf#page=12",
     )
     defined_for = "ri_retirement_income_subtraction_eligible"
 
@@ -24,6 +29,12 @@ class ri_retirement_income_subtraction(Variable):
         military_subtraction = person("ri_military_retirement_subtraction", period)
         retirement_income = max_(retirement_income - military_subtraction, 0)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        # R.I. Gen. Laws 44-30-12(c)(9)(i)(B) applies the age test to each
+        # spouse. The RI-1040 worksheet has separate columns for each filer.
+        birth_year, _ = retirement_birth_year(person, period)
+        age_eligible = birth_year <= p.birth_year
         # Cap applies per person, not per tax unit
-        capped_per_person = min_(retirement_income, p.cap) * head_or_spouse
+        capped_per_person = (
+            min_(retirement_income, p.cap) * head_or_spouse * age_eligible
+        )
         return tax_unit.sum(capped_per_person)

@@ -1,7 +1,7 @@
 """Invariants for the filing requirement of a filer who can be claimed.
 
-`tax_unit_is_required_to_file` gives a filer who can be claimed as a dependent
-on another return the three tests of Publication 501 (2025), Table 2 (Chart B
+`tax_unit_is_required_to_file_under_section_6012` gives a filer who can be
+claimed as a dependent on another return the three tests of Publication 501 (2025), Table 2 (Chart B
 of the Form 1040 instructions; 26 USC 6012(a)(1)(C)(i) and (f), 63(c)(5)). It
 codes only the unearned income test. The earned income and gross income tests
 come from comparing gross income with `standard_deduction`, which is already
@@ -328,7 +328,9 @@ def test_table_2_boundary_grid():
     is_unclaimable = ~is_claimable & ~is_joint
     for year in YEARS:
         required = np.asarray(
-            simulation.calculate("tax_unit_is_required_to_file", year)
+            simulation.calculate(
+                "tax_unit_is_required_to_file_under_section_6012", year
+            )
         )
         if year == 2025:
             # Property 4.
@@ -487,7 +489,11 @@ def test_filing_requirement_properties(anchors, drawn):
         ]
     )
     for year in YEARS:
-        flat = np.asarray(simulation.calculate("tax_unit_is_required_to_file", year))
+        flat = np.asarray(
+            simulation.calculate(
+                "tax_unit_is_required_to_file_under_section_6012", year
+            )
+        )
         required = dict(zip(VARIANTS, flat.reshape(-1, len(VARIANTS)).T))
         nobody_claimable = ~anyone_claimable[:, 0]
         # Property 5.
@@ -547,7 +553,9 @@ def test_smaller_loss_can_end_the_requirement():
     units = [single_filer(19, False, True, 2_000, 0) for _ in range(2)]
     units[0]["adults"][0]["self_employment_income"] = -5_000
     units[1]["adults"][0]["self_employment_income"] = -100
-    required = simulate(units).calculate("tax_unit_is_required_to_file", 2025)
+    required = simulate(units).calculate(
+        "tax_unit_is_required_to_file_under_section_6012", 2025
+    )
     assert required.tolist() == [True, False]
 
 
@@ -558,5 +566,7 @@ def test_claimability_does_not_end_the_requirement_at_the_threshold():
     # standard deduction is also $16,100 here; it doesn't replace (A) with
     # the "in excess of" standard deduction test.
     units = [single_filer(40, False, claimed, 16_100, 0) for claimed in (0, 1)]
-    required = simulate(units).calculate("tax_unit_is_required_to_file", 2026)
+    required = simulate(units).calculate(
+        "tax_unit_is_required_to_file_under_section_6012", 2026
+    )
     assert required.tolist() == [True, True]

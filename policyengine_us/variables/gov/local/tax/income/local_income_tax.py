@@ -11,7 +11,9 @@ class local_income_tax(Variable):
 
     # This variable is the SALT-deductible local income tax measure: it feeds
     # the federal SALT deduction via state_and_local_sales_or_income_tax, which
-    # adds ["state_withheld_income_tax", "local_income_tax"].
+    # adds it to state_withheld_income_tax, md_employee_famli_contribution and
+    # md_famli_employer_pickup. That sum leaves out dependents' person-level
+    # amounts. It takes this tax-unit amount as is.
     #
     # CONVENTION for cycle-inducing local taxes (a local tax that is itself a
     # function of state tax liability, which in turn depends on the federal SALT
