@@ -32,4 +32,8 @@ class ma_employer_paid_leave_contribution(Variable):
         taxable_wages = person("ma_paid_leave_taxable_wages", period)
         undeducted = 1 - person("state_payroll_premium_deduction_share", period)
         rate = employer_rate + undeducted * employee_rate
-        return rate / ma_paid_leave_covered_year_fraction(period) * taxable_wages
+        return (
+            rate
+            / ma_paid_leave_covered_year_fraction(period, parameters)
+            * taxable_wages
+        )

@@ -22,5 +22,7 @@ class vt_employee_child_care_contribution(Variable):
     def formula(person, period, parameters):
         rate = person("vt_employee_child_care_contribution_rate", period)
         wages = person("vt_child_care_covered_wages", period)
-        permitted = rate / vt_child_care_covered_year_fraction(period) * wages
+        permitted = (
+            rate / vt_child_care_covered_year_fraction(period, parameters) * wages
+        )
         return permitted * person("state_payroll_premium_deduction_share", period)

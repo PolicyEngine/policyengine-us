@@ -2,6 +2,17 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.input.employer_payroll import payroll_value
 
 
+def or_transit_covered_year_fraction(period, parameters):
+    months = period.get_subperiods(MONTH)
+    covered = sum(
+        parameters(month).gov.states["or"].tax.payroll.statewide_transit.employee_rate
+        > 0
+        for month in months
+    )
+    # A zero annual rate needs no adjustment to annual wages.
+    return covered / len(months) if covered else 1
+
+
 class or_statewide_transit_taxable_wages(Variable):
     value_type = float
     entity = Person
@@ -18,7 +29,7 @@ class or_statewide_transit_taxable_wages(Variable):
 
     def formula(person, period, parameters):
         wages = person("irs_employment_income", period)
-        estimate = wages / 2 if period.start.year == 2018 else wages
+        estimate = wages * or_transit_covered_year_fraction(period, parameters)
         return payroll_value(
             person, period, "or_statewide_transit_taxable_wages", estimate
         )
@@ -34,6 +45,4 @@ class or_statewide_transit_annualized_wages(Variable):
 
     def formula(person, period, parameters):
         wages = person("or_statewide_transit_taxable_wages", period)
-        # Withholding began July 1, 2018. Match the annual effective rate
-        # by spreading half-year wages over a full year at the same pace.
-        return wages * 2 if period.start.year == 2018 else wages
+        return wages / or_transit_covered_year_fraction(period, parameters)

@@ -25,4 +25,4 @@ class vt_employer_child_care_contribution(Variable):
         wages = person("vt_child_care_covered_wages", period)
         undeducted = 1 - person("state_payroll_premium_deduction_share", period)
         rate = employer_rate + undeducted * employee_rate
-        return rate / vt_child_care_covered_year_fraction(period) * wages
+        return rate / vt_child_care_covered_year_fraction(period, parameters) * wages

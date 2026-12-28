@@ -37,7 +37,7 @@ class ny_paid_family_leave_weekly_capped_wages(Variable):
     def formula_2018(person, period, parameters):
         p = parameters(period).gov.states.ny.tax.payroll.paid_family_leave
         weeks_worked = person("weeks_worked", period)
-        paid_weeks = where(weeks_worked > 0, weeks_worked, 52)
+        paid_weeks = where(weeks_worked > 0, weeks_worked, WEEKS_IN_YEAR)
         wages = person("ny_paid_family_leave_taxable_wages", period)
         osc_annual_cap = person(
             "ny_paid_family_leave_2018_osc_annual_cap_applies", period

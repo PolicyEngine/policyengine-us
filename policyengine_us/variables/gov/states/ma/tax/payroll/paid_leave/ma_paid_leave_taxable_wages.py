@@ -2,9 +2,18 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.input.employer_payroll import payroll_value
 
 
-def ma_paid_leave_covered_year_fraction(period):
-    # Contributions began in the fourth quarter of 2019.
-    return 1 / 4 if period.start.year == 2019 else 1
+MONTHS_IN_QUARTER = 3
+
+
+def ma_paid_leave_covered_year_fraction(period, parameters):
+    quarters = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]
+    covered = 0
+    for quarter in quarters:
+        p = parameters(quarter).gov.states.ma.tax.payroll.paid_leave
+        if p.family_rate > 0 or p.medical_rate > 0:
+            covered += 1
+    # A zero annual rate needs no adjustment to annual wages.
+    return covered / len(quarters) if covered else 1
 
 
 class ma_paid_leave_2019_q4_wages(Variable):
@@ -26,7 +35,7 @@ class ma_paid_leave_2019_q4_wages(Variable):
 
     def formula_2019(person, period, parameters):
         wages = person("employment_income", period)
-        estimate = wages * ma_paid_leave_covered_year_fraction(period)
+        estimate = wages * ma_paid_leave_covered_year_fraction(period, parameters)
         return payroll_value(person, period, "ma_paid_leave_2019_q4_wages", estimate)
 
 
@@ -45,8 +54,11 @@ class ma_paid_leave_taxable_wages(Variable):
 
     def formula(person, period, parameters):
         wages = person("employment_income", period)
-        if period.start.year == 2019:
-            wages = person("ma_paid_leave_2019_q4_wages", period)
+        fraction = ma_paid_leave_covered_year_fraction(period, parameters)
+        if fraction < 1:
+            wages = payroll_value(
+                person, period, "ma_paid_leave_2019_q4_wages", wages * fraction
+            )
         return min_(
             max_(0, wages), parameters(period).gov.irs.payroll.social_security.cap
         )
@@ -105,8 +117,8 @@ class employer_ma_paid_leave_wage_estimate(Variable):
             0, person("employer_total_taxable_earnings_for_social_security", period)
         )
         estimate = ss_wages
-        if period.start.year == 2019:
-            fraction = ma_paid_leave_covered_year_fraction(period)
+        fraction = ma_paid_leave_covered_year_fraction(period, parameters)
+        if fraction < 1:
             cap = parameters(period).gov.irs.payroll.social_security.cap
             gross_wages = person("employer_total_payroll_tax_gross_wages", period)
             gross_wages = where(gross_wages > 0, gross_wages, ss_wages)
