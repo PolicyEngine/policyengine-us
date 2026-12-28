@@ -1,8 +1,110 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_or_carry_over
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    group_member_indices,
     linked_child_count,
     unlinked_parent,
 )
+
+# A modeling choice, not a rule: a filer at least this many years older or younger
+# than a child's known parent is taken for a grandparent or a grown child of that
+# parent, not for the child's other parent.
+OTHER_PARENT_AGE_GAP = 15
+
+
+def has_own_entry(person, name, year):
+    """Whether each person has an entry of their own for a yearly input.
+
+    Core fills in the people whom a household's entries leave out, so only the
+    entries tell a blank from an entered 0. A data file has no such entries:
+    there every row counts as entered.
+    """
+    simulation = person.simulation
+    if not (
+        has_input_for_period(simulation, name, year)
+        or has_input_or_carry_over(simulation, name, year)
+    ):
+        return person.filled_array(False)
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = (situation or {}).get("people")
+    if not rows or person.count % len(rows):
+        return person.filled_array(True)
+    years = []
+    for row in rows.values():
+        entry = (row or {}).get(name)
+        if not isinstance(entry, dict):
+            entry = {year: entry}
+        years.append(
+            {to_period(k).start.year for k, v in entry.items() if v is not None}
+        )
+    # An entry for an earlier year carries forward until a later one replaces it.
+    known = [y for entered in years for y in entered if y <= year.start.year]
+    if not known:
+        return person.filled_array(True)
+    return np.resize([max(known) in entered for entered in years], person.count)
+
+
+def says_not_a_parent(person, year):
+    """Whether a person's own child count or parent status rules them out.
+
+    The website enters a count of 0 for everybody who leaves it blank. So a 0 is an
+    answer only if somebody in the home has a positive count or no entry at all.
+    """
+    count = person("own_children_in_household", year)
+    entered = has_own_entry(person, "own_children_in_household", year)
+    answered = person.household.any((count > 0) | ~entered)
+    denied = has_own_entry(person, "is_parent", year) & ~person("is_parent", year)
+    return (entered & answered) | denied
+
+
+def is_relative_by_ids(person, year, others):
+    """Whether parent ids make a person a child, parent or sibling of ``others``."""
+    ids = (person("parent_1_id", year), person("parent_2_id", year))
+    relative = person.filled_array(False)
+    if not any(np.any(parent_id != 0) for parent_id in ids):
+        return relative
+    person_id = person("person_id", year)
+    own_index = np.arange(person.count)
+    for member in group_member_indices(person.spm_unit):
+        other = (member >= 0) & (member != own_index) & others[member]
+        for own in ids:
+            named = [person_id[member], *(theirs[member] for theirs in ids)]
+            shared = np.any([own == value for value in named], axis=0)
+            relative |= other & (own != 0) & shared
+        for theirs in ids:
+            relative |= other & (theirs[member] != 0) & (theirs[member] == person_id)
+    return relative
+
+
+def may_be_other_parent(person, year, child, identified):
+    """Whether a filer may be the other parent of a child with one known parent.
+
+    An id of 0 means that this parent isn't known. An id that names nobody in the
+    home means that the other parent lives elsewhere.
+    """
+    unit = person.spm_unit
+    open_child = child
+    both_known = True
+    for name, row in zip(
+        ("parent_1_id", "parent_2_id"), co_resident_parent_indices(person, year)
+    ):
+        named = person(name, year) != 0
+        open_child = open_child & ~(named & (row < 0))
+        both_known = both_known & named
+    one_known = unit.sum(identified) == 1
+    age = person("age", year)
+    known_age = unit.sum(where(identified, age, 0))
+    return (
+        one_known
+        & ~identified
+        & unit.any(open_child & ~both_known)
+        & (np.abs(age - known_age) < OTHER_PARENT_AGE_GAP)
+        & ~says_not_a_parent(person, year)
+        & ~is_relative_by_ids(person, year, child | identified)
+    )
 
 
 class ma_ccfa_is_parent(Variable):
@@ -15,8 +117,12 @@ class ma_ccfa_is_parent(Variable):
         "606 CMR 10.02 and 10.04. Count parents of dependent children, "
         "their spouses and tax filers claiming a child. Without parent IDs, "
         "child counts or reported parent status, every nondependent head "
-        "or spouse counts, including another adult filing alone. Enter the "
-        "parent's child count to exclude a roommate in a separate tax unit. "
+        "or spouse counts, including another adult filing alone. With one "
+        "known parent, another adult filing alone still counts if they may be "
+        "the other parent: they have no child count, the child has no second "
+        "parent ID, and they are within 15 years of the known parent's age. "
+        "Enter own_children_in_household as 0 for a roommate or a partner who "
+        "isn't a parent. "
         "A grandparent known only by a child count still counts as a parent."
     )
     reference = (
@@ -48,4 +154,7 @@ class ma_ccfa_is_parent(Variable):
         )
         spouse = couple & ~dependent & marital_unit.any(caregiver & ~dependent)
         identified = caregiver | spouse
-        return where(person.spm_unit.any(parent), identified, filer)
+        # Somebody with a spouse of their own here isn't the known parent's partner.
+        files_alone = filer & ~couple & (person.tax_unit.sum(filer) == 1)
+        other = files_alone & may_be_other_parent(person, period, child, identified)
+        return where(person.spm_unit.any(parent), identified | other, filer)
