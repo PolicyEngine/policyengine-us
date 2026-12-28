@@ -32,7 +32,7 @@ class de_tanf_earned_income_disregard_month(Variable):
         )
         explicit = np.zeros(person.count, dtype=int)
         if previous is not None:
-            value = holder.get_array(previous, simulation.branch_name)
+            value = person("de_tanf_earned_income_disregard_month", previous)
             explicit = where(
                 value > 0, value + period.start.month - previous.start.month, 0
             )
