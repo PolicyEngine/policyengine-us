@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tn.dhs.ff.income._income import (
+    group_earnings,
+)
 
 
 class tn_ff_earned_income_after_disregard(Variable):
@@ -11,6 +14,6 @@ class tn_ff_earned_income_after_disregard(Variable):
     reference = "https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20081124.pdf#page=19"
 
     def formula(spm_unit, period, parameters):
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = group_earnings(spm_unit, period, parameters)
         p = parameters(period).gov.states.tn.dhs.ff.income.deductions
         return max_(gross_earned - p.earned_income_disregard, 0)
