@@ -16,15 +16,14 @@ class pr_earned_income_credit(Variable):
         child_count = tax_unit("eitc_child_count", period)
         filing_status = tax_unit("filing_status", period)
         person = tax_unit.members
-        # only sum up gross income of tax unit head or spouses
-        gross_income = tax_unit.sum(
-            person("pr_gross_income_person", period)
+        earned_income = tax_unit.sum(
+            person("pr_earned_income_credit_earned_income", period)
             * (person("is_tax_unit_head_or_spouse", period))
         )
 
         # compute credit
         phase_in = min_(
-            gross_income * p.phase_in_rate.calc(child_count),
+            earned_income * p.phase_in_rate.calc(child_count),
             p.max_amount.calc(child_count),
         )
 
@@ -43,7 +42,7 @@ class pr_earned_income_credit(Variable):
             p.phase_out.threshold.joint.calc(child_count),
             p.phase_out.threshold.single.calc(child_count),
         )
-        # could be negative if gross income not over threshold, so make the minimum value 0
-        phase_out = max_(0, (gross_income - phase_out_threshold) * phase_out_rate)
+        # Schedule CT uses earned gross income for both parts (us-pr:eitc-phase-out-income).
+        phase_out = max_(0, (earned_income - phase_out_threshold) * phase_out_rate)
         # minimum value 0 in case person isn't eligible for any amount of credit
         return max_(0, phase_in - phase_out)
