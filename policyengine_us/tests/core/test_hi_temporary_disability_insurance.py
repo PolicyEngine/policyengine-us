@@ -573,3 +573,67 @@ def test_only_the_own_households_last_state_decides(entry, year):
     # for the record of who entered a state. Last year's record still holds.
     stored = {"state_was_entered": {period: True}}
     assert owed([None, "HI", "CA"], **stored) == pytest.approx([3, 3, 0], abs=TOLERANCE)
+
+
+@pytest.mark.parametrize("year", [2004, 2026])
+@pytest.mark.parametrize("entry", ["state_code", "state_name"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_household_state_with_year_and_january_inputs(year, entry, reverse):
+    current, prior = str(year), str(year - 1)
+    a = {current: "HI"}
+    b = {prior: "HI", current: "HI"}
+    c = {prior + "-01": "HI", current: "HI"}
+    california = {prior + "-01": "CA", current: "HI"}
+
+    def check(states, expected, stored=False):
+        people, homes = {}, {}
+        for i, state in enumerate(states):
+            worker = f"worker_{i}"
+            people[worker] = {
+                "age": {current: 40},
+                "employment_income": {prior: 39_000, current: 600},
+                "weeks_worked": {prior: 52, current: 1},
+                "weekly_hours_worked_before_lsr": {prior: 40, current: 40},
+            }
+            if state is not None:
+                home = {"members": [worker], entry: state.copy()}
+                if stored:
+                    home["state_was_entered"] = {current: True}
+                homes[f"home_{i}"] = home
+        if reverse:
+            homes = dict(reversed(homes.items()))
+        sim = Simulation(
+            tax_benefit_system=SYSTEM, situation={"people": people, "households": homes}
+        )
+        assert sim.calculate(CONTRIBUTION, current).tolist() == expected, states
+
+    # A qualifying Hawaii history gives $600 * 0.5% = $3. An explicit
+    # California history or no Hawaii home this year gives $0.
+    check([a, b, c], [3, 3, 3])
+    check([a, {prior: "HI", current + "-01": "HI"}], [3, 3])
+    check([a, b, c, california], [3, 3, 3, 0])
+    check([a, b, c, None], [3, 3, 3, 0])
+    check([b, b, c], [3, 3, 3])
+    check([a, b, c], [3, 3, 3], stored=True)
+    if entry == "state_name":
+        check([a, c, None], [3, 3, 0])
+
+
+def test_mixed_state_dates_record_each_year_and_the_swept_home():
+    from policyengine_us.system import _normalize_household_states
+
+    homes = {
+        "a": {"state_code": {"year:2024:2": "HI"}},
+        "b": {"state_code": {"2024-01": "CA"}},
+        "c": {"state_was_entered": {"2024": True}},
+    }
+    axes = [[{"name": "state_code", "index": 2, "period": "2025"}]]
+    result = _normalize_household_states({}, homes, None, axes)
+    assert result == {
+        "a": {**homes["a"], "state_was_entered": {"2024": True, "2025": True}},
+        "b": {**homes["b"], "state_was_entered": {"2024": True, "2025": False}},
+        "c": {"state_was_entered": {"2024": False, "2025": True}},
+    }
+    assert homes["c"] == {"state_was_entered": {"2024": True}}
+    homes["c"]["state_code"] = {"invalid": "HI"}
+    assert _normalize_household_states({}, homes, None, axes) is None
