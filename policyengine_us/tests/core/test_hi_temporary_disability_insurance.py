@@ -34,7 +34,7 @@ Intended differences from the published figures:
   (us-hi:tdi-wage-base-rounded-average in source_conflicts/candidates.yaml).
 - The parameter rounds the base once, to the cent. The 2010 notice does the
   same; every other notice rounds the weekly wage to the cent first, which
-  would move 16 of the 27 parameter values by a cent.
+  would move 16 of the 27 parameter values for 2000-2026 by a cent.
 - A full-year worker over the cap pays 52 * 0.5% * base here. DLIR rounds each
   week's maximum deduction to the cent, so 52 weeks of it differ by at most 26
   cents.
