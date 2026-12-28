@@ -575,12 +575,13 @@
 # modeled Alabama UI counts. Base period: full-time work at the $7.25 federal minimum wage
 # (29 U.S.C. 206(a)(1)(C); Alabama has none) is 520 x 7.25 = 3,770 a quarter, 15,080 a year.
 # Weekly benefit (Code of Ala. 25-4-72(b)): (3,770 + 3,770) / 52 = 145, under the $275
-# maximum. The January 2026 rate of 2.7% gives 14 weeks (25-4-74); the maximum benefit is
-# min(14 x 145 = 2,030, 0.25 x 15,080 = 3,770) = 2,030. A 26-week spell pays
-# min(26 - 1 waiting week, 14) = 14 weeks: 14 x 145 = 2,030. Full-time wages for the other
-# 26 weeks: 26 x 40 x 7.25 = 7,540. Countable income: 7,540 + 2,030 = 9,570, or 797.50 a
-# month, in the size-one band 2 ($653-$1,305). Electricity: 440 - 30 = 410, plus the $100
-# IIJA supplement, is 510. Leaving out the UI would give 628.33 a month, band 1 and 540.
+# maximum. The July-September 2025 average rate of 2.9% gives 14 weeks (25-4-74); the
+# maximum benefit is min(14 x 145 = 2,030, 0.25 x 15,080 = 3,770) = 2,030. A 26-week
+# spell has 25 paid weeks after the waiting week: min(25 x 145 = 3,625, 2,030) = 2,030.
+# Full-time wages for the other 26 weeks: 26 x 40 x 7.25 = 7,540. Countable income:
+# 7,540 + 2,030 = 9,570, or 797.50 a month, in the size-one band 2 ($653-$1,305).
+# Electricity: 440 - 30 = 410, plus the $100 IIJA supplement, is 510. Leaving out the UI
+# would give 628.33 a month, band 1 and 540.
 - name: Case 17, modeled Alabama unemployment insurance counts as unearned income.
   period: 2026
   absolute_error_margin: 0.01
@@ -594,7 +595,6 @@
         al_ui_base_period_wages: 15_080
         al_ui_high_quarter_wages: 3_770
         al_ui_second_high_quarter_wages: 3_770
-        al_ui_quarters_with_wages: 4
         weeks_unemployed: 26
     spm_units:
       spm_unit:

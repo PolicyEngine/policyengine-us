@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
+    fanf_income_sum,
+)
 
 
 class nh_fanf_countable_earned_income(Variable):
@@ -15,6 +18,11 @@ class nh_fanf_countable_earned_income(Variable):
     )
     defined_for = StateCode.NH
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve fractions through the strict income test and grant floor.
+        self.dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         # Countable earned income for the benefit amount. Per He-W 654.13(d)
         # and (e), the 50% disregard applies to the benefit of every eligible
@@ -25,7 +33,7 @@ class nh_fanf_countable_earned_income(Variable):
         # benefits. It is not implemented, because the inputs do not identify
         # the pilot group or the job classification.
         p = parameters(period).gov.states.nh.dhhs.fanf.income.earned_income_disregard
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = fanf_income_sum(spm_unit, period, "tanf_gross_earned_income")
         after_disregard = gross_earned * (1 - p.recipient_rate)
 
         # Child care deduction applies to earned income (He-W 654.02(b)(3))

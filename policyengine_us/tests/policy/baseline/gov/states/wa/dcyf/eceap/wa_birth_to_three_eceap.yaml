@@ -1,5 +1,6 @@
 - name: Eligible 2-year-old receives the Birth to Three per-slot value.
   period: 2025
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -21,6 +22,42 @@
         state_code: WA
   output:
     wa_birth_to_three_eceap: [0, 23_645]
+
+- name: Qualifying support reduces family income to zero for a Birth to Three slot.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 50_000
+        wa_eceap_child_support_paid: 50_000
+      child:
+        age: 2
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap: 0
+        is_snap_eligible: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # $50,000 in wages minus $50,000 in qualifying support paid is $0.
+    # $0 <= ($15,960 + $5,680) × 1.30 = $28,132 in January 2026.
+    # The 2-year-old qualifies for $23,645 / 12 = $1,970.42 for one month.
+    wa_eceap_family_income: 0
+    wa_birth_to_three_eceap_income_eligible:
+      2026-01: [true, true]
+    wa_birth_to_three_eceap_eligible:
+      2026-01: [false, true]
+    wa_birth_to_three_eceap:
+      2026-01: [0, 1_970.42]
 
 - name: Ineligible 4-year-old (above BT3 age limit) receives zero.
   period: 2025
@@ -93,3 +130,35 @@
         state_code: OR
   output:
     wa_birth_to_three_eceap: [0, 0]
+
+- name: Birth to Three slot value begins with the July 2026 income expansion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 40_000
+        is_single_parent_household: false
+      child:
+        age: 2
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        is_snap_eligible: false
+        snap: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # June limit is $21,640 × 130% = $28,132. July is $139,313 × 68% × 50% = $47,366.42.
+    # The monthly slot is $23,645 / 12 = $1,970.42. Six months total $11,822.50.
+    wa_birth_to_three_eceap:
+      2026-06: [0, 0]
+      2026-07: [0, 1_970.42]
+      2026: [0, 11_822.50]

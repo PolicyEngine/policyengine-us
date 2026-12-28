@@ -1,0 +1,24 @@
+Source: https://health.alaska.gov/media/lorb0pgw/dpa-program-descriptions-0126.pdf#page=4
+Retrieved: 2026-11-30
+SHA-256 (PDF): 9629d4a45fd9839def7aedf158a68a386904be8e681a7efeb180c94a1d8b481c
+Extraction: pdftotext -layout, PDF page 4, Adult Public Assistance row.
+
+Assistance for Seniors & Disabled
+
+        Program & People                    Benefit                                 Eligibility Criteria                                  Authority
+
+                                                               The Adult Public Assistance program is designed as a
+                                    Maximum                    State supplement to the Federal Supplemental Security
+  Adult Public Assistance
+                                    $1,356/month for an        Income Program (SSI). As such, it confers Medicaid
+  (including Interim Assistance                                                                                               State Program
+                                    individual and             eligibility to its recipients.
+  and Old Age Assistance)
+                                    $2,019/month for a         • Age 65 or older, blind, or disabled                          AS 47.25.430 – 615
+                                    couple (as of January
+  13,031 average monthly                                       • Alaska resident                                              7 AAC 40.020 – 900
+                                    2026)
+  recipients in SFY 2025                                       • Less than $2,000 (single) $3,000 (couple) in assets
+                                                                  excluding house, one vehicle, burial fund
+                                    $319 average monthly       • Monthly income below $1,356 for an individual, $2,019
+                                    payment in SFY 2025           for a couple, both eligible (as of January 2026)

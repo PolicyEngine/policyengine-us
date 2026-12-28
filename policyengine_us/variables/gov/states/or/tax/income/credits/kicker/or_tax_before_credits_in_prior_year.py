@@ -7,13 +7,28 @@ class or_tax_before_credits_in_prior_year(Variable):
     label = "OR tax before credits in prior year"
     unit = USD
     documentation = (
-        "Oregon income tax before credits for the prior tax year, the base of "
-        "the kicker credit claimed on the current-year return. When not "
-        "provided, it defaults to the current year's Oregon income tax before "
-        "credits as a proxy for the prior-year liability."
+        "Oregon's kicker is a percentage of the preceding tax year's Oregon "
+        "tax liability (ORS 291.349(5)(c)). Enter that liability after the "
+        "credit for tax paid to another state (ORS 316.082) and the credits "
+        "under ORS 316.131 and 316.292, before all other credits (ORS "
+        "291.349(5)(e)). Enter 0 if the filer owed no Oregon tax for that "
+        "year or did not file an Oregon return for it. If you enter a value "
+        "for any tax unit, enter one for every tax unit in the simulation. "
+        "Omitted units then get zero.\n\n"
+        "When no unit supplies a value, the model uses this year's "
+        "or_income_tax_before_credits. Unlike the statutory kicker, this "
+        "estimate changes with current-year income and deductions. After the "
+        "kicker, a change in tax before credits counts at one minus the kicker "
+        "rate (0.90137 in 2025 and 0.5572 in 2023). To compare households or "
+        "policies or calculate a marginal tax rate in a kicker year, enter "
+        "the same fixed amount in both cases, such as the baseline liability."
     )
     definition_period = YEAR
-    reference = "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=18"
+    reference = (
+        "https://www.oregonlegislature.gov/bills_laws/ors/ors291.html",  # ORS 291.349(5)
+        # PDF pages 18, 20 (Table 8 and kicker worksheet)
+        "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=18",
+    )
     defined_for = StateCode.OR
 
     def formula(tax_unit, period, parameters):

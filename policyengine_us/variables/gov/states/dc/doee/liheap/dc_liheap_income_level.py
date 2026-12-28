@@ -13,7 +13,7 @@ class dc_liheap_income_level(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        income = add(spm_unit, period, ["irs_gross_income"])
+        income = spm_unit("dc_liheap_countable_income", period)
         p = parameters(period).gov.states.dc.doee.liheap
 
         levels = [i * p.income_level_increment for i in range(1, 10)]
