@@ -5,7 +5,6 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
-    has_parent_ids,
     household_member_indices,
     linked_child_count,
 )
@@ -27,7 +26,8 @@ class dc_ccsp_caregiver(Variable):
         "of other people that much younger outside care, and a child in care "
         "must have fewer than two co-resident parents named. Enter a parent "
         "ID to resolve ambiguous relationships. "
-        "Use tax heads and spouses when no parent is found in the child's "
+        "Include dependents who meet the count test even without parent IDs. "
+        "Also use tax heads and spouses when no parent is found in the child's "
         "household and SPM unit, even if a parent ID was entered. So without a "
         "parent ID a grandparent who heads the return is taken for the "
         "caregiver, and the grandparent's DC unemployment benefits count. "
@@ -40,10 +40,7 @@ class dc_ccsp_caregiver(Variable):
     def formula(person, period, parameters):
         proxy = person("is_tax_unit_head_or_spouse", period)
         # The child's age limits have no value before the first modeled year.
-        if (
-            period.start.year < FIRST_MODELED_YEAR
-            or not has_parent_ids(person, period.this_year).any()
-        ):
+        if period.start.year < FIRST_MODELED_YEAR:
             return proxy
 
         # Only the parents of a child who attends care decide.
@@ -71,9 +68,13 @@ class dc_ccsp_caregiver(Variable):
             & (couple.max(where(named_filer, unit, -1)) == unit)
             & (couple.max(where(named_filer, home, -1)) == home)
         )
-        second_parent = (spouse | _parent_by_count(person, period, child)) & ~child
+        by_count = _parent_by_count(person, period, child) & ~child
         return (
-            linked | linked_couple | (~use_proxy & second_parent) | (use_proxy & proxy)
+            linked
+            | linked_couple
+            | by_count
+            | (~use_proxy & spouse & ~child)
+            | (use_proxy & proxy)
         )
 
 
