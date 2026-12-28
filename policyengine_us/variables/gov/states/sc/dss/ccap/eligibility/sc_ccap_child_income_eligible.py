@@ -44,7 +44,8 @@ class sc_ccap_child_income_eligible(Variable):
         cents = person_annual_cents(person, period, parameters)
         state = person.household("state_code_str", period.this_year)
         if period.start < (2026, 10, 1):
-            median = smi(1, state, period.this_year, parameters) / MONTHS_IN_YEAR
+            # The state median income changes each October, so read the month's.
+            median = smi(1, state, period, parameters) / MONTHS_IN_YEAR
             qualifies = cents / (100 * MONTHS_IN_YEAR) <= median * p.smi_rate
         else:
             enters = person.spm_unit("sc_ccap_is_new_applicant", period)
