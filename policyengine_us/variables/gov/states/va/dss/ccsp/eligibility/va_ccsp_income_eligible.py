@@ -11,6 +11,7 @@ class va_ccsp_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.VA
     reference = (
+        "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=56",
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/",
         "https://law.lis.virginia.gov/vacode/title22.1/chapter14.1/section22.1-289.03/",
         "https://law.lis.virginia.gov/vacode/title22.1/chapter14.1/section22.1-289.08:2/",
@@ -47,12 +48,24 @@ class va_ccsp_income_eligible(Variable):
         fa_limit = min_(fpg * p.fairfax_alexandria_fpg_rate, exit_limit)
         initial_limit = where(is_fairfax_alexandria, fa_limit, initial_limit)
 
+        person = spm_unit.members
+        age = person("age", period.this_year)
+        adult = age >= 18
+        role = person("va_ccsp_family_role", period.this_year)
+        roles = role.possible_values
+        grandparent = person("is_grandparent_raising_grandchild", period.this_year)
+        caretaker = (role == roles.OTHER_CARETAKER) | (
+            (role == roles.NOT_STATED) & grandparent
+        )
+        has_parent = spm_unit.any(adult & (role == roles.PARENT))
+        caretaker_family = spm_unit.any(adult & caretaker) & ~has_parent
+        caretaker_limit = min_(fpg * p.other_caretaker_fpg_rate, exit_limit)
+        initial_limit = where(caretaker_family, caretaker_limit, initial_limit)
+
         enrolled = spm_unit("va_ccsp_enrolled", period)
         income_limit = where(enrolled, exit_limit, initial_limit)
 
         # The young-child route applies before kindergarten.
-        person = spm_unit.members
-        age = person("age", period.this_year)
         start = person("va_ccsp_kindergarten_start_month", period.this_year)
         current_month = period.start.year * 100 + period.start.month
         started_school = p.young_child_excludes_kindergarten & where(
