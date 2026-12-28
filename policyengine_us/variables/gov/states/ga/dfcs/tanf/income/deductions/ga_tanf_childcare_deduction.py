@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
 )
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     itemizes_childcare_charges,
+    reports_childcare_charge,
 )
 
 
@@ -28,7 +29,18 @@ class ga_tanf_childcare_deduction(Variable):
         # PAMMS 1615 also covers "the care of an incapacitated individual
         # in the home" at the $175 tier for individuals age two or above.
         adult = person("is_adult", period.this_year)
-        minor = dependent & ~adult
+        year = period.this_year
+        charges = person("pre_subsidy_childcare_expenses", year)
+        # A child who files a return is claimed elsewhere, not a dependent on
+        # that return. Count the child only with a charge of their own: a
+        # family total doesn't show care for a teenager who files.
+        claimed_child = (
+            person("claimed_as_dependent_on_another_return", year)
+            & reports_childcare_charge(person, year)
+            & (charges > 0)
+            & ~person("is_parent", year)
+        )
+        minor = (dependent | claimed_child) & ~adult
         incapacitated_adult = adult & person(
             "is_incapable_of_self_care", period.this_year
         )
@@ -51,8 +63,6 @@ class ga_tanf_childcare_deduction(Variable):
         own_bill = truncate_monthly_amount(person("care_expenses", period))
         own_care = min_(own_bill, limit) * (minor | incapacitated_adult)
         room = limit - own_care
-        year = period.this_year
-        charges = person("pre_subsidy_childcare_expenses", year)
         itemized = itemizes_childcare_charges(spm_unit, year)
         # Compare annual cents before dropping fractions of a monthly cent.
         bill = np.rint(

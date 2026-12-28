@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation import (
     is_parent_of,
+    is_second_parent_of,
 )
 
 
@@ -28,5 +29,15 @@ class ga_tanf_is_deprivation_excluded(Variable):
         # Chart 1205.1 includes both parents "if the mutual child is
         # deprived". Otherwise the other parent is a stepparent or an
         # unmarried partner. A minor parent stays in with her own child.
-        left_out = not_deprived | (~child & is_parent_of(person, year, not_deprived))
-        return left_out & ~is_parent_of(person, year, deprived)
+        left_out = not_deprived | (
+            ~child
+            & (
+                is_parent_of(person, year, not_deprived)
+                | is_second_parent_of(person, year, not_deprived)
+            )
+        )
+        return (
+            left_out
+            & ~is_parent_of(person, year, deprived)
+            & ~is_second_parent_of(person, year, deprived)
+        )
