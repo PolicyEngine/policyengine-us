@@ -1,0 +1,721 @@
+# IDHS PM 04-01-02-a and PM 04-01-04. Annual earnings are 12 monthly checks.
+# $2,524 / 4 = $631, exhausting both size-two levels. Without links,
+# ($2,524 + $120) / 4 = $661 leaves 9 x $116 + 3 x $136 = $1,452.
+# At zero countable earnings the existing grant formula pays
+# 9 x $616 + 3 x $631 = $7,437 (pre-October cents unchanged).
+- name: Enrolled parent and a grown sibling filing separately
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 20
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 1440
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false]
+    il_tanf:
+      2026-01: 0
+      2026-03: 0
+      2026-10: 0
+      2026: 0
+
+- name: Enrolled parent and a 19-year-old with inferred tax roles
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 19
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 0
+    tax_units:
+      unit:
+        members: [parent, child, older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false]
+    il_tanf:
+      2026-01: 0
+      2026-03: 0
+      2026-10: 0
+      2026: 0
+
+- name: Applicant with no earnings and a grown sibling earning $2,000 per month
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 0
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 20
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 24000
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false]
+    il_tanf:
+      2026-01: 616
+      2026-03: 616
+      2026-10: 631
+      2026: 7437
+
+- name: No parent links on either child
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+      older:
+        age: 20
+        person_id: 2
+        employment_income: 1440
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true]
+    il_tanf:
+      2026: 1452
+
+- name: Only the older child names the parent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+      older:
+        age: 20
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 1440
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true]
+    il_tanf:
+      2026: 1452
+
+- name: Unmarried partner with no parent link
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 20
+        person_id: 2
+        employment_income: 1440
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true]
+    il_tanf:
+      2026: 1452
+
+- name: Baby names the older filer as a parent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 20
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 1440
+      baby:
+        age: 0
+        parent_1_id: 2
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older, baby]
+    spm_units:
+      unit:
+        members: [parent, child, older, baby]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older, baby]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true, false]
+    il_tanf:
+      2026: 3390
+
+- name: Baby has no parent links
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 20
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 1440
+      baby:
+        age: 0
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older, baby]
+    spm_units:
+      unit:
+        members: [parent, child, older, baby]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older, baby]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true, false]
+    il_tanf:
+      2026: 3390
+
+- name: Older filer reports a child at home
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 20
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 1440
+        own_children_in_household: 1
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true]
+    il_tanf:
+      2026: 1452
+
+- name: Older filer is pregnant
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 20
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 1440
+        is_pregnant: true
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true]
+    il_tanf:
+      2026: 1452
+
+- name: Shared parent receives SSI
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+        receives_ssi:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 20
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 1440
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true]
+    il_tanf:
+      2026: 0
+
+- name: Secondary school pupil aged 18 files separately
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 18
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 1440
+        is_in_secondary_school: true
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true]
+    il_tanf:
+      2026: 1452
+
+- name: Entered tax roles identify the 19-year-old as a dependent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+        tax_unit_role_input: HEAD
+      child:
+        age: 4
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+      older:
+        age: 19
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 0
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      unit:
+        members: [parent, child, older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false]
+    il_tanf:
+      2026: 0
+
+- name: Only the family supplying parent links loses the second adult
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 20
+        parent_2_id: 1
+        person_id: 2
+        employment_income: 1440
+      other_parent:
+        age: 42
+        employment_income: 30288
+        person_id: 1
+        own_children_in_household: 2
+      other_child:
+        age: 4
+      other_older:
+        age: 20
+        person_id: 2
+        employment_income: 1440
+    tax_units:
+      unit:
+        members: [parent, child]
+      other:
+        members: [older]
+      other_unit:
+        members: [other_parent, other_child]
+      other_other:
+        members: [other_older]
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      other_unit:
+        members: [other_parent, other_child, other_older]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: IL
+      other_home:
+        members: [other_parent, other_child, other_older]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, true, false, true]
+    il_tanf:
+      2026: [0, 1452]

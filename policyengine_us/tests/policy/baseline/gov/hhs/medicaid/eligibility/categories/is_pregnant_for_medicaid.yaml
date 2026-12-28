@@ -1196,3 +1196,19 @@
   period: 2026
   input: {state_code: FL, age: 28, is_pregnant: true, current_pregnancies: 2, employment_income: 53556}
   output: {medicaid_household_size: 3, is_medicaid_eligible: true}
+
+# Ohio rounds the monthly standard and the 5% disregard up separately. For two
+# people in 2026, $21,640 x 200% / 12 = $3,606.67 and $21,640 x 5% / 12 = $90.17,
+# so the limit is $3,607 + $91 = $3,698. One round-up of 205% would give $3,697.
+- name: Ohio pregnancy limit rounds the standard and the disregard up separately
+  period: 2026
+  input:
+    people:
+      at_limit: {age: 30, is_pregnant: true, medicaid_household_size: 2, medicaid_household_income: 44_376}
+      above_limit: {age: 30, is_pregnant: true, medicaid_household_size: 2, medicaid_household_income: 44_388}
+    households:
+      household:
+        members: [at_limit, above_limit]
+        state_code: OH
+  output:
+    is_pregnant_for_medicaid_fc: [true, false]

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_step_parent_index,
 )
@@ -39,9 +40,12 @@ class in_is_child_or_ward_of_filer(Variable):
         names_filer = np.where(first >= 0, filer[first], False) | np.where(
             second >= 0, filer[second], False
         )
+        adopted = person("in_is_adopted_child_of_filer", period)
+        if period.start.year < FIRST_MODELED_YEAR:
+            # Finding a stepparent needs values that start then.
+            return names_filer | adopted | ~has_parent_ids(person, period)
         # A named parent may file separately from the claiming stepparent.
         step = medicaid_step_parent_index(person, period)
         unit = person.tax_unit.reference_entity.members_entity_id
         step_filer = (step >= 0) & filer[step] & (unit[step] == unit)
-        adopted = person("in_is_adopted_child_of_filer", period)
         return names_filer | step_filer | adopted | ~has_parent_ids(person, period)

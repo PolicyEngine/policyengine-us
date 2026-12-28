@@ -16,9 +16,11 @@ class me_ui_weekly_benefit_amount(Variable):
       don't show the filing day, which can be up to 34 days after the start.
     - A claim that meets January 1's base-period minimums but misses those of
       some, though not all, possible filing days.
-    In the last two cases a couple keeps the whole result of January 1. The other
-    filer's claim takes that maximum too, every dependent below the age limits
-    counts, and me_ui passes no allowance to the spouse.
+    The other filer's claim still takes the maximum of its own day. In the last
+    two cases only the children's allowance of a couple stays as on January 1:
+    every dependent below the age limits counts, and me_ui passes no allowance to
+    the spouse, unless the inputs show that a claim from last year runs out of
+    money this year. me_ui says which children count then.
     If every filing day rules out an otherwise qualifying claim, its displayed
     rate stays at January 1's amount without affecting the other filer.
     """
@@ -51,7 +53,8 @@ def weekly_amount(person, period, p):
 
 def claim_rate(person, period, parameters):
     """Return each claim's weekly benefit amount, and whether its filing day or
-    that of the other filer's claim keeps the result of January 1.
+    that of the other filer's claim keeps the result of January 1 for the
+    children's allowance.
     """
     p = parameters(period).gov.states.me.dol.unemployment_insurance
     january = weekly_amount(person, period, p.wba)
@@ -92,8 +95,10 @@ def claim_rate(person, period, parameters):
     )
     dated = (days != 0) & (days <= period.size_in_days)
     keeps_january = dated & np.isnan(rate)
+    # The law sets the maximum claim by claim, so the other filer's claim doesn't
+    # change it.
+    own_rate = where(dated & ~keeps_january & (rate > 0), rate, january)
     filer = filers(person, period)
     claims_weeks = person("weeks_unemployed", period) > p.waiting_weeks
     couple_keeps = person.tax_unit.any(filer & claims_weeks & keeps_january)
-    keeps_january = keeps_january | (filer & couple_keeps)
-    return where(dated & ~keeps_january & (rate > 0), rate, january), keeps_january
+    return own_rate, keeps_january | (filer & couple_keeps)

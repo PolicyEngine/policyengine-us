@@ -46,6 +46,11 @@ class ok_tanf_income_eligible(Variable):
             )
         )
 
+        # OAC 340:10-3-57(e)(5) adds what counts from adults outside the case.
+        gross_income = gross_income + spm_unit(
+            "ok_tanf_income_from_outside_case", period
+        )
+
         # Compare at cent precision to exclude equality despite float storage.
         gross_income = np.round(gross_income.astype(np.float64), 2)
         gross_income_limit = np.round(need_standard * p.gross_income_limit_rate, 2)
