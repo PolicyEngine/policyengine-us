@@ -1,3 +1,10 @@
+## [2.286.44] - 2026-12-28
+
+### Fixed
+
+- Fix Tennessee child care assistance so a sibling without paid care no longer reduces reimbursement for a child in care.
+
+
 ## [2.286.43] - 2026-12-28
 
 ### Fixed
