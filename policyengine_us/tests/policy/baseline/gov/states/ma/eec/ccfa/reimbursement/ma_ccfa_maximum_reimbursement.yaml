@@ -176,3 +176,183 @@
     ma_ccfa_reimbursement_ratio: 0.6
     # 49.64 * 0.6 * 20; the schedule and short hours share one 60% multiplier.
     ma_ccfa_maximum_reimbursement: 595.68
+
+- name: Part-day informal care uses daily cents in FY2024 and FY2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child_home:
+        age: 2
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 5
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+      relative_home:
+        age: 4
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 5
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+        ma_ccfa_is_in_relatives_home_care: true
+    households:
+      household:
+        members: [child_home, relative_home]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_maximum_reimbursement:
+      # FY2024 rate chart, p. 2. $10.30 × 20 = $206 and $14.60 × 20 = $292.
+      2024-06: [206, 292]
+      # FY2025 rate chart, p. 2. $10.40 × 20 = $208 and $14.74 × 20 = $294.80.
+      2024-07: [208, 294.80]
+
+- name: Part-day informal care uses daily cents before and after the July 2026 rate increase.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_student: true
+      child_home:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 5
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+      relative_home:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 5
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+        ma_ccfa_is_in_relatives_home_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, child_home, relative_home]
+    spm_units:
+      spm_unit:
+        members: [parent, child_home, relative_home]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child_home, relative_home]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_maximum_reimbursement:
+      # Original FY2026 chart, p. 2. $10.40 × 20 = $208 and $14.74 × 20 = $294.80.
+      2026-06: [0, 208, 294.80]
+      # July 2026 rates. $16.68 × 20 = $333.60 in either home.
+      2026-07: [0, 333.60, 333.60]
+    ma_ccfa:
+      # $1,000 monthly expenses and $0 copay. Sum the two children's caps.
+      2026-06: 502.80
+      2026-07: 667.20
+
+- name: Existing Berkshire placements keep their rates through the last age-up day
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant_last_day:
+        age: 1.25
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 1
+        ma_ccfa_center_based_days_in_previous_age_group: {2024-01: 1}
+      toddler_last_day:
+        age: 2.75
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 1
+        ma_ccfa_center_based_days_in_previous_age_group: {2024-01: 1}
+      infant_and_toddler:
+        age: 1.25
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 2
+        ma_ccfa_center_based_days_in_previous_age_group: {2024-01: 1}
+      toddler_and_preschool:
+        age: 2.75
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 2
+        ma_ccfa_center_based_days_in_previous_age_group: {2024-01: 1}
+    households:
+      household:
+        members: [infant_last_day, toddler_last_day, infant_and_toddler, toddler_and_preschool]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_maximum_reimbursement:
+      # FY 2024 chart, p. 1. One day at $97.18 or $75.48 in the old placements.
+      # With one day in each placement, $97.18 + $75.48 and $75.48 + $57.23.
+      2024-01: [97.18, 75.48, 172.66, 132.71]
+
+- name: First FY 2024 month prices six hours as part time in both homes
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child_home:
+        age: 4
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 10
+      relative_home:
+        age: 4
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+        ma_ccfa_is_in_relatives_home_care: true
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 10
+      relative_full_day:
+        age: 4
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+        ma_ccfa_is_in_relatives_home_care: true
+        childcare_hours_per_day: 6.01
+        childcare_attending_days_per_month: 10
+      no_paid_days:
+        age: 4
+        ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 0
+    households:
+      household:
+        members: [child_home, relative_home, relative_full_day, no_paid_days]
+        state_code: MA
+  output:
+    ma_ccfa_reimbursement_ratio:
+      2023-07: [0.6, 0.6, 1, 0.6]
+    ma_ccfa_maximum_reimbursement:
+      # FY 2024 chart, p. 2. $10.30 × 10, $14.60 × 10, $24.33 × 10, $10.30 × 0.
+      2023-07: [103.00, 146.00, 243.30, 0]
+
+- name: The same six-hour informal placement changes classification in July 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    state_code: MA
+    ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+    childcare_hours_per_day: 6
+    childcare_attending_days_per_month: 20
+  output:
+    ma_ccfa_reimbursement_ratio:
+      2024-06: 0.6
+      2024-07: 1
+    ma_ccfa_maximum_reimbursement:
+      # FY 2024 and FY 2025 charts, p. 2. $10.30 × 20 and $17.33 × 20.
+      2024-06: 206.00
+      2024-07: 346.60
+
+- name: A full-day rate change leaves the published informal part-day rate intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.states.ma.eec.ccfa.reimbursement_rates.informal_child_care.relative_home: 25
+    age: 4
+    state_code: MA
+    ma_ccfa_care_provider_type: INFORMAL_CHILD_CARE
+    ma_ccfa_is_in_relatives_home_care: true
+    childcare_hours_per_day: 5
+    childcare_attending_days_per_month: 20
+  output:
+    ma_ccfa_uncapped_daily_payment: {2026-06: 25}
+    # The FY 2026 chart's separate part-day price gives $14.74 × 20 = $294.80.
+    ma_ccfa_maximum_reimbursement: {2026-06: 294.80}

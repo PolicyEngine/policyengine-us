@@ -24,7 +24,7 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
     definition_period = MONTH
     defined_for = StateCode.OK
     reference = (
-        # OAC 317:35-5-42(b)(9)(A), (i) and (n)(1).
+        # OAC 317:35-5-42(b)(9)(A), (i), (l)(4) and (n)(1).
         "https://www.oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html",
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-6",
         # OKDHS Appendix C-1, Schedule VIII.C.
