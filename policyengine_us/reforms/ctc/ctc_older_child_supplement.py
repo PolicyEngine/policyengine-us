@@ -34,15 +34,11 @@ def create_ctc_older_child_supplement() -> Reform:
 
 
 def create_ctc_older_child_supplement_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.ctc.oldest_child_supplement.in_effect"
+    ):
         return create_ctc_older_child_supplement()
-
-    p = parameters(period).gov.contrib.ctc.oldest_child_supplement
-
-    if p.in_effect:
-        return create_ctc_older_child_supplement()
-    else:
-        return None
+    return None
 
 
 ctc_older_child_supplement = create_ctc_older_child_supplement_reform(

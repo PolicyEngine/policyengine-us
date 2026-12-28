@@ -38,7 +38,10 @@ class social_security_cola_means_test_magi(Variable):
         other_addbacks = tax_unit_non_dep_add(
             tax_unit,
             period,
-            ["tax_exempt_interest_income", "us_bonds_for_higher_ed"],
+            [
+                "tax_exempt_interest_income",
+                *above_the_line(parameters, period, ["us_bonds_for_higher_ed"]),
+            ],
             include_dependents=p.filer_amounts_recorded_on_dependents,
         )
         taxable_social_security = tax_unit("tax_unit_taxable_social_security", period)

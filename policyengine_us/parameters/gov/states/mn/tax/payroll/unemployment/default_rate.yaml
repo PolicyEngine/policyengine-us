@@ -1,15 +1,47 @@
-description: Default employer-side unemployment insurance tax rate for Minnesota.
+description: Minnesota assigns this unemployment tax rate to new employers outside high-experience industries through 2017, and from 2018 to those in the industries with the lowest average rate, as that average plus the base tax rate and any additional assessment.
 values:
-  0000-01-01: 0.009
+  # Through 2017, Minnesota assigned one rate to new employers outside
+  # high-experience industries. The U.S. Department of Labor publishes 2016's
+  # to one decimal place, and does not say whether these rates include the
+  # base tax rate or the 0.1% workforce development fee.
+  2014-01-01: 0.0223
+  2015-01-01: 0.0186
+  2016-01-01: 0.014
+  2017-01-01: 0.0164
+  # From 2018, a new employer pays its industry's average experience rating
+  # plus the base tax rate, times one plus the additional assessment. The
+  # agency publishes no industry average below 1.00%, the most common rate
+  # outside construction in every year. PE-US leaves out the workforce
+  # development fee and the 4% federal loan interest assessment on 2021 taxes.
+  # (1.00% + 0.10%) x 1.00
+  2018-01-01: 0.011
+  # (1.00% + 0.40%) x 1.05
+  2025-01-01: 0.0147
+  # (1.00% + 0.40%) x 1.14, for 2026 and 2027
+  2026-01-01: 0.01596
 
 metadata:
   period: year
   unit: /1
   label: Minnesota default unemployment tax rate
   reference:
-    - title: Minnesota Statutes Section 268.051
-      href: https://www.revisor.mn.gov/statutes/cite/268.051
-    - title: Minnesota unemployment tax rates
-      href: https://www.uimn.org/employers/wages-taxes/tax-rates/index.jsp
-    - title: Tax Measures of State Unemployment Insurance Tax Systems, CY 2024
-      href: https://oui.doleta.gov/unemploy/pdf/sigmeasures/sigmeasuitaxsys24.pdf#page=33
+    - title: Minnesota Statutes Section 268.051, subdivision 5, tax rate for new employers
+      href: https://www.revisor.mn.gov/statutes/cite/268.051#stat.268.051.5
+    - title: Minnesota Statutes Section 268.051, subdivision 2, base tax rate and additional assessments
+      href: https://www.revisor.mn.gov/statutes/cite/268.051#stat.268.051.2
+    - title: Minnesota DEED, Tax rate for new employers (industry rates, 2021 to 2026)
+      href: https://ui.mn.gov/employers/wages-taxes/tax-rates/new-employer-rates.jsp
+    - title: Minnesota DEED, 2025 UI Update, average experience rates by industry, 2018 to 2024
+      href: https://www.lrl.mn.gov/archive/minutes/senate/2025/jobs/20250212/Jobs_20250212_2025-UI-Update-Presentation.pdf#page=21
+    - title: Minnesota DEED, Unemployment Insurance Tax Rates, histories of tax rate factors and assessments (2014 to 2026)
+      href: https://ui.mn.gov/employers/wages-taxes/tax-rates/index.jsp
+    - title: Minnesota DEED, Overview of 2027 UI tax rates (industry rates, base tax rate and assessments)
+      href: https://ui.mn.gov/employers/employer-account/news-updates/overview-tax-rates.jsp
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2014 (new employer rate)
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2014.pdf#page=2
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2015 (new employer rate)
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2015.pdf#page=3
+    - title: U.S. Department of Labor, Significant Measures of State Unemployment Insurance Tax Systems, 2016 (new employer rate)
+      href: https://oui.doleta.gov/unemploy/pdf/sigmeasures/sigmeasuitaxsys16.pdf#page=66
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2017 (new employer rate)
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2017.pdf#page=2

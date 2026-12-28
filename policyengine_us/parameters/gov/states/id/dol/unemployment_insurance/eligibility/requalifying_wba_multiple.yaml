@@ -1,0 +1,13 @@
+description: Idaho requires a claimant paid in the prior benefit year to earn at least this multiple of that year's weekly benefit amount, for work done since that year began, before receiving benefits in the next one under the Unemployment Insurance program.
+metadata:
+  unit: /1
+  period: year
+  label: Idaho UI requalifying pay multiple of the prior weekly benefit amount
+  reference:
+    - title: Idaho Code § 72-1366(16)
+      href: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1366/
+    - title: 1998 Idaho Sess. Laws ch. 1, House Bill 426, § 84
+      href: https://legislature.idaho.gov/sessioninfo/1998/legislation/H0426/
+values:
+  # The 1998 act raised the multiple from 5 1/2.
+  1998-07-01: 6

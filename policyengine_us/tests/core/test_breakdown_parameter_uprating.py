@@ -24,9 +24,11 @@ STATUSES = (
     "SURVIVING_SPOUSE",
 )
 CO_PATH = "gov.states.co.tax.income.subtractions.collegeinvest_contribution.max_amount"
-PEP_PATH = "gov.irs.income.exemption.phase_out.start"
+# Section 151(d)(3) phases personal exemptions out above this section 68(b)
+# applicable amount, which also limits itemized deductions.
+APPLICABLE_AMOUNT_PATH = "gov.irs.deductions.itemized.limitation.applicable_amount"
 BIDEN_PATH = "gov.contrib.biden.budget_2025.capital_gains.income_threshold"
-PEP_ANCHORS = {
+APPLICABLE_AMOUNT_ANCHORS = {
     "SINGLE": 406_200,
     "SEPARATE": 243_700,
     "JOINT": 487_400,
@@ -53,7 +55,7 @@ def _irs_factor(year, anchor_year):
 
 def _authored_values():
     cases = []
-    for path in (CO_PATH, PEP_PATH, BIDEN_PATH):
+    for path in (CO_PATH, APPLICABLE_AMOUNT_PATH, BIDEN_PATH):
         filename = PARAMETER_ROOT / f"{path.replace('.', '/')}.yaml"
         data = yaml.safe_load(filename.read_text())
         for status in STATUSES:
@@ -81,7 +83,7 @@ def test_colorado_2027_projects_from_published_2026_limit(status):
 
 
 @pytest.mark.parametrize("status", STATUSES)
-def test_personal_exemption_2036_projects_after_last_cbo_forecast(status):
+def test_applicable_amount_2036_projects_after_last_cbo_forecast(status):
     # Use CBO's 2035 forecasts as anchors. Under historical IRC 68(b), round
     # down to $50; separate filers receive half the joint amount.
     # After its last observed month, the index follows CBO's chained CPI-U
@@ -97,8 +99,8 @@ def test_personal_exemption_2036_projects_after_last_cbo_forecast(status):
         "HEAD_OF_HOUSEHOLD": 455_600,
         "SURVIVING_SPOUSE": 497_000,
     }[status]
-    assert _value(PEP_PATH, status, 2036) == expected
-    assert expected > PEP_ANCHORS[status]
+    assert _value(APPLICABLE_AMOUNT_PATH, status, 2036) == expected
+    assert expected > APPLICABLE_AMOUNT_ANCHORS[status]
 
 
 @pytest.mark.parametrize("status", STATUSES)
@@ -133,18 +135,18 @@ def test_colorado_projection_rounding_bounds_and_order(year, status):
 @given(year=st.integers(2036, 2100), status=st.sampled_from(STATUSES))
 @example(year=2100, status="SEPARATE")
 @example(year=2043, status="SEPARATE")
-def test_personal_exemption_projection_rounding_bounds_and_order(year, status):
+def test_applicable_amount_projection_rounding_bounds_and_order(year, status):
     assert system.parameters.gov.irs.income.exemption.suspended(f"{year}-01-01")
-    value = _value(PEP_PATH, status, year)
+    value = _value(APPLICABLE_AMOUNT_PATH, status, year)
     interval = 25 if status == "SEPARATE" else 50
-    unrounded = PEP_ANCHORS[status] * _irs_factor(year, 2035)
+    unrounded = APPLICABLE_AMOUNT_ANCHORS[status] * _irs_factor(year, 2035)
     assert value % interval == 0
     assert 0 <= unrounded - value < interval
-    assert value >= _value(PEP_PATH, status, year - 1)
-    assert value > PEP_ANCHORS[status]
-    joint = _value(PEP_PATH, "JOINT", year)
-    assert _value(PEP_PATH, "SEPARATE", year) == joint / 2
-    assert _value(PEP_PATH, "SURVIVING_SPOUSE", year) == joint
+    assert value >= _value(APPLICABLE_AMOUNT_PATH, status, year - 1)
+    assert value > APPLICABLE_AMOUNT_ANCHORS[status]
+    joint = _value(APPLICABLE_AMOUNT_PATH, "JOINT", year)
+    assert _value(APPLICABLE_AMOUNT_PATH, "SEPARATE", year) == joint / 2
+    assert _value(APPLICABLE_AMOUNT_PATH, "SURVIVING_SPOUSE", year) == joint
 
 
 @settings(**PROPERTY_SETTINGS)
