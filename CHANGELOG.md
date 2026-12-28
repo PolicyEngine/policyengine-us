@@ -1,3 +1,10 @@
+## [2.292.2] - 2026-12-28
+
+### Fixed
+
+- California now allows the Foster Youth Tax Credit only when the return receives a positive California Earned Income Tax Credit.
+
+
 ## [2.292.1] - 2026-12-28
 
 ### Fixed
