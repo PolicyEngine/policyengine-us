@@ -164,9 +164,13 @@
     people:
       person:
         age: 65
+        # From March 2025, SSI or SNAP replaces the Texas income test. Without
+        # either, 14,000 / 10,000 = 1.40 is above the 1.30 limit.
+        ssi: 0
     spm_units:
       spm_unit:
         members: [person]
+        snap: 0
         csfp_countable_income: 14_000
         spm_unit_fpg: 10_000
         tx_dta_csfp_countable_income: 14_000

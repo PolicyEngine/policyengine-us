@@ -1,1 +1,0 @@
-Fixed Montana’s Treasury interest subtraction when supplied federal AGI includes interest omitted from the taxable interest total. In 2024, a single filer with $80,000 in wages, $30,000 in Treasury interest, $100 in dividends and $110,100 in federal AGI now owes $3,618.50 in Montana tax, a reduction of $1,764.10.

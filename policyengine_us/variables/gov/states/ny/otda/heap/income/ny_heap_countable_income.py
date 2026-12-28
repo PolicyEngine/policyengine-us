@@ -26,8 +26,9 @@ class ny_heap_countable_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ny.otda.heap.income
         person = spm_unit.members
-        # Chapter 8 D.4 excludes foster members and federal Code C SSI
-        # recipients. Nonqualified members are excluded only from household
+        # Under 18 NYCRR 393.4(b), count a resident child's SSI and other
+        # countable income unless the child is in foster care.
+        # Nonqualified members are excluded only from household
         # size; their income still counts in full under D.4(a)(7).
         included = ~person("ny_heap_is_excluded_person", period)
         # D.14(b)(7) (page 41) converts negative income to zero and lists net

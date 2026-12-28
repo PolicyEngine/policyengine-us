@@ -495,3 +495,40 @@
     # federal. $30 is the calculated amount, so $16 of it is federal.
     snap_emergency_allotment: [100, 184, 178]
     snap: [194, 194, 208]
+
+- name: Case 24, an Oregon one-person household gets its first emergency allotment in April 2020.
+  period: 2020
+  input:
+    state_code: OR
+    snap_unit_size: 1
+    is_snap_eligible: true
+    snap_normal_allotment:
+      2020-03: 94
+      2020-04: 94
+  output:
+    # OAR 461-135-0660(7)(c) and FNS's April 6, 2020 approval start Oregon's
+    # emergency allotments in April 2020. The FY 2020 maximum for one person
+    # in the 48 states is $194, and $194 - $94 = $100.
+    snap_emergency_allotment:
+      2020-03: 0
+      2020-04: 100
+    snap:
+      2020-03: 94
+      2020-04: 194
+
+- name: Case 25, the same one-person household in Washington gets an emergency allotment in March and April 2020.
+  period: 2020
+  input:
+    state_code: WA
+    snap_unit_size: 1
+    is_snap_eligible: true
+    snap_normal_allotment:
+      2020-03: 94
+      2020-04: 94
+  output:
+    snap_emergency_allotment:
+      2020-03: 100
+      2020-04: 100
+    snap:
+      2020-03: 194
+      2020-04: 194
