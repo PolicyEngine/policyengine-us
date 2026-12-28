@@ -830,7 +830,7 @@
   period: 2027
   input:
     people:
-      parent: {age: 40, is_full_time_college_student: true}
+      parent: {age: 40, own_children_in_household: 1, is_full_time_college_student: true}
       child: {age: 17}
     tax_units:
       unit0: {members: [parent]}
