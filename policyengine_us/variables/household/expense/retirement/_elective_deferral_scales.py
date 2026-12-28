@@ -19,8 +19,12 @@ def elective_deferral_scales(
     """Calculate the shared, pretax and Roth scales."""
     t401 = max_(person("traditional_401k_contributions_desired", period), 0)
     t403 = max_(person("traditional_403b_contributions_desired", period), 0)
-    r401 = max_(person("roth_401k_contributions_desired", period), 0)
-    r403 = max_(person("roth_403b_contributions_desired", period), 0)
+    r401 = np.zeros_like(t401)
+    r403 = np.zeros_like(t403)
+    if period.start.year >= 2006:
+        # P.L. 107-16 §617(f) starts designated Roth deferrals in 2006.
+        r401 = max_(person("roth_401k_contributions_desired", period), 0)
+        r403 = max_(person("roth_403b_contributions_desired", period), 0)
     limit = person("elective_deferral_limit", period)
     shared = supplied_amount(person, "elective_deferral_contribution_scale", period)
     if shared is None:
