@@ -252,9 +252,9 @@
       home: {members: [grandparent, teen, child], state_code: {2025: TX}}
   output:
     tx_ccs_family_size: {2025-09: 2, 2025-10: 2}
-    # $61,200 / 12 = $5,100. The limit for two is $4,971.43 in September and
-    # $108,284 * 0.68 * 0.85 / 12 = $5,215.68 in October. September's limit
-    # for three, $103,213 * 0.84 * 0.85 / 12 = $6,141.17, would let them in.
+    # $61,200 / 12 = $5,100. TWC prints a limit for two of $4,971 in September
+    # and $5,216 ($108,284 * 0.68 * 0.85 / 12 = $5,215.68) in October.
+    # September's limit for three, $6,141, would let them in.
     tx_ccs_income_eligible: {2025-09: false, 2025-10: true}
     # $5,100 is 83% of $6,136.09, so the 7% cap applies: $5,100 * 0.07 = $357.
     tx_ccs_copay: {2025-09: 0, 2025-10: 357}
