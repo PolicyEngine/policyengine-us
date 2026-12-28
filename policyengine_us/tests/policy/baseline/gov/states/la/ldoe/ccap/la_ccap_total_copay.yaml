@@ -155,3 +155,23 @@
     la_ccap_total_copay: 288.75
     # Two provider charges of $42 x (22 x 15/30) = $462, less $288.75.
     la_ccap: 635.25
+
+- name: A toddler in full-time care in September 2024 owes $66 for the month.
+  period: 2024-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2024: 30}, employment_income: {2024: 42_000}, weekly_hours_worked_before_lsr: {2024: 40}}
+      child:
+        age: {2024: 2}
+        childcare_hours_per_week: {2024: 40}
+        pre_subsidy_childcare_expenses: {2024: 14_400}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2024: LA}}}
+  output:
+    # $42,000 / 12 = $3,500, in the $3 band ($3,400 to $3,645) of the 2024 scale.
+    la_ccap_daily_copay: 3
+    # $3 x 22 paid days = $66, a monthly copay in the state plan for 2022 to 2024.
+    la_ccap_total_copay: 66
+    # min($1,200, $42 x 22 = $924) - $66 = $858.
+    la_ccap: 858
