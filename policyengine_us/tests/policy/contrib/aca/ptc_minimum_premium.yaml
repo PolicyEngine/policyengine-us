@@ -745,6 +745,29 @@
     assigned_aca_ptc: 10_000
     used_aca_ptc: 10_000
 
+- name: Six Marketplace months halve the credit and the minimum premium
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    state_code: TX
+    age: 40
+    is_medicaid_eligible: false
+    medicaid_transitional_coverage_months: 6
+    is_aca_ptc_eligible: true
+    is_aca_marketplace_enrollee: true
+    slcsp: 6_000
+    selected_marketplace_plan_premium_proxy: 3_000
+    aca_magi: 20_000
+    aca_required_contribution_percentage: 0
+    tax_unit_is_filer: true
+  output:
+    # Entered premium covers six months. min(5,940 / 2, 3,000 - 6 * 5).
+    aca_ptc: 5_940
+    used_aca_ptc: 2_970
+    marketplace_net_premium: 30
+
 - name: A California plan with one covered month leaves one five-dollar minimum
   # $31,920 * 6.78% / 12 = $180.348; min(688 - 180.348, 300 - 5) = 295.
   # Net premium is 300 - 295 = 5. The state cap is min(688 - 140.448, 300)

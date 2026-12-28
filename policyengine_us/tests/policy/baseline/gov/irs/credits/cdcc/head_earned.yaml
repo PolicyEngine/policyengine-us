@@ -5,3 +5,78 @@
     adjusted_earnings: 1
   output:
     head_earned: 1
+
+- name: A single parent with farm profit can claim the care credit
+  period: 2024
+  absolute_error_margin: 0.004
+  input:
+    people:
+      farmer:
+        age: 35
+        farm_operations_income: 40_000
+      child:
+        age: 4
+    tax_units:
+      family:
+        members: [farmer, child]
+        tax_unit_childcare_expenses: 3_000
+  output:
+    # Schedule SE and IRC 164(f) give 40,000 * .9235 * .153 / 2.
+    self_employment_tax_ald_person: [2_825.91, 0]
+    adjusted_earnings: [0, 0]
+    # IRC 32(c)(2)(A)(ii) and 21(d) give 40,000 - 2,825.91.
+    head_earned: 37_174.09
+    min_head_spouse_earned: 37_174.09
+    # IRC 21(a) in 2024 gives 35% - ceil((37,174.09 - 15,000) / 2,000)
+    # percentage points, or 23% of 3,000.
+    cdcc: 690
+
+- name: Only the self-employment share counts and it offsets Schedule C losses
+  period: 2025
+  input:
+    people:
+      general:
+        partnership_income: 20_000
+        partnership_self_employment_net_earnings: 20_000
+        self_employment_income: -10_000
+      passive:
+        partnership_income: 20_000
+      sole_proprietor:
+        self_employment_income: 10_000
+    tax_units:
+      active_unit:
+        members: [general]
+      passive_unit:
+        members: [passive]
+      business_unit:
+        members: [sole_proprietor]
+    households:
+      active_home:
+        members: [general]
+      passive_home:
+        members: [passive]
+      business_home:
+        members: [sole_proprietor]
+  absolute_error_margin: 0.001
+  output:
+    # IRC 1402(a), (a)(13) and 32(c)(2). Both active businesses net
+    # 10,000 before 10,000 * .9235 * .153 / 2. Passive share adds zero.
+    head_earned: [9_293.5225, 0, 9_293.5225]
+
+- name: Farm losses offset wages before the zero floor
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      partial: {employment_income: 100, farm_operations_income: -40}
+      below: {employment_income: 100, farm_operations_income: -100.01}
+      equal: {employment_income: 100, farm_operations_income: -100}
+      above: {employment_income: 100, farm_operations_income: -99.99}
+    tax_units:
+      a: {members: [partial]}
+      b: {members: [below]}
+      c: {members: [equal]}
+      d: {members: [above]}
+  output:
+    # IRC 32(c)(2) and 21(d). Subtract each loss from 100, then floor at 0.
+    head_earned: [60, 0, 0, 0.01]

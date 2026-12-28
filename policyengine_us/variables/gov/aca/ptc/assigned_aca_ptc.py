@@ -8,8 +8,9 @@ from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month i
 class assigned_aca_ptc(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Assigned ACA premium tax credit for tax unit"
+    label = "Assigned ACA premium tax credit for Marketplace months"
     documentation = (
+        "Matching part-year family Medicaid counts reduce the credit to the remaining months. "
         "The available ACA premium tax credit (aca_ptc) for a tax unit that "
         "takes up subsidized Marketplace coverage (effective_takes_up_aca), "
         "and zero otherwise. This is the amount before the cap at the coverage "
@@ -21,12 +22,18 @@ class assigned_aca_ptc(Variable):
     reference = "https://uscode.house.gov/us/usc/t26/s36B/"
 
     def formula(tax_unit, period, parameters):
-        return tax_unit("aca_ptc", period) * tax_unit("effective_takes_up_aca", period)
+        return (
+            tax_unit("aca_ptc", period)
+            * tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+            * tax_unit("effective_takes_up_aca", period)
+        )
 
     def formula_2027(tax_unit, period, parameters):
         use_monthly = uses_coverage_month_credit(tax_unit, period)
-        annual_credit = tax_unit("aca_ptc", period) * tax_unit(
-            "effective_takes_up_aca", period
+        annual_credit = (
+            tax_unit("aca_ptc", period)
+            * tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+            * tax_unit("effective_takes_up_aca", period)
         )
         if not use_monthly.any():
             return annual_credit

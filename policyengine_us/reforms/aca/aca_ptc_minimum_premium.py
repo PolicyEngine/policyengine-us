@@ -33,11 +33,12 @@ def annual_credit_before_filing(tax_unit, period, parameters):
 
 
 def annual_used_credit(tax_unit, period, parameters):
+    share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
     plan_premium = tax_unit("aca_ptc_coverage_family_premium", period)
     minimum = tax_unit("aca_ptc_minimum_premium", period)
     return min_(
-        tax_unit("aca_ptc", period),
-        max_(0, plan_premium - minimum),
+        tax_unit("aca_ptc", period) * share,
+        max_(0, plan_premium - minimum * share),
     )
 
 
@@ -130,7 +131,8 @@ def create_aca_ptc_minimum_premium() -> Reform:
         documentation = (
             "The premium tax credit applied to the selected plan, up to the "
             "coverage family's share of its premium "
-            "(aca_ptc_coverage_family_premium) less the minimum premium."
+            "(aca_ptc_coverage_family_premium) less the minimum premium. "
+            "Both credit and minimum apply to Marketplace months only."
         )
 
         def formula(tax_unit, period, parameters):

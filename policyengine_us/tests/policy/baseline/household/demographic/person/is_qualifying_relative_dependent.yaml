@@ -594,3 +594,55 @@
     # income must still be less than $5,050 (Rev. Proc. 2023-34 section 3.24),
     # and an unrelated person must still live with the filer all year.
     is_qualifying_relative_dependent: [false, true, false, false]
+
+- name: Only qualifying workshop wages of a permanently and totally disabled person are excluded
+  period: 2023
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      mixed: &disabled_parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 6_000
+        sheltered_workshop_pay: 2_000
+      less_workshop: {<<: *disabled_parent, sheltered_workshop_pay: 1_000}
+      below: {<<: *disabled_parent, sheltered_workshop_pay: 1_300.01}
+      at: {<<: *disabled_parent, sheltered_workshop_pay: 1_300}
+      above: {<<: *disabled_parent, sheltered_workshop_pay: 1_299.99}
+      ordinary: {<<: *disabled_parent, is_permanently_and_totally_disabled: false}
+      capped:
+        <<: *disabled_parent
+        employment_income: 1_000
+        taxable_interest_income: 4_700
+    tax_units:
+      unit:
+        members: [filer, mixed, less_workshop, below, at, above, ordinary, capped]
+  output:
+    # IRC 152(d)(4), Pub. 501 (2023) p. 19. Subtracting from 6,000 leaves
+    # 4,000, 5,000, 4,699.99, 4,700, 4,700.01 and 6,000. Only amounts
+    # below 4,700 pass. The cap leaves 1,000 + 4,700 - 1,000 = 4,700.
+    is_qualifying_relative_dependent: [false, true, false, true, false, false, false, false]
+
+- name: Workshop wages leave counted income just below, at and above the 2024 limit
+  period: 2024
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      below: &parent_2024
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 6_000
+        sheltered_workshop_pay: 950.01
+      at: {<<: *parent_2024, sheltered_workshop_pay: 950}
+      above: {<<: *parent_2024, sheltered_workshop_pay: 949.99}
+      zero: {<<: *parent_2024, sheltered_workshop_pay: 0}
+    tax_units:
+      unit: {members: [filer, below, at, above, zero]}
+  output:
+    # Rev. Proc. 2023-34 section 3.24. 6,000 less workshop pay leaves
+    # 5,049.99, 5,050, 5,050.01 and 6,000. Only the first is below 5,050.
+    is_qualifying_relative_dependent: [false, true, false, false, false]

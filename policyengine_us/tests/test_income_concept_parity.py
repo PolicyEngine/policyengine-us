@@ -203,7 +203,7 @@ CENSUS_EXCLUDED = {
     "assigned_ma_connector_care": HEALTH,
     "assigned_md_premium_assistance": HEALTH,
     "assigned_nj_njhps": HEALTH,
-    "or_healthier_oregon_cost": HEALTH,
+    "or_healthier_oregon_cost_outside_medicaid": HEALTH,
     "assigned_vt_premium_assistance": HEALTH,
     "assigned_wa_cascade_care_savings": HEALTH,
     # Food, housing, energy, child care and early education.
@@ -299,7 +299,7 @@ CBO_EXCLUDED = {
     "assigned_ma_connector_care": OUTSIDE_CBO,
     "assigned_md_premium_assistance": OUTSIDE_CBO,
     "assigned_nj_njhps": OUTSIDE_CBO,
-    "or_healthier_oregon_cost": OUTSIDE_CBO,
+    "or_healthier_oregon_cost_outside_medicaid": OUTSIDE_CBO,
     "assigned_vt_premium_assistance": OUTSIDE_CBO,
     "assigned_wa_cascade_care_savings": OUTSIDE_CBO,
 }
@@ -435,7 +435,7 @@ FORMULA_READS = {
     "in_ssp_sapn": OFFSET,
     "ks_tanf": INCOME_TEST,
     "la_oss": OFFSET,
-    "ma_state_supplement": SPLITS,
+    "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
     "md_paa": OFFSET,
     "me_ssp": COUNTS,
     "mn_mfip": INCOME_TEST,
@@ -465,6 +465,7 @@ FORMULA_READS = {
     "social_security_survivors": SOCIAL_SECURITY_LEVERS_LESS_GPO,
     "self_employment_income_behavioral_response": REMAINDER,
     "sstb_self_employment_income_behavioral_response": REMAINDER,
+    "tn_ff": COUNTS,
     "ut_dws_ssp": SPLITS,
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": SPLITS,
@@ -579,21 +580,29 @@ RULED_READS = {
 # check whether the simulation holds the two variables it sets there,
 # md_famli_employer_pickup and employment_income, and which Social Security
 # sources are inputs. wa_rca, wa_sfa and wa_tanf loop over TANF's earned and
-# unearned income sources to add up the income that lowers the grant. The scan
-# cannot see which variables these reads reach, so a formula that starts to
-# read by a computed name needs a reading first.
+# unearned income sources to add up the income that lowers the grant. ak_ssp
+# passes the names ssi_earned_income, ssi_unearned_income and
+# ssi_blind_or_disabled_working_student_exclusion_monthly to helpers that read
+# them for one or both spouses, to work out the income that lowers the payment.
+# ma_state_supplement reads a couple's SSI earned and unearned income, the
+# support they pay, their student exclusions and the deemed amounts through
+# SSI's helpers, to test whether income uses up the payment standard.
+# The scan cannot see which variables these reads reach, so a formula that
+# starts to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
-    "used_aca_ptc",
+    "ak_ssp",
     "capital_gains_behavioral_response",
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
+    "ma_state_supplement",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",
     "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
+    "used_aca_ptc",
     "wa_rca",
     "wa_sfa",
     "wa_tanf",

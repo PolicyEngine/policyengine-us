@@ -9,7 +9,8 @@ def annual_used_credit(tax_unit, period, parameters):
     # family (26 CFR 1.36B-3(d)(1)(i)); an enrollee outside the tax family
     # pays their own share of the policy.
     return min_(
-        tax_unit("aca_ptc", period),
+        tax_unit("aca_ptc", period)
+        * tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
         tax_unit("aca_ptc_coverage_family_premium", period),
     )
 
@@ -17,8 +18,9 @@ def annual_used_credit(tax_unit, period, parameters):
 class used_aca_ptc(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Used ACA premium tax credit"
+    label = "Used ACA premium tax credit for Marketplace months"
     documentation = (
+        "Matching part-year family Medicaid counts reduce the credit to the remaining months. "
         "The ACA premium tax credit the tax unit receives. In the baseline, "
         "this is the lesser of aca_ptc and the coverage family's selected "
         "Marketplace plan premium (aca_ptc_coverage_family_premium), modeling "
