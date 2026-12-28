@@ -6,7 +6,8 @@
 #
 # pe_us.follows: statute | conflicting-source (against the statute; the
 # 2026-10-19 rule calls for a model change) | gap-fill (the statute is silent
-# and the code follows the form) | not-modelled | unknown.
+# or leaves a true tie and the code follows the administering agency's form,
+# instructions or guidance) | not-modelled | unknown.
 # state: ruled (PolicyEngine has picked) | open (asked, not yet decided) |
 # unreviewed.
 version: 1
@@ -4978,6 +4979,9 @@ candidates:
   - kind: guidance
     citation: DHSS TANF web page, eligibility
     url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  - kind: regulation
+    citation: 45 CFR § 260.30, definition of minor child
+    url: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-260/subpart-A/section-260.30
   readings:
     statute: Section 505(1) grants assistance with respect to a child or children under the age of 18.
     other: The Department also accepts an 18-year-old secondary school student who will graduate before age 19, and it
@@ -6551,6 +6555,39 @@ candidates:
   note: 'Ruled 2026-11-02: follow the draft manual and application. PR 10734 applies the same ruling to the electric account
     it opens: utilities in the rent (tenant_pays_utilities false) qualify any known fuel, and gas or electric heat in the rent
     qualifies. The size of the share has no input.'
+- id: us-hi:oss-medicaid-facility-start-2007
+  program: ssi-state-supplement
+  years:
+    from: 2007
+    to: 2007
+    type: calendar
+    note: July through December 2007.
+  question: When did Hawaii start its optional supplement for residents of a facility where Medicaid pays more than half the cost of care?
+  sources:
+  - kind: manual
+    citation: SSA POMS SI SF01415.200, living arrangement variations, OSS D
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415200SF
+  - kind: manual
+    citation: SSA POMS SI SF01415.210 B and E
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415210SF#b
+  - kind: manual
+    citation: SSA POMS SI 01415.039 E, chart for January 2007
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415039#e
+  - kind: manual
+    citation: SSA POMS SI 01415.040 E, chart for January 2008
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415040#e
+  readings:
+    overview: SI SF01415.200 lists the supplement as effective 7/2007.
+    living-arrangements: SI SF01415.210 gives 1/2008 and pays no supplement to these residents prior to January 1, 2008. The January 2008 chart is the first with the $20 rate.
+  example: A resident with no income gets $20 for August 2007 under SI SF01415.200 and $0 under SI SF01415.210.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/hi/dhs/oss/payment/individual/amount.yaml
+    - policyengine_us/parameters/gov/states/hi/dhs/oss/payment/couple/amount.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. The model starts the rate in January 2008, the date that two of the pages support.
 - id: us-hi:snap-abawd-implementation-date
   program: snap
   years:
@@ -11247,6 +11284,63 @@ candidates:
   state: unreviewed
   note: The statute-first rule requires adding the statutory qualifying conditions; first identify the section and
     verify the 2022 form treatment.
+- id: us-la:ccap-income-limit-rounding
+  program: ccap
+  years:
+    from: 2024
+    type: calendar
+  question: Does Louisiana CCAP compare monthly income with exactly 85% of state median income or with the rounded dollar ceiling in the agency's fee scale?
+  sources:
+  - kind: regulation
+    citation: LAC 28:CLXV.509.A.3 (Bulletin 139, PDF page 22)
+    url: https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf#page=22
+  - kind: regulation
+    citation: 45 CFR 98.20(a)(2)(i)
+    url: https://www.ecfr.gov/on/2026-02-01/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20
+  - kind: instructions
+    citation: LDOE February 2025 Early Childhood Provider Updates, PDF page 8
+    url: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(february-2025).pdf#page=8
+  - kind: instructions
+    citation: LDOE March 2026 Early Childhood Provider Updates, PDF page 11
+    url: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(march-2026).pdf#page=11
+  readings:
+    statute: The state and federal regulations compare household income with 85% of state median income for the family size, with no rounding instruction.
+    other: The department publishes rounded dollar ceilings in the grids it tells providers to use.
+  example: In February 2026 two people at $4,727 exceed exact 85% SMI ($4,726.93217) but meet the printed ceiling. Four people at $6,951.25 meet exact 85% SMI ($6,951.37083) but exceed the printed $6,951.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/la/ldoe/ccap/eligibility/la_ccap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11562
+  state: ruled
+- id: us-la:ccap-zero-copay-2026
+  program: ccap
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does the 2026 Louisiana CCAP zero-copay band end at the printed dollar amount or at the standalone scale footnote's 65% of state median income?
+  sources:
+  - kind: instructions
+    citation: LDOE 2026 Sliding Fee Scale, PDF page 1, table and first footnote
+    url: https://doe.louisiana.gov/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf#page=1
+  - kind: instructions
+    citation: LDOE March 2026 Early Childhood Provider Updates, PDF pages 10–11
+    url: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(march-2026).pdf#page=11
+  readings:
+    statute: The regulations delegate the sliding-fee scale to the agency and supply no zero-fee threshold.
+    other: The March provider update reproduces the fee table without the 65% footnote, and directs providers to adjust payments to the scale. The standalone footnote gives a zero fee for income strictly below 65% SMI.
+  example: In February 2026 the two-person $2 band starts at $3,560. The standalone footnote would charge zero at $3,560 because 65% SMI is $3,614.71.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/la/ldoe/ccap/copay/daily_amount.yaml
+    - policyengine_us/variables/gov/states/la/ldoe/ccap/la_ccap_daily_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11562
+  state: ruled
+  note: The model uses the provider table and starts each higher copay at its first published whole dollar. The sources omit instructions for cents between rows.
 - id: us-la:claim-of-right-schedule-e-subtraction
   program: income-tax
   years:
@@ -11470,14 +11564,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_tax_credit.py
+    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_refundable_school_readiness_credit.py
+    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_non_refundable_school_readiness_credit_potential.py
     - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_credit_eligible_child.py
     - policyengine_us/variables/gov/states/la/tax/income/credits/cdcc/la_refundable_cdcc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
   note: Ruled statute-first in October 2026; verify annual instructions because the supplied opposing instruction
-    is from 2023. The code on main already follows the statute. la_school_readiness_tax_credit multiplies
+    is from 2023. The code on main already follows the statute. The school readiness credit variables multiply
     Louisiana's care credits, and la_refundable_cdcc matches the federal cdcc_potential, whose IRC 21(b)(1)(B)
     route keeps an incapable child; the eligible-child test adds no qualified-dependent gate. No YAML case yet
     pins the school readiness amount for this case.
@@ -11656,6 +11751,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Uses the couple standard for income. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ma:ccfa-parent-fee-cap
+  program: child-care-assistance
+  years:
+    from: 2025
+    to: 2027
+    type: calendar
+  question: Does the Child Care Financial Assistance parent fee stop at 7% of family income?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 15D, section 2(e)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15D/Section2
+  - kind: instructions
+    citation: EEC FY2026 Parent Fee Table, Parent Fee Chart, rows 7, 11 and 36
+    url: https://www.mass.gov/doc/parent-fee-chart-fy2026/download
+  - kind: instructions
+    citation: EEC FY2027 Parent Fee Table, Parent Fee Chart, rows 7, 11 and 38
+    url: https://www.mass.gov/doc/fy27-parent-fee-chart/download
+  readings:
+    statute: The family fee cannot exceed 7% of total family income.
+    other: Step 4 multiplies gross monthly income above the poverty guideline by the fee level percentage to determine the actual fee. The published calculation can exceed 7% of total income.
+  example: For a family of two with $7,500 in monthly income and one child in full-time care in January 2026, the FY2026 table gives ($7,500 - $1,763) times 14.8%, or $849.08. The statutory cap is $525.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ma/eec/ccfa/copay/maximum_income_share.yaml
+    - policyengine_us/variables/gov/states/ma/eec/ccfa/copay/ma_ccfa_total_copay.py
+    prs: []
+  state: ruled
 - id: us-ma:circuit-breaker-snap-income
   program: income-tax
   years:
@@ -13247,6 +13370,31 @@ candidates:
   note: 'PE-US follows the rule: the deduction also covers each incapacitated adult needing care, at the $175 tier
     (me_tanf_child_care_deduction.py). The formula cites 22 M.R.S. §3762(3)(B)(7-D) for the per-child amounts; if
     that statute''s child-only scope is verified, the statute-first rule requires removing the adult-care deduction.'
+- id: us-me:tanf-housing-step-disregard
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Maine exclude Step-disregarded earnings when it determines eligibility for the TANF housing allowance?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. § 3762(3)(B)(6) and (7-D)(a)–(b), PDF pages 3–4
+    url: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+  - kind: manual
+    citation: 10-144 C.M.R. ch. 331, TANF Rule 120A, Chapter IV B(3)(f), PDF page 4
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=4
+  readings:
+    statute: Exclude earnings covered by the applied Step disregard from the housing allowance income test.
+    other: Calculate countable income for the housing allowance without the Step disregard.
+  example: With a $669 Step-one basic grant, $1,645 in wages, and $360 in rent, the statute pays $969 and the manual pays $669.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dhhs/tanf/income/earned/me_tanf_countable_earned_income.py
+    - policyengine_us/variables/gov/states/me/dhhs/tanf/me_tanf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11578
+  state: ruled
 - id: us-me:ui-benefit-duration
   program: unemployment-insurance
   years:
@@ -17891,8 +18039,9 @@ candidates:
   years:
     from: 2025
     type: tax
-  question: Does the renter's refund count disability benefits from an employer-paid plan, when the Tax Commissioner's
-    guideline lists insurance policy proceeds for illness, injury or dismemberment among items that are not income?
+  question: Does the renter's refund count wage-replacement disability benefits from an employer-paid plan, when the Tax
+    Commissioner's guideline lists insurance policy proceeds for illness, injury or dismemberment among items that are
+    not income?
   sources:
   - kind: statute
     citation: N.D.C.C. 57-02-08.1(5)(c)
@@ -17901,12 +18050,13 @@ candidates:
     citation: Property Tax Credits for North Dakota Homeowners and Renters, item 11
     url: https://www.tax.nd.gov/sites/www/files/documents/guidelines/homestead-veterans-renters/credits-for-nd-homeowners-renters-guideline.pdf#page=2
   readings:
-    statute: Income comes from all sources and leaves out any amount excluded from income by federal or state law.
-      Federal law excludes benefits from a plan the recipient paid for (IRC 104(a)(3)) and counts benefits from a plan
-      the employer paid for (IRC 105(a)).
+    statute: Income comes from all sources and leaves out any amount that federal or state law excludes from income.
+      Federal law excludes benefits from a plan the recipient paid for (IRC 104(a)(3)). It counts benefits from a plan
+      the employer paid for (IRC 105(a)), other than the medical reimbursements and permanent-injury payments that IRC
+      105(b) and (c) exclude.
     other: Item 11 lists the proceeds as not income, whoever paid for the policy.
-  example: A renter with $10,000 of wages and $12,000 of disability benefits, $5,000 of them from a plan the renter
-    paid for, has income of $17,000 under the statute and $10,000 under item 11.
+  example: A renter has $10,000 of wages and $12,000 of wage-replacement disability benefits, $5,000 of them from a plan
+    the renter paid for. The renter's income comes to $17,000 under the statute and $10,000 under item 11.
   pe_us:
     follows: statute
     code:
@@ -18118,6 +18268,47 @@ candidates:
   state: unreviewed
   note: The regulation expressly excepts minor parents with no residence condition. The manual supplies the never-married
     part of the definition in the absence of an earnings-specific definition in the regulation.
+- id: us-ne:adc-payment-maximum
+  program: tanf
+  years:
+    from: 2017
+    type: calendar
+  question: Which payment maximum applies when a published Nebraska ADC maximum differs from 55 percent of need?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 43-512(3)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=43-512
+  - kind: form
+    citation: Nebraska DHHS Form ACF-202 TANF Caseload Reduction Report, FFY 2026, PDF page 3
+    url: https://dhhs.ne.gov/Documents/Nebraska-State-TANF-Plan-2025.pdf#page=3
+  - kind: instructions
+    citation: Nebraska DHHS 468-000-209, effective July 1, 2021, PDF page 1
+    url: https://dhhs.ne.gov/Documents/468-000-209.pdf#page=1
+  - kind: agency-practice
+    citation: Nebraska Legislature FFY 2024 TANF report, PDF page 3
+    url: https://nebraskalegislature.gov/pdf/reports/fiscal/2024_tanf_report.pdf#page=3
+  - kind: guidance
+    citation: Nebraska DHHS Title 468 guidance, standard of need and payment standards for ADC, PDF page 9
+    url: https://dhhs.ne.gov/Guidance%20Docs/Title%20468%20-%20Aid%20to%20Dependent%20Children.pdf#page=9
+  readings:
+    statute: Use 55 percent of the unit's standard of need as the payment maximum.
+    other: Use the maximum published for the unit size in the applicable DHHS table or legislative report.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/dhhs/adc/benefit/ne_adc_payment_standard.py
+    - policyengine_us/variables/gov/states/ne/dhhs/adc/ne_adc.py
+    prs: []
+  state: open
+  note: >-
+    DHHS reports three-person maximums of $450 from September 2017 and $468 from September 2019.
+    The statutory caps are $816 × 55% = $448.80 and $849 × 55% = $466.95, so the model issues $448
+    and $466. Effective July 2021, DHHS lists $485 for three people. The statutory cap is $881 × 55% = $484.55,
+    so the model issues $484. Using need standards effective July 2023, the FFY 2024 report lists $464
+    for two people and $640 for four. The caps are $843 × 55% = $463.65 and $1,163 × 55% = $639.65,
+    so the model issues $463 and $639. The ACF-202 separately reports $552 for three people from
+    September 2023, while $1,003 × 55% = $551.65 and the model issues $551. Effective July 2025,
+    DHHS lists $490 for two people, while the statutory cap is $897 × 55% = $493.35 and the model issues $493.
 - id: us-ne:claim-of-right-obsolete-revenue-ruling
   program: income-tax
   years:
@@ -21111,6 +21302,51 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:medicaid-child-other-coverage
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Which coverage keeps an Ohio child out of the Medicaid group for uninsured children, only a group health
+    plan or health insurance coverage, or also Medicare, TRICARE, CHAMPVA and Indian Health Service care?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1397jj(b)(1)(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXXI-sec1397jj.pdf#page=2
+  - kind: statute
+    citation: 42 U.S.C. 300gg-91(a)(1) and (b)(1)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap6A-subchapXXV-partC-sec300gg-91.pdf#page=1
+  - kind: regulation
+    citation: 42 CFR 435.4, optional targeted low-income child, paragraph (2)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-4.pdf#page=4
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-13-0025, page S54
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-13-0025-MM.pdf#page=34
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-4-02(D)(2)-(3)
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-4-02
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-1-01(B)(12)(a), numbered (B)(10)(a) in 2017
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-1-01
+  readings:
+    statute: Only a group health plan or health insurance coverage, as 42 U.S.C. 300gg-91 defines them. Ohio's plan
+      covers uninsured children who meet the 42 CFR 435.4 definition, which uses the same two terms. The other four
+      sources are neither, so the child keeps the 206% standard.
+    other: Ohio's rule holds a child with "other creditable coverage" to 156%. Its definition adds Medicare, armed forces
+      health insurance, Indian Health Service or tribal care and public health plans.
+  example: A 10-year-old Ohio child in a family of three has only TRICARE and household income of $49,176 in 2026, 180%
+    of the poverty guideline. The child qualifies under the federal definition and not under Ohio's.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/optional_targeted_low_income_child/disqualifying_coverage.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/medicaid_child_has_other_coverage.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11094
+    - https://github.com/PolicyEngine/policyengine-us/pull/12702
+  state: ruled
+  note: PolicyEngine applies the federal definition to all four sources, as it does in California and South Carolina,
+    whose plans use the same words. Ohio's definition is a general one that also lists Medicaid itself.
 - id: us-oh:owf-initial-dependent-care-deduction
   program: ohio-works-first
   years:
@@ -21147,7 +21383,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11535
   state: open
-  note: PE-US follows the statute until PolicyEngine rules. For the statute, the list of disregards for this test is closed and leaves out care costs. Read that way, the rule contradicts it, and CONTRIBUTING.md sends the question to the project lead. Nothing in Title IV-A (42 U.S.C. 601-619) or 45 CFR parts 260-265 requires a dependent care disregard. ORC 5101.17 covers Economic Opportunity Act payments, and ORC 5117.10 covers energy credits. Ohio's TANF plan describes this test as gross income and deducts care only when it computes the benefit. It likens the test to the former AFDC gross income test, which also applied without the care disregard (45 CFR 233.20(a)(3)(xiii) and (a)(11)(i)(D)). For the rule, ORC 5107.10(A)(1) gives gross earned income the meaning "established in rules", and (A)(3) builds gross income from it. The version replaced in 2010 used that power. For this test it said gross earned income "shall be defined to exclude the actual verified dependent care costs of the assistance group". If the deduction is part of that definition, nothing conflicts, the rule is law, and the family in the example gets $271. Against that, paragraph (A)(1) of the current rule defines gross earned income as wages "before taxes or deductions" and deducts care in a separate step, (H)(1)(b). The choice does not affect current recipients. By law, families that reapply within four months also skip the initial test (ORC 5107.10(D)(4)), but the model looks only at current enrollment, so it applies the test to them.
+  note: PE-US follows the statute until PolicyEngine rules. For the statute, the list of disregards for this test is closed and leaves out care costs. Read that way, the rule contradicts it, and CONTRIBUTING.md sends the question to the project lead. Nothing in Title IV-A (42 U.S.C. 601-619) or 45 CFR parts 260-265 requires a dependent care disregard. ORC 5101.17 covers Economic Opportunity Act payments, and ORC 5117.10 covers energy credits. Ohio's TANF plan describes this test as gross income and deducts care only when it computes the benefit. It likens the test to the former AFDC gross income test, which also applied without the care disregard (45 CFR 233.20(a)(3)(xiii) and (a)(11)(i)(D)). For the rule, ORC 5107.10(A)(1) gives gross earned income the meaning "established in rules", and (A)(3) builds gross income from it. The version replaced in 2010 used that power. For this test it said gross earned income "shall be defined to exclude the actual verified dependent care costs of the assistance group". If the deduction is part of that definition, nothing conflicts, the rule is law, and the family in the example gets $271. Against that, paragraph (A)(1) of the current rule defines gross earned income as wages "before taxes or deductions" and deducts care in a separate step, (H)(1)(b). The choice does not affect current recipients. By law, families that reapply within four months also skip the initial test (ORC 5107.10(D)(4)). The model skips the test for them if both the cessation and application dates are entered.
 - id: us-oh:owf-dependent-care-unearned-income
   program: ohio-works-first
   years:
@@ -26182,6 +26418,35 @@ candidates:
   note: The US + core session decided on December 25, 2026 to count wages at 18 under 22VAC40-295-50(D).
     Chapter 376 changed child eligibility only. The regulation already recognized some 18-year-olds as
     children in 22VAC40-295-10 and expressly limited the earnings disregard to students under 18.
+- id: us-va:tanf-student-earnings-school-level
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Does Virginia TANF disregard the earnings of a college student who is under 18?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(D)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Sections 305.1 and 305.3, PDF pages 31-33 and 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=31
+  readings:
+    statute: No statute settles it. The regulation disregards the earned income of a student under 18 who is not the
+      head of household. It names no kind of school.
+    other: Section 305.1 disregards the earnings only of a full-time or part-time student in a secondary school or
+      a vocational or technical school of secondary equivalency. Section 305.3 disregards the earnings of any
+      eligible child who is a student.
+  example: In January 2026, a parent in Arlington lives with a 17-year-old who finished high school, attends college
+    part-time and earns $700 a month. The family gets $489 under the regulation and $96 under Section 305.1.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_is_qualifying_student.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: unreviewed
+  note: PolicyEngine follows the regulation for full-time and part-time college students alike.
 - id: us-va:tanf-student-earnings-without-relative
   program: tanf
   years:
@@ -29463,6 +29728,63 @@ candidates:
     Credit Limit Worksheet B (ctc_credit_limit_worksheet_b_applies.py). The legacy aggregates still count as an exclusion.
     The EITC keeps the broader section 32(c)(1)(C) test in elects_section_911_exclusion. Register the entry and add
     the marker once #10297 is on main."
+- id: us:ak-energy-relief-2022-gross-income
+  program: income-tax
+  years:
+    from: 2022
+    to: 2023
+    type: tax
+  question: Does Alaska's 2022 supplemental energy relief payment count as federal gross income, when the IRS said
+    it would not challenge a taxpayer who leaves it out?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 61(a)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partI-sec61.htm
+  - kind: statute
+    citation: 26 U.S.C. 139(a), (b)(4)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partIII-sec139.htm
+  - kind: guidance
+    citation: IRS News Release IR-2023-23, footnote 1
+    url: https://www.irs.gov/newsroom/irs-issues-guidance-on-state-tax-payments-to-help-taxpayers
+  - kind: guidance
+    citation: IRS Notice 2023-56, sections 2, 3.03, 3.04 and 4.03 (PDF pages 2, 5-7 and 13-14)
+    url: https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=2
+  - kind: agency-practice
+    citation: Alaska Department of Revenue, DOR Response to IRS Guidance on 2022 PFD (February 17, 2023)
+    url: https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf
+  - kind: agency-practice
+    citation: Alaska Permanent Fund Dividend Division, Annual Report 2023, page 4 (dividend calculation)
+    url: https://dor.alaska.gov/docs/permanentfunddividendlibraries/annual-reports/2023-pfd-annual-report.pdf?sfvrsn=6f6d9c6c_1#page=4
+  - kind: agency-practice
+    citation: Alaska Department of Revenue, Department of Revenue Announces 2024 Permanent Fund Dividend Amount and Energy
+      Relief (September 19, 2024)
+    url: https://dor.alaska.gov/department-of-revenue/news-detail/2024/09/19/department-of-revenue-announces-2024-permanent-fund-dividend-amount-and-energy-relief
+  readings:
+    statute: Section 61(a) counts all income unless another section excludes it. Section 139 excludes a government
+      payment only in connection with a qualified disaster (and the administrative general welfare exclusion described
+      in Notice 2023-56 section 3.03 requires a payment based on individual or family need).
+    other: In IR-2023-23, the IRS says that if a taxpayer leaves the payment out of 2022 income, it will not challenge
+      that treatment. In a footnote, it limits the Alaska item to the supplemental energy relief payment. In section
+      4.03 of Notice 2023-56, the IRS lets a taxpayer who got nothing under the 2022 program in 2022 exclude a payment
+      under it that they got in 2023.
+  example: An Alaskan adult with $50,000 of wages has 2022 gross income of $52,622 if they leave the $662 payment
+    out, and $53,284 if they count it.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/irs/gross_income/ak_energy_relief_excluded.yaml
+    - policyengine_us/variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/taxable_ak_energy_relief.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10669
+  state: ruled
+  note: By the IRS's own account, whether the 2022 payment qualifies under either exclusion depends on the facts, so the
+    model takes the agency's position and the taxpayer's cheaper choice. Alaska paid no energy relief with the 2023
+    dividend and paid the relief that the Legislature added in 2023 with the 2024 dividend. So any energy relief that a
+    recipient got in 2023 came from the 2022 program. Alaska paid each eligible Alaskan once under that program, so a
+    2023 recipient got nothing under it in 2022, and the model leaves the 2023 payment out too. The model counts
+    payments from 2024 on. In Notice 2023-56, the IRS says the news release applied only to payments that states made in
+    2022, and in section 4.03 it adds only 2023 payments under 2022 programs. In Publication 525 for 2024, the IRS
+    treats the entire 2024 dividend as taxable.
 - id: us:catch-up-deferrals-after-402g1c-repeal
   program: income-tax
   years:
@@ -32218,6 +32540,66 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
   state: open
   note: PolicyEngine uses the dated FNS age thresholds for the FRA phases and keeps the final threshold until each state adopts HR1. California uses the pre-HR1 branch through May 2026. The statute-versus-agency question for the FRA-era threshold remains open.
+- id: us-sd:cca-initial-income-limit-equality
+  program: ccdf
+  years:
+    from: 2024
+    type: calendar
+  question: Can an applicant qualify for South Dakota Child Care Assistance at the initial income ceiling?
+  sources:
+  - kind: regulation
+    citation: ARSD 67:47:01:05, Income eligibility
+    url: https://sdlegislature.gov/api/Rules/Rule/67:47:01:05.html?all=true
+  - kind: manual
+    citation: South Dakota Child Care Assistance Policy Manual, August 2026, section 8.2, PDF page 37
+    url: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37
+  - kind: plan
+    citation: South Dakota FFY 2025–2027 CCDF State Plan, Amendment 4, PDF pages 24 and 44
+    url: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/Amendment_4.pdf#page=24
+  readings:
+    statute: “A household with an adjusted income that exceeds the lesser of 209 percent of the federal poverty level or 85 percent of the state median income is ineligible for child care assistance.” Income equal to the ceiling qualifies.
+    other: The manual describes initial eligibility as income below 209% of the federal poverty guideline. Amendment 4 displays a whole-dollar monthly limit of $3,769 for two people in March 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dss/cca/eligibility/sd_cca_income_eligible.py
+    prs: []
+  state: ruled
+  note: The model applies the annual limit of $21,640 × 2.09 = $45,227.60. A monthly income of $3,769 annualizes to $45,228 and exceeds that limit.
+- id: us-sd:cca-earned-income-adjustment
+  program: ccdf
+  years:
+    from: 2024
+    type: calendar
+  question: Does South Dakota deduct four percent of earned income for both eligibility and the family fee?
+  sources:
+  - kind: regulation
+    citation: ARSD 67:47:01:05, Income eligibility
+    url: https://sdlegislature.gov/api/Rules/Rule/67:47:01:05.html?all=true
+  - kind: regulation
+    citation: ARSD 67:47:01:05.01, Adjustment to gross earned income
+    url: https://sdlegislature.gov/api/Rules/Rule/67:47:01:05.01.html?all=true
+  - kind: guidance
+    citation: South Dakota DSS, Adjusted Monthly Income eligibility table
+    url: https://dss.sd.gov/childcare/childcareassistance/eligible.aspx
+  - kind: guidance
+    citation: South Dakota DSS, Sliding Fee Scale, March 2026
+    url: https://dss.sd.gov/docs/childcare/assistance/Sliding_Fee_Scale.pdf
+  - kind: manual
+    citation: South Dakota Child Care Assistance Policy Manual, August 2026, sections 8.2 and 13.6, PDF pages 37 and 52
+    url: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37
+  readings:
+    statute: The rule tests adjusted income. The department labels its limits “Adjusted Monthly Income” and its fee scale deducts 4% of earned income. Apply the adjustment to both the limit test and fee.
+    other: The manual refers to gross monthly income, which could mean testing earnings before the adjustment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dss/cca/eligibility/sd_cca_income_eligible.py
+    - policyengine_us/variables/gov/states/sd/dss/cca/income/sd_cca_countable_income.py
+    - policyengine_us/variables/gov/states/sd/dss/cca/copay/sd_cca_copay.py
+    prs: []
+  state: ruled
+  note: For a parent and child with $44,248 of wages and $300 monthly care in 2025, adjusted income of $42,478.08 yields $3,266 in assistance. Testing unadjusted wages yields $0.
 - id: us:individual-shared-responsibility-threshold-equality
   program: aca
   years:
@@ -32753,7 +33135,70 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11380
   state: ruled
+- id: us:ebb-acp-transition-discount-reduction
+  program: affordable-connectivity-program
+  years:
+    from: 2022
+    to: 2022
+    type: calendar
+  question: From December 31, 2021 through March 1, 2022, does a household enrolled in the Emergency Broadband Benefit keep that benefit only if the Affordable Connectivity Program would lower its discount, or does every household enrolled by the cutoff keep it?
+  sources:
+  - kind: statute
+    citation: Pub. L. 117-58, section 60502(b)(2), PDF page 814
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ58/pdf/PLAW-117publ58.pdf#page=814
+  - kind: guidance
+    citation: FCC DA 21-1524, paragraphs 14-15, PDF pages 5-6
+    url: https://docs.fcc.gov/public/attachments/DA-21-1524A1.pdf#page=5
+  - kind: guidance
+    citation: FCC DA 21-1654, paragraphs 5-8, PDF pages 2-4
+    url: https://docs.fcc.gov/public/attachments/DA-21-1654A1.pdf#page=2
+  readings:
+    statute: A household that qualified before the effective date keeps the earlier benefit for the 60 days only if it would otherwise "see a reduction in the amount of the affordable connectivity benefit".
+    other: All households enrolled by 6:00 p.m. EST on December 30, 2021 and not otherwise subject to de-enrollment "continue to receive the $50 per month EBB Program subsidy" through March 1, 2022.
+  example: In 2022 a non-Tribal household enrolled at the cutoff with a $30 monthly bill, still eligible, still using the service and passed the full discount, receives a $30 discount under either program. The statute's reading gives $0 of Emergency Broadband Benefit and $360 of Affordable Connectivity Program. The guidance gives $60 and $300. The total is $360 under both.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/fcc/ebb/ebb.py
+    - policyengine_us/variables/gov/fcc/acp/acp.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11065
+  state: ruled
+  note: PolicyEngine applies the statute-first principle. The readings divide the same total between the two programs when a household's discount is equal under both, so they differ in each program's reported amount and not in what the household receives. On who is protected, the model follows the guidance. The statute names a household that "qualified" before the effective date, and DA 21-1524, paragraph 14, requires that it was also enrolled with a provider by the cutoff. A household that qualified and had not enrolled gets the Affordable Connectivity Program from January, which is up to $20 a month less for January and February 2022 off Tribal lands.
 
+- id: us-co:dac-inclusive-income-limit
+  program: disability_assistance_credit
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does a qualified single filer with exactly $20,000 of federal adjusted gross income, or a qualified joint return with exactly $32,000, qualify for the $400 Disability Assistance Credit?
+  sources:
+  - kind: statute
+    citation: Colorado Revised Statutes 39-31-104.5(4)(a)(V) and (4)(b), enacted by House Bill 24-1268, PDF pages 7 (single) and 8 (joint)
+    url: https://leg.colorado.gov/laws/session-laws/HB24-1268/475/download#page=7
+    excerpt: A qualified individual filing a single return who has a federal adjusted gross income greater than seventeen thousand five hundred dollars but less than or equal to twenty thousand dollars
+  - kind: guidance
+    citation: Colorado Department of Revenue, Disability Assistance Credit, Eligibility Requirements and FAQ 1 for tax year 2025
+    url: https://tax.colorado.gov/dac
+    excerpt: Your federal AGI is less than $20,000 for singles and $32,000 for married couples.
+  - kind: instructions
+    citation: 2025 Colorado Simplified Individual Income Tax Return, Disability Assistance Credit amount table
+    url: https://tax.colorado.gov/sites/tax/files/documents/DR0104EZ_2025.pdf#page=4
+  readings:
+    statute: Subsection (4)(a)(V) includes single federal AGI at or below $20,000 and joint federal AGI at or below $32,000 in the $400 band; subsection (4)(b) denies credit only above those limits.
+    other: The webpage's eligibility requirements and FAQ use less than, which would exclude the exact limits. Its introductory text and amount tables, and the official 2025 return instructions, agree with the statute's inclusive limits.
+  example: A qualified single filer with $20,000 federal AGI and no PTC election receives $400, and a qualifying joint return at $32,000 receives $400. Both receive zero when AGI exceeds their respective limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/disability_assistance/amount/non_joint.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/disability_assistance/amount/joint.yaml
+    - policyengine_us/variables/gov/states/co/tax/income/credits/disability_assistance/co_dac_eligible.py
+    - policyengine_us/variables/gov/states/co/tax/income/credits/disability_assistance/co_dac.py
+    prs: []
+  state: ruled
+  note: This candidate concerns the 2025 income boundary only. It makes no ruling on part-year residency or future inflation-adjusted limits. Preserve a capture of the conflicting webpage text with the ruling PR if the corpus lacks it; add no register marker until the CONTRIBUTING follow-up steps permit one.
 - id: us-ca:renter-credit-2016-joint-income-limit
   program: income-tax
   years:
@@ -37696,6 +38141,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12911
   state: unreviewed
   note: The model follows the guide, because the statute's words leave the point open. The guide was made in 2010 and its page on § 60.2-614 quotes the section without the 240 hours that a 1997 act added, so its reading of the hours rests on the page about § 60.2-618. That page says that the Circuit Court of Fairfax County adopted the reading for § 60.2-618; the decision itself was not read. The Commission's web page asks for work "for at least one covered employer" and then for "30 additional days or 240 hours of covered employment", which does not settle it. The model asks users for one employer's days and hours, so to follow the other reading they would enter the sums. Case 15 of va_ui_meets_requalifying_test.yaml tests this example.
+- id: us-va:ccsp-copay-below-poverty-per-child
+  program: child-care-assistance
+  years:
+    from: 2025
+    type: calendar
+  question: Does a Virginia family below the poverty guideline with several children in subsidized care owe $5 a month in all, or $5 for each child?
+  sources:
+  - kind: statute
+    citation: 2025 Appropriation Act (HB1600, Chapter 725), Item 125.10 B.4
+    url: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/125.10/
+  - kind: regulation
+    citation: 8VAC20-790-40, final rule made under Item 125.10, effective November 19, 2025
+    url: https://register.dls.virginia.gov/details.aspx?id=11939
+  readings:
+    statute: 'The rates "shall be $5 per month for households whose income is below 100% of the federal poverty level". Read alone, this can mean one $5 charge for the household.'
+    other: 'The rule made under the same item says that "families below the poverty level will owe $5.00 per child monthly".'
+  example: 'A parent with two children of 6 and 8 in subsidized care has $1,200 a month in January 2026, below the poverty guideline. One charge for the household is $5 a month. A charge for each child is $10.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/dss/ccsp/copay/va_ccsp_copay.py
+    - policyengine_us/parameters/gov/states/va/dss/ccsp/copay/per_child_scale.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11507
+  state: unreviewed
+  note: The act doesn't say whether the $5 is charged once or for each child, so the rule made under it fills the gap.
 - id: us-va:ui-requalifying-exempt-work
   program: unemployment-insurance
   years:

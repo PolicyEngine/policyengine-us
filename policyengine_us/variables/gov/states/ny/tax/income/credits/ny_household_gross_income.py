@@ -80,6 +80,11 @@ class ny_household_gross_income(Variable):
         # tanf_person is each member's equal share. The New York State
         # Supplement Program payment is state cash relief paid on top of SSI.
         line_14 = add(person, period, ["tanf_person", "general_assistance", "ny_ssp"])
+        line_14 = (
+            line_14
+            + person.spm_unit("ny_safety_net_assistance_for_benefits", period)
+            / person.spm_unit.nb_persons()
+        )
         # Line 15: other income, including nontaxable New York interest,
         # workers' compensation, support money, income earned abroad exempted
         # by IRC 911 and the gross amount of loss-of-time insurance, each also

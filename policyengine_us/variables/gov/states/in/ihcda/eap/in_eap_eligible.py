@@ -49,9 +49,10 @@ class in_eap_eligible(Variable):
         )
         # Section 3.3 calls an exchange student "an ineligible applicant".
         exchange_student = person("in_eap_possible_exchange_student", period) & ~member
-        applicant = (
-            person("age", period) >= p.eligibility.adult_age
-        ) & ~exchange_student
+        resident = person("in_eap_resident_type", period)
+        unstated = resident == resident.possible_values.NOT_STATED
+        adult = person("age", period) >= p.eligibility.adult_age
+        applicant = adult & (member | (unstated & ~exchange_student))
         return (
             eligible_member
             & spm_unit.any(applicant)
