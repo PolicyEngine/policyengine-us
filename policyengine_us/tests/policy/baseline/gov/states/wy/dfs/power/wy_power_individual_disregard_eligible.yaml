@@ -289,3 +289,59 @@
   output:
     # Table II, column C, 6 * (847 + 882).
     wy_power: 10_374
+
+- name: An unpaid unmarried parent cannot shelter an ineligible adult’s wages.
+  period: 2026
+  input:
+    people:
+      earner:
+        age: 42
+        employment_income_before_lsr: 7_200
+        wy_power_individual_disregard_eligible: false
+      other:
+        age: 32
+        employment_income_before_lsr: 0
+        wy_power_individual_disregard_eligible: true
+      child: {age: 1}
+    tax_units:
+      first: {members: [earner]}
+      second: {members: [other, child]}
+    marital_units:
+      first: {members: [earner]}
+      second: {members: [other]}
+      third: {members: [child]}
+    spm_units:
+      unit: {members: [earner, other, child]}
+    households:
+      home: {members: [earner, other, child], state_code: WY}
+  output:
+    # 6 * (902 + 939) - 12 * (600 - 0) = 3,846.
+    wy_power: 3_846
+
+- name: An eligible unmarried parent can deduct the full monthly wage.
+  period: 2026
+  input:
+    people:
+      earner:
+        age: 42
+        employment_income_before_lsr: 7_200
+        wy_power_individual_disregard_eligible: true
+      other:
+        age: 32
+        employment_income_before_lsr: 0
+        wy_power_individual_disregard_eligible: true
+      child: {age: 1}
+    tax_units:
+      first: {members: [earner]}
+      second: {members: [other, child]}
+    marital_units:
+      first: {members: [earner]}
+      second: {members: [other]}
+      third: {members: [child]}
+    spm_units:
+      unit: {members: [earner, other, child]}
+    households:
+      home: {members: [earner, other, child], state_code: WY}
+  output:
+    # 6 * (902 + 939) - 12 * (600 - 600) = 11,046.
+    wy_power: 11_046

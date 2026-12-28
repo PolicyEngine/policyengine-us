@@ -37,6 +37,11 @@ class wy_power_countable_earned_income(Variable):
         wages = spm_unit.sum(included)
         workers = spm_unit.sum(individual)
         # DFS §1101.F applies one allowance to parent and child wages together.
-        shared = where(spm_unit.any(eligible), min_(disregard, wages), 0)
+        age = person("age_in_month", period)
+        child = (age < 18) | (
+            (age == 18) & person("is_in_secondary_school", period.this_year)
+        )
+        shared_wages = spm_unit.sum(where(eligible | child, included, 0))
+        shared = where(spm_unit.any(eligible), min_(disregard, shared_wages), 0)
         deduction = where(couple, disregard, max_(workers, shared))
         return max_(wages - deduction, 0)
