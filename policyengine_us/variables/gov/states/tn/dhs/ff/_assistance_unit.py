@@ -19,6 +19,9 @@ def is_caretaker(person, period, parameters):
     if parameters.gov.hhs.tanf.cash.eligibility.age_limit.non_student(period) is None:
         # The federal age limits start in July 2010 in the model, and the
         # payment standards in November 2008.
+        limit = parameters.gov.states.tn.dhs.ff.secondary_student_age_limit(period)
+        if limit is not None:
+            student = student & (person("age", year) <= limit)
         adult = person("is_adult", year) & ~student
     else:
         age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
