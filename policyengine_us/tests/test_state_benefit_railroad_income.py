@@ -574,6 +574,12 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "ms/dhs/tanf/eligibility/"
     "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
+    # 469 NAC 2-010.01(B)(ii)(b) counts railroad retirement as unearned income.
+    _STATE_CODE + "ne/dhhs/aabd/_budget.py": (
+        "This file names Social Security only to add its parts in cents. The "
+        "unearned income it sums is SSI's list, "
+        "gov.ssa.ssi.income.sources.unearned, which holds railroad_benefits."
+    ),
     # Reads the disability benefit only to infer that a parent is incapacitated.
     _STATE_CODE + "nd/dhs/tanf/eligibility/"
     "nd_tanf_meets_deprivation_requirement.py": SIGNAL,

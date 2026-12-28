@@ -442,6 +442,7 @@ FORMULA_READS = {
     "mo_ssp": OFFSET,
     "mt_ssp": SPLITS,
     "nd_tanf": SUPPORT_PAID,
+    "ne_aabd": f"{OFFSET}, {SPLITS}, {INCOME_TEST} and {RECEIPT}",
     "ne_adc": OFFSET,
     "nh_ssp": SPLITS,
     "nj_ssp": SPLITS,
@@ -526,6 +527,25 @@ RULED_READS = {
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
     "mo_ssp": {"social_security", "ssi", "total_unemployment_compensation"},
+    # Nebraska's grant is a standard of need less the income available to meet
+    # it. Wages, self-employment, pensions and Social Security are read for that
+    # income. A spouse's earnings, partnership income included, pick the shelter
+    # cap in the standard. ssi and ne_adc only show receipt. veterans_benefits
+    # takes a spouse's uncounted benefits out of the spouse's income. An essential
+    # person's income is added only to undo its own subtraction.
+    "ne_aabd": {
+        "employment_income",
+        "ne_adc",
+        "partnership_s_corp_income",
+        "pension_income",
+        "self_employment_income",
+        "social_security",
+        "ssi",
+        "sstb_self_employment_income",
+        "tax_exempt_pension_income",
+        "taxable_pension_income",
+        "veterans_benefits",
+    },
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
     "pa_ssp": {"ssi"},
@@ -578,14 +598,17 @@ RULED_READS = {
 # check whether the simulation holds the two variables it sets there,
 # md_famli_employer_pickup and employment_income, and which Social Security
 # sources are inputs. wa_rca, wa_sfa and wa_tanf loop over TANF's earned and
-# unearned income sources to add up the income that lowers the grant. The scan
-# cannot see which variables these reads reach, so a formula that starts to
-# read by a computed name needs a reading first.
+# unearned income sources to add up the income that lowers the grant. ne_aabd
+# loops over its own list of earnings and SSI's unearned income sources to add
+# up the income it subtracts, and over SSI's countable resources to test them
+# against SSI's limit. The scan cannot see which variables these reads reach, so
+# a formula that starts to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
     "capital_gains_behavioral_response",
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
+    "ne_aabd",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",
