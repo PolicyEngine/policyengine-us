@@ -34,9 +34,16 @@ class lifeline(Variable):
                     base_amount,
                 )
 
+        # Texas expands eligibility to 150% of poverty. Keep existing rural
+        # support, but extend it only under the federal 135% or program test.
+        gets_tribal_supplement = is_on_tribal_land & (
+            (state_code != "TX")
+            | household("is_rural", period)
+            | spm_unit("tx_lifeline_meets_federal_test", period)
+        )
         federal_monthly_amount = (
             base_amount
-            + is_on_tribal_land * p.fcc.lifeline.amount.rural_tribal_supplement
+            + gets_tribal_supplement * p.fcc.lifeline.amount.rural_tribal_supplement
         )
         # Get TX supplement for the specific month (now properly defined as MONTH period)
         tx_supplement = spm_unit("tx_lifeline_supplement", period.first_month)
