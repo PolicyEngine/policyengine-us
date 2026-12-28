@@ -8,8 +8,20 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     group_member_indices,
     has_parent_ids,
     linked_child_count,
-    unlinked_parent,
 )
+
+
+def isbe_parent(person, period):
+    """Use Core's filled parent entries only in households that supplied one."""
+    entries = entered_values(person, "is_parent", period)
+    parent = person("is_parent", period)
+    if entries is None:
+        return parent
+    answered = np.array([value is not None for value in entries])
+    inferred = (person("own_children_in_household", period) > 0) | (
+        linked_child_count(person, period) > 0
+    )
+    return where(person.household.any(answered), parent, inferred)
 
 
 def says_no_own_child(person, period):
@@ -89,9 +101,12 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
         # Never assign a child without IDs to both filers. Among several
         # candidate filers, use the oldest tax unit head's age. Someone who
         # says that no child here is theirs is no candidate.
+        parent = isbe_parent(person, period)
+        own_children = person("own_children_in_household", period)
+        linked = linked_child_count(person, period)
         candidate = where(
-            spm_unit.project(spm_unit.any(person("is_parent", period))),
-            unlinked_parent(person, period),
+            spm_unit.project(spm_unit.any(parent)),
+            parent & ((linked == 0) | (own_children > linked)),
             filer,
         )
         is_head = person("is_tax_unit_head", period)
@@ -115,8 +130,6 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
         parent_2 = person("parent_2_id", period)
         names_two = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
         open_child = minor & has_ids & ~names_two & (first < 0) & (second < 0)
-        own_children = person("own_children_in_household", period)
-        linked = linked_child_count(person, period)
         could_be_theirs = linked
         row = np.arange(person.count)
         for member in group_member_indices(person.spm_unit):
