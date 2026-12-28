@@ -40965,19 +40965,22 @@ candidates:
   - kind: guidance
     citation: "IDHS MR #26.02, Grant Adjustment Increase"
     url: https://www.dhs.state.il.us/page.aspx?item=174668
+  - kind: manual
+    citation: IDHS WAG 25-06-01, AABD Grant Adjustment Changes, line for 01/01/2026-12/31/2026
+    url: https://www.dhs.state.il.us/page.aspx?item=19812
   readings:
-    regulation: The published August 2025 text lists $788.90.
-    other: IDHS implemented $816.90 on January 1, 2026.
+    regulation: The text in force, last amended effective August 29, 2025, lists $788.90, the amount that IDHS lists from January 1, 2025.
+    other: IDHS raised the amount by $28 to $816.90 on January 1, 2026, and its table of past amounts lists $816.90 for all of 2026.
   example: With a $57.25 personal allowance and no shelter or utility costs, monthly need is $846.15 or $874.15. For spouses with $902.15 and $800 of countable income, diversion leaves $0 or $46.15 of cash.
   pe_us:
-    follows: unknown
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/states/il/dhs/aabd/payment/grant_amount.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11458
     - https://github.com/PolicyEngine/policyengine-us/pull/10086
-  state: unreviewed
-  note: The model carries the 2025 rate forward. The review of PR 11458 reports both amounts. Verify the current regulation and implementation date before resolving the difference.
+  state: ruled
+  note: Settled in December 2026 for $816.90. Section 113.253(a) says that the adjustment makes the SSI increases since July 1977 available to clients. Its dollar figure is read as the amount of the year before, because the state's site showed no 2026 amendment on December 27, 2026. The model's amounts for 2018 to 2025 follow the same IDHS table. No statute is supplied.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
