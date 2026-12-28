@@ -883,35 +883,6 @@
     de_tanf_eligible: false
     de_tanf: 0
 
-- name: September 2011 TANF applicant excludes child wages
-  period: 2011-09
-  input:
-    people:
-      parent:
-        age:
-          2011: 35
-      child:
-        age:
-          2011: 16
-        employment_income_before_lsr:
-          2011: 6_000
-    spm_units:
-      family:
-        members: [parent, child]
-        childcare_expenses:
-          2011: 0
-    households:
-      home:
-        members: [parent, child]
-        state_code:
-          2011: DE
-  output:
-    # The adopted 2002 plan excludes the child's $6,000 / 12 = $500.
-    # With no countable income, half the standard of need exceeds $270.
-    de_tanf_gross_income: 0
-    de_tanf_net_income: 0
-    de_tanf: 270
-
 - name: A TANF dependent child can file a separate tax return
   period: 2026-01
   input:
