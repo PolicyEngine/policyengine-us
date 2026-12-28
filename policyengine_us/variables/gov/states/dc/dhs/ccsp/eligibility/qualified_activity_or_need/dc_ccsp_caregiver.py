@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -24,6 +25,10 @@ class dc_ccsp_caregiver(Variable):
     def formula(person, period, parameters):
         proxy = person("is_tax_unit_head_or_spouse", period)
         if not has_parent_ids(person, period.this_year).any():
+            return proxy
+        # The child age limits have no value before the first modeled year, so
+        # the eligible children, and with them their parents, can't be told.
+        if period.start.year < FIRST_MODELED_YEAR:
             return proxy
 
         child = person("dc_ccsp_eligible_child", period)

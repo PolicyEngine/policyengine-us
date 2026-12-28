@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
     paid_premiums,
     spouse_index,
@@ -107,6 +108,9 @@ class nd_tanf_stepparent_income(Variable):
     )
 
     def formula(person, period, parameters):
+        if period.start.year < FIRST_MODELED_YEAR:
+            # No stepparent is told apart before then.
+            return person.filled_array(0)
         stepparent = person("nd_tanf_is_stepparent", period)
         return income_left(person, period, parameters, stepparent)
 
