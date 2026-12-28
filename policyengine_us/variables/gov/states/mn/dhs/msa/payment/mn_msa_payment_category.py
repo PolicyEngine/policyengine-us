@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
     MNMSALivingArrangement,
+    effective_arrangement,
 )
 
 
@@ -34,7 +35,7 @@ class mn_msa_payment_category(Variable):
         in_medicaid_facility = person("is_in_medicaid_facility", period.this_year) | (
             federal_arrangement == federal_values.MEDICAL_TREATMENT_FACILITY
         )
-        living_arrangement = person("mn_msa_living_arrangement", period)
+        living_arrangement = effective_arrangement(person, period)
         LA = MNMSALivingArrangement
         living_alone_pathway = (
             person("mn_msa_housing_assistance_eligible", period)

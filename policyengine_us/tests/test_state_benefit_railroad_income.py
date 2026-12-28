@@ -543,6 +543,10 @@ NO_RAILROAD_INCOME = {
     _STATES + "wy/dfs/power/income/sources/unearned.yaml": SSI_RECEIPT,
     "variables/gov/local/ca/cc/ga/eligibility/"
     "ca_cc_general_assistance_eligible_person.py": SIGNAL,
+    # Section 5.2 of the county's Standards of Aid: people with a condition that
+    # keeps them from working are work-exempt.
+    "variables/gov/local/ca/marin/general_relief/eligibility/"
+    "ca_marin_general_relief_work_exempt.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
     # 20 CFR 416.1161(a)(24) leaves out the impairment-related work expenses of an
@@ -569,6 +573,8 @@ NO_RAILROAD_INCOME = {
     # (mn_mfip_gross_unearned_income, an R1 row).
     _STATE_CODE + "mn/dcyf/mfip/income/unearned/"
     "mn_mfip_rsdi_income_exclusion.py": SOCIAL_SECURITY_ONLY,
+    # The TANF manual, page 207 of the PDF, takes eligibility for "RSDI or SSI benefits
+    # based on disability or blindness" as proof of incapacity.
     _STATE_CODE + "ms/dhs/tanf/eligibility/"
     "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,

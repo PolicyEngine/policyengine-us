@@ -1,0 +1,46 @@
+# California introduced the foster youth tax credit in 2022, so there is none before.
+# The filer of 24 has $14,000 of wages and $16,000 of pension. $30,000 is below the
+# CalEITC income limit of $30,001, and the wages are below the credit's phase-out.
+
+- name: A former foster youth with $30,000 of income in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 24
+    state_code: CA
+    was_in_foster_care: true
+    employment_income: 14_000
+    taxable_private_pension_income: 16_000
+  output:
+    ca_eitc_eligible: true
+    ca_foster_youth_tax_credit: 0
+
+- name: A former foster youth with $30,000 of income in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 24
+    state_code: CA
+    was_in_foster_care: true
+    employment_income: 14_000
+    taxable_private_pension_income: 16_000
+  output:
+    ca_eitc_eligible: true
+    # The CalEITC is $1 at this income.
+    ca_refundable_credits: 1
+    ca_foster_youth_tax_credit: 0
+
+- name: A former foster youth with $30,000 of income in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 24
+    state_code: CA
+    was_in_foster_care: true
+    employment_income: 14_000
+    taxable_private_pension_income: 16_000
+  output:
+    ca_eitc_eligible: true
+    # The CalEITC is $1 at this income, and the foster youth credit is on top.
+    ca_refundable_credits: 1_084
+    ca_foster_youth_tax_credit: 1_083

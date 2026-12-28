@@ -24,11 +24,13 @@
       spm_unit:
         members: [person1, person2]
         spm_unit_pre_subsidy_childcare_expenses: 18_000
+        takes_up_tanf_if_eligible: false
     households:
       household:
         members: [person1, person2]
         state_code: HI
   output:
+    # $12,000 / 12 = $1,000, within the 0% band through $1,621 for two.
     # hi_ccap 795/month x 12 = 9,540/year
     hi_child_care_subsidies: 9_540
     # Federal aggregator includes the registered HI program
@@ -62,3 +64,37 @@
         state_code: NV
   output:
     hi_child_care_subsidies: 0
+
+- name: Exhibit II sets a 6 percent copayment for a family of two at $3,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 36_000
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      unit:
+        members: [parent, child]
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        takes_up_tanf_if_eligible: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    # $36,000 / 12 = $3,000, above $2,836 and within the $3,079 band top.
+    # Exhibit I caps full-time registered care at $600. The co-payment is
+    # $3,000 x 6% = $180. The annual subsidy is 12 x ($600 - $180).
+    hi_child_care_subsidies: 5_040
