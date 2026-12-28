@@ -893,3 +893,306 @@
     farm_operations_income: 300
   output:
     head_earned: 300
+
+- name: AR 2013 home with care benefits and entered amounts gets an answer
+  period: 2013
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 3000
+        count_cdcc_eligible: 2
+        cdcc_qualifying_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child_1, child_2]
+        state_code: AR
+  output:
+    # 35% of min(6000 - 0, 6000 - 3000 of the wages).
+    ar_federal_cdcc: 1050
+
+- name: AR 2014 home with care benefits and entered amounts gets an answer
+  period: 2014
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 3000
+        count_cdcc_eligible: 2
+        cdcc_qualifying_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, child_1, child_2]
+        state_code: AR
+  output:
+    # 35% of min(6000 - 3000, 6000 - 3000 of the wages).
+    ar_federal_cdcc: 1050
+
+- name: AR 2012 home with care benefits and entered earnings gets an answer
+  period: 2012
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        adjusted_earnings: 3000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 3000
+        count_cdcc_eligible: 2
+        cdcc_qualifying_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, child_1, child_2]
+        state_code: AR
+  output:
+    # 35% of min(6000 - 3000, 6000 - 3000 of the wages).
+    ar_federal_cdcc: 1050
+
+- name: AR 2025 excluded benefits come off the limit for two children
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 8000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of min(6000 - 3000, 8000 - 3000).
+    ar_cdcc_potential: 120
+
+- name: AR 2025 excluded benefits come off the limit for one child
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 6500
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1]
+        state_code: AR
+  output:
+    # 20% of 20% of min(3000 - 1500, 6500 - 1500).
+    ar_cdcc_potential: 60
+
+- name: AR 2025 taxable benefits still raise the earnings limit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 5500
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of min(6000 - 500, 5500 - 500).
+    ar_cdcc_potential: 200
+
+- name: AR 2025 excluded benefits come off the care costs where these are below the limit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 2000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 3500
+        dependent_care_assistance_qualified_expenses: 3500
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of (3500 - 2000).
+    ar_cdcc_potential: 60
+
+- name: AR 2025 excluded benefits of 5000 leave nothing of the limit for one child
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1]
+        state_code: AR
+  output:
+    # 3000 - 5000 is below 0.
+    ar_cdcc_potential: 0
+
+- name: AR 2026 excluded benefits count up to 5000 only
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 7500
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 14000
+        dependent_care_assistance_qualified_expenses: 14000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of (6000 - 5000). The federal cap is 7500.
+    ar_cdcc_potential: 40
+
+- name: AR 2025 home without the qualified expenses keeps its credit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of 6000.
+    ar_cdcc_potential: 240
+
+- name: AR 2025 home with 0 entered for the qualified expenses keeps its credit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 0
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of 6000.
+    ar_cdcc_potential: 240
