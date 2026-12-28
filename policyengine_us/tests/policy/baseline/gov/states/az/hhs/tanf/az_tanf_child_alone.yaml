@@ -759,3 +759,73 @@
     tanf: 0
     az_tanf_withheld_aid: true
     is_tanf_recipient_paid_or_withheld: true
+
+- name: Support reported for January only is spread over the other months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 45, pre_subsidy_rent: 7_200, child_support_received: 1_800, tanf_gross_unearned_income: {2026-01: 150}}
+      niece: {age: 8, az_tanf_child_only_applicant: true}
+      parent:
+        age: 45
+        pre_subsidy_rent: 7_200
+        tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      child: {age: 8}
+    tax_units:
+      aunt_tax: {members: [aunt, niece]}
+      parent_tax: {members: [parent, child]}
+    spm_units:
+      aunt_unit: {members: [aunt, niece]}
+      parent_unit: {members: [parent, child]}
+    households:
+      aunt_home: {members: [aunt, niece], state_code: AZ}
+      parent_home: {members: [parent, child], state_code: AZ}
+  output:
+    # The aunt's months from February hold zeros, because the parent reports for them.
+    # ($1,800 - $150) / 11 = $150 a month. $204.30 - $150 = $54.30, paid as $54.
+    # The parent and child get $275.70 - $100 = $175.70. 12 x $54 and 12 x $175.70.
+    az_tanf: [648, 2_108.40]
+
+- name: Support that the reports use up leaves nothing for the blank months
+  period: 2026
+  input:
+    people:
+      aunt:
+        age: 45
+        pre_subsidy_rent: 7_200
+        child_support_received: 1_800
+        tanf_gross_unearned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300}
+      niece: {age: 8, az_tanf_child_only_applicant: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    # $300 is above $204.30 through June. From July nothing is left: 6 x $204.
+    az_tanf: 1_224
+
+- name: Another family's grant for January leaves the withheld grant of a niece
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 25_000, pre_subsidy_rent: 7_200}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_child_only_applicant: true}
+      parent: {age: 45, pre_subsidy_rent: 7_200}
+      child: {age: 4}
+    tax_units:
+      aunt_tax: {members: [aunt, niece]}
+      parent_tax: {members: [parent, child]}
+    spm_units:
+      aunt_unit: {members: [aunt, niece], takes_up_snap_if_eligible: false}
+      parent_unit: {members: [parent, child], az_tanf: {2026-01: 200}}
+    households:
+      aunt_home: {members: [aunt, niece], state_code: AZ}
+      parent_home: {members: [parent, child], state_code: AZ}
+  output:
+    # $204.30 - $199 = $5.30 is under $10 and isn't paid. January shows a zero for the
+    # aunt only because the other family enters its grant. February to December count.
+    az_tanf_withheld_aid: [true, false]
+    is_tanf_recipient_paid_or_withheld: [true, true]
+    people:
+      niece:
+        is_head_start_categorically_eligible: true

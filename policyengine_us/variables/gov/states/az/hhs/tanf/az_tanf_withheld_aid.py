@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
@@ -16,14 +17,19 @@ class az_tanf_withheld_aid(Variable):
     )
     definition_period = YEAR
     defined_for = StateCode.AZ
-    reference = "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-12-705"
+    reference = (
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-12-705"
+    )
 
     def formula(spm_unit, period, parameters):
         withheld = spm_unit.filled_array(False, dtype=bool)
-        names = {"tanf", "tanf_if_takes_up", "az_tanf"}
-        if _payment_decides(spm_unit, period, names, parameters):
+        names = {"tanf", "tanf_if_takes_up"}
+        if _payment_decides(spm_unit, period, names, parameters, {"az_tanf"}):
             return withheld
         for month in period.get_subperiods(MONTH):
+            # A family's entry for a month stores zero for all the others.
+            if has_input_for_period(spm_unit.simulation, "az_tanf", month):
+                continue
             p = parameters(month).gov.states.az.hhs.tanf
             # The minimum starts in July 2010.
             if getattr(p, "minimum_payment", 0) > 0:

@@ -147,28 +147,39 @@ class az_tanf_child_only_payment_member(Variable):
 
 
 def monthly_support(person, period, parameters, support, unearned):
-    """Use an adult's own monthly report when it identifies or caps support."""
+    """Support in this month, by the adult's own monthly reports of unearned income.
+
+    A positive report shows the support of its month. The rest of the year's support
+    is spread evenly over the adult's other months. A zero there can be a blank: Core
+    fills the other people with zeros when one person reports.
+    """
     name = "tanf_gross_unearned_income"
     reports = person.get_holder(name).get_input_periods(person.simulation.branch_name)
-    if period not in reports or not np.any(support > 0):
+    months = [m for m in period.this_year.get_subperiods(MONTH) if m in reports]
+    if not months or not np.any(support > 0):
         return support
-
-    # Core fills the other people with zeros when one person reports.
-    reported = person.filled_array(False, dtype=bool)
-    for month in period.this_year.get_subperiods(MONTH):
-        if month in reports:
-            reported |= person(name, month) > 0
 
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     names = getattr(sources, "unearned", ())
-    only_support = support > 0
+    # Before the source list starts, only the upper bound is known.
+    only_support = (support > 0) & bool(names)
     for source in names:
         if source != "child_support_received":
             only_support &= person(source, period.this_year) == 0
 
-    # Before the source list starts, only the upper bound is known.
-    capped = min_(support, max_(unearned, 0))
-    amount = where(only_support, max_(unearned, 0), capped) if names else capped
+    known = np.zeros(person.count)
+    other_months = np.full(person.count, MONTHS_IN_YEAR)
+    for month in months:
+        report = np.rint(person(name, month).astype(np.float64) * 100) / 100
+        known += where(only_support, max_(report, 0), clip(report, 0, support))
+        other_months -= report > 0
+    rest = np.round(max_(support * MONTHS_IN_YEAR - known, 0), 6)
+
+    amount = max_(unearned, 0)
+    amount = where(only_support, amount, min_(support, amount))
+    reported_now = person(name, period) > 0 if period in months else False
+    amount = where(reported_now, amount, rest / max_(other_months, 1))
+    reported = other_months < MONTHS_IN_YEAR
     return where(reported & (support > 0), amount, support)
 
 
