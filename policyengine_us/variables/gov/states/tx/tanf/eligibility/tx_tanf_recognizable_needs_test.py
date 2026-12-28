@@ -52,7 +52,7 @@ def unearned_annual_cents(spm_unit, period, p):
     return where(countable == calculated, net, cents(countable) * MONTHS_IN_YEAR)
 
 
-def passes_part_a(spm_unit, period, recognizable_needs, tanf):
+def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
     """Whether an applicant has unmet need after 1/3 comes off the earnings.
 
     Part A of the recognizable needs test is in the Texas Works Handbook
@@ -72,7 +72,23 @@ def passes_part_a(spm_unit, period, recognizable_needs, tanf):
             "tx_tanf_earned_income_after_disregard_person",
         )
     )
+    # C-111 adds $43 per extra person, not a quarter of the $173 increment.
     printed_amount = np.floor(recognizable_needs + 0.5)
+    if period.start.date >= date(2023, 10, 1):
+        size = spm_unit("tx_tanf_assistance_unit_size", period)
+        needs = tanf.needs_standard
+        if chart_limit is None:
+            extra = max_(size - 15, 0)
+            base = recognizable_needs - (
+                extra
+                * needs.budgetary_needs.additional_person
+                * needs.recognizable_needs.rate
+            )
+            chart_limit = (
+                np.floor(base + 0.5)
+                + extra * needs.recognizable_needs.additional_person
+            )
+        printed_amount = where(size > 15, chart_limit, printed_amount)
 
     scale = MONTHS_IN_YEAR * 100
     quarter = recognizable_needs.astype(float) * scale
@@ -189,5 +205,6 @@ class tx_tanf_recognizable_needs_test(Variable):
             period,
             budgetary_needs * p.rate,
             parameters(period).gov.states.tx.tanf,
+            recognizable_needs,
         )
         return where(is_continuing_recipient, recipient_passes, applicant_passes)

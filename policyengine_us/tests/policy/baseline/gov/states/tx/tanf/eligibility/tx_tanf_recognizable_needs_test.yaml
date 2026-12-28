@@ -774,6 +774,235 @@
     tx_regular_tanf:
       2026-09: [217, 0, 279.99, 279.98, 0]
 
+- name: A sole caretaker with sixteen children faces a printed limit of $675.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p63: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 13593}
+      c64: &case7_child {age: 5}
+      c65: *case7_child
+      c66: *case7_child
+      c67: *case7_child
+      c68: *case7_child
+      c69: *case7_child
+      c70: *case7_child
+      c71: *case7_child
+      c72: *case7_child
+      c73: *case7_child
+      c74: *case7_child
+      c75: *case7_child
+      c76: *case7_child
+      c77: *case7_child
+      c78: *case7_child
+      c79: *case7_child
+      p80: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 13589}
+      c81: *case7_child
+      c82: *case7_child
+      c83: *case7_child
+      c84: *case7_child
+      c85: *case7_child
+      c86: *case7_child
+      c87: *case7_child
+      c88: *case7_child
+      c89: *case7_child
+      c90: *case7_child
+      c91: *case7_child
+      c92: *case7_child
+      c93: *case7_child
+      c94: *case7_child
+      c95: *case7_child
+      c96: *case7_child
+    spm_units:
+      large1: {members: &case7_large1 [p63, c64, c65, c66, c67, c68, c69, c70, c71, c72, c73, c74, c75, c76, c77, c78, c79]}
+      large2: {members: &case7_large2 [p80, c81, c82, c83, c84, c85, c86, c87, c88, c89, c90, c91, c92, c93, c94, c95, c96]}
+    tax_units:
+      large1: {members: *case7_large1}
+      large2: {members: *case7_large2}
+    households:
+      large1: {members: *case7_large1, state_code: TX}
+      large2: {members: *case7_large2, state_code: TX}
+  output:
+    # ($13,593 − $1,440) / 18 exceeds $589 + 2 × $43, while $12,149 / 18 passes.
+    tx_tanf_recognizable_needs_test:
+      2026-09: [false, true]
+      2026-10: [false, true]
+    tx_regular_tanf:
+      2026: [0, 8396.17]
+
+- name: Annual cents survive the exact third at the size seventeen ceiling.
+  period: 2026
+  input:
+    people:
+      p97: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 13589.99}
+      c98: &case8_child {age: 5}
+      c99: *case8_child
+      c100: *case8_child
+      c101: *case8_child
+      c102: *case8_child
+      c103: *case8_child
+      c104: *case8_child
+      c105: *case8_child
+      c106: *case8_child
+      c107: *case8_child
+      c108: *case8_child
+      c109: *case8_child
+      c110: *case8_child
+      c111: *case8_child
+      c112: *case8_child
+      c113: *case8_child
+      p114: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 13590}
+      c115: *case8_child
+      c116: *case8_child
+      c117: *case8_child
+      c118: *case8_child
+      c119: *case8_child
+      c120: *case8_child
+      c121: *case8_child
+      c122: *case8_child
+      c123: *case8_child
+      c124: *case8_child
+      c125: *case8_child
+      c126: *case8_child
+      c127: *case8_child
+      c128: *case8_child
+      c129: *case8_child
+      c130: *case8_child
+      p131: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 13590.01}
+      c132: *case8_child
+      c133: *case8_child
+      c134: *case8_child
+      c135: *case8_child
+      c136: *case8_child
+      c137: *case8_child
+      c138: *case8_child
+      c139: *case8_child
+      c140: *case8_child
+      c141: *case8_child
+      c142: *case8_child
+      c143: *case8_child
+      c144: *case8_child
+      c145: *case8_child
+      c146: *case8_child
+      c147: *case8_child
+    spm_units:
+      large0: {members: &case8_large0 [p97, c98, c99, c100, c101, c102, c103, c104, c105, c106, c107, c108, c109, c110, c111, c112, c113]}
+      large1: {members: &case8_large1 [p114, c115, c116, c117, c118, c119, c120, c121, c122, c123, c124, c125, c126, c127, c128, c129, c130]}
+      large2: {members: &case8_large2 [p131, c132, c133, c134, c135, c136, c137, c138, c139, c140, c141, c142, c143, c144, c145, c146, c147]}
+    tax_units:
+      large0: {members: *case8_large0}
+      large1: {members: *case8_large1}
+      large2: {members: *case8_large2}
+    households:
+      large0: {members: *case8_large0, state_code: TX}
+      large1: {members: *case8_large1, state_code: TX}
+      large2: {members: *case8_large2, state_code: TX}
+  output:
+    # The quarter is $675.50 and the chart allows exactly $675.
+    tx_tanf_recognizable_needs_test:
+      2026-09: [true, true, false]
+      2026-10: [true, true, false]
+
+- name: Only members beyond fifteen extend the final chart row.
+  period: 2026
+  input:
+    people:
+      p148: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 12240}
+      c149: &case9_child {age: 5}
+      c150: *case9_child
+      c151: *case9_child
+      c152: *case9_child
+      c153: *case9_child
+      c154: *case9_child
+      c155: *case9_child
+      c156: *case9_child
+      c157: *case9_child
+      c158: *case9_child
+      c159: *case9_child
+      c160: *case9_child
+      c161: *case9_child
+      p162: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 12240}
+      c163: *case9_child
+      c164: *case9_child
+      c165: *case9_child
+      c166: *case9_child
+      c167: *case9_child
+      c168: *case9_child
+      c169: *case9_child
+      c170: *case9_child
+      c171: *case9_child
+      c172: *case9_child
+      c173: *case9_child
+      c174: *case9_child
+      c175: *case9_child
+      c176: *case9_child
+      p177: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 12240}
+      c178: *case9_child
+      c179: *case9_child
+      c180: *case9_child
+      c181: *case9_child
+      c182: *case9_child
+      c183: *case9_child
+      c184: *case9_child
+      c185: *case9_child
+      c186: *case9_child
+      c187: *case9_child
+      c188: *case9_child
+      c189: *case9_child
+      c190: *case9_child
+      c191: *case9_child
+      c192: *case9_child
+    spm_units:
+      large14: {members: &case9_large14 [p148, c149, c150, c151, c152, c153, c154, c155, c156, c157, c158, c159, c160, c161]}
+      large15: {members: &case9_large15 [p162, c163, c164, c165, c166, c167, c168, c169, c170, c171, c172, c173, c174, c175, c176]}
+      large16: {members: &case9_large16 [p177, c178, c179, c180, c181, c182, c183, c184, c185, c186, c187, c188, c189, c190, c191, c192]}
+    tax_units:
+      large14: {members: *case9_large14}
+      large15: {members: *case9_large15}
+      large16: {members: *case9_large16}
+    households:
+      large14: {members: *case9_large14, state_code: TX}
+      large15: {members: *case9_large15, state_code: TX}
+      large16: {members: *case9_large16, state_code: TX}
+  output:
+    # $600 exceeds $563 and $589 but passes $632.
+    tx_tanf_recognizable_needs_test:
+      2026-09: [false, false, true]
+      2026-10: [false, false, true]
+
+- name: Use the additional person chart increment from October 2023.
+  period: 2023
+  input:
+    people:
+      p193: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 13593}
+      c194: &case10_child {age: 5}
+      c195: *case10_child
+      c196: *case10_child
+      c197: *case10_child
+      c198: *case10_child
+      c199: *case10_child
+      c200: *case10_child
+      c201: *case10_child
+      c202: *case10_child
+      c203: *case10_child
+      c204: *case10_child
+      c205: *case10_child
+      c206: *case10_child
+      c207: *case10_child
+      c208: *case10_child
+      c209: *case10_child
+    spm_units:
+      large1: {members: &case10_large1 [p193, c194, c195, c196, c197, c198, c199, c200, c201, c202, c203, c204, c205, c206, c207, c208, c209]}
+    tax_units:
+      large1: {members: *case10_large1}
+    households:
+      large1: {members: *case10_large1, state_code: TX}
+  output:
+    # $675.16… passes the old $675.50 quarter but exceeds the printed $675.
+    tx_tanf_recognizable_needs_test:
+      2023-09: true
+      2023-10: false
+
 - name: The four-month rule begins with the October 2015 revision.
   period: 2015
   input:
