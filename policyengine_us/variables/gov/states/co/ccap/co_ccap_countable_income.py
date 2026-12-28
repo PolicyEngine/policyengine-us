@@ -12,7 +12,6 @@ class co_ccap_countable_income(Variable):
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=54",
     )
     unit = USD
-    defined_for = StateCode.CO
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.co.ccap.income.countable_income
