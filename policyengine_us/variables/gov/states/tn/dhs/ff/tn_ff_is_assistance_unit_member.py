@@ -28,6 +28,10 @@ class tn_ff_is_assistance_unit_member(Variable):
 
     def formula(person, period, parameters):
         eligible_status = person("is_citizen_or_legal_immigrant", period.this_year)
+        return eligible_status & ~receives_ssi(person, period)
+
+    def formula_2010_07_01(person, period, parameters):
+        eligible_status = person("is_citizen_or_legal_immigrant", period.this_year)
         child = is_dependent_child(person, period, parameters)
         parent = adult_parent(person, period, child)
         relative = outside_relative(person, period, child, parent)
