@@ -1,0 +1,18 @@
+description: Ohio multiplies the wages of one pay period by this factor to calculate the monthly amount under the Publicly Funded Child Care program.
+metadata:
+  propagate_metadata_to_children: true
+  unit: /1
+  period: month
+  label: Ohio PFCC monthly factor by pay frequency
+  reference:
+    - title: OAC 5180:2-16-03(J)(3) (effective 2022-02-27)
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/2/16/5180$2-16-03_20220227.pdf
+    - title: OAC 5180:6-1-03(J)(3) (effective 2026-08-01)
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf#page=7
+
+WEEKLY:
+  2022-02-27: 4.3
+BIWEEKLY:
+  2022-02-27: 2.15
+SEMIMONTHLY:
+  2022-02-27: 2

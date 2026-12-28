@@ -161,8 +161,8 @@ class me_ui(Variable):
       so enter it even if it has not changed. The result still will not match a
       continuing claim: in each calendar year the model charges a new waiting
       week and gives a new maximum benefit, whatever the claim has already
-      used, and it applies the new year's base-period minimums and, without a
-      start day, its maximum weekly benefit amount.
+      used. Without a start day it also applies the new year's base-period
+      minimums and maximum weekly benefit amount.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them.
@@ -181,16 +181,19 @@ class me_ui(Variable):
     Zero or a blank keeps January 1. Enter only the remaining weeks in
     weeks_unemployed, including any modeled waiting week. Enter zero if the
     claim is exhausted.
-    If the filing day of either filer's claim keeps the result of January 1, both
-    are paid at January 1's maximum. A continuing partial claim then keeps a
-    January 1 refusal if opening it at that maximum would more than double the
-    regular weekly benefit due after the earnings deduction.
+    A claim whose filing day keeps the result of January 1 is paid at January 1's
+    maximum. The other filer's claim is paid at the maximum of its own day. A
+    continuing partial claim that is paid at January 1's maximum keeps a January 1
+    refusal if opening it at that maximum would more than double the regular
+    weekly benefit due after the earnings deduction.
 
     Claims filed June 1 to December 31. The law fixes the base-period wage
     minimums and the maximum weekly benefit amount when a claim is filed, and
     new amounts start each June 1 (§§ 1191(2) and 1192-A(2)(F)). The model
-    uses January 1 amounts for base-period tests all year, and for the maximum
-    of a claim without a start day. Such a claim filed on or after June 1
+    tests wages against the minimums of the possible filing days for the
+    entered start day. If the answers differ, January 1's answer stands.
+    A blank, zero or future start past year-end uses January 1's minimums
+    and maximum. Such a claim filed on or after June 1
     therefore uses the previous June's amounts. In 2026 it uses $7,193.04,
     $2,397.68 and $623, where a claim filed from June 1, 2026 has $7,494.72,
     $2,498.24 and $649. With a start day from June 1, 2026 it gets the $649.
@@ -205,7 +208,9 @@ class me_ui(Variable):
     where it matters the claim keeps the January 1 result. So do the claims
     with weekly earnings described above.
 
-    Not modeled: alternate and extended base periods; nonmonetary eligibility
+    Not modeled: the alternate base period (§ 1043(3-A)), which the model doesn't
+    try by itself, though entering the wages of its quarters gives the result
+    (me_ui_base_period_wages); extended base periods; nonmonetary eligibility
     and disqualifications; seasonal-employer limits; denials of benefits based
     on school wages between terms; offsets; prorating for days available; the
     dependents' allowance for incapacitated adult children; a dependent who
