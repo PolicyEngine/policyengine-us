@@ -12,6 +12,10 @@ class per_capita_chip(Variable):
         "Medicaid, so this uses separate CHIP spending and enrollment. "
         "After the last state observation, spending grows with CMS CHIP "
         "spending per enrollee while enrollment stays fixed. "
+        "Kentucky and Oregon use their FY2024 prices with CMS growth because "
+        "FY2025 enrollment was only 152 and 452 children, respectively. "
+        "After CMS projections end in 2034, prices grow with the model's "
+        "assumed growth in health spending per person. "
         "From model year 2026, California CCHIP children instead use the "
         "DHCS Title 21 child cost estimate as a coverage-value proxy."
     )
