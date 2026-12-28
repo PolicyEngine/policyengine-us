@@ -130,10 +130,12 @@ def _is_part_time_student_of_18(person, period, parameters):
     A caretaker, somebody on SSI and somebody who could be the parent of a child in
     the home are not meant here.
     """
-    part_time = get_wa_too_old_for_part_time_school(person, period, parameters)
     # The payment standards start in January 2015.
-    if period.start < instant("2015-01-01") or not np.any(part_time):
+    if period.start < instant("2015-01-01"):
         return np.zeros(person.count, dtype=bool)
+    part_time = get_wa_too_old_for_part_time_school(person, period, parameters)
+    if not np.any(part_time):
+        return part_time
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     return (
         part_time
