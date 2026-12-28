@@ -1,6 +1,5 @@
 import pandas as pd
 from pathlib import Path
-from functools import lru_cache
 
 FOLDER = Path(__file__).parent
 
@@ -24,6 +23,17 @@ available_payment_standard_years = sorted(
     zip_code_payment_standards["year"].unique().tolist()
 )
 
+# Georgia DCA schedules in chronological order, keyed by month since January 1970.
+ga_dca_schedules = {
+    pd.Period(month, freq="M").ordinal: group.set_index(
+        ["county_fips", "zip_code"]
+    ).drop(columns="effective_month")
+    for month, group in pd.read_csv(
+        FOLDER / "ga_dca_payment_standards.csv",
+        dtype={"county_fips": str, "zip_code": str},
+    ).groupby("effective_month")
+}
+
 
 def nearest_payment_standard_year(year: int) -> int:
     prior_years = [
@@ -32,18 +42,3 @@ def nearest_payment_standard_year(year: int) -> int:
     if prior_years:
         return max(prior_years)
     return min(available_payment_standard_years)
-
-
-@lru_cache(maxsize=1)
-def ga_dca_schedules():
-    """Georgia DCA schedules in chronological order, keyed by month since January 1970."""
-    rates = pd.read_csv(
-        FOLDER / "ga_dca_payment_standards.csv",
-        dtype={"county_fips": str, "zip_code": str},
-    )
-    return {
-        pd.Period(month, freq="M").ordinal: group.set_index(
-            ["county_fips", "zip_code"]
-        ).drop(columns="effective_month")
-        for month, group in rates.groupby("effective_month")
-    }
