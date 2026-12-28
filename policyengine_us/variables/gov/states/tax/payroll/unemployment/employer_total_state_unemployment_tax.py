@@ -6,11 +6,12 @@ class employer_total_state_unemployment_tax(Variable):
     entity = Person
     label = "Employer total state unemployment tax"
     documentation = (
-        "Employer-level state unemployment tax liability from aggregate taxable "
-        "earnings inputs. Applies the person's effective rate to the aggregate. "
-        "Annual totals do not say in which quarters wages stay taxable, so this "
-        "is an estimate when the rate changes within the year and the employer's "
-        "workers have different wages."
+        "PolicyEngine applies the person's effective rate to the employer's "
+        "total taxable wages. When the rate changes during the year, the total "
+        "tax is an estimate if the person's wages are missing or do not "
+        "represent the wages of the employer's workers. Without taxable wages "
+        "for the person, PolicyEngine averages the quarterly rates to compute "
+        "the default rate."
     )
     definition_period = YEAR
     unit = USD

@@ -30,8 +30,10 @@ values:
     - gambling_winnings # Line 20, other income (Form AR-OI)
     # Gross income is "all income (before deductions) other than income
     # specifically described as exempt"; gifts are exempt, strike
-    # benefits are not (2025 instructions, pages 9-11).
+    # benefits and miscellaneous income (26 CFR 1.61-14) are not
+    # (2025 instructions, pages 9-11).
     - taxable_strike_benefits # Line 20, other income (Form AR-OI)
+    - miscellaneous_income # Line 20, other income (Form AR-OI)
     - ar_other_additions # Line 20
   # Act 141 of 2017 added unemployment compensation to gross income for tax
   # years beginning on or after January 1, 2018. Act 154 of 2021 then exempted
@@ -57,6 +59,7 @@ values:
     - total_unemployment_compensation # Line 21
     - gambling_winnings # Line 22, other income (Form AR-OI)
     - taxable_strike_benefits # Line 22, other income (Form AR-OI)
+    - miscellaneous_income # Line 22, other income (Form AR-OI)
     - ar_other_additions # Line 22
   2020-01-01:
     - irs_employment_income # Line 8
@@ -78,6 +81,7 @@ values:
     - farm_operations_income # Line 20, Schedule F
     - gambling_winnings # Line 22, other income (Form AR-OI)
     - taxable_strike_benefits # Line 22, other income (Form AR-OI)
+    - miscellaneous_income # Line 22, other income (Form AR-OI)
     - ar_other_additions # Line 22
   2022-01-01:
     - irs_employment_income # Line 8
@@ -105,6 +109,7 @@ values:
     - total_unemployment_compensation # Line 21
     - gambling_winnings # Line 22, other income (Form AR-OI)
     - taxable_strike_benefits # Line 22, other income (Form AR-OI)
+    - miscellaneous_income # Line 22, other income (Form AR-OI)
     - ar_other_additions # Line 22
 
 metadata:
@@ -112,6 +117,10 @@ metadata:
   period: year
   label: Arkansas gross income sources when married filing separately
   reference:
+    - title: Arkansas Act 732 of 2007, § 8, enacting Ark. Code § 26-51-1310(f) (electronic games of skill winnings are not includable as income; their losses are not deductible)
+      href: https://www.arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2007%2FPublic%2F&file=732.pdf&ddBienniumSession=2007%2F2007R#page=5
+    - title: Arkansas DFA Subject 208, Gambling Income and Expenses (gambling winnings are fully taxable; the electronic games of skill exception covers winnings before July 1, 2019)
+      href: https://www.dfa.arkansas.gov/wp-content/uploads/208-GamblingIncomeExpenses.pdf#page=1
     - title: Arkansas 2015 Individual Income Tax Instructions (unemployment compensation is exempt from tax)
       href: https://www.dfa.arkansas.gov/wp-content/uploads/LongBookwTaxTables_2015.pdf#page=12
     - title: Arkansas 2016 Individual Income Tax Instructions (unemployment compensation is exempt from tax)

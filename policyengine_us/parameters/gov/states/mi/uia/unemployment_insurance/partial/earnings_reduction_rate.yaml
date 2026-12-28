@@ -1,0 +1,13 @@
+description: Michigan reduces weekly unemployment insurance benefits by this amount for each whole dollar of weekly earnings.
+values:
+  2015-10-01: 0.5
+metadata:
+  label: Michigan unemployment insurance partial earnings reduction rate
+  unit: /1
+  reference:
+    - title: Michigan Compiled Laws 421.27(c)(2)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-27
+    - title: Michigan Public Act 522 of 2016, Sec. 27(c)(2)
+      href: https://legislature.mi.gov/documents/2015-2016/publicact/htm/2016-PA-0522.htm
+    - title: Michigan UIA Qualification and Eligibility
+      href: https://www.michigan.gov/leo/bureaus-agencies/uia/frequently-asked-questions/for-employees/qualification-and-eligibility

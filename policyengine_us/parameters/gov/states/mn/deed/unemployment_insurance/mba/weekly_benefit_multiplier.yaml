@@ -1,0 +1,14 @@
+description: Minnesota limits the maximum benefit amount to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 26
+
+metadata:
+  unit: /1
+  period: year
+  label: Minnesota UI maximum benefit weekly amount multiplier
+  reference:
+    - title: Minnesota Statutes § 268.07, subd. 2a(c)
+      href: https://www.revisor.mn.gov/statutes/2026/cite/268.07#stat.268.07.2a
+    - title: Minnesota DEED Information Handbook (October 2026 edition)
+      href: https://mn.gov/uimn/assets/22c_tcm1068-193111.pdf#page=10

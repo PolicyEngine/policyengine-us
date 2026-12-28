@@ -8,7 +8,7 @@ class fsla_overtime_salary_threshold(Variable):
     value_type = float
     entity = Person
     label = "FSLA applicable salary threshold to determine eligibility for overtime pay"
-    reference = "https://www.law.cornell.edu/cfr/text/29/541.600"
+    reference = "https://www.ecfr.gov/current/title-29/section-541.600"
     definition_period = YEAR
     unit = USD
 

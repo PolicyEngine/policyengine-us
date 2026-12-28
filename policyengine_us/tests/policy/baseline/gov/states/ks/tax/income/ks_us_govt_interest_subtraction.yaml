@@ -7,4 +7,4 @@
   output:
     # AGI exceeds OASDI limit so social security is not subtracted,
     # but US government bond interest is still subtracted.
-    ks_agi_subtractions: 1_000
+    ks_subtractions: 1_000

@@ -1,0 +1,20 @@
+description: New Jersey limits total benefits in a benefit year to this multiple of the weekly benefit rate under the Unemployment Insurance program.
+
+values:
+  # N.J.S.A. 43:21-3(d)(1)(B)(i) sets total benefits at base weeks times the
+  # weekly benefit rate for benefit years commencing on or after July 1, 2003,
+  # and (d)(2) bars benefits "in excess of 26 times his weekly benefit rate in
+  # any benefit year". The cap is a dollar total, not a count of payments.
+  # July 1, 2003 dates the base-weeks rule the cap limits; the 26-times limit
+  # is older.
+  2003-07-01: 26
+
+metadata:
+  unit: week
+  period: year
+  label: New Jersey UI maximum benefit amount weekly benefit rate multiple
+  reference:
+    - title: N.J.S.A. 43:21-3(d)(1)(B)(i) and (d)(2)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm
+    - title: NJDOL Division of Unemployment Insurance, How we calculate benefits
+      href: https://www.nj.gov/labor/myunemployment/before/about/calculator/index.shtml
