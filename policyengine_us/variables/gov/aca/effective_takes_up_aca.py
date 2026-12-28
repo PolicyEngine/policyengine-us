@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
     benchmark_plan_credit,
+    uses_coverage_month_credit,
 )
 
 # Unitless threshold for treating net Silver premium share as strictly positive,
@@ -55,7 +56,11 @@ class effective_takes_up_aca(Variable):
         slcsp = max_(0.0, tax_unit("aca_ptc_slcsp", period))
         ptc = max_(0.0, tax_unit("aca_ptc_before_filing_gate", period))
         if period.start.year >= 2027:
-            ptc = max_(ptc, benchmark_plan_credit(tax_unit, period, parameters))
+            ptc = where(
+                uses_coverage_month_credit(tax_unit, period),
+                benchmark_plan_credit(tax_unit, period, parameters),
+                ptc,
+            )
         net_prem = max_(0.0, slcsp - ptc)
 
         magi = tax_unit("aca_magi", period)
