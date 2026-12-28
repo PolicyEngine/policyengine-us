@@ -939,6 +939,7 @@
         members: [parent, child]
         filing_status: SINGLE
         ca_separate_return: PARTNER_TAKES_STANDARD
+        eitc_spouses_lived_apart_last_six_months: true
         ca_federal_agi_adjustment: 1_500
     households:
       home: {members: [parent, child], state_code: CA}
@@ -961,6 +962,7 @@
         members: [parent, child]
         filing_status: SINGLE
         ca_separate_return: PARTNER_TAKES_STANDARD
+        eitc_spouses_lived_apart_last_six_months: true
     households:
       home: {members: [parent, child], state_code: CA}
   output:
@@ -995,3 +997,40 @@
     ca_agi: 1_000
     # 36,000, above the loss threshold.
     ca_yctc: 0
+
+# Line 23b restores $36,000 and $35,640 respectively. The third parent's
+# own Schedule D is empty, so changing filing status cannot change its cap.
+- name: Recalculated loss limit belongs only to the filers on the adjusted return
+  period: 2025
+  input:
+    people:
+      a: {age: 30, short_term_capital_gains: -36_000}
+      b: {age: 30, short_term_capital_gains: -35_640}
+      c: {age: 30}
+      d: {age: 3}
+      e: {age: 3}
+      f: {age: 3, short_term_capital_gains: -38_000}
+    tax_units:
+      recalculated:
+        members: [a, d]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+        ca_federal_agi_adjustment: 1_500
+      unchanged:
+        members: [b, e]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+      dependent_loss:
+        members: [c, f]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      first: {members: [a, d], state_code: CA}
+      second: {members: [b, e], state_code: CA}
+      third: {members: [c, f], state_code: CA}
+  output:
+    ca_agi: [-1_500, -3_000, 0]
+    ca_yctc: [0, 1_189, 1_189]

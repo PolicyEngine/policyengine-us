@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class ca_yctc(Variable):
@@ -51,21 +54,18 @@ class ca_yctc(Variable):
         limited_capital_gains = tax_unit("loss_limited_net_capital_gains", period)
         distributions = tax_unit.sum(max_(0, person("non_sch_d_capital_gains", period)))
         unlimited_capital_gains = tax_unit("net_capital_gains", period) + distributions
-        # A supplied pro forma AGI for a separate California return already
-        # includes the separate loss limit. The default AGI uses the federal cap.
-        has_pro_forma_agi = has_input_for_period(
-            tax_unit.simulation, "ca_federal_agi", period
+        # Only the filers’ Schedule D limit changes on a recalculated return.
+        federal = tax_unit("filing_status", period)
+        separate = federal.possible_values.SEPARATE
+        recalculated = (
+            (tax_unit("ca_filing_status", period) == separate)
+            & (federal != separate)
+            & (tax_unit("ca_federal_agi_adjustment", period) != 0)
         )
-        filing_status = tax_unit("ca_filing_status", period)
-        separate = filing_status == filing_status.possible_values.SEPARATE
-        separate_loss_limit = parameters(
-            period
-        ).gov.irs.ald.loss.capital.max.SEPARATE
-        limited_capital_gains = where(
-            has_pro_forma_agi & separate,
-            max_(-separate_loss_limit, unlimited_capital_gains),
-            limited_capital_gains,
-        )
+        limits = parameters(period).gov.irs.ald.loss.capital.max
+        gain = filer_schedule_d_lines(tax_unit, period).line_16
+        difference = max_(-limits.SEPARATE, gain) - max_(-limits[federal], gain)
+        limited_capital_gains = limited_capital_gains + where(recalculated, difference, 0)
         total_income = (
             tax_unit("ca_agi", period) - limited_capital_gains + unlimited_capital_gains
         )
