@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    counted_part,
     round_snap_amount,
     snap_rounding,
 )
@@ -54,7 +55,8 @@ def dependent_care_deduction(spm_unit, period, parameters, rounding):
             childcare = where(in_tennessee, paid, childcare)
     expenses = childcare + spm_unit("care_expenses", period)
     share = spm_unit("snap_expense_counted_share", period)
-    return round_snap_amount(expenses * share, rounding.amount)
+    counted = counted_part(expenses, share, rounding.amount)
+    return round_snap_amount(counted, rounding.amount)
 
 
 class snap_dependent_care_deduction(Variable):
