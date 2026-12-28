@@ -1,0 +1,14 @@
+description: Illinois requires this number of unpaid waiting weeks before paying benefits in a benefit year under the Unemployment Insurance program.
+
+values:
+  1982-01-03: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Illinois UI unpaid waiting weeks
+  reference:
+    - title: 820 ILCS 405/500(D)
+      href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K500.html
+    - title: IDES Unemployment Insurance Benefit Handbook, Eligibility
+      href: https://ides.illinois.gov/unemployment/resources/unemployment-insurance-benefit-handbook/ui-benefit-handbook----eligibility.html

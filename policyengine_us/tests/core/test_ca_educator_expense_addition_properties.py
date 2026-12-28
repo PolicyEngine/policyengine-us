@@ -155,7 +155,7 @@ def test_ca_agi_restores_only_federally_claimed_educator_deduction(
         "irs_gross_income",
         "adjusted_gross_income",
         "ca_hsa_addition",
-        "ca_agi_subtractions",
+        "ca_subtractions",
         "ny_agi",
     ):
         np.testing.assert_array_equal(

@@ -6,7 +6,7 @@ class is_infant_for_medicaid(Variable):
     entity = Person
     label = "Infants"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396a#l_1_B"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396a/#l-1-B"
 
     formula = all_of_variables(
         ["is_infant_for_medicaid_fc", "is_infant_for_medicaid_nfc"]

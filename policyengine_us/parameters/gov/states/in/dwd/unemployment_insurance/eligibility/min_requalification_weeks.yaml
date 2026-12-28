@@ -1,0 +1,18 @@
+description: Indiana requires prior benefit recipients to earn remuneration from employment in at least this many weeks after the previous benefit year began to qualify again for the Unemployment Insurance program.
+
+values:
+  2015-07-01: 8
+
+metadata:
+  unit: week
+  period: year
+  label: Indiana UI minimum weeks with remuneration for requalification
+  reference:
+    - title: Indiana Code § 22-4-14-5, 2025 compilation
+      href: https://iga.in.gov/ic/2025/Title_22/Article_4/Chapter_14.pdf#page=5
+    - title: Indiana Code § 22-4-14-5, 2026 compilation
+      href: https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_14.pdf#page=6
+    - title: Indiana HEA 1186 (2015), Section 6
+      href: https://iga.in.gov/pdf-documents/119/2015/house/bills/HB1186/HB1186.06.ENRH.pdf#page=13
+    - title: Indiana DWD Unemployment Insurance Claimant Handbook, benefit year
+      href: https://www.in.gov/dwd/files/Claimant_Handbook%20early%20July%202026.pdf#page=18

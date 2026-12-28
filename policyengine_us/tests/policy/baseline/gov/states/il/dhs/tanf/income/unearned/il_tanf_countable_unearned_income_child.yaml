@@ -1,0 +1,986 @@
+- name: A dependent child's interest counts toward the Illinois TANF budget
+  period: 2026-10
+  input:
+    people:
+      parent: &parent
+        age: {2026: 30}
+      child:
+        <<: &child {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+        taxable_interest_income: {2026: 2_400}
+    tax_units: &tax
+      tax_unit:
+        members: [parent, child]
+    spm_units: &spm
+      spm_unit:
+        members: [parent, child]
+    households: &households
+      household:
+        members: [parent, child]
+        state_code: {2026: IL}
+  output:
+    # $2,400 annual interest / 12 = $200 monthly unearned income.
+    il_tanf_gross_unearned_income: [0, 200]
+    il_tanf_countable_unearned_income: 200
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # The $631 payment level less $200 in countable income gives a $431 grant.
+    il_tanf: 431
+
+- name: A dependent child's Social Security survivors benefits count
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+        social_security_survivors: {2026: 6_000}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # Issue #9704. $6,000 / 12 = $500 a month counts. PM 08-01-07-c limits the
+    # disability disregard to a parent's own disability payment.
+    il_tanf_countable_unearned_income: {2026-01: 500, 2026-10: 500}
+    il_tanf_countable_income_for_initial_eligibility: 500
+    il_tanf_countable_income_for_grant_calculation: 500
+    # $631 - $500 = $131.
+    il_tanf: 131
+
+- name: IDHS's example of a half-brother with survivors benefits
+  period: 2026-10
+  input:
+    people:
+      mother: {age: {2026: 36}}
+      father: {age: {2026: 38}}
+      child: *child
+      sibling: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      half_brother:
+        age: {2026: 12}
+        is_tax_unit_dependent: {2026: true}
+        social_security_survivors: {2026: 3_360}
+    tax_units:
+      tax_unit: {members: [mother, father, child, sibling, half_brother]}
+    spm_units:
+      spm_unit: {members: [mother, father, child, sibling, half_brother]}
+    households:
+      household:
+        members: [mother, father, child, sibling, half_brother]
+        state_code: {2026: IL}
+  output:
+    # WAG 08-01-04, Example 1: "Budget his $280 in SSA benefits against the
+    # 5-person Payment Level of $1,128." $3,360 / 12 = $280.
+    il_tanf_assistance_unit_size: 5
+    il_tanf_countable_income_for_initial_eligibility: 280
+    il_tanf_countable_income_for_grant_calculation: 280
+    # $1,128 - $280 = $848.
+    il_tanf: 848
+
+- name: Exclude the interest of an ineligible noncitizen child
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: *child
+      noncitizen_child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_interest_income: {2026: 8_400}
+    tax_units:
+      tax_unit: {members: [parent, child, noncitizen_child]}
+    spm_units:
+      spm_unit: {members: [parent, child, noncitizen_child]}
+    households:
+      household: {members: [parent, child, noncitizen_child], state_code: {2026: IL}}
+  output:
+    # PM 08-01-04 leaves out the income of a sibling who is an ineligible
+    # noncitizen, here $8,400 / 12 = $700.
+    il_tanf_payment_eligible_child: [false, true, false]
+    il_tanf_assistance_unit_size: 2
+    il_tanf_countable_unearned_income: 0
+    il_tanf: 631
+
+- name: A participating dependent child's interest counted in October 2023
+  period: 2023-10
+  input:
+    people:
+      parent: {age: {2023: 30}}
+      child:
+        age: {2023: 8}
+        is_tax_unit_dependent: {2023: true}
+        taxable_interest_income: {2023: 1_200}
+    tax_units: *tax
+    spm_units: *spm
+    households:
+      household: {members: [parent, child], state_code: {2023: IL}}
+  output:
+    il_tanf_payment_eligible_child: [false, true]
+    # $1,200 / 12 = $100 in both monthly budgets.
+    il_tanf_countable_unearned_income: 100
+    il_tanf_countable_income_for_initial_eligibility: 100
+    il_tanf_countable_income_for_grant_calculation: 100
+
+- name: Exclude the survivor benefits of a child who receives SSI
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: *child
+      ssi_child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        receives_ssi: {2026: true}
+        ssi: 300
+        social_security_survivors: {2026: 8_400}
+    tax_units:
+      tax_unit: {members: [parent, child, ssi_child]}
+    spm_units:
+      spm_unit: {members: [parent, child, ssi_child]}
+    households:
+      household: {members: [parent, child, ssi_child], state_code: {2026: IL}}
+  output:
+    il_tanf_payment_eligible_child: [false, true, false]
+    il_tanf_assistance_unit_size: 2
+    # The SSI child's $8,400 / 12 = $700 is excluded from both budgets.
+    il_tanf_gross_unearned_income: [0, 0, 700]
+    il_tanf_countable_unearned_income: 0
+    il_tanf_countable_income_for_initial_eligibility: 0
+    il_tanf_countable_income_for_grant_calculation: 0
+    il_tanf_income_eligible: true
+    # The parent and participating child receive $631 - $0 = $631.
+    il_tanf: 631
+
+- name: Exclude the interest of a tax dependent in foster care
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: *child
+      foster_child:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_in_foster_care: true
+        taxable_interest_income: {2026: 8_400}
+    tax_units:
+      tax_unit: {members: [parent, child, foster_child]}
+    spm_units:
+      spm_unit: {members: [parent, child, foster_child]}
+    households:
+      household: {members: [parent, child, foster_child], state_code: {2026: IL}}
+  output:
+    # PM 04-01-02-a leaves DCFS wards on foster care assistance out of the unit.
+    # is_in_foster_care stands in for the assistance.
+    il_tanf_payment_eligible_child: [false, true, false]
+    il_tanf_assistance_unit_size: 2
+    # The foster child's $8,400 / 12 = $700 is excluded from both budgets.
+    il_tanf_gross_unearned_income: [0, 0, 700]
+    il_tanf_countable_unearned_income: 0
+    il_tanf_countable_income_for_initial_eligibility: 0
+    il_tanf_countable_income_for_grant_calculation: 0
+    # The parent and their own child receive $631.
+    il_tanf: 631
+
+- name: Exclude the interest of a foster child's own child named by a parent link
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, person_id: {2026: 1}}
+      child: {<<: *child, person_id: {2026: 2}}
+      foster_child:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        is_in_foster_care: true
+        person_id: {2026: 3}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 3}
+        taxable_interest_income: {2026: 2_400}
+    tax_units:
+      tax_unit: {members: [parent, child, foster_child, infant]}
+    spm_units:
+      spm_unit: {members: [parent, child, foster_child, infant]}
+    households:
+      household:
+        members: [parent, child, foster_child, infant]
+        state_code: {2026: IL}
+  output:
+    # 89 Ill. Adm. Code 112.300(h) bars the foster child and the infant.
+    il_tanf_payment_eligible_child: [false, true, false, false]
+    il_tanf_assistance_unit_size: 2
+    # The infant's $2,400 / 12 = $200 stays out.
+    il_tanf_countable_unearned_income: 0
+    il_tanf: 631
+
+- name: A child's capital loss cannot offset a parent's interest
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_400}}
+      child: {<<: *child, short_term_capital_gains: {2026: -1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $2,400 / 12 = $200 of interest. A $1,200 loss contributes $0.
+    il_tanf_gross_unearned_income: [200, 0]
+    il_tanf_countable_unearned_income: 200
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
+    il_tanf: 431
+
+- name: A child's losing stock sale cannot offset a profitable one
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        long_term_capital_gains: {2026: 2_400}
+        short_term_capital_gains: {2026: -1_200}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # PM 08-01-07-g budgets the profit on a sale. $2,400 / 12 = $200 of long-term
+    # profit counts. The $1,200 short-term loss contributes $0.
+    il_tanf_investment_sale_profit: [0, 200]
+    il_tanf_countable_unearned_income: 200
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
+    il_tanf: 431
+
+- name: A child's long-term loss cannot offset a short-term gain
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        short_term_capital_gains: {2026: 2_400}
+        long_term_capital_gains: {2026: -1_200}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $2,400 / 12 = $200 of short-term profit counts.
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: A parent's short-term loss cannot offset a child's short-term gain
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, short_term_capital_gains: {2026: -1_200}}
+      child: {<<: *child, short_term_capital_gains: {2026: 2_400}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    il_tanf_investment_sale_profit: [0, 200]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: Capital gains entered only as a total count when positive
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, capital_gains: {2026: 2_400}}
+      child: {<<: *child, capital_gains: {2026: -1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $2,400 / 12 = $200. The child's total is a loss, so it adds $0.
+    il_tanf_investment_sale_profit: [200, 0]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: Short-term and long-term gains win over a total entered beside them
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        capital_gains: {2026: 6_000}
+        long_term_capital_gains: {2026: 2_400}
+      child: *child
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # The $2,400 long-term gain counts, not the $6,000 total.
+    il_tanf_investment_sale_profit: [200, 0]
+    il_tanf: 431
+
+- name: A grandparent's regular grocery money counts in full
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, financial_assistance: {2026: 240}}
+      child: *child
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # PM 08-01-07-e budgets contributions from relatives. $240 / 12 = $20.
+    il_tanf_gross_unearned_income: [20, 0]
+    il_tanf_countable_unearned_income: 20
+    il_tanf_countable_income_for_initial_eligibility: 20
+    il_tanf_countable_income_for_grant_calculation: 20
+    # $631 - $20 = $611.
+    il_tanf: 611
+
+- name: A child's regular support of 45 dollars a quarter counts every month
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, financial_assistance: {2026: 180}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $180 / 12 = $15, in the last month of one quarter and the first of the next.
+    il_tanf_countable_unearned_income: {2026-09: 15, 2026-10: 15}
+    # $631 - $15 = $616.
+    il_tanf: 616
+
+- name: A child's active farm profit is exempt earned income
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_400}}
+      child: {<<: *child, farm_operations_income: {2026: 1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # PM 08-01-01-a lists farming as self-employment, which is earned income.
+    # PM 08-01-01-e exempts a dependent child's earned income.
+    il_tanf_gross_earned_income: [0, 100]
+    il_tanf_countable_gross_earned_income: 0
+    # Only the parent's $2,400 / 12 = $200 of interest counts.
+    il_tanf_gross_unearned_income: [200, 0]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
+    il_tanf: 431
+
+- name: A child's active farm loss cannot offset a parent's interest
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_400}}
+      child: {<<: *child, farm_operations_income: {2026: -1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # The child's $100 monthly loss stays out. The parent's $200 counts.
+    il_tanf_gross_unearned_income: [200, 0]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
+    il_tanf: 431
+
+- name: A child's farm rent loss cannot offset a parent's interest
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_400}}
+      child: {<<: *child, farm_rent_income: {2026: -1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # WAG 08-01-01-b: "There is no income available for the month expenses
+    # exceed gross rental income."
+    il_tanf_gross_unearned_income: [200, 0]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: A child's loss entered as miscellaneous income cannot offset a parent's interest
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_400}}
+      child: {<<: *child, miscellaneous_income: {2026: -1_200}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # PM 08-01-07: "Use the gross income when budgeting unearned income." The
+    # parent's $2,400 / 12 = $200 counts in full.
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
+    il_tanf: 431
+
+- name: A participating child at the last payable dollar
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 7_560}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $7,560 / 12 = $630. The $631 level less $630 leaves the $1 minimum.
+    il_tanf_countable_unearned_income: 630
+    il_tanf_income_eligible: true
+    il_tanf: 1
+
+- name: A participating child at the published payment level
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 7_572}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $7,572 / 12 = $631. The $631 level less $631 leaves $0.
+    il_tanf_countable_unearned_income: 631
+    il_tanf_income_eligible: false
+    il_tanf: 0
+
+- name: Drop cents from a child's interest in both monthly budgets
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 7_566}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $7,566 / 12 = $630.50. Each budget uses $630, leaving $631 - $630 = $1.
+    il_tanf_countable_unearned_income: 630.50
+    il_tanf_countable_income_for_initial_eligibility: 630
+    il_tanf_countable_income_for_grant_calculation: 630
+    il_tanf_income_eligible: true
+    il_tanf: 1
+
+- name: Drop 75 cents without rounding up
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 7_569}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $7,569 / 12 = $630.75, budgeted as $630. $631 - $630 = $1.
+    il_tanf_countable_income_for_initial_eligibility: 630
+    il_tanf_countable_income_for_grant_calculation: 630
+    il_tanf: 1
+
+- name: Yearly income just under a whole monthly dollar loses that dollar
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 3_599.95}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $3,599.95 / 12 = $299.9958, budgeted as $299. $631 - $299 = $332.
+    il_tanf_countable_income_for_initial_eligibility: 299
+    il_tanf_countable_income_for_grant_calculation: 299
+    il_tanf: 332
+
+- name: Yearly income one cent under a whole monthly dollar loses that dollar
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 3_599.99}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $3,599.99 / 12 = $299.9992, budgeted as $299.
+    il_tanf_countable_income_for_initial_eligibility: 299
+    il_tanf_countable_income_for_grant_calculation: 299
+    il_tanf: 332
+
+- name: Yearly income just under the payment level still pays one dollar
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, taxable_interest_income: {2026: 7_571.95}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $7,571.95 / 12 = $630.9958, budgeted as $630. $631 - $630 = $1.
+    il_tanf_countable_income_for_initial_eligibility: 630
+    il_tanf_countable_income_for_grant_calculation: 630
+    il_tanf_income_eligible: true
+    il_tanf: 1
+
+- name: The model drops cents once from the unit's total unearned income
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 607.20}}
+      child: {<<: *child, taxable_interest_income: {2026: 607.20}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $607.20 / 12 = $50.60 each. $50.60 + $50.60 = $101.20, budgeted as $101.
+    # Dropping cents from the total is a choice: PM 10-01-03-a and the examples
+    # in WAG 10-02-02-c drop them from each paycheck, which would give $100.
+    il_tanf_countable_income_for_initial_eligibility: 101
+    il_tanf_countable_income_for_grant_calculation: 101
+    # $631 - $101 = $530.
+    il_tanf: 530
+
+- name: Dropping cents keeps a whole dollar that three sources add up to
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        social_security_survivors: {2026: 3_200}
+        qualified_dividend_income: {2026: 200}
+        taxable_interest_income: {2026: 200}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # ($3,200 + $200 + $200) / 12 = $300 exactly, so no cents to drop.
+    il_tanf_countable_income_for_initial_eligibility: 300
+    il_tanf_countable_income_for_grant_calculation: 300
+    # $631 - $300 = $331.
+    il_tanf: 331
+
+- name: Combine participating members' interest and disregard the child's wages
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 1_200}}
+      child:
+        <<: *child
+        taxable_interest_income: {2026: 2_400}
+        employment_income: {2026: 12_000}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # Exempt $12,000 / 12 of child wages. Include ($1,200 + $2,400) / 12 = $300.
+    il_tanf_countable_gross_earned_income: 0
+    il_tanf_gross_unearned_income: [100, 200]
+    il_tanf_countable_unearned_income: 300
+    il_tanf_countable_income_for_initial_eligibility: 300
+    il_tanf_countable_income_for_grant_calculation: 300
+    # $631 - $300 = $331.
+    il_tanf: 331
+
+- name: A parent's wages and a child's interest both count
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, employment_income: {2026: 6_000}}
+      child: {<<: *child, taxable_interest_income: {2026: 2_400}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # Step 2: $500 of wages less 3/4 is $125, plus $200 of interest.
+    il_tanf_countable_income_for_grant_calculation: 325
+    # $631 - $325 = $306.
+    il_tanf: 306
+
+- name: Include all three participating people's monthly interest
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 1_200}}
+      child: {<<: *child, taxable_interest_income: {2026: 2_400}}
+      sibling:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        taxable_interest_income: {2026: 600}
+    tax_units:
+      tax_unit: {members: [parent, child, sibling]}
+    spm_units:
+      spm_unit: {members: [parent, child, sibling]}
+    households:
+      household: {members: [parent, child, sibling], state_code: {2026: IL}}
+  output:
+    # $1,200 / 12 + $2,400 / 12 + $600 / 12 = $100 + $200 + $50 = $350.
+    il_tanf_gross_unearned_income: [100, 200, 50]
+    il_tanf_countable_unearned_income: 350
+    il_tanf_countable_income_for_initial_eligibility: 350
+    il_tanf_countable_income_for_grant_calculation: 350
+    # WAG 25-03-05: $797 - $350 = $447.
+    il_tanf: 447
+
+- name: A child's negative entry cannot cancel the same child's interest
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        taxable_interest_income: {2026: 2_400}
+        miscellaneous_income: {2026: -2_400}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    # $631 - $200 = $431.
+    il_tanf: 431
+
+- name: A parent's negative entry cannot cancel a child's interest
+  period: 2026-10
+  input:
+    people:
+      parent: {<<: *parent, miscellaneous_income: {2026: -1_200}}
+      child: {<<: *child, taxable_interest_income: {2026: 2_400}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: A parent's farm rent loss cannot offset the parent's own interest
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        taxable_interest_income: {2026: 2_400}
+        farm_rent_income: {2026: -1_200}
+      child: *child
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: A child's farm rent counts
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, farm_rent_income: {2026: 2_400}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # $2,400 / 12 = $200.
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: A child's capital gains entered only as a total count
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, capital_gains: {2026: 2_400}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    il_tanf_investment_sale_profit: [0, 200]
+    il_tanf_countable_income_for_initial_eligibility: 200
+    il_tanf_countable_income_for_grant_calculation: 200
+    il_tanf: 431
+
+- name: A capital gains total counts beside short-term and long-term zeros
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        capital_gains: {2026: 6_000}
+        short_term_capital_gains: {2026: 0}
+        long_term_capital_gains: {2026: 0}
+      child: *child
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # The model can't tell an entered zero from no entry, so the $6,000 total
+    # counts: $6,000 / 12 = $500.
+    il_tanf_investment_sale_profit: [500, 0]
+    # $631 - $500 = $131.
+    il_tanf: 131
+
+- name: A child's Social Security on an absent parent's disability record counts
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, social_security_dependents: {2026: 4_800}}
+    tax_units: *tax
+    spm_units: *spm
+    households: *households
+  output:
+    # PM 08-01-07-c limits the disability disregard to a parent's own payment.
+    # 112.110(aa) doesn't say whose. Candidate
+    # us-il:tanf-disability-disregard-child-payments. $4,800 / 12 = $400.
+    il_tanf_countable_income_for_initial_eligibility: 400
+    il_tanf_countable_income_for_grant_calculation: 400
+    # $631 - $400 = $231.
+    il_tanf: 231
+
+- name: A full-time high school student of 18 has their interest counted
+  period: 2026-10
+  input: &teen_family
+    people:
+      parent: *parent
+      child: *child
+      teen: &teen
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        taxable_interest_income: {2026: 2_400}
+    tax_units:
+      tax_unit: {members: [parent, child, teen]}
+    spm_units:
+      spm_unit: {members: [parent, child, teen]}
+    households:
+      household: {members: [parent, child, teen], state_code: {2026: IL}}
+  output:
+    # PM 03-04-02 requires full-time high school at 18. $797 - $200 = $597.
+    il_tanf_assistance_unit_size: 3
+    il_tanf_countable_unearned_income: 200
+    il_tanf: 597
+
+- name: A part-time high school student of 18 has their interest left out
+  period: 2026-10
+  input:
+    <<: *teen_family
+    people:
+      parent: *parent
+      child: *child
+      teen: {<<: *teen, is_full_time_student: {2026: false}, taxable_interest_income: {2026: 9_600}}
+  output:
+    il_tanf_countable_unearned_income: 0
+    # NOTE: The student shouldn't be in the unit either: the right grant is $631.
+    # The model can't tell an entered false from no entry, so it keeps the
+    # student in the unit's size.
+    il_tanf_assistance_unit_size: 3
+    il_tanf: 797
+
+- name: An 18-year-old in high school with no attendance entered has their interest left out
+  period: 2026-10
+  input:
+    <<: *teen_family
+    people:
+      parent: *parent
+      child: *child
+      teen:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        taxable_interest_income: {2026: 2_400}
+  output:
+    il_tanf_countable_unearned_income: 0
+    il_tanf: 797
+
+# A child's income stays out if they are a parent themselves. PM 04-01-02: "When cash
+# is requested or received for a minor parent's child and the minor parent's child has
+# both parents in the home, there is a separate filing unit for the 2 parents and their
+# child." The model doesn't build that case, so the grants below marked as known limits
+# aren't the right totals.
+- name: A minor mother's interest stays out when her child's links name both parents
+  period: 2026-10
+  input:
+    people:
+      grandmother: &grandmother {age: {2026: 40}, person_id: {2026: 1}}
+      child: &grandmothers_child {<<: *child, person_id: {2026: 2}}
+      mother_16: &mother_16
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        taxable_interest_income: {2026: 14_400}
+      father_17: &father_17 {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}}
+      infant: &linked_infant
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 5}
+        parent_1_id: {2026: 3}
+        parent_2_id: {2026: 4}
+    tax_units:
+      tax_unit: {members: &with_father_17 [grandmother, child, mother_16, father_17, infant]}
+    spm_units:
+      spm_unit: {members: *with_father_17}
+    households:
+      household: {members: *with_father_17, state_code: {2026: IL}}
+  output:
+    # The mother's $14,400 / 12 = $1,200 stays out.
+    il_tanf_countable_unearned_income: 0
+    # WAG 08-01-04, example 1: $1,128 for five. Known limit: without the interest,
+    # two cases would pay $631 + $797 = $1,428.
+    il_tanf_assistance_unit_size: 5
+    il_tanf: 1_128
+
+- name: A married minor mother's interest stays out when only she is linked to the infant
+  period: 2026-10
+  input:
+    people:
+      grandmother: *grandmother
+      child: *grandmothers_child
+      mother_16: *mother_16
+      husband_17: *father_17
+      infant: {<<: *linked_infant, parent_2_id: {2026: 0}}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      couple: {members: [mother_16, husband_17]}
+      child: {members: [child]}
+      infant: {members: [infant]}
+    tax_units:
+      tax_unit: {members: &with_husband_17 [grandmother, child, mother_16, husband_17, infant]}
+    spm_units:
+      spm_unit: {members: *with_husband_17}
+    households:
+      household: {members: *with_husband_17, state_code: {2026: IL}}
+  output:
+    il_tanf_countable_unearned_income: 0
+    # Known limit: the right total is $631, for the grandmother and her child.
+    il_tanf: 1_128
+
+- name: A minor mother's interest stays out beside a father of 19 with no role entered
+  period: 2026-10
+  input:
+    people:
+      grandmother: *grandmother
+      child: *grandmothers_child
+      mother_16: *mother_16
+      father_19: {age: {2026: 19}, person_id: {2026: 4}}
+      infant: *linked_infant
+    tax_units:
+      tax_unit: {members: &with_father_19 [grandmother, child, mother_16, father_19, infant]}
+    spm_units:
+      spm_unit: {members: *with_father_19}
+    households:
+      household: {members: *with_father_19, state_code: {2026: IL}}
+  output:
+    il_tanf_countable_unearned_income: 0
+    # Known limit: the model takes the father for the grandmother's spouse. The right
+    # total is $631, or $0 if WAG 04-01-02, example 5, keeps the mother in this case.
+    il_tanf: 1_128
+
+- name: A grandmother with a minor mother, a father of 19 and their infant as dependents
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 50}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}}
+      mother_17: &mother_17 {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
+      father_19: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}}
+      infant: *linked_infant
+    tax_units:
+      tax_unit: {members: &parents_as_dependents [grandmother, mother_17, father_19, infant]}
+    spm_units:
+      spm_unit: {members: *parents_as_dependents}
+    households:
+      household: {members: *parents_as_dependents, state_code: {2026: IL}}
+  output:
+    il_tanf_countable_unearned_income: 0
+    # The model counts the grandmother, mother and infant. The parents' own case of
+    # three also pays $797.
+    il_tanf_assistance_unit_size: 3
+    il_tanf: 797
+
+- name: A minor mother's interest stays out in the case her child's father of 19 heads
+  period: 2026-10
+  input:
+    people:
+      father_19: {age: {2026: 19}, person_id: {2026: 4}, is_tax_unit_head: {2026: true}}
+      mother_17: {<<: *mother_17, taxable_interest_income: {2026: 2_400}}
+      infant: *linked_infant
+    tax_units:
+      tax_unit: {members: &parents_and_infant [father_19, mother_17, infant]}
+    spm_units:
+      spm_unit: {members: *parents_and_infant}
+    households:
+      household: {members: *parents_and_infant, state_code: {2026: IL}}
+  output:
+    # Known limit: the mother's $200 should count here, for $797 - $200 = $597.
+    il_tanf_countable_unearned_income: 0
+    il_tanf: 797
+
+- name: A lone minor mother's survivors benefits stay out when a link names her
+  period: 2026-10
+  input:
+    people:
+      grandmother: *grandmother
+      mother_16:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        social_security_survivors: {2026: 6_000}
+      infant: {<<: *linked_infant, parent_2_id: {2026: 0}}
+    tax_units: &lone_mother_tax
+      tax_unit: {members: &lone_mother [grandmother, mother_16, infant]}
+    spm_units: &lone_mother_spm
+      spm_unit: {members: *lone_mother}
+    households: &lone_mother_household
+      household: {members: *lone_mother, state_code: {2026: IL}}
+  output:
+    # Known limit: the father isn't in the home, so the mother's $500 should count,
+    # for $797 - $500 = $297.
+    il_tanf_countable_unearned_income: 0
+    il_tanf: 797
+
+- name: A lone minor mother's survivors benefits stay out when only her count of children is entered
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 40}}
+      mother_16: &unlinked_survivor_16
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        social_security_survivors: {2026: 6_000}
+        own_children_in_household: {2026: 1}
+      infant: &unlinked_infant {age: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+    tax_units: *lone_mother_tax
+    spm_units: *lone_mother_spm
+    households: *lone_mother_household
+  output:
+    # Known limit: as above, the right grant is $297.
+    il_tanf_countable_unearned_income: 0
+    il_tanf: 797
+
+- name: A minor mother's survivors benefits count when nothing marks her as a parent
+  period: 2026-10
+  input:
+    people:
+      grandmother: {age: {2026: 40}}
+      mother_16: {<<: *unlinked_survivor_16, own_children_in_household: {2026: 0}}
+      infant: *unlinked_infant
+    tax_units: *lone_mother_tax
+    spm_units: *lone_mother_spm
+    households: *lone_mother_household
+  output:
+    # $6,000 / 12 = $500. $797 - $500 = $297.
+    il_tanf_countable_unearned_income: 500
+    il_tanf: 297

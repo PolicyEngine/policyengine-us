@@ -1,0 +1,14 @@
+description: Wyoming Medicaid institutional long-term services and supports maximum income standard (special income limit) as a multiple of the individual SSI federal benefit rate.
+values:
+  2026-01-01: 3.0
+metadata:
+  unit: /1
+  period: month
+  label: Wyoming Medicaid LTSS special income limit rate
+  reference:
+    - title: Wyoming Medicaid Eligibility Online Manual, Table 1A (Aged, Blind, Or Disabled - Income & Deduction Standards, Eff. Jan. 1, 2026)
+      href: https://sites.google.com/wyo.gov/ecom/tables/table1a
+    - title: Wyoming Medicaid Eligibility Online Manual, POL M1001A (Nursing Home/Swing Bed) & POL M1001D (Inpatient Hospital Care)
+      href: https://sites.google.com/wyo.gov/ecom/m1000-aged-blind-or-disabled-program/m1001-institutional-related/m1001a-nursing-homeswing-bed
+    - title: 42 U.S.C. § 1396b(f)(4)(C)
+      href: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C

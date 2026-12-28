@@ -1,0 +1,53 @@
+# Schedule CT-40 lines 4-7 (2026): line 7 = line 4 - line 5 x Perry County rate.
+# IC 6-3.6-8-7 excludes the line 5 income from the county tax base.
+
+- name: Perry County resident with income taxed locally in Kentucky
+  # Line 4: 50,000 x 0.014 = 700. Line 6: 20,000 x 0.014 = 280. Line 7: 420.
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: PERRY_COUNTY_IN
+    in_agi: 50_000
+    in_adjacent_state_locally_taxed_income: 20_000
+  output:
+    in_county_tax: 420
+
+- name: Perry County resident without Kentucky local income
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: PERRY_COUNTY_IN
+    in_agi: 50_000
+  output:
+    in_county_tax: 700
+
+- name: Resident of another county does not exclude the income
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: CLARK_COUNTY_IN
+    in_agi: 50_000
+    in_adjacent_state_locally_taxed_income: 20_000
+  output:
+    in_county_tax: 1_000  # 50,000 x 0.02
+
+- name: Excluded income above Indiana AGI gives zero county tax
+  period: 2026
+  input:
+    state_code_str: IN
+    county_str: PERRY_COUNTY_IN
+    in_agi: 15_000
+    in_adjacent_state_locally_taxed_income: 20_000
+  output:
+    in_county_tax: 0
+
+- name: Perry County 2022 uses that year's Perry County rate
+  # (50,000 - 20,000) x 0.0181 = 543.
+  period: 2022
+  input:
+    state_code_str: IN
+    county_str: PERRY_COUNTY_IN
+    in_agi: 50_000
+    in_adjacent_state_locally_taxed_income: 20_000
+  output:
+    in_county_tax: 543
