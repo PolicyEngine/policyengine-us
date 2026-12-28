@@ -13,6 +13,7 @@ class dc_gac_is_full_time_employed(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.19b#(b)",
     )
     documentation = (
+        "Wages count only when dc_gac_is_part_time_student is also true. "
         "Enter true (1) or false (0) for the month. With no answer (-1), "
         "estimate full-time work from average monthly hours using the TANF "
         "weekly hours requirement. With no hours, keep the student disregard."

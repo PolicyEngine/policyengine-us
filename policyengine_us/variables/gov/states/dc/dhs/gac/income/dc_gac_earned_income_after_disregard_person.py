@@ -22,7 +22,6 @@ class dc_gac_earned_income_after_disregard_person(Variable):
         )
         earnings = wages + business_income
 
-        full_time_student = person("is_full_time_student", period)
         part_time_student = person("dc_gac_is_part_time_student", period)
         status = person("dc_gac_is_full_time_employed", period)
         # Before the TANF hours requirement, use only a reported job status.
@@ -30,16 +29,17 @@ class dc_gac_earned_income_after_disregard_person(Variable):
         weekly = getattr(higher, "amount", np.inf)
         monthly = weekly * WEEKS_IN_YEAR / MONTHS_IN_YEAR
         hours = person("monthly_hours_worked", period.this_year)
+        weekly_hours = person("hours_worked_last_week", period.this_year)
+        hours = where(hours > 0, hours, weekly_hours * WEEKS_IN_YEAR / MONTHS_IN_YEAR)
         works_full_time = (status == 1) | ((status == -1) & (hours >= monthly))
-        full_disregard = full_time_student | (part_time_student & ~works_full_time)
         student_deduction = (
             p.gac.income_disregard.amount
             + person("dc_gac_mandatory_payroll_deductions", period)
             + person("dc_gac_cost_of_producing_income", period)
         )
-        # The modeled TANF work deduction starts after GAC was established.
-        work_deduction = getattr(
-            p.tanf.income.deductions.work_related_expense, "amount", 0
+        # Source conflict us-dc:gac-child-gross-earnings
+        return where(
+            part_time_student & works_full_time,
+            max_(earnings - student_deduction, 0),
+            0,
         )
-        deduction = where(part_time_student, student_deduction, work_deduction)
-        return where(full_disregard, 0, max_(earnings - deduction, 0))

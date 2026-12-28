@@ -24,6 +24,7 @@
     dc_tanf_gross_earned_income: 100
     is_full_time_student: false
     is_in_secondary_school: true
+    dc_gac_is_part_time_student: true
     dc_gac_is_full_time_employed: true
     dc_gac_mandatory_payroll_deductions: 0
     dc_gac_eligible_child: true
@@ -31,7 +32,7 @@
   output:
     dc_gac_earned_income_after_disregard_person: 92.5
 
-- name: A child at the gross limit receives the employee payroll tax disregard
+- name: A pupil earning $504 receives the employee payroll tax disregard
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -43,6 +44,7 @@
         is_tax_unit_dependent: true
         is_related_to_head_or_spouse: false
         is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
         employment_income: 6_048
         dc_gac_is_full_time_employed: true
         is_full_time_student: false
@@ -75,6 +77,7 @@
         is_tax_unit_dependent: true
         is_related_to_head_or_spouse: false
         is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
         employment_income: 3_600
         monthly_hours_worked: 40
         is_full_time_student: false
@@ -83,6 +86,7 @@
         is_tax_unit_dependent: true
         is_related_to_head_or_spouse: false
         is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
         employment_income: 3_600
         dc_gac_is_full_time_employed: false
         monthly_hours_worked: 120
@@ -102,7 +106,7 @@
     dc_gac_earned_income_after_disregard_person: [0, 0, 0]
     dc_gac_countable_income: 0
 
-- name: A nonstudent gets the work deduction regardless of work schedule
+- name: No reported part-time enrollment at 40 hours
   period: 2026-01
   input:
     state_code: DC
@@ -112,10 +116,10 @@
     monthly_hours_worked: 40
     employment_income: 4_800
   output:
-    # $4,800 / 12 - $160 = $240.
-    dc_gac_earned_income_after_disregard_person: 240
+    # With no part-time enrollment entry, disregard all $4,800 / 12 = $400.
+    dc_gac_earned_income_after_disregard_person: 0
 
-- name: Full-time employment does not give a nonstudent the student payroll disregard
+- name: A full-time job alone does not establish part-time enrollment
   period: 2026-01
   input:
     state_code: DC
@@ -126,8 +130,8 @@
     monthly_hours_worked: 160
     employment_income: 4_800
   output:
-    # $4,800 / 12 - $160 = $240.
-    dc_gac_earned_income_after_disregard_person: 240
+    # With no part-time enrollment entry, disregard all $4,800 / 12 = $400.
+    dc_gac_earned_income_after_disregard_person: 0
 
 - name: FICA follows January wages when pay varies
   period: 2026-01
@@ -137,6 +141,7 @@
     dc_gac_eligible_child: true
     is_full_time_student: false
     is_in_secondary_school: true
+    dc_gac_is_part_time_student: true
     dc_gac_is_full_time_employed: true
     employment_income: 3_600
     dc_tanf_gross_earned_income: 400
