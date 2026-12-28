@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -24,6 +25,18 @@ def spread_lowest(values, links):
             np.minimum.at(values, right, values[left])
         if np.array_equal(previous, values):
             return values
+
+
+def entered_as_spouse(person, year):
+    """Whether an entry, and not only the age, shows the spouse on a return."""
+    simulation = person.simulation
+    shown = person.tax_unit("tax_unit_roles_supplied", year)
+    if has_input_for_period(simulation, "is_tax_unit_spouse", year):
+        shown = np.ones(person.count, dtype=bool)
+    if has_input_for_period(simulation, "filing_status", year):
+        status = person.tax_unit("filing_status", year)
+        shown = shown | (status == status.possible_values.JOINT)
+    return shown & person("is_tax_unit_spouse", year)
 
 
 def own_child_links(person, year, child, young, included, tax_head, partner, family):
@@ -239,7 +252,13 @@ def filing_group_links(person, period):
     tax_head = where((tax_head >= 0) & (units == units[tax_head]), tax_head, -1)
     couple = person.marital_unit.nb_persons() == 2
     spouse = person.marital_unit.sum(rows).astype(int) - rows
-    spouse = where(couple, spouse, -1)
+    # An entered place on the return or an entered joint return shows a couple too
+    # when their marital units are apart. A place that only the ages suggest
+    # doesn't: a mother's younger brother gets the same one.
+    filing_spouse = entered_as_spouse(person, year) & ~head
+    spouse_row = person.tax_unit.max(where(filing_spouse, rows, -1)).astype(int)
+    on_return = where(filing_spouse, tax_head, where(head, spouse_row, -1))
+    spouse = where(couple, spouse, on_return)
     spouse = where((spouse >= 0) & (units == units[spouse]), spouse, -1)
     links = []
     placed = np.zeros(person.count, dtype=bool)
@@ -258,7 +277,7 @@ def filing_group_links(person, period):
             placed[rows[valid]] = True
             placed[target[valid]] = True
 
-    join([(tax_head, child), (first, child), (second, child), (spouse, couple)])
+    join([(tax_head, child), (first, child), (second, child), (spouse, spouse >= 0)])
     # OAR 414-175-0015(2)(d)(C) adds any parent of a child in the group.
     # Assumption: a second adult with no parent id, spouse or own child
     # count entered isn't a parent, and stays outside the group.
@@ -295,7 +314,10 @@ class or_erdc_filing_group_id(Variable):
         "parent ids to separate families. A child is then grouped with "
         "the head of the return that lists the child, the parents whom "
         "parent_1_id and parent_2_id name, a parent known from "
-        "own_children_in_household, and these people's spouses. A married "
+        "own_children_in_household, and these people's spouses. A shared "
+        "marital unit, an entered place on the return or an entered joint return "
+        "shows a spouse. When marital units are entered, a place that only the "
+        "ages suggest doesn't. A married "
         "person isn't a child here, whatever the age. Any other "
         "adult is not taken for a parent and stays outside the group, even "
         "one who might be the child's other parent, until that adult's own "
