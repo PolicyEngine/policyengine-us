@@ -1166,3 +1166,67 @@
     # 20 CAR 502-402 includes the stepparent. The $204 grant is below
     # the standard deduction, so all four receive the maximum.
     snap: 994 * 9 + 1_023 * 3
+
+- name: Arkansas keeps the student through the month of the 18th birthday
+  period: 2026
+  input:
+    people:
+      parent1: {age: 44}
+      child1: {age: 13}
+      november:
+        age: 18
+        is_full_time_college_student: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+      parent2: {age: 44}
+      child2: {age: 13}
+      december:
+        age: 18
+        is_full_time_college_student: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+    tax_units:
+      family1: {members: [parent1, child1]}
+      separate1: {members: [november]}
+      family2: {members: [parent2, child2]}
+      separate2: {members: [december]}
+    marital_units:
+      p1: {members: [parent1]}
+      c1: {members: [child1]}
+      s1: {members: [november]}
+      p2: {members: [parent2]}
+      c2: {members: [child2]}
+      s2: {members: [december]}
+    spm_units:
+      family1: {members: [parent1, child1, november]}
+      family2: {members: [parent2, child2, december]}
+    households:
+      home1: {members: [parent1, child1, november], state_code: AR}
+      home2: {members: [parent2, child2, december], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2026-10: [false, false, true, false, false, true]
+      2026-11: [false, false, true, false, false, true]
+      2026-12: [false, false, false, false, false, true]
+    # Only the first family falls from the three-person maximum to
+    # the two-person maximum in December (20 CAR 502-909(a)).
+    snap: [785 * 9 + 808 * 2 + 562, 785 * 9 + 808 * 3]

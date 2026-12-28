@@ -29,8 +29,7 @@ class meets_snap_non_parent_student_exception(Variable):
     def formula(person, period, parameters):
         # Exception 1: Under 18 or age 50 or older, in the month: the same age
         # that decides the other SNAP age rules, the monthly age if one was
-        # entered and the yearly age otherwise. The other exceptions are read
-        # for the year, as before.
+        # entered and the yearly age otherwise.
         year = period.this_year
         age = person("age_in_month", period)
         p = parameters(period).gov.usda.snap.student
@@ -70,11 +69,17 @@ class meets_snap_non_parent_student_exception(Variable):
         receives_tanf = paid
         if not entered or np.any(withheld):
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
-            annual_age = person("age", year)
-            child = annual_age < where(
+            child = age < where(
                 person("is_in_secondary_school", year),
                 limits.student,
                 limits.non_student,
+            )
+            # 20 CAR 502-909(a) keeps the child through the birthday month.
+            in_ar = person.household("state_code_str", period) == "AR"
+            child = child | (
+                in_ar
+                & (age == limits.non_student)
+                & (person("age_in_month", period.last_month) < limits.non_student)
             )
             dependent = child & person("is_tax_unit_dependent", year)
             heads_family = person(
@@ -94,10 +99,8 @@ class meets_snap_non_parent_student_exception(Variable):
             missing_id = (person("parent_1_id", year) == 0) | (
                 person("parent_2_id", year) == 0
             )
-            youngest = person.spm_unit.min(
-                where(child & missing_id, annual_age, np.inf)
-            )
-            could_be_parent = annual_age >= youngest + 12
+            youngest = person.spm_unit.min(where(child & missing_id, age, np.inf))
+            could_be_parent = age >= youngest + 12
             excluded = (
                 ~person.marital_unit.any(parent)
                 & other_parent
