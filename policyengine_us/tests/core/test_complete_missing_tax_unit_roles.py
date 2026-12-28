@@ -175,7 +175,7 @@ def test_explicit_residence_and_support_defaults_preserve_completion():
         {"is_tax_unit_dependent": False},
     ],
 )
-def test_known_minor_prevents_guessing_a_second_spouse(known):
+def test_known_minor_spouse_leaves_another_minor_a_dependent(known):
     people = {
         "adult": {"age": 40, "is_tax_unit_dependent": False},
         "parent": {"age": 67, "is_tax_unit_dependent": True},
@@ -191,14 +191,18 @@ def test_known_minor_prevents_guessing_a_second_spouse(known):
 
 
 @pytest.mark.parametrize(
-    "minor, pairs",
+    "minor, pairs, filled",
     [
-        ({"is_child": True}, None),
-        ({"monthly_age": {f"2025-{m:02}": 17 for m in range(1, 13)}}, None),
-        ({"age": 16}, {"single": {"members": ["adult"]}}),
+        ({"age": 16}, None, True),
+        ({"age": 17}, None, True),
+        ({"is_child": True}, None, True),
+        ({"monthly_age": {f"2025-{m:02}": 17 for m in range(1, 13)}}, None, True),
+        ({"age": 16}, {"single": {"members": ["adult"]}}, True),
+        ({"age": 17, "is_tax_unit_spouse": True}, None, False),
+        ({"age": 17}, {"couple": {"members": ["adult", "minor"]}}, False),
     ],
 )
-def test_spouse_guess_requires_yearly_age_and_no_marital_units(minor, pairs):
+def test_joint_return_with_a_dependent_adult_guesses_no_spouse(minor, pairs, filled):
     people = {
         "adult": {"age": 40, "is_tax_unit_dependent": False},
         "older": {"age": 19, "is_tax_unit_dependent": True},
@@ -210,8 +214,8 @@ def test_spouse_guess_requires_yearly_age_and_no_marital_units(minor, pairs):
     }
     if pairs is not None:
         situation["marital_units"] = pairs
-    result = complete_missing_tax_unit_roles(situation, "2025")
-    assert result["people"]["minor"]["is_tax_unit_dependent"] == {"2025": True}
+    result = complete_missing_tax_unit_roles(situation, "2025")["people"]["minor"]
+    assert ("is_tax_unit_dependent" in result) is filled
 
 
 def test_living_together_with_a_spouse_on_another_return_keeps_the_child():
@@ -282,26 +286,25 @@ def test_living_together_never_leaves_a_return_without_its_filer(partner, status
 
 
 @pytest.mark.parametrize(
-    "adult_id, parent_ids, guessed",
+    "status, other, filled",
     [
-        (11, {"parent_1_id": 11}, False),
-        (11, {"parent_1_id": 12, "parent_2_id": 11}, False),
-        (11, {"parent_1_id": 12}, True),
-        (0, {"parent_1_id": 0, "parent_2_id": 0}, True),
-        (None, {"parent_1_id": 11}, True),
+        ({"filing_status": "JOINT"}, {"age": 19, "is_tax_unit_dependent": True}, False),
+        ({"filing_status": "JOINT"}, {"age": 38}, True),
+        ({"filing_status": "SINGLE"}, {"age": 19, "is_tax_unit_dependent": True}, True),
+        ({}, {"age": 19, "is_tax_unit_dependent": True}, True),
     ],
 )
-def test_parent_id_that_names_the_adult_prevents_spouse_guess(
-    adult_id, parent_ids, guessed
+def test_ended_pay_counts_where_a_joint_filer_under_18_may_lack_an_entry(
+    status, other, filled
 ):
     people = {
-        "adult": {"age": 40, "is_tax_unit_dependent": False, "person_id": adult_id},
-        "older": {"age": 19, "is_tax_unit_dependent": True},
-        "minor": {"age": 16, **parent_ids},
+        "adult": {"age": 40, "is_tax_unit_dependent": False},
+        "other": other,
+        "minor": {"age": 17, "employment_income": {"2024": 300, "2025": 0}},
     }
     situation = {
         "people": people,
-        "tax_units": {"family": {"members": list(people), "filing_status": "JOINT"}},
+        "tax_units": {"family": {"members": list(people), **status}},
     }
-    minor = complete_missing_tax_unit_roles(situation, "2025")["people"]["minor"]
-    assert ("is_tax_unit_dependent" not in minor) is guessed
+    result = complete_missing_tax_unit_roles(situation, "2025")["people"]["minor"]
+    assert ("is_tax_unit_dependent" in result) is filled

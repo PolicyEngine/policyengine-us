@@ -289,13 +289,10 @@ defaults. A null value leaves a gap. An explicit false settles only that flag.
   in the same year is nonzero.
 - Identify a spouse under 18 with `is_tax_unit_spouse: true` or a supplied
   two-person marital unit. A `JOINT` return with fewer than two adults also
-  suppresses completion. With adult dependents on a joint return, the model
-  treats a person without role entries as the possible spouse only if their
-  yearly age is 16 or 17, there is one nondependent adult, everyone else is
-  explicitly a dependent and the request supplies no marital units. The age
-  limit narrows the guess. It is not a legal age requirement. A person whose
-  `parent_1_id` or `parent_2_id` is the adult's entered `person_id` is not
-  taken for the spouse.
+  suppresses completion. With an adult dependent on a joint return, a person
+  under 18 without role entries becomes a dependent, so enter the spouse flag
+  for a spouse. If fewer than two adults on a joint return aren't marked as
+  dependents, a $0 entry doesn't end earlier pay.
 - `cohabitating_spouses` does not identify a spouse under 18. Enter
   `is_tax_unit_head: true` and `is_tax_unit_spouse: true` for the couple and
   `is_tax_unit_dependent: true` for each dependent.

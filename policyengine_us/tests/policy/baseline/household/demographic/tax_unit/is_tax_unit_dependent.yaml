@@ -444,12 +444,12 @@
   output:
     is_tax_unit_dependent: [false, true, false, false]
 
-- name: A dependent adult on a joint return leaves one possible minor spouse but two minors are ambiguous.
+- name: On a joint return with a dependent adult an entered spouse isn't a dependent but two minors without entries are.
   period: 2025
   input:
     people:
       filer: {age: 40, employment_income: 150000, is_tax_unit_head: true}
-      spouse: {age: 17}
+      spouse: {age: 17, is_tax_unit_spouse: true}
       older: {age: 19, is_tax_unit_dependent: true}
       other: {age: 40, employment_income: 150000, is_tax_unit_head: true}
       first: {age: 17}
@@ -462,7 +462,7 @@
       a: {members: [filer, spouse, older], state_code: NV}
       b: {members: [other, first, second, parent], state_code: NV}
   output:
-    # 26 USC 152(b)(2). Only the unambiguous spouse is excluded.
+    # 26 USC 152(b)(2). Only the entered spouse is excluded.
     is_tax_unit_dependent: [false, false, true, false, true, true, true]
 
 - name: Residence and support exclusions respect relationship and multiple support agreements.
@@ -612,8 +612,9 @@
   output:
     is_tax_unit_head: [true, false, false]
     is_tax_unit_spouse: [false, false, false]
-    is_tax_unit_dependent: [false, true, false]
-    income_tax: 15398
+    is_tax_unit_dependent: [false, true, true]
+    # For a spouse without an entry: 15,398 by law.
+    income_tax: 13198
 
 - name: Joint return with a dependent adult and an unassigned person aged 17
   period: 2025
@@ -629,8 +630,9 @@
   output:
     is_tax_unit_head: [true, false, false]
     is_tax_unit_spouse: [false, false, false]
-    is_tax_unit_dependent: [false, true, false]
-    income_tax: 15398
+    is_tax_unit_dependent: [false, true, true]
+    # For a spouse without an entry: 15,398 by law.
+    income_tax: 14898
 
 - name: Joint return in the year of death with a dependent teenager
   period: 2025
@@ -755,7 +757,7 @@
   input:
     people:
       filer: {age: 24, employment_income: 130000, is_tax_unit_dependent: false, is_tax_unit_head: true}
-      spouse: {age: 16}
+      spouse: {age: 16, is_tax_unit_spouse: true}
       parent: {age: 69, is_tax_unit_dependent: true}
     tax_units:
       family: {members: [filer, spouse, parent], filing_status: JOINT}
@@ -763,7 +765,7 @@
       home: {members: [filer, spouse, parent], state_code: NV}
   output:
     is_tax_unit_head: [true, false, false]
-    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_spouse: [false, true, false]
     is_tax_unit_dependent: [false, false, true]
     income_tax: 10604
 
@@ -1062,23 +1064,6 @@
     # The status defaults to single here, which gives the separate return's tax.
     income_tax: [22867, 0]
 
-- name: A parent ID that names the joint filer makes the teenager a dependent
-  period: 2025
-  input:
-    people:
-      filer: {age: 40, person_id: 11, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
-      older: {age: 19, person_id: 12, is_tax_unit_dependent: true}
-      child: {age: 16, person_id: 13, parent_1_id: 11}
-    tax_units:
-      family: {members: [filer, older, child], filing_status: JOINT}
-    households:
-      home: {members: [filer, older, child], state_code: NV}
-  output:
-    is_tax_unit_head: [true, false, false]
-    is_tax_unit_spouse: [false, false, false]
-    is_tax_unit_dependent: [false, true, true]
-    income_tax: 13198
-
 - name: Living together leaves a parent whose child has a parent ID as before
   period: 2025
   input:
@@ -1143,3 +1128,80 @@
     income_tax: [21178, 0]
     # (174,000 - 2 * 3,270) * 4%, each spouse with a deduction.
     state_income_tax: [6698.4, 0]
+
+- name: A filer widowed this year keeps the credits for a child of 16 beside a dependent adult
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 27000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      child: {age: 16}
+    tax_units:
+      family: {members: [filer, older, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, child], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, true]
+    # 4,328 of earned income credit and 1,700 of child tax credit.
+    income_tax: -6028
+
+- name: A filer widowed this year keeps the earned income credit for a child of 17 beside a dependent adult
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 27000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      child: {age: 17}
+    tax_units:
+      family: {members: [filer, older, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, child], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, true]
+    income_tax: -4328
+
+- name: A spouse of 17 with a spouse entry isn't a dependent beside a dependent adult
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      spouse: {age: 17, is_tax_unit_spouse: true}
+    tax_units:
+      family: {members: [filer, older, spouse], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, spouse], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false]
+    income_tax: 15398
+
+- name: Pay that ended still counts on a joint return with one adult who isn't a dependent
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      spouse: {age: 17, employment_income: {'2024': 300, '2025': 0}}
+    tax_units:
+      family: {members: [filer, older, spouse], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, spouse], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false]
+    # As before. For a child of a filer widowed this year: 14,898 by law.
+    income_tax: 15398
+
+- name: Pay that ended lets the child of two adults on a joint return be a dependent
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_dependent: false, is_tax_unit_spouse: true}
+      child: {age: 16, employment_income: {'2024': 300, '2025': 0}}
+    tax_units:
+      family: {members: [filer, spouse, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, child], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, false, true]
+    income_tax: 13698

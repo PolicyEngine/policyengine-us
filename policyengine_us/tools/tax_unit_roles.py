@@ -125,38 +125,22 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                     and partners.count(pairs[name]) == 2
                 }
                 adult_count = sum(bool(adults[name]) for name in members)
-                filers = [
-                    name
-                    for name in members
-                    if adults[name] and not _is_true(inputs[name].get(_DEPENDENT))
-                ]
-                minors = [
-                    name
-                    for name in members
-                    if adults[name] is False
-                    and not {_HEAD, _SPOUSE, _DEPENDENT}.intersection(inputs[name])
-                    and _enum_name(inputs[name].get(_ROLE, "UNSPECIFIED"))
-                    == "UNSPECIFIED"
-                ]
-                joint = _files_jointly(situation, unit, year, default_period)
-                if joint and adult_count < min(2, len(members)):
-                    married.update(members)
-                elif (
-                    joint
-                    and len(filers) == len(minors) == 1
-                    and pairs[filers[0]] is None
-                    # Ages 16 and 17 limit this guess. This is not a legal cutoff.
-                    and _to_age_number(inputs[minors[0]].get("age")) in (16, 17)
-                    and all(
-                        _is_true(inputs[other].get(_DEPENDENT))
-                        for other in members
-                        if other not in (filers[0], minors[0])
-                    )
-                    and not _is_parent(
-                        people[filers[0]], people[minors[0]], year, default_period
-                    )
+                if adult_count < min(2, len(members)) and _files_jointly(
+                    situation, unit, year, default_period
                 ):
-                    married.update((filers[0], minors[0]))
+                    married.update(members)
+                # A joint return with fewer than two adults who aren't dependents
+                # may have a spouse under 18 without an entry. Ended pay counts.
+                filers = sum(
+                    bool(adults[name]) and not _is_true(inputs[name].get(_DEPENDENT))
+                    for name in members
+                )
+                if filers < 2 and _files_jointly(situation, unit, year, default_period):
+                    earners.update(
+                        name
+                        for name in members
+                        if _has_pay(people[name], year, default_period)
+                    )
                 for name, variable in _missing_roles(
                     members, inputs, adults, years, year, earners, married
                 ):
@@ -224,7 +208,7 @@ def _adult(person, row, supplied, year, default_period):
     return age >= _ADULT_AGE
 
 
-def _has_pay(person, year, default_period, *, minor):
+def _has_pay(person, year, default_period, *, minor=False):
     """Only for minors can a later zero end earlier pay for role completion."""
     for variable in _PAY:
         latest = None
@@ -249,22 +233,6 @@ def _files_jointly(situation, unit, year, default_period):
         _enum_name(value) == "JOINT"
         for start, value in _dated_values(entries, "filing_status", default_period)
         if start is None or start.year == year
-    )
-
-
-def _is_parent(adult, child, year, default_period):
-    """Whether a parent ID entered for the child names the adult."""
-
-    def number(person, variable):
-        return _to_age_number(
-            _value_in_year(person, variable, year, default_period, 0, True)
-        )
-
-    # An ID of 0 is unknown.
-    adult_id = number(adult, "person_id")
-    return bool(adult_id) and adult_id in (
-        number(child, "parent_1_id"),
-        number(child, "parent_2_id"),
     )
 
 
