@@ -68,7 +68,8 @@ class mi_ccap_is_outside_program_group(Variable):
             relative |= same_unit & parent[index]
             relative[index[parent & same_unit]] = True
         # So is a relative's grown child, such as the parent's brother or
-        # sister, and the spouse of a relative who isn't needed as a parent.
+        # sister, and the spouse of a relative who isn't needed as a parent,
+        # unless only their ages suggest a couple.
         relative |= np.any(
             [
                 (index >= 0) & (unit_id[index] == unit_id) & relative[index]
@@ -76,20 +77,33 @@ class mi_ccap_is_outside_program_group(Variable):
             ],
             axis=0,
         )
-        relative |= person.marital_unit.any(relative & ~parent)
+        couple = person.marital_unit
+        relative |= couple.any(relative & ~parent) & ~couple(
+            "is_couple_inferred_from_ages", year
+        )
         outside_relative = (
             ~unit.any(child & ~has_parent) & ~parent & relative & (own <= linked)
         )
-        leaves = ~child & (older_sibling | outside_relative)
+
+        # Without parent links, the head and spouse of the child's tax unit
+        # stand for the parents. A group parent's spouse belongs too. Without
+        # marital units, ages alone can pair someone with their own parent.
+        group_parent |= person("is_tax_unit_head_or_spouse", year) & (
+            person.tax_unit.any(in_care & ~has_parent)
+        )
+        couple_id = couple.reference_entity.members_entity_id
+        names_partner = np.any(
+            [
+                (index >= 0) & (couple_id[index] == couple_id)
+                for index in (first, second)
+            ],
+            axis=0,
+        )
+        belongs = group_parent | (couple.any(group_parent) & ~couple.any(names_partner))
+        leaves = ~child & ~belongs & (older_sibling | outside_relative)
 
         # Leaving out one relative while another stays with their income can
         # move the group further from BEM 205 than counting everyone. So
         # nobody leaves unless each adult who stays is a parent or stepparent
         # of a child in care, or a parent of that child's brother or sister.
-        # Without parent links, the head and spouse of the child's tax unit
-        # stand for the parents.
-        group_parent |= person("is_tax_unit_head_or_spouse", year) & (
-            person.tax_unit.any(in_care & ~has_parent)
-        )
-        unexplained = ~child & ~leaves & ~person.marital_unit.any(group_parent)
-        return leaves & ~unit.any(unexplained)
+        return leaves & ~unit.any(~(child | belongs | leaves))
