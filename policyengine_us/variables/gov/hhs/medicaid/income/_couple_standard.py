@@ -86,8 +86,13 @@ def uses_couple_standard(
     )
     nothing_deemed = ~ssi_budget_spousal_deeming_applies(person, period, parameters)
     tested_alone = has_ineligible_spouse & nothing_deemed
+    # Under 42 CFR 435.602(a)(2)(iii), spouse income stops counting after
+    # the separation month. Use December for the annual stock decision.
+    month = period.first_month.offset(11) if period.unit == YEAR else period
+    separated = person("pa_ssp_personal_care_separation", month)
     return (
         is_married
         & ~spouses_split_by_facility(person, period)
+        & ~separated
         & (budgets_together | couple_limit_without_deeming | ~tested_alone)
     )

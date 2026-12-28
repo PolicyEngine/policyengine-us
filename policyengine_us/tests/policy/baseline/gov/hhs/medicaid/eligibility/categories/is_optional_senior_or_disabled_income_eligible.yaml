@@ -917,3 +917,152 @@
     # (21,888 - 240) / 2 for each spouse.
     medicaid_optional_senior_or_disabled_countable_income: [10_824, 10_824]
     is_optional_senior_or_disabled_income_eligible: [false, false]
+
+# PA, 42 CFR 435.602(a)(2)(iii). Joint months give each spouse
+# (1,190 + 904 - 20) / 2 = 1,037. Separate months give 1,170 and 884.
+- name: Pennsylvania spouses use December separation status and retain monthly income totals across unrelated households.
+  period: 2026
+  input:
+    people:
+      june_a: &at_home
+        age: 75
+        social_security_retirement: 14_280
+        bank_account_assets: 1_075
+        ssi_receives_food_from_others: true
+      june_b:
+        <<: &spouse
+          age: 71
+          social_security_retirement: 10_848
+          bank_account_assets: 1_677
+        pa_ssp_care_home:
+          2025-12: NONE
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: PERSONAL_CARE
+          2026-07: PERSONAL_CARE
+          2026-08: PERSONAL_CARE
+          2026-09: PERSONAL_CARE
+          2026-10: PERSONAL_CARE
+          2026-11: PERSONAL_CARE
+          2026-12: PERSONAL_CARE
+      december_a: *at_home
+      december_b:
+        <<: *spouse
+        pa_ssp_care_home:
+          <<: &no_move
+            2025-12: NONE
+            2026-01: NONE
+            2026-02: NONE
+            2026-03: NONE
+            2026-04: NONE
+            2026-05: NONE
+            2026-06: NONE
+            2026-07: NONE
+            2026-08: NONE
+            2026-09: NONE
+            2026-10: NONE
+            2026-11: NONE
+            2026-12: NONE
+          2026-12: PERSONAL_CARE
+      none_a: *at_home
+      none_b:
+        <<: *spouse
+        pa_ssp_care_home: *no_move
+      continuing_a: *at_home
+      continuing_b:
+        <<: *spouse
+        pa_ssp_care_home: &continuing
+          2025-12: PERSONAL_CARE
+          2026-01: PERSONAL_CARE
+          2026-02: PERSONAL_CARE
+          2026-03: PERSONAL_CARE
+          2026-04: PERSONAL_CARE
+          2026-05: PERSONAL_CARE
+          2026-06: PERSONAL_CARE
+          2026-07: PERSONAL_CARE
+          2026-08: PERSONAL_CARE
+          2026-09: PERSONAL_CARE
+          2026-10: PERSONAL_CARE
+          2026-11: PERSONAL_CARE
+          2026-12: PERSONAL_CARE
+      unknown_a: *at_home
+      unknown_b: *spouse
+    marital_units: &couples
+      june: {members: [june_a, june_b]}
+      december: {members: [december_a, december_b]}
+      none: {members: [none_a, none_b]}
+      continuing: {members: [continuing_a, continuing_b]}
+      unknown: {members: [unknown_a, unknown_b]}
+    tax_units: *couples
+    families: *couples
+    spm_units: *couples
+    households:
+      june: {members: [june_a, june_b], state_code: PA}
+      december: {members: [december_a, december_b], state_code: PA}
+      none: {members: [none_a, none_b], state_code: PA}
+      continuing: {members: [continuing_a, continuing_b], state_code: PA}
+      unknown: {members: [unknown_a, unknown_b], state_code: PA}
+  output:
+    pa_ssp_personal_care_separation:
+      2026-06: [false, false, false, false, false, false, true, true, false, false]
+      2026-07: [true, true, false, false, false, false, true, true, false, false]
+      2026-12: [true, true, false, false, false, false, true, true, false, false]
+    # June move: 6 x (1,037 + 1,170) and 6 x (1,037 + 884).
+    # December, NONE and UNKNOWN: 12 x 2,074 = 24,888 jointly.
+    # Continuing care: 12 x 1,170 and 12 x 884 separately.
+    medicaid_optional_senior_or_disabled_countable_income: [13_242, 11_526, 12_444, 12_444, 12_444, 12_444, 14_040, 10_608, 12_444, 12_444]
+    medicaid_optional_senior_or_disabled_uses_couple_standard: [false, false, true, true, true, true, false, false, true, true]
+    medicaid_optional_senior_or_disabled_income_limit: [15_960, 15_960, 21_640, 21_640, 21_640, 21_640, 15_960, 15_960, 21_640, 21_640]
+    is_optional_senior_or_disabled_income_eligible: [true, true, false, false, false, false, true, true, false, false]
+    people:
+      june_a:
+        is_medicaid_eligible: true
+
+# The 2026 individual HHS guideline is inclusive. Supply countable income
+# separately from the Social Security calculations above.
+- name: Pennsylvania separated spouse one cent below the individual limit.
+  period: 2026
+  input: &pa_separated
+    people:
+      a:
+        age: 75
+        medicaid_optional_senior_or_disabled_countable_income: 15_959.99
+      b: &resident
+        age: 71
+        pa_ssp_care_home: *continuing
+        medicaid_optional_senior_or_disabled_countable_income: 16_000
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      unit: {members: [a, b]}
+    households:
+      household: {members: [a, b], state_code: PA}
+  output:
+    is_optional_senior_or_disabled_income_eligible: [true, false]
+
+- name: Pennsylvania separated spouse at the individual limit.
+  period: 2026
+  input:
+    <<: *pa_separated
+    people:
+      a:
+        age: 75
+        medicaid_optional_senior_or_disabled_countable_income: 15_960
+      b: *resident
+  output:
+    is_optional_senior_or_disabled_income_eligible: [true, false]
+
+- name: Pennsylvania separated spouse one cent above the individual limit.
+  period: 2026
+  input:
+    <<: *pa_separated
+    people:
+      a:
+        age: 75
+        medicaid_optional_senior_or_disabled_countable_income: 15_960.01
+      b: *resident
+  output:
+    is_optional_senior_or_disabled_income_eligible: [false, false]
