@@ -1534,11 +1534,10 @@ def _growth_between(series, start, end):
 def test_a_reform_declared_input_uprates_per_capita_on_every_entry_point():
     """A reform that declares an input uprated by a national total gets the
     total's per-capita series however it reaches a household simulation, as
-    from the system build. Core applies the reform once more after the build,
-    ``Simulation.apply_reform`` applies one that reads no parameter, and core
-    builds a ``Reform`` instance without policyengine-us code; each had kept
-    the total, which counts population growth that the dataset extension
-    leaves out."""
+    from the system build. ``Simulation.apply_reform`` applies one that reads
+    no parameter, core applies one to a supplied system, and core builds a
+    ``Reform`` instance without policyengine-us code; each had kept the total,
+    which counts population growth that the dataset extension leaves out."""
     expected = per_capita_path(SOI_EMPLOYMENT)
     derived = system.derive_reform_system(DeclaresInput)
     assert derived.variables["per_capita_reform_input"].uprating == expected
@@ -2524,29 +2523,34 @@ class _DoubleAgiThenSetSsaIndex(Reform):
 
 
 @pytest.mark.parametrize(
-    "reform",
+    "reform, growth_it_reads",
     [
         pytest.param(
             lambda: (
                 {CBO_AGI: {AGI_AT: 2 * _value(CBO_AGI, 2027)}},
                 _SetSsaIndexFromAgiPerCapita,
             ),
-            id="tuple",
+            2,
+            id="a later reform reads the reformed series",
         ),
-        pytest.param(lambda: _DoubleAgiThenSetSsaIndex, id="one reform"),
+        pytest.param(
+            lambda: _DoubleAgiThenSetSsaIndex,
+            1,
+            id="the same reform still reads the law's",
+        ),
     ],
 )
-def test_construction_reads_the_series_a_reform_moved(reform):
-    """Core applies a reform once more after a simulation loads its data and
-    rebuilds the series after each reform. Construction rebuilds them too, so
-    the system that ages the data holds what that application gives."""
+def test_construction_rebuilds_the_series_after_each_reform(reform, growth_it_reads):
+    """Each reform of a tuple applies once, and the series are rebuilt when it
+    has applied in full. So a later reform reads the series of the reformed
+    total, and a later step of the same reform reads the law's."""
     reformed = system.derive_reform_system(reform())
-    expected = 2 * _value(CBO_AGI, 2027) / _value(POPULATION_PATH, 2027)
+    law = _value(CBO_AGI, 2027) / _value(POPULATION_PATH, 2027)
     assert _value(per_capita_path(CBO_AGI), 2027, reformed.parameters) == (
-        pytest.approx(expected, rel=1e-12)
+        pytest.approx(2 * law, rel=1e-12)
     )
     assert _value("gov.ssa.uprating", 2027, reformed.parameters) == (
-        pytest.approx(expected / 100, rel=1e-12)
+        pytest.approx(growth_it_reads * law / 100, rel=1e-12)
     )
 
 

@@ -69,6 +69,9 @@ def without_first_null(values):
 def compare(baseline_file, candidate_file):
     baseline = json.loads(Path(baseline_file).read_text())
     candidate = json.loads(Path(candidate_file).read_text())
+    if not all(record[part] for record in (baseline, candidate) for part in record):
+        print("A record is empty, so nothing was compared")
+        return 1
     differences = 0
     for name in sorted(baseline["inputs"].keys() | candidate["inputs"].keys()):
         before = baseline["inputs"].get(name)

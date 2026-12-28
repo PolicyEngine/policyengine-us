@@ -91,6 +91,8 @@ SOI_TOTALS = tuple(
 # Parameters whose uprating metadata names each path (the cap names NAWI too,
 # but the cap extension sets it), as a walk of the tree found them.
 UPRATING_READERS = (
+    "gov.hhs.medicaid.eligibility.long_term_care.financial.wa.medically_needy"
+    ".income_level",
     "gov.ssa.ssi.amount.couple",
     "gov.ssa.ssi.amount.individual",
     "gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student.amount",

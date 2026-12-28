@@ -3586,8 +3586,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             modify_on_own_tree,
         )
         if not within_reform:
-            # Reforms applied after init (core's Simulation applies the
-            # reform once more) must reach the derived per-capita series too.
+            # A reform applied to a system that is already built must reach the
+            # derived per-capita series too.
             _own_retargeted_variables(self)
             # A tree other than the one in place before gets back the series
             # that one held (``refresh_per_capita_series_after_reform``);
