@@ -92,11 +92,14 @@ class medicaid_person_is_required_to_file(Variable):
         "the same applies if their combined gross income exceeds their "
         "joint standard deduction or either spouse's unearned income "
         "exceeds the dependent floor, or if they don't share a home (section "
-        "6012(f)(2)(A)-(D)). Both income tests count the Social Security that "
-        "a joint return would tax (Publication 501, Table 1, note **). If "
+        "6012(f)(2)(A)-(D)). For a couple filing no return the model uses "
+        "the Social Security taxable on a joint return for both tests. "
+        "Publication 501, Table 1, note ** does not settle this choice. If "
         "none of this applies, a claimed couple need not file. They share a "
         "home if both are in one household, unless dependent_lives_with_spouse "
-        "is entered as false. With two homes, Social Security counts as for "
+        "is false for both. An entry anywhere makes missing entries false "
+        "throughout the run (policyengine-core #810). With two homes, "
+        "Social Security counts as for "
         "spouses who lived apart all year. A spouse entered as is_separated "
         "counts as unmarried in this rule, so only each person's own limits "
         "apply. "
@@ -105,7 +108,11 @@ class medicaid_person_is_required_to_file(Variable):
         "taxpayer can claim their spouse (section 6012(a)(1)(A)). "
         "A spouse files a separate return here when they are a filer in "
         "another tax unit whose filing status is separate. A spouse listed as "
-        "a dependent in a tax unit counts as claimed, not as filing. If that "
+        "a dependent is generally only claimed. In 2018 through 2025, "
+        "a claimed spouse with at least $400 of net self-employment earnings "
+        "files separately under section 6017 and section 152(b)(2). That "
+        "alone does not require filing under section 6012, but a spouse "
+        "with gross income must then file separately too. If that "
         "spouse also files, give them their own separate tax unit and set "
         "claimed_as_dependent_on_another_return. These spouse rules cover only "
         "dependents listed in a tax unit. A claimed person with their own tax "
@@ -116,6 +123,8 @@ class medicaid_person_is_required_to_file(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.603#d_2",
         # Section 6012(a)(1)(A)-(D) and (f)(2)(A)-(D).
         "https://uscode.house.gov/us/usc/t26/s6012/",
+        "https://uscode.house.gov/us/usc/t26/s6017/",
+        "https://uscode.house.gov/us/usc/t26/s152/",
         "https://www.irs.gov/publications/p501",
         "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=2",
         "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4",
@@ -254,8 +263,18 @@ class medicaid_person_is_required_to_file(Variable):
             apart = (person.marital_unit.sum(home) != 2 * home) | ~(
                 person.marital_unit.any(person("dependent_lives_with_spouse", period))
             )
+            # A section 6017 return defeats (C) for the other spouse.
+            # Only if that spouse has gross income must they file in turn,
+            # defeating (C) for the self-employed spouse as well.
+            se_return = person.marital_unit.any(
+                claimed & (person("taxable_self_employment_income", period) > 0)
+            ) & (person.marital_unit.sum(gross_income > 0) == 2)
             exception_fails = (
-                spouse_files_separately | apart | joint_over_limit | either_over_limit
+                spouse_files_separately
+                | se_return
+                | apart
+                | joint_over_limit
+                | either_over_limit
             )
             own_gross = where(apart, other_gross + apart_benefits, gross_income)
             # As in dependent_lives_with_spouse, is_separated stands for a
