@@ -126,7 +126,17 @@ def _support_for_children(person, period, is_child):
         | (linked_child_count(person, period, is_child) > 0)
     )
     support = max_(0, _in_cents(person, period, ["child_support_received"]))
-    return where(has_child & ~is_child, support, 0)
+    # A student can be both a child on MC 338 B and a parent. Do not
+    # count the student as their own child on a separate return.
+    student_parent = (
+        is_child
+        & ~person("is_child", period)
+        & (
+            (person.tax_unit.sum(is_child) > 1)
+            | (linked_child_count(person, period, is_child) > 0)
+        )
+    )
+    return where((has_child & ~is_child) | student_parent, support, 0)
 
 
 def _support_at_home(person, period, is_child):
@@ -830,7 +840,9 @@ def ca_wdp_income_tests(person, period, parameters):
         & person("ca_wdp_immigration_status_eligible", period)
     )
     child = applies & _ssi_parental_deeming_child(person, period)
-    own_support = is_child * _in_cents(person, period, ["child_support_received"])
+    own_support = is_child * (
+        _in_cents(person, period, ["child_support_received"]) - support
+    )
     own_unearned = max_(
         0, unearned - disability_income - p_income.child_support_share * own_support
     )
