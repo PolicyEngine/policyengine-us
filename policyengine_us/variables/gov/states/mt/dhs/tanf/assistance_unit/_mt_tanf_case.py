@@ -109,6 +109,45 @@ def _support_paid(person, period):
     return max_(person("mt_tanf_qualifying_child_support", period), 0)
 
 
+def case_support_paid(spm_unit, period, support, income):
+    """Limit a claiming relative's deduction to the relatives' own income.
+
+    ARM 37.78.406(3) allows support paid by members. The model still
+    counts the filer in place of the child's nonfiling parent.
+    """
+    if period.start < instant("2021-07-01") or not support.any():
+        return spm_unit.sum(support)
+    person = spm_unit.members
+    year = period.this_year
+    child = person("mt_tanf_eligible_child", period)
+    filer = person("is_tax_unit_head_or_spouse", year)
+    first, second = co_resident_parent_indices(person, year)
+    nonfiler = person("is_adult", year) & ~filer
+    parent_home = ((first >= 0) & nonfiler[first]) | ((second >= 0) & nonfiler[second])
+    # Keep the current treatment where the model counts an SSI parent's
+    # other income, or the filer could have a child of their own.
+    parent = linked_child_count(person, year, child) > 0
+    uncertain = child & ~parent_home
+    claims = filer & person.tax_unit.any(child) & ~person.tax_unit.any(uncertain)
+    through_parent = _through_parent(person, year, parent & nonfiler, first, second)
+    related = _couple_sum(person, filer & through_parent) > 0
+    both_named = ~person.tax_unit.any(_child_with_unnamed_parent(person, period))
+    relative = (
+        claims
+        & ~shown_parent(person, period)
+        & (
+            person("own_children_in_household", year)
+            <= linked_child_count(person, year)
+        )
+        & (related | both_named)
+        & ~person.spm_unit.any(parent & _on_ssi(person, period))
+    )
+    limit = max_(spm_unit.sum(relative * income), 0)
+    return spm_unit.sum(~relative * support) + min_(
+        spm_unit.sum(relative * support), limit
+    )
+
+
 def _deemed_income(person, period, tanf, gross_income):
     """Income that counts for the case of a spouse or of the unborn child's mother.
 
@@ -155,7 +194,14 @@ def _case_grant(person, period, parameters, outside, deemed):
         home.sum(after_disregards),
         home("mt_tanf_dependent_care_deduction", period),
         other,
-        home.sum(member * support),
+        home.reference_entity.project(
+            case_support_paid(
+                home.reference_entity,
+                period,
+                member * support,
+                member * (after_disregards + unearned),
+            )
+        ),
     )
     tanf = parameters(period).gov.states.mt.dhs.tanf
     return _grant(tanf, home.sum(member), home.sum(earned) + other, countable)
@@ -388,6 +434,16 @@ def _names_filer(person, period):
     return ((first >= 0) & filer[first]) | ((second >= 0) & filer[second])
 
 
+def _through_parent(person, year, shown, first, second):
+    """The known parent's children, parents and siblings in the home."""
+
+    def child_of(people):
+        return ((first >= 0) & people[first]) | ((second >= 0) & people[second])
+
+    parent_of_shown = linked_child_count(person, year, shown) > 0
+    return child_of(shown) | parent_of_shown | child_of(parent_of_shown)
+
+
 def _placed_elsewhere(person, period):
     """Adults whom the parent ids place elsewhere in the family or outside it.
 
@@ -404,14 +460,10 @@ def _placed_elsewhere(person, period):
     both_named = ~person.spm_unit.any(_child_with_unnamed_parent(person, period))
     shown = shown_parent(person, period)
 
-    def child_of(people):
-        return ((first >= 0) & people[first]) | ((second >= 0) & people[second])
-
     # A parent id can stay empty, which means unknown. So an adult's own parent
     # or child in the home places the adult only through the child's known
     # parent: as the known parent's grown child, parent or sibling.
-    parent_of_shown = linked_child_count(person, year, shown) > 0
-    through_parent = child_of(shown) | parent_of_shown | child_of(parent_of_shown)
+    through_parent = _through_parent(person, year, shown, first, second)
     # A filer who claims a child stands in for a parent, unless the child's
     # ids name another filer in the home.
     claims_child = filer & person.tax_unit.any(child & ~_names_filer(person, period))
