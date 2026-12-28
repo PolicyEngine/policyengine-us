@@ -108,14 +108,14 @@
   output:
     oh_rss: 0
 
-- name: Case 8, no Medicaid.
+- name: Case 8, ineligible for Medicaid.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     state_code: OH
     age: 65
     oh_rss_certified: true
-    medicaid_enrolled: false
+    oh_rss_medicaid_eligible: false
   output:
     oh_rss: 0
 
@@ -626,3 +626,98 @@
   output:
     is_ssi_disabled_only_under_section_1619a: false
     oh_rss_eligible: true
+
+- name: Ohio RSS for a retired applicant with $2,000 in resources
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 65
+    social_security_retirement: 12_168
+    oh_rss_certified: true
+    ssi_countable_resources: 2_000
+  output:
+    # $12,168 / 12 - $20 = $994. $1,800 - $994 = $806.
+    oh_rss: 806
+
+- name: Ohio RSS for a retired applicant with $2,000.01 in resources
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 65
+    social_security_retirement: 12_168
+    oh_rss_certified: true
+    ssi_countable_resources: 2_000.01
+  output:
+    # $2,000.01 - $2,000 = $0.01 over the limit, so RSS is $0.
+    oh_rss: 0
+
+- name: Ohio RSS for a blind applicant declining SSI with $2,000 in resources
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    oh_rss_certified: true
+    ssi_countable_resources: 2_000
+  output:
+    # No income or SSI. $1,800 - $0 = $1,800.
+    oh_rss: 1800
+
+- name: Ohio RSS for a blind applicant declining SSI with $2,000.01 in resources
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    oh_rss_certified: true
+    ssi_countable_resources: 2_000.01
+  output:
+    # $2,000.01 - $2,000 = $0.01 over the limit, so RSS is $0.
+    oh_rss: 0
+
+- name: Ohio RSS for one certified spouse with $3,000 in combined resources
+  period: 2026-01
+  input:
+    people:
+      spouse1:
+        age: {2026: 65}
+        social_security_retirement: {2026: 9_066}
+        ssi_countable_resources: {2026: 1_500}
+        oh_rss_certified: true
+      spouse2:
+        age: {2026: 65}
+        social_security_retirement: {2026: 9_066}
+        ssi_countable_resources: {2026: 1_500}
+        oh_rss_certified: false
+    marital_units: {couple: {members: [spouse1, spouse2]}}
+    tax_units: {unit: {members: [spouse1, spouse2]}}
+    spm_units: {unit: {members: [spouse1, spouse2]}}
+    households: {home: {members: [spouse1, spouse2], state_code: {2026: OH}}}
+  output:
+    # $1,500 + $1,500 = $3,000. Only the certified spouse receives RSS.
+    # $9,066 / 12 = $755.50. $1,800 - ($755.50 - $20) = $1,064.50.
+    oh_rss: [1_064.50, 0]
+
+- name: Ohio RSS for one certified spouse with $3,000.01 in combined resources
+  period: 2026-01
+  input:
+    people:
+      spouse1:
+        age: {2026: 65}
+        social_security_retirement: {2026: 9_066}
+        ssi_countable_resources: {2026: 1_500}
+        oh_rss_certified: true
+      spouse2:
+        age: {2026: 65}
+        social_security_retirement: {2026: 9_066}
+        ssi_countable_resources: {2026: 1_500.01}
+        oh_rss_certified: false
+    marital_units: {couple: {members: [spouse1, spouse2]}}
+    tax_units: {unit: {members: [spouse1, spouse2]}}
+    spm_units: {unit: {members: [spouse1, spouse2]}}
+    households: {home: {members: [spouse1, spouse2], state_code: {2026: OH}}}
+  output:
+    # $1,500 + $1,500.01 exceeds $3,000 by $0.01, so neither spouse is paid.
+    oh_rss: [0, 0]
