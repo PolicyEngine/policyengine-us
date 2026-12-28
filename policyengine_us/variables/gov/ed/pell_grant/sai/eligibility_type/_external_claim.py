@@ -17,20 +17,17 @@ def children_claimed_elsewhere(person, period, year, parameters):
             (member >= 0) & ~dependent[member] & (household[member] == household)
         )
     # IRC 152(c)(3). Keep award-year roles even when the earlier age applies.
-    qualifying = person("is_qualifying_child_dependent", period) | person(
-        "is_permanently_and_totally_disabled", period
-    )
-    if year != period:
+    if year == period:
+        qualifying = person("is_qualifying_child_dependent", period) | person(
+            "is_permanently_and_totally_disabled", period
+        )
+    else:
         limits = parameters(year).gov.irs.dependent.ineligible_age
         student = person("is_full_time_student", year)
         under_limit = person("age", year) < where(
             student, limits.student, limits.non_student
         )
-        qualifying = (
-            qualifying
-            | under_limit
-            | person("is_permanently_and_totally_disabled", year)
-        )
+        qualifying = under_limit | person("is_permanently_and_totally_disabled", year)
 
     first = person("parent_1_id", period)
     second = person("parent_2_id", period)
