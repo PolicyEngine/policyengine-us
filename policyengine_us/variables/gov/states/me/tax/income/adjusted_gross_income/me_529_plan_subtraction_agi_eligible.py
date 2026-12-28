@@ -1,7 +1,8 @@
 from policyengine_us.model_api import *
 
-# Amounts of the return that the model splits between the spouses by their
-# share, so that a spouse's part need not be a whole number of cents.
+# Spousal shares can include fractions of a cent. Recombine care benefits
+# and entered taxable benefits, but recover modeled Social Security from
+# the return before allocation loses cents.
 SPLIT_BETWEEN_SPOUSES = ("taxable_social_security", "taxable_dependent_care_benefits")
 
 
@@ -54,11 +55,30 @@ class me_529_plan_subtraction_agi_eligible(Variable):
         wages = cents("employment_income")
         gross_income = -cents("excluded_medicaid_waiver_payments")
         split_income = np.zeros_like(wages)
+        filer = ~person("is_tax_unit_dependent", period)
+        taxable_ss = 0
+        use_return = not any(
+            has_input_for_period(tax_unit.simulation, name, period)
+            for name in ("taxable_social_security", "tax_unit_taxable_social_security")
+        )
         largest = wages
         for source in parameters(period).gov.irs.gross_income.sources:
             if source in SPLIT_BETWEEN_SPOUSES:
                 amount = max_(0, stored(source))
-                split_income = split_income + amount
+                if source == "taxable_social_security" and use_return:
+                    # At the income limit, IRC 86(a)(2)(B) generally caps
+                    # taxable benefits. Round half up once on the joint cents.
+                    rate = parameters(period).gov.irs.social_security.taxability.rate
+                    benefits = tax_unit.sum(
+                        filer * np.round(stored("social_security") * 100)
+                    )
+                    cap = np.floor(benefits * rate.additional.benefit_cap + 0.5) / 100
+                    total = tax_unit("tax_unit_taxable_social_security", period).astype(
+                        np.float64
+                    )
+                    taxable_ss = where(abs(cap - total) < 0.02, cap, np.round(total, 2))
+                else:
+                    split_income = split_income + amount
             elif source == "irs_employment_income":
                 amount = max_(0, wages - cents("pre_tax_contributions"))
                 gross_income = gross_income + amount
@@ -66,11 +86,11 @@ class me_529_plan_subtraction_agi_eligible(Variable):
                 amount = max_(0, cents(source))
                 gross_income = gross_income + amount
             largest = max_(largest, amount)
-        filer = ~person("is_tax_unit_dependent", period)
         deductions = tax_unit("above_the_line_deductions", period).astype(np.float64)
         agi_to_the_cent = np.round(
             tax_unit.sum(filer * gross_income)
             + np.round(tax_unit.sum(filer * split_income), 2)
+            + taxable_ss
             - np.round(deductions, 2),
             2,
         )
