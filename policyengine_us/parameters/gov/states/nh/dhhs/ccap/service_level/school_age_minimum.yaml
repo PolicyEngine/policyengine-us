@@ -1,0 +1,11 @@
+description: New Hampshire authorizes half-time service for children at or above this age when their parents qualify for full-time service and no override applies.
+values:
+  2024-04-30: 6
+
+metadata:
+  unit: year
+  period: month
+  label: New Hampshire CCAP minimum age for half-time service
+  reference:
+    - title: He-C 6910.16(e), Service Level Determination for Child Care Scholarship Payments
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html

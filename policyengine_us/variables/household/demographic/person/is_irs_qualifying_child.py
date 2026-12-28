@@ -20,6 +20,10 @@ class is_irs_qualifying_child(Variable):
     unrelated dependents. Missing links leave the age and disability
     tests unchanged. Programs that compare the child's age to the
     filer's age do so separately.
+
+    The model has no placement input. For an eligible foster child or a
+    child placed for adoption under IRC 152(f)(1), set
+    is_related_to_head_or_spouse to true.
     """
 
     def formula(person, period, parameters):

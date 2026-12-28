@@ -351,3 +351,28 @@
     # Line 1 is 123,667 for a joint return; AMTI is below the line 3 amount
     # of 463,745, so line 6 is 123,667.
     ca_amt_exemption: 123_667
+
+- name: Full-time student of 20 who earns more than half of estimated support keeps the full exemption
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 20
+        is_full_time_student: true
+        employment_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        ca_amti: 100_000
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # Nobody reports support, so the test uses the 2025 poverty guideline for
+    # one person, 15,650, plus 0 of tuition. Half is 7,825 < 10,000, so
+    # condition 3 fails.
+    amt_kiddie_tax_applies: false
+    # Line 6: 92,749. The limited exemption would be 9,750 + 10,000 = 19,750.
+    ca_amt_exemption: 92_749
