@@ -11,8 +11,8 @@ class wa_millionaires_tax_base_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # PDF pages 7, 10-11
-        "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/6346-S.SL.pdf#page=7",
+        # PDF pages 7, 9-11; section 302 is on page 9
+        "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/6346-S.SL.pdf#page=9",
         "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf#page=10",
     )
     defined_for = "wa_millionaires_tax_applies"
@@ -21,9 +21,7 @@ class wa_millionaires_tax_base_income(Variable):
         agi = tax_unit("adjusted_gross_income", period)
         # Federal adjusted gross income leaves out a tax unit dependent's
         # income, so the gains and interest are the head's and spouse's too.
-        long_term_capital_gains = tax_unit_non_dep_add(
-            tax_unit, period, ["long_term_capital_gains"]
-        )
+        lines = filer_schedule_d_lines(tax_unit, period)
         tax_exempt_interest = tax_unit_non_dep_add(
             tax_unit, period, ["tax_exempt_interest_income"]
         )
@@ -37,14 +35,13 @@ class wa_millionaires_tax_base_income(Variable):
             charitable_contributions_above_exemption,
             p.deductions.charitable.cap,
         )
-        washington_capital_gains = max_(
-            0, long_term_capital_gains - charitable_deduction
-        )
+        washington_capital_gains = max_(0, lines.line_15 - charitable_deduction)
         owes_washington_capital_gains_tax = tax_unit("wa_capital_gains_tax", period) > 0
 
-        lines = filer_schedule_d_lines(tax_unit, period)
-        # Section 302(1) removes the net long-term gain included in federal AGI.
-        federal_long_term_gain = max_(0, min_(lines.line_15, lines.line_16))
+        # Section 302(1) deducts "any long-term capital gains that have been
+        # included in computing federal adjusted gross income", so also the part
+        # that a short-term loss offsets on the federal return.
+        federal_long_term_gain = max_(0, lines.line_15)
         # Section 302(2) adds back the long-term loss used in federal AGI.
         # The federal loss deduction offsets net short-term losses first. A net
         # long-term loss also offsets net short-term gain before the deduction.

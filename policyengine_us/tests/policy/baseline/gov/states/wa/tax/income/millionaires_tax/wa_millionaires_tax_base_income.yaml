@@ -67,7 +67,7 @@
     adjusted_gross_income: 1_220_000
     wa_millionaires_tax_base_income: 1_200_000
 
-- name: Washington removes the long-term gain remaining after a short-term loss
+- name: Washington removes the whole long-term gain when a short-term loss offsets part of it
   period: 2028
   input:
     state_code: WA
@@ -75,6 +75,38 @@
     long_term_capital_gains: 10_000
     short_term_capital_gains: -5_000
   output:
-    # 1,205,000 federal AGI - min(10,000, 5,000) = 1,200,000.
+    # 1,205,000 federal AGI - 10,000 = 1,195,000. The short-term loss stays in.
     adjusted_gross_income: 1_205_000
-    wa_millionaires_tax_base_income: 1_200_000
+    wa_millionaires_tax_base_income: 1_195_000
+
+- name: Only the filer's gains return to the base when the filer owes the capital gains tax
+  period: 2028
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 1_200_000
+        long_term_capital_gains: 500_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 50_000
+    household:
+      state_code: WA
+  output:
+    # 1,700,000 federal AGI - 500,000 + 500,000 of Washington capital gains.
+    wa_millionaires_tax_base_income: 1_700_000
+
+- name: Fund distributions return to the base when the filer owes the capital gains tax
+  period: 2028
+  absolute_error_margin: 0.1
+  input:
+    state_code: WA
+    employment_income: 1_200_000
+    non_sch_d_capital_gains: 1_200_000
+  output:
+    # 2,400,000 federal AGI - 1,200,000 + 1,200,000 of Washington capital gains.
+    adjusted_gross_income: 2_400_000
+    wa_millionaires_tax_base_income: 2_400_000

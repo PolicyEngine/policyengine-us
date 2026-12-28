@@ -18,13 +18,19 @@ class az_long_term_capital_gains_subtraction(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.az.tax.income.subtractions.capital_gains
 
-        # A.R.S. 43-1022(22) limits the subtraction to long-term gain included
-        # in federal AGI. Federal Form 1040 line 7a nets short- and long-term
-        # gains and losses on the filers' return.
+        # A.R.S. 43-1022(22) subtracts part of the net long-term capital gain
+        # included in federal AGI. The Form 140 worksheet takes the long-term
+        # gain alone: "Do not include any short-term capital gains or (losses)
+        # in this worksheet". A tax unit dependent's gains are on the
+        # dependent's own return. With an overall loss on the filers' return,
+        # no gain is in federal AGI.
+        # Capital gain distributions reported without Schedule D stay out: the
+        # instructions allow them only with evidence that the fund acquired the
+        # assets after 2011, which the inputs do not record.
         long_term_capital_gains = tax_unit_non_dep_add(
             tax_unit, period, ["long_term_capital_gains"]
         )
         federal_net_gain = tax_unit("filer_loss_limited_net_capital_gains", period)
-        ltcg_in_agi = max_(0, min_(long_term_capital_gains, federal_net_gain))
+        ltcg_in_agi = where(federal_net_gain > 0, max_(0, long_term_capital_gains), 0)
 
         return ltcg_in_agi * p.rate
