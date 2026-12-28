@@ -58,8 +58,8 @@ ENTRY = "has_snap_qualifying_energy_assistance"
 MONTHS = [f"{YEAR}-{month:02d}" for month in range(1, 13)]
 
 
-def snap(units, rent, axes=None, listed=None):
-    """SNAP for 2026 of renters of 70 with Social Security of 1,250 a month."""
+def renters(units, rent, axes=None, listed=None):
+    """Renters of 70 with Social Security of 1,250 a month in 2026."""
     situation = {
         "people": {
             name: {
@@ -83,7 +83,11 @@ def snap(units, rent, axes=None, listed=None):
         situation[entity] = {name: {"members": [name]} for name in units}
     if axes:
         situation["axes"] = axes
-    return Simulation(situation=situation).calculate("snap", 2026).round(2).tolist()
+    return Simulation(situation=situation)
+
+
+def snap(units, rent, axes=None):
+    return renters(units, rent, axes).calculate("snap", 2026).round(2).tolist()
 
 
 # Rent is 650.50. has_snap_qualifying_energy_assistance.yaml works out the years:
@@ -118,7 +122,10 @@ def test_person_outside_the_listed_units_has_no_entry():
         },
         "second": {},
     }
-    assert snap(units, rent=7_806, listed=["first"]) == [561, 324]
+    simulation = renters(units, rent=7_806, listed=["first"])
+    # Only the first renter's 42 for water and 23 for sewage count as actual bills.
+    bills = simulation.calculate("snap_actual_utility_expense", "2026-01")
+    assert bills.round(2).tolist() == [65, 0]
 
 
 def test_chart_keeps_each_households_entries():
