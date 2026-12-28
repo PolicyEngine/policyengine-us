@@ -322,9 +322,9 @@
     # Potential premiums: (2,400 + 2,434.80) / 12 = 402.90.
     msp_benefit_value:
       2026-01: 402.9
-    # Potential cost sharing: 14,500 * 20% / 12, independent of take-up.
+    # Potential cost sharing: 18,983 * 20% / 12, independent of take-up.
     qmb_cost_sharing:
-      2026-01: 241.666667
+      2026-01: 316.383333
     msp: 0
     msp_part_a_premium_coverage: 0
     msp_part_b_premium_coverage: 0
@@ -357,10 +357,10 @@
     msp_part_a_premium_coverage: 2_400
     msp_part_b_premium_coverage: 2_434.8
     medicare_part_b_premium: 0
-    # Premiums 4,834.80 + cost sharing 2,900; CA FMAP is 50%.
-    msp_cost: 7_734.8
-    msp_federal_cost: 3_867.4
-    msp_state_cost: 3_867.4
+    # Premiums 4,834.80 + cost sharing 3,796.60 (18,983 * 20%); CA FMAP is 50%.
+    msp_cost: 8_631.4
+    msp_federal_cost: 4_315.7
+    msp_state_cost: 4_315.7
 
 - name: Case 12, declining MSP ends it outside SSI months but keeps Medicaid's Part B buy-in.
   period: 2026
