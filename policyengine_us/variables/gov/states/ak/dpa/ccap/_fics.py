@@ -2,6 +2,7 @@ import numpy as np
 
 from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
     ccap_smi,
+    certification_start,
     months_since_certification,
 )
 
@@ -63,7 +64,7 @@ def family_size(spm_unit, period):
 
 def fics_groups(spm_unit, period, parameters):
     """Group families by schedule date and look up the corresponding monthly SMI."""
-    start = spm_unit("ak_ccap_certification_start_date", period)
+    start = certification_start(spm_unit, period)
     supplied = start <= np.datetime64(period.stop.date)
     size = family_size(spm_unit, period)
     p = parameters.gov.states.ak.dpa.ccap.income

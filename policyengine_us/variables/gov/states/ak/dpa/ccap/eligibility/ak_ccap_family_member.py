@@ -62,9 +62,24 @@ def ccap_family(person, period, parameters):
 MONTHS_CERTIFIED = 12
 
 
+def certification_start(spm_unit, period):
+    """Advance older dates by complete certification periods (7 AAC 41.305(a))."""
+    start = spm_unit("ak_ccap_certification_start_date", period)
+    first = start.astype("datetime64[M]")
+    elapsed = (np.datetime64(period.start.date, "M") - first).astype(int)
+    renewals = np.maximum(elapsed // MONTHS_CERTIFIED, 0)
+    if not np.any(renewals):
+        return start
+    renewed = first + renewals * MONTHS_CERTIFIED
+    # Preserve the day except for February 29 in a non-leap year.
+    day = start - first.astype("datetime64[D]")
+    last = (renewed + 1).astype("datetime64[D]") - 1
+    return np.minimum(renewed.astype("datetime64[D]") + day, last)
+
+
 def months_since_certification(spm_unit, period):
     """Count months since a running certification began, 0 in its first month or without one."""
-    start = spm_unit("ak_ccap_certification_start_date", period)
+    start = certification_start(spm_unit, period)
     month = np.datetime64(period.start.date, "M")
     months = (month - start.astype("datetime64[M]")).astype(int)
     return np.where((months > 0) & (months < MONTHS_CERTIFIED), months, 0)
