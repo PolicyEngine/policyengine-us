@@ -700,3 +700,34 @@
   output:
     # Zero fee at $12,000 wages, $12,000 / 12.
     ne_child_care_subsidy: 1000
+
+- name: 40 weekly hours with a $4500 bill in the month before the hourly rate
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 40}
+      a:
+        age: {2023: 2}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2023: 54000}
+        childcare_hours_per_week: {2023: 40}
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home:
+        members: [parent, a]
+        state_code: {2023: NE}
+  output:
+    # The model limits in-home care by the hour from January 2024. The child
+    # meets the provider conditions, but there is no maximum yet, so the whole
+    # $54,000 / 12 counts.
+    ne_child_care_subsidy_provider_eligible: [false, true]
+    ne_child_care_subsidy_maximum_provider_rate: [0, 0]
+    ne_child_care_subsidy: 4500
