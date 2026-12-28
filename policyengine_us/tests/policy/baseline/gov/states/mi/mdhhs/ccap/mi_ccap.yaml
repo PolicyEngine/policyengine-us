@@ -150,7 +150,7 @@
     # ($4.90 x 90 - $15) x 26 / 12 = $923.
     mi_ccap: 923
 
-- name: A linked parent receiving SSI waives their child in a shared tax unit.
+- name: A parent receiving SSI waives their child and their stepchild.
   period: *oct
   absolute_error_margin: 0.01
   input:
@@ -162,10 +162,12 @@
       infant: {<<: *infant, person_id: {2026: 3}, parent_1_id: {2026: 1}}
       sibling: {<<: *sibling, person_id: {2026: 4}, parent_1_id: {2026: 2}}
   output:
-    # At $10,000/month only the infant qualifies through its linked parent.
-    # $7.15 x 90 x 26 / 12 = $1,394.25.
-    mi_ccap_child_income_waived: [true, false, true, false]
-    mi_ccap: 1_394.25
+    # The two adults file together, so the first parent is the sibling's
+    # stepparent, and BEM 703 p. 4 counts a stepparent. Both children qualify at
+    # $10,000/month without a contribution.
+    # (7.15 + 5.05) x 90 x 26 / 12 = $2,379.
+    mi_ccap_child_income_waived: [true, false, true, true]
+    mi_ccap: 2_379
 
 - name: License-exempt hourly reimbursement uses reported care hours.
   period: *oct
