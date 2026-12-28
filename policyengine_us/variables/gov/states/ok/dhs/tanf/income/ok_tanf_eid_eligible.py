@@ -53,7 +53,9 @@ def _passes_temporary_disregard_income_test(spm_unit, period, parameters, candid
     # the case eligible. This is ok_tanf_countable_income without the disregard.
     person = spm_unit.members
     member = person("ok_tanf_is_assistance_unit_member", period)
-    unearned_income = spm_unit.sum(member * person("tanf_gross_unearned_income", period))
+    unearned_income = spm_unit.sum(
+        member * person("tanf_gross_unearned_income", period)
+    )
     earned_after_care = max_(
         ordinary_countable_earned_income(spm_unit, period, parameters)
         - spm_unit("ok_tanf_dependent_care_deduction", period),

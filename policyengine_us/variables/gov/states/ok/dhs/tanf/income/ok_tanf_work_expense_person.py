@@ -7,7 +7,19 @@ class ok_tanf_work_expense_person(Variable):
     label = "Oklahoma TANF work expense deduction per person"
     unit = USD
     definition_period = MONTH
-    reference = "https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=65"
+    documentation = (
+        "The larger amount starts at 30 hours a week. From July 2020, it starts "
+        "at 20 hours for a recipient who cares for a child under six. The "
+        "Instructions to Staff give applicants the lower threshold too, but "
+        "the model keeps 30 hours for them."
+    )
+    reference = (
+        "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-33",
+        # Instructions to Staff 3
+        "https://web.archive.org/web/20250804032420/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-10/subchapter-3/parts-3/individual-earned-income-exemptions.html",
+        # PDF page 65, note 17
+        "https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=65",
+    )
     defined_for = StateCode.OK
 
     def formula(person, period, parameters):
