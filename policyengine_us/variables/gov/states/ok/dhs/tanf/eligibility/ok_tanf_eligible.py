@@ -34,17 +34,15 @@ class ok_tanf_eligible(Variable):
         person_demographic_eligible = person(
             "is_person_demographic_tanf_eligible", period
         )
-        has_part_time_qualification = spm_unit.any(
-            person_demographic_eligible & part_time_extension
+        # OAC 340:10-3-56(a): an outside adult cannot qualify the case,
+        # but a child receiving SSI can still qualify a parent.
+        outside_adult = person("ok_tanf_adult_outside_case", period) & ~member
+        has_qualification = spm_unit.any(
+            person_demographic_eligible & ~part_time_extension & ~outside_adult
         )
-        has_other_qualification = spm_unit.any(
-            person_demographic_eligible & ~part_time_extension
-        )
-        # Apply the attendance restriction only when it removes every
-        # person-level qualification, preserving the SPM-unit input elsewhere.
-        attendance_disqualifies = has_part_time_qualification & ~has_other_qualification
-        demographic_eligible = (
-            spm_unit("is_demographic_tanf_eligible", period) & ~attendance_disqualifies
+        # Preserve a unit input when no person qualifies under the federal test.
+        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period) & (
+            ~spm_unit.any(person_demographic_eligible) | has_qualification
         )
         # Only included members can supply citizenship or qualified
         # noncitizen status (OAC 340:10-15-1(a)).
