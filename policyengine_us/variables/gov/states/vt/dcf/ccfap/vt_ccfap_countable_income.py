@@ -30,9 +30,8 @@ class vt_ccfap_countable_income(Variable):
         is_minor = person("age", year) < p.minor_earnings_exclusion_age
 
         gross_income = add(spm_unit, period, p.sources)
-        earnings = sum(
-            person(source, period) for source in p.sources if source in p.earned_sources
-        )
+        earned_sources = [source for source in p.sources if source in p.earned_sources]
+        earnings = add(person, period, earned_sources)
         excluded_earnings = spm_unit.sum(where(is_minor & ~is_caretaker, earnings, 0))
 
         support_paid = person("vt_ccfap_child_support_paid", period)
