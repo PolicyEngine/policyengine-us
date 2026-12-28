@@ -23,7 +23,10 @@ class tn_ccap_copay(Variable):
         # 4.3 and floored again to the whole-dollar weekly copay. Chart example:
         # $1,895 x 0.05 = $94.75 -> $94 -> / 4.3 = $21.86 -> $21 per week.
         monthly_dollar_copay = np.floor(max_(countable_income, 0) * p.rate)
-        weekly_copay = np.floor(monthly_dollar_copay / p.weeks_per_month)
+        # Float32 puts exact quotients such as $129 / 4.3 just below $30.
+        weekly_copay = np.floor(
+            monthly_dollar_copay.astype(np.float64) / p.weeks_per_month
+        )
 
         person = spm_unit.members
         is_eligible_child = person("tn_ccap_eligible_child", period)
