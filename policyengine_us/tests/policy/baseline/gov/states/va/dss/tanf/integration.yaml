@@ -1158,7 +1158,9 @@
   input:
     <<: *two_ssi_homes
     people:
-      parent: *january_parent
+      # With an annual zero in the other home, specify the total too.
+      # January uses the whole $800, leaving zero for February-December.
+      parent: {<<: *low_support, ssi: {2026: 800, 2026-01: 800}}
       student: *low_wages
       other: {<<: *no_ssi, ssi: 0}
       teen: *low_wages
