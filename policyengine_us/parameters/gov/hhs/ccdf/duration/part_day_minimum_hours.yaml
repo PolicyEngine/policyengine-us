@@ -1,0 +1,11 @@
+description: The Child Care and Development Fund duration-of-care proxy applies the part-day category, rather than the hourly category, at or above this many hours of care per day, following New York's 2019 market rate definitions.
+values:
+  2019-05-01: 3
+
+metadata:
+  unit: hour
+  period: day
+  label: CCDF duration of care part-day minimum hours
+  reference:
+    - title: 19-OCFS-LCM-23, sec. III, Duration of Care 3.c-d, part-day rate for at least three but fewer than six hours per day and hourly rate for fewer than three hours per day
+      href: https://ocfs.ny.gov/main/policies/external/ocfs_2019/LCM/19-OCFS-LCM-23.pdf#page=6

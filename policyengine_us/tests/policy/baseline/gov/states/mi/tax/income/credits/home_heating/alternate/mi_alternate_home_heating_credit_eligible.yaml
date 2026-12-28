@@ -19,25 +19,25 @@
   output:
     mi_alternate_home_heating_credit_eligible: true
 
-- name: Househould resource ineligible, 2 exemptions
+- name: 2021 household resources at the $20,504 cap for two exemptions
   period: 2021
   input:
     utilities_included_in_rent: false
     mi_household_resources: 20_504
     mi_exemptions_count: 2
     state_code: MI
-  output: # 20_504 >= 20_504
-    mi_alternate_home_heating_credit_eligible: false
+  output:
+    mi_alternate_home_heating_credit_eligible: true
 
-- name: Househould resource ineligible, 7 exemptions
+- name: 2021 household resources at the $27,700 cap for seven exemptions
   period: 2021
   input:
     utilities_included_in_rent: false
     mi_household_resources: 27_700
     mi_exemptions_count: 7
     state_code: MI
-  output: # 27_700 >= 27_700
-    mi_alternate_home_heating_credit_eligible: false
+  output:
+    mi_alternate_home_heating_credit_eligible: true
 
 - name: Ineligible for alternate home heating credit as heat is included in rent
   period: 2022
@@ -51,24 +51,73 @@
     # MI-1040CR-7 lines 40-43: heat included with rent bars the alternate credit.
     mi_alternate_home_heating_credit_eligible: false
 
-# 2025 MI-1040CR-7 instruction book, Table B: household resources must stay
-# below $18,592 for 0 or 1 exemption and below $34,227 for 4 or more.
-- name: 2025 household resources above the $18,592 cap for one exemption
+# MCL 206.527a(1)(c)(ii) includes the Table B maximum for each exemption count.
+- name: 2025 household resources $1 below the $18,592 cap for one exemption
   period: 2025
   input:
-    utilities_included_in_rent: false
-    mi_household_resources: 18_600
+    heat_expense_included_in_rent: false
+    mi_household_resources: 18_591
+    mi_exemptions_count: 1
+    state_code: MI
+  output:
+    mi_alternate_home_heating_credit_eligible: true
+
+- name: 2025 household resources at the $18,592 cap for one exemption
+  period: 2025
+  input:
+    heat_expense_included_in_rent: false
+    mi_household_resources: 18_592
+    mi_exemptions_count: 1
+    state_code: MI
+  output:
+    mi_alternate_home_heating_credit_eligible: true
+
+- name: 2025 household resources $1 above the $18,592 cap for one exemption
+  period: 2025
+  input:
+    heat_expense_included_in_rent: false
+    mi_household_resources: 18_593
     mi_exemptions_count: 1
     state_code: MI
   output:
     mi_alternate_home_heating_credit_eligible: false
 
-- name: 2025 household resources below the $34,227 cap for four exemptions
+- name: 2025 household resources $1 below the $34,227 cap for four exemptions
   period: 2025
   input:
-    utilities_included_in_rent: false
-    mi_household_resources: 34_000
+    heat_expense_included_in_rent: false
+    mi_household_resources: 34_226
     mi_exemptions_count: 4
     state_code: MI
   output:
     mi_alternate_home_heating_credit_eligible: true
+
+- name: 2025 household resources at the $34,227 cap for four exemptions
+  period: 2025
+  input:
+    heat_expense_included_in_rent: false
+    mi_household_resources: 34_227
+    mi_exemptions_count: 4
+    state_code: MI
+  output:
+    mi_alternate_home_heating_credit_eligible: true
+
+- name: 2025 household resources $1 above the $34,227 cap for four exemptions
+  period: 2025
+  input:
+    heat_expense_included_in_rent: false
+    mi_household_resources: 34_228
+    mi_exemptions_count: 4
+    state_code: MI
+  output:
+    mi_alternate_home_heating_credit_eligible: false
+
+- name: 2025 household resources at the $18,592 cap with heat included in rent
+  period: 2025
+  input:
+    heat_expense_included_in_rent: true
+    mi_household_resources: 18_592
+    mi_exemptions_count: 1
+    state_code: MI
+  output:
+    mi_alternate_home_heating_credit_eligible: false

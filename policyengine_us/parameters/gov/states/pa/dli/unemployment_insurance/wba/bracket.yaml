@@ -1,0 +1,20 @@
+description: Pennsylvania widens each highest-quarterly-wage line of its benefit table by this amount under the Unemployment Insurance program.
+
+values:
+  # Section 404(e)(1) prints lines $25 wide ("$1,688 - $1,712" through "$14,238 -
+  # $14,262"), and section 404(e)(2)(i)(B)(II) extends Part A "by adding
+  # twenty-five dollars ($25) to each amount of the preceding line." Every line
+  # of the 2026 table, from "$1,688—$1,712" to "$15,363—$15,387", is $25 wide.
+  # The 2026 table applies to benefit years beginning on or after January 1,
+  # 2026.
+  2026-01-01: 25
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: Pennsylvania UI benefit table line width
+  reference:
+    - title: "Pennsylvania Unemployment Compensation Law § 404(e)(1)-(2), 43 P.S. § 804(e)(1)-(2) (L&I 2022 reprint, not an official copy) #page 136,153"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=136
+    - title: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026)
+      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html

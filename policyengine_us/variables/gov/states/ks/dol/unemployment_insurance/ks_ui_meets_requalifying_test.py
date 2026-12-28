@@ -1,0 +1,48 @@
+from policyengine_us.model_api import *
+
+
+class ks_ui_meets_requalifying_test(Variable):
+    documentation = """
+    Whether a claimant with an earlier benefit year has earned "wages for
+    insured work in an amount equal to at least eight times the claimant's
+    current weekly benefit amount" since filing the earlier claim (K.S.A.
+    44-705(e)).
+
+    The model applies the test whether or not the earlier year paid anything. A
+    claimant with no earlier benefit year, the default, meets it whatever the
+    other inputs say. The amount multiplied is the new claim's, worked out from
+    all of its base-period wages (ks_ui_weekly_benefit_amount_with_all_wages).
+    The test reads neither the earlier year's weekly benefit amount nor pay
+    from work that is not insured. Amounts are compared in whole cents. A
+    claimant who was paid in the earlier year also needs pay from some work of
+    any kind since it began, which ks_ui_monetarily_eligible checks.
+
+    A claimant who meets the test keeps all the base-period wages. One who
+    falls short loses those earned between the end of the earlier base period
+    and the filing of the earlier claim, and the claim rests on the wages left.
+    ks_ui says what to enter.
+    """
+
+    value_type = bool
+    entity = Person
+    label = "Meets the Kansas UI requalifying test for a later benefit year"
+    definition_period = YEAR
+    defined_for = StateCode.KS
+    reference = "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html"
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.ks.dol.unemployment_insurance.eligibility
+        # A claimant paid in a benefit year had one, so either input is enough.
+        has_prior_benefit_year = person(
+            "unemployment_insurance_has_prior_benefit_year", period
+        ) | person("unemployment_insurance_received_in_prior_benefit_year", period)
+        new_wba = person("ks_ui_weekly_benefit_amount_with_all_wages", period)
+        wages = person(
+            "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+        )
+        # Multiply before rounding, so that no rounding error is multiplied.
+        threshold = p.requalifying_wba_multiple * new_wba.astype(np.float64)
+        threshold_cents = np.round(threshold * 100).astype(int)
+        wage_cents = np.round(wages.astype(np.float64) * 100).astype(int)
+        has_requalified = (threshold_cents > 0) & (wage_cents >= threshold_cents)
+        return ~has_prior_benefit_year | has_requalified

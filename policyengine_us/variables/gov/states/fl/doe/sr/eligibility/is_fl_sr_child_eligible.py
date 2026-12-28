@@ -9,8 +9,8 @@ class is_fl_sr_child_eligible(Variable):
     defined_for = StateCode.FL
     reference = (
         "https://flrules.elaws.us/fac/6m-4.200",
-        "https://www.law.cornell.edu/uscode/text/8/1641",
-        "https://www.law.cornell.edu/cfr/text/45/98.20",
+        "https://uscode.house.gov/us/usc/t8/s1641/",
+        "https://www.ecfr.gov/current/title-45/section-98.20",
     )
 
     def formula(person, period, parameters):

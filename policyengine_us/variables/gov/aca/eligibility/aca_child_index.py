@@ -6,7 +6,7 @@ class aca_child_index(Variable):
     entity = Person
     label = "Index of covered ACA child in tax unit (1 = oldest)"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/45/147.102#c_1"
+    reference = "https://www.ecfr.gov/current/title-45/section-147.102#p-147.102(c)(1)"
     documentation = (
         "Rank Marketplace-enrolled children by age, with 1 for the oldest. "
         "Only covered children count toward the three-child premium limit. "

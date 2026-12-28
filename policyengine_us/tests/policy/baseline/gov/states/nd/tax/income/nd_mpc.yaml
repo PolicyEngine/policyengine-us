@@ -156,3 +156,117 @@
         state_code: ND
   output:
     nd_mpc: 287
+
+- name: Test 7, joint taxable income is $60 above the zero-rate bracket
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 41
+        irs_employment_income: 56_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 41
+        irs_employment_income: 56_535
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ND
+  output:
+    nd_taxable_income: 81_035  # 56,000 + 56,535 - 31,500
+    nd_income_tax_before_credits: 1.17  # (81,035 - 80,975) x 1.95%
+    nd_mpc: 1.17  # Both single amounts (40,250 and 40,785) are taxed at 0%.
+
+- name: Test 8, the lower earner makes $43,950 and joint tax exceeds single taxes
+  absolute_error_margin: 0.01
+  period: 2023
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 41
+        irs_employment_income: 43_950
+      person2:
+        is_tax_unit_spouse: true
+        age: 41
+        irs_employment_income: 100_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ND
+  output:
+    nd_taxable_income: 116_250  # 43,950 + 100,000 - 27,700
+    nd_income_tax_before_credits: 809.25  # (116,250 - 74,750) x 1.95%
+    # Single tax is 0 on 30,100 and (86,150 - 44,725) x 1.95% on the rest.
+    nd_mpc: 1.46  # 809.25 - 0 - 807.79
+
+- name: Test 9, joint taxable income is $100 above the 2026 zero-rate bracket
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 41
+        irs_employment_income: 56_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 41
+        irs_employment_income: 59_100
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ND
+  output:
+    nd_taxable_income: 82_900  # 56,000 + 59,100 - 32,200
+    nd_income_tax_before_credits: 1.95  # (82,900 - 82,800) x 1.95%
+    nd_mpc: 1.95  # Both single amounts (39,900 and 43,000) are taxed at 0%.
+
+- name: Test 10, the credit is zero when single taxes exceed joint tax
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 41
+        irs_employment_income: 40_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 41
+        irs_employment_income: 100_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ND
+  output:
+    nd_taxable_income: 108_500  # 40,000 + 100,000 - 31,500
+    nd_income_tax_before_credits: 536.74  # (108,500 - 80,975) x 1.95%
+    # Single tax is 0 on 24,250 and (84,250 - 48,475) x 1.95% on the rest.
+    nd_mpc: 0  # max(0, 536.74 - 0 - 697.61)

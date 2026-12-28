@@ -12,10 +12,7 @@ metadata:
     - title: OKDHS Appendix C-1, Schedule IX-A
       href: https://www.okdhslive.org/popups/IncomeStandardsPopup.aspx
 
-# NOTE: Oklahoma has two payment standard schedules:
-  # - "Adult only or adults and children" - IMPLEMENTED
-  # - "Children only" - NOT IMPLEMENTED
-  # This parameter uses the adult/adults+children schedule from Schedule IX-A.
+# Schedule IX-A applies when the assistance payment includes an adult.
 brackets:
   - threshold:
       1996-10-01: 1

@@ -34,20 +34,16 @@ def _stored_input(simulation, holder, period, keys):
         # must not acquire the provenance of an ancestor's supplied input.
         if (name, branch, period) not in keys:
             return False
-        # Newer Core also distinguishes a cache write that replaced an input
-        # at the same key. The registry and exact stored value are available
-        # throughout the supported Core versions.
-        is_input = getattr(holder, "_is_input", None)
-        if is_input is not None and not is_input(period, branch):
-            return False
-        return True
+        # Core also tells apart a calculated value written over an input at
+        # the same key, which is no longer an input.
+        return holder._is_input(period, branch)
     return False
 
 
 def _supplied_input(household, period, name):
     """Read supplied values without treating calculated defaults as inputs.
 
-    Core >= 3.32.27 records supplied inputs and the branch ancestry. Access
+    Core records supplied inputs and the branch ancestry. Access
     the variable through the household as well so Core tracks the formula's
     dependency, including when an input is supplied after this calculation.
     """

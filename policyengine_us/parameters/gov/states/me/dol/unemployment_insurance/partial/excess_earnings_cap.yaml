@@ -1,0 +1,23 @@
+description: Maine pays no benefit for a week in which earnings exceed the weekly benefit amount by this amount or more under the Unemployment Insurance program.
+# 26 MRSA 1043(17)(B) indexes the $100 cap from June 2022 by the same CPI-W
+# rule and round-up as the 1191(3) earnings disregard, so the two match.
+values:
+  2023-06-04: 114
+  2024-06-02: 118
+  2025-06-01: 123
+  2026-06-07: 128
+metadata:
+  unit: currency-USD
+  period: week
+  label: Maine UI excess earnings cap
+  reference:
+    - title: 26 MRSA §1043(17)(B)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1043.html
+    - title: Maine DOL Unemployment Claims FAQ
+      href: https://www.maine.gov/unemployment/claimsfaq/
+    - title: Maine DOL Working Part Time Calculator
+      href: https://www.maine.gov/unemployment/docs/UnemploymentPartTimeWorkCalculator.xlsx
+    - title: US DOL Significant Provisions of State UI Laws, January 2024, Maine
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf
+    - title: Maine DOL Unemployment Claims FAQ, archived December 1, 2024
+      href: https://web.archive.org/web/20241201023312/https://www.maine.gov/unemployment/claimsfaq/

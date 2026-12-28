@@ -59,3 +59,27 @@
     ia_qbi_deduction: [7_500, 4_500, 0]
     # The joint return deducts the 12,000 once: 100,000 - 12,000.
     ia_taxable_income_joint: [88_000, 0, 0]
+
+- name: Iowa allows the full federal QBI deduction starting in 2023
+  period: 2023
+  input:
+    qualified_business_income_deduction: 10_000
+    state_code: IA
+  output:
+    # Iowa Code § 422.7 starts from federal taxable income.
+    ia_qbi_deduction: 10_000
+
+- name: Iowa continues to allow the full federal QBI deduction in 2025
+  period: 2025
+  input:
+    state_code: IA
+    adjusted_gross_income: 65_750
+    standard_deduction: 15_750
+    tax_unit_itemizes: false
+    qualified_business_income_deduction: 10_000
+    ia_taxable_income_modifications_consolidated: 0
+  output:
+    # IA 1040 lines 2–4: 65,750 minus 15,750 minus 10,000, with zero Iowa modifications.
+    ia_taxable_income_consolidated: 40_000
+    # Line 1e takes the full deduction from federal Form 1040 line 13a.
+    ia_qbi_deduction: 10_000

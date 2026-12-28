@@ -1,5 +1,8 @@
 description: New Jersey limits employer unemployment insurance, disability insurance and workforce fund contributions to this amount of each worker's annual wages.
 values:
+  2015-01-01: 32_000
+  2016-01-01: 32_600
+  2017-01-01: 33_500
   2018-01-01: 33_700
   2019-01-01: 34_400
   2020-01-01: 35_300
