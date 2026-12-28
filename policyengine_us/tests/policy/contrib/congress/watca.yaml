@@ -567,3 +567,18 @@
     # Surtax variable still computes but income_tax_before_credits should not include it
     watca_alternative_tax_eligible: false
     watca_millionaire_surtax: 50_000
+
+# === Repayment of excess advance premium tax credit ===
+
+- name: The alternative maximum tax does not cap the repayment of excess advance premium tax credit
+  period: 2026
+  reforms: policyengine_us.reforms.congress.watca.working_americans_tax_cut_act.watca_reform_object
+  input:
+    gov.contrib.congress.watca.in_effect: true
+    employment_income: 60_000
+    filing_status: SINGLE
+    excess_advance_ptc_repayment: 100
+  output:
+    # Section 1A caps the section 1 tax at (60_000 - 46_000) * 0.255 = 3_570.
+    # Section 36B(f)(2) adds the 100 repayment: 3_570 + 100
+    income_tax_before_credits: 3_670

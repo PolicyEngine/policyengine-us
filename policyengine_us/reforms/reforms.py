@@ -126,9 +126,6 @@ from .congress.afa import (
 from .reconciliation import (
     create_reconciled_ssn_for_llc_and_aoc_reform,
 )
-from .states.mi.surtax import (
-    create_mi_surtax_reform,
-)
 from .local.ny.mamdani_income_tax import (
     create_nyc_mamdani_income_tax_reform,
 )
@@ -493,8 +490,6 @@ def create_structural_reforms_from_parameters(parameters, period):
     )
     ctc_additional_bracket = create_ctc_additional_bracket_reform(parameters, period)
     additional_tax_bracket = create_additional_tax_bracket_reform(parameters, period)
-    mi_surtax = create_mi_surtax_reform(parameters, period)
-
     nyc_mamdani_income_tax = create_nyc_mamdani_income_tax_reform(parameters, period)
 
     ut_refundable_eitc = create_ut_refundable_eitc_reform(parameters, period)
@@ -672,7 +667,6 @@ def create_structural_reforms_from_parameters(parameters, period):
         agi_surtax,
         reconciled_ssn_for_llc_and_aoc,
         ctc_additional_bracket,
-        mi_surtax,
         nyc_mamdani_income_tax,
         ut_refundable_eitc,
         ut_hb210,
@@ -763,6 +757,8 @@ def create_structural_reforms_from_parameters(parameters, period):
         refundable_credit_conversion,
     ]
     reforms = tuple(filter(lambda x: x is not None, reforms))
+    if not reforms:
+        return None
 
     class combined_reform(Reform):
         def apply(self):

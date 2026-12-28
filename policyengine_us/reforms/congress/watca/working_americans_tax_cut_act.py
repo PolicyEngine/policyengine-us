@@ -155,7 +155,11 @@ def create_watca() -> Reform:
             # be treated as tax for purposes of credits or AMT. Adding it
             # here (before credits) means credits could offset it.
             # Fixing this requires restructuring the tax computation chain.
-            return tax_after_cap + surtax
+            # Section 1A caps the tax imposed under section 1. The repayment
+            # of excess advance premium tax credit is imposed by section
+            # 36B(f)(2), so the cap leaves it in place.
+            ptc_repayment = tax_unit("excess_advance_ptc_repayment", period)
+            return tax_after_cap + surtax + ptc_repayment
 
     class reform(Reform):
         def apply(self):

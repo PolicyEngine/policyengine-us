@@ -845,6 +845,13 @@ class Backend:
                 "_delete_arrays",
                 "_conversion_input_wins",
                 "_purge_invalidated",
+                # Later Core releases split set_input and _set into these.
+                "_enter_input_context",
+                "_invalidate_before_input",
+                "_run_custom_input_handler",
+                "_input_kind_and_branch",
+                "_input_storage_period",
+                "_record_stored_input_tier",
             )
             if hasattr(core_holder.Holder, name)
         )
@@ -937,6 +944,20 @@ class Backend:
                 "_uncached_fallback",
                 # From Core 3.41.0 clone and get_branch call it.
                 "_current_law_source",
+                # Later Core releases split clone, get_branch,
+                # extract_person, _invalidate_all_caches and
+                # _bind_to_tax_benefit_system into these.
+                "_copy_attributes_to",
+                "_set_clone_storage_folder",
+                "_give_clone_current_law",
+                "_registered_branch",
+                "_new_branch",
+                "_share_tracers_and_counts",
+                "_first_known_inputs",
+                "_preserved_user_inputs",
+                "_clear_holder_storages",
+                "_replay_preserved_user_inputs",
+                "_bind_populations_to_system",
             )
             if hasattr(core_simulation.Simulation, name)
         )
@@ -950,6 +971,13 @@ class Backend:
             "build_from_dict",
             "build_from_entities",
             "finalize_variables_init",
+        )
+        # Later Core releases move build_from_entities' check of the entity
+        # names into this method.
+        builder_methods = builder_methods + tuple(
+            name
+            for name in ("_refuse_unknown_entities",)
+            if hasattr(core_builder.SimulationBuilder, name)
         )
         for name, method in execute_core_members(
             core_builder.SimulationBuilder, builder_methods, namespace

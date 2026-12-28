@@ -160,3 +160,17 @@
         adjusted_gross_income: 50_000
   output:
     pell_grant_primary_income: 0
+
+- name: Use the earlier return for every component of total income
+  period: 2024
+  input:
+    pell_grant_uses_second_preceding_tax_year: true
+    adjusted_gross_income: {2022: 60_000, 2024: 90_000}
+    tax_exempt_interest_income: {2022: 500, 2024: 0}
+    section_911_excluded_income: {2022: 4_000, 2024: 0}
+    foreign_housing_deduction: {2022: 500, 2024: 0}
+    education_tax_credits: {2022: 1_000, 2024: 0}
+    refundable_american_opportunity_credit: 0
+  output:
+    # 60,000 + 500 + abs(4,000 - 500) - 1,000
+    pell_grant_primary_income: 63_000

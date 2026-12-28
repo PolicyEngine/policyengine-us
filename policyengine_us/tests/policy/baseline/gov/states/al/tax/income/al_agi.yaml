@@ -282,3 +282,47 @@
     traditional_ira_deduction: 7_000
     alimony_expense_ald: 0
     al_agi: 53_000
+
+- name: Alimony received under a 2018 divorce is Alabama income
+  period: 2025
+  input:
+    irs_employment_income: 50_000
+    alimony_income: 12_000
+    divorce_year: 2018
+    state_code: AL
+  output:
+    # Taxable to the same extent as for federal purposes: 50,000 + 12,000.
+    al_agi: 62_000
+
+- name: Alimony received under a 2019 divorce is not Alabama income
+  period: 2025
+  input:
+    irs_employment_income: 50_000
+    alimony_income: 12_000
+    divorce_year: 2019
+    state_code: AL
+  output:
+    # Federal income leaves it out, so Alabama income does too.
+    al_agi: 50_000
+
+- name: Alimony paid under a 2018 divorce comes off Alabama income
+  period: 2025
+  input:
+    irs_employment_income: 50_000
+    alimony_expense: 12_000
+    divorce_year: 2018
+    state_code: AL
+  output:
+    # Deductible to the same extent as for federal purposes: 50,000 - 12,000.
+    al_agi: 38_000
+
+- name: Alimony paid under a 2019 divorce does not come off Alabama income
+  period: 2025
+  input:
+    irs_employment_income: 50_000
+    alimony_expense: 12_000
+    divorce_year: 2019
+    state_code: AL
+  output:
+    # The federal return allows no deduction, so line 4 is zero.
+    al_agi: 50_000

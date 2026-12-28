@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income._dependent_amounts_without_line_1e import (
+    add_with_amounts,
+    dependent_amounts_without_line_1e,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
 )
@@ -58,10 +62,15 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # business/capital losses never reduce Montana household income.
         # Parent-owned adoption/bond exclusions recorded on dependents
         # remain with the filer under the existing convention.
-        own_deductions = add(person, period, deduction_variables)
+        # A dependent's federal AGI also holds their own taxable dependent care
+        # benefits (Form 1040 line 1e). They aren't counted here yet. So the
+        # amounts are the ones without them: no part of the IRA deduction
+        # comes out of the benefits.
+        own = dependent_amounts_without_line_1e(person, period, parameters)
+        own_deductions = add_with_amounts(person, period, deduction_variables, own)
         is_dependent = person("is_tax_unit_dependent", period)
         dependent_income = is_dependent * (
-            person("dependent_gross_income", period) - own_deductions
+            own["dependent_gross_income"] - own_deductions
         )
         # The income above counts only the taxable portion of Social
         # Security: a filer's in federal AGI (irs_gross_income counts people
@@ -74,7 +83,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         counted_social_security = where(
             is_dependent,
-            ~head_or_spouse * person("dependent_taxable_social_security", period),
+            ~head_or_spouse * own["dependent_taxable_social_security"],
             person("taxable_social_security", period),
         )
         untaxed_social_security = max_(social_security - counted_social_security, 0)
@@ -82,9 +91,12 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # so the business and capital losses deducted in computing federal
         # AGI are added back (2023 Elderly Homeowner/Renter Credit Schedule,
         # line 9: "The gross household income cannot be reduced by any
-        # losses."). The return's losses are added once, to the head.
+        # losses."). The return's losses are added once, to the head. When a
+        # reform repeals the loss deduction, federal AGI holds no loss.
         head = person("is_tax_unit_head", period)
-        losses = head * person.tax_unit("loss_ald", period)
+        losses = 0
+        if above_the_line(parameters, period, ["loss_ald"]):
+            losses = head * person.tax_unit("loss_ald", period)
         # Foreign earned income and housing amounts excluded under IRC 911
         # are nontaxable income (§ 15-30-2337(9)(a)); Schedule 2EC line 1
         # takes wages from Form 1040 line 1z, before Schedule 1 line 8d

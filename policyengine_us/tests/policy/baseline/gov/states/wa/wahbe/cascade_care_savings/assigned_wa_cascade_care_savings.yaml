@@ -1,0 +1,94 @@
+# assigned_wa_cascade_care_savings = wa_cascade_care_savings x effective_takes_up_aca.
+# RCW 43.71.110(4)(a)(iii) requires a person to be "enrolled in a silver or gold
+# standard plan".
+
+- name: Take-up defaults to true, so the assigned amount equals the amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    wa_cascade_care_savings: 660
+  output:
+    assigned_wa_cascade_care_savings: 660
+
+- name: A tax unit that does not take up Marketplace coverage gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    wa_cascade_care_savings: 660
+    takes_up_aca_if_eligible: false
+  output:
+    assigned_wa_cascade_care_savings: 0
+
+- name: A household in another state gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    wa_cascade_care_savings: 660
+  output:
+    assigned_wa_cascade_care_savings: 0
+
+- name: A member without federal subsidies has to enroll too.
+  # 200% of the poverty line, no federal credit: 12 x 250 = 3,000, under the
+  # 12,000 premium. The first tax unit enrolls and the second does not.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        wa_apple_health_expansion_eligible: false
+      person2:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        wa_apple_health_expansion_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        aca_magi: 20_000
+        aca_fpg: 10_000
+        slcsp: 12_000
+        aca_ptc: 0
+        takes_up_aca_if_eligible: true
+      tax_unit2:
+        members: [person2]
+        aca_magi: 20_000
+        aca_fpg: 10_000
+        slcsp: 12_000
+        aca_ptc: 0
+        takes_up_aca_if_eligible: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WA
+  output:
+    wa_cascade_care_savings: [3_000, 3_000]
+    assigned_wa_cascade_care_savings: [3_000, 0]
+
+- name: In 2027 a member with the federal credit gets nothing without enrolling.
+  # 180% of the poverty line: 12 x 35 = 420, under 6,000 - 5,000 = 1,000.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 18_000
+        aca_fpg: 10_000
+        slcsp: 6_000
+        aca_ptc: 5_000
+        takes_up_aca_if_eligible: false
+    households:
+      household:
+        members: [person1]
+        state_code: WA
+  output:
+    wa_cascade_care_savings: 420
+    assigned_wa_cascade_care_savings: 0
