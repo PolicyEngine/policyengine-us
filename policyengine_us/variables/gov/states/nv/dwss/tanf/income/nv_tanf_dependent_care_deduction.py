@@ -36,7 +36,7 @@ class nv_tanf_dependent_care_deduction(Variable):
         out_of_pocket = childcare
         if childcare.any():
             out_of_pocket = nv_tanf_childcare_after_reimbursement(
-                spm_unit, period, nv.dwss, childcare
+                spm_unit, period, childcare
             )
         adult_care = max_(person("care_expenses", period), 0)
         estimated = eligible_child * out_of_pocket + eligible_adult * adult_care
@@ -61,32 +61,24 @@ class nv_tanf_dependent_care_deduction(Variable):
         return deduction
 
 
-def nv_tanf_childcare_after_reimbursement(spm_unit, period, dwss, childcare):
+def nv_tanf_childcare_after_reimbursement(spm_unit, period, childcare):
     year = period.this_year
-    ccdp_eligibility = getattr(getattr(dwss, "ccdp", None), "eligibility", None)
-    has_ccdp_estimate = hasattr(ccdp_eligibility, "child_age_limit")
     if nv_tanf_has_input(spm_unit, "child_care_subsidies", year):
         reimbursement = spm_unit("child_care_subsidies", period)
         reimbursable = childcare
     elif nv_tanf_has_input(spm_unit, "nv_child_care_subsidies", year):
         reimbursement = spm_unit("nv_child_care_subsidies", period)
         reimbursable = childcare
-    elif has_ccdp_estimate or nv_tanf_has_input(spm_unit, "nv_ccdp", period):
+    else:
         reimbursement = spm_unit("nv_ccdp", period)
         # CCDP reports a unit amount. Allocate it in proportion to the
         # expenses for CCDP-eligible children.
-        reimbursable = childcare
-        if has_ccdp_estimate:
-            eligible_cost = childcare * spm_unit.members(
-                "nv_ccdp_eligible_child", period
-            )
-            reimbursable = where(
-                spm_unit.project(spm_unit.sum(eligible_cost) > 0),
-                eligible_cost,
-                childcare,
-            )
-    else:
-        return childcare
+        eligible_cost = childcare * spm_unit.members("nv_ccdp_eligible_child", period)
+        reimbursable = where(
+            spm_unit.project(spm_unit.sum(eligible_cost) > 0),
+            eligible_cost,
+            childcare,
+        )
 
     reimbursable_total = spm_unit.project(spm_unit.sum(reimbursable))
     share = reimbursable / where(reimbursable_total > 0, reimbursable_total, 1)
