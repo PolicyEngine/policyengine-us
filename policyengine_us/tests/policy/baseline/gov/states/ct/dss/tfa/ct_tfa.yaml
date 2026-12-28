@@ -583,3 +583,19 @@
   output:
     # $1,964.13 less $90 exceeds even October's $40,890 x .55 / 12 = $1,874.125.
     ct_tfa: 0
+
+- name: October 2020 Region B applicant above regional need for two
+  period: 2020-10
+  input:
+    people:
+      parent: {age: {2020: 36}, tanf_gross_earned_income: 790}
+      child: {age: {2020: 7}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2020: CT}, ct_tfa_region: REGION_B}
+  output:
+    # UPM 8562.15(A)(6), p. 3. $790 - $90 = $700 fails the regional
+    # need test, so the family cannot receive the $487 payment standard.
+    ct_tfa_payment_standard: 487
+    ct_tfa: 0
