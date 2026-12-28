@@ -4,6 +4,10 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_
     monthly_maximum_payment,
 )
 
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_countable_income_recipient import (
+    recipient_income,
+)
+
 HALF_CENTS_PER_DOLLAR = 200
 ONE_CENT = 0.01
 
@@ -17,6 +21,33 @@ def drop_cents(annual_amount):
     """
     half_cents = np.rint(annual_amount.astype(float) * HALF_CENTS_PER_DOLLAR)
     return half_cents // (HALF_CENTS_PER_DOLLAR * MONTHS_IN_YEAR)
+
+
+def monthly_income(spm_unit, period, parameters, annual_amount):
+    """MPP 44-315.316 uses earnings in the month anticipated."""
+    year = period.this_year
+    average = drop_cents(annual_amount)
+    if is_set_directly(spm_unit, year, "ca_tanf_earned_income") or is_set_directly(
+        spm_unit, year, "ca_tanf_countable_income_recipient"
+    ):
+        return average
+
+    person = spm_unit.members
+    months = year.get_subperiods(MONTH)
+    earnings = [
+        spm_unit.sum(np.rint(person("ca_tanf_earned_income_person", month).astype(float) * 100))
+        for month in months
+    ]
+    varies = np.ptp(earnings, axis=0) > 0
+    if not varies.any():
+        return average
+
+    # Annualize just this month's earnings. The same yearly disregards and
+    # one twelfth of unearned income then apply before dropping cents.
+    earned = earnings[period.start.month - 1] * MONTHS_IN_YEAR / 100
+    p = parameters(year).gov.states.ca.cdss.tanf.cash.income
+    amount = recipient_income(spm_unit, year, p, earned)
+    return where(varies, drop_cents(amount), average)
 
 
 class ca_tanf_grant_before_minimum(Variable):
@@ -57,7 +88,7 @@ class ca_tanf_grant_before_minimum(Variable):
         countable_income = where(
             has_other_adult,
             np.floor((annual_amount + tolerance) / MONTHS_IN_YEAR),
-            drop_cents(annual_amount),
+            monthly_income(spm_unit, period, parameters, annual_amount),
         )
         # SSI/SSP recipients are excluded from the AU (MPP 82-832.1(d)), so
         # they are left out of both sides of the immigration proration.

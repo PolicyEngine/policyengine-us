@@ -25,6 +25,27 @@ def yearly_income(spm_unit, period, sources, total, *parts):
     return np.round(spm_unit.sum(amounts * is_member), 2)
 
 
+def recipient_income(spm_unit, period, p, earned):
+    """Apply the yearly disregards to annual or annualized earnings."""
+    db_unearned = yearly_income(
+        spm_unit, period, p.sources.db_unearned, "ca_tanf_db_unearned_income"
+    )
+    other_unearned = yearly_income(
+        spm_unit, period, p.sources.other_unearned, "ca_tanf_other_unearned_income"
+    )
+
+    # Flat exclusion only applies to disability-based unearned income and earned income.
+    disregards = p.disregards.recipient
+    flat = disregards.flat * MONTHS_IN_YEAR
+    countable_db_unearned = max_(db_unearned - flat, 0)
+    remaining_flat_exclusion = max_(flat - db_unearned, 0)
+    countable_earned = max_(earned - remaining_flat_exclusion, 0) * (
+        1 - disregards.percentage
+    )
+
+    return countable_earned + countable_db_unearned + other_unearned
+
+
 class ca_tanf_countable_income_recipient(Variable):
     value_type = float
     entity = SPMUnit
@@ -43,20 +64,4 @@ class ca_tanf_countable_income_recipient(Variable):
             "ca_tanf_earned_income",
             "ca_tanf_earned_income_person",
         )
-        db_unearned = yearly_income(
-            spm_unit, period, p.sources.db_unearned, "ca_tanf_db_unearned_income"
-        )
-        other_unearned = yearly_income(
-            spm_unit, period, p.sources.other_unearned, "ca_tanf_other_unearned_income"
-        )
-
-        # Flat exclusion only applies to disability-based unearned income and earned income.
-        disregards = p.disregards.recipient
-        flat = disregards.flat * MONTHS_IN_YEAR
-        countable_db_unearned = max_(db_unearned - flat, 0)
-        remaining_flat_exclusion = max_(flat - db_unearned, 0)
-        countable_earned = max_(earned - remaining_flat_exclusion, 0) * (
-            1 - disregards.percentage
-        )
-
-        return countable_earned + countable_db_unearned + other_unearned
+        return recipient_income(spm_unit, period, p, earned)
