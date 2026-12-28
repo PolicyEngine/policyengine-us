@@ -13,12 +13,28 @@ class me_ui_monetarily_eligible(Variable):
     (me_ui_meets_requalifying_test).
     The possible filing days determine the base-period test unless they disagree
     or the start day is missing, zero or past year-end, when January 1 governs.
+
+    An entry replaces both tests. It settles two kinds of claims that the wages
+    can't show:
+    - § 1192-A(2)(F) counts certain workers' compensation as wages for the
+      minimums, but the weekly benefit amount leaves it out. Enter true for a
+      claimant who reaches the minimums only with it and who, if paid benefits in
+      an earlier benefit year, meets the test for a later one. The weekly benefit
+      amount still comes from the wages entered.
+    - An employer's form for a week of partial unemployment can be accepted for
+      good cause after the four weeks (Rules 12-172, ch. 3, § 2(D)(1)). If it was
+      filed on or after June 1 and the wages miss the minimums that began that
+      day, enter false.
+    With several people in one simulation, enter it for each of them, because a
+    blank then counts as false.
     """
     definition_period = YEAR
     defined_for = StateCode.ME
     reference = (
         "https://www.legislature.maine.gov/statutes/26/title26sec1192-A.html",
         "https://www.mainelegislature.org/legis/Statutes/26/title26sec1192-A.pdf#page=3",
+        # Rules 12-172, ch. 3, § 2(D)(1)
+        "https://www.law.cornell.edu/regulations/maine/12-172-C-M-R-ch-3-SS-2",
     )
 
     def formula(person, period, parameters):
