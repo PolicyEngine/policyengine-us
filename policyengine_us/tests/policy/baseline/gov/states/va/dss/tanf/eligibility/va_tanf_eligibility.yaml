@@ -3566,3 +3566,51 @@
     # people $587. By law home 2 gets $0: marital units or the child's link to her
     # mother settle it. Home 3 enters the mother, and 2 < 5 pays $0.
     va_tanf: [587, 587, 0]
+
+- name: Grandparent care entered for someone on the return who lives in another home keeps a veteran's claim from counting
+  period: 2026-01
+  input:
+    people:
+      veteran_husband: {age: 60, is_veteran: true}
+      grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      grandmother: {age: 58, is_grandparent_raising_grandchild: true}
+      second_husband: {age: 60, is_veteran: true}
+      second_grandchild: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      child_of_3: {age: 3, immigration_status: UNDOCUMENTED}
+      child_of_4: {age: 4, immigration_status: UNDOCUMENTED}
+      child_of_5: {age: 5, immigration_status: UNDOCUMENTED}
+      child_of_6: {age: 6, immigration_status: UNDOCUMENTED}
+      second_grandmother: {age: 58, is_grandparent_raising_grandchild: true}
+    tax_units:
+      return_1: {members: [veteran_husband, grandchild, grandmother]}
+      return_2: {members: [second_husband, second_grandchild, child_of_3, child_of_4, child_of_5, child_of_6, second_grandmother]}
+    families:
+      home_1: {members: [veteran_husband, grandchild]}
+      away_1: {members: [grandmother]}
+      home_2: {members: [second_husband, second_grandchild, child_of_3, child_of_4, child_of_5, child_of_6]}
+      away_2: {members: [second_grandmother]}
+    spm_units:
+      home_1: {members: [veteran_husband, grandchild]}
+      away_1: {members: [grandmother]}
+      home_2: {members: [second_husband, second_grandchild, child_of_3, child_of_4, child_of_5, child_of_6]}
+      away_2: {members: [second_grandmother]}
+    marital_units:
+      couple_1: {members: [veteran_husband, grandmother]}
+      couple_2: {members: [second_husband, second_grandmother]}
+      person_1: {members: [grandchild]}
+      person_2: {members: [second_grandchild]}
+      person_3: {members: [child_of_3]}
+      person_4: {members: [child_of_4]}
+      person_5: {members: [child_of_5]}
+      person_6: {members: [child_of_6]}
+    households:
+      home_1: {members: [veteran_husband, grandchild], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_1: {members: [grandmother], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [second_husband, second_grandchild, child_of_3, child_of_4, child_of_5, child_of_6], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_2: {members: [second_grandmother], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # 8 USC 1613(b)(2)(C) exempts the unmarried dependent child of the person who
+    # served, not a grandchild. So 2 < 5 years pays $0 in both homes. If the claim
+    # counted, home 1 would get $489 for two people, and home 2 the most that is
+    # paid: min($887 for six, $861) = $861.
+    va_tanf: [0, 0, 0, 0]

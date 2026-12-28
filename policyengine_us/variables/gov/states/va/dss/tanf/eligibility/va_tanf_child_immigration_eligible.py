@@ -34,8 +34,8 @@ class va_tanf_child_immigration_eligible(Variable):
         "12 years younger. That claim doesn't count when someone else at "
         "home, except the filer's spouse, is at least 12 years older than "
         "the child, when someone else on the return or at home is a mother "
-        "or father, when anyone in the home has the entry for grandparent "
-        "care, on the same return or another one, or when the child is in "
+        "or father, when anyone in the home or on the return has the entry "
+        "for grandparent care, or when the child is in "
         "foster care. Nor does it count when is_parent is false for the filer "
         "in a calculation that enters it for anyone, or when the filer has "
         "zero or no own_children_in_household and someone at home has a "
@@ -200,14 +200,17 @@ def _open_link_parent_served(person, period, served):
     head_or_spouse = person("is_tax_unit_head_or_spouse", year)
     age = person("age", year)
     # A link at home shows who the parents are, so a blank one then points to
-    # another relative.
+    # another relative. Someone at home or on the return who raises a grandchild
+    # shows that the filer is a grandparent.
+    raises_grandchild = person("is_grandparent_raising_grandchild", year)
     dependent = (
         has_return
         & ~household_has_parent_ids(person, year)
         & ~head_or_spouse
         & (age < 18)
         & person("is_related_to_head_or_spouse", year)
-        & ~person.household.any(person("is_grandparent_raising_grandchild", year))
+        & ~person.household.any(raises_grandchild)
+        & ~person.tax_unit.any(raises_grandchild)
         & ~person("is_in_foster_care", period)
     )
     filer = served & head_or_spouse & ~person("is_tax_unit_dependent", year)
