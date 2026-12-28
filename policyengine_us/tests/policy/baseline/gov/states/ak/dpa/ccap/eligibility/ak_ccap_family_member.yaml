@@ -93,7 +93,9 @@
     households:
       home: {members: [parent, child, relative], state_code: AK}
   output:
-    # $42,000 × .68 / .84 = $34,000. $30,000 exceeds 85% and is in the 9% band.
+    # $42,000 × .68 / .84 = $34,000. $30,000 exceeds 85% of it, so the January 2026
+    # schedule applies: for two people, $2,500 is from 26% ($1,895) to under 38%
+    # ($2,770) of $7,290, a rate of 3%, and within the limit of $7,655.
     ak_ccap_family_member: [true, true, false]
-    ak_ccap_income_eligible: false
-    ak_ccap_copay_rate: 0.09
+    ak_ccap_income_eligible: true
+    ak_ccap_copay_rate: 0.03

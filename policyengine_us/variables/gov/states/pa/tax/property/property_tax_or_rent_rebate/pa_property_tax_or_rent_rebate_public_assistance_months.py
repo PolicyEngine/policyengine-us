@@ -12,9 +12,14 @@ class pa_property_tax_or_rent_rebate_public_assistance_months(Variable):
         "Number of months (0 to 12) this person received cash public assistance "
         "from Pennsylvania's Department of Human Services, such as TANF. "
         "Exclude assistance for a spouse, child or other household member, "
-        "as well as SSI, food stamps and Medicaid. The model does not infer "
-        "months from TANF or general assistance. Leaving this blank counts "
-        "the full year's rent and can overstate a recipient's rebate."
+        "as well as food stamps, Medicaid, SSI and Pennsylvania's supplement "
+        "to SSI (SSP). PA-1000 line 4 groups SSP with Social Security and SSI. "
+        "The model spreads annual rent evenly over the months. If you paid "
+        "more or less during assistance months, enter "
+        "pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months. "
+        "The model does not infer months from TANF or general assistance. "
+        "Leaving both entries blank counts the full year's rent and can "
+        "overstate a recipient's rebate."
     )
     reference = (
         # Taxpayer Relief Act, section 1304(c)(2)
