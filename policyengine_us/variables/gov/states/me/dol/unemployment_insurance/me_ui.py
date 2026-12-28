@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    can_claim_shared_children,
     weeks_without_other_filer,
 )
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_dependent_allowance import (
@@ -22,7 +23,12 @@ class me_ui(Variable):
     benefits are paid on top for each week a regular benefit is paid.
 
     The head claims shared children first. The spouse claims them in paid
-    weeks in which the head isn't paid. The model works those weeks out from
+    weeks in which the head isn't paid.
+    The second filer can claim shared children in those weeks only if
+    the filers share a marital unit or at least one dependent's parent IDs
+    leave open that the second filer is a parent. Unmarried filers should
+    enter separate marital units and both parent IDs for each child.
+    The model works those weeks out from
     both filers' unemployment_insurance_benefit_year_start_day. If either is
     blank, it takes both claims to start together. If the filing day of either
     claim keeps the result of January 1 (me_ui_weekly_benefit_amount), nothing
@@ -270,6 +276,7 @@ class me_ui(Variable):
         _, keeps_january = claim_rate(person, period, parameters)
         later_weeks = where(
             spouse
+            & can_claim_shared_children(person, period)
             & allowance_passes_to_spouse(person, period, parameters)
             & ~keeps_january,
             weeks_without_other_filer(person, period, paid_weeks, p.waiting_weeks),
