@@ -210,3 +210,98 @@
     # The pupil gets $439 - $0, as without the stored defaults. The other
     # family has no child under the age limit: $0.
     nm_works: [439, 0]
+
+- name: Grandmother raising a child whose absent mother is entered
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 63, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 99}
+    tax_units:
+      family: {members: [grandmother, child]}
+    spm_units:
+      family: {members: [grandmother, child]}
+    households:
+      home: {members: [grandmother, child], state_code: {2026: NM}}
+  output:
+    # The mother's ID doesn't say who raises the child. The grandmother is a
+    # relative, so the two-person grant is $439 - $0.
+    nm_works: 439
+
+- name: Each child's caretaker is judged by the child's own entries
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 63, person_id: 1}
+      grandchild: {age: 5, person_id: 2, parent_1_id: 99}
+      mother: {age: 35, person_id: 3}
+      child: {age: 5, person_id: 4, parent_1_id: 3}
+      adult: {age: 40, person_id: 5}
+      unrelated_child: {age: 5, person_id: 6, parent_1_id: 98, is_related_to_head_or_spouse: false}
+    tax_units:
+      family_1: {members: [grandmother, grandchild]}
+      family_2: {members: [mother, child]}
+      family_3: {members: [adult, unrelated_child]}
+    spm_units:
+      family_1: {members: [grandmother, grandchild]}
+      family_2: {members: [mother, child]}
+      family_3: {members: [adult, unrelated_child]}
+    households:
+      home_1: {members: [grandmother, grandchild], state_code: {2026: NM}}
+      home_2: {members: [mother, child], state_code: {2026: NM}}
+      home_3: {members: [adult, unrelated_child], state_code: {2026: NM}}
+  output:
+    # A relative and a parent are caretakers: $439 - $0. The third child is
+    # entered as unrelated and the parent as absent: $0.
+    nm_works: [439, 439, 0]
+
+- name: A relative on the return who is in another unit takes no grant away
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_dependent: false}
+      child: {age: 5, is_tax_unit_dependent: true}
+      grandfather: {age: 70, is_tax_unit_dependent: true}
+      other_parent: {age: 35, is_tax_unit_dependent: false}
+      other_child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [parent, child, grandfather]}
+      return_2: {members: [other_parent, other_child]}
+    spm_units:
+      family_1: {members: [parent, child]}
+      grandfather: {members: [grandfather]}
+      family_2: {members: [other_parent, other_child]}
+    households:
+      home_1: {members: [parent, child, grandfather], state_code: {2026: NM}}
+      home_2: {members: [other_parent, other_child], state_code: {2026: NM}}
+  output:
+    # Each child lives with the filer: $439 - $0. The grandfather's own unit
+    # has no child: $0.
+    nm_works: [439, 0, 439]
+
+- name: Tax returns that split a family take no grant away
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child_with_own_return: {age: 5}
+      mother: {age: 35}
+      child_on_fathers_return: {age: 5}
+      father: {age: 40}
+    tax_units:
+      return_1: {members: [parent]}
+      return_2: {members: [child_with_own_return]}
+      return_3: {members: [mother]}
+      return_4: {members: [father, child_on_fathers_return]}
+    spm_units:
+      family_1: {members: [parent, child_with_own_return]}
+      family_2: {members: [mother, child_on_fathers_return]}
+      father: {members: [father]}
+    households:
+      home_1: {members: [parent, child_with_own_return], state_code: {2026: NM}}
+      home_2: {members: [mother, child_on_fathers_return], state_code: {2026: NM}}
+      home_3: {members: [father], state_code: {2026: NM}}
+  output:
+    # An adult filer lives in each child's own unit: $439 - $0. The father
+    # lives alone: $0.
+    nm_works: [439, 439, 0]
