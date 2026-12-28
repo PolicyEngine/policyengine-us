@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     arp_applicants,
     custodial_applicants,
@@ -6,10 +7,46 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     qualified_applicants,
     other_parent_or_spouse,
     selected_coparents,
+    split_family_pairs,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
 )
+
+
+def family_eligible(person, period, parameters, children, selected, pairs):
+    # Wis. Stat. 49.141(1)(s) and 49.145(3). Repeated links to the same
+    # parent must not add that parent's income more than once.
+    parent, other = pairs
+    keep = selected[parent]
+    if not np.any(keep):
+        return selected
+    parent, other = parent[keep], other[keep]
+    year = period.this_year
+    p = parameters(period).gov.states.wi.dcf.works
+    size = (
+        person.spm_unit("spm_unit_size", year)[parent]
+        + 1
+        + person.spm_unit.sum(children)[other]
+    )
+    state = person.household("state_group_str", year)[parent]
+    limit = fpg(size, state, year, parameters) * p.income_limit.rate / MONTHS_IN_YEAR
+    income = (
+        person.spm_unit("wi_works_countable_income", period)[parent]
+        + person("tanf_gross_earned_income", period)[other]
+        + person("tanf_gross_unearned_income", period)[other]
+        - person("child_support_received", period)[other]
+    )
+    # The applicant's resources already include the home's vehicles.
+    resources = (
+        person.spm_unit("wi_works_countable_resources", year)[parent]
+        + person("bank_account_assets", year)[other]
+        + person("stock_assets", year)[other]
+        + person("bond_assets", year)[other]
+    )
+    eligible = selected.copy()
+    eligible[parent[(income > limit) | (resources > p.asset.limit)]] = False
+    return eligible
 
 
 class wi_works_eligible(Variable):
@@ -44,8 +81,12 @@ class wi_works_eligible(Variable):
             outside_unit=True,
         )
         qualified = qualified & ~elsewhere
+        pairs = split_family_pairs(person, period.this_year, children)
+        selected = selected_coparents(
+            person, period, children, custodial & qualified, pairs
+        )
         has_applicant = spm_unit.any(
-            selected_coparents(person, period, children, custodial & qualified)
+            family_eligible(person, period, parameters, children, selected, pairs)
             | arp_applicants(person, period, p, custodial, qualified)
         )
 

@@ -190,40 +190,43 @@ def other_parent_or_spouse(person, year, children, condition, *, outside_unit=Fa
     return found
 
 
-def selected_coparents(person, period, children, candidates):
-    """Choose one of two linked applicants even across SPM units."""
-    year = period.this_year
+def split_family_pairs(person, year, children):
+    """Pair each parent with a co-resident spouse or coparent outside their unit."""
     first, second = custodial_parent_indices(person, year)
     unit = person.spm_unit.reference_entity.members_entity_id
     shared = (
         children
         & (first >= 0)
         & (second >= 0)
-        & candidates[first]
-        & candidates[second]
         & (unit[first] != unit[second])
     )
-    if not np.any(shared):
+    parents = [first[shared], second[shared]]
+    others = [second[shared], first[shared]]
+    home = person.household.reference_entity.members_entity_id
+    for spouse in group_member_indices(person.marital_unit):
+        split = (spouse >= 0) & (home == home[spouse]) & (unit != unit[spouse])
+        parents.append(np.flatnonzero(split))
+        others.append(spouse[split])
+    return np.concatenate(parents), np.concatenate(others)
+
+
+def selected_coparents(person, period, children, candidates, pairs):
+    """Choose one applicant across units, breaking hours ties by child then ID."""
+    parent, other = pairs
+    both = candidates[parent] & candidates[other]
+    if not np.any(both):
         return candidates
 
-    # Use the same fewest-hours proxy as for parents in one unit.
-    # For equal hours prefer a unit containing their shared child.
-    # If both or neither contain one, use the stable parent ID.
+    parent, other = parent[both], other[both]
     hours = person.spm_unit("wi_works_unsubsidized_hours", period)
-    identifier = person("person_id", year)
-    with_child = np.zeros(person.count, dtype=bool)
-    for parent in (first, second):
-        with_child[parent[shared & (unit[parent] == unit)]] = True
+    identifier = person("person_id", period.this_year)
+    with_child = person.spm_unit.any(children)
+    tie = where(
+        with_child[parent] == with_child[other],
+        identifier[parent] > identifier[other],
+        with_child[other],
+    )
+    loses = (hours[parent] > hours[other]) | ((hours[parent] == hours[other]) & tie)
     selected = candidates.copy()
-    for parent, other in (
-        (first[shared], second[shared]),
-        (second[shared], first[shared]),
-    ):
-        tie = where(
-            with_child[parent] == with_child[other],
-            identifier[parent] > identifier[other],
-            with_child[other],
-        )
-        loses = (hours[parent] > hours[other]) | ((hours[parent] == hours[other]) & tie)
-        selected[parent[loses]] = False
+    selected[parent[loses]] = False
     return selected
