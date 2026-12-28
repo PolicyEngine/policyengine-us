@@ -5,7 +5,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
     ssi_spouse_deemed_income,
-    ssi_spouse_deeming_applies,
+    ssi_spouse_deemed_earned_income,
+    ssi_spouse_deemed_unearned_income,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
@@ -101,15 +102,47 @@ def _ky_ssp_spouse_deemed_income(person, period, parameters, is_eligible_individ
     )
     if deeming_applies is None:
         deeming_applies = annual_input(person, period, "is_ssi_spousal_deeming_applies")
+    # A supplied deeming decision retains the supplied SSI budget. For a
+    # calculated budget, §8(3)-(6) conserves income after the joint disregard.
+    reserve = 0
     if deeming_applies is None:
-        deeming_applies = ssi_spouse_deeming_applies(
-            person,
-            period,
-            parameters,
-            spouse_earned=spouse_earned,
-            spouse_unearned=spouse_unearned,
-        )
-    return ssi_spouse_deemed_income(
+        deeming_applies = person("is_ssi_aged_blind_disabled", period)
+        reserve = parameters(period).gov.ssa.ssi.amount.individual / 2
+        children = person("ssi_spousal_deeming_child_allocations", period)
+        if np.any(children):
+            # Child allocations already reflect the children's own income.
+            # Rebuild gross amounts before allocations for this budget only.
+            if (
+                supplied_earned is None
+                and supplied_budget_value(
+                    person,
+                    period,
+                    "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+                    "ssi_earned_income_deemed_from_ineligible_spouse",
+                )
+                is None
+            ):
+                spouse_earned = ssi_spouse_deemed_earned_income(
+                    person,
+                    period,
+                    parameters,
+                    earned_income=person("ky_ssp_earned_income", period),
+                    allocations=0,
+                )
+            if (
+                supplied_budget_value(
+                    person,
+                    period,
+                    "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                    "ssi_unearned_income_deemed_from_ineligible_spouse",
+                )
+                is None
+            ):
+                spouse_unearned = ssi_spouse_deemed_unearned_income(
+                    person, period, allocations=0
+                )
+            reserve = reserve + children
+    contribution = ssi_spouse_deemed_income(
         person,
         period,
         parameters,
@@ -124,3 +157,4 @@ def _ky_ssp_spouse_deemed_income(person, period, parameters, is_eligible_individ
         deeming_applies=deeming_applies & is_eligible_individual,
         general_exclusion=0,
     )
+    return max_(0, contribution - reserve)
