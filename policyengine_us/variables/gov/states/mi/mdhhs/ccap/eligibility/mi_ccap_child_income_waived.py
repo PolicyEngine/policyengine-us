@@ -50,11 +50,12 @@ class mi_ccap_child_income_waived(Variable):
             (second >= 0) & couple_receives_ssi[second]
         )
         # Without a linked parent in the home, the head or spouse of the
-        # child's tax unit stands for the parent or the applicant.
+        # child's tax unit stands for the parent or the applicant, and a
+        # spouse who files apart for the other parent or the stepparent.
         parent_receives_ssi = where(
             (first >= 0) | (second >= 0),
             linked_parent_receives_ssi,
-            filer_receives_ssi,
+            person.tax_unit.any(head_or_spouse & couple_receives_ssi),
         )
         dependent = person("is_tax_unit_dependent", year)
         return other_waiver | receives_ssi | (dependent & parent_receives_ssi)
