@@ -1,3 +1,18 @@
+## [2.286.40] - 2026-12-28
+
+### Fixed
+
+- Illinois AABD transfers excess income between spouses from June 2012 outside custody months and applies the $1 minimum before rounding the resulting grant. A full-month custody entry excludes only that person from June 1988.
+- Used Indiana’s April 2026 CCDF copayment schedule to look up factors by family size and program year, and carried assessed copayments through the authorization when the assessment date is supplied.
+- Counted unemployment benefits in Missouri nursing care income using complete monthly reports or an even annual spread, corrected deficit rounding, let blind facility residents receive the higher grant they qualify for and restored annual blind aid resource limits from July 2018. Clarified when spouses living apart share a resource limit and applied personal needs allowance exceptions.
+- Apply October state median income updates to Virginia Child Care Subsidy Program eligibility and enforce the federal 85% ceiling for categorical eligibility. Use kindergarten status for the young-child income test and preschool reimbursement for five-year-olds.
+- From 2026, Vermont families can enter `vt_ccfap_shares_upk_program` for siblings at one program with a child in universal prekindergarten. With weekly charges of $490 and $400 after UPK and a $200 family share, entering it lowers annual child care expenses by $2,028. Without it, child care results stay the same and even siblings at one program keep separate balances.
+
+  In household poverty calculations, a Vermont payment for one child's free care no longer lowers the expense for another child's care. With a $21,320 bill and two weekly payments of $204, this raises the annual expense by $10,608.
+- Nebraska's child care subsidy now counts at least the in-home provider hours that children's daily schedules establish and caps payment at 60 hours a week when no hours are entered. An 18-year-old with a special need is covered again when the entries identify a qualifying parent in the same SPM unit.
+- Oregon households at the state's SNAP limit of 200 percent of the poverty guideline, and households whose whole income only rounds down to the limit, no longer get SNAP through that limit. Three or more incomes that each round down can still add up to less than the limit. From 2022, if a member of an Oregon home can't get SNAP, that test counts everybody in the filing group and all of their income, as the state's rule says. The usual exclusions of income stay. Florida's SNAP benefit counts the cents of net income. Maryland, Michigan and Ohio no longer count a yearly amount a few cents under a whole number of dollars a month as the next dollar.
+
+
 ## [2.286.39] - 2026-12-28
 
 ### Fixed
