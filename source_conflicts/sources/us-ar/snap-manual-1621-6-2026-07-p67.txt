@@ -1,0 +1,19 @@
+Source: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Manual-07.01.2026.pdf#page=67
+Section 1621.6, page 67, fetched 2026-12-24, text extracted with pdftotext -layout (poppler).
+PDF SHA256: 764475be6808ba80dc95b00737608ab1bbece71489ea63c62739a8ba94b9a879
+
+1621.6 Handling the Resources and Income of Ineligible Aliens
+SNAP Manual 07/01/2026
+
+The resources of ineligible aliens will be counted in their entirety when the household’s eligibility is
+determined.
+Households with an ineligible alien who is undocumented (meaning, unable, or unwilling to verify
+immigrations status), as described in SNAP 1620, must meet the gross income pretest to participate in SNAP.
+Determine the undocumented alien’s gross countable income as instructed in SNAP 7500. If the household
+exceeds the income standard for their household size, deny the application. If the household meets the
+income standard for their household size, all but a pro rata share of the undocumented alien’s income will be
+counted in the SNAP budget. The pro rata share would be the amount that is counted as available income for
+the rest of the eligible household members.
+The gross income pretest does not apply to households with ineligible documented aliens. The income for
+ineligible aliens will be prorated across all household members including the ineligible aliens when
+determining eligibility.

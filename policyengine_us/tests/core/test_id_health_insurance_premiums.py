@@ -1,10 +1,7 @@
 """Compare Idaho premium election with independently enumerated legal routes."""
 
-from importlib.metadata import version
-
 from hypothesis import example, given, settings, strategies as st
 import numpy as np
-from packaging.version import Version
 import pytest
 
 from policyengine_us import Simulation
@@ -224,15 +221,52 @@ def test_actual_medical_deduction_is_scoped_to_period_and_branch():
     assert deleted_claim.calculate(variable, 2025).tolist() == [750]
 
 
-@pytest.mark.xfail(
-    condition=Version(version("policyengine-core")) < Version("3.32.27"),
-    strict=True,
-    reason=(
-        "policyengine-core<3.32.27 retains deleted input provenance and "
-        "misclassifies a federal itemized total recalculated before the "
-        "Idaho formula as supplied; fixed by policyengine-core#561."
-    ),
-)
+def test_deleted_medical_input_recalculated_federal_first():
+    year = 2025
+    simulation = Simulation(
+        tax_benefit_system=SYSTEM,
+        situation={
+            "people": {
+                "head": {
+                    "age": {year: 40},
+                    "is_tax_unit_head": {year: True},
+                    "health_insurance_premiums": {year: 3_000},
+                },
+                "dependent": {
+                    "age": {year: 20},
+                    "is_tax_unit_dependent": {year: True},
+                    # Bills the head paid for the dependent count on Schedule A
+                    # and so on line 6 of Idaho's worksheet.
+                    "other_medical_expenses": {year: 500},
+                },
+            },
+            "tax_units": {
+                "tax_unit": {
+                    "members": ["head", "dependent"],
+                    "adjusted_gross_income": {year: 30_000},
+                    "standard_deduction": {year: 15_750},
+                    "id_itemized_deductions": {year: 20_000},
+                }
+            },
+            "households": {
+                "household": {
+                    "members": ["head", "dependent"],
+                    "state_code": {year: "ID"},
+                }
+            },
+        },
+    )
+    simulation.set_input("medical_expense_deduction", year, np.array([3_000]))
+    simulation.delete_arrays("medical_expense_deduction", year)
+
+    # Federal first: 3,000 + 500 - 30,000 * 7.5% = 1,250.
+    assert simulation.calculate("medical_expense_deduction", year).tolist() == [1_250]
+    # Form 39R line 6 takes the same 1,250, leaving 3,000 - 1,250 = 1,750.
+    assert simulation.calculate(
+        "id_health_insurance_premiums_subtraction", year
+    ).tolist() == [1_750]
+
+
 def test_deleted_itemized_input_recalculated_federal_first():
     # Idaho uses a supplied federal itemized total as given. After deletion,
     # it uses the recalculated total and substitutes the explicit Idaho

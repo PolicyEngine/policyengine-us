@@ -1,0 +1,8 @@
+Source: https://www.govinfo.gov/content/pkg/FR-2023-02-14/pdf/2023-01617.pdf
+Extraction: Excerpts from the official PDF text on printed pages 9600 and 9659.
+
+Page 9600, effective date:
+This final rule is effective January 1, 2024
+
+Page 9659, 24 CFR § 5.611(a)(3):
+The sum of the following, to the extent the sum exceeds ten percent of annual income:

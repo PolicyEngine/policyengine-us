@@ -9,10 +9,12 @@ class nd_renters_refund_income(Variable):
     definition_period = YEAR
     reference = (
         "https://ndlegis.gov/cencode/t57c02.pdf#page=16",
+        # PDF pages 2, 7 (items 13, 37).
         "https://www.tax.nd.gov/sites/www/files/documents/guidelines/homestead-veterans-renters/credits-for-nd-homeowners-renters-guideline.pdf#page=2",
         # SFN 24777 (10-2025), lines 7 and 8 and the instructions for lines
-        # 4 to 9, PDF pages 1-2.
+        # 4 to 10, PDF pages 1-2.
         "https://www.tax.nd.gov/sites/www/files/documents/forms/homestead-disabled-renters/renters-refund-application.pdf#page=1",
+        "https://www.irs.gov/pub/irs-prior/p502--2025.pdf#page=8",
     )
     defined_for = StateCode.ND
 
@@ -38,12 +40,17 @@ class nd_renters_refund_income(Variable):
         "premiums were already deducted. Premium inputs record the payer, "
         "including family coverage regardless of whom it covers. Under "
         "NDCC 57-02-08.1(5)(c), the formula restores the applicant's "
-        "dependents' payments to a derived subtotal or a supplied subtotal "
-        "identified by itemized_medical_expenses_is_schedule_a. A positive "
-        "applied exclusion alone does not establish that dependent payments "
-        "are omitted. A supplied subtotal defaults to including those payments. "
-        "The itemized_medical_expenses_filer_only input restores dependent-paid "
-        "health premiums when a supplied subtotal excludes those premiums."
+        "dependents' health premiums and the other bills they paid "
+        "(tax_unit_dependent_paid_other_medical_expenses) to a derived "
+        "subtotal or a supplied subtotal identified by "
+        "itemized_medical_expenses_is_schedule_a. "
+        "A positive applied exclusion alone does not establish that dependent "
+        "payments are omitted. A supplied subtotal defaults to including those "
+        "payments. The itemized_medical_expenses_filer_only input also restores "
+        "dependent-paid health premiums when a supplied subtotal excludes "
+        "those premiums. Under NDCC 57-02-08.1(5)(c)-(d), include unreimbursed "
+        "Medicare Part B premiums as medical expenses and count gross Social "
+        "Security benefits, so withheld premiums are deducted only once."
     )
 
     def formula(tax_unit, period, parameters):
@@ -80,7 +87,7 @@ class nd_renters_refund_income(Variable):
         }
         deducted_exclusions = 0
         without_holder = 0
-        for name in p.excluded_deductions:
+        for name in above_the_line(parameters, period, p.excluded_deductions):
             excluded = max_(add(tax_unit, period, [name]), 0)
             if name in holders:
                 deducted_exclusions = deducted_exclusions + min_(
@@ -123,6 +130,12 @@ class nd_renters_refund_income(Variable):
         medical_expenses = (
             tax_unit("itemized_medical_expenses", period) + applied_exclusion
         )
+        # The application instructions say to exclude Medicare from line 10
+        # and line 4 reports Social Security net of Medicare. NDCC
+        # 57-02-08.1(5)(c)-(d) instead counts gross benefits and deducts actual
+        # unreimbursed medical costs; guideline item 13 and Pub. 502 p. 8
+        # include Part B. Keep Part B in both the filer subtotal and the
+        # restored dependent premiums, including direct-pay premiums.
         # NDCC 57-02-08.1(5)(c) includes costs paid by the applicant or their
         # dependents. Restore only payments omitted from the subtotal.
         dependent_premiums = tax_unit.sum(
@@ -139,11 +152,13 @@ class nd_renters_refund_income(Variable):
             tax_unit.simulation, "itemized_medical_expenses", period
         ):
             # A reported exclusion does not establish whether dependent
-            # payments were omitted. Only the actual Schedule A marker
-            # identifies a supplied subtotal that omits all such payments.
+            # payments were omitted. Either marker identifies a supplied
+            # subtotal that omits dependent-paid health premiums.
             schedule_a = tax_unit("itemized_medical_expenses_is_schedule_a", period)
             filer_only = tax_unit("itemized_medical_expenses_filer_only", period)
             dependent_premiums = where(schedule_a | filer_only, dependent_premiums, 0)
+            # Only the Schedule A marker says that the subtotal also omits the
+            # other bills dependents paid.
             dependent_other_expenses = where(schedule_a, dependent_other_expenses, 0)
         medical_expenses = (
             medical_expenses + dependent_premiums + dependent_other_expenses

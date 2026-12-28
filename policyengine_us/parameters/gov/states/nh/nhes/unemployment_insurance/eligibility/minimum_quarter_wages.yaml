@@ -1,0 +1,12 @@
+description: New Hampshire sets this minimum wage amount in each of two calendar quarters for Unemployment Insurance eligibility.
+values:
+  2007-07-01: 1400
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Hampshire UI minimum quarterly wages
+  reference:
+    - title: New Hampshire Revised Statutes Annotated § 282-A:25
+      href: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-25.htm
+    - title: NH Employment Security, Unemployment Eligibility
+      href: https://www.nhes.nh.gov/individuals/unemployment-eligibility

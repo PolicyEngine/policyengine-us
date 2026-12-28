@@ -395,15 +395,14 @@ def _nj_simulation(members, reference_system):
     ]
 )
 @given(members=nj_units)
-def test_nj_counts_the_filers_paid_costs(reference_system, members):
+def test_nj_excludes_dependents_own_premiums_and_deductions(reference_system, members):
     simulation = _nj_simulation(members, reference_system)
     parent_paid = np.array([parent_premiums for parent_premiums, _ in members])
     other = np.array([sum(person["other"] for person in unit) for _, unit in members])
     nj_deduction = simulation.calculate("nj_medical_expense_deduction", PERIOD)
 
-    # Worksheet F line 1 counts the parent's premiums and the other bills
-    # assumed paid by the parent. Line 5 uses the parent's own deduction,
-    # which is zero here.
+    # Worksheet F lines 1 and 5 exclude the dependents' own premiums and
+    # their separate deductions.
     # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
     np.testing.assert_array_equal(nj_deduction, parent_paid + other)
 

@@ -205,6 +205,9 @@
     tax_units:
       tax_unit:
         members: [head, spouse]
+        # Gross income is $20,000, below the $29,200 filing level. TAXSIM
+        # computes tax anyway, so the case says that a return is due.
+        md_must_file: true
     spm_units:
       spm_unit:
         members: [head, spouse]
@@ -261,6 +264,9 @@
     tax_units:
       tax_unit:
         members: [head, spouse]
+        # Gross income is $20,000, below the $29,200 filing level. TAXSIM
+        # computes tax anyway, so the case says that a return is due.
+        md_must_file: true
     spm_units:
       spm_unit:
         members: [head, spouse]

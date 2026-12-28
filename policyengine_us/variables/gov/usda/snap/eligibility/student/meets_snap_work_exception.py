@@ -6,7 +6,7 @@ class meets_snap_work_exception(Variable):
     entity = Person
     label = "Meets SNAP student work exception"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/7/2015#e_4"
+    reference = "https://uscode.house.gov/us/usc/t7/s2015/#e-4"
 
     def formula(person, period, parameters):
         # Exception 4: Employed at least 20 hours per week or work-study

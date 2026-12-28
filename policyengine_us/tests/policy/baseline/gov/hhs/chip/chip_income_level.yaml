@@ -1,0 +1,92 @@
+# 42 CFR 457.315(a) gives CHIP the Medicaid MAGI household income. The CHIP
+# level divides it by the poverty guideline for the CHIP household size, which
+# follows the state's CHIP election for a pregnant household member. The 2025
+# guideline is $21,150 for 2 people and $26,650 for 3.
+
+- name: Case 1, a Texas child's CHIP level uses a household of 2 beside a pregnant mother.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 50_000
+        current_pregnancies: 1
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # Mother, both programs: 50,000 / 26,650 = 1.876.
+    # Child, Medicaid: 50,000 / 26,650 = 1.876. Child, CHIP: 50,000 / 21,150 = 2.364.
+    medicaid_income_level: [1.876, 1.876]
+    chip_income_level: [1.876, 2.364]
+  absolute_error_margin: 0.001
+
+- name: Case 2, a West Virginia child's CHIP level uses a household of 3 beside a pregnant mother.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 72_000
+        current_pregnancies: 1
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WV
+  output:
+    # Mother, both programs: 72,000 / 26,650 = 2.702.
+    # Child, Medicaid: 72,000 / 21,150 = 3.404. Child, CHIP: 72,000 / 26,650 = 2.702.
+    medicaid_income_level: [2.702, 3.404]
+    chip_income_level: [2.702, 2.702]
+  absolute_error_margin: 0.001
+
+- name: Case 3, without a pregnancy the CHIP level equals the Medicaid level.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 50_000
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 50,000 / 21,150 = 2.364.
+    medicaid_income_level: [2.364, 2.364]
+    chip_income_level: [2.364, 2.364]
+  absolute_error_margin: 0.001
+
+- name: Case 4, a supplied Medicaid level carries to CHIP when the household sizes match.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 10
+        medicaid_income_level: 2
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    chip_income_level: 2
+  absolute_error_margin: 0.001

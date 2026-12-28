@@ -79,6 +79,10 @@
     people:
       head:
         age: 70
+        # Savings of 2,500,000 at 4% pay the 100,000 of interest and are above
+        # the SSI and Medicare Savings Program resource limits, so the filers
+        # pay their own Part B premiums.
+        bank_account_assets: 2_500_000
         taxable_interest_income: 100_000
         medicare_enrolled: true
         is_tax_unit_head: true
@@ -86,6 +90,7 @@
         ssn_card_type: CITIZEN
       spouse:
         age: 70
+        bank_account_assets: 2_500_000
         taxable_interest_income: 100_000
         medicare_enrolled: true
         is_tax_unit_spouse: true
@@ -357,6 +362,46 @@
     id_health_insurance_premiums_medical_deduction: 0
     id_itemizes: true
     id_health_insurance_premiums_subtraction: 2_000
+
+- name: Claimant medical overlap includes spouse expenses and bills for a dependent
+  # 2025 Form 39R worksheet, PDF page 49, lines 1-8. The filers paid $5,000
+  # of premiums, $2,000 of their own bills and $4,000 for the dependent; the
+  # floor is $6,000. Line 8: min($5,000, $5,000), so no premiums remain.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        health_insurance_premiums: 3_000
+        other_medical_expenses: 1_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        health_insurance_premiums: 2_000
+        other_medical_expenses: 1_000
+        is_tax_unit_spouse: true
+      dependent:
+        age: 20
+        health_insurance_premiums: 500
+        other_medical_expenses: 4_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, dependent]
+        adjusted_gross_income: 80_000
+        standard_deduction: 31_500
+        id_itemized_deductions: 40_000
+    households:
+      household:
+        members: [head, spouse, dependent]
+        state_code: ID
+  output:
+    # Federal: the filers' 5,000 of premiums and every member's 6,000 of
+    # other costs, less the 6,000 floor; not the dependent's own 500.
+    medical_expense_deduction: 5_000
+    id_health_insurance_premiums_medical_deduction: 5_000
+    id_itemizes: true
+    id_health_insurance_premiums_subtraction: 0
 
 - name: Claimant medical overlap counts bills for a dependent but not the dependent's own premiums
   # 2025 Form 39R worksheet, PDF page 49, lines 1-8: lines 1-6 take the
@@ -726,7 +771,6 @@
     self_employed_health_insurance_ald: 1_000
     adjusted_gross_income: 30_000
     itemized_medical_expenses: 5_500
-    itemized_medical_expenses_applied_exclusion: 1_000
     standard_deduction: 15_750
     id_itemized_deductions: 20_000
   output:
