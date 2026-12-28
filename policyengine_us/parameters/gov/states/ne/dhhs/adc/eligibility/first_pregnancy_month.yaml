@@ -1,12 +1,16 @@
 description: Nebraska considers a pregnant person eligible through the unborn child starting in this month of pregnancy under the Aid to Dependent Children program.
 values:
   2015-07-01: 7
+  # The 2017 definition includes the expected birth month and three prior months.
+  2017-01-01: 6
 metadata:
   unit: month
   period: month
   label: Nebraska ADC first qualifying pregnancy month
   reference:
-    - title: Neb. Rev. Stat. 43-504(2)
+    - title: Neb. Rev. Stat. 43-504(2)(a)
       href: https://nebraskalegislature.gov/laws/statutes.php?statute=43-504
+    - title: 468 NAC 1-002.46 (2017)
+      href: https://dhhs.ne.gov/Documents/Title-468-Complete.pdf
     - title: 468 NAC 2-007.10(1)
       href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%202%20%2808-29-2022%29.pdf#page=6

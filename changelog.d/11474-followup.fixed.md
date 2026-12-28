@@ -1,0 +1,1 @@
+Nebraska ADC now covers the expected birth month and the three preceding months (pregnancy months six through nine) from 2017. In 2026, a single pregnant adult with no income receives $1,599.40 instead of $1,199.55, an increase of $399.85. The grant still excludes the unborn child. Counting the child would raise the four-month total to $1,973.40, another $374.
