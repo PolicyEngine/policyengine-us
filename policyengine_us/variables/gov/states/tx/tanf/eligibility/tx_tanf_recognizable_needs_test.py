@@ -8,7 +8,9 @@ def passes_part_a(spm_unit, period, recognizable_needs):
     Part A of the recognizable needs test is in the Texas Works Handbook
     (A-1341 and A-1425.2) and on Form H1101, step 4: earnings after the work
     expense, less 1/3, less dependent care, plus unearned income. Income equal
-    to the recognizable needs amount leaves no unmet need.
+    to 25% of budgetary needs leaves no unmet need. C-111 prints that amount in
+    whole dollars, and income above the printed amount doesn't pass either: $231
+    for two parents and two children, where 25% is $231.25.
     """
     # Honor supplied values along the countable-income calculation.
     supplied_countable_income = any(
@@ -30,9 +32,13 @@ def passes_part_a(spm_unit, period, recognizable_needs):
         unearned_income = spm_unit("tx_tanf_countable_unearned_income", period)
         income = max_(earned_income - dependent_care, 0) + unearned_income
     # Each part is stored in single precision. Adding them can put income of
-    # exactly the limit up to two storage steps of the largest part below it.
+    # exactly a limit up to two storage steps of the largest part off it.
     largest = max_(recognizable_needs, earned_income).astype(np.float32)
-    return income < recognizable_needs - 2 * np.spacing(largest).astype(float)
+    tolerance = 2 * np.spacing(largest).astype(float)
+    printed_amount = np.floor(recognizable_needs + 0.5)
+    return (income < recognizable_needs - tolerance) & (
+        income <= printed_amount + tolerance
+    )
 
 
 class tx_tanf_recognizable_needs_test(Variable):

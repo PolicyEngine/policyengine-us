@@ -20,5 +20,11 @@ class tx_tanf_part_a_earned_income_after_disregard_person(Variable):
     def formula_2015_10_01(person, period, parameters):
         p = parameters(period).gov.states.tx.tanf.income
         earnings = person("tx_tanf_gross_earned_income", period)
+        # Core divides yearly earnings by 12 in single precision. Restore the
+        # yearly cents only when they reproduce the monthly amount, and take
+        # the deductions in double precision.
+        yearly = np.round(earnings.astype(float) * MONTHS_IN_YEAR, 2)
+        monthly = yearly.astype(earnings.dtype) / MONTHS_IN_YEAR
+        earnings = where(monthly == earnings, yearly / MONTHS_IN_YEAR, earnings)
         after_work_expense = max_(earnings - p.deductions.work_expense, 0)
         return after_work_expense * (1 - p.disregards.part_a_applicant_fraction)
