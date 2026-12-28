@@ -1,0 +1,1 @@
+Iowa Child Care Assistance now uses completed ages for children's earnings, counts the correct family and income limits for teen parents, and updates poverty limits in July. Families can report weekly half days of in-home care when schedules differ, raising annual aid from $3,770 to $11,310 for three children each in care on a separate day.
