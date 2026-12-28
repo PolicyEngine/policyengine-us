@@ -234,7 +234,7 @@ def pro_forma_federal_eitc(tax_unit, federal, period, branch_name, eligible, cha
 
 
 def eitc_filing_status_eligible(
-    tax_unit, period, parameters, separate_filer_eligible=None
+    tax_unit, period, parameters, separate_filer_eligible=None, *, filing_status=None
 ):
     """Apply IRC 32(d), optionally using a state's frozen exception switch.
 
@@ -251,7 +251,8 @@ def eitc_filing_status_eligible(
         separate_filer_eligible = parameters(
             period
         ).gov.irs.credits.eitc.eligibility.separate_filer
-    filing_status = tax_unit("filing_status", period)
+    if filing_status is None:
+        filing_status = tax_unit("filing_status", period)
     statuses = filing_status.possible_values
     separate = filing_status == statuses.SEPARATE
     if not separate_filer_eligible:

@@ -28,7 +28,6 @@
   output:
     ca_exemptions: 444
 
-
 - name: Earns less than phase out, married, 1 dependents, not senior or blind
   period: 2021
   input:
@@ -446,6 +445,19 @@
 # FTB's 2025 Form 540 booklet, p. 14, gives the prior-year AGI starts and a
 # $6 reduction per credit in each phase-out increment. The 2026 starts use
 # FTB's October 2026 inflation factor of 1.034, rounded to whole dollars.
+
+# Line 32: $153 - $6 × ceil(($253,703 - $252,203) / $1,250) = $141.
+- name: Separate California RDP uses pro forma AGI and separate increments on line 32
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    filing_status: SINGLE
+    ca_separate_return: PARTNER_TAKES_STANDARD
+    adjusted_gross_income: 252_203
+    ca_federal_agi_adjustment: 1_500
+  output:
+    ca_exemptions: 141
 
 - name: 2026 single filer keeps the full credit at the projected phase-out start
   period: 2026
