@@ -1,0 +1,355 @@
+# Small payment adjustment near 5 dollars (34 CFR 685.209(g)(1)(iii)):
+#   calculated or prorated monthly payment < 5 -> 0;
+#   5 <= payment < 10 -> 10;
+#   payment >= 10 -> rounded to the cent (at most the Direct Loan balance).
+# 48-state poverty guidelines:
+#   2022: 13,590 + 4,720 per additional person (18,310 for two).
+#   2026: 15,960 + 5,680 per additional person (21,640 for two).
+
+- name: Case 1, 2022 joint filers with 35,268 dollars of wages pay zero when the prorated Pay As You Earn payment is just below 5 dollars.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 35_268
+        federal_student_loan_balance: 7_560
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 35
+        employment_income: 0
+        federal_student_loan_balance: 90_758
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 1.5 x 18,310 = 27,465; discretionary income = 35,268 - 27,465 = 7,803,
+    # or 650.25 per month. 10% x 650.25 = 65.025, below each spouse's 10-year
+    # standard payment at 6% (83.93 on 7,560 and 1,007.60 on 90,758).
+    # Combined balance = 7,560 + 90,758 = 98,318.
+    # Spouse 1: 65.025 x 7,560 / 98,318 = 491,589 / 98,318 = 4.9999898 < 5 -> 0.
+    # Spouse 2: 65.025 x 90,758 / 98,318 = 5,901,538.95 / 98,318 = 60.02501 -> 60.03.
+    pay_as_you_earn_payment: [0, 60.03]
+
+- name: Case 2, the same 2022 couple with one dollar more of wages pays 10 dollars under Pay As You Earn.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 35_269
+        federal_student_loan_balance: 7_560
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 35
+        employment_income: 0
+        federal_student_loan_balance: 90_758
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 35,269 - 27,465 = 7,804; 10% x 7,804 / 12 = 65.0333 < 83.93.
+    # Spouse 1: (7,804 / 120) x 7,560 / 98,318 = 491,652 / 98,318 = 5.0006306,
+    # which is at least 5 and under 10, so 10 (685.209(g)(1)(iii)(B)).
+    # Spouse 2: (7,804 / 120) x 90,758 / 98,318 = 60.03270 -> 60.03.
+    pay_as_you_earn_payment: [10, 60.03]
+
+- name: Case 3, Pay As You Earn payment just below 5 dollars in 2026 becomes zero.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 40_263
+        federal_student_loan_balance: 7_560
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 35
+        employment_income: 0
+        federal_student_loan_balance: 90_758
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 1.5 x 21,640 = 32,460; 40,263 - 32,460 = 7,803; 10% x 7,803 / 12 = 65.025.
+    # Spouse 1: 65.025 x 7,560 / 98,318 = 491,589 / 98,318 = 4.9999898 < 5 -> 0.
+    # Spouse 2: 65.025 x 90,758 / 98,318 = 60.02501 -> 60.03.
+    pay_as_you_earn_payment: [0, 60.03]
+
+- name: Case 4, Pay As You Earn payment just above 5 dollars in 2026 rises to 10 dollars.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 40_264
+        federal_student_loan_balance: 7_560
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 35
+        employment_income: 0
+        federal_student_loan_balance: 90_758
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 40,264 - 32,460 = 7,804; (7,804 / 120) x 7,560 / 98,318 = 491,652 / 98,318
+    # = 5.0006306 -> 10; spouse 2: (7,804 / 120) x 90,758 / 98,318 = 60.03270 -> 60.03.
+    pay_as_you_earn_payment: [10, 60.03]
+
+- name: Case 5, SAVE payment just below 5 dollars becomes zero.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 64_296
+        federal_student_loan_balance: 7_560
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 35
+        employment_income: 0
+        federal_student_loan_balance: 90_758
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 2.25 x 21,640 = 48,690; 64,296 - 48,690 = 15,606, or 1,300.50 per month.
+    # Undergraduate rate 5% x 1,300.50 = 65.025.
+    # Spouse 1: 65.025 x 7,560 / 98,318 = 491,589 / 98,318 = 4.9999898 < 5 -> 0.
+    # Spouse 2: 65.025 x 90,758 / 98,318 = 60.02501 -> 60.03.
+    save_plan_payment: [0, 60.03]
+
+- name: Case 6, SAVE payment just above 5 dollars rises to 10 dollars.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 64_297
+        federal_student_loan_balance: 7_560
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 35
+        employment_income: 0
+        federal_student_loan_balance: 90_758
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 64,297 - 48,690 = 15,607; (15,607 / 240) x 7,560 / 98,318
+    # = 491,620.5 / 98,318 = 5.0003102 -> 10.
+    # Spouse 2: (15,607 / 240) x 90,758 / 98,318 = 60.02886 -> 60.03.
+    save_plan_payment: [10, 60.03]
+
+- name: Case 7, Income-Based Repayment payment just below 5 dollars becomes zero.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 37_662
+        federal_student_loan_balance: 7_560
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 35
+        employment_income: 0
+        federal_student_loan_balance: 90_758
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 1.5 x 21,640 = 32,460; 37,662 - 32,460 = 5,202, or 433.50 per month.
+    # Non-new-borrower rate 15% x 433.50 = 65.025 < 83.93.
+    # Spouse 1: 65.025 x 7,560 / 98,318 = 491,589 / 98,318 = 4.9999898 < 5 -> 0.
+    # Spouse 2: 65.025 x 90,758 / 98,318 = 60.02501 -> 60.03.
+    income_based_repayment_payment: [0, 60.03]
+
+- name: Case 8, Income-Based Repayment payment just above 5 dollars rises to 10 dollars.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 37_663
+        federal_student_loan_balance: 7_560
+        federal_student_loan_interest_rate: 0.06
+      person2:
+        age: 35
+        employment_income: 0
+        federal_student_loan_balance: 90_758
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 37,663 - 32,460 = 5,203; 15% x 5,203 / 12 = 65.0375 < 83.93.
+    # Spouse 1: 65.0375 x 7,560 / 98,318 = 491,683.5 / 98,318 = 5.0009510 -> 10.
+    # Spouse 2: 65.0375 x 90,758 / 98,318 = 60.03655 -> 60.04.
+    income_based_repayment_payment: [10, 60.04]
+
+- name: Case 9, a calculated payment of exactly 5 dollars rises to 10 dollars.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 24_340
+        federal_student_loan_balance: 30_000
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # 1.5 x 15,960 = 23,940; 24,340 - 23,940 = 400.
+    # IBR: 15% x 400 / 12 = 5.00 exactly (< 333.06 standard cap), which is
+    # equal to 5 and less than 10, so 10 (685.209(g)(1)(iii)(B)).
+    income_based_repayment_payment: 10
+    # PAYE: 10% x 400 / 12 = 3.3333 < 5 -> 0 (685.209(g)(1)(iii)(A)).
+    pay_as_you_earn_payment: 0
+
+- name: Case 10, a single borrower far above 10 dollars keeps their calculated payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 46_000
+        federal_student_loan_balance: 30_000
+        federal_student_loan_interest_rate: 0.06
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # 10-year standard payment on 30,000 at 6% is 333.06.
+    # PAYE: 10% x (46,000 - 1.5 x 15,960) / 12 = 10% x 22,060 / 12 = 183.83.
+    pay_as_you_earn_payment: 183.83
+    # IBR: 15% x 22,060 / 12 = 275.75.
+    income_based_repayment_payment: 275.75
+    # SAVE: 5% x (46,000 - 2.25 x 15,960) / 12 = 5% x 10,090 / 12 = 42.04.
+    save_plan_payment: 42.04
+
+- name: Case 11, two unrelated families in one run calculate independently.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse1:
+        age: 35
+        employment_income: 35_268
+        federal_student_loan_balance: 7_560
+        federal_student_loan_interest_rate: 0.06
+      spouse2:
+        age: 35
+        employment_income: 0
+        federal_student_loan_balance: 90_758
+        federal_student_loan_interest_rate: 0.06
+      single_borrower:
+        age: 30
+        employment_income: 20_986
+        federal_student_loan_balance: 20_000
+        federal_student_loan_interest_rate: 0.06
+    marital_units:
+      marital_unit1:
+        members: [spouse1, spouse2]
+      marital_unit2:
+        members: [single_borrower]
+    families:
+      family1:
+        members: [spouse1, spouse2]
+      family2:
+        members: [single_borrower]
+    spm_units:
+      spm_unit1:
+        members: [spouse1, spouse2]
+      spm_unit2:
+        members: [single_borrower]
+    tax_units:
+      tax_unit1:
+        members: [spouse1, spouse2]
+        filing_status: JOINT
+      tax_unit2:
+        members: [single_borrower]
+        filing_status: SINGLE
+    households:
+      household1:
+        members: [spouse1, spouse2]
+        state_code: TX
+      household2:
+        members: [single_borrower]
+        state_code: OH
+  output:
+    # Family 1 (2022 2-person guideline 18,310): 10% x (35,268 - 27,465) / 12
+    # = 65.025; prorated by 7,560 / 98,318 = 4.9999898 < 5 -> 0, and by
+    # 90,758 / 98,318 = 60.02501 -> 60.03.
+    # Family 2 (2022 1-person guideline 13,590; 1.5 x 13,590 = 20,385):
+    # 10% x (20,986 - 20,385) / 12 = 10% x 601 / 12 = 5.00833 (< 222.04 cap),
+    # which is at least 5 and under 10, so 10.
+    pay_as_you_earn_payment: [0, 60.03, 10]
