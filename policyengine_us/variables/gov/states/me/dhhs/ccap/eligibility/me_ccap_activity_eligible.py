@@ -17,4 +17,11 @@ class me_ccap_activity_eligible(Variable):
         is_student = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
         individually_eligible = is_employed | is_student | is_disabled
-        return spm_unit.sum(is_head_or_spouse & ~individually_eligible) == 0
+        family_adult = is_head_or_spouse & person("me_ccap_family_member", period)
+        # Guardians and foster parents still have to meet the activity test.
+        return where(
+            spm_unit.any(family_adult),
+            ~spm_unit.any(family_adult & ~individually_eligible),
+            spm_unit.any(is_head_or_spouse)
+            & ~spm_unit.any(is_head_or_spouse & ~individually_eligible),
+        )
