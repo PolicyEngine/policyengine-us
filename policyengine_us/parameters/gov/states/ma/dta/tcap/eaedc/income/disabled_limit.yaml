@@ -1,11 +1,13 @@
-description: Massachusetts limits the Emergency Aid to the Elderly, Disabled and Children program to filers with disabled dependents with income below this limit. 
+description: Massachusetts allows a person receiving care to have up to this amount of monthly countable income for the caregiver to qualify for the Emergency Aid to the Elderly, Disabled and Children program.
 values:
   2021-01-01: 1_500
 
 metadata:
   unit: currency-USD
   period: month
-  label: Massachusetts EAEDC disabled income limit 
+  label: Massachusetts EAEDC care recipient income limit
   reference:
-    - title: 106 CMR, § 704.340 Eligibility Test for an EAEDC Person Caring for a Disabled Person
-      href: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-340
+    - title: 106 CMR 704.340 - Eligibility Test for an EAEDC Person Caring for a Disabled Person
+      href: https://www.mass.gov/doc/106-cmr-704-transitional-cash-assistance-program-financial-eligibility/download#page=26
+    - title: Massachusetts DTA Online Guide - Caring for the Disabled, Financial Requirements
+      href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/EAEDC/Categorical_Req/Care_DisabledOvw.htm

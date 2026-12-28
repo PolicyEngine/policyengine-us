@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc.eligibility.non_financial.ma_eaedc_individual_applicant import (
+    individual_applicants,
+)
 
 
 class ma_eaedc_immigration_status_eligible(Variable):
@@ -6,7 +9,7 @@ class ma_eaedc_immigration_status_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for the Massachusetts EAEDC based on immigration status"
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-440"
+    reference = "https://www.mass.gov/doc/106-cmr-703-transitional-cash-assistance-program-nonfinancial-eligibility/download#page=53"
     defined_for = StateCode.MA
 
     def formula(spm_unit, period, parameters):
@@ -16,4 +19,10 @@ class ma_eaedc_immigration_status_eligible(Variable):
         is_undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
         )
-        return spm_unit.any(head_or_spouse & ~is_undocumented)
+        applicant = individual_applicants(person, period)
+        eligible_applicant = person("ma_eaedc_individual_applicant", period)
+        return where(
+            spm_unit.any(applicant),
+            spm_unit.any(eligible_applicant),
+            spm_unit.any(head_or_spouse & ~is_undocumented),
+        )
