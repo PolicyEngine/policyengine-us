@@ -37,6 +37,7 @@
         employment_income_before_lsr: {"2026": 3_600}
       child:
         age: 5
+        is_citizen_or_legal_immigrant: true
     spm_units:
       unit:
         members: [parent, child]
@@ -77,15 +78,15 @@
   input:
     people:
       p1: {is_citizen_or_legal_immigrant: false}
-      p2: {}
-      p3: {}
-      p4: {}
-      p5: {}
-      p6: {}
-      p7: {}
-      p8: {}
-      p9: {}
-      p10: {}
+      p2: {is_citizen_or_legal_immigrant: true}
+      p3: {is_citizen_or_legal_immigrant: true}
+      p4: {is_citizen_or_legal_immigrant: true}
+      p5: {is_citizen_or_legal_immigrant: true}
+      p6: {is_citizen_or_legal_immigrant: true}
+      p7: {is_citizen_or_legal_immigrant: true}
+      p8: {is_citizen_or_legal_immigrant: true}
+      p9: {is_citizen_or_legal_immigrant: true}
+      p10: {is_citizen_or_legal_immigrant: true}
     spm_units:
       unit:
         members: [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10]
@@ -139,3 +140,30 @@
         state_code: {"2015": NV}
   output:
     nv_tanf_standard_unit_size: {2015-04: 2, 2015-05: 1}
+
+- name: Homes in Nevada and in another state in one calculation
+  period: 2026-01
+  input:
+    people:
+      nv_parent:
+        age: 25
+      nv_child:
+        age: 5
+      ca_parent:
+        age: 25
+    spm_units:
+      nv_unit:
+        members: [nv_parent, nv_child]
+      ca_unit:
+        members: [ca_parent]
+    households:
+      nv_home:
+        members: [nv_parent, nv_child]
+        state_code: NV
+      ca_home:
+        members: [ca_parent]
+        state_code: CA
+  output:
+    nv_tanf_need_standard: [1_322, 0]
+    nv_tanf_payment_standard: [320, 0]
+    nv_tanf: [320, 0]

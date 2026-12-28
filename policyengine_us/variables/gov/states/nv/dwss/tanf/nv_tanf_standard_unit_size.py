@@ -11,7 +11,8 @@ class nv_tanf_standard_unit_size(Variable):
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-a_1000.pdf#page=2",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3",
     )
-    defined_for = StateCode.NV
+    # No defined_for: it would give units in other states a size of zero, and the
+    # standards tables, which are read for every unit, start at size one.
 
     def formula(spm_unit, period, parameters):
         return spm_unit("spm_unit_size", period.this_year)
