@@ -193,6 +193,13 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # be a relative too, no grant is nearer to the law once the unit without the
         # first relative would get less than that relative adds.
         unit_size = home.sum(~outside)
+        # By law an adult who claims only an unrelated child isn't in this unit. If only
+        # that adult's income matters, everybody together is nearer to the law once it is
+        # above the middle of the two payments, less the payment without that adult.
+        claims_other = unknown & head_or_spouse & person.tax_unit.any(gac_child)
+        both_payments = payment(home.sum(~gac_child)) + payment(unit_size)
+        nearer_above = both_payments / 2 - payment(home.sum(~outside & ~unknown))
+        matters = matters & (receives_ssi | ~claims_other | (income > nearer_above))
         added = payment(unit_size) - payment(unit_size - 1)
         left = payment(unit_size - 1) - home.sum(income * ~outside)
         savings_count = (

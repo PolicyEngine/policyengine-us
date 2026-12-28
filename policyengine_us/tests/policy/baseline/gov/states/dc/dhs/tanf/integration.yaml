@@ -1887,3 +1887,78 @@
     # With the benefits it is the lawful amount: 803 * 0.94 * 9 + 803 * 0.75 * 3 = $8,600.13.
     # Without them 983 * 0.75 * 12 = $8,847, which is $246.87 too much.
     dc_tanf: [8_600.13, 8_847]
+
+- name: Case 49, small income of an adult who claims only an unrelated child, and nothing says who is a parent.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi_1: {age: {2026: 61}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      other_adult_1: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_932}}
+      unrelated_child_1: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      parent_on_ssi_2: {age: {2026: 61}, ssi: {2026: 9_600}, own_children_in_household: {2026: 0}}
+      child_2: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 0}}
+      other_adult_2: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_932}, own_children_in_household: {2026: 0}}
+      unrelated_child_2: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}, own_children_in_household: {2026: 0}}
+      parent_on_ssi_3: {age: {2026: 61}, ssi: {2026: 9_600}}
+      child_3: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      other_adult_3: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 4_464}}
+      unrelated_child_3: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      parent_on_ssi_4: {age: {2026: 61}, ssi: {2026: 9_600}}
+      child_4: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      other_adult_4: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 4_476}}
+      unrelated_child_4: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      parent_on_ssi_5: {age: {2026: 61}, ssi: {2026: 9_600}}
+      child_5: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      other_adult_5: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, veterans_benefits: {2026: 1_200}}
+      unrelated_child_5: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      parent_on_ssi_6: {age: {2026: 61}, ssi: {2026: 9_600}}
+      parent_6: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      child_6: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      other_adult_6: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_088}}
+      unrelated_child_6: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      parent_on_ssi_7: {age: {2026: 61}, ssi: {2026: 9_600}}
+      parent_7: {age: {2026: 40}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}}
+      child_7: {age: {2026: 12}, is_tax_unit_dependent: {2026: true}}
+      other_adult_7: {age: {2026: 35}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 5_100}}
+      unrelated_child_7: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    spm_units:
+      unit: {members: [parent_on_ssi_1, child_1, other_adult_1, unrelated_child_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [parent_on_ssi_2, child_2, other_adult_2, unrelated_child_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_on_ssi_3, child_3, other_adult_3, unrelated_child_3], is_tanf_enrolled: {2026-09: false}}
+      unit_4: {members: [parent_on_ssi_4, child_4, other_adult_4, unrelated_child_4], is_tanf_enrolled: {2026-09: false}}
+      unit_5: {members: [parent_on_ssi_5, child_5, other_adult_5, unrelated_child_5], is_tanf_enrolled: {2026-09: false}}
+      unit_6: {members: [parent_on_ssi_6, parent_6, child_6, other_adult_6, unrelated_child_6], is_tanf_enrolled: {2026-09: false}}
+      unit_7: {members: [parent_on_ssi_7, parent_7, child_7, other_adult_7, unrelated_child_7], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi_1, child_1]}
+      tax_unit_2: {members: [other_adult_1, unrelated_child_1]}
+      tax_unit_3: {members: [parent_on_ssi_2, child_2]}
+      tax_unit_4: {members: [other_adult_2, unrelated_child_2]}
+      tax_unit_5: {members: [parent_on_ssi_3, child_3]}
+      tax_unit_6: {members: [other_adult_3, unrelated_child_3]}
+      tax_unit_7: {members: [parent_on_ssi_4, child_4]}
+      tax_unit_8: {members: [other_adult_4, unrelated_child_4]}
+      tax_unit_9: {members: [parent_on_ssi_5, child_5]}
+      tax_unit_10: {members: [other_adult_5, unrelated_child_5]}
+      tax_unit_11: {members: [parent_on_ssi_6, parent_6, child_6]}
+      tax_unit_12: {members: [other_adult_6, unrelated_child_6]}
+      tax_unit_13: {members: [parent_on_ssi_7, parent_7, child_7]}
+      tax_unit_14: {members: [other_adult_7, unrelated_child_7]}
+    households:
+      home: {members: [parent_on_ssi_1, child_1, other_adult_1, unrelated_child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_on_ssi_2, child_2, other_adult_2, unrelated_child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_on_ssi_3, child_3, other_adult_3, unrelated_child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_on_ssi_4, child_4, other_adult_4, unrelated_child_4], state_code: {2026: DC}}
+      home_5: {members: [parent_on_ssi_5, child_5, other_adult_5, unrelated_child_5], state_code: {2026: DC}}
+      home_6: {members: [parent_on_ssi_6, parent_6, child_6, other_adult_6, unrelated_child_6], state_code: {2026: DC}}
+      home_7: {members: [parent_on_ssi_7, parent_7, child_7, other_adult_7, unrelated_child_7], state_code: {2026: DC}}
+  output:
+    # By law that adult is not in the unit, and the child alone gets $504. If the adult is the other parent,
+    # both get $629 less the countable income. With $161 of wages $1 counts. The parent on SSI stays out:
+    # 629 - 1 = $628, and not 803 - 1 = $802. Zeros for everybody are no answer. The larger unit is nearer
+    # to $504 above (803 + 629) / 2 - 504 = $212 of countable income: with $372 of wages it is 629 - 212 =
+    # $417, with $373 it is 803 - 213 = $590. Benefits of $100 count in full: $529. With a second parent
+    # at home the point is (983 + 803) / 2 - 629 = $264: 803 - 264 = $539, and 983 - 265 = $718.
+    dc_tanf: [628, 628, 417, 590, 529, 539, 718]
