@@ -21,8 +21,11 @@ def counts_partly_named_child(person, period, covered):
     have room for another parent, and everyone without ids on another return
     who is young enough to be their child, such as a grown child.
     """
-    named_parents = (person("parent_1_id", period) != 0).astype(int) + (
-        person("parent_2_id", period) != 0
+    parent_1 = person("parent_1_id", period)
+    parent_2 = person("parent_2_id", period)
+    # A second id that repeats the first names no second parent.
+    named_parents = (parent_1 != 0).astype(int) + (
+        (parent_2 != 0) & (parent_2 != parent_1)
     )
     partly_named = covered & (named_parents == 1)
     elsewhere = person.household.sum(partly_named) > person.tax_unit.sum(partly_named)

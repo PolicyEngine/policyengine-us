@@ -413,3 +413,26 @@
       second_household: {<<: *multigenerational, state_code: MT}
   output:
     is_parent_for_medicaid_nfc: [true, false, true, false, false, false, true, false]
+
+# An id entered twice names one parent, as everywhere else in the model.
+- name: A child on the parent's own return who enters the same id twice is the one that the count means.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: {<<: *parent_a, own_children_in_household: 1}
+      child_13: {<<: *child_13, parent_1_id: 9, parent_2_id: 9}
+      parent_b: *parent_b
+      child_10: *child_10
+  output: *only_parent_b
+
+- name: An eligible child who enters the other parent's id twice names only that parent.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      parent_b: *parent_b
+      child_10: {<<: *child_10, parent_2_id: 2}
+  output: *both_parents
