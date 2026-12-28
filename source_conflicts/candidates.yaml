@@ -4310,6 +4310,49 @@ candidates:
   state: ruled
   note: The Code controls at equality. The plan lists the FY 2026 figure of $4,500 and then says
     "These amounts are updated annually". That figure does not conflict with the Code or fix the FY 2027 amount.
+- id: us-dc:wagering-losses-itemized-limitation-exclusion
+  program: income-tax
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Does DC exclude wagering losses from its itemized deduction reduction when Calculation F omits Schedule A line 16?
+  sources:
+  - kind: statute
+    citation: Former D.C. Code § 47-1803.03(b-4)(2)(B)(iii)
+    url: https://raw.githubusercontent.com/DCCouncil/law-xml-codified/638b894e762b526f7c7f34f1fa859557654e366d/us/dc/council/code/titles/47/sections/47-1803.03.xml
+  - kind: statute
+    citation: D.C. Code § 47-1803.04(c)(2)(B)(ii)(III)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.04#(c)(2)(B)(ii)(III)
+  - kind: instructions
+    citation: 2021 D-40 booklet, Calculation F, PDF page 18, line g
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=18
+  - kind: instructions
+    citation: 2022 D-40 booklet, Calculation F, PDF page 17, line g
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=17
+  - kind: instructions
+    citation: 2023 D-40 booklet, Calculation F, PDF page 17, line g
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2023_D40_Book_Final_041124.pdf#page=17
+  - kind: instructions
+    citation: 2024 D-40 booklet, Calculation F, PDF page 17, line g
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_062325.pdf#page=17
+  - kind: instructions
+    citation: 2025 D-40 booklet, Calculation F, PDF page 20, lines g–n
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=20
+  - kind: instructions
+    citation: 2025 Schedule A instructions, PDF page 11, line 16
+    url: https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=11
+  readings:
+    statute: DC excludes deductible wagering losses under IRC § 165(d) from its 5% reduction.
+    other: Calculation F protects Schedule A lines 4, 9 and 15. A literal reading reduces wagering losses on line 16.
+  example: A single filer with $210,000 of DC AGI and $20,000 of wagering losses as the only deduction retains $20,000 under the statute. The worksheet reduces this to $19,500.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_itemized_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11292
+  state: ruled
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
@@ -6581,6 +6624,60 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows state rules; verify their effective text throughout the historical periods.
+- id: us-hi:child-care-subsidy-poverty-waiver
+  program: child-care-subsidies
+  years:
+    from: 2025
+    to: 2027
+    type: federal-fiscal
+  question: Does the poverty waiver apply above the Exhibit II zero-fee band?
+  sources:
+  - kind: regulation
+    citation: HAR 17-798.3-14 and Exhibit II, PDF pp. 35 and 73
+    url: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=35
+  - kind: plan
+    citation: Hawaii FFY 2025–2027 CCDF State Plan, sliding fee table and section 3.3.1, pp. 37 and 39
+    url: https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf#page=37
+  readings:
+    statute: Exhibit II ends the zero-fee band for two at $1,621. The plan table first charges a fee at $1,622.
+    other: Section 3.3.1 waives the fee for families at or below 100% of the federal poverty level.
+  example: A family of two with $1,880 monthly income in 2025 owes $37.60 at the 2% tier or nothing under the waiver.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/hi/bessd/ccap/copay/hi_ccap_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11603
+  state: unreviewed
+  note: Apply the waiver after selecting the printed tier. Exhibit II labels the zero-fee column 0-100% FPG.
+- id: us-hi:child-care-subsidy-initial-income-limit
+  program: child-care-subsidies
+  years:
+    from: 2025
+    to: 2027
+    type: federal-fiscal
+  question: Which initial monthly income limits apply to Hawaii's Child Care Subsidy?
+  sources:
+  - kind: regulation
+    citation: HAR 17-798.3-9(b)(1) and Exhibit II, PDF pp. 19 and 73
+    url: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=19
+  - kind: plan
+    citation: Hawaii FFY 2025–2027 CCDF State Plan, sections 2.2.4 and 3.1.1–3.1.2, pp. 20 and 36–37
+    url: https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf#page=20
+  - kind: instructions
+    citation: Hawaii DHS Child Care Gross Income Eligibility Limits and Sliding Fee Scale, p. 1
+    url: https://humanservices.hawaii.gov/bessd/files/2021/09/Child-Care-Gross-Income-Eligibility-Limits-and-Sliding-Fee-Scale.pdf
+  readings:
+    statute: The regulation directs DHS to use the income limits in Exhibit II, including $4,749 for a family of two.
+    other: The plan's initial eligibility table on p. 20 lists $5,021 for a family of two.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/bessd/ccap/eligibility/hi_ccap_income_eligible.py
+    - policyengine_us/parameters/gov/states/hi/bessd/ccap/exhibit_ii.yaml
+    prs: []
+  state: ruled
+  note: The plan's p. 37 eligibility endpoint and the DHS chart both list $4,749 for a family of two.
 - id: us-hi:snap-ineligible-noncitizen-income
   program: snap
   years:
@@ -39860,9 +39957,16 @@ candidates:
   - kind: manual
     citation: Illinois DHS WAG 25-03-05, TANF Table of Monthly Allowances (effective October 1, 2026)
     url: https://www.dhs.state.il.us/page.aspx?item=12673
+  - kind: instructions
+    citation: IDHS MR 26.25, New Payment Levels
+    url: https://www.dhs.state.il.us/page.aspx?item=177396
+  - kind: manual
+    citation: IDHS WAG 25-03-02 (3), TANF Payment Levels
+    url: https://www.dhs.state.il.us/page.aspx?item=138862
   readings:
     regulation: 75% of the FY2027 four-person adult-and-child level ($963) rounded to the nearest dollar is $722.
     other: WAG 25-03-05 prints $702 for a four-child child-only unit, $2 below the FY2026 level of $704 and $20 below 75% of $963.
+    release: MR 26.25 and WAG 25-03-02 (3) publish $722, consistent with 75% of the $963 adult-and-child level rounded to the nearest dollar.
   example: In October 2026 a four-child child-only Illinois TANF unit with no countable income receives $702 under WAG 25-03-05 and $722 under the 75% formula.
   pe_us:
     follows: conflicting-source
