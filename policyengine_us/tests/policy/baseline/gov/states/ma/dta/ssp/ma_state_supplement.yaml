@@ -440,3 +440,100 @@
     households:
       home: {members: [claimant], state_code: MA, ma_state_living_arrangement: MEDICAID_FACILITY}
   output: {ma_state_supplement: 0}
+
+# The student wife's January exclusion is $2,410, once for the couple (POMS
+# SI 00820.510 E.2). ($84,839.52 / 12 - $2,410 - $85) / 2 = $2,287.48, which
+# equals $1,491 + 2 * $398.24, so no supplement is left.
+- name: A blind student couple receives zero at exact exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: &student_couple
+    people:
+      husband: {age: 45, is_blind: true, is_tax_unit_head: true}
+      wife: &student_wife
+        age: 20
+        is_blind: true
+        is_full_time_student: true
+        is_tax_unit_spouse: true
+        employment_income: {2026: 84_839.52}
+    households:
+      household: {members: [husband, wife], state_code: MA}
+  output: {ma_state_supplement: [0, 0]}
+
+# One annual cent less leaves $0.01 / 24 for the couple, so each gets $1.
+- name: An annual wage cent keeps a blind student couple eligible.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *student_couple
+    people:
+      husband: {age: 45, is_blind: true, is_tax_unit_head: true}
+      wife: {<<: *student_wife, employment_income: {2026: 84_839.51}}
+  output: {ma_state_supplement: [1, 1]}
+
+# The claimant's $1,000 of monthly wages stay out of both deeming budgets.
+# ($55,919.51 / 12 - $85) / 2 is $0.01 / 24 below $1,491 + 2 * $398.24, so the
+# deemed payment rises to $1, below the $149.74 individual amount.
+- name: A blind student's excluded wages leave the deemed minimum payment.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 20
+        is_blind: true
+        is_full_time_student: true
+        is_tax_unit_head: true
+        employment_income: {2026: 12_000}
+      spouse: {age: 25, is_tax_unit_spouse: true, employment_income: {2026: 55_919.51}}
+    households: *ma_couple
+  output: {ma_state_supplement: [1, 0]}
+
+# The child support that the spouse pays comes off first (20 CFR
+# 416.1161(a)(10)). ($45,645.28 / 12 - $4,000 / 12 - $85) / 2 = $1,692.72,
+# which equals $1,491 + 2 * $100.86.
+- name: An ineligible spouse who pays child support exhausts SSP exactly.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: &support_payer
+    people:
+      claimant: {age: 70, is_tax_unit_head: true}
+      spouse: &paying_spouse
+        age: 50
+        is_tax_unit_spouse: true
+        employment_income: {2026: 45_645.28}
+        child_support_expense: {2026: 4_000}
+    households: *ma_couple
+  output: {ma_state_supplement: [0, 0]}
+
+# One annual cent less leaves $0.01 / 24, which rises to $1.
+- name: An annual wage cent keeps a support payer's spouse eligible.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *support_payer
+    people:
+      claimant: {age: 70, is_tax_unit_head: true}
+      spouse: {<<: *paying_spouse, employment_income: {2026: 45_645.27}}
+  output: {ma_state_supplement: [1, 0]}
+
+# SSI leaves out one-third of a child's support (20 CFR 416.1124(c)(11)).
+# $20,947.23 / 12 * 2 / 3 - $20 = $1,143.735, which is $0.005 below
+# $994 + $149.74, so the payment rises to $1.
+- name: A blind child's support leaves a half cent of SSP.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      mother: {age: 35, is_tax_unit_head: true}
+      child:
+        age: 10
+        is_blind: true
+        is_tax_unit_dependent: true
+        child_support_received: {2026: 20_947.23}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+    households:
+      household: {members: [mother, child], state_code: MA}
+  output: {ma_state_supplement: [0, 1]}
