@@ -1,0 +1,25 @@
+# The program's age limits have no value before 2015 in the model.
+- name: AK, 2014, a working parent whose child names them
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        employment_income: 12000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    ak_ccap_parent_in_eligible_activity: true

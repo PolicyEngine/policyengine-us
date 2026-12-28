@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
-    adults_yearly_income,
+    income_for_fpg_limit,
     is_within_fpg_limit,
 )
 
@@ -23,20 +23,13 @@ class ia_cca_in_exit_tier(Variable):
         # family sizes (10 and up with current parameters).
         enrolled = spm_unit("ia_cca_enrolled", period)
         income = spm_unit("ia_cca_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
         smi_cap = spm_unit("ia_cca_smi", period)
-        plus_limit = min_(fpg * p.plus_basic, smi_cap)
         within_fpg_limit = is_within_fpg_limit(
             spm_unit,
             period,
             parameters,
-            adults_yearly_income(spm_unit, period, parameters),
+            income_for_fpg_limit(spm_unit, period, parameters),
             spm_unit("ia_cca_family_size", period),
             p.plus_basic,
         )
-        exceeds_plus_limit = where(
-            spm_unit("ia_cca_uses_family_rules", period),
-            ~within_fpg_limit | (income > smi_cap),
-            income > plus_limit,
-        )
-        return enrolled & exceeds_plus_limit
+        return enrolled & (~within_fpg_limit | (income > smi_cap))

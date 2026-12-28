@@ -1,1 +1,1 @@
-Rounded income as a percentage of the poverty line as the 2014 premium tax credit form does, and counted income exactly on a whole percent at that percent.
+Corrected premium tax credit calculations for income in cents exactly at a half percentage of the poverty line in 2014 or a whole percentage from 2015 onward.

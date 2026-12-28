@@ -6551,6 +6551,39 @@ candidates:
   note: 'Ruled 2026-11-02: follow the draft manual and application. PR 10734 applies the same ruling to the electric account
     it opens: utilities in the rent (tenant_pays_utilities false) qualify any known fuel, and gas or electric heat in the rent
     qualifies. The size of the share has no input.'
+- id: us-hi:oss-medicaid-facility-start-2007
+  program: ssi-state-supplement
+  years:
+    from: 2007
+    to: 2007
+    type: calendar
+    note: July through December 2007.
+  question: When did Hawaii start its optional supplement for residents of a facility where Medicaid pays more than half the cost of care?
+  sources:
+  - kind: manual
+    citation: SSA POMS SI SF01415.200, living arrangement variations, OSS D
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415200SF
+  - kind: manual
+    citation: SSA POMS SI SF01415.210 B and E
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415210SF#b
+  - kind: manual
+    citation: SSA POMS SI 01415.039 E, chart for January 2007
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415039#e
+  - kind: manual
+    citation: SSA POMS SI 01415.040 E, chart for January 2008
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415040#e
+  readings:
+    overview: SI SF01415.200 lists the supplement as effective 7/2007.
+    living-arrangements: SI SF01415.210 gives 1/2008 and pays no supplement to these residents prior to January 1, 2008. The January 2008 chart is the first with the $20 rate.
+  example: A resident with no income gets $20 for August 2007 under SI SF01415.200 and $0 under SI SF01415.210.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/hi/dhs/oss/payment/individual/amount.yaml
+    - policyengine_us/parameters/gov/states/hi/dhs/oss/payment/couple/amount.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. The model starts the rate in January 2008, the date that two of the pages support.
 - id: us-hi:snap-abawd-implementation-date
   program: snap
   years:
@@ -9317,8 +9350,9 @@ candidates:
     11889) and the plain age follows the state text, 19 (pull request 12047). The rule as
     adopted effective 09/30/2013 set no age in 17-1717-10(a)(1), which required that the child be "enrolled in
     Medicaid", but 17-1717-1 described the group as caretakers "living with a child under age nineteen"; the 11/10/2016
-    amendment put "under age nineteen years" in 17-1717-10(a). The model applies 19 to every year from 2014 and does not
-    model the 2013 enrollment condition. Case 12 of is_parent_for_medicaid_nfc.yaml pins this reading.'
+    amendment put "under age nineteen years" in 17-1717-10(a). The model applies 19 from 2014 and tests enrollment
+    on January 1, retaining the requirement for 2016 and dropping it from 2017. Case 12 of is_parent_for_medicaid_nfc.yaml
+    pins this reading.'
 - id: us-il:medicaid-parent-student-option
   program: medicaid
   years:
@@ -9617,7 +9651,8 @@ candidates:
     (pull request 11889) and the plain age follows the state text, 19 (pull request 12047). Only
     the current texts were read (the rule as last amended effective 09/21/2024, and FMA 201-1 effective 07/01/2016), and
     the model applies the same reading to every year from 2014. ARM 37.82.701(1)(k) also requires that the child be
-    eligible for Medicaid, which the model does not apply. Case 14 of is_parent_for_medicaid_nfc.yaml pins this reading.'
+    eligible for Medicaid. The parent group tests eligibility independently of enrollment. Case 14 of
+    is_parent_for_medicaid_nfc.yaml pins this reading.'
 - id: us-nj:property-tax-credit-separate-filer-half
   program: income-tax
   years:
@@ -11468,14 +11503,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_tax_credit.py
+    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_refundable_school_readiness_credit.py
+    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_non_refundable_school_readiness_credit_potential.py
     - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_credit_eligible_child.py
     - policyengine_us/variables/gov/states/la/tax/income/credits/cdcc/la_refundable_cdcc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
   note: Ruled statute-first in October 2026; verify annual instructions because the supplied opposing instruction
-    is from 2023. The code on main already follows the statute. la_school_readiness_tax_credit multiplies
+    is from 2023. The code on main already follows the statute. The school readiness credit variables multiply
     Louisiana's care credits, and la_refundable_cdcc matches the federal cdcc_potential, whose IRC 21(b)(1)(B)
     route keeps an incapable child; the eligible-child test adds no qualified-dependent gate. No YAML case yet
     pins the school readiness amount for this case.
@@ -13245,6 +13281,31 @@ candidates:
   note: 'PE-US follows the rule: the deduction also covers each incapacitated adult needing care, at the $175 tier
     (me_tanf_child_care_deduction.py). The formula cites 22 M.R.S. §3762(3)(B)(7-D) for the per-child amounts; if
     that statute''s child-only scope is verified, the statute-first rule requires removing the adult-care deduction.'
+- id: us-me:tanf-housing-step-disregard
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Maine exclude Step-disregarded earnings when it determines eligibility for the TANF housing allowance?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. § 3762(3)(B)(6) and (7-D)(a)–(b), PDF pages 3–4
+    url: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+  - kind: manual
+    citation: 10-144 C.M.R. ch. 331, TANF Rule 120A, Chapter IV B(3)(f), PDF page 4
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=4
+  readings:
+    statute: Exclude earnings covered by the applied Step disregard from the housing allowance income test.
+    other: Calculate countable income for the housing allowance without the Step disregard.
+  example: With a $669 Step-one basic grant, $1,645 in wages, and $360 in rent, the statute pays $969 and the manual pays $669.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dhhs/tanf/income/earned/me_tanf_countable_earned_income.py
+    - policyengine_us/variables/gov/states/me/dhhs/tanf/me_tanf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11578
+  state: ruled
 - id: us-me:ui-benefit-duration
   program: unemployment-insurance
   years:
@@ -21109,6 +21170,51 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:medicaid-child-other-coverage
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Which coverage keeps an Ohio child out of the Medicaid group for uninsured children, only a group health
+    plan or health insurance coverage, or also Medicare, TRICARE, CHAMPVA and Indian Health Service care?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1397jj(b)(1)(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXXI-sec1397jj.pdf#page=2
+  - kind: statute
+    citation: 42 U.S.C. 300gg-91(a)(1) and (b)(1)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap6A-subchapXXV-partC-sec300gg-91.pdf#page=1
+  - kind: regulation
+    citation: 42 CFR 435.4, optional targeted low-income child, paragraph (2)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-4.pdf#page=4
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-13-0025, page S54
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-13-0025-MM.pdf#page=34
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-4-02(D)(2)-(3)
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-4-02
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-1-01(B)(12)(a), numbered (B)(10)(a) in 2017
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-1-01
+  readings:
+    statute: Only a group health plan or health insurance coverage, as 42 U.S.C. 300gg-91 defines them. Ohio's plan
+      covers uninsured children who meet the 42 CFR 435.4 definition, which uses the same two terms. The other four
+      sources are neither, so the child keeps the 206% standard.
+    other: Ohio's rule holds a child with "other creditable coverage" to 156%. Its definition adds Medicare, armed forces
+      health insurance, Indian Health Service or tribal care and public health plans.
+  example: A 10-year-old Ohio child in a family of three has only TRICARE and household income of $49,176 in 2026, 180%
+    of the poverty guideline. The child qualifies under the federal definition and not under Ohio's.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/optional_targeted_low_income_child/disqualifying_coverage.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/medicaid_child_has_other_coverage.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11094
+    - https://github.com/PolicyEngine/policyengine-us/pull/12702
+  state: ruled
+  note: PolicyEngine applies the federal definition to all four sources, as it does in California and South Carolina,
+    whose plans use the same words. Ohio's definition is a general one that also lists Medicaid itself.
 - id: us-oh:owf-initial-dependent-care-deduction
   program: ohio-works-first
   years:
@@ -26180,6 +26286,35 @@ candidates:
   note: The US + core session decided on December 25, 2026 to count wages at 18 under 22VAC40-295-50(D).
     Chapter 376 changed child eligibility only. The regulation already recognized some 18-year-olds as
     children in 22VAC40-295-10 and expressly limited the earnings disregard to students under 18.
+- id: us-va:tanf-student-earnings-school-level
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Does Virginia TANF disregard the earnings of a college student who is under 18?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(D)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Sections 305.1 and 305.3, PDF pages 31-33 and 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=31
+  readings:
+    statute: No statute settles it. The regulation disregards the earned income of a student under 18 who is not the
+      head of household. It names no kind of school.
+    other: Section 305.1 disregards the earnings only of a full-time or part-time student in a secondary school or
+      a vocational or technical school of secondary equivalency. Section 305.3 disregards the earnings of any
+      eligible child who is a student.
+  example: In January 2026, a parent in Arlington lives with a 17-year-old who finished high school, attends college
+    part-time and earns $700 a month. The family gets $489 under the regulation and $96 under Section 305.1.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_is_qualifying_student.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: unreviewed
+  note: PolicyEngine follows the regulation for full-time and part-time college students alike.
 - id: us-va:tanf-student-earnings-without-relative
   program: tanf
   years:
@@ -30209,6 +30344,100 @@ candidates:
     payment covers only their own Direct and FFEL loans; (e)(2)(i) brings the spouse's loans in only for (g). A couple
     whose income-based amount exceeds both standard payments pays each standard payment times the balance share,
     so at equal balances and rates half their combined standard amount.
+- id: us:pell-grant-single-parent-nonchild-dependent
+  program: pell-grant
+  years:
+    from: 2024
+    type: program
+    note: The current Pell income tests begin with the 2024-25 award year. A period is the award year that starts in it.
+  question: Is an independent student whose only dependents are not the student's children a parent for the
+    maximum and minimum Pell Grant income limits?
+  sources:
+  - kind: statute
+    citation: 20 U.S.C. 1070a(a)(2)(D)(ii), (b)(1)(A)(ii)-(iii) and (b)(1)(C)(ii)
+    url: https://uscode.house.gov/us/usc/t20/s1070a/#a-2-D
+  - kind: guidance
+    citation: Federal Student Aid, 2024-25 Federal Pell Eligibility and SAI Guide, Appendix G, Tables 9 and 10 (PDF pages 48-49)
+    url: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=48
+  - kind: guidance
+    citation: Federal Student Aid, 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Appendix G, Tables 7 and 8 (PDF pages 43-44)
+    url: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=43
+  - kind: guidance
+    citation: HHS 2024 poverty guidelines for the 48 contiguous states and the District of Columbia
+    url: https://www.govinfo.gov/content/pkg/FR-2024-01-17/html/2024-00796.htm
+  readings:
+    statute: Section 1070a(a)(2)(D)(ii) requires the independent student to be a parent, and (b)(1)(C)(ii) sets the
+      minimum limit by whether the student is a parent. Supporting one's own parent or an unrelated person does
+      not make a student a parent, so a student with no child gets 175% for maximum Pell and 275% for minimum Pell.
+    other: The guide sets the Has Dependents indicator from family size alone, two or more for an unmarried student
+      and three or more for a married one, whatever the dependents' relationship to the student (Table 7 in
+      2026-27, Table 9 in 2024-25). An unmarried head of household with dependents is then a single parent
+      (Table 8 in 2026-27, Table 10 in 2024-25).
+  example: An unmarried 25-year-old California head of household supports only a 60-year-old parent.
+    For two people the guideline is $20,440. The statutory maximum and minimum Pell income limits are
+    175% ($35,770) and 275% ($56,210). The guide's single-parent classification gives 225% ($45,990)
+    and 400% ($81,760).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_student_is_parent.py
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_max_fpg_limit.py
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_min_fpg_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11950
+  state: ruled
+  note: One statutory definition of parent governs both income tests, and family size alone does not establish
+    parenthood. This replaces the family-size reading that PolicyEngine/policyengine-us#12526 gave the minimum limit.
+    The statute gives no age limit for the child, so a dependent adult child counts. A student recorded as a parent,
+    or named by the parent ID of someone in their household or tax unit, counts whoever claims the child. Otherwise
+    the model counts any related dependent who is younger than the older filer and is not recorded as a filer's
+    parent or grandparent, unless two other people are recorded as the dependent's parents or one recorded parent
+    is also a filer's parent. Short of that it cannot separate the student's child from a younger sibling, niece,
+    nephew or other relative, although supporting such a relative does not make the student a parent.
+- id: us:pell-grant-single-parent-eitc-eligible-individual
+  program: pell-grant
+  years:
+    from: 2024
+    type: program
+    note: The current Pell income tests begin with the 2024-25 award year. A period is the award year that starts in it.
+  question: Is an unmarried parent who was neither a head of household nor a surviving spouse a "single parent" for
+    the Pell Grant income limits when they did not receive the earned income tax credit?
+  sources:
+  - kind: statute
+    citation: 20 U.S.C. 1070a(a)(2)(D) and (b)(1)(C)(ii)
+    url: https://uscode.house.gov/us/usc/t20/s1070a/#a-2-D
+  - kind: statute
+    citation: 26 U.S.C. 32(c)(1)(A)
+    url: https://uscode.house.gov/us/usc/t26/s32/#c-1-A
+  - kind: guidance
+    citation: Federal Student Aid, 2024-25 Federal Pell Eligibility and SAI Guide, Appendix G, Table 10 (PDF page 49)
+    url: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=49
+  - kind: guidance
+    citation: Federal Student Aid, 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Appendix G, Table 8 (PDF page 44)
+    url: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=44
+  readings:
+    statute: Section 1070a(a)(2)(D) counts a parent who "was an eligible individual for purposes of the credit under
+      section 32". Section 32(c)(1)(A) defines an eligible individual with no income limit. Read literally, it covers
+      anyone with a qualifying child, and anyone else aged 25 to 64 who lives in the United States for more than half
+      the year and is not another taxpayer's dependent.
+    other: The guide counts an unmarried parent who files as head of household or qualifying surviving spouse, or
+      who reports that they received the credit during the tax year.
+  example: An unmarried California parent aged 32 files single with $54,000 of wages, and the other parent, who
+    lives in the same home, claims their child. For one person the guideline is $15,060. If only parents who received the credit count, the
+    350% limit for other parents applies ($52,710), and there is no minimum Pell Grant. Under the literal reading the
+    400% limit applies ($60,240), and the award is $740.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_household_type.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11950
+  state: ruled
+  note: The text does not settle the reading. Section 32(c)(1)(A) also covers a couple who file jointly with a child, so
+    the literal reading would make most married parents single parents and leave little for the 350% limit in
+    (b)(1)(C)(ii)(II), which is for a parent who "is not a single parent". Under the repository's rule that the
+    administering agency breaks such ties, the model follows the guide and counts filers who receive the credit and
+    do not file jointly.
 - id: us:medicaid-abd-budgeting-together-stricter-than-ssi
   program: medicaid
   years:
@@ -31743,7 +31972,8 @@ candidates:
   state: open
   note: The employer is unknown. For workers with specified service profit the model assumes an eligible employer
     only in the 11 occupations listed in employee_occupation_groups.yaml. Elsewhere the deduction stays $0 until
-    true is entered. Enter false for an excluded employer or true to use the relief.
+    true is entered in tip_income_deduction_occupation_requirement_met, which also uses the relief. For an excluded
+    employer, enter tipped_employer_is_sstb as true. Then only tips from the worker's own businesses count.
 - id: us:qualified-tips-partner-statement
   program: federal-income-tax
   years:
@@ -32609,6 +32839,39 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11380
   state: ruled
 
+- id: us-co:dac-inclusive-income-limit
+  program: disability_assistance_credit
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does a qualified single filer with exactly $20,000 of federal adjusted gross income, or a qualified joint return with exactly $32,000, qualify for the $400 Disability Assistance Credit?
+  sources:
+  - kind: statute
+    citation: Colorado Revised Statutes 39-31-104.5(4)(a)(V) and (4)(b), enacted by House Bill 24-1268, PDF pages 7 (single) and 8 (joint)
+    url: https://leg.colorado.gov/laws/session-laws/HB24-1268/475/download#page=7
+    excerpt: A qualified individual filing a single return who has a federal adjusted gross income greater than seventeen thousand five hundred dollars but less than or equal to twenty thousand dollars
+  - kind: guidance
+    citation: Colorado Department of Revenue, Disability Assistance Credit, Eligibility Requirements and FAQ 1 for tax year 2025
+    url: https://tax.colorado.gov/dac
+    excerpt: Your federal AGI is less than $20,000 for singles and $32,000 for married couples.
+  - kind: instructions
+    citation: 2025 Colorado Simplified Individual Income Tax Return, Disability Assistance Credit amount table
+    url: https://tax.colorado.gov/sites/tax/files/documents/DR0104EZ_2025.pdf#page=4
+  readings:
+    statute: Subsection (4)(a)(V) includes single federal AGI at or below $20,000 and joint federal AGI at or below $32,000 in the $400 band; subsection (4)(b) denies credit only above those limits.
+    other: The webpage's eligibility requirements and FAQ use less than, which would exclude the exact limits. Its introductory text and amount tables, and the official 2025 return instructions, agree with the statute's inclusive limits.
+  example: A qualified single filer with $20,000 federal AGI and no PTC election receives $400, and a qualifying joint return at $32,000 receives $400. Both receive zero when AGI exceeds their respective limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/disability_assistance/amount/non_joint.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/disability_assistance/amount/joint.yaml
+    - policyengine_us/variables/gov/states/co/tax/income/credits/disability_assistance/co_dac_eligible.py
+    - policyengine_us/variables/gov/states/co/tax/income/credits/disability_assistance/co_dac.py
+    prs: []
+  state: ruled
+  note: This candidate concerns the 2025 income boundary only. It makes no ruling on part-year residency or future inflation-adjusted limits. Preserve a capture of the conflicting webpage text with the ruling PR if the corpus lacks it; add no register marker until the CONTRIBUTING follow-up steps permit one.
 - id: us-ca:renter-credit-2016-joint-income-limit
   program: income-tax
   years:
@@ -40559,7 +40822,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13258
   state: unreviewed
-  note: The deduction covers every child in the home. A family with too few paid hours gets no grant if the grant is more than twice the one with the smaller deduction. mt_tanf.yaml has this example.
+  note: An individually entered foster child's bill follows ARM 37.78.406(2)(c). Its share of costs and its allowance are excluded. Household totals and costs for a child without qualified immigration status keep their previous treatment.
 - id: us-mt:ui-requalifying-new-job
   program: unemployment-insurance
   years:
@@ -41250,7 +41513,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: open
-  note: The model compares the lower of rounded and actual income with the limit, so this family passes, and so does the person of 63, who gets $24 a month with rent of $1,200 and $0 if actual income counts. One income at the limit, or one that only rounds down to it, fails under both readings, and so do two. With three incomes, a household can be up to about 47 cents a month over the limit and pass, and with each further income about 49 cents more. OAR 461-155-0180 prints the limit in whole dollars. Where it rounds the exact percentage up, as for three people in 2026 ($4,553.33, printed as $4,554), actual income of $4,553.50 to $4,553.99 is below the printed limit and rounds to it. The model still denies that household, as it did before. Above eight people the rule adds a rounded amount for each more, so its limit is above the exact percentage, and the model lets income up to the exact percentage pass. For eleven people in 2026 the rule's limit is $12,128 and the exact percentage is $12,126.67. The model still denies income of $12,127, which is below the rule's limit under both readings. A household with an ineligible member is compared with the printed limit alone, so it passes with either income.
+  note: The model compares the lower of rounded and actual income with the limit, so this family passes, and so does the person of 63, who gets $24 a month with rent of $1,200 and $0 if actual income counts. One income at the limit, or one that only rounds down to it, fails under both readings, and so do two. With three incomes, a household can be up to about 47 cents a month over the limit and pass, and with each further income about 49 cents more. OAR 461-155-0180 prints the limit in whole dollars. Where it rounds the exact percentage up, as for three people in 2026 ($4,553.33, printed as $4,554), actual income of $4,553.50 to $4,553.99 is below the printed limit and rounds to it. The model still denies that household, as it did before. Above eight people the rule adds a rounded amount for each more, so its limit can be dollars away from the exact percentage. For eleven people in 2026 the rule's limit is $12,128 and the exact percentage is $12,126.67. There the model compares income with the rule's limit alone, so $12,127 passes, and a household passes if its rounded or its actual income is below the limit. A household with an ineligible member is compared with the printed limit alone, so it passes with either income.
 - id: us-oh:snap-deduction-rounding
   program: snap
   years:
@@ -41993,3 +42256,59 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11538
   state: unreviewed
+- id: us-ca:caleitc-final-schedule-credit-percentage
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Which credit percentage sets the start of the final CalEITC phase-out, the one the statute prints or the
+    one behind the Franchise Tax Board's tables?
+  sources:
+  - kind: statute
+    citation: California Revenue and Taxation Code 17052(o)(1), (o)(3) and (o)(4)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052
+  - kind: statute
+    citation: 26 USC 32(f), adopted by R&TC 17052(a)(1)
+    url: https://www.law.cornell.edu/uscode/text/26/32#f
+  - kind: instructions
+    citation: 2025 FTB 3514 booklet, 2025 Earned Income Tax Credit Table
+    url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+  readings:
+    statute: Paragraph (1) prints 5.43, 6.33, 4.20 and 4.15 percent. Paragraph (3) has the FTB recalculate only the phaseout percentage.
+    instructions: The tables for 2022 and later fit 5.45, 6.33, 4.20 and 4.15 percent, and those for 2021 fit 5.44, 6.34, 4.21 and 4.16 percent.
+  example: In 2025, a filer without children and $14,146 of earnings gets $172.70 at 5.45 percent and $171.77 at 5.43 percent. The table prints $173.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ca/tax/income/credits/earned_income/phase_out/final/credit_percentage.yaml
+    prs: []
+  state: unreviewed
+  note: Section 32(f) has the credit determined under tables, and only the recalculated percentages give them. The FTB prints the tables and not the percentages.
+- id: us-ca:caleitc-one-dollar-minimum
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does a filer just below the CalEITC income limit get the $1 that the table prints when the statute's percentages
+    give less?
+  sources:
+  - kind: statute
+    citation: California Revenue and Taxation Code 17052(o)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052
+  - kind: statute
+    citation: 26 USC 32(f), adopted by R&TC 17052(a)(1)
+    url: https://www.law.cornell.edu/uscode/text/26/32#f
+  - kind: instructions
+    citation: 2025 FTB 3514 booklet, 2025 Earned Income Tax Credit Table, $32,851 to $32,900
+    url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+  readings:
+    statute: The percentages reach zero a few dollars before the limit for filers with children and set no minimum.
+    instructions: The last band of each year's table prints $1 for every number of children.
+  example: In 2025, a parent of one child with an adjusted gross income of $32,897 gets $1 by the table and $0 by the percentages. Without a CalEITC, a child under 6 brings no Young Child Tax Credit of up to $1,189.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ca/tax/income/credits/earned_income/phase_out/final/min_amount.yaml
+    prs: []
+  state: unreviewed
+  note: Section 32(f) has the credit determined under tables, so PolicyEngine gives at least $1 in the final phase-out below the income limit.

@@ -5,7 +5,7 @@ def _whole_cents(amount):
     return np.rint(100 * amount.astype(np.float64))
 
 
-def _poverty_fraction(tax_unit, period, *, round_2014=False):
+def _percent(tax_unit, period, *, round_2014=False):
     magi = max_(0, tax_unit("aca_magi", period))
     guideline = tax_unit("aca_fpg", period)
     # HHS defines no guideline for Puerto Rico, Guam or the Virgin
@@ -18,25 +18,14 @@ def _poverty_fraction(tax_unit, period, *, round_2014=False):
     has_guideline = guideline > 0
     safe_guideline = where(has_guideline, guideline, 1)
 
-    # Both amounts are stored in 32 bits. Compare them in whole cents, so
-    # that income exactly on a whole percent reaches it and income one cent
-    # below doesn't.
+    # Below $131,072, recover whole cents before comparing with a whole
+    # or half percentage. Above that, adjacent cents can share a value.
     percent = 100 * _whole_cents(magi) / _whole_cents(safe_guideline)
-    # From $131,072 on, neighboring cents can share one 32-bit value. Divide the
-    # stored amounts there.
-    whole_percent = np.floor(
-        where(magi < 131_072, percent, 100 * magi / safe_guideline)
-    )
-
+    # Keep double precision at the 2014 half-percentage boundaries.
     if round_2014:
-        # A half rounds up: the instructions turn 3.565 into 357.
-        whole_percent = np.select(
-            [(percent >= 100) & (percent <= 399), percent > 400],
-            [np.floor(percent + 0.5), min_(np.ceil(percent), 999)],
-            default=whole_percent,
-        )
-
-    return where(has_guideline, whole_percent / 100, np.inf)
+        magi = magi.astype(np.float64)
+    stored_percent = 100 * magi / safe_guideline
+    return where(magi < 131_072, percent, stored_percent), has_guideline
 
 
 class aca_magi_fraction(Variable):
@@ -46,9 +35,11 @@ class aca_magi_fraction(Variable):
     documentation = (
         "Household income as a fraction of the prior-year federal poverty "
         "line for the premium tax credit tax family and the state of "
-        "residence in the coverage year. In 2014 the percentage follows "
-        "the Form 8962 line 5 rounding rules. From 2015 the ratio is "
-        "truncated to whole percentage points, including above 400%."
+        "residence in the coverage year (Form 8962 line 5), truncated to "
+        "whole percentage points as Worksheet 2 instructs. For 2014 the "
+        "instructions round instead: to the nearest whole percentage from "
+        "1.00 to 3.99, down below 1.00 and between 3.99 and 4.00, up above "
+        "4.00, and to 999 above 9.99."
     )
     reference = (
         # PDF page 6: line 5 rounding rules for 2014.
@@ -65,9 +56,31 @@ class aca_magi_fraction(Variable):
     definition_period = YEAR
 
     def formula(tax_unit, period, parameters):
-        return _poverty_fraction(tax_unit, period)
+        # 2014, the credit's first year. The 2014 instructions for line 5
+        # round rather than truncate: "Round up or down to the nearest whole
+        # percentage. For example, for 1.854, enter the result as 185; for
+        # 3.565, enter the result as 357." Below 1.00 they round down,
+        # between 3.99 and 4.00 down to 399, above 4.00 up ("for 4.004, enter
+        # the result as 401"), and above 9.99 to 999.
+        percent, has_guideline = _percent(tax_unit, period, round_2014=True)
+        rounded = select(
+            [
+                percent < 100,
+                percent < 400,
+                percent == 400,
+                percent <= 999,
+            ],
+            [
+                np.floor(percent),
+                min_(np.floor(percent + 0.5), 399),
+                400,
+                np.ceil(percent),
+            ],
+            default=999,
+        )
+        return where(has_guideline, rounded / 100, np.inf)
 
-    def formula_2014(tax_unit, period, parameters):
-        return _poverty_fraction(tax_unit, period, round_2014=True)
-
-    formula_2015 = formula
+    def formula_2015(tax_unit, period, parameters):
+        # From 2015 the instructions truncate: "do not round".
+        percent, has_guideline = _percent(tax_unit, period)
+        return where(has_guideline, np.floor(percent) / 100, np.inf)
