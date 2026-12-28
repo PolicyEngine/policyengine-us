@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_smi import (
-    monthly_smi_threshold,
+    income_cents,
+    monthly_smi_threshold_cents,
 )
 
 
@@ -35,7 +36,6 @@ class ct_c4k_income_eligible(Variable):
         annual_smi = spm_unit("ct_c4k_smi", period)
         is_enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
         share = where(is_enrolled, p.continuing_limit_smi, p.initial_limit_smi)
-        limit = monthly_smi_threshold(annual_smi, share).astype(countable_income.dtype)
-        return (annual_smi > 0) & where(
-            is_enrolled, countable_income <= limit, countable_income < limit
-        )
+        limit = monthly_smi_threshold_cents(annual_smi, share)
+        cents = income_cents(countable_income)
+        return (annual_smi > 0) & where(is_enrolled, cents <= limit, cents < limit)

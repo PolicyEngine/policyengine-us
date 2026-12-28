@@ -1,7 +1,8 @@
 from policyengine_core.periods import period as parse_period
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_smi import (
-    monthly_smi_threshold,
+    income_cents,
+    monthly_smi_threshold_cents,
 )
 
 
@@ -52,14 +53,13 @@ def assessed_family_fee(spm_unit, period, scale):
         )
         fee_rate = scale.calc(smi_ratio)
     else:
+        cents = income_cents(countable_income)
         fee_rate = np.zeros_like(countable_income)
         for share, rate in zip(scale.thresholds, scale.amounts):
             if not np.isfinite(share):
                 continue
-            threshold = monthly_smi_threshold(annual_smi, share).astype(
-                countable_income.dtype
-            )
-            fee_rate = where(countable_income >= threshold, rate, fee_rate)
+            threshold = monthly_smi_threshold_cents(annual_smi, share)
+            fee_rate = where(cents >= threshold, rate, fee_rate)
         fee_rate = where(
             annual_smi > 0, fee_rate, scale.calc(np.zeros_like(annual_smi))
         )

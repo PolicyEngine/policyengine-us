@@ -2,12 +2,16 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
-def monthly_smi_threshold(annual_smi, share):
+def income_cents(income):
+    return np.floor(income.astype(np.float64) * 100 + 0.5)
+
+
+def monthly_smi_threshold_cents(annual_smi, share):
     # The Connecticut chart rounds the full monthly SMI to cents before
     # multiplying by the bracket share, then rounds that result to cents.
     monthly_cents = np.floor(annual_smi.astype(np.float64) * 100 / MONTHS_IN_YEAR + 0.5)
     threshold_cents = np.floor(np.nextafter(monthly_cents * share + 0.5, np.inf))
-    return threshold_cents / 100
+    return threshold_cents
 
 
 class ct_c4k_smi(Variable):
