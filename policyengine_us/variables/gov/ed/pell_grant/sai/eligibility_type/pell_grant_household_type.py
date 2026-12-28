@@ -26,7 +26,11 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
     other_children = person.household.sum(alternatives) - linked_child_count(
         person, period, alternatives
     )
-    unexplained = person("own_children_in_household", period) > linked + other_children
+    # A parent without a count reports at least one child.
+    count = max_(
+        person("own_children_in_household", period), person("is_parent", period)
+    )
+    unexplained = count > linked + other_children
     # A shared parent identifies siblings. Check each candidate against
     # each filer so a sibling cannot rule out a different child.
     first = person("parent_1_id", period)
