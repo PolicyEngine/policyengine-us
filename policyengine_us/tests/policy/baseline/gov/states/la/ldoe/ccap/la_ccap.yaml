@@ -351,7 +351,7 @@
     # min($1,200, $42 x 22 = $924) - $2 x 22 = $880.
     la_ccap: 880
 
-- name: A toddler at the rounded two-person ceiling is above the exact limit.
+- name: A toddler at the printed two-person ceiling qualifies for the top copay band.
   period: 2026-02
   input:
     people:
@@ -371,5 +371,6 @@
         members: [parent, child]
         state_code: {2026: LA}
   output:
-    # $4,727 exceeds $98,137 x 0.68 x 0.85 / 12 = $4,726.93217.
-    la_ccap: 0
+    # $98,137 x 0.68 x 0.85 / 12 rounds to $4,727, including this family.
+    # min($1,200, $42 x 22) - $10 x 22 = $704.
+    la_ccap: 704

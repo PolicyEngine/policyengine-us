@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_deprivation_requirement import (
     _is_able,
+    entered_left_out_child,
+    entered_stepparent,
+    is_grandchild_by_entry,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -39,6 +42,22 @@ def spouse_index(person, period):
         found = pair & (unit[other] == unit) & ~related
         spouse = where(found, other, spouse)
     return spouse
+
+
+def second_parent_is_open(person, period, children):
+    """Which of the children have a second parent whom neither an id nor an entry shows.
+
+    A stepparent or a left-out child is entered only where the other children don't
+    live with two able parents. So nobody at home is the second parent of a child who
+    names one there. A grandchild whom a caretaker raises has no parent at home.
+    """
+    year = period.this_year
+    both_ids = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    first, second = co_resident_parent_indices(person, year)
+    place = entered_stepparent(person, period) | entered_left_out_child(person, period)
+    shown = person.spm_unit.any(place) & ((first >= 0) | (second >= 0))
+    grandchild = is_grandchild_by_entry(person, period)
+    return children & ~both_ids & ~shown & ~grandchild
 
 
 def may_be_unnamed_parent(person, period, children):
@@ -92,7 +111,14 @@ def is_stepparent_by_ids(person, period, parameters):
     spouse = spouse_index(person, period)
     married_to_parent = (spouse >= 0) & parent[spouse]
     is_child = qualifies & ~is_caretaker
-    without_ids = is_child & ~has_parent_ids(person, year)
+    needy = is_child & person("nd_tanf_meets_deprivation_requirement", period)
+    included = needy & ~ssi
+    eligible_child = where(person.spm_unit.any(included), included, needy)
+    # Whose child a left-out child is, or one on SSI beside an eligible child, doesn't
+    # matter here.
+    left_out = entered_left_out_child(person, period)
+    beside = left_out | (ssi & person.spm_unit.any(included))
+    without_ids = is_child & ~beside & ~has_parent_ids(person, year)
 
     # A single id can leave out a second parent at home. That matters if one of the
     # two is incapacitated, because the parent is an eligible caretaker then. It also
@@ -100,20 +126,17 @@ def is_stepparent_by_ids(person, period, parameters):
     # or a cost that comes off, or somebody whose needs only a stepparent's own standard
     # covers. So the ids then have to show that this person isn't the parent of any
     # eligible child. A child who names this person says nothing about the others.
-    # Somebody on SSI stays out either way.
+    # A child on SSI beside an eligible one, and somebody on SSI, stay out either way.
     incapacitated = is_caretaker & ~_is_able(person, period, parameters)
     either_incapacitated = incapacitated | incapacitated[spouse]
     earns = person("tanf_gross_earned_income", period) > 0
     support_paid = add(person, period, ["child_support_expense", "alimony_expense"])
     pays = (support_paid > 0) | (paid_premiums(person, period) > 0)
     other_income = person("nd_tanf_gross_unearned_income", period) > 0
-    both_ids = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
-    needy = is_child & person("nd_tanf_meets_deprivation_requirement", period)
-    included = needy & ~ssi
-    eligible_child = where(person.spm_unit.any(included), included, needy)
-    ids_are_complete = ~person.spm_unit.any(is_child & ~both_ids) | (
+    open_child = second_parent_is_open(person, period, eligible_child)
+    ids_are_complete = ~person.spm_unit.any(open_child) | (
         (linked_child_count(person, year) > 0)
-        & ~may_be_unnamed_parent(person, period, eligible_child)
+        & ~may_be_unnamed_parent(person, period, open_child)
     )
     parent_pays = support_paid[spouse] > 0
     child_care = person.spm_unit("nd_tanf_work_child_care_expenses", period) > 0
@@ -153,10 +176,10 @@ class nd_tanf_is_stepparent(Variable):
     label = "Stepparent whom North Dakota TANF doesn't pay for"
     documentation = (
         "The spouse of a parent, without an eligible child of their own at home. "
-        "Only parent ids show this. If a child has none, nobody counts as a "
-        "stepparent. A spouse whom an eligible child names isn't one. A spouse whom "
-        "only a left-out child of both names is one (nd_tanf_is_left_out_child). If "
-        "a child's ids name only one of "
+        "Parent ids show this, or this entry. If an eligible child has no id, only an "
+        "entry shows a stepparent. A spouse whom an eligible child names isn't one. A "
+        "spouse whom only a left-out child of both names is one "
+        "(nd_tanf_is_left_out_child). If a child's ids name only one of "
         "two parents at home, the other one counts as a stepparent, so enter both. "
         "In some homes a child with only one id doesn't make the other one a "
         "stepparent: one of the two is incapacitated, disabled, on SSI or 65 or older, "

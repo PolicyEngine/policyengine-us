@@ -30,7 +30,7 @@ class SSIInKindSupportMonth(Enum):
 
 
 def _budget(person, year, parameters):
-    """A year's presumed support, and a test of whether support ends SSI."""
+    """A year's presumed support, the limit, and a month's countable income."""
     joint = person("ssi_claim_is_joint", year)
     spouse = np.maximum(_ssi_spouse_index(person, year), 0)
 
@@ -52,14 +52,26 @@ def _budget(person, year, parameters):
     earned = income("ssi_earned_income")
     unearned = income("ssi_unearned_income")
 
-    def ends_ssi(support):
-        # Income of 'not more than' the rate leaves someone eligible
-        # (42 U.S.C. 1382(a)). Three decimals keep a half cent of earnings
-        # and drop the rounding of the one-third fraction.
-        countable = _apply_ssi_exclusions(earned, unearned + support, parameters, year)
-        return np.round(countable, 3) > limit
+    def in_month(name, yearly, month):
+        # A month holds a twelfth of the year unless somebody enters it. For
+        # a twelfth, keep the year's cents.
+        amount = person(name, month).astype(float) * MONTHS_IN_YEAR
+        twelfth = np.isclose(amount, yearly, rtol=2e-7, atol=0.012)
+        entered = np.round(amount / MONTHS_IN_YEAR, 2) * MONTHS_IN_YEAR
+        return where(twelfth, yearly, entered)
 
-    return presumed, ends_ssi
+    def countable_in(month, support):
+        # Three decimals keep a half cent of earnings and drop the rounding of
+        # the one-third fraction.
+        countable = _apply_ssi_exclusions(
+            in_month("ssi_marital_earned_income", earned, month),
+            in_month("ssi_marital_unearned_income", unearned, month) + support,
+            parameters,
+            year,
+        )
+        return np.round(countable, 3)
+
+    return presumed, limit, countable_in
 
 
 class ssi_in_kind_support_month(Variable):
@@ -71,15 +83,24 @@ class ssi_in_kind_support_month(Variable):
     label = "Month whose in-kind support an SSI payment counts"
     documentation = (
         "An SSI payment counts the in-kind support of the second month before "
-        "it (20 CFR 416.420(a)), so January counts November's. That holds for "
-        "someone who was eligible in November and December and whom support "
-        "never makes ineligible. To show it, enter the food and shelter "
-        "inputs for both of those months, as true or false, with the person's "
-        "age and other facts for that year. Support that raises income above "
-        "the SSI limit ends SSI in its own month instead (42 U.S.C. "
-        "1382(c)(1)). When the entries show neither, shelter counts in the "
-        "month of the payment. Food then counts in the second month before "
-        "it, except that January and February count their own."
+        "it (20 CFR 416.420(a)), so January counts November's. To show it, "
+        "enter the food and shelter inputs for last November and December, "
+        "as true or false, with the person's age, income and other facts for "
+        "that year. A month whose income is above the SSI limit, with or "
+        "without support, ends SSI (42 U.S.C. 1382(c)(1)). When SSI starts "
+        "again, the first payment counts its own month and the second counts "
+        "the first one's (20 CFR 416.420(b)). One answer holds for the year: "
+        "the second month before counts unless the month of the payment "
+        "brings the year's payments nearer to that rule. When the entries "
+        "don't show it, shelter counts in the month of the payment. "
+        "Food then counts in the second month before it, except that January "
+        "and February count their own. "
+        "Last year's income belongs to the entries: a year's wages count as "
+        "steady wages. If they ended before November, enter "
+        "ssi_marital_earned_income for November and December. The entries for "
+        "those two months count for everybody in the same calculation, "
+        "because a yes-or-no entry can't say 'not entered' for one person, so "
+        "each household in it needs its own."
     )
     reference = (
         "https://www.ecfr.gov/current/title-20/section-416.420",
@@ -138,14 +159,21 @@ class ssi_in_kind_support_month(Variable):
                 )
             return result
 
-        def ended(month, presumed, ends_ssi):
+        def support_in(month, presumed):
             value = larger(person(VALUE, month)).astype(float) * MONTHS_IN_YEAR
             support = where(value > 0, min_(np.round(value, 2), presumed), presumed)
-            return larger(helped(month)) & ends_ssi(support)
+            return where(larger(helped(month)), support, 0)
 
-        presumed, ends_ssi = _budget(person, period, parameters)
-        months_helped = sum(larger(helped(month)) for month in months)
-        months_ended = sum(ended(month, presumed, ends_ssi) for month in months)
+        # Income of 'not more than' the limit leaves someone eligible (42 U.S.C.
+        # 1382(a)). A month's own income decides (42 U.S.C. 1382(c)(1)).
+        presumed, limit, countable_in = _budget(person, period, parameters)
+        supports = [support_in(month, presumed) for month in months]
+        stops = [
+            countable_in(month, support) > limit
+            for month, support in zip(months, supports, strict=True)
+        ]
+        stops_without_support = [countable_in(month, 0) > limit for month in months]
+        months_with_support = np.array(supports) > 0
         # We also leave out students' wages, which have their own exclusion,
         # and a couple in which one spouse fails the citizenship condition
         # (issue 10481).
@@ -156,7 +184,10 @@ class ssi_in_kind_support_month(Variable):
             & ordinary_budget(months)
         )
         payment_month = (
-            known & (months_helped > 0) & (months_ended == months_helped) & ~ends_ssi(0)
+            known
+            & months_with_support.any(axis=0)
+            & (np.array(stops) | ~months_with_support).all(axis=0)
+            & ~np.all(stops_without_support, axis=0)
         )
 
         def year_total(name):
@@ -171,14 +202,47 @@ class ssi_in_kind_support_month(Variable):
             for name in inputs:
                 if not entered[name]:
                     shown = shown & ~(year_total(name) > 0)
-            presumed, ends_ssi = _budget(person, last_year, parameters)
             for month in months_before:
                 shown = shown & person("is_ssi_eligible", month)
-                shown = shown & ~ended(month, presumed, ends_ssi)
                 if not entered[VALUE]:
                     value_used = year_total(VALUE) > 0
                     shown = shown & ~(helped(month) & value_used)
-            second_month = known & for_both(shown) & (months_ended == 0)
+            last_presumed, last_limit, last_countable_in = _budget(
+                person, last_year, parameters
+            )
+            stops_before = [
+                last_countable_in(month, support_in(month, last_presumed)) > last_limit
+                for month in months_before
+            ]
+            stops_in_turn = [*stops_before, *stops]
+            supports_in_turn = [
+                *(support_in(month, presumed) for month in months_before),
+                *supports,
+            ]
+
+            def payment(month, support):
+                return max_(limit - countable_in(month, support), 0)
+
+            second_month_error, own_month_error = 0, 0
+            for i, month in enumerate(months):
+                second_before, before, own = supports_in_turn[i : i + 3]
+                stopped_second_before, stopped_before, stopped = stops_in_turn[
+                    i : i + 3
+                ]
+                # After a month without SSI, the first payment counts its own
+                # month and the second counts the first one's (20 CFR
+                # 416.420(b)).
+                counted = select(
+                    [stopped_before, stopped_second_before],
+                    [own, before],
+                    default=second_before,
+                )
+                due = where(stopped, 0, payment(month, counted))
+                second_month_error += np.abs(payment(month, second_before) - due)
+                own_month_error += np.abs(payment(month, own) - due)
+            # One answer holds for the whole year, so take the nearer one.
+            nearer = second_month_error <= own_month_error + 0.01
+            second_month = known & for_both(shown) & nearer & ~np.all(stops, axis=0)
 
         return select(
             [second_month, payment_month],

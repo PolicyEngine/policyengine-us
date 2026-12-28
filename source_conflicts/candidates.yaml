@@ -97,6 +97,82 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10836
   state: open
   note: PolicyEngine pays $900 in every placement from January 2022 through June 2026, as ACL 21-123 directs. From July 2026 it pays $1,429 in group homes and short-term residential therapeutic programs. ACL 26-44 lists that amount for short-term residential therapeutic programs and no amount for group homes. PolicyEngine applies it to group homes as an interpretation of subdivision (d)(2). PolicyEngine has recorded no ruling.
+- id: us-ak:apa-income-eligibility-and-payment-standards
+  program: ak_ssp
+  years:
+    from: 2020
+    type: calendar
+  question: Does Alaska test Adult Public Assistance income eligibility at the income standard under 7 AAC 40.310 or at the lower cash payment standard?
+  sources:
+  - kind: regulation
+    citation: Alaska Administrative Code, 7 AAC 40.310(a) and (c), PDF page 824
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=824
+  - kind: guidance
+    citation: Alaska Division of Public Assistance, Assistance Programs, January 12, 2026, page 4
+    url: https://health.alaska.gov/media/lorb0pgw/dpa-program-descriptions-0126.pdf#page=4
+  - kind: guidance
+    citation: Alaska DPA APA Manual Change 57, December 2019, January 2020 alignment
+      http://dpaweb.hss.state.ak.us/manuals/apa/transmittals/previous_transmittals/memo_mc__57_(12_19).htm
+    url: null
+  - kind: guidance
+    citation: Alaska DPA APA Manual 451-1, Income eligibility
+      http://dpaweb.hss.state.ak.us/manuals/apa/451/451-1_income_eligibility.htm
+    url: null
+  - kind: guidance
+    citation: Alaska Medicaid Manual Addendum 1, Expanded Refused Cash Income Limits
+      http://dpaweb.hss.state.ak.us/manuals/adltc/addenda/addendum_1.htm
+    url: null
+  - kind: regulation
+    citation: 7 AAC 40.370(b) and 40.395(a), minimum payment and assisted living
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=829
+  - kind: guidance
+    citation: Alaska DPA APA Manual 452-5 C–D, assisted living and personal needs
+      http://dpaweb.hss.state.ak.us/manuals/apa/452/452-5_computation_of_benefits.htm
+    url: null
+  readings:
+    statute: The regulation applies a separate, inclusive monthly income eligibility limit and increases that limit by the Social Security cost-of-living adjustment each January. The 2026 limits for independent applicants are $1,845 for an individual and $2,732 for a couple with both spouses eligible.
+    other: DPA aligned need and payment standards in January 2020 for independent living and the household of another, for individuals and couples with one or both eligible. The higher independent endpoints remain relevant to Medicaid. DPA uses separate assisted living standards, while 7 AAC 40.395 specifies $100 for an assisted living recipient of SSI.
+  example: In 2027 an individual in another household with $1,056 countable exceeds DPA's $1,054 cash limit but falls below $1,580 under the regulation. The alternatives pay $0 and the $1 minimum.
+  note: No ruling. Above both limits the applicant fails either test. Between them the model retains the prior eligibility flag and zero payment. Assisted living retains the prior calculation.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_eligible.py
+    prs: []
+  state: unreviewed
+- id: us-ak:apa-ineligible-spouse-income
+  program: ak_ssp
+  question: Does small spousal income count when the applicant's own income is outside SSI standards?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 40.060(a), application for SSI
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.060&secEnd=7.40.060
+  - kind: regulation
+    citation: 7 AAC 40.330(b)(2), available income of an ineligible spouse
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.330&secEnd=7.40.330
+  - kind: regulation
+    citation: 20 CFR 416.1163(d)(1), spousal deeming threshold
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-1163.pdf
+  - kind: manual
+    citation: Alaska DPA APA Manual 460-2 A, financial responsibility
+      http://dpaweb.hss.state.ak.us/manuals/apa/460/460-2_financial_responsibility.htm
+    url: null
+  - kind: manual
+    citation: Alaska DPA APA Manual 460-3, SSI and APA deeming
+      http://dpaweb.hss.state.ak.us/manuals/apa/460/460-3_ssi_and_apa_deeming.htm
+    url: null
+  readings:
+    statute: For applicants outside SSI income standards the regulation incorporates the federal rule. No income is deemed when remaining spousal income does not exceed the difference between the couple and individual rates.
+    other: The manual combines the spouses' available income without stating this exception.
+  example: In January 2026 monthly pensions of $1,320 and $200 give $1,300 countable and a $215 payment under the regulation, compared with $1,500 and $15 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11627
+  state: ruled
+  note: The model follows the Alaska regulation and applies the payment cap in 7 AAC 40.370(f).
 - id: us-ak:ccap-developmental-disability-verification
   program: child-care-assistance
   years:
@@ -4234,6 +4310,49 @@ candidates:
   state: ruled
   note: The Code controls at equality. The plan lists the FY 2026 figure of $4,500 and then says
     "These amounts are updated annually". That figure does not conflict with the Code or fix the FY 2027 amount.
+- id: us-dc:wagering-losses-itemized-limitation-exclusion
+  program: income-tax
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Does DC exclude wagering losses from its itemized deduction reduction when Calculation F omits Schedule A line 16?
+  sources:
+  - kind: statute
+    citation: Former D.C. Code § 47-1803.03(b-4)(2)(B)(iii)
+    url: https://raw.githubusercontent.com/DCCouncil/law-xml-codified/638b894e762b526f7c7f34f1fa859557654e366d/us/dc/council/code/titles/47/sections/47-1803.03.xml
+  - kind: statute
+    citation: D.C. Code § 47-1803.04(c)(2)(B)(ii)(III)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.04#(c)(2)(B)(ii)(III)
+  - kind: instructions
+    citation: 2021 D-40 booklet, Calculation F, PDF page 18, line g
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=18
+  - kind: instructions
+    citation: 2022 D-40 booklet, Calculation F, PDF page 17, line g
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=17
+  - kind: instructions
+    citation: 2023 D-40 booklet, Calculation F, PDF page 17, line g
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2023_D40_Book_Final_041124.pdf#page=17
+  - kind: instructions
+    citation: 2024 D-40 booklet, Calculation F, PDF page 17, line g
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_062325.pdf#page=17
+  - kind: instructions
+    citation: 2025 D-40 booklet, Calculation F, PDF page 20, lines g–n
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=20
+  - kind: instructions
+    citation: 2025 Schedule A instructions, PDF page 11, line 16
+    url: https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=11
+  readings:
+    statute: DC excludes deductible wagering losses under IRC § 165(d) from its 5% reduction.
+    other: Calculation F protects Schedule A lines 4, 9 and 15. A literal reading reduces wagering losses on line 16.
+  example: A single filer with $210,000 of DC AGI and $20,000 of wagering losses as the only deduction retains $20,000 under the statute. The worksheet reduces this to $19,500.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_itemized_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11292
+  state: ruled
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
@@ -6505,6 +6624,60 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows state rules; verify their effective text throughout the historical periods.
+- id: us-hi:child-care-subsidy-poverty-waiver
+  program: child-care-subsidies
+  years:
+    from: 2025
+    to: 2027
+    type: federal-fiscal
+  question: Does the poverty waiver apply above the Exhibit II zero-fee band?
+  sources:
+  - kind: regulation
+    citation: HAR 17-798.3-14 and Exhibit II, PDF pp. 35 and 73
+    url: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=35
+  - kind: plan
+    citation: Hawaii FFY 2025–2027 CCDF State Plan, sliding fee table and section 3.3.1, pp. 37 and 39
+    url: https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf#page=37
+  readings:
+    statute: Exhibit II ends the zero-fee band for two at $1,621. The plan table first charges a fee at $1,622.
+    other: Section 3.3.1 waives the fee for families at or below 100% of the federal poverty level.
+  example: A family of two with $1,880 monthly income in 2025 owes $37.60 at the 2% tier or nothing under the waiver.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/hi/bessd/ccap/copay/hi_ccap_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11603
+  state: unreviewed
+  note: Apply the waiver after selecting the printed tier. Exhibit II labels the zero-fee column 0-100% FPG.
+- id: us-hi:child-care-subsidy-initial-income-limit
+  program: child-care-subsidies
+  years:
+    from: 2025
+    to: 2027
+    type: federal-fiscal
+  question: Which initial monthly income limits apply to Hawaii's Child Care Subsidy?
+  sources:
+  - kind: regulation
+    citation: HAR 17-798.3-9(b)(1) and Exhibit II, PDF pp. 19 and 73
+    url: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=19
+  - kind: plan
+    citation: Hawaii FFY 2025–2027 CCDF State Plan, sections 2.2.4 and 3.1.1–3.1.2, pp. 20 and 36–37
+    url: https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf#page=20
+  - kind: instructions
+    citation: Hawaii DHS Child Care Gross Income Eligibility Limits and Sliding Fee Scale, p. 1
+    url: https://humanservices.hawaii.gov/bessd/files/2021/09/Child-Care-Gross-Income-Eligibility-Limits-and-Sliding-Fee-Scale.pdf
+  readings:
+    statute: The regulation directs DHS to use the income limits in Exhibit II, including $4,749 for a family of two.
+    other: The plan's initial eligibility table on p. 20 lists $5,021 for a family of two.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/bessd/ccap/eligibility/hi_ccap_income_eligible.py
+    - policyengine_us/parameters/gov/states/hi/bessd/ccap/exhibit_ii.yaml
+    prs: []
+  state: ruled
+  note: The plan's p. 37 eligibility endpoint and the DHS chart both list $4,749 for a family of two.
 - id: us-hi:snap-ineligible-noncitizen-income
   program: snap
   years:
@@ -9158,6 +9331,36 @@ candidates:
     for the group agree and the older rule addresses AFDC-related cases. PolicyEngine follows S25 and the manual:
     Illinois''s student option is off. The state elects the 42 CFR 435.4 option through its state plan, and 120.312(d)
     was last amended in 1983 for AFDC cases with no grant.'
+- id: us-il:aabd-area-1-metered-gas-nine-ten
+  program: ssi-state-supplement
+  years:
+    from: 2020
+    type: calendar
+  question: Is the Illinois Aid to the Aged, Blind or Disabled metered gas allowance for a household of nine or ten in
+    Area 1 (Cook County) $16.85 a month, as 89 Ill. Adm. Code 113.259 prints, or $16.15, as the state manual prints?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.259, table "AREA 1", column "Metered Gas"
+    url: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02590R.html
+  - kind: manual
+    citation: IDHS Workers' Action Guide 25-03-03, table "AREA 1 - COOK COUNTY", row "Metered Gas"
+    url: https://www.dhs.state.il.us/page.aspx?item=12668
+  readings:
+    statute: 305 ILCS 5/3-5 leaves the standards to the Department. The regulation's table prints 16.85 for nine or ten,
+      between 16.15 for seven or eight and 16.15 for eleven or twelve.
+    other: The manual's table prints 16.15 for every household of seven or more, including nine or ten.
+  example: A Cook County household of nine with $20 a month in metered gas costs gets a $16.85 allowance under the
+    regulation and $16.15 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/aabd/payment/utility/metered_gas.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12184
+  state: open
+  note: PE-US follows the regulation, which binds over the manual. The figure may be a misprint, because the allowance
+    falls back to 16.15 for eleven or twelve. The 1983 Illinois Register text (7 Ill. Reg. 907), which would show the
+    figure the state adopted, has not been read.
 - id: us-ky:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -10997,7 +11200,7 @@ candidates:
     other: The department publishes rounded dollar ceilings in the grids it tells providers to use.
   example: In February 2026 two people at $4,727 exceed exact 85% SMI ($4,726.93217) but meet the printed ceiling. Four people at $6,951.25 meet exact 85% SMI ($6,951.37083) but exceed the printed $6,951.
   pe_us:
-    follows: statute
+    follows: conflicting-source
     code:
     - policyengine_us/variables/gov/states/la/ldoe/ccap/eligibility/la_ccap_income_eligible.py
     prs:
@@ -11468,6 +11671,35 @@ candidates:
     records DOR''s contrary guidance (income/disallowed_deductions.yaml, read by ma_scb_total_income.py). Verify
     the guidance''s years; the earliest year comes from the parameter, and the demonstrated opposing guidance concerns
     SNAP.'
+- id: us-ma:ccfa-fy26-relative-home-part-day-rate
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: state-fiscal
+  question: What daily rate applies to FY 2026 part-day informal care in a relative's home?
+  sources:
+  - kind: instructions
+    citation: EEC FY 2026 Child Care Financial Assistance Daily Reimbursement Rates, original chart, page 2
+    url: https://www.mass.gov/doc/eecfy26-rate-increase-rate-chart/download#page=2
+  - kind: policy
+    citation: Board of Early Education and Care Motion FY 2026-08, page 1
+    url: https://www.mass.gov/doc/fy26-motion-to-approve-fy27-rate-increases-to-informal-child-care-rates/download#page=1
+  - kind: guidance
+    citation: EEC July 2026 Informal Child Care Financial Assistance Reimbursement Rates advisory, page 1
+    url: https://www.mass.gov/doc/ccfa-26-07informal-care-fy26-rate-increaseadvisory/download#page=1
+  readings:
+    rate_chart: The original FY 2026 chart sets the part-day rate at $14.74 in a relative's home.
+    board_motion: The motion lists $14.47 as the prior rate in its July 2026 increase to $16.68.
+  example: Twenty five-hour days in a relative's home in June 2026 total $294.80 at the chart rate or $289.40 at the motion's prior rate.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ma/eec/ccfa/reimbursement_rates/informal_child_care/relative_home_part_day.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11453
+  state: ruled
+  note: The July advisory directs providers to use FY 2026 rates for services before July 1, 2026. The original chart publishes the rate for those services. The motion sets the new rate beginning July 1, 2026.
 - id: us-ma:claim-of-right-federal-deduction-eligibility
   program: income-tax
   years:
@@ -19356,6 +19588,34 @@ candidates:
     (nm_ui_monetarily_eligible.py), and the WBA formula applies only the maximum (nm_ui_weekly_benefit_amount.py).
     Pinning cases: the $2,818.69 and $2,818.70 high-quarter wage cases in nm_ui_weekly_benefit_amount.yaml and
     nm_ui_monetarily_eligible.yaml. The years start at 2025, the first year the model computes nm_ui.'
+- id: us-nm:nm-works-gross-income-equality
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does a New Mexico Works benefit group pass the gross income test when its income equals the limit?
+  sources:
+  - kind: regulation
+    citation: 8.102.500.8(A)(1) and (B) NMAC
+    url: https://www.srca.nm.gov/parts/title08/08.102.0500.html
+  - kind: regulation
+    citation: 8.102.520.8(A)(1) and (B) NMAC
+    url: https://www.srca.nm.gov/parts/title08/08.102.0520.html
+  - kind: regulation
+    citation: New Mexico Register Volume XXXVII, Issue 6, 8.102.500.8(B) NMAC, page 1
+    url: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/59c78d33-5ea4-4411-a9a9-da8ef623ef19/8.102.500amend.pdf#page=1
+  readings:
+    statute: The specific gross tests in 8.102.500.8(B) and 8.102.520.8(B) admit income equal to the limit.
+    other: The general eligibility list in 8.102.520.8(A)(1) excludes income equal to the limit.
+  example: A four-person group with $2,278 monthly gross income in September 2026 passes under the specific tests and fails under the general list.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/hca/nm_works/eligibility/nm_works_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11532
+  state: ruled
+  note: The specific gross tests govern the general list. The cited version of 8.102.520 took effect July 1, 2024.
 - id: us-nv:liheap-cap-band-125-percent-column
   program: liheap
   years:
@@ -20780,8 +21040,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10164
   state: unreviewed
-  note: 'The model follows the RSS rule (NOTE in oh_rss.py); integration.yaml Case 13 pins it. The reading decides
-    the result only when medicaid_enrolled is entered: computed Medicaid and the SSI resource test both combine
+  note: 'The model follows the RSS rule (NOTE in oh_rss.py); integration.yaml Case 13 pins it. Case 13 supplies
+    oh_rss_medicaid_eligible. Computed ABD Medicaid and the SSI resource test both combine
     the couple''s resources, and integration.yaml Case 14 pays [0, 0].'
 - id: us-oh:heap-pipp-main-heating-source
   program: liheap
@@ -23364,6 +23624,39 @@ candidates:
   note: 'Ruled 2026-11-02: follow the 2024 guide. The veteran supplement also looks only at eligible members, although
     the guide''s list does not name veterans, and the prorated award keeps its cents.'
 
+- id: us-sc:ccap-fee-scale-size-12-free-band
+  program: child-care-assistance
+  years:
+    from: 2025
+    to: 2025
+    type: federal-fiscal
+  question: Does the free band for a family of 12 on South Carolina's October 2024 child care fee scale end at the printed $9,208 a month, or at $9,280, which is 150% of the 2024 poverty guideline?
+  sources:
+  - kind: manual
+    citation: South Carolina Child Care Scholarship Program Policy Manual, Volume 38 (January 13, 2025), Appendix 2, fee scale for October 1, 2024 to September 30, 2025, PDF page 182
+    url: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=182
+  - kind: guidance
+    citation: SC Child Care Scholarship Program Child Development Fee Scale, October 1, 2024 to September 30, 2025, separate one-page copy
+    url: https://www.scchildcare.org/media/gtvb1pqk/fee-scale-2024-2025.pdf#page=1
+  - kind: manual
+    citation: South Carolina Child Care Scholarship Program Policy Manual, Volume 38 (January 13, 2025), sections 3.4.1 and 3.4.2, PDF pages 107 and 108
+    url: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=107
+  - kind: guidance
+    citation: HHS, Annual Update of the HHS Poverty Guidelines, 89 FR 2961 (January 17, 2024), table for the 48 contiguous states, PDF page 2
+    url: https://www.govinfo.gov/content/pkg/FR-2024-01-17/pdf/2024-00796.pdf#page=2
+  readings:
+    statute: No statute is supplied. Sections 3.4.1 and 3.4.2 of the manual say that clients with "income at or below 150% of federal poverty level" will not be assessed a copay, and the note under the scale says "$0 client fee = Families at or below 150% of the Federal Poverty Level". The 2024 guideline for 12 people is $52,720 + 4 × $5,380 = $74,240, so 150% is $111,360 a year or $9,280 a month.
+    other: The scale prints "$0 - $9,208" at $0 and "$9,209 - $9,453" at $6 for a family of 12. The separate copy prints the same limits for 12 people.
+  example: In October 2024 a family of 12 with one child in care and $9,250 a month pays $6 × 52 / 12 = $26 a month on the printed scale and nothing under the 150% rule.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/sc/dss/ccap/copay/income_limits.yaml
+    - policyengine_us/variables/gov/states/sc/dss/ccap/copay/sc_ccap_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12976
+  state: unreviewed
+  note: PolicyEngine keeps the printed $9,208, because section 3.4.1 says the fee scale "is used to determine the weekly co-pay". The free bands for sizes 1 to 11, 13 and 14 equal 150% of the 2024 guideline divided by 12, rounded to the nearest dollar with halves up. Size 12 needs no rounding and is $72 lower, so 9,208 may be 9,280 with two digits swapped. No source found says so. The paid limits in the row follow from $9,208. The first four rise by $245 each, which is (10,431 − 9,208) / 5 = 244.6 rounded up. From $9,280 the step would be $231. The question affects only monthly incomes in the row for 12 people from October 2024 through September 2025.
 - id: us-sc:liheap-plan-income-checklist
   program: liheap
   years:
@@ -28454,6 +28747,95 @@ candidates:
     disregard and child support paid, and the copay schedules'' comment records the chart''s "Monthly Gross Income"
     header (wy_ccap_income_eligible.py, wy_ccap_countable_income.py, wy_ccap_copay.py, copay/full_day.yaml, copay/part_day.yaml).
     Establish whether the chart header denotes a different calculation.'
+- id: us-wy:power-unmarried-earners-disregard
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wyoming POWER allow one $600 disregard per unmarried assistance unit or one per eligible worker?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-103(e)(iv), PDF p. 10
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(v)(A), (vii)(B)(II), PDF pp. 46, 49
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §906.B.1
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §1101.A.2, E.3 and F.3
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-1100-extended-menu/
+  readings:
+    other: Read the statute's $600 as one disregard against the unmarried unit's total earnings.
+    statute: Read the statute's $600 as a separate disregard against each eligible worker's own earnings.
+  example: Two unmarried parents in one unit earn $1,000 and $500 per month. The unit-level reading leaves $900
+    in countable earnings. The per-worker reading leaves $400.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_earned_income_disregard.py
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_countable_earned_income.py
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_individual_disregard_eligible.py
+    prs: []
+  state: unreviewed
+  note: The statute specifies an amount per recipient and §906.B.1 specifies each eligible worker.
+    The single budget subtraction in §1101.E–F can deduct the sum allowed across workers.
+- id: us-wy:power-married-couple-child-in-common
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Do married applicants or recipients need a child in common for Wyoming POWER's couple earnings disregard?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-103(e)(iv), PDF p. 10
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(v)(B), PDF p. 46
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §906.B.2
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  readings:
+    statute: Allow the couple disregard to any married couple in one assistance unit.
+    other: Allow the couple disregard when both spouses and a common child are in the assistance unit.
+  example: A blended family without a common child has one worker who earns $1,600. The broader reading leaves
+    $400 in countable earnings. The child-in-common reading leaves $1,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_has_qualifying_married_couple.py
+    prs: []
+  state: unreviewed
+  note: Section 906.B.2 adds a common-child condition that W.S. 42-2-103(e)(iv) does not impose.
+- id: us-wy:power-student-earnings-school-type
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Does the Wyoming POWER student earnings exclusion extend to students enrolled full time only in college?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-202(d)(iii), PDF p. 25
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=25
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(vii)(B)(I), PDF p. 49
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §901, Wages, dependent child
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  readings:
+    statute: Exclude the earnings of any otherwise qualifying full-time student.
+    other: Exclude the earnings of otherwise qualifying full-time high school students.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_student_earnings_exempt.py
+    prs: []
+  state: unreviewed
+  note: The statute refers to a dependent student without specifying the school level. The rule's payment test
+    and the manual specify high school.
 - id: us-wy:lieap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -31001,6 +31383,69 @@ candidates:
   note: The support test in section 152(d)(1)(C) still applies. The model sets the two tests aside only for a child whose
     parent ID names the filer and for whom parent_provides_over_half_of_support is true. It applies the ordinary
     dependent rules to anyone else in the tax unit. The 2017 proposal to conform the regulation isn't final.
+
+- id: us:qualified-tips-employer
+  program: federal-income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Do tips from a specified service employer count in a listed occupation?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 224(d)(2)(B)
+    url: https://uscode.house.gov/us/usc/t26/s224/
+  - kind: guidance
+    citation: IRS Notice 2025-69, pages 15 and 16
+    url: https://www.irs.gov/pub/irs-drop/n-25-69.pdf
+  readings:
+    statute: Tips received in a specified service trade or business are excluded.
+    other: During transition relief the IRS accepts tips from listed occupations without the employer test.
+  example: In 2025 a waiter for a specified service employer receives $2,100. The statute allows $0 and relief allows $2,100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/tip_income/tip_income_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13235
+  state: open
+  note: The employer is unknown. For workers with specified service profit the model assumes an eligible employer
+    only in the 11 occupations listed in employee_occupation_groups.yaml. Elsewhere the deduction stays $0 until
+    true is entered. Enter false for an excluded employer or true to use the relief.
+- id: us:qualified-tips-partner-statement
+  program: federal-income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Can a partner deduct qualified tips that the partnership received, up to the partnership's net income?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 224(a) and (c)
+    url: https://uscode.house.gov/us/usc/t26/s224/
+  - kind: rulemaking
+    citation: T.D. 10044, 91 FR 19026, 19035 (April 13, 2026), response to a comment on partners
+    url: https://www.federalregister.gov/documents/2026/04/13/2026-07104/occupations-that-customarily-and-regularly-received-tips-definition-of-qualified-tips
+  - kind: instructions
+    citation: 2025 Instructions for Form 1040, Schedule 1-A, line 5, net income limitation, page 104
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=104
+  readings:
+    statute: Section 224(a) allows only tips included on statements furnished to the individual. Treasury reads that to
+      leave out tips a person receives as a partner, because the payer's statement goes to the partnership.
+    other: The instructions limit tips from a trade or business to its net profit, and list the total of Schedule E,
+      lines 28(g) through 28(k), which holds partnership and S corporation income, as one such net profit.
+  example: In 2025 a single partner has $2,000 of net earnings on Schedule K-1 and $500 of tips paid through the
+    partnership. The deduction is $0 under Treasury's reading and $500 under the instructions.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/tip_income/tip_income_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13056
+  state: open
+  note: The model counts tips up to partnership and S corporation income, as the instructions do. The tips input doesn't
+    say who got the payer's statement. A partner who enters no tips gets no deduction. Neither does one who enters all
+    tips in self_employment_tip_income and zero in reported_qualified_business_tips.
 
 - id: us:qbi-minimum-deduction-rental-material-participation
   program: income-tax
@@ -36633,6 +37078,38 @@ candidates:
     and dividends for Illinois, as the rule does. Section 120.382(a) now holds only paragraphs (1) and (2), so the
     cross-reference in 120.330(b) points at paragraphs that no longer exist. Neither text addresses dividends. No
     statute was read for this entry.
+- id: us-il:hbwd-hbis-earned-exemption-order
+  program: aabd-cash-hbwd-hbis
+  years:
+    from: 2025
+    type: calendar
+    note: The December 2025 examples illustrate the question. The start of the divergence is unverified.
+  question: Do sections 113.120(b) and 120.362(b) require AABD Cash, HBWD and HBIS to calculate the earnings exemption before the flat disregard?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.120(b)
+    url: https://www.ilga.gov/agencies/JCAR/EntirePart?titlepart=08900113
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.362(b) and 120.510(i)
+    url: https://www.ilga.gov/agencies/JCAR/EntirePart?titlepart=08900120
+  - kind: manual
+    citation: Illinois DHS PM 08-02-03, earned income deductions
+    url: https://www.dhs.state.il.us/page.aspx?item=15379
+  readings:
+    regulation: Calculate the earnings exemption on gross wages, then subtract the available flat exemption and ordinary expenses.
+    other: Deduct the flat exemption before calculating the earnings exemption, then deduct ordinary expenses.
+  example: With $85 wages, $10 job expenses and no other income, a nonblind worker has $85 - ($20 + half of $60) - $25 - $10 = $0 countable under the regulation. The manual gives $85 - $25 - ($20 + half of $40) - $10 = $10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/il/dhs/aabd/income/earned/il_aabd_earned_income_after_exemption_person.py
+    - policyengine_us/variables/gov/states/il/hfs/hbwd/income/earned/il_hbwd_countable_earned_income.py
+    - policyengine_us/variables/gov/states/il/hfs/hbi/income/il_hbi_senior_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11459
+    - https://github.com/PolicyEngine/policyengine-us/pull/10631
+  state: unreviewed
+  note: All three programs follow the regulation. Both sections specify gross earned income. AABD Cash and HBIS use the blind schedule for blind clients. Section 120.510(i) imports only 120.362(b)(1) for HBWD. See https://github.com/PolicyEngine/policyengine-us/pull/10631#issuecomment-6855055391 for the medical program discussion.
 - id: us-va:medicaid-abd-interest-and-dividends
   program: medicaid
   years:
@@ -39537,9 +40014,16 @@ candidates:
   - kind: manual
     citation: Illinois DHS WAG 25-03-05, TANF Table of Monthly Allowances (effective October 1, 2026)
     url: https://www.dhs.state.il.us/page.aspx?item=12673
+  - kind: instructions
+    citation: IDHS MR 26.25, New Payment Levels
+    url: https://www.dhs.state.il.us/page.aspx?item=177396
+  - kind: manual
+    citation: IDHS WAG 25-03-02 (3), TANF Payment Levels
+    url: https://www.dhs.state.il.us/page.aspx?item=138862
   readings:
     regulation: 75% of the FY2027 four-person adult-and-child level ($963) rounded to the nearest dollar is $722.
     other: WAG 25-03-05 prints $702 for a four-child child-only unit, $2 below the FY2026 level of $704 and $20 below 75% of $963.
+    release: MR 26.25 and WAG 25-03-02 (3) publish $722, consistent with 75% of the $963 adult-and-child level rounded to the nearest dollar.
   example: In October 2026 a four-child child-only Illinois TANF unit with no countable income receives $702 under WAG 25-03-05 and $722 under the 75% formula.
   pe_us:
     follows: conflicting-source
