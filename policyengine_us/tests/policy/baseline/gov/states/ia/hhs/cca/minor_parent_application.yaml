@@ -4183,7 +4183,7 @@
     ia_cca_countable_income: 3_650
     ia_cca: 0
 
-- name: Without parent ids the same family keeps the model's January limit.
+- name: Without parent ids the same family uses the prior July limit too.
   period: 2027-01
   absolute_error_margin: 0.01
   input:
@@ -4226,12 +4226,10 @@
         members: [adult, teen, sibling]
         state_code: IA
   output:
-    # The child in care may be the teen's, so the result stays. The model uses
-    # a projected 2027 guideline from January.
-    # The fee for three people at 3_650 is level S: 4.45 x 43.33 = 192.83.
-    # 9_600 / 12 - 192.83 = 607.17
+    # 3,650 x 12 = 43,800 exceeds 1.60 x 27,320 = 43,712 through June.
+    # The family gets no aid, so no sliding fee is deducted.
     ia_cca_countable_income: 3_650
-    ia_cca: 607.17
+    ia_cca: 0
 
 - name: Three households in one run each follow their own child in care.
   period: 2027-01

@@ -371,6 +371,16 @@ def income_limit_rate(spm_unit, period, parameters, has_special_needs):
     )
 
 
+def income_for_fpg_limit(spm_unit, period, parameters):
+    """Annual countable income for the same family as ia_cca_family_size."""
+    monthly = spm_unit("ia_cca_countable_income", period)
+    return where(
+        spm_unit("ia_cca_uses_family_rules", period),
+        adults_yearly_income(spm_unit, period, parameters),
+        np.round(monthly.astype(np.float64) * MONTHS_IN_YEAR, 2),
+    )
+
+
 def is_within_income_limit(spm_unit, period, parameters, has_special_needs):
     """Whether the income on the adults' application is within a care type's limit."""
     is_within_smi = spm_unit("ia_cca_countable_income", period) <= spm_unit(
@@ -380,7 +390,7 @@ def is_within_income_limit(spm_unit, period, parameters, has_special_needs):
         spm_unit,
         period,
         parameters,
-        adults_yearly_income(spm_unit, period, parameters),
+        income_for_fpg_limit(spm_unit, period, parameters),
         spm_unit("ia_cca_family_size", period),
         income_limit_rate(spm_unit, period, parameters, has_special_needs),
     ) & (spm_unit("ia_cca_enrolled", period) | is_within_smi)

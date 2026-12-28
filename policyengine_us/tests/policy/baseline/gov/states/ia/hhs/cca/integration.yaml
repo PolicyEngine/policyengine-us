@@ -569,3 +569,147 @@
     ia_cca_children_in_care: 0
     ia_cca_eligible: false
     ia_cca: 0
+
+- name: Basic care at 43,000 in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 43000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200}
+      sibling: {age: 8}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+    families:
+      family:
+        members: [parent, child, sibling]
+    tax_units:
+      tax:
+        members: [parent, child, sibling]
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: IA
+  output:
+    # 43,000 exceeds 42,640 until July.
+    ia_cca: 0
+
+- name: Basic care at 43,000 in 2026-06.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {'2026': 35}
+        employment_income: {'2026': 43000}
+        weekly_hours_worked_before_lsr: {'2026': 40}
+      child:
+        age: {'2026': 4}
+        childcare_hours_per_week: {'2026': 40}
+        childcare_days_per_week: {'2026': 5}
+        pre_subsidy_childcare_expenses: {'2026': 7200}
+      sibling:
+        age: {'2026': 8}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+    families:
+      family:
+        members: [parent, child, sibling]
+    tax_units:
+      tax:
+        members: [parent, child, sibling]
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {'2026': IA}
+  output:
+    # 43,000 exceeds 42,640 until July.
+    ia_cca: 0
+
+- name: Basic care at 43,000 in 2026-07.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {'2026': 35}
+        employment_income: {'2026': 43000}
+        weekly_hours_worked_before_lsr: {'2026': 40}
+      child:
+        age: {'2026': 4}
+        childcare_hours_per_week: {'2026': 40}
+        childcare_days_per_week: {'2026': 5}
+        pre_subsidy_childcare_expenses: {'2026': 7200}
+      sibling:
+        age: {'2026': 8}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+    families:
+      family:
+        members: [parent, child, sibling]
+    tax_units:
+      tax:
+        members: [parent, child, sibling]
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {'2026': IA}
+  output:
+    # 43,000 <= 43,712. 600 - 520 / 12 x 4.20 = 418.
+    ia_cca: 418
+
+- name: Ordinary family of three with wages and one care bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200}
+      sibling: {age: 8}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+    families:
+      family:
+        members: [parent, child, sibling]
+    tax_units:
+      tax:
+        members: [parent, child, sibling]
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: IA
+  output:
+    # 30,000 < 42,640. 600 - 520 / 12 x 1.20 = 548.
+    ia_cca: 548
