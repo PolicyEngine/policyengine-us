@@ -1,0 +1,690 @@
+# Somebody who shares a home gets the standard for living with others, unless
+# they are "a separate household from others who reside at that address"
+# (Combined Manual 0020.21): somebody who "Is subject to an individual written
+# lease or rental agreement", "Purchases, prepares, and eats meals separately
+# from others in the household" and "Has exclusive use of part of the
+# residence". Bulletin 17-69-01 starts this rule on January 1, 2018.
+#
+# When only people of other SPM units share the home and nothing is entered, the
+# model can't tell a separate household from a roommate who shares the meals.
+# Both then keep the amounts from before the model told shared homes apart: the
+# standard for living alone of 2011 until 2023 ($735) and of 2026 from 2027
+# ($1,055), with an SSI recipient's other income on top of the SSI rate.
+#
+#   Standard          2023     2026       2027
+#   Living alone      $975   $1,055     $1,090
+#   With others       $702  $755.33    $778.67
+
+- name: Without an entry a tenant and a roommate both keep the earlier amount
+  # The entries are the same whether the first person has a lease and meals of
+  # their own or shares the meals. The next two cases settle it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $248 a month of Social Security. Too many savings for SSI.
+      tenant: &tenant {age: {2026: 74, 2027: 74}, social_security_retirement: {2026: 2_976, 2027: 2_976}, ssi_countable_resources: {2026: 4_500, 2027: 4_500}}
+      resident: &resident {age: {2026: 40, 2027: 40}, employment_income: {2026: 35_000, 2027: 35_000}}
+    marital_units: &apart
+      tenant: {members: [tenant]}
+      resident: {members: [resident]}
+    tax_units: *apart
+    spm_units: *apart
+    households:
+      home: {members: [tenant, resident], state_code: {2026: MN, 2027: MN}}
+  output:
+    mn_msa_living_arrangement:
+      2026-01: [UNSETTLED, UNSETTLED]
+      2027-01: [UNSETTLED, UNSETTLED]
+    mn_msa_assistance_standard:
+      2026-01: [1_055, 1_055]
+      2027-01: [1_055, 1_055]
+    # $1,055 - ($248 - $20) = $827, or $9,924 a year.
+    mn_msa:
+      2026-01: [827, 0]
+      2026: [9_924, 0]
+      2027-01: [827, 0]
+      2027: [9_924, 0]
+
+- name: An entry gives the tenant the standard for living alone and the roommate the one for living with others
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {<<: *tenant, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_ALONE}}
+      resident: {<<: *resident, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_ALONE}}
+      roommate: {<<: *tenant, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_WITH_OTHERS}}
+      other_resident: {<<: *resident, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_WITH_OTHERS}}
+    marital_units: &two_homes_apart
+      tenant: {members: [tenant]}
+      resident: {members: [resident]}
+      roommate: {members: [roommate]}
+      other_resident: {members: [other_resident]}
+    tax_units: *two_homes_apart
+    spm_units: *two_homes_apart
+    households:
+      first: {members: [tenant, resident], state_code: {2026: MN, 2027: MN}}
+      second: {members: [roommate, other_resident], state_code: {2026: MN, 2027: MN}}
+  output:
+    # 2026: $1,055 - $228 = $827 and $755.33 - $228 = $527.33.
+    # 2027: $1,090 - $228 = $862 and $778.67 - $228 = $550.67.
+    mn_msa:
+      2026-01: [827, 0, 527.33, 0]
+      2027-01: [862, 0, 550.67, 0]
+
+- name: A shared SPM unit gives the roommate the standard for living with others without an entry
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      roommate: *tenant
+      resident: *resident
+    marital_units: &roommates
+      roommate: {members: [roommate]}
+      resident: {members: [resident]}
+    tax_units: *roommates
+    spm_units:
+      one_kitchen: {members: [roommate, resident]}
+    households:
+      home: {members: [roommate, resident], state_code: {2026: MN, 2027: MN}}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+    # $755.33 - $228 = $527.33. $778.67 - $228 = $550.67.
+    mn_msa:
+      2026-01: 527.33
+      2027-01: 550.67
+
+- name: SSI recipients in an unsettled home keep the earlier count of their other income
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $0, $40 and $300 a month of Social Security.
+      nothing: &on_ssi {age: {2026: 74, 2027: 74}}
+      small: &on_ssi_40 {age: {2026: 74, 2027: 74}, social_security_retirement: {2026: 480, 2027: 480}}
+      larger: &on_ssi_300 {age: {2026: 74, 2027: 74}, social_security_retirement: {2026: 3_600, 2027: 3_600}}
+      # The spouse of 60 doesn't qualify and earns $1,500 a month.
+      married: &on_ssi_married {age: {2026: 74, 2027: 74}}
+      earner: &earner {age: {2026: 60, 2027: 60}, employment_income: {2026: 18_000, 2027: 18_000}}
+      resident_1: *resident
+      resident_2: *resident
+      resident_3: *resident
+      resident_4: *resident
+    marital_units: &ssi_apart
+      nothing: {members: [nothing]}
+      small: {members: [small]}
+      larger: {members: [larger]}
+      married: {members: [married, earner]}
+      resident_1: {members: [resident_1]}
+      resident_2: {members: [resident_2]}
+      resident_3: {members: [resident_3]}
+      resident_4: {members: [resident_4]}
+    tax_units: *ssi_apart
+    spm_units: *ssi_apart
+    households:
+      nothing: {members: [nothing, resident_1], state_code: {2026: MN, 2027: MN}}
+      small: {members: [small, resident_2], state_code: {2026: MN, 2027: MN}}
+      larger: {members: [larger, resident_3], state_code: {2026: MN, 2027: MN}}
+      married: {members: [married, earner, resident_4], state_code: {2026: MN, 2027: MN}}
+  output:
+    # A separate household would get $81 in both years and anyone else $0.
+    # 2026: $1,055 - ($994 - $20) = $81, and $1,055 - ($994 + $40 - $20) = $41.
+    # 2027: $1,055 - ($1,029 - $20) = $46, and $1,055 - ($1,029 + $40 - $20) = $6.
+    # $994 + $300 - $20 = $1,274 is above $1,055. So is the couple's rate, $1,491
+    # - $20, which counts while SSI counts the spouse's wages.
+    mn_msa:
+      2026-01: [81, 41, 0, 0, 0, 0, 0, 0]
+      2027-01: [46, 6, 0, 0, 0, 0, 0, 0]
+
+- name: An entry gives SSI recipients in a separate household the whole supplement
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {<<: *on_ssi_300, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_ALONE}}
+      resident_1: {<<: *resident, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_ALONE}}
+      married: {<<: *on_ssi_married, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_ALONE}}
+      earner: {<<: *earner, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_ALONE}}
+      resident_2: {<<: *resident, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_ALONE}}
+      roommate: {<<: *on_ssi_300, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_WITH_OTHERS}}
+      resident_3: {<<: *resident, mn_msa_living_arrangement: {2026: INDIVIDUAL_LIVING_WITH_OTHERS}}
+    marital_units: &entered_apart
+      tenant: {members: [tenant]}
+      resident_1: {members: [resident_1]}
+      married: {members: [married, earner]}
+      resident_2: {members: [resident_2]}
+      roommate: {members: [roommate]}
+      resident_3: {members: [resident_3]}
+    tax_units: *entered_apart
+    spm_units: *entered_apart
+    households:
+      first: {members: [tenant, resident_1], state_code: {2026: MN, 2027: MN}}
+      second: {members: [married, earner, resident_2], state_code: {2026: MN, 2027: MN}}
+      third: {members: [roommate, resident_3], state_code: {2026: MN, 2027: MN}}
+  output:
+    # $1,090 - ($1,029 - $20) = $81. $1,009 is above $778.67.
+    mn_msa: [81, 0, 81, 0, 0, 0]
+
+- name: An unsettled home in 2023 keeps the standard of 2011
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $600 a month of Social Security.
+      tenant: &tenant_2023 {age: 74, social_security_retirement: 7_200, ssi_countable_resources: 5_000}
+      resident: &resident_2023 {age: 40, employment_income: 30_000}
+      roommate: *tenant_2023
+      other_resident: *resident_2023
+    marital_units: &apart_2023
+      tenant: {members: [tenant]}
+      resident: {members: [resident]}
+      roommate: {members: [roommate]}
+      other_resident: {members: [other_resident]}
+    tax_units: *apart_2023
+    spm_units:
+      tenant: {members: [tenant]}
+      resident: {members: [resident]}
+      one_kitchen: {members: [roommate, other_resident]}
+    households:
+      first: {members: [tenant, resident], state_code: MN}
+      second: {members: [roommate, other_resident], state_code: MN}
+  output:
+    # Unsettled: $735 - ($600 - $20) = $155. A separate household would get
+    # $975 - $580 = $395.
+    # In one SPM unit: $702 - $580 = $122.
+    mn_msa: [155, 0, 122]
+
+- name: An entry gives a separate household the 2023 standard for living alone
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {<<: *tenant_2023, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+      resident: {<<: *resident_2023, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+    marital_units: &entered_2023
+      tenant: {members: [tenant]}
+      resident: {members: [resident]}
+    tax_units: *entered_2023
+    spm_units: *entered_2023
+    households:
+      home: {members: [tenant, resident], state_code: MN}
+  output:
+    # $975 - ($600 - $20) = $395.
+    mn_msa: [395, 0]
+
+- name: Before 2018 a lease of one's own makes no difference
+  period: 2017-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $500 a month of Social Security.
+      tenant: {age: {2017: 74, 2018: 74}, social_security_retirement: {2017: 6_000, 2018: 6_000}, ssi_countable_resources: {2017: 5_000, 2018: 5_000}}
+      resident: {age: {2017: 40, 2018: 40}, employment_income: {2017: 30_000, 2018: 30_000}}
+    marital_units: &apart_2017
+      tenant: {members: [tenant]}
+      resident: {members: [resident]}
+    tax_units: *apart_2017
+    spm_units: *apart_2017
+    households:
+      home: {members: [tenant, resident], state_code: {2017: MN, 2018: MN}}
+  output:
+    mn_msa_living_arrangement:
+      2017-12: [INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+      2018-01: [UNSETTLED, UNSETTLED]
+    # 2017: $582.67 - ($500 - $20) = $102.67. 2018, unsettled: $735 - $480 = $255.
+    mn_msa:
+      2017-12: [102.67, 0]
+      2018-01: [255, 0]
+
+- name: A couple with a roommate keeps the earlier amount until the SPM unit settles it
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $500 a month of Social Security each.
+      a: &spouse {age: 74, social_security_retirement: 6_000, ssi_countable_resources: 2_500}
+      b: *spouse
+      resident_1: {age: 40, employment_income: 35_000}
+      c: *spouse
+      d: *spouse
+      resident_2: {age: 40, employment_income: 35_000}
+    marital_units: &couples_and_residents
+      first: {members: [a, b]}
+      resident_1: {members: [resident_1]}
+      second: {members: [c, d]}
+      resident_2: {members: [resident_2]}
+    tax_units: *couples_and_residents
+    spm_units:
+      first: {members: [a, b]}
+      resident_1: {members: [resident_1]}
+      one_kitchen: {members: [c, d, resident_2]}
+    households:
+      first: {members: [a, b, resident_1], state_code: MN}
+      second: {members: [c, d, resident_2], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [UNSETTLED, UNSETTLED, UNSETTLED, COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+    # Unsettled, each spouse alone: 2 x ($1,055 - ($500 - $20)) = $1,150.
+    # In one SPM unit: $1,058 - ($1,000 - $20) = $78.
+    mn_msa: [1_150, 0, 78]
+
+- name: A spouse in a Medicaid facility keeps the earlier amount while the home of the other is unsettled
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $40 a month of Social Security.
+      in_facility: &in_facility
+        age: 80
+        social_security_retirement: 480
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      at_home: &at_home {age: 74, social_security_retirement: 12_720}  # $1,060 a month.
+      resident_1: {age: 40, employment_income: 35_000}
+      in_facility_2: *in_facility
+      at_home_2: *at_home
+      resident_2: {age: 40, employment_income: 35_000}
+    marital_units: &facility_couples
+      first: {members: [in_facility, at_home]}
+      resident_1: {members: [resident_1]}
+      second: {members: [in_facility_2, at_home_2]}
+      resident_2: {members: [resident_2]}
+    tax_units: *facility_couples
+    spm_units:
+      first: {members: [in_facility, at_home]}
+      resident_1: {members: [resident_1]}
+      one_kitchen: {members: [in_facility_2, at_home_2, resident_2]}
+    households:
+      first: {members: [in_facility, at_home, resident_1], state_code: MN}
+      second: {members: [in_facility_2, at_home_2, resident_2], state_code: MN}
+  output:
+    ssi: [10, 0, 0, 10, 0, 0]
+    # Unsettled: $132 - ($30 + $40) = $62, and $1,055 - ($1,060 - $20) = $15.
+    # In one SPM unit: $137 - $30 = $107, and $1,040 is above $778.67.
+    mn_msa_person: [62, 15, 0, 107, 0, 0]
+
+- name: Entries settle the standard of a couple with a roommate
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &couple_alone {<<: *spouse, mn_msa_living_arrangement: COUPLE_LIVING_ALONE}
+      b: *couple_alone
+      resident_1: {age: 40, employment_income: 35_000, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+      c: &couple_with_others {<<: *spouse, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS}
+      d: *couple_with_others
+      resident_2: {age: 40, employment_income: 35_000, mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS}
+    marital_units: &couples_entered
+      first: {members: [a, b]}
+      resident_1: {members: [resident_1]}
+      second: {members: [c, d]}
+      resident_2: {members: [resident_2]}
+    tax_units: *couples_entered
+    spm_units: *couples_entered
+    households:
+      first: {members: [a, b, resident_1], state_code: MN}
+      second: {members: [c, d, resident_2], state_code: MN}
+  output:
+    # $1,582 - $980 = $602. $1,058 - $980 = $78.
+    mn_msa: [602, 0, 78, 0]
+
+- name: The payee fee of an unsettled home stays at the 2026 amount in 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $300 a month of Social Security. Too many savings for SSI.
+      tenant: &with_payee {age: 74, social_security_retirement: 3_600, ssi_countable_resources: 5_000, mn_msa_uses_representative_payee: true}
+      resident: {age: 40, employment_income: 35_000}
+      roommate: *with_payee
+      other_resident: {age: 40, employment_income: 35_000}
+    marital_units: &payees_apart
+      tenant: {members: [tenant]}
+      resident: {members: [resident]}
+      roommate: {members: [roommate]}
+      other_resident: {members: [other_resident]}
+    tax_units: *payees_apart
+    spm_units:
+      tenant: {members: [tenant]}
+      resident: {members: [resident]}
+      one_kitchen: {members: [roommate, other_resident]}
+    households:
+      first: {members: [tenant, resident], state_code: MN}
+      second: {members: [roommate, other_resident], state_code: MN}
+  output:
+    mn_msa_representative_payee_fee: [57, 0, 59, 0]
+    # $1,055 + $57 - ($300 - $20) = $832.
+    # In one SPM unit: $778.67 + $59 - $280 = $557.67.
+    mn_msa: [832, 0, 557.67]
+
+- name: A waiver, SSI's reduced rate and a child in the SPM unit settle a home shared with another unit
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # On SSI and eligible for a waiver: living alone (subd. 2).
+      with_waiver: {age: 74, mn_msa_hcbs_waiver_eligible: true}
+      resident_1: {age: 40, employment_income: 35_000}
+      # On SSI's rate for another person's household, which "cannot be
+      # considered a separate household".
+      guest:
+        age: 74
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+      host: {age: 40, employment_income: 35_000}
+      # $700 a month of Social Security, and a child of their own.
+      parent: {age: 72, ssi_countable_resources: 5_000, social_security_retirement: 8_400}
+      child: {age: 12}
+      resident_2: {age: 40, employment_income: 35_000}
+    marital_units:
+      with_waiver: {members: [with_waiver]}
+      resident_1: {members: [resident_1]}
+      guest: {members: [guest]}
+      host: {members: [host]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+      resident_2: {members: [resident_2]}
+    tax_units: &settled_units
+      with_waiver: {members: [with_waiver]}
+      resident_1: {members: [resident_1]}
+      guest: {members: [guest]}
+      host: {members: [host]}
+      parent: {members: [parent, child]}
+      resident_2: {members: [resident_2]}
+    spm_units: *settled_units
+    households:
+      first: {members: [with_waiver, resident_1], state_code: MN}
+      second: {members: [guest, host], state_code: MN}
+      third: {members: [parent, child, resident_2], state_code: MN}
+  output:
+    # Waiver: $1,090 - ($1,029 - $20) = $81.
+    # Guest: $778.67 - ($1,029 x 2/3 - $20) = $112.67.
+    # Parent: $778.67 - ($700 - $20) = $98.67.
+    mn_msa: [81, 0, 112.67, 0, 98.67, 0]
+
+- name: An SSI recipient who is homeless with a child counts as living alone
+  # Combined Manual 0020.21 gives the standard for living alone to somebody who
+  # "receives SSI with Federal Living Arrangement A due to a presidential
+  # disaster declaration and/or being homeless".
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      homeless_on_ssi: {age: 70}
+      child_1: {age: 12}
+      housed_on_ssi: {age: 70}
+      child_2: {age: 12}
+      # $700 a month of Social Security. Too many savings for SSI.
+      homeless_without_ssi: {age: 70, social_security_retirement: 8_400, ssi_countable_resources: 5_000}
+      child_3: {age: 12}
+    marital_units:
+      homeless_on_ssi: {members: [homeless_on_ssi]}
+      child_1: {members: [child_1]}
+      housed_on_ssi: {members: [housed_on_ssi]}
+      child_2: {members: [child_2]}
+      homeless_without_ssi: {members: [homeless_without_ssi]}
+      child_3: {members: [child_3]}
+    tax_units: &with_children
+      first: {members: [homeless_on_ssi, child_1]}
+      second: {members: [housed_on_ssi, child_2]}
+      third: {members: [homeless_without_ssi, child_3]}
+    spm_units: *with_children
+    households:
+      first: {members: [homeless_on_ssi, child_1], state_code: MN, is_homeless: true}
+      second: {members: [housed_on_ssi, child_2], state_code: MN}
+      third: {members: [homeless_without_ssi, child_3], state_code: MN, is_homeless: true}
+  output:
+    # $1,090 - ($1,029 - $20) = $81. $1,009 is above $778.67.
+    # $778.67 - ($700 - $20) = $98.67.
+    mn_msa: [81, 0, 98.67]
+
+- name: Only SSI of one's own makes a homeless person count as living alone
+  # Each home has a spouse in a Medicaid facility, whose $30 of SSI comes with
+  # Federal Living Arrangement D, a homeless spouse and another adult.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      away_1: &away {age: 78, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      # $1,049, $1,050 and $1,075 a month of Social Security, too much for SSI.
+      home_1: {age: 73, social_security_retirement: 12_588}
+      other_1: &other {age: 35}
+      away_2: *away
+      home_2: {age: 73, social_security_retirement: 12_600}
+      other_2: *other
+      away_3: *away
+      home_3: {age: 73, social_security_retirement: 12_900}
+      other_3: *other
+      # $1,048 a month leaves the last $1 of SSI.
+      away_4: *away
+      home_4: {age: 73, social_security_retirement: 12_576}
+      other_4: *other
+    marital_units: &homeless_spouses
+      couple_1: {members: [away_1, home_1]}
+      other_1: {members: [other_1]}
+      couple_2: {members: [away_2, home_2]}
+      other_2: {members: [other_2]}
+      couple_3: {members: [away_3, home_3]}
+      other_3: {members: [other_3]}
+      couple_4: {members: [away_4, home_4]}
+      other_4: {members: [other_4]}
+    tax_units: *homeless_spouses
+    spm_units:
+      first: {members: [away_1, home_1, other_1]}
+      second: {members: [away_2, home_2, other_2]}
+      third: {members: [away_3, home_3, other_3]}
+      fourth: {members: [away_4, home_4, other_4]}
+    households:
+      first: {members: [away_1, home_1, other_1], state_code: MN, is_homeless: true}
+      second: {members: [away_2, home_2, other_2], state_code: MN, is_homeless: true}
+      third: {members: [away_3, home_3, other_3], state_code: MN, is_homeless: true}
+      fourth: {members: [away_4, home_4, other_4], state_code: MN, is_homeless: true}
+  output:
+    ssi: [30, 0, 0, 30, 0, 0, 30, 0, 0, 30, 1, 0]
+    # In the facility: $137 - $30 = $107.
+    # At home without SSI: $1,029, $1,030 and $1,055 are above $778.67.
+    # At home with $1 of SSI: $1,090 - ($1,029 - $20) = $81.
+    mn_msa_person: [107, 0, 0, 107, 0, 0, 107, 0, 0, 107, 81, 0]
+    mn_msa: [107, 107, 107, 188]
+
+- name: A homeless blind child with a parent counts as living alone, and a housed one lives with others
+  # Social Security puts somebody who is homeless in Federal Living Arrangement
+  # A (POMS SI 00835.060 E.1) and counts no parent's income for a child without
+  # a residence (SI 01310.140 B.1.b). The parents don't qualify for SSI.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      homeless_parent: &parent {age: {2024: 40, 2025: 41, 2026: 42}, own_children_in_household: {2024: 1, 2025: 1, 2026: 1}}
+      homeless_child: &blind_child {age: {2024: 10, 2025: 11, 2026: 12}, is_blind: {2024: true, 2025: true, 2026: true}}
+      housed_parent: *parent
+      housed_child: *blind_child
+    marital_units:
+      homeless_parent: {members: [homeless_parent]}
+      homeless_child: {members: [homeless_child]}
+      housed_parent: {members: [housed_parent]}
+      housed_child: {members: [housed_child]}
+    tax_units: &parents_with_children
+      homeless: {members: [homeless_parent, homeless_child]}
+      housed: {members: [housed_parent, housed_child]}
+    spm_units: *parents_with_children
+    households:
+      homeless: {members: [homeless_parent, homeless_child], state_code: {2024: MN, 2025: MN, 2026: MN}, is_homeless: {2024: true, 2025: true, 2026: true}}
+      housed: {members: [housed_parent, housed_child], state_code: {2024: MN, 2025: MN, 2026: MN}}
+  output:
+    ssi_federal_living_arrangement:
+      2024-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+      2025-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+      2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+    # Homeless: $1,004 - ($943 - $20), $1,028 - ($967 - $20) and
+    # $1,055 - ($994 - $20) are $81 each.
+    # Housed: $923, $947 and $974 are above $721, $737.33 and $755.33.
+    mn_msa_person:
+      2024-01: [0, 81, 0, 0]
+      2025-01: [0, 81, 0, 0]
+      2026-01: [0, 81, 0, 0]
+
+- name: People without an entry keep the earlier amounts when somebody else has one
+  # An entry turns the formula for the arrangement off for everyone, so the
+  # model can't read theirs from the household. The next case enters them.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $248 a month of Social Security. Too many savings for SSI.
+      entered: &entered {age: 74, social_security_retirement: 2_976, ssi_countable_resources: 4_500, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+      # On SSI with $274 a month of Social Security each.
+      a: &on_ssi_274 {age: 74, social_security_retirement: 3_288}
+      b: *on_ssi_274
+      # $600 a month of Social Security.
+      alone: &with_600 {age: 74, social_security_retirement: 7_200, ssi_countable_resources: 5_000}
+      parent: *with_600
+      adult_child: &adult_child {age: 40, employment_income: 35_000}
+      in_facility: &facility_resident {age: 80, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+    marital_units: &entry_marital_units
+      entered: {members: [entered]}
+      couple: {members: [a, b]}
+      alone: {members: [alone]}
+      parent: {members: [parent]}
+      adult_child: {members: [adult_child]}
+      in_facility: {members: [in_facility]}
+    tax_units: *entry_marital_units
+    spm_units: &entry_spm_units
+      entered: {members: [entered]}
+      couple: {members: [a, b]}
+      alone: {members: [alone]}
+      family: {members: [parent, adult_child]}
+      in_facility: {members: [in_facility]}
+    households: &entry_households
+      entered: {members: [entered], state_code: MN}
+      couple: {members: [a, b], state_code: MN}
+      alone: {members: [alone], state_code: MN}
+      family: {members: [parent, adult_child], state_code: MN}
+      in_facility: {members: [in_facility], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_ALONE, UNSETTLED, UNSETTLED, UNSETTLED, UNSETTLED, UNSETTLED, UNSETTLED]
+    # Entered: $1,090 - ($248 - $20) = $862.
+    # The others as before, each person alone:
+    # Couple: 2 x ($1,055 - ($772 + $274 - $20)) = $58.
+    # Alone, and the parent: $1,055 - ($600 - $20) = $475.
+    # Facility: $132 - $30 = $102.
+    mn_msa: [862, 58, 475, 475, 102]
+
+- name: Entries for everybody give the people of the last case the lawful amounts
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered: *entered
+      a: &couple_274 {<<: *on_ssi_274, mn_msa_living_arrangement: COUPLE_LIVING_ALONE}
+      b: *couple_274
+      alone: {<<: *with_600, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+      parent: {<<: *with_600, mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS}
+      adult_child: {<<: *adult_child, mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS}
+      in_facility: {<<: *facility_resident, mn_msa_living_arrangement: MEDICAID_FACILITY}
+    marital_units: *entry_marital_units
+    tax_units: *entry_marital_units
+    spm_units: *entry_spm_units
+    households: *entry_households
+  output:
+    # Couple: $1,635 - ($1,544 - $20) = $111.
+    # Alone: $1,090 - $580 = $510. Parent: $778.67 - $580 = $198.67.
+    # Facility: $137 - $30 = $107.
+    mn_msa: [862, 111, 510, 198.67, 107]
+
+- name: Without an entry a couple from before 1994 in another person's household gets the ordinary shared standard
+  # The entries are the same for a couple on the program without a break since
+  # before 1994 and for a couple who joined later. The next case settles it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $404.50 a month of Social Security each. The hosts are not in the simulation.
+      a: &reduced_rate {age: 76, social_security_retirement: 4_854, ssi_lives_in_another_persons_household: true, ssi_receives_shelter_from_others_in_household: true, ssi_others_pay_all_meals: true}
+      b: *reduced_rate
+    marital_units: &one_couple
+      couple: {members: [a, b]}
+    tax_units: *one_couple
+    spm_units: *one_couple
+    households:
+      couple: {members: [a, b], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
+    # $1,058 - ($1,491 x 2/3 - $20) = $84.
+    mn_msa: 84
+
+- name: An entry gives the couple from before 1994 the higher shared standard
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      before_a: &before_1994 {<<: *reduced_rate, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994}
+      before_b: *before_1994
+      later_a: &later {<<: *reduced_rate, mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS}
+      later_b: *later
+    marital_units: &before_and_later
+      before: {members: [before_a, before_b]}
+      later: {members: [later_a, later_b]}
+    tax_units: *before_and_later
+    spm_units: *before_and_later
+    households:
+      before: {members: [before_a, before_b], state_code: MN}
+      later: {members: [later_a, later_b], state_code: MN}
+  output:
+    # $1,321 - $974 = $347 and $1,058 - $974 = $84.
+    mn_msa: [347, 84]
+
+- name: Without an entry people displaced by a disaster count as living with others
+  # Combined Manual 0020.21 also gives the standard for living alone to somebody
+  # who gets SSI with Federal Living Arrangement A "due to a presidential
+  # disaster declaration". The model has no entry for a disaster, so they look
+  # like anybody else who lives with others. The next case settles it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guest: &displaced {age: {2026: 73, 2027: 73}, mn_msa_uses_representative_payee: {2026-01: true, 2027-01: true}}
+      host_1: &host {age: {2026: 35, 2027: 35}}
+      # $274 a month of Social Security each in 2026 and $245.50 in 2027.
+      guest_a: &displaced_spouse {<<: *displaced, social_security_retirement: {2026: 3_288, 2027: 2_946}}
+      guest_b: *displaced_spouse
+      host_2: *host
+    marital_units: &guests_and_hosts
+      guest: {members: [guest]}
+      host_1: {members: [host_1]}
+      couple: {members: [guest_a, guest_b]}
+      host_2: {members: [host_2]}
+    tax_units: *guests_and_hosts
+    spm_units: &shared_homes
+      first: {members: [guest, host_1]}
+      second: {members: [guest_a, guest_b, host_2]}
+    households: &homes_with_guests
+      first: {members: [guest, host_1], state_code: {2026: MN, 2027: MN}}
+      second: {members: [guest_a, guest_b, host_2], state_code: {2026: MN, 2027: MN}}
+  output:
+    # One person: $755.33 + $57 is below $974, and $778.67 + $59 below $1,009.
+    # Couple: $1,058 + $114 is below $1,471, and $1,093.33 + $118 below $1,524.
+    mn_msa:
+      2026-01: [0, 0]
+      2027-01: [0, 0]
+
+- name: Entered as living alone, people displaced by a disaster get the whole supplement
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guest: {<<: *displaced, mn_msa_living_arrangement: {2026-01: INDIVIDUAL_LIVING_ALONE}}
+      host_1: &entered_host {<<: *host, mn_msa_living_arrangement: {2026-01: INDIVIDUAL_LIVING_WITH_OTHERS}}
+      guest_a: &entered_spouse {<<: *displaced_spouse, mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_ALONE}}
+      guest_b: *entered_spouse
+      host_2: *entered_host
+    marital_units: *guests_and_hosts
+    tax_units: *guests_and_hosts
+    spm_units: *shared_homes
+    households: *homes_with_guests
+  output:
+    # One person: $1,055 + $57 - $974 = $138, and $1,090 + $59 - $1,009 = $140.
+    # Couple: $1,582 + $114 - $1,471 = $225, and $1,635 + $118 - $1,524 = $229.
+    mn_msa:
+      2026-01: [138, 225]
+      2027-01: [140, 229]

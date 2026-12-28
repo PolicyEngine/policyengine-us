@@ -9,10 +9,10 @@ class ca_wdp_eligible(Variable):
     documentation = (
         "Eligibility for California's 250% Working Disabled Program. The model "
         "covers disability status without an SGA screen, paid work, net family "
-        "income below 250% FPL, a first-pass SSI/SSP income screen without "
+        "income below 250% FPL, an SSI/SSP income screen without the worker's "
         "earnings, SSI/SSP immigration status, and current and historical asset "
-        "limits. County enrollment verification, full SSI/SSP deeming, and "
-        "temporary unemployment continuation are not modeled."
+        "limits. County enrollment verification and temporary unemployment "
+        "continuation are not modeled."
     )
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",

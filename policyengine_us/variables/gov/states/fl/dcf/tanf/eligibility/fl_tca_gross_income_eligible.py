@@ -28,4 +28,4 @@ class fl_tca_gross_income_eligible(Variable):
 
         # Gross income is in whole cents (DCF 2420.0600), so compare it with the
         # limit to the nearest cent. An income exactly at the limit still passes.
-        return np.round(gross_income - gross_income_limit, 2) <= 0
+        return (size > 0) & (np.round(gross_income - gross_income_limit, 2) <= 0)

@@ -1,3 +1,35 @@
+- name: Maryland, Michigan and Ohio drop the cents of a yearly wage a few cents under a dollar a month.
+  # 24,587.99 / 12 = 2,048.999, 70,007.99 / 12 = 5,833.999 and 118,787.95 / 12 =
+  # 9,898.996. 24,588 / 12 is 2,049 and 70,008 / 12 is 5,834.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    age: {2026: [40, 40, 40, 40, 40, 40, 40, 40]}
+    employment_income: {2026: [24_587.99, 24_587.99, 24_587.99, 70_007.99, 118_787.95, 24_588, 70_008, 300_000]}
+    state_code: {2026: [MD, MI, OH, MD, MD, MD, MD, MD]}
+  output:
+    snap_earned_income: [2_048, 2_048, 2_048, 5_833, 9_898, 2_049, 5_834, 25_000]
+
+- name: A self-employed person's part of a Maryland couple's income is a whole number of dollars
+  # Half of 132,000 / 12 is 5,500, and half of 4,201.80 / 12 is 175.08.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, snap_gross_self_employment_income_person: {2026: 132_000}, weekly_hours_worked_before_lsr: 40}
+      second: {age: 38, snap_gross_self_employment_income_person: {2026: 4_201.80}, weekly_hours_worked_before_lsr: 40}
+    spm_units:
+      spm_unit:
+        members: [first, second]
+        snap_self_employment_income_after_expense_deduction: {2026: 68_100.90}
+    households:
+      household:
+        members: [first, second]
+        state_code: MD
+  output:
+    # 5,500 + 175
+    snap_earned_income: 5_675
+
 # Two self-employed people with $1,000.50 a month each, and no expenses deducted.
 
 - name: New Jersey rounds each person's self-employment income before adding it.
