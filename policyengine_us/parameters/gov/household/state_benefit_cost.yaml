@@ -4,6 +4,7 @@ values:
     - medicaid_state_cost
     - chip_state_cost
     - msp_state_cost
+    - snap_state_cost_person
 metadata:
   unit: list
   label: State benefit cost sources

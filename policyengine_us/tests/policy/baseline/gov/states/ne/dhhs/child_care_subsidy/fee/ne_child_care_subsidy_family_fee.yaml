@@ -62,3 +62,25 @@
     state_code: NE
   output:
     ne_child_care_subsidy_family_fee: 0
+
+- name: The family pays a fee only above the rounded poverty guideline.
+  period: 2024-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2024: 30}}
+      child: {age: {2024: 4}}
+    households:
+      home: {members: [parent, child], state_code: {2024: NE}}
+    spm_units:
+      family: {members: [parent, child]}
+    axes:
+      - - name: ne_child_care_subsidy_gross_income
+          min: 20_447.88
+          max: 20_448.12
+          count: 3
+          period: 2024
+  output:
+    # ceil($20,440 / 12) = $1,704. Annual inputs give $1,704 +/- $0.01.
+    # Only $1,704.01 incurs the 7% fee of $119.2807.
+    ne_child_care_subsidy_family_fee: [0, 0, 119.2807]

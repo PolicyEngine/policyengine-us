@@ -41,9 +41,9 @@ class oh_rss(Variable):
         # $2,000. Ohio's Medicaid resource rules, 5160:1-3-05.1(B)(9)(b) and
         # 5160:1-3-05.20(E)(1)-(2), would instead combine the couple's resources
         # against $3,000. The model follows the RSS rule. The reading decides the
-        # result only when medicaid_enrolled is entered: computed Medicaid and
-        # the SSI resource test both combine the couple's resources, so a
-        # couple above $3,000 fails the Medicaid condition.
+        # result in Case 13 with a supplied oh_rss_medicaid_eligible
+        # determination. Computed ABD Medicaid and SSI both combine
+        # resources, so a couple above $3,000 fails both tests.
         resources = person("ssi_countable_resources", period.this_year)
         resources = where(
             couple, _ssi_couple_total(person, period.this_year, resources), resources
@@ -59,10 +59,13 @@ class oh_rss(Variable):
         prorate = (days > 0) & (days < period.days)
         # A first month that starts after the first day is prorated: the daily
         # amount and the prorated total are each rounded up to the next whole
-        # cent (5160:1-5-01(G)(5)-(6)). Countable income is stored in float32,
-        # so the daily amount allows a thousandth of a cent before rounding up.
+        # cent (5160:1-5-01(G)(5)-(6)). Before June 2018 the daily amount was
+        # rounded up to the next whole dollar. Countable income is stored in
+        # float32, so the daily amount allows a thousandth of a cent before
+        # rounding up.
+        unit = p.daily_amount_rounding
         daily_payment = (
-            np.ceil(payment.astype(np.float64) / period.days * 100 - 1e-3) / 100
+            np.ceil((payment.astype(np.float64) / period.days - 1e-5) / unit) * unit
         )
         partial = np.ceil(daily_payment * days * 100 - 1e-8) / 100
         return (resources <= limit) * where(prorate, partial, payment)

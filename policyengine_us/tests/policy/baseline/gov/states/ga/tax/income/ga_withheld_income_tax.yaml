@@ -27,3 +27,48 @@
     state_code: GA
   output:
     ga_withheld_income_tax: 0
+
+- name: Flat rate from 2024, 2025 single filer
+  # 5.19% x ($300,000 - $12,000).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income_person: 300_000
+    filing_status: SINGLE
+    state_code: GA
+  output:
+    ga_withheld_income_tax: 14_947.20
+
+- name: Flat rate from 2024, 2026 single filer
+  # 4.99% x ($300,000 - $15,000).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income_person: 300_000
+    filing_status: SINGLE
+    state_code: GA
+  output:
+    ga_withheld_income_tax: 14_221.50
+
+- name: Flat-rate withholding no longer pushes a 2025 single filer into itemizing
+  # The withheld-tax estimate feeds the federal SALT deduction. At 5.19%,
+  # $14,947.20 is below the $15,750 standard deduction, so the filer takes
+  # the standard deduction and Georgia tax is 5.19% x ($300,000 - $12,000).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 300_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: GA
+  output:
+    ga_withheld_income_tax: [14_947.20]
+    tax_unit_itemizes: false
+    ga_income_tax: 14_947.20

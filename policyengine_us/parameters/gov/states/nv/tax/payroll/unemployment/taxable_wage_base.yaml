@@ -12,6 +12,7 @@ values:
   2024-01-01: 40_600
   2025-01-01: 41_800
   2026-01-01: 43_700
+  2027-01-01: 45_400
 
 metadata:
   period: year
@@ -38,3 +39,5 @@ metadata:
       href: https://web.archive.org/web/20250125115135/https://ui.nv.gov/ESSHTML/whats_new.htm
     - title: Nevada Department of Employment, Training and Rehabilitation, What's New in UI Tax (taxable wage base for 2026)
       href: https://web.archive.org/web/20260123052806/https://detr.nv.gov/Page/UI_Tax
+    - title: Nevada Department of Employment, Training and Rehabilitation, memorandum on the maximum weekly benefit amount and taxable wage base (June 1, 2026; taxable wage base effective January 1, 2027)
+      href: https://nevadaworkforce.com/_docs/EDS_Wage-Benefit/MWB-Statewide-2026.pdf#page=1

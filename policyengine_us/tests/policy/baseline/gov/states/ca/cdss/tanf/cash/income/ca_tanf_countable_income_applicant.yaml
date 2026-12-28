@@ -220,3 +220,53 @@
   output:
     # legacy aggregate fallback: monthly earned 1000 - 90 = 910; yearly = 10920
     ca_tanf_countable_income_applicant: 10_920
+
+- name: Case 13, three earners with uneven pay each get the $450 disregard.
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person1:
+        employment_income: 23_812.89
+      person2:
+        employment_income: 20_699.62
+      person3:
+        employment_income: 13_206.34
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # Each earner's yearly disregard is 450 * 12 = 5_400.
+    # 23_812.89 + 20_699.62 + 13_206.34 = 57_718.85
+    # 57_718.85 - 3 * 5_400 = 41_518.85
+    ca_tanf_countable_income_applicant: 41_518.85
+
+- name: Case 14, four earners with uneven pay each get the $450 disregard.
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person1:
+        employment_income: 8_123.45
+      person2:
+        employment_income: 19_876.54
+      person3:
+        employment_income: 11_111.11
+      person4:
+        employment_income: 7_654.32
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: CA
+  output:
+    # Each earner's yearly disregard is 450 * 12 = 5_400.
+    # 8_123.45 + 19_876.54 + 11_111.11 + 7_654.32 = 46_765.42
+    # 46_765.42 - 4 * 5_400 = 25_165.42
+    ca_tanf_countable_income_applicant: 25_165.42

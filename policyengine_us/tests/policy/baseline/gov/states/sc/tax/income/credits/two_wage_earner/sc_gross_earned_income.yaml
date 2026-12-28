@@ -23,3 +23,24 @@
     state_code: SC
   output:
     sc_gross_earned_income: 2_300
+
+- name: The IRA deduction comes off earned income
+  period: 2025
+  input:
+    earned_income: 17_000
+    traditional_ira_deduction: 1_000
+    state_code: SC
+  output:
+    # S.C. Code 12-6-3330(C)(1)(b) subtracts the section 62(a)(7) deduction:
+    # $17,000 - $1,000, as in the 2025 SC1040 instructions' example.
+    sc_gross_earned_income: 16_000
+
+- name: An IRA deduction above the spouse's own pay leaves zero
+  period: 2025
+  input:
+    earned_income: 2_000
+    traditional_ira_deduction: 7_000
+    state_code: SC
+  output:
+    # $2,000 - $7,000 is below zero.
+    sc_gross_earned_income: 0
