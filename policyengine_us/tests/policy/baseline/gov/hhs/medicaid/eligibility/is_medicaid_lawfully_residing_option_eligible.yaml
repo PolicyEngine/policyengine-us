@@ -536,3 +536,68 @@
     is_medicaid_lawfully_residing_option_eligible: [true, false, false, true]
     is_medicaid_eligible: [true, false, false, true]
     is_snap_immigration_status_eligible: [false, false, false, false]
+
+- name: The child option still requires a state election and authorization from age 14 onward.
+  period: 2026
+  input:
+    people:
+      child:
+        age: 13
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 181
+      teenager:
+        age: 15
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 181
+      no_election:
+        age: 13
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 181
+        has_asylum_application_employment_authorization: true
+    households:
+      pennsylvania:
+        members: [child, teenager]
+        state_code: PA
+      alaska:
+        members: [no_election]
+        state_code: AK
+  output:
+    is_medicaid_lawfully_residing_option_eligible: [true, false, false]
+    is_federal_chip_immigration_status_eligible: [true, false, false]
+
+- name: Neither a nonimmigrant nor a work-authorized asylum applicant qualifies for ordinary SNAP.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 30
+        immigration_status: NONIMMIGRANT
+      applicant:
+        age: 30
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+    tax_units:
+      first:
+        members: [worker]
+      second:
+        members: [applicant]
+    spm_units:
+      first:
+        members: [worker]
+      second:
+        members: [applicant]
+    families:
+      first:
+        members: [worker]
+      second:
+        members: [applicant]
+    households:
+      first:
+        members: [worker]
+        state_code: PA
+      second:
+        members: [applicant]
+        state_code: PA
+  output:
+    is_snap_immigration_status_eligible: [false, false]
+    snap: [0, 0]

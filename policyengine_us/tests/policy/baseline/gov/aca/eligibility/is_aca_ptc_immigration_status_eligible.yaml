@@ -322,3 +322,34 @@
         immigration_status: QUALIFIED_BATTERED_NONCITIZEN
   output:
     is_aca_ptc_immigration_status_eligible: [true, true, true, true, false, false, false, false, false]
+
+- name: On October 1, 2024 a child still needs 180 pending days without work authorization.
+  period: year:2024-10-01
+  input:
+    age: 13
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 179
+  output:
+    is_aca_ptc_immigration_status_eligible: false
+    is_basic_health_program_immigration_status_eligible: false
+
+- name: On November 1, 2024 the Marketplace and Basic Health Program drop the wait for children under 14.
+  period: year:2024-11-01
+  input:
+    age: 13
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 179
+    state_code: PA
+  output:
+    is_aca_ptc_immigration_status_eligible: true
+    is_basic_health_program_immigration_status_eligible: true
+    is_medicaid_lawfully_residing_option_eligible: false
+    is_federal_chip_immigration_status_eligible: false
+
+- name: On December 1, 2024 the wait remains waived for an applicant under 14.
+  period: year:2024-12-01
+  input:
+    age: 13
+    immigration_status: ASYLUM_APPLICANT
+  output:
+    is_aca_ptc_immigration_status_eligible: true

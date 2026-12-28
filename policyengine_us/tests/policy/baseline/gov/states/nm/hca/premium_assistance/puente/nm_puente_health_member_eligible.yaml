@@ -602,3 +602,44 @@
     aca_fpg: 15_960
   output:
     nm_puente_health_member_eligible: false
+
+- name: In 2027 one applicant's work permit does not qualify an unrelated Puente household.
+  period: 2027
+  input:
+    people:
+      authorized:
+        age: 30
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+      pending:
+        age: 30
+        immigration_status: ASYLUM_APPLICANT
+      worker:
+        age: 30
+        immigration_status: NONIMMIGRANT
+    tax_units:
+      first:
+        members: [authorized]
+        aca_magi: 39_900
+        aca_fpg: 15_960
+      second:
+        members: [pending]
+        aca_magi: 39_900
+        aca_fpg: 15_960
+      third:
+        members: [worker]
+        aca_magi: 39_900
+        aca_fpg: 15_960
+    households:
+      first:
+        members: [authorized]
+        state_code: NM
+      second:
+        members: [pending]
+        state_code: NM
+      third:
+        members: [worker]
+        state_code: NM
+  output:
+    is_aca_ptc_immigration_status_eligible: [false, false, false]
+    nm_puente_health_member_eligible: [true, false, true]
