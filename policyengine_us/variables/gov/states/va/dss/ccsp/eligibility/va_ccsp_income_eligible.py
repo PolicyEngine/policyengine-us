@@ -22,7 +22,7 @@ class va_ccsp_income_eligible(Variable):
         p = gov.states.va.dss.ccsp.income
         p_loc = gov.states.va.dss.ccsp.localities
         countable_income = spm_unit("va_ccsp_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        fpg = spm_unit("va_ccsp_fpg", period)
         if has_input_for_period(spm_unit.simulation, "va_ccsp_smi", period):
             annual_smi = (
                 spm_unit("va_ccsp_smi", period).astype(np.float64) * MONTHS_IN_YEAR
