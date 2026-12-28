@@ -1,0 +1,476 @@
+- name: The allowance counts only if the 403(b) request reaches the regular limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [49, 49, 55, 55, 49]
+    k403b_long_service_catch_up_allowance: [3000, 3000, 3000, 3000, 3000]
+    traditional_401k_contributions_desired: [27500, 0, 32500, 32500, 3000.01]
+    traditional_403b_contributions_desired: [27500, 0, 3000, 0, 24499.99]
+    roth_401k_contributions_desired: [0, 27500, 0, 0, 0]
+    roth_403b_contributions_desired: [0, 27500, 0, 3000, 0]
+  output:
+    # First two workers request $27500 in the 403(b), so both qualify.
+    # ($24500 + $3000) / $55000 = 0.5, or $13750 per plan.
+    # The others share the ordinary age limit in proportion to requests.
+    k403b_usable_long_service_catch_up_allowance: [3000, 3000, 0, 0, 0]
+    traditional_401k_contributions: [13750, 0, 29753.52, 29753.52, 2672.74]
+    traditional_403b_contributions: [13750, 0, 2746.48, 0, 21827.26]
+    roth_401k_contributions: [0, 13750, 0, 0, 0]
+    roth_403b_contributions: [0, 13750, 0, 2746.48, 0]
+
+- name: Neither the pretax cap nor restored Roth amounts decide the service test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [55, 55, 55]
+    retirement_plan_sponsor_prior_year_fica_wages: [175000, 175000, 175000]
+    k403b_long_service_catch_up_allowance: [3000, 3000, 1400]
+    traditional_401k_contributions_desired: [10000, 57000, 0]
+    traditional_403b_contributions_desired: [30000, 0, 41000]
+    roth_403b_contributions_desired: [0, 18000, 0]
+  output:
+    # The first worker requests $30000 in the 403(b), so the pretax cap
+    # gives ($24500 + $3000) / $40000 = 0.6875, or $6875 and $20625.
+    # The second worker can restore only the age catch-up to the Roth plan.
+    k403b_usable_long_service_catch_up_allowance: [3000, 0, 1400]
+    traditional_401k_contributions: [6875, 24500, 0]
+    traditional_403b_contributions: [20625, 0, 25900]
+    roth_403b_contributions: [0, 8000, 0]
+
+- name: The 403(b) alone or exactly at the regular limit qualifies with an allowance.
+  period: 2026
+  input:
+    age: [49, 49, 49]
+    k403b_long_service_catch_up_allowance: [3000, 3000, 0]
+    traditional_401k_contributions_desired: [0, 3000, 0]
+    traditional_403b_contributions_desired: [27500, 24500, 27500]
+  output:
+    k403b_usable_long_service_catch_up_allowance: [3000, 3000, 0]
+    traditional_401k_contributions: [0, 3000, 0]
+    traditional_403b_contributions: [27500, 24500, 24500]
+
+- name: A small 403(b) deferral uses age catch-up room in the own plan.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 165000
+    self_employment_income: 100000
+    retirement_plan_sponsor_prior_year_fica_wages: 90000
+    self_employed_pension_sponsor_prior_year_fica_wages: 0
+    traditional_401k_contributions_desired: 24500
+    traditional_403b_contributions_desired: 3000
+    k403b_long_service_catch_up_allowance: 3000
+  output:
+    # 20% of profit net of half the SE tax, plus $5000 unused catch-up.
+    self_employed_pension_contribution_limit: 24490.39
+
+- name: The allowance counts only if the 403(b) request reaches the regular limit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: [49, 49, 55, 55, 49]
+    k403b_long_service_catch_up_allowance: [3000, 3000, 3000, 3000, 3000]
+    traditional_401k_contributions_desired: [28500, 0, 34000, 34000, 3000.01]
+    traditional_403b_contributions_desired: [28500, 0, 3000, 0, 25499.99]
+    roth_401k_contributions_desired: [0, 28500, 0, 0, 0]
+    roth_403b_contributions_desired: [0, 28500, 0, 3000, 0]
+  output:
+    # First two workers request $28500 in the 403(b), so both qualify.
+    # ($25500 + $3000) / $57000 = 0.5, or $14250 per plan.
+    # The others share the ordinary age limit in proportion to requests.
+    k403b_usable_long_service_catch_up_allowance: [3000, 3000, 0, 0, 0]
+    traditional_401k_contributions: [14250, 0, 31243.24, 31243.24, 2684.22]
+    traditional_403b_contributions: [14250, 0, 2756.76, 0, 22815.78]
+    roth_401k_contributions: [0, 14250, 0, 0, 0]
+    roth_403b_contributions: [0, 14250, 0, 2756.76, 0]
+
+- name: Neither the pretax cap nor restored Roth amounts decide the service test.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: [55, 55, 55]
+    retirement_plan_sponsor_prior_year_fica_wages: [175000, 175000, 175000]
+    k403b_long_service_catch_up_allowance: [3000, 3000, 1400]
+    traditional_401k_contributions_desired: [10000, 57000, 0]
+    traditional_403b_contributions_desired: [30000, 0, 41000]
+    roth_403b_contributions_desired: [0, 18000, 0]
+  output:
+    # The first worker requests $30000 in the 403(b), so the pretax cap
+    # gives ($25500 + $3000) / $40000 = 0.7125, or $7125 and $21375.
+    # The second worker can restore only the age catch-up to the Roth plan.
+    k403b_usable_long_service_catch_up_allowance: [3000, 0, 1400]
+    traditional_401k_contributions: [7125, 25500, 0]
+    traditional_403b_contributions: [21375, 0, 26900]
+    roth_403b_contributions: [0, 8500, 0]
+
+- name: The 403(b) alone or exactly at the regular limit qualifies with an allowance.
+  period: 2027
+  input:
+    age: [49, 49, 49]
+    k403b_long_service_catch_up_allowance: [3000, 3000, 0]
+    traditional_401k_contributions_desired: [0, 3000, 0]
+    traditional_403b_contributions_desired: [28500, 25500, 28500]
+  output:
+    k403b_usable_long_service_catch_up_allowance: [3000, 3000, 0]
+    traditional_401k_contributions: [0, 3000, 0]
+    traditional_403b_contributions: [28500, 25500, 25500]
+
+- name: A small 403(b) deferral uses age catch-up room in the own plan.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 165000
+    self_employment_income: 100000
+    retirement_plan_sponsor_prior_year_fica_wages: 90000
+    self_employed_pension_sponsor_prior_year_fica_wages: 0
+    traditional_401k_contributions_desired: 25500
+    traditional_403b_contributions_desired: 3000
+    k403b_long_service_catch_up_allowance: 3000
+  output:
+    # 20% of profit net of half the SE tax, plus $5500 unused catch-up.
+    self_employed_pension_contribution_limit: 24893.67
+
+- name: Unrelated business earnings retain the age catch-up after deferrals at work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 70000
+    self_employment_income: 100000
+    retirement_plan_sponsor_prior_year_fica_wages: 160000
+    traditional_401k_contributions_desired: 24500
+  output:
+    self_employed_pension_contribution_limit: 26587.05
+
+- name: Unrelated households report own-plan wages independently.
+  period: 2027
+  input:
+    people:
+      proprietor:
+        age: 55
+        retirement_plan_sponsor_prior_year_fica_wages: 160000
+        traditional_401k_contributions_desired: 25500
+        self_employed_pension_earned_income: 55000
+      partner:
+        age: 55
+        retirement_plan_sponsor_prior_year_fica_wages: 160000
+        self_employed_pension_sponsor_prior_year_fica_wages: 160000
+        self_employed_pension_earned_income: 55000
+    tax_units:
+      first:
+        members: [proprietor]
+      second:
+        members: [partner]
+    households:
+      first:
+        members: [proprietor]
+      second:
+        members: [partner]
+  output:
+    self_employed_pension_contribution_limit: [19500, 36500]
+
+- name: A new partner must report the firm's wages separately above the threshold.
+  period: 2027
+  input:
+    age: [55, 55, 55]
+    retirement_plan_sponsor_prior_year_fica_wages: [160000, 160000, 160000]
+    self_employed_pension_sponsor_prior_year_fica_wages: [-1, 155000, 155001]
+    self_employed_pension_earned_income: [55000, 55000, 55000]
+  output:
+    # With only common wages the model allows $45,000, correct for an unrelated
+    # business but $8,500 too much for a new partner in the same firm.
+    self_employed_pension_contribution_limit: [45000, 45000, 36500]
+
+- name: The 2026 annual additions limit remains unchanged.
+  period: 2026
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500000
+    self_employed_pension_contributions_desired: 100000
+  output:
+    self_employed_pension_contributions: 72000
+
+- name: Age catch-up sits outside the 2027 annual additions limit.
+  period: 2027
+  input:
+    age: [40, 55, 61]
+    self_employed_pension_earned_income: [500000, 500000, 500000]
+    self_employed_pension_contributions_desired: [100000, 100000, 100000]
+  output:
+    self_employed_pension_contributions: [75000, 83500, 86750]
+
+- name: Omitted inputs preserve ordinary deferrals and age catch-up.
+  period: 2027
+  input:
+    age: [40, 55]
+    traditional_401k_contributions_desired: [10000, 35000]
+  output:
+    traditional_401k_contributions: [10000, 34000]
+
+- name: Explicit defaults preserve ordinary deferrals and age catch-up.
+  period: 2027
+  input:
+    age: [40, 55]
+    traditional_401k_contributions_desired: [10000, 35000]
+    k403b_long_service_catch_up_allowance: [0, 0]
+    retirement_plan_sponsor_prior_year_fica_wages: [-1, -1]
+    k401_sponsor_prior_year_fica_wages: [-1, -1]
+    k403b_sponsor_prior_year_fica_wages: [-1, -1]
+    self_employed_pension_sponsor_prior_year_fica_wages: [-1, -1]
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: [false, false]
+    roth_catch_up_multiemployer_relief_applies: [false, false]
+  output:
+    traditional_401k_contributions: [10000, 34000]
+
+- name: A $24500 403(b) request qualifies alongside $24500 in the 401(k).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 24500
+    traditional_403b_contributions_desired: 24500
+  output:
+    # Each plan keeps $27500 / $49000 of its request.
+    k403b_usable_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 13750
+    traditional_403b_contributions: 13750
+
+- name: A $26000 403(b) request qualifies alongside $5000 in the 401(k).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 5000
+    traditional_403b_contributions_desired: 26000
+  output:
+    # Each plan keeps $27500 / $31000 of its request.
+    k403b_usable_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 4435.48
+    traditional_403b_contributions: 23064.52
+
+- name: A $24500 403(b) request qualifies alongside $3001 in the 401(k).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 3001
+    traditional_403b_contributions_desired: 24500
+  output:
+    # Each plan keeps $27500 / $27501 of its request.
+    k403b_usable_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 3000.89
+    traditional_403b_contributions: 24499.11
+
+- name: A $25500 403(b) request qualifies alongside $25500 in the 401(k).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 25500
+    traditional_403b_contributions_desired: 25500
+  output:
+    # Each plan keeps $28500 / $51000 of its request.
+    k403b_usable_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 14250
+    traditional_403b_contributions: 14250
+
+- name: A $26000 403(b) request qualifies alongside $5000 in the 401(k).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 5000
+    traditional_403b_contributions_desired: 26000
+  output:
+    # Each plan keeps $28500 / $31000 of its request.
+    k403b_usable_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 4596.77
+    traditional_403b_contributions: 23903.23
+
+- name: A $25500 403(b) request qualifies alongside $3001 in the 401(k).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 3001
+    traditional_403b_contributions_desired: 25500
+  output:
+    # Each plan keeps $28500 / $28501 of its request.
+    k403b_usable_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 3000.89
+    traditional_403b_contributions: 25499.11
+
+- name: Mixed 403(b) requests reach the regular limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 10000
+    traditional_403b_contributions_desired: 14500
+    roth_403b_contributions_desired: 10000
+  output:
+    # Scale all three requests by $27500 / $34500.
+    k403b_usable_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 7971.01
+    traditional_403b_contributions: 11557.97
+    roth_403b_contributions: 7971.01
+
+- name: Mixed 403(b) requests fall one cent short of the regular limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 10000
+    traditional_403b_contributions_desired: 14499.99
+    roth_403b_contributions_desired: 10000
+  output:
+    # Scale all three requests by $24500 / $34499.99.
+    k403b_usable_long_service_catch_up_allowance: 0
+    traditional_401k_contributions: 7101.45
+    traditional_403b_contributions: 10297.10
+    roth_403b_contributions: 7101.45
+
+- name: A small 403(b) request retains the allowance before 2009.
+  period: 2008
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 15500
+    traditional_403b_contributions_desired: 3000
+  output:
+    k403b_usable_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 15500
+    traditional_403b_contributions: 3000
+
+- name: A small 403(b) request loses the allowance from 2009.
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    age: 49
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions_desired: 16500
+    traditional_403b_contributions_desired: 3000
+  output:
+    k403b_usable_long_service_catch_up_allowance: 0
+    traditional_401k_contributions: 13961.54
+    traditional_403b_contributions: 2538.46
+
+- name: Unrelated households with equal requests use only their own allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      eligible:
+        age: 49
+        k403b_long_service_catch_up_allowance: 3000
+        traditional_401k_contributions_desired: 24500
+        traditional_403b_contributions_desired: 24500
+      other:
+        age: 49
+        traditional_401k_contributions_desired: 24500
+        traditional_403b_contributions_desired: 24500
+    tax_units:
+      first:
+        members: [eligible]
+      second:
+        members: [other]
+    households:
+      first:
+        members: [eligible]
+      second:
+        members: [other]
+  output:
+    k403b_usable_long_service_catch_up_allowance: [3000, 0]
+    traditional_401k_contributions: [13750, 12250]
+    traditional_403b_contributions: [13750, 12250]
+
+- name: Direct traditional 403(b) deferrals preserve age catch-up room.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_403b_contributions: 27500
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $8000 unused catch-up.
+    self_employed_pension_contribution_limit: 26587.05
+
+- name: Direct roth 403(b) deferrals preserve age catch-up room.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    roth_403b_contributions: 27500
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $8000 unused catch-up.
+    self_employed_pension_contribution_limit: 26587.05
+
+- name: Direct 403(b) deferrals below the regular limit use age catch-up room.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 24500
+    traditional_403b_contributions: 3000
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $5000 unused catch-up.
+    self_employed_pension_contribution_limit: 23587.05
+
+- name: Direct traditional 403(b) deferrals preserve age catch-up room.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_403b_contributions: 28500
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $8500 unused catch-up.
+    self_employed_pension_contribution_limit: 27087.05
+
+- name: Direct roth 403(b) deferrals preserve age catch-up room.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    roth_403b_contributions: 28500
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $8500 unused catch-up.
+    self_employed_pension_contribution_limit: 27087.05
+
+- name: Direct 403(b) deferrals below the regular limit use age catch-up room.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    employment_income: 90000
+    self_employment_income: 100000
+    k403b_long_service_catch_up_allowance: 3000
+    traditional_401k_contributions: 25500
+    traditional_403b_contributions: 3000
+  output:
+    # 20% of ($100000 - $100000 × 92.35% × 15.3% / 2) plus $5500 unused catch-up.
+    self_employed_pension_contribution_limit: 24087.05
