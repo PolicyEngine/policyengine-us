@@ -1,13 +1,19 @@
-description: The state rounds the monthly federal poverty guideline up to a whole dollar before applying its MAGI Medicaid income limits if this is true.
+description: The state rounds the monthly federal poverty guideline up to a whole dollar before applying its Medicaid and Children's Health Insurance Program limits on modified adjusted gross income if this is true.
 metadata:
   unit: bool
   period: year
-  label: MAGI Medicaid income limits use the rounded-up monthly poverty guideline
+  label: Medicaid and CHIP income limits use the rounded-up monthly poverty guideline
   breakdown:
   - state_code
   reference:
     - title: California DHCS All County Welfare Directors Letter 26-01, Enclosure 1, 2026 FPL Calculation Chart, "MONTHLY FPL VALUES (Rounded up to next higher dollar)" (two people, $1,804 at 100%, $2,490 at 138%, $4,799 at 266%)
       href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Pages/ACWDL2601-Enclosure1.aspx
+    - title: Covered California, Program Eligibility by Federal Poverty Level for 2027, "DHCS monthly" columns for 2026 from ACWDL 26-01 (two people, 322%, Medi-Cal Access Program and CCHIP, $5,809)
+      href: https://www.coveredca.com/pdfs/FPL-chart.pdf#page=1
+    - title: California DHCS ACWDL 22-03, 2022 FPL Calculation Chart, Monthly Values (three people, $1,920 at 100%, $6,183 at 322%)
+      href: https://www.calsaws.org/wp-content/uploads/2022/03/CIT-0052-22-ACWDL-22-03_2022-FPL.pdf#page=4
+    - title: Health Consumer Alliance, California income levels for 2021 from ACWDL 21-01 (four people, $7,111 at 322%, rounded once)
+      href: https://healthconsumer.org/wp/wp-content/uploads/2021/01/HCA-FPL-Income-Chart-2021.pdf#page=1
 
 # California's 2020 and 2021 charts round once. From the 2022 chart on,
 # percentages apply to the rounded-up monthly guideline. For one person in

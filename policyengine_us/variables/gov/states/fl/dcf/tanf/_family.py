@@ -3,6 +3,7 @@ from policyengine_core.populations import GroupPopulation, Population
 from policyengine_core.projectors import EntityToPersonProjector
 
 from policyengine_us.model_api import (
+    MONTH,
     MONTHS_IN_YEAR,
     add,
     has_input_for_period,
@@ -223,6 +224,21 @@ def payment_standard(families, period, parameters, size, no_shelter_cost=False):
     # rent here, since it depends on housing assistance.
     if has_input_for_period(simulation, "rent", year):
         reported_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
+        # DCF 2420.0342. Allocate only the remaining net rent to
+        # unreported months, allowing one cent of rounding per report.
+        report_count = 0
+        for month in year.get_subperiods(MONTH):
+            if has_input_for_period(simulation, "fl_tca_tenant_rent", month):
+                amount = spm_unit("fl_tca_tenant_rent", month)
+                report_count = report_count + (amount >= 0)
+                reported_rent = reported_rent - max_(cents(amount), 0)
+        remaining_months = max_(MONTHS_IN_YEAR - report_count, 1)
+        # Keep annual cents for the shelter threshold comparison.
+        reported_rent = where(
+            reported_rent > report_count,
+            reported_rent * MONTHS_IN_YEAR / remaining_months,
+            0,
+        )
         tenant_rent = where(gross_rent == 0, reported_rent, tenant_rent)
     if has_input_for_period(simulation, "fl_tca_tenant_rent", period):
         rent = spm_unit("fl_tca_tenant_rent", period)
@@ -260,7 +276,8 @@ def payment_standard(families, period, parameters, size, no_shelter_cost=False):
     annual_shelter = add_units_of_family(families, annual_shelter)
 
     # Cap the size at max in parameter table
-    # Appendix A-5 starts at one. An empty group gets no payment.
+    # Appendix A-5 starts at one half. The model tables start at one.
+    # An empty group gets no payment.
     capped_size = np.clip(size, 1, p.max_family_size)
 
     # Determine payment standard based on shelter tier
