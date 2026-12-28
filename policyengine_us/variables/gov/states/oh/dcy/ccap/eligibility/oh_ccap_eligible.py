@@ -25,15 +25,9 @@ class oh_ccap_eligible(Variable):
         has_eligible_child = add(spm_unit, period, ["oh_ccap_eligible_child"]) > 0
         income_eligible = spm_unit("oh_ccap_income_eligible", period)
         activity_eligible = spm_unit("oh_ccap_activity_eligible", period)
-        year = period.this_year
-        accounts = add(
-            spm_unit, year, ["bank_account_assets", "stock_assets", "bond_assets"]
-        )
-        # The cash total includes the accounts and may be missing for some families.
-        liquid_assets = max_(accounts, spm_unit("spm_unit_cash_assets", year))
-        asset_eligible = spm_unit("is_ccdf_asset_eligible", year) & (
-            np.round(liquid_assets, 2) <= p_ccdf.asset_limit
-        )
+        # Several members' accounts can add up to a hair more than their whole cents.
+        bank_accounts = add(spm_unit, period.this_year, ["bank_account_assets"])
+        asset_eligible = np.round(bank_accounts, 2) <= p_ccdf.asset_limit
         protective_care = spm_unit("oh_ccap_protective_care", period)
         is_homeless = spm_unit.household("is_homeless", period.this_year)
         standard_eligible = income_eligible & asset_eligible & activity_eligible
