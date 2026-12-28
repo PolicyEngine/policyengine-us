@@ -170,3 +170,197 @@
     medicaid_person_is_required_to_file: [true, true, false]
     medicaid_magi: 38_000
     aca_magi: 38_000
+
+# Section 6012(f)(2)(B): spouses who don't share a home have no exception, and
+# any gross income requires a return. Each lives with the parent who claims
+# them. Both parents have $40,000 of wages.
+- name: A married dependent with wages must file if the couple lives in two homes.
+  # $17,000 > $0, so A files. B has no gross income.
+  # Count $40,000 + $17,000 = $57,000.
+  period: 2025
+  input: &two_homes
+    people: &two_homes_people
+      parent_a: &parent_a_40000 {age: 46, employment_income: 40_000, tax_unit_role_input: HEAD}
+      a: {age: 19, employment_income: 17_000, tax_unit_role_input: DEPENDENT}
+      parent_b: &parent_b_40000 {age: 48, employment_income: 40_000, tax_unit_role_input: HEAD}
+      b: {age: 19, tax_unit_role_input: DEPENDENT}
+    tax_units: &two_homes_units
+      unit_a: &home_a {members: [parent_a, a]}
+      unit_b: &home_b {members: [parent_b, b]}
+    marital_units: &two_homes_marriages
+      parent_a_alone: {members: [parent_a]}
+      couple: {members: [a, b]}
+      parent_b_alone: {members: [parent_b]}
+    families:
+      family_a: *home_a
+      family_b: *home_b
+    spm_units:
+      spm_unit_a: *home_a
+      spm_unit_b: *home_b
+    households:
+      household_a: {<<: *home_a, state_name: OH, household_vehicles_value: 0}
+      household_b: {<<: *home_b, state_name: OH, household_vehicles_value: 0}
+  output: &only_a_counts
+    medicaid_person_is_required_to_file: [true, true, true, false]
+    medicaid_magi: [57_000, 40_000]
+    aca_magi: [57_000, 40_000]
+
+- name: The same couple in one home need not file.
+  # $17,000 < $17,000 + $450 = $17,450.
+  period: 2025
+  input: &one_home
+    people: *two_homes_people
+    tax_units: *two_homes_units
+    marital_units: *two_homes_marriages
+    families:
+      family: *all_four
+    spm_units:
+      spm_unit: *all_four
+    households:
+      household: {<<: *all_four, state_name: OH, household_vehicles_value: 0}
+  output: &no_dependent_counts
+    medicaid_person_is_required_to_file: [true, false, true, false]
+    medicaid_magi: [40_000, 40_000]
+    aca_magi: [40_000, 40_000]
+
+- name: The same couple in one home with the default answers entered need not file.
+  # An entry that arrives as false or $0 is no answer.
+  period: 2025
+  input:
+    <<: *one_home
+    people:
+      parent_a: {<<: *parent_a_40000, is_separated: false, is_blind: false, self_employment_income: 0, short_term_capital_gains: 0}
+      a: {age: 19, employment_income: 17_000, tax_unit_role_input: DEPENDENT, is_separated: false, is_blind: false, self_employment_income: 0, short_term_capital_gains: 0}
+      parent_b: {<<: *parent_b_40000, is_separated: false, is_blind: false, self_employment_income: 0, short_term_capital_gains: 0}
+      b: {age: 19, tax_unit_role_input: DEPENDENT, is_separated: false, is_blind: false, self_employment_income: 0, short_term_capital_gains: 0}
+  output: *no_dependent_counts
+
+- name: An entry that the couple lives apart decides within one household.
+  # As with two homes: $40,000 + $17,000 = $57,000.
+  period: 2025
+  input:
+    <<: *one_home
+    people:
+      <<: *two_homes_people
+      a: {age: 19, employment_income: 17_000, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+      b: {age: 19, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+  output: *only_a_counts
+
+- name: Small wages require a return from both spouses in two homes.
+  # $1,000 > $0 for each. Count $40,000 + $1,000 = $41,000 on both returns.
+  period: 2025
+  input:
+    <<: *two_homes
+    people: &small_wages
+      parent_a: *parent_a_40000
+      a: {age: 19, employment_income: 1_000, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b_40000
+      b: {age: 19, employment_income: 1_000, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [41_000, 41_000]
+    aca_magi: [41_000, 41_000]
+
+- name: Small wages in one home require no return.
+  # $2,000 < $2,000 + $450 = $2,450.
+  period: 2025
+  input:
+    <<: *one_home
+    people: *small_wages
+  output: *no_dependent_counts
+
+- name: Parents in two homes with only $6,000 of Social Security each need not file.
+  # Spouses who lived apart all year have the $25,000 base of section
+  # 86(c)(1)(A): $6,000 / 2 = $3,000 < $25,000, so nothing is taxable, and
+  # neither has any gross income.
+  period: 2025
+  input:
+    <<: *two_homes
+    people:
+      parent_a: *parent_a_40000
+      a: {age: 70, social_security_retirement: 6_000, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b_40000
+      b: {age: 68, social_security_retirement: 6_000, tax_unit_role_input: DEPENDENT}
+  output: *no_dependent_counts
+
+- name: Interest of $100 beside Social Security requires a return in two homes.
+  # $100 > $0 for A. Count $40,000 + $6,000 + $100 = $46,100. B has no gross
+  # income: $3,000 < $25,000.
+  period: 2025
+  input:
+    <<: *two_homes
+    people:
+      parent_a: *parent_a_40000
+      a: {age: 70, social_security_retirement: 6_000, taxable_interest_income: 100, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b_40000
+      b: {age: 68, social_security_retirement: 6_000, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, false]
+    medicaid_magi: [46_100, 40_000]
+    aca_magi: [46_100, 40_000]
+
+- name: A dependent must file if the spouse has a home and a tax unit of their own.
+  # Somebody else can claim B. $1,000 > $0, so A files.
+  # Count $40,000 + $1,000 = $41,000.
+  period: 2025
+  input:
+    people:
+      parent_a: *parent_a_40000
+      a: {age: 19, employment_income: 1_000, tax_unit_role_input: DEPENDENT}
+      b: {age: 19, employment_income: 900, tax_unit_role_input: HEAD, claimed_as_dependent_on_another_return: true}
+    tax_units: &spouse_apart
+      unit_a: &with_parent {members: [parent_a, a]}
+      unit_b: &alone {members: [b]}
+    marital_units:
+      parent_a_alone: {members: [parent_a]}
+      couple: {members: [a, b]}
+    families: *spouse_apart
+    spm_units: *spouse_apart
+    households:
+      household_a: {<<: *with_parent, state_name: OH, household_vehicles_value: 0}
+      household_b: {<<: *alone, state_name: OH, household_vehicles_value: 0}
+  output:
+    people:
+      a: {medicaid_person_is_required_to_file: true}
+    tax_units:
+      unit_a: {medicaid_magi: 41_000}
+
+- name: A legally separated dependent has no joint exception.
+  # Section 7703(a)(2): they aren't married. $18,000 > $15,750, so A files.
+  # Count $30,000 + $18,000 = $48,000.
+  period: 2025
+  input:
+    <<: *one_claimant
+    people:
+      child: *claiming_child
+      a: {age: 18, employment_income: 18_000, is_separated: true, tax_unit_role_input: DEPENDENT}
+      b: {age: 18, is_separated: true, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, false]
+    medicaid_magi: 48_000
+    aca_magi: 48_000
+
+- name: Legally separated dependents have only their own limits.
+  # $4,000 < $4,000 + $450 = $4,450, and $700 < $1,350. Together, $4,700 would
+  # be above $4,450.
+  period: 2025
+  input:
+    <<: *one_claimant
+    people:
+      child: *claiming_child
+      a: {age: 18, employment_income: 4_000, is_separated: true, tax_unit_role_input: DEPENDENT}
+      b: {age: 18, taxable_interest_income: 700, is_separated: true, tax_unit_role_input: DEPENDENT}
+  output: &only_the_child_counts
+    medicaid_person_is_required_to_file: [true, false, false]
+    medicaid_magi: 30_000
+    aca_magi: 30_000
+
+- name: Two homes don't change the rule for 2026.
+  # Section 6012(a)(1)(A): each spouse can be claimed, so both must file.
+  # Count $40,000 + $17,000 = $57,000.
+  period: 2026
+  input: *two_homes
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [57_000, 40_000]
+    aca_magi: [57_000, 40_000]
