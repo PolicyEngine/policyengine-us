@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    with_linked_families,
+)
 
 
 class fl_tca_200_and_half_disregard_eligible_person(Variable):
@@ -58,6 +61,10 @@ class fl_tca_200_and_half_disregard_eligible_person(Variable):
                 "fl_tca_received_cash_assistance", period.offset(-months_ago)
             )
 
+        # Parent ids can link a family between SPM units (see family_units).
+        person = with_linked_families(
+            person.spm_unit.reference_entity, period, parameters
+        ).members
         gross_earned = person("fl_tca_gross_earned_income", period).astype(np.float64)
         earned_after_standard = person.spm_unit.sum(
             max_(gross_earned - p.standard_disregard, 0)

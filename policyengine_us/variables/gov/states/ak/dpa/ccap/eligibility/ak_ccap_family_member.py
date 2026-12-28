@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.hhs_smi import smi_size_factor
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
@@ -11,6 +12,10 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 def ccap_family(person, period, parameters):
     """Identify parents and spouses only where every eligible child has an adult parent."""
+    if period.start.year < FIRST_MODELED_YEAR:
+        # The age limits have no value before then, so nobody can be left out.
+        nobody = person.filled_array(False)
+        return nobody, nobody, ~nobody
     year = period.this_year
     adult = (
         person("age", year)
