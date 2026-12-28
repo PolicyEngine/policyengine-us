@@ -1,15 +1,31 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
+    supplied_amount,
+)
 
 
-def meets_qualifying_relative_income_test(person, period, gross_income, income_limit):
+def entered_care_benefits(person, period, parameters):
+    # IRC 129: use only a supplied taxable amount or Form 2441 line 26.
+    # Computing the exclusion here would depend on this very test.
+    name = "taxable_dependent_care_benefits"
+    if name not in parameters(period).gov.irs.gross_income.sources:
+        return person.filled_array(0.0)
+    amount = supplied_amount(person, name, period)
+    if amount is None:
+        amount = person("taxable_dependent_care_benefits_reported", period)
+    return max_(0, amount)
+
+
+def meets_qualifying_relative_income_test(person, period, parameters, gross_income, income_limit):
     # IRC 152(d)(4) excludes only wages included in this income test.
     disabled = person("is_permanently_and_totally_disabled", period)
     workshop_pay = person("sheltered_workshop_pay", period)
     wages = person("irs_employment_income", period)
     excluded = where(disabled, max_(0, min_(workshop_pay, wages)), 0)
+    benefits = entered_care_benefits(person, period, parameters)
     # Sums of float32 amounts can fall just short of an exact tie.
     tolerance = min_(2 * np.spacing(np.float32(income_limit)), 0.005)
-    return gross_income - excluded - income_limit < -tolerance
+    return gross_income + benefits - excluded - income_limit < -tolerance
 
 
 class is_qualifying_relative_dependent(Variable):
@@ -51,7 +67,7 @@ class is_qualifying_relative_dependent(Variable):
         gross_income = person("dependent_gross_income", period)
         income_limit = parameters(period).gov.irs.income.exemption.amount
         meets_income_test = meets_qualifying_relative_income_test(
-            person, period, gross_income, income_limit
+            person, period, parameters, gross_income, income_limit
         )
 
         # IRC 152(d)(1)(C), which a multiple support agreement satisfies
