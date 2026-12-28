@@ -14,10 +14,8 @@ class tn_ff_eligible(Variable):
         # Use federal demographic eligibility directly
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
 
-        # Must have at least one citizen or legal immigrant
-        # Use federal immigration eligibility directly
-        has_citizen = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        has_member = spm_unit.any(
+            spm_unit.members("tn_ff_is_assistance_unit_member", period)
         )
 
         # Must meet income eligibility
@@ -27,4 +25,4 @@ class tn_ff_eligible(Variable):
         resources_eligible = spm_unit("tn_ff_resources_eligible", period)
 
         # All requirements must be met
-        return demographic_eligible & has_citizen & income_eligible & resources_eligible
+        return demographic_eligible & has_member & income_eligible & resources_eligible

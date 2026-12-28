@@ -12,5 +12,5 @@ class md_tca_countable_income(Variable):
 
     adds = [
         "md_tca_countable_earned_income",
-        "tanf_gross_unearned_income",
+        "md_tca_countable_unearned_income",
     ]
