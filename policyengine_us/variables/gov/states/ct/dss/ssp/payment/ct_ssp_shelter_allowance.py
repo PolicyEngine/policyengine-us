@@ -91,11 +91,22 @@ class ct_ssp_shelter_allowance(Variable):
         # DSS P-4520.05 divides the couple's costs equally when alone
         # or when sharing a home without determined individual shares.
         joint = person("ct_ssp_joint_shelter_obligation", period)
+        # A rent or mortgage that stands on one spouse does not say who owes
+        # it, unless a monthly mortgage amount is reported for either spouse.
+        one_payer = ((rent > 0) != (rent[spouse_row] > 0)) | (
+            (mortgage_share > 0) != (mortgage_share[spouse_row] > 0)
+        )
+        shares_unknown = one_payer & ~reported & ~reported[spouse_row]
         split_costs = (
             cohabiting_spouse
             & (max_allowance > 0)
             & (max_allowance[spouse_row] > 0)
-            & ((person.household.nb_persons() == 2) | joint | joint[spouse_row])
+            & (
+                (household.nb_persons() == 2)
+                | joint
+                | joint[spouse_row]
+                | shares_unknown
+            )
         )
         shelter_cost = where(
             split_costs,

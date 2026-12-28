@@ -446,8 +446,9 @@
       second: {members: [c, d, renter], state_code: CT}
   output:
     # DSS P-4520.05: $3,600 / 12 / 2 = $150 each for the joint obligation.
-    # Known shares stay separate: min($300, $200), $0 and $1,200 / 12.
-    ct_ssp_shelter_allowance: [150, 150, 0, 200, 0, 100]
+    # One rent on one spouse leaves the shares unknown too: $150 each.
+    # The renter pays $1,200 / 12.
+    ct_ssp_shelter_allowance: [150, 150, 0, 150, 150, 100]
 
 - name: Joint costs are split before the spouse cap and exclude the roommate
   period: 2026-01

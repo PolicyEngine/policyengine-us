@@ -192,3 +192,61 @@
     ct_ssp_shelter_allowance:
       2026-01: [200, 0]
       2026-02: [400, 0]
+
+- name: A couple with a child splits a rent that stands on one spouse
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      a: {age: 70, immigration_status: CITIZEN, rent: 7_920}
+      b: {age: 69, immigration_status: CITIZEN}
+      child: {age: 11, immigration_status: CITIZEN}
+    marital_units: {m1: {members: [a, b]}, m2: {members: [child]}}
+    tax_units: {t: {members: [a, b, child]}}
+    spm_units: {s: {members: [a, b, child]}}
+    households: {h: {members: [a, b, child], state_code: CT}}
+  output:
+    # P-4520.05 step 3: min($660 / 2, $200) = $200 for each spouse.
+    # $198.55 + $200 - ($745.50 - $562) = $215.05. 24 * $215.05 = $5,161.20.
+    ct_ssp: 5_161.20
+
+- name: The same couple with every default entered for the year
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      a: {age: 70, immigration_status: CITIZEN, rent: 7_920, ct_ssp_monthly_mortgage_obligation: -1, ct_ssp_joint_shelter_obligation: false, ct_ssp_lives_with_others: false}
+      b: {age: 69, immigration_status: CITIZEN, rent: 0, ct_ssp_monthly_mortgage_obligation: -1, ct_ssp_joint_shelter_obligation: false, ct_ssp_lives_with_others: false}
+      child: {age: 11, immigration_status: CITIZEN, rent: 0, ct_ssp_monthly_mortgage_obligation: -1, ct_ssp_joint_shelter_obligation: false, ct_ssp_lives_with_others: false}
+    marital_units: {m1: {members: [a, b]}, m2: {members: [child]}}
+    tax_units: {t: {members: [a, b, child]}}
+    spm_units: {s: {members: [a, b, child], mortgage_payments: 0}}
+    households: {h: {members: [a, b, child], state_code: CT}}
+  output:
+    ct_ssp: 5_161.20
+
+- name: Known shares of a couple with a child stay separate
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 3_600, ct_ssp_monthly_mortgage_obligation: 0}
+      b: {age: 69}
+      a_child: {age: 11}
+      c: {age: 70, rent: 3_000}
+      d: {age: 69, rent: 1_200}
+      c_child: {age: 11}
+      e: {age: 70, rent: 3_600}
+      f: {age: 69}
+      e_child: {age: 11}
+    marital_units: {m1: {members: [a, b]}, m2: {members: [a_child]}, m3: {members: [c, d]}, m4: {members: [c_child]}, m5: {members: [e, f]}, m6: {members: [e_child]}}
+    tax_units: {t1: {members: [a, b, a_child]}, t2: {members: [c, d, c_child]}, t3: {members: [e, f, e_child]}}
+    spm_units: {s1: {members: [a, b, a_child]}, s2: {members: [c, d, c_child]}, s3: {members: [e, f, e_child]}}
+    households:
+      h1: {members: [a, b, a_child], state_code: CT}
+      h2: {members: [c, d, c_child], state_code: CT}
+      h3: {members: [e, f, e_child], state_code: CT}
+  output:
+    # A reported monthly mortgage of $0: the first spouse alone owes the $300.
+    # Two rents: min($250, $200) and $100. One rent and no report: $300 / 2 each.
+    ct_ssp_shelter_allowance: [200, 0, 0, 200, 100, 0, 150, 150, 0]
