@@ -59,6 +59,7 @@ INDEXES_AND_FORECASTS = {
     "calibration.gov.cbo.social_security",
     "calibration.gov.cbo.unemployment_compensation",
     "calibration.gov.census.populations.total",
+    "calibration.gov.hhs.cms.chip_spending_per_enrollee",
     "calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee",
     "calibration.gov.hhs.medicare.per_capita_cost",
     "gov.aca.benchmark_premium_uprating",
