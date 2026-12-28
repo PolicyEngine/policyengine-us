@@ -200,3 +200,24 @@
   output:
     # 0, 4,699 and 6,000 - 2,000 are all below 4,700.
     is_qualifying_relative_dependent: [false, true, true, true]
+
+- name: Entered gross income already includes reported taxable care benefits
+  period: 2026
+  input:
+    people:
+      filer: {age: 43, is_tax_unit_head: true, employment_income: 140_000}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5_210
+        dependent_gross_income: 5_280
+        taxable_dependent_care_benefits_reported: 70
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent], state_code: TX}
+  output:
+    # 5,210 + 70 = 5,280, below 5,300. The filer is head of household.
+    is_qualifying_relative_dependent: [false, true]
+    income_tax_before_credits: 18_591

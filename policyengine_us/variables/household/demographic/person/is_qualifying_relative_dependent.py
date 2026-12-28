@@ -79,16 +79,17 @@ def meets_qualifying_relative_income_test(
     workshop_pay = person("sheltered_workshop_pay", period)
     wages = person("irs_employment_income", period)
     excluded = where(disabled, max_(0, min_(workshop_pay, wages)), 0)
-    benefits = entered_care_benefits(person, period, parameters)
+    entered_total = has_input_for_period(
+        person.simulation, "dependent_gross_income", period
+    )
+    benefits = 0 if entered_total else entered_care_benefits(person, period, parameters)
     # Sums of float32 amounts can fall just short of an exact tie.
     tolerance = min_(2 * np.spacing(np.float32(income_limit)), 0.005)
     stored = gross_income + benefits - excluded
     difference = stored - income_limit
     passes = difference < -tolerance
     near = np.abs(difference) < 0.05
-    if not near.any() or has_input_for_period(
-        person.simulation, "dependent_gross_income", period
-    ):
+    if entered_total or not near.any():
         return passes
 
     precise = relative_income_near_limit(

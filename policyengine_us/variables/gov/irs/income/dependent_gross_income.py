@@ -78,7 +78,8 @@ class dependent_gross_income(Variable):
     The dependent's gross income for the qualifying relative income test
     under IRC 152(d)(1)(B). Both this test and the Medicaid filing test
     count capital gains before losses and only the Social Security taxable
-    under IRC 86 on the dependent's own return.
+    under IRC 86 on the dependent's own return. If you enter the total,
+    include taxable dependent care benefits even if reported separately.
     """
     definition_period = YEAR
     reference = (
