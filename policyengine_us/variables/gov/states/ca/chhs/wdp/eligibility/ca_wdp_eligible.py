@@ -7,6 +7,9 @@ class ca_wdp_eligible(Variable):
     label = "California 250 Percent Working Disabled Program eligible"
     definition_period = YEAR
     documentation = (
+        "The annual answer represents monthly eligibility. Requiring both "
+        "income tests to pass together in more than six months minimizes "
+        "the number of months misclassified by a single annual answer. "
         "Eligibility for California's 250% Working Disabled Program. The model "
         "covers disability status without an SGA screen, paid work, net family "
         "income below 250% FPL, an SSI/SSP income screen without the worker's "
