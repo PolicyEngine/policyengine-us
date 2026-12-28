@@ -22,8 +22,7 @@ class mn_msa_representative_payee_fee(Variable):
         p = parameters(period).gov.states.mn.dhs.msa.special_needs
         uses_payee = person("mn_msa_uses_representative_payee", period)
         unsettled = (
-            effective_arrangement(person, period)
-            == MNMSALivingArrangement.UNSETTLED
+            effective_arrangement(person, period) == MNMSALivingArrangement.UNSETTLED
         )
         held = unsettled_amounts(period, parameters).special_needs
         return uses_payee * where(

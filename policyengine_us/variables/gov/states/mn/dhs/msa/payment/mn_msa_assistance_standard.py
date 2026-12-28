@@ -21,8 +21,7 @@ class mn_msa_assistance_standard(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mn.dhs.msa.assistance_standard
         unsettled = (
-            effective_arrangement(person, period)
-            == MNMSALivingArrangement.UNSETTLED
+            effective_arrangement(person, period) == MNMSALivingArrangement.UNSETTLED
         )
         held = unsettled_amounts(period, parameters).assistance_standard
         category = person("mn_msa_payment_category", period)
