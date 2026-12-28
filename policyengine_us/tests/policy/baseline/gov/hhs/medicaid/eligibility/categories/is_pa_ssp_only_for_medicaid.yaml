@@ -425,7 +425,7 @@
 
 # A run for one year doesn't show the December before it. NONE in that December
 # shows that January is the month of the move, when the couple rate applies.
-- name: PA spouses who move in in January keep Medicaid when December is entered
+- name: PA spouses in a January move get the rates for the month of the move when December is entered
   period: 2026
   absolute_error_margin: 0.01
   input:
