@@ -47,8 +47,10 @@
       mother_unit: {members: [mother, father, child], state_code: {2026: WA}}
   output:
     # Only the mother meets the SFA status test. The citizen child routes the unit to TANF, so SFA is $0.
+    # The father is out of the unit. $570 for two people.
     wa_sfa_immigration_status_eligible: [true, false, false]
     wa_sfa: 0
+    wa_tanf: 570
 
 - name: A DACA adult without children in January 2026
   period: 2026-01
@@ -215,3 +217,101 @@
   output:
     # One listed nonqualified status and no TANF status.
     wa_sfa_immigration_status_eligible: true
+
+- name: A pregnant woman with DACA, an undocumented partner and three undocumented children
+  period: 2026-01
+  input:
+    people:
+      mother: {age: {2026: 28}, immigration_status: {2026: DACA}, is_pregnant: {2026: true}}
+      father: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child9: {age: {2026: 9}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+      child7: {age: {2026: 7}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+      child5: {age: {2026: 5}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [mother, father, child9, child7, child5]}
+    households:
+      home: {members: [mother, father, child9, child7, child5], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0106: only she is in the unit.
+    wa_sfa: 450
+    wa_tanf: 0
+
+- name: The undocumented partner of a pregnant woman with DACA earns $1,000 a month
+  period: 2026-01
+  input:
+    people:
+      mother: {age: {2026: 28}, immigration_status: {2026: DACA}, is_pregnant: {2026: true}}
+      father: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 12_000}}
+    spm_units:
+      unit: {members: [mother, father]}
+    households:
+      home: {members: [mother, father], state_code: {2026: WA}}
+  output:
+    # Half of the wages above $500 is $250. The standard for two is $120 above the one for
+    # one, and that comes off his income. $450 - ($250 - $120) = $320.
+    wa_sfa: 320
+    wa_tanf: 0
+
+- name: A child of 17 with DACA and two undocumented parents in 2024
+  period: 2024-01
+  input:
+    people:
+      mother: {age: {2024: 41}, immigration_status: {2024: UNDOCUMENTED}}
+      father: {age: {2024: 42}, immigration_status: {2024: UNDOCUMENTED}}
+      child: {age: {2024: 17}, immigration_status: {2024: DACA}, is_tax_unit_dependent: {2024: true}}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: {2024: WA}}
+  output:
+    # Only the child is in the unit.
+    wa_sfa: 450
+    wa_tanf: 0
+
+- name: A parent with DACA, a student of 19 with wages and a child of 9
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 44}, immigration_status: {2026: DACA}}
+      student: {age: {2026: 19}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, employment_income_before_lsr: {2026: 9_264}}
+      child: {age: {2026: 9}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0070(2)(a) leaves the $772 a month of the student out.
+    wa_sfa: 0
+    wa_tanf: 706
+
+- name: A parent with DACA, a part-time student of 18 and a child of 8
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}, immigration_status: {2026: DACA}}
+      student: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 3_600}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-404-0005(1)(b): the student is not in the unit.
+    wa_sfa: 0
+    wa_tanf: 570
+
+- name: A man with DACA and his pregnant undocumented partner
+  period: 2026-01
+  input:
+    people:
+      mother: {age: {2026: 28}, immigration_status: {2026: UNDOCUMENTED}, is_pregnant: {2026: true}}
+      father: {age: {2026: 30}, immigration_status: {2026: DACA}}
+    spm_units:
+      unit: {members: [mother, father]}
+    households:
+      home: {members: [mother, father], state_code: {2026: WA}}
+  output:
+    # By WAC 388-400-0005(3) nothing is due: the pregnant person has no status. The model
+    # doesn't ask whether the status and the pregnancy belong to the same person.
+    wa_sfa: 450
+    wa_tanf: 0

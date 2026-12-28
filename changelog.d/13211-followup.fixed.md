@@ -1,1 +1,1 @@
-Fixed Washington State Family Assistance immigration eligibility for people with Deferred Action for Childhood Arrivals (DACA).
+Washington State Family Assistance now counts people with Deferred Action for Childhood Arrivals (DACA) as eligible by status from June 15, 2012. In 2026 a pregnant woman with DACA and no income gets $5,400 a year instead of $0. A man with DACA and a pregnant undocumented partner gets $5,400 too, though nothing is due. The model doesn't ask yet whether the status and the pregnancy belong to the same person.
