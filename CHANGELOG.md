@@ -1,3 +1,12 @@
+## [2.286.41] - 2026-12-28
+
+### Fixed
+
+- Use monthly verified unborn-child counts and Nebraska's subsidy family rules for child care income limits and fees. Apply the 85% state median income ceiling at redetermination, match the October 2026 published ceilings, and use the published 2016 poverty guidelines for historical calculations.
+  Count both resident parents’ income in a separate minor-parent family, retain one income test when another child has covered charges, and preserve annual cents at income limits. Apply the October guidelines, gross-income fee and fee waivers to earlier payments.
+- Round California’s monthly poverty guideline up before applying Medi-Cal income percentages from 2022. Affected limits rise by $1 to a few dollars a month. In 2026, a parent and infant with employer coverage and $46,110 in wages regain the infant’s Medicaid and $2,237 a year in WIC benefits.
+
+
 ## [2.286.40] - 2026-12-28
 
 ### Fixed
