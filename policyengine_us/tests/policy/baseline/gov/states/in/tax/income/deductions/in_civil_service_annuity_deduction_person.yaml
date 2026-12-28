@@ -93,3 +93,33 @@
   output:
     in_civil_service_annuity_deduction_person: [0, 4_481.04]
     in_civil_service_annuity_deduction: 4_481.04
+
+- name: The 2015 cap applies to an inherited pension below age 62.
+  period: 2015
+  input:
+    state_code: IN
+    age: 61
+    employment_income: 40_000
+    is_surviving_spouse: true
+    taxable_public_pension_income: 12_000
+    taxable_federal_pension_income: 12_000
+    in_civil_service_survivor_annuity: 12_000
+  output:
+    # IC 6-3-2-3.7(a)(1) limits $12,000 to the lesser of that amount and $8,000.
+    in_civil_service_annuity_deduction_person: 8_000
+    in_civil_service_annuity_deduction: 8_000
+
+- name: The 2016 cap applies to an inherited pension below age 62.
+  period: 2016
+  input:
+    state_code: IN
+    age: 61
+    employment_income: 40_000
+    is_surviving_spouse: true
+    taxable_public_pension_income: 12_000
+    taxable_federal_pension_income: 12_000
+    in_civil_service_survivor_annuity: 12_000
+  output:
+    # IC 6-3-2-3.7(a)(1) limits $12,000 to the lesser of that amount and $16,000.
+    in_civil_service_annuity_deduction_person: 12_000
+    in_civil_service_annuity_deduction: 12_000
