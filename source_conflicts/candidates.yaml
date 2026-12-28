@@ -173,6 +173,37 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11627
   state: ruled
   note: The model follows the Alaska regulation and applies the payment cap in 7 AAC 40.370(f).
+- id: us-ak:ccap-january-2023-income-schedule
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2026
+    type: calendar
+  question: Which family income and contribution schedule applies to new Alaska CCAP determinations from January 2023 through November 2026?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 41.335(a), (b), and (e), PDF pages 907–908
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=907
+  - kind: form
+    citation: Alaska Family Income and Contribution Schedule revised February 21, 2022, PDF page 1
+    url: https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
+  - kind: guidance
+    citation: Alaska DOH Child Care Forms index, January 2023 - Current
+    url: https://health.alaska.gov/en/topics/child-care/forms-guidance-publications/child-care-forms/
+  - kind: form
+    citation: Alaska Family Income and Contribution Schedule revised August 31, 2018, PDF page 1
+    url: https://health.alaska.gov/media/4heb442z/ccap-family-income-contributions-schedule-201908.pdf#page=1
+  readings:
+    statute: The January 2023 amendment adopts the February 2022 schedule. The income limit for a family of two is $5,012.
+    other: The forms index labels its link January 2023 - Current. That link opens the August 2018 schedule, which lists $4,825.
+  example: A family of two newly applying in January 2023 at $4,900 per month qualifies under the adopted schedule and is ineligible under the schedule linked by the forms index.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ak/dpa/ccap/income/fics_smi.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11508
+  state: ruled
 - id: us-ak:ccap-developmental-disability-verification
   program: child-care-assistance
   years:
@@ -25887,6 +25918,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11546
   state: unreviewed
   note: The manual also covers lawfully residing relatives of qualified alien service members.
+- id: us-va:tanf-adjusted-compact-resident
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does a Compact of Free Association resident who becomes a permanent resident keep the exemption from the Virginia TANF five-year wait?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. §§ 1613(b)(3) and 1612(b)(2)(G)
+    url: https://uscode.house.gov/us/usc/t8/s1613/#b-3
+  - kind: manual
+    citation: VDSS TANF Manual Chapter 200, 201.7 A.3
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=30
+  readings:
+    statute: The exemption covers a person who lawfully resides in a State in accordance with the Compacts. The text does not address a later change to permanent residence.
+    other: The manual evaluates a person who becomes a permanent resident under the original status. Its list of statuses does not name Compact residents.
+  example: In January 2026 a 10-year-old in Arlington entered under the Compacts two years earlier and became a permanent resident in 2026. With no income the original status yields $489 for parent and child. A new five-year wait yields $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_child_immigration_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13245
+  state: unreviewed
 - id: us-va:eap-cooling-subsidized-heat-in-rent
   program: liheap
   years:
@@ -36682,7 +36737,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11546
   state: unreviewed
-  note: The current formula already uses the statute. A project lead determination is pending.
+  note: The formula follows the statute since PR 11546, which added the full-time condition. A project lead determination is pending.
 - id: us-pa:medicaid-ltss-post65-blind-work-expenses-ssi-history
   program: medicaid-ltss
   years:
@@ -41636,25 +41691,59 @@ candidates:
     type: calendar
   question: Which monthly grant adjustment applies to Illinois AABD community budgets from January 2026?
   sources:
+  - kind: statute
+    citation: 305 ILCS 5/3-5, Amount of aid
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-5.html
+  - kind: statute
+    citation: 305 ILCS 5/3-1.2(a), Need
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-1.2.html
+  - kind: statute
+    citation: 305 ILCS 5/3-13(b), state supplement to SSI
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-13.html
   - kind: regulation
     citation: 89 Ill. Adm. Code 113.253(a) and (b), August 2025 source note
     url: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) with $735.90, copy archived July 17, 2024
+    url: https://web.archive.org/web/20240717234742/https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) with $764.90, copy archived March 1, 2025
+    url: https://web.archive.org/web/20250301130704/https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253, dates of the amendments of 2013 to 2024
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.253
   - kind: guidance
     citation: "IDHS MR #26.02, Grant Adjustment Increase"
     url: https://www.dhs.state.il.us/page.aspx?item=174668
+  - kind: manual
+    citation: IDHS WAG 25-06-01, AABD Grant Adjustment Changes, line for 01/01/2026-12/31/2026
+    url: https://www.dhs.state.il.us/page.aspx?item=19812
+  - kind: manual
+    citation: IDHS PM 11-01-07, Grant Adjustment, $851.90 for January 2027 and after
+    url: https://www.dhs.state.il.us/page.aspx?item=15948
+  - kind: manual
+    citation: IDHS WAG 11-01-07, Grant Adjustment, $851.90 effective January 1, 2027
+    url: https://www.dhs.state.il.us/page.aspx?item=15949
+  - kind: manual
+    citation: IDHS PM 11-01-07, $764.90 for January 2024 and after, copy archived February 29, 2024
+    url: https://web.archive.org/web/20240229162022/https://www.dhs.state.il.us/page.aspx?item=15948
+  - kind: manual
+    citation: IDHS PM 11-01-07, $788.90 for January 2025 and after, copy archived January 25, 2025
+    url: https://web.archive.org/web/20250125002716/https://www.dhs.state.il.us/page.aspx?item=15948
   readings:
-    regulation: The published August 2025 text lists $788.90.
-    other: IDHS implemented $816.90 on January 1, 2026.
+    statute: The statute names no dollar amount and no yearly increase. Section 3-5 promises "a grant in the amount established by Department regulation", and section 3-1.2(a) measures need by "the grant amount established by Department regulation". Both point to the printed figure. Section 3-13(b) says that the amounts of the state supplement "shall be established by the Director of the Illinois Department", which points to the department's figure, but "in a manner consistent with the other provisions of this Article III".
+    regulation: The text in force, last amended effective August 29, 2025, lists $788.90, the amount that IDHS lists from January 1, 2025. It says that the adjustment "ensures that the amount of the SSI increase from July 1977 and later will be available to clients", and gives no formula for later years.
+    other: IDHS raised the amount by $28 to $816.90 on January 1, 2026, and its table of past amounts lists $816.90 for all of 2026. Its manual gives $851.90 from January 1, 2027. The manual says that the adjustment "is adjusted whenever there is an SSI benefit increase".
   example: With a $57.25 personal allowance and no shelter or utility costs, monthly need is $846.15 or $874.15. For spouses with $902.15 and $800 of countable income, diversion leaves $0 or $46.15 of cash.
   pe_us:
-    follows: unknown
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/states/il/dhs/aabd/payment/grant_amount.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11458
     - https://github.com/PolicyEngine/policyengine-us/pull/10086
-  state: unreviewed
-  note: The model carries the 2025 rate forward. The review of PR 11458 reports both amounts. Verify the current regulation and implementation date before resolving the difference.
+  state: ruled
+  note: Settled in December 2026 for the department's amounts, $816.90 for 2026 and $851.90 from January 2027. A strict reading of sections 3-5 and 3-1.2(a) would keep the printed $788.90. It is not taken, because $788.90 is the department's amount for 2025 and cannot pass on the SSI increases of 2026 and 2027, which section 113.253(a) gives as the purpose of the adjustment. The state's site showed no 2026 amendment on December 27, 2026. The rule has followed the department late in every year since 2018. The IDHS table starts each amount on January 1, and the amendments of 2018 to 2025 took effect between April 26 and August 29. The manual already showed $764.90 on February 29, 2024, and the rule printed $735.90 until its amendment of July 3, 2024. The manual showed $788.90 on January 25, 2025, and the rule printed $764.90 until its amendment of August 29, 2025. The model's amounts for 2018 to 2025 start in January, as in the IDHS table. The 2026 step of $28 is one dollar more than the SSI step of $27 ($967 to $994), so the purpose of the rule alone would give $815.90, and the exact figure is the department's. The steps of 2019 to 2025 and the 2027 step of $35 equal the SSI steps.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
