@@ -4,7 +4,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
 )
 from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
-    reads_2026_amounts,
+    prior_schedule_date,
+    uses_prior_schedule,
 )
 
 
@@ -48,11 +49,9 @@ class ak_ui_dependent_allowance(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dol.unemployment_insurance.dependents
-        amount = where(
-            reads_2026_amounts(person, period),
-            parameters(
-                "2026-12-31"
-            ).gov.states.ak.dol.unemployment_insurance.dependents.amount,
-            p.amount,
-        )
+        amount = p.amount
+        prior = prior_schedule_date(period)
+        if prior is not None:
+            old = parameters(prior).gov.states.ak.dol.unemployment_insurance.dependents
+            amount = where(uses_prior_schedule(person, period), old.amount, amount)
         return dependent_count(person, period, p) * amount

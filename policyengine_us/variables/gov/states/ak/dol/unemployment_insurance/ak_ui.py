@@ -3,6 +3,7 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
     constant_step_amount,
     continued_claim,
+    prior_schedule_date,
 )
 from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_dependent_allowance import (
     dependent_count,
@@ -277,13 +278,14 @@ class ak_ui(Variable):
         maximum = person("ak_ui_maximum_benefit_amount", period)
         left = max_(maximum - where(continued, max_(already_paid, 0), 0), 0)
         annual = min_(weekly * weeks, left)
-        if period.start.year != 2027:
+        prior_date = prior_schedule_date(period)
+        if prior_date is None:
             return annual
 
         # Without payment history, keep the calendar-year estimate up to
         # both limits of the original claim, even if no waiting week remains.
         uncertain = (start_day <= -7) & ~continued
-        prior = parameters("2026-12-31")
+        prior = parameters(prior_date)
         schedule = prior.gov.states.ak.dol.unemployment_insurance
         wages = person("ak_ui_adjusted_base_period_wages", period)
         base = constant_step_amount(wages, prior)
