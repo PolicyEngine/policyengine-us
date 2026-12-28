@@ -25,7 +25,7 @@ class dc_ccsp_income_test_waived(Variable):
         # child is homeless # income waived
         is_homeless = spm_unit.household("is_homeless", period)
         # parent is teen parent (age <= 19) # income waived
-        is_teen_parent = age <= p.teen_parent
+        is_teen_parent = np.floor(age) <= p.teen_parent
         has_teen_parent = spm_unit.any(caregiver & is_teen_parent)
         # Manual 2.4.2.1: a qualifying child's court or CFSA protective
         # supervision waives income, activity, and copayment requirements.
