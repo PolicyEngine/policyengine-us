@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type import (
-    is_afdc_fc,
+    allows_dependent_payment,
 )
 
 
@@ -18,18 +18,16 @@ class ca_la_expectant_parent_payment_eligible(Variable):
 
     def formula(person, period, parameters):
         pregnancy_month = person("current_pregnancy_month", period)
-        p = parameters(period).gov.states.ca.cdss.expectant_parent_payment
+        cdss = parameters(period).gov.states.ca.cdss
+        p = cdss.expectant_parent_payment
         eligible_based_on_pregnancy_month = (
             pregnancy_month >= p.pregnancy_month.min
         ) & (pregnancy_month <= p.pregnancy_month.max)
         placement = person("ca_foster_care_placement_type", period)
-        arc = placement == placement.possible_values.APPROVED_RELATIVE_CAREGIVER
         dependent = person("ca_foster_care_minor_dependent", period)
-        # A directly supplied dependent status may omit placement.
-        unspecified = placement == placement.possible_values.NONE
         return (
             p.in_effect
             & dependent
-            & (is_afdc_fc(placement) | arc | unspecified)
+            & allows_dependent_payment(placement, cdss.infant_supplement.arc_eligible)
             & eligible_based_on_pregnancy_month
         )

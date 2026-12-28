@@ -809,3 +809,138 @@
         state_code: {2026: CA}
   output:
     ca_la_infant_supplement: 1132  # One paid child * ($932 + $200).
+
+- name: Direct dependent status without a placement keeps the family rate
+  period: 2025
+  input:
+    state_code: CA
+    age: 17
+    own_children_in_household: 1
+    ca_foster_care_minor_dependent: true
+  output:
+    ca_la_infant_supplement: 10_800  # 12 months * $900.
+
+- name: Direct status cannot qualify a parent in emergency caregiver
+  period: 2025
+  input:
+    state_code: CA
+    age: 17
+    own_children_in_household: 1
+    ca_foster_care_minor_dependent: true
+    ca_foster_care_placement_type: EMERGENCY_CAREGIVER
+    current_pregnancy_month: {2025-01: 7, 2025-02: 8, 2025-03: 9, 2025-04: 0}
+  output:
+    ca_la_infant_supplement: 0  # No qualifying placement under WIC 11465(a).
+    ca_la_expectant_parent_payment: 0  # CFL 21/22-74 excludes all three months.
+
+- name: Direct status cannot qualify a parent in emergency assistance
+  period: 2025
+  input:
+    state_code: CA
+    age: 17
+    own_children_in_household: 1
+    ca_foster_care_minor_dependent: true
+    ca_foster_care_placement_type: EMERGENCY_ASSISTANCE
+    current_pregnancy_month: {2025-01: 7, 2025-02: 8, 2025-03: 9, 2025-04: 0}
+  output:
+    ca_la_infant_supplement: 0  # No qualifying placement under WIC 11465(a).
+    ca_la_expectant_parent_payment: 0  # CFL 21/22-74 excludes all three months.
+
+- name: Direct status cannot qualify a parent in adoption assistance
+  period: 2025
+  input:
+    state_code: CA
+    age: 17
+    own_children_in_household: 1
+    ca_foster_care_minor_dependent: true
+    ca_foster_care_placement_type: ADOPTION_ASSISTANCE
+    current_pregnancy_month: {2025-01: 7, 2025-02: 8, 2025-03: 9, 2025-04: 0}
+  output:
+    ca_la_infant_supplement: 0  # No qualifying placement under WIC 11465(a).
+    ca_la_expectant_parent_payment: 0  # CFL 21/22-74 excludes all three months.
+
+- name: Kin-GAP covers a child but excludes the expectant parent payment
+  period: 2025
+  input:
+    state_code: CA
+    age: 17
+    own_children_in_household: 1
+    ca_foster_care_placement_type: KIN_GAP
+    current_pregnancy_month: {2025-01: 7, 2025-02: 8, 2025-03: 9, 2025-04: 0}
+  output:
+    ca_la_infant_supplement: 10_800  # 12 months * $900.
+    ca_la_expectant_parent_payment: 0  # CFL 21/22-74 excludes all three months.
+
+- name: The original foster care entry keeps the family rate
+  period: 2025
+  input:
+    state_code: CA
+    age: 17
+    own_children_in_household: 1
+    is_in_foster_care: true
+  output:
+    ca_la_infant_supplement: 10_800  # 12 months * $900.
+
+- name: A whole family foster home receives the plan increase for one child
+  period: 2025
+  input:
+    state_code: CA
+    age: 17
+    own_children_in_household: 1
+    ca_foster_care_placement_type: WHOLE_FAMILY_FOSTER_HOME
+    ca_infant_supplement_plan_children: 1
+  output:
+    ca_la_infant_supplement: 13_200  # 12 months * ($900 + $200).
+
+- name: Kin-GAP receives the July family rate increase
+  period: 2026
+  input:
+    state_code: CA
+    age: 17
+    own_children_in_household: 1
+    ca_foster_care_placement_type: KIN_GAP
+  output:
+    ca_la_infant_supplement: 10_992  # 6 months * $900 + 6 months * $932.
+
+- name: An excluded placement leaves a separate foster household eligible
+  period: 2025
+  input:
+    state_code: [CA, CA]
+    age: [17, 17]
+    own_children_in_household: [1, 1]
+    ca_foster_care_minor_dependent: [true, true]
+    ca_foster_care_placement_type: [EMERGENCY_CAREGIVER, FOSTER_FAMILY_HOME]
+  output:
+    ca_la_infant_supplement: [0, 10_800]  # Only the foster home receives 12 * $900.
+
+- name: Direct dependent status follows the July ARC start
+  period: 2017
+  input:
+    state_code: CA
+    age: 17
+    own_children_in_household: 1
+    ca_foster_care_minor_dependent: true
+    ca_foster_care_placement_type: APPROVED_RELATIVE_CAREGIVER
+  output:
+    ca_la_infant_supplement:
+      2017-06: 0  # WIC 11465(a) excludes ARC before July.
+      2017-07: 900  # One month at the family rate.
+      2017-08: 900  # One month at the family rate.
+
+- name: Direct status does not extend either Kin-GAP placement past age twenty
+  period: 2025
+  input:
+    state_code: [CA, CA, CA, CA, CA, CA]
+    age: [20, 21, 22, 20, 21, 22]
+    own_children_in_household: [1, 1, 1, 1, 1, 1]
+    ca_foster_care_minor_dependent: [true, true, true, true, true, true]
+    ca_foster_care_placement_type:
+      - KIN_GAP
+      - KIN_GAP
+      - KIN_GAP
+      - KIN_GAP_WHOLE_FAMILY_FOSTER_HOME
+      - KIN_GAP_WHOLE_FAMILY_FOSTER_HOME
+      - KIN_GAP_WHOLE_FAMILY_FOSTER_HOME
+  output:
+    # Only parents under 21 qualify for 12 months * $900.
+    ca_la_infant_supplement: [10_800, 0, 0, 10_800, 0, 0]

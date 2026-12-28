@@ -30,7 +30,9 @@ class ca_foster_care_placement_type(Variable):
     set_input = set_input_dispatch_by_period
     label = "California foster care placement or assistance program"
     documentation = (
-        "Use the funding program for the parent. Kin-GAP uses the family "
+        "An entered placement takes precedence over the older foster care "
+        "and group home flags and a directly entered dependent status when "
+        "determining which programs qualify. Kin-GAP uses the family "
         "rate by inference because CDSS lists no separate infant rate. "
         "Neither emergency program nor adoption assistance appears in "
         "WIC 11465(a) or the CDSS letters as eligible for the infant supplement."
@@ -63,6 +65,15 @@ def is_afdc_fc(placement):
         | (placement == types.NONRELATED_LEGAL_GUARDIAN)
         | (placement == types.GROUP_HOME)
         | (placement == types.STRTP)
+    )
+
+
+def allows_dependent_payment(placement, arc_eligible):
+    types = placement.possible_values
+    return (
+        is_afdc_fc(placement)
+        | ((placement == types.APPROVED_RELATIVE_CAREGIVER) & arc_eligible)
+        | (placement == types.NONE)
     )
 
 

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type import (
+    allows_dependent_payment,
+)
 from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month import (
     born_child_count,
     unborn_children,
@@ -26,9 +29,10 @@ class ca_la_infant_supplement_eligible_person(Variable):
         placement = person("ca_foster_care_placement_type", period)
         types = placement.possible_values
         ca = parameters(period).gov.states.ca
-        arc = placement == types.APPROVED_RELATIVE_CAREGIVER
         dependent = person("ca_foster_care_minor_dependent", period)
-        foster_eligible = dependent & (~arc | ca.cdss.infant_supplement.arc_eligible)
+        foster_eligible = dependent & allows_dependent_payment(
+            placement, ca.cdss.infant_supplement.arc_eligible
+        )
         kin_gap = (placement == types.KIN_GAP) | (
             placement == types.KIN_GAP_WHOLE_FAMILY_FOSTER_HOME
         )
