@@ -5,7 +5,7 @@ def _whole_cents(amount):
     return np.rint(100 * amount.astype(np.float64))
 
 
-def _percent(tax_unit, period, *, round_2014=False):
+def _percent(tax_unit, period):
     magi = max_(0, tax_unit("aca_magi", period))
     guideline = tax_unit("aca_fpg", period)
     # HHS defines no guideline for Puerto Rico, Guam or the Virgin
@@ -21,10 +21,8 @@ def _percent(tax_unit, period, *, round_2014=False):
     # Below $131,072, recover whole cents before comparing with a whole
     # or half percentage. Above that, adjacent cents can share a value.
     percent = 100 * _whole_cents(magi) / _whole_cents(safe_guideline)
-    # Keep double precision at the 2014 half-percentage boundaries.
-    if round_2014:
-        magi = magi.astype(np.float64)
-    stored_percent = 100 * magi / safe_guideline
+    # Divide in double precision there, so that the division adds no error.
+    stored_percent = 100 * magi.astype(np.float64) / safe_guideline
     return where(magi < 131_072, percent, stored_percent), has_guideline
 
 
@@ -62,7 +60,7 @@ class aca_magi_fraction(Variable):
         # 3.565, enter the result as 357." Below 1.00 they round down,
         # between 3.99 and 4.00 down to 399, above 4.00 up ("for 4.004, enter
         # the result as 401"), and above 9.99 to 999.
-        percent, has_guideline = _percent(tax_unit, period, round_2014=True)
+        percent, has_guideline = _percent(tax_unit, period)
         rounded = select(
             [
                 percent < 100,

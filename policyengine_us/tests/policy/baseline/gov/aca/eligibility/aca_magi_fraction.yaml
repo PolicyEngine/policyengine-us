@@ -760,16 +760,17 @@
   output:
     aca_magi_fraction: [2.99, 3, 3]
 
-- name: An Alaska family of seven in 2015 stays at 376 percent
-  # (14,580 + 6 x 5,080) x 3.76 = 169,425.60.
-  period: 2015
+- name: Income above 131,072 a cent below a whole percent stays below it in 2025
+  # Texas, five people: (15,060 + 4 x 5,380) x 3.96 = 144,856.80, a cent more.
+  # Alaska, eight people: (18,810 + 7 x 6,730) x 2.99 = 197,100.80, a cent more.
+  period: 2025
   absolute_error_margin: 0.000001
   input:
-    state_code: AK
-    aca_tax_family_size: 7
-    aca_magi: 169_425.60
+    state_code: [TX, AK]
+    aca_tax_family_size: [5, 8]
+    aca_magi: [144_856.79, 197_100.79]
   output:
-    aca_magi_fraction: 3.76
+    aca_magi_fraction: [3.95, 2.98]
 
 - name: An employer's offer at exactly 9.96 percent of 40,000 bars the credit in 2026
   # 40,000 x 0.0996 = 3,984. The contribution "does not exceed" that amount.
