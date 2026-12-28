@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.ed.pell_grant.sai.eligibility_type._external_
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
+    household_member_indices,
     linked_child_count,
     possible_parent,
 )
@@ -26,7 +27,22 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
         person, period, alternatives
     )
     unexplained = person("own_children_in_household", period) > linked + other_children
-    one_absent_parent = unexplained & person.household.any(candidates & has_ids)
+    # A shared parent identifies siblings. Check each candidate against
+    # each filer so a sibling cannot rule out a different child.
+    first = person("parent_1_id", period)
+    second = person("parent_2_id", period)
+    absent = where(first != 0, first, second)
+    one_absent_parent = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        parent = absent[member]
+        one_absent_parent |= (
+            (member >= 0)
+            & candidates[member]
+            & (parent != 0)
+            & (parent != first)
+            & (parent != second)
+        )
+    one_absent_parent &= unexplained
     return (
         (linked_child_count(person, period, children) > 0)
         | without_ids
