@@ -331,14 +331,17 @@
     ca_eitc: 0
     ca_yctc: 1_189
 
+# With wages of $10,000 and one child the credit is
+# 85% × 34% × ($6,998 - ($10,000 - $6,998)) = $1,154.84.
+# The final phase-out starts only near $11,800.
 - name: Separate California parents must also meet the living apart test
   period: 2025
   absolute_error_margin: 0.01
   input:
     people:
-      a: {age: 30, employment_income: 15_000}
-      b: {age: 30, employment_income: 15_000}
-      c: {age: 30, employment_income: 15_000}
+      a: {age: 30, employment_income: 10_000}
+      b: {age: 30, employment_income: 10_000}
+      c: {age: 30, employment_income: 10_000}
       d: {age: 30, short_term_capital_gains: -35_640}
       ca: {age: 3}
       cb: {age: 3}
@@ -369,5 +372,5 @@
       fourth: {members: [d, cd], state_code: CA}
   output:
     ca_eitc_eligible: [false, true, true, false]
-    ca_eitc: [0, 538.67, 538.67, 0]
+    ca_eitc: [0, 1_154.84, 1_154.84, 0]
     ca_yctc: [0, 1_189, 1_189, 0]
