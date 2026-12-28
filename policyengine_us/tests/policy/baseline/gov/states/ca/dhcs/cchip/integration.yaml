@@ -1120,5 +1120,6 @@
     is_chip_eligible: [false, true, false]
     is_aca_ptc_eligible: [true, true, false]
     enrolls_in_aca_marketplace: true
+    premium_tax_credit: 8_127.46
     chip_enrolled: [false, false, false]
     chip: [0, 0, 0]

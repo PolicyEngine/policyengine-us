@@ -1,0 +1,21 @@
+- name: A federal premium tax credit counts.
+  period: 2026
+  input:
+    assigned_aca_ptc: 100
+  output:
+    has_marketplace_premium_subsidy: true
+
+- name: A state Marketplace premium subsidy counts.
+  period: 2026
+  input:
+    assigned_aca_ptc: 0
+    assigned_ca_premium_subsidy: 100
+  output:
+    has_marketplace_premium_subsidy: true
+
+- name: Neither a credit nor a state subsidy.
+  period: 2026
+  input:
+    assigned_aca_ptc: 0
+  output:
+    has_marketplace_premium_subsidy: false

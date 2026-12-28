@@ -211,6 +211,11 @@
     is_chip_fcep_eligible_person: true
     chip_category: PREGNANT_FCEP
     is_basic_health_program_eligible: true
+    # She is not counted in both: with CHIP taken up she has the unborn
+    # child's coverage and is not enrolled in the Essential Plan (Social
+    # Services Law 369-gg(3)(b)).
+    chip_enrolled: true
+    basic_health_program_enrolled: false
 
 # The Essential Plan's ages were 19 to 64. Younger recipients keep the
 # Medicaid route.

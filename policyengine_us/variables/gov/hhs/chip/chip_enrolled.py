@@ -20,10 +20,14 @@ class chip_enrolled(Variable):
         "Whether a CHIP-eligible person is enrolled. A pregnant person whose "
         "only CHIP category is the from-conception-to-end-of-pregnancy "
         "(unborn child) option is not enrolled when she is a Marketplace "
-        "enrollee and her tax unit enrolls in Marketplace coverage: she has "
-        "the unborn child's CHIP or a Marketplace plan with the premium tax "
-        "credit, not both. With takes_up_aca_if_eligible false she has the "
-        "unborn child's CHIP and no credit."
+        "enrollee and her tax unit takes up Marketplace coverage with a "
+        "positive federal premium tax credit or state Marketplace premium "
+        "subsidy: she has the unborn child's CHIP or a subsidized Marketplace "
+        "plan, not both. With no credit or subsidy she has no such choice and "
+        "keeps the unborn child's CHIP, and enrolls_in_aca_marketplace does "
+        "not count her as buying a full-price plan. With "
+        "takes_up_aca_if_eligible false she has the unborn child's CHIP and "
+        "no credit."
     )
     defined_for = "is_chip_eligible"
 
@@ -48,14 +52,26 @@ class chip_enrolled(Variable):
         # model assumes, in every state: a state that allows both together
         # is not modeled. It is applied at enrollment, not in
         # is_chip_fcep_eligible_person, because Marketplace enrollment reads
-        # CHIP eligibility.
+        # CHIP eligibility. The letter describes a choice between CHIP for
+        # the unborn child and the credit, so the rule applies only when her
+        # tax unit gets a positive federal credit or state premium subsidy.
+        # A woman with neither has no such choice and keeps the unborn
+        # child's CHIP (enrolls_in_aca_marketplace does not count her as
+        # buying a full-price plan).
         chip_category = person("chip_category", period)
         unborn_child_only = chip_category == chip_category.possible_values.PREGNANT_FCEP
-        on_marketplace_plan = person(
-            "is_aca_marketplace_enrollee", period
-        ) & person.tax_unit("enrolls_in_aca_marketplace", period)
+        could_be_on_marketplace_plan = (
+            unborn_child_only
+            & person("is_aca_marketplace_enrollee", period)
+            & person.tax_unit("effective_takes_up_aca", period)
+        )
+        if not could_be_on_marketplace_plan.any():
+            return takes_up & ~marketplace_with_advance_payments
+        on_subsidized_marketplace_plan = could_be_on_marketplace_plan & person.tax_unit(
+            "has_marketplace_premium_subsidy", period
+        )
         return (
             takes_up
             & ~marketplace_with_advance_payments
-            & ~(unborn_child_only & on_marketplace_plan)
+            & ~on_subsidized_marketplace_plan
         )

@@ -37,24 +37,34 @@
 # lists "Uninsured" as a condition of the option, and Texas (Texas Works
 # Handbook D-1210), California (WIC 15834) and Missouri (RSMo 208.662.2) do
 # not cover the unborn child while she has other coverage. So she is enrolled
-# in one or the other.
-- name: Unborn child option with a Marketplace plan - not enrolled in CHIP
+# in one or the other. The choice exists only when her tax unit gets a credit
+# or a state premium subsidy: with neither, she keeps the unborn child's CHIP.
+- name: Unborn child option with a subsidized Marketplace plan - not enrolled in CHIP
   period: 2026
   input:
     chip_category: PREGNANT_FCEP
     is_aca_marketplace_enrollee: true
-    enrolls_in_aca_marketplace: true
+    has_marketplace_premium_subsidy: true
   output:
     is_chip_eligible: true
     chip_enrolled: false
     chip: 0
 
-- name: Unborn child option when the tax unit does not enroll in a Marketplace plan - enrolled in CHIP
+- name: Unborn child option when the tax unit gets no credit or subsidy - enrolled in CHIP
   period: 2026
   input:
     chip_category: PREGNANT_FCEP
     is_aca_marketplace_enrollee: true
-    enrolls_in_aca_marketplace: false
+    has_marketplace_premium_subsidy: false
+  output:
+    chip_enrolled: true
+
+- name: Unborn child option when the tax unit does not take up Marketplace coverage - enrolled in CHIP
+  period: 2026
+  input:
+    chip_category: PREGNANT_FCEP
+    is_aca_marketplace_enrollee: true
+    takes_up_aca_if_eligible: false
   output:
     chip_enrolled: true
 
@@ -63,7 +73,7 @@
   input:
     chip_category: PREGNANT_FCEP
     is_aca_marketplace_enrollee: false
-    enrolls_in_aca_marketplace: true
+    has_marketplace_premium_subsidy: true
   output:
     chip_enrolled: true
 
@@ -72,7 +82,7 @@
   input:
     chip_category: [CHILD, PREGNANT_STANDARD]
     is_aca_marketplace_enrollee: [true, true]
-    enrolls_in_aca_marketplace: [true, true]
+    has_marketplace_premium_subsidy: [true, true]
   output:
     chip_enrolled: [true, true]
 
@@ -258,3 +268,149 @@
     chip_enrolled: true
     chip: 2_795.14
     premium_tax_credit: 0
+
+- name: California, single pregnant woman above the credit's income limit - keeps the unborn child's CHIP
+  # She is at 300% of the two-person guideline for CHIP (limit 322%) and 415%
+  # of the one-person guideline for the credit (limit 400%). With no credit
+  # she has no choice to make: she keeps the unborn child's CHIP and is not
+  # charged for a full-price Marketplace plan.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        employment_income: 65_000
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    chip_category: PREGNANT_FCEP
+    is_aca_ptc_eligible: false
+    has_marketplace_premium_subsidy: false
+    premium_tax_credit: 0
+    chip_enrolled: true
+    # California per-capita separate CHIP spending.
+    chip: 13_119.89
+    enrolls_in_aca_marketplace: false
+    selected_marketplace_plan_premium_proxy: 0
+
+- name: California, single pregnant woman whose credit comes to zero - keeps the unborn child's CHIP
+  # She is eligible for the credit at 319% of the one-person guideline, but
+  # her required contribution is more than the benchmark premium, so the
+  # credit is zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        employment_income: 50_000
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    chip_category: PREGNANT_FCEP
+    is_aca_ptc_eligible: true
+    aca_ptc: 0
+    has_marketplace_premium_subsidy: false
+    premium_tax_credit: 0
+    chip_enrolled: true
+    chip: 13_119.89
+    enrolls_in_aca_marketplace: false
+    selected_marketplace_plan_premium_proxy: 0
+
+- name: California, the same woman above the limit who does not take up CHIP - buys a full-price plan
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        employment_income: 65_000
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+        takes_up_chip_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    chip_category: PREGNANT_FCEP
+    chip_enrolled: false
+    chip: 0
+    premium_tax_credit: 0
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 4_688.97
+
+- name: California couple with no credit - she keeps the unborn child's CHIP and the full-price plan is priced for her spouse alone
+  # 85,000 is 402% of the two-person guideline, above the credit's limit, and
+  # 319% of the three-person guideline for CHIP (limit 322%).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 85_000
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+      spouse:
+        age: 28
+        is_pregnant: true
+        immigration_status: CITIZEN
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    chip_category: [NONE, PREGNANT_FCEP]
+    has_marketplace_premium_subsidy: false
+    premium_tax_credit: 0
+    chip_enrolled: [false, true]
+    chip: [0, 13_119.89]
+    # The head buys a plan at full price. The couple's benchmark is 9,585.18
+    # (4,896.21 for the head and 4,688.97 for the spouse); she is not on it.
+    enrolls_in_aca_marketplace: true
+    selected_marketplace_plan_premium_proxy: 4_896.21
