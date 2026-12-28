@@ -287,3 +287,22 @@
     aca_tax_family_size: [2, 0, 1, 1]
     aca_magi: [57000, 17000, 40000, 17000]
     medicaid_magi: [40000, 17000, 40000, 17000]
+
+- name: A linked teen doesn't stop the calculation for 2014
+  # The filing test has no amounts before 2015, so each return keeps the
+  # income that was entered for it.
+  period: 2014
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 5000, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1, filing_status: SINGLE, medicaid_magi: 40000}
+      separate: {members: [teen], tax_unit_id: 2, filing_status: SINGLE, medicaid_magi: 5000}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    aca_magi: [40000, 5000]

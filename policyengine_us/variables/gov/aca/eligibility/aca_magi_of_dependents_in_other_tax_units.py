@@ -12,7 +12,8 @@ class aca_magi_of_dependents_in_other_tax_units(Variable):
     definition_period = YEAR
     reference = "https://www.ecfr.gov/current/title-26/section-1.36B-1#p-1.36B-1(e)(1)"
 
-    def formula(tax_unit, period, parameters):
+    # The test of who has to file starts with the 2015 parameters.
+    def formula_2015(tax_unit, period, parameters):
         claims = tax_unit("aca_dependents_in_other_tax_units", period) > 0
         if not claims.any():
             return tax_unit.empty_array()
