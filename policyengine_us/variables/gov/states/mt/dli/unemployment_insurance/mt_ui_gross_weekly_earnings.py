@@ -30,10 +30,13 @@ class mt_ui_gross_weekly_earnings(Variable):
     (payment $400), not $119 (payment $390.50).
 
     Stored at the annual definition period but holds a single WEEKLY figure,
-    applied to every payable week. With uneven weekly earnings one average
-    figure can misstate the total: see mt_ui. For a claim that continues past
-    January 1, enter the new year's amount even if it has not changed. Left
-    out, it grows with incomes. This is a direct input PolicyEngine cannot
+    applied to every payable week. If earnings differ from week to week, count
+    each paid week's earnings as at least a quarter of the weekly benefit
+    amount and enter the average of those figures: at a $400 weekly benefit
+    amount, weeks with $0 and $300 count as $100 and $300, so enter $200. A
+    plain average would pay too much: see mt_ui. For a claim that continues
+    past January 1, enter the new year's amount even if it has not changed.
+    Left out, it grows with incomes. This is a direct input PolicyEngine cannot
     derive from annual data; populate via test fixtures or reform. Zero, the
     default, means no earnings.
     """

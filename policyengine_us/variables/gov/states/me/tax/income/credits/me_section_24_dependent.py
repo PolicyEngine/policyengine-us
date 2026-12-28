@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class me_section_24_dependent(Variable):
@@ -47,7 +48,7 @@ class me_section_24_dependent(Variable):
         # For either credit the dependent needs an SSN, ITIN or ATIN (IRC
         # 24(e)(1)). ctc_qualifying_child reads ssn_card_type, which defaults
         # to a citizen's card, so test has_tin here as well.
-        dependent_has_tin = person("has_tin", period)
+        dependent_has_tin = has_taxpayer_number(person, period)
         # For either credit the filer, and on a joint return each spouse, needs
         # an SSN or ITIN (IRC 24(e)(2)). ctc_qualifying_child applies that test
         # already, but a federal reform can drop it.

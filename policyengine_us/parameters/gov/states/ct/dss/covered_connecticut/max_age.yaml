@@ -1,0 +1,15 @@
+description: Connecticut covers adults at or below this age under the Covered Connecticut Program.
+
+values:
+  # "at least nineteen but not more than sixty-four years of age"
+  2022-07-01: 64
+
+metadata:
+  unit: year
+  period: year
+  label: Covered Connecticut Program maximum age
+  reference:
+    - title: "C.G.S. 19a-754c(b)(1)(C)(i), 2023 revision"
+      href: https://www.cga.ct.gov/2023/pub/chap_368dd.htm#sec_19a-754c
+    - title: "C.G.S. 19a-754c(b)(1)(C)(i), as amended by Public Act No. 26-68 (2026), Sec. 462 #page 706-707"
+      href: https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00068-R00SB-00001-PA.PDF#page=706
