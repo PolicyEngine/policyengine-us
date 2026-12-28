@@ -136,12 +136,17 @@
       household:
         members: [person1]
         state_fips: 24  # MD
-  output:  # expected results from patched TAXSIM35 2024-03-08 version
-    md_income_tax_before_credits: 280.4
+  output:
+    # Patched TAXSIM35 (2024-03-08 version) computes $280.40 of tax before
+    # credits here. This person has $12,010 of gross income, below the $12,550
+    # Maryland filing level for 2021, so Maryland charges no tax. The $530
+    # credit for a filer with no child is then refundable in full.
+    # https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2021.pdf#page=7
+    md_income_tax_before_credits: 0
     md_non_refundable_eitc_potential: 530
-    md_non_refundable_eitc: 280.4
-    md_refundable_eitc: 249.6
-    md_income_tax: -249.60
+    md_non_refundable_eitc: 0
+    md_refundable_eitc: 530
+    md_income_tax: -530
 
 - name: Maryland 2025 new high income tax bracket test - Single filer at $750,000
   absolute_error_margin: 0.01

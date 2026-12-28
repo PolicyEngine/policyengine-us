@@ -3,6 +3,7 @@
 
 - name: Case 1, no earnings.
   period: 2025-01
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -18,8 +19,8 @@
     de_tanf_countable_earned_income: 0
 
 - name: Case 2, earnings without childcare.
-  absolute_error_margin: 0.01
   period: 2025-01
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -35,13 +36,13 @@
         members: [person1, person2]
         state_code: DE
   output:
-    # Person1 countable: $253.33 (from person-level test)
+    # Person1 countable: ($500 - $90 - $30) * 2/3 = $253.33
     # No childcare deduction
     de_tanf_countable_earned_income: 253.33
 
 - name: Case 3, earnings with childcare deduction.
-  absolute_error_margin: 0.01
   period: 2025-01
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -65,6 +66,7 @@
 
 - name: Case 4, childcare exceeds earned income.
   period: 2025-01
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -84,7 +86,8 @@
     # Gross: $150
     # After $90: $60
     # After $30: $30
-    # Person1 countable: $30 * 2/3 = $20
+    # 1/3 disregard: $10
+    # Person1 countable: $20
     # Childcare: $175 > $20
     # Countable: max($20 - $175, 0) = $0
     de_tanf_countable_earned_income: 0

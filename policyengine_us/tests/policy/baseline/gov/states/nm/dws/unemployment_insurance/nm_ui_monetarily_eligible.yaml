@@ -1,0 +1,59 @@
+# NMSA 1978 §§ 51-1-4(B)(1), 51-1-5(A)(5): wages in at least two quarters and
+# a computed WBA (HQW / 13 * 53.5%) of at least the $116 minimum.
+- name: Just below the two-quarter threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        nm_ui_quarters_with_wages: 1
+        nm_ui_high_quarter_wages: 10_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    nm_ui_monetarily_eligible: false
+
+- name: At the two-quarter threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 2_818.70
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    # 2,818.70 / 13 * .535 = 116.0003 >= $116.
+    nm_ui_monetarily_eligible: true
+
+- name: One cent below the minimum qualifying wage
+  period: 2026
+  input:
+    people:
+      claimant:
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 2_818.69
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    # 2,818.69 / 13 * .535 = 115.9999 < $116.
+    nm_ui_monetarily_eligible: false
+
+# Wages are read as their nearest cent. This amount is $2,363.29 of 2023 wages after the
+# model grew them to 2026. 53.5% x $2,818.69 / 13 = $115.99993, below the $116 minimum.
+- name: Wages with a fraction of a cent, just short of the minimum
+  period: 2026
+  input:
+    state_code: NM
+    nm_ui_high_quarter_wages: 2_818.693359375
+    nm_ui_base_period_wages: 5_000
+    nm_ui_quarters_with_wages: 2
+    weeks_unemployed: 5
+  output:
+    nm_ui_monetarily_eligible: false
+    nm_ui: 0

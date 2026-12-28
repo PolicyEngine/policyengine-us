@@ -7,17 +7,24 @@ class de_tanf_gross_income_eligible(Variable):
     label = "Delaware TANF gross income eligible"
     definition_period = MONTH
     reference = (
-        "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=13",
-        "https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=6",
+        "https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008",
+        "https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/",
     )
     defined_for = StateCode.DE
 
     def formula(spm_unit, period, parameters):
-        # DSSM 4008 requires gross income below 185% of the standard of need.
+        # Per DSSM 4008: gross income must be below 185% of the Standard of Need
+        # Candidate: us-de:tanf-income-equal-to-limit
         standard_of_need = spm_unit("de_tanf_standard_of_need", period)
         p = parameters(period).gov.states.de.dhss.tanf.income
-        gross_income_limit = standard_of_need * p.gross_limit
+        # Use the published limit where there is one.
+        published = p.gross_limit_amount.calc(spm_unit("spm_unit_size", period))
+        gross_income_limit = where(
+            published > 0, published, standard_of_need * p.gross_limit
+        )
 
         gross_income = spm_unit("de_tanf_gross_income", period)
 
-        return gross_income < gross_income_limit
+        # Round the gap, because amounts are stored in single precision. Some
+        # limits end in half a cent, so keep three decimals.
+        return np.round(gross_income_limit - gross_income, 3) > 0

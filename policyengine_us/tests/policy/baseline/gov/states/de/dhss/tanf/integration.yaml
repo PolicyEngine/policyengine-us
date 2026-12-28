@@ -396,10 +396,13 @@
     # Monthly gross earned: $500
     # After $90: $410
     # After $30: $380
-    # Countable earned and total: $380 * 2/3 = $253.33 (rounded for display)
+    # 1/3 disregard: $126.67
+    # Countable earned: $253.33
+    # Countable total: $253.33
     # Standard of Need: $1,665.625
-    # Recipient test: $253.33 <= $1,665.625 -> Eligible
-    # Remainder: ($1,665.625 - $380 * 2/3) * 0.50 = $706.15
+    # Recipient test: $253.33 < $1,665.625 -> Eligible
+    # Deficit: $1,665.625 - $253.33 = $1,412.29
+    # Remainder: $706.15
     # Benefit: min($706.15, $338) = $338
     de_tanf_countable_earned_income_person: [253.33, 0, 0]
     de_tanf_countable_earned_income: 253.33
@@ -658,7 +661,8 @@
     # RECIPIENT PATH (countable income vs standard of need):
     # After $90: $600 - $90 = $510
     # After $30: $510 - $30 = $480
-    # Countable earned: $480 * 2/3 = $320
+    # 1/3 disregard: $480 / 3 = $160
+    # Countable earned: $480 - $160 = $320
     # Standard of Need (size 3): $1,665.625
     # $320 < $1,665.625 -> ELIGIBLE as recipient
     # Deficit: $1,665.625 - $320 = $1,345.625
@@ -671,6 +675,151 @@
     de_tanf_net_income_eligible: true
     de_tanf_eligible: true
     de_tanf: 338
+
+# ============================================================================
+# WHOSE WAGES COUNT
+# State Plan 2023-2026, PDF pages 6-7
+# ============================================================================
+
+- name: Case 16, a dependent child's wages don't count.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 16, employment_income_before_lsr: 6_000}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  output:
+    # The child's $500 a month is left out of every test.
+    # min($1,352.50 / 2, $270) = $270.
+    de_tanf_gross_income: 0
+    de_tanf_earned_income_deduction: 0
+    de_tanf_net_income: 0
+    de_tanf_countable_income: 0
+    de_tanf: 270
+
+- name: Case 17, an unused work deduction doesn't reduce another earner's wages.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 5_400}
+      second_parent: {age: 31, employment_income_before_lsr: 360}
+      child: {age: 16}
+    spm_units:
+      family: {members: [parent, second_parent, child]}
+    households:
+      home: {members: [parent, second_parent, child], state_code: DE}
+  output:
+    # ($450 - $90) + ($30 - $30) = $360, above the $338 applicant limit.
+    de_tanf_earned_income_deduction: 120
+    de_tanf_net_income: 360
+    de_tanf_net_income_eligible: false
+    de_tanf: 0
+
+- name: Case 18, a minor parent's own wages count when only the father's ID is linked.
+  period: 2026-01
+  input:
+    people:
+      mother:
+        age: 17
+        person_id: 1
+        own_children_in_household: 1
+        employment_income_before_lsr: 6_000
+      father: {age: 18, person_id: 2}
+      infant: {age: 0, person_id: 3, parent_1_id: 2}
+    spm_units:
+      family: {members: [mother, father, infant]}
+    households:
+      home: {members: [mother, father, infant], state_code: DE}
+  output:
+    # $500 - $90 = $410, above the $338 applicant limit.
+    de_tanf_is_dependent_child: [false, false, true]
+    de_tanf_gross_income: 500
+    de_tanf_net_income: 410
+    de_tanf: 0
+
+- name: Case 19, an 18-year-old student's wages don't count when a younger child qualifies the family.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      student: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 6_000}
+      child: {age: 10}
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: DE}
+  output:
+    de_tanf_is_dependent_child: [false, true, true]
+    de_tanf_gross_income: 0
+    de_tanf: 338
+
+- name: Case 20, an 18-year-old's wages count without secondary school.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      adult_child: {age: 18, employment_income_before_lsr: 6_000}
+      child: {age: 10}
+    spm_units:
+      family: {members: [parent, adult_child, child]}
+    households:
+      home: {members: [parent, adult_child, child], state_code: DE}
+  output:
+    # $500 - $90 = $410, above the $338 applicant limit.
+    de_tanf_gross_income: 500
+    de_tanf_net_income: 410
+    de_tanf: 0
+
+- name: Case 21, the exact one-third disregard gives a $10 grant.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 36_000}
+        unemployment_compensation: {2026: 1_476}
+      child_1: {age: {2026: 12}}
+      child_2: {age: {2026: 8}}
+      child_3: {age: {2026: 4}}
+    spm_units:
+      family: {members: [parent, child_1, child_2, child_3], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child_1, child_2, child_3], state_code: {2026: DE}}
+  output:
+    # ($3,000 - $90 - $30) * 2/3 + $123 = $2,043.
+    # ($2,063 - $2,043) / 2 = $10.
+    de_tanf_countable_income: 2_043
+    de_tanf_eligible: true
+    de_tanf: 10
+
+- name: Case 22, a minor's own wages count without an adult or with a spouse.
+  period: 2026-01
+  input:
+    people:
+      alone: {age: 17, employment_income_before_lsr: 24_000}
+      pregnant: {age: 17, is_pregnant: true, current_pregnancy_month: 9, employment_income_before_lsr: 24_000}
+      wife: {age: 17, employment_income_before_lsr: 24_000}
+      husband: {age: 19}
+    marital_units:
+      m1: {members: [alone]}
+      m2: {members: [pregnant]}
+      m3: {members: [wife, husband]}
+    spm_units:
+      u1: {members: [alone]}
+      u2: {members: [pregnant]}
+      u3: {members: [wife, husband]}
+    households:
+      h1: {members: [alone], state_code: DE}
+      h2: {members: [pregnant], state_code: DE}
+      h3: {members: [wife, husband], state_code: DE}
+  output:
+    # They aren't dependent children. $2,000 - $90 = $1,910, above $201 and $270.
+    de_tanf_is_dependent_child: [false, false, false, false]
+    de_tanf_net_income: [1_910, 1_910, 1_910]
+    de_tanf: [0, 0, 0]
 
 - name: Dependent child's wages are excluded from TANF income
   period: 2026-01
@@ -828,7 +977,7 @@
     de_tanf_net_income: [0, 410]
     de_tanf: [0, 0]
 
-- name: An 18-year-old secondary student is above Delaware's statutory child age
+- name: An 18-year-old secondary student qualifies under DSSM 3027
   period: 2026-01
   input:
     people:
@@ -848,10 +997,11 @@
         members: [parent, student]
         state_code: DE
   output:
-    # At age 18 the $500 wage exclusion ends and the unit has no eligible child.
-    de_tanf_gross_earned_income: [0, 500]
-    de_tanf_eligible: false
-    de_tanf: 0
+    # DSSM 3027 and 4004.6 exclude the student's $500.
+    # With no countable income, min($1,352.50 / 2, $270) = $270.
+    de_tanf_gross_earned_income: [0, 0]
+    de_tanf_eligible: true
+    de_tanf: 270
 
 - name: Applicant at the payment standard after excluding child wages
   period: 2026-01

@@ -8,6 +8,6 @@ class ssi(Variable):
     documentation = "Supplemental Security Income"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/uscode/text/42/1382"
+    reference = "https://uscode.house.gov/us/usc/t42/s1382/"
     defined_for = "takes_up_ssi_if_eligible"
     adds = ["ssi_if_takes_up"]
