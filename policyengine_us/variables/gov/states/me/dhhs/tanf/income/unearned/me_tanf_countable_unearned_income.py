@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_dependent_allocation import (
+    dependent_allocation,
+)
 from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
     counts_income,
 )
@@ -31,4 +34,5 @@ class me_tanf_countable_unearned_income(Variable):
         child_support = spm_unit.sum(support)
         child_support_deduction = min_(child_support, p.child_support_deduction)
 
-        return max_(gross_unearned - child_support_deduction, 0)
+        allocated = dependent_allocation(spm_unit, period, parameters)
+        return max_(gross_unearned - allocated - child_support_deduction, 0)

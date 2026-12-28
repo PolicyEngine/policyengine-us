@@ -24,6 +24,8 @@ class me_tanf_is_assistance_unit_member(Variable):
 def counts_income(person, period):
     """Rule 120A, IV C and E(4): retain the existing spouse deeming proxy."""
     member = person("me_tanf_is_assistance_unit_member", period)
+    if np.all(member):
+        return member
     adult = person("age", period.this_year) >= 18
     couple = person.marital_unit
     deemed = (
