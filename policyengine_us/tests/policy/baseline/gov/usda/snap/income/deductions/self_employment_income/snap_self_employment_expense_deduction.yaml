@@ -246,12 +246,12 @@
     # Only the second household qualifies for 40% x $16,000 = $6,400.
     snap_self_employment_expense_deduction: [0, 6_400]
 
-- name: Iowa keeps its 40% deduction without a cost in 2021
+- name: California keeps its 40% deduction without a cost in 2021
   period: 2021
   input:
     self_employment_income_before_lsr: 3_000
     snap_self_employment_has_allowable_cost: false
-    state_code: IA
+    state_code: CA
   output:
     # 40% x $3,000 = $1,200.
     snap_self_employment_expense_deduction: 1_200
