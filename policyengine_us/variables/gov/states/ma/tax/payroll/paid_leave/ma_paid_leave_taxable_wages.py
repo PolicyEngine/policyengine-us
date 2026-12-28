@@ -54,11 +54,8 @@ class ma_paid_leave_taxable_wages(Variable):
 
     def formula(person, period, parameters):
         wages = person("employment_income", period)
-        fraction = ma_paid_leave_covered_year_fraction(period, parameters)
-        if fraction < 1:
-            wages = payroll_value(
-                person, period, "ma_paid_leave_2019_q4_wages", wages * fraction
-            )
+        if ma_paid_leave_covered_year_fraction(period, parameters) < 1:
+            wages = person("ma_paid_leave_2019_q4_wages", period)
         return min_(
             max_(0, wages), parameters(period).gov.irs.payroll.social_security.cap
         )
