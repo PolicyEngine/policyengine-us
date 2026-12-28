@@ -10,6 +10,7 @@ class mo_tanf_eligible(Variable):
         "https://revisor.mo.gov/main/OneSection.aspx?section=208.040",
         "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-325",
         "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-310",
+        "https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-040-00/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-005-05/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0200-000-00/",
     )
@@ -26,10 +27,15 @@ class mo_tanf_eligible(Variable):
         # Temporary Assistance (TA) eligibility for the payee and/or second
         # parent").
         # Not modeled: deprivation of parental support (2.310(5)(A)),
-        # citizenship and qualified-alien status (2.310(1)(B)-(C)),
         # conduct-based exclusions (drug felony, fugitive), and the
         # (9)(B) disregard-denial sanctions.
-        has_dependent_child = add(spm_unit, period, ["mo_tanf_dependent_child"]) > 0
+        # That child must meet the citizenship and immigration rules (DSS
+        # Manual 0205.040.00), and so must the unit's payable members.
+        person = spm_unit.members
+        has_dependent_child = spm_unit.any(
+            person("mo_tanf_dependent_child", period)
+            & person("mo_tanf_immigration_status_eligible", period)
+        )
         # The unit must still contain someone to pay — a household whose
         # child and caretaker are both SSI recipients has no payable
         # members and receives no grant.

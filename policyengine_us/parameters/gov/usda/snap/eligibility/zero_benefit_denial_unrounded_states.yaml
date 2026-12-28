@@ -1,0 +1,22 @@
+description: Of the states in zero_benefit_denial_states, those in which the model denies a broad-based categorically eligible household of three or more with a zero allotment only where 30 percent of its net income, before rounding, exceeds the maximum allotment or every member receives Supplemental Security Income.
+values:
+  2015-10-01: []
+  # North Dakota Manual Letter 3878 (effective November 1, 2024, page 1) makes
+  # BBCE households of three or more ineligible "where 30% of the countable
+  # net income exceeds the SNAP Thrifty Food Plan for the household size"
+  # (page 4). A household whose 30 percent, rounded up, equals the maximum
+  # allotment gets no benefit but does not exceed it, so it stays eligible.
+  # The letter's rule for households also categorically eligible through TANF
+  # or SSI (pages 2-3) still denies at a zero allotment. That takes TANF or
+  # SSI for all members. The model knows each member's SSI but only the unit's
+  # TANF cash, so it applies the comparison unless every member receives SSI.
+  2024-11-01:
+    - ND
+
+metadata:
+  unit: list
+  period: month
+  label: States comparing unrounded 30% of net income with the maximum allotment for BBCE households of three or more
+  reference:
+    - title: "North Dakota SNAP Manual Letter 3878, Categorical Eligibility and Broad Based Categorically Eligible Households #page 1-4"
+      href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=1

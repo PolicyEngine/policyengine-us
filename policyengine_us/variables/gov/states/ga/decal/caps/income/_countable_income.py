@@ -48,7 +48,6 @@ def annual_countable_income_cents(spm_unit, period, parameters):
         if (
             source_variable.definition_period == YEAR
             and source_variable.quantity_type != QuantityType.STOCK
-            and not getattr(gov.abolitions, source, False)
             and not has_input_for_period(simulation, source, period)
         ):
             annual_income = person(source, period.this_year).astype(np.float64)

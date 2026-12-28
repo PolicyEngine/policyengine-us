@@ -1,0 +1,35 @@
+# Va. Code 58.1-322.03(1)(a) starts from the itemized deductions allowable for
+# federal tax, under the Internal Revenue Code as of December 31, 2025. 2026
+# Virginia Schedule A takes them as other itemized deductions, line 16b.
+
+- name: Virginia allows the educator expense deduction below the limitation threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000 # < $340,750
+    interest_deduction: 20_000
+    itemized_educator_expense_deduction: 650
+    state_and_local_sales_or_income_tax: 0
+    state_code: VA
+  output:
+    # 20,000 + 650
+    va_itemized_deductions: 20_650
+
+- name: Virginia keeps the educator expense deduction in the limited total
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 400_000 # > $340,750
+    charitable_deduction: 20_000
+    claim_of_right_deduction: 0
+    itemized_educator_expense_deduction: 1_000
+    state_and_local_sales_or_income_tax: 0
+    state_code: VA
+  output:
+    # Worksheet line 1: 20,000 + 1,000 = 21,000. Line 9: the smaller of
+    # 80% x 21,000 = 16,800 and 3% x (400,000 - 340,750) = 1,777.50.
+    # 21,000 - 1,777.50.
+    va_reduced_itemized_deductions: 19_222.5
+    va_itemized_deductions: 19_222.5

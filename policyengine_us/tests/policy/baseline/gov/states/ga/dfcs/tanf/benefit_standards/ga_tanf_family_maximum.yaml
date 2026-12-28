@@ -12,7 +12,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 1
+    ga_tanf_assistance_unit_size: 1
   output:
     # Size 1: $155 from base table
     ga_tanf_family_maximum: 155
@@ -21,7 +21,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 2
+    ga_tanf_assistance_unit_size: 2
   output:
     # Size 2: $235 from base table
     ga_tanf_family_maximum: 235
@@ -30,7 +30,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 3
+    ga_tanf_assistance_unit_size: 3
   output:
     # Size 3: $280 from base table
     ga_tanf_family_maximum: 280
@@ -39,7 +39,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 4
+    ga_tanf_assistance_unit_size: 4
   output:
     # Size 4: $330 from base table
     ga_tanf_family_maximum: 330
@@ -48,7 +48,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 5
+    ga_tanf_assistance_unit_size: 5
   output:
     # Size 5: $378 from base table
     ga_tanf_family_maximum: 378
@@ -57,7 +57,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 6
+    ga_tanf_assistance_unit_size: 6
   output:
     # Size 6: $410 from base table
     ga_tanf_family_maximum: 410
@@ -66,7 +66,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 7
+    ga_tanf_assistance_unit_size: 7
   output:
     # Size 7: $444 from base table
     ga_tanf_family_maximum: 444
@@ -75,7 +75,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 8
+    ga_tanf_assistance_unit_size: 8
   output:
     # Size 8: $470 from base table
     ga_tanf_family_maximum: 470
@@ -84,7 +84,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 9
+    ga_tanf_assistance_unit_size: 9
   output:
     # Size 9: $496 from base table
     ga_tanf_family_maximum: 496
@@ -93,7 +93,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 10
+    ga_tanf_assistance_unit_size: 10
   output:
     # Size 10: $530 from base table
     ga_tanf_family_maximum: 530
@@ -102,7 +102,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 11
+    ga_tanf_assistance_unit_size: 11
   output:
     # Size 11: $568 from base table (max table size)
     # No additional increment since size equals max_table_size
@@ -112,7 +112,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 12
+    ga_tanf_assistance_unit_size: 12
   output:
     # Base: $568 (size 11 max)
     # Additional: 1 * $17 = $17
@@ -123,7 +123,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 13
+    ga_tanf_assistance_unit_size: 13
   output:
     # Base: $568 (size 11 max)
     # Additional: 2 * $17 = $34
@@ -134,7 +134,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 15
+    ga_tanf_assistance_unit_size: 15
   output:
     # Base: $568 (size 11 max)
     # Additional: 4 * $17 = $68
@@ -145,7 +145,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 20
+    ga_tanf_assistance_unit_size: 20
   output:
     # Base: $568 (size 11 max)
     # Additional: 9 * $17 = $153

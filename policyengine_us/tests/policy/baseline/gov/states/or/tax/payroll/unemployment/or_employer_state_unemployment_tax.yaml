@@ -123,3 +123,15 @@
     employment_income: 100_000
   output:
     or_employer_state_unemployment_tax: 0
+
+- name: Oregon 2027, its 2.1% new-employer rate on the $58,600 wage base.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 58_600
+    employer_state_unemployment_tax_default_rate: 0.021
+    # 2.1% x 58,600 = 1,230.60.
+    or_employer_state_unemployment_tax: 1_230.60

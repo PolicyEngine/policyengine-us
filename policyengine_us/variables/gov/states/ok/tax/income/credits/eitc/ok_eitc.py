@@ -11,10 +11,15 @@ class ok_eitc(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # 2025 Form 511-EIC instructions
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf",
-        # Oklahoma Statutes 68 O.S. Section 2357.43 - Earned Income Tax Credit
-        "https://law.justia.com/codes/oklahoma/title-68/section-68-2357-43/",
+        # 2025 Form 511-EIC
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-EIC-2025.pdf",
+        # 2026 Form 511-EIC
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=1",
+        # 2026 Form 511 instructions, line 28 and Schedule 511-G
+        # PDF pages 13, 23
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=13",
+        # 68 O.S. 2357.43, Oklahoma earned income tax credit
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
         # HB 2962 (Laws 2021, c. 493) enrolled - restored refundability from 2022
         "https://www.oklegislature.gov/cf_pdf/2021-22%20ENR/hB/HB2962%20ENR.PDF",
     )
@@ -43,10 +48,23 @@ class ok_eitc(Variable):
     def formula(tax_unit, period, parameters):
         us_agi = tax_unit("adjusted_gross_income", period)
         ok_agi = tax_unit("ok_agi", period)
-        agi_ratio = np.zeros_like(us_agi)
-        mask = us_agi != 0
-        agi_ratio[mask] = ok_agi[mask] / us_agi[mask]
-        prorate = min_(1, max_(0, agi_ratio))
+        # The 2026 Form 511 packet (PDF page 23) prorates through Schedule
+        # 511-G only when Oklahoma AGI is less than federal AGI, so the ratio
+        # is 100% otherwise. OAC 710:50-15-90(c) caps the ratio at 100% and
+        # sets it for negative AGI: 0% when Oklahoma AGI is negative and less
+        # than federal AGI, 100% when federal AGI is negative and not more than
+        # Oklahoma AGI (2026 OAC 710:50, PDF pages 79-80:
+        # https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=79).
+        # With Oklahoma AGI below federal AGI and not negative, federal AGI is
+        # positive and the ratio falls below 100%.
+        prorates = ok_agi < us_agi
+        ratio = np.divide(
+            ok_agi,
+            us_agi,
+            out=np.ones_like(us_agi, dtype=float),
+            where=prorates & (us_agi > 0),
+        )
+        prorate = where(prorates, where(ok_agi < 0, 0, ratio), 1)
         federal_eitc = tax_unit("ok_federal_eitc", period)
         p = parameters(period).gov.states.ok.tax.income.credits
         tentative = prorate * p.earned_income.eitc_fraction * federal_eitc

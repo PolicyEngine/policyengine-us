@@ -13,7 +13,7 @@ class average_home_energy_use_in_state(Variable):
     )
     unit = "kWh/month"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/18795",
+        "https://uscode.house.gov/us/usc/t42/s18795/",
         "https://www.energy.gov/scep/slsc/home-energy-rebate-program/articles/homes-measured-path-incentive-payment-calculator",
     )
 

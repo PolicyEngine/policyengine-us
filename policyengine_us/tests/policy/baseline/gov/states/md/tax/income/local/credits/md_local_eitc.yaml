@@ -4,7 +4,7 @@
   input:
     state_code_str: MD
     county_str: BALTIMORE_CITY_MD
-    eitc: 3_000
+    md_federal_eitc_without_ssn_requirement: 3_000
     md_local_income_tax_before_credits: 2_000
   output:
     # 3,000 * 10 * 0.032 = 960
@@ -16,7 +16,7 @@
   input:
     state_code_str: MD
     county_str: BALTIMORE_CITY_MD
-    eitc: 3_000
+    md_federal_eitc_without_ssn_requirement: 3_000
     md_local_income_tax_before_credits: 500
   output:
     # min(3,000 * 10 * 0.032, 500) = 500
@@ -28,7 +28,7 @@
   input:
     state_code_str: MD
     county_str: ANNE_ARUNDEL_COUNTY_MD
-    eitc: 1_000
+    md_federal_eitc_without_ssn_requirement: 1_000
     md_local_income_tax_before_credits: 10_000
   output:
     # 1,000 * 10 * 0.027 = 270
@@ -40,7 +40,214 @@
   input:
     state_code_str: MD
     county_str: BALTIMORE_CITY_MD
-    eitc: 0
+    md_federal_eitc_without_ssn_requirement: 0
     md_local_income_tax_before_credits: 2_000
   output:
     md_local_eitc: 0
+
+# These filers earn more than the Maryland filing level ($12,400 in 2020,
+# $12,950 in 2022, $15,750 in 2025). Below it 10-809(1) charges no county tax,
+# so the county credit has nothing to offset.
+- name: Baltimore City ITIN filer aged 22 claims the local EITC (2020)
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 22
+    employment_income: 13_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $538 - 7.65% x ($13,000 - $8,790) = $215.94, x 10 x 0.032 = $69.10,
+    # below the county tax.
+    md_local_eitc: 69.10
+
+- name: Baltimore City ITIN filer aged 22 claims the local EITC (2022)
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 22
+    employment_income: 14_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $560 - 7.65% x ($14,000 - $9,160) = $189.74, x 10 x 0.032 = $60.72,
+    # below the county tax.
+    md_local_eitc: 60.72
+
+- name: Baltimore City ITIN filer aged 22 claims the local EITC (2025)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 22
+    employment_income: 17_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $649 - 7.65% x ($17,000 - $10,620) = $160.93, x 10 x 0.032 = $51.50,
+    # below the county tax.
+    md_local_eitc: 51.50
+
+- name: Baltimore City SSN filer aged 22 claims the local EITC (2025)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 22
+    employment_income: 17_000
+    ssn_card_type: CITIZEN
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $649 - 7.65% x ($17,000 - $10,620) = $160.93, x 10 x 0.032 = $51.50,
+    # below the county tax.
+    md_local_eitc: 51.50
+
+- name: Baltimore City ITIN filer aged 30 declines the local EITC (2025)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 30
+    employment_income: 17_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: false
+  output:
+    # 10-704(d)(1). $0 x 10 x 0.032 without take-up.
+    md_local_eitc: 0
+
+- name: Baltimore City ITIN filer aged 30 claims the local EITC (2025)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 30
+    employment_income: 17_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). Federal amount in the phase-out:
+    # $649 - 7.65% x ($17,000 - $10,620) = $160.93, x 10 x 0.032 = $51.50,
+    # below the county tax.
+    md_local_eitc: 51.50
+
+- name: Montgomery County family, local EITC at the flat rate (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 200
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # 200 * 10 * 0.032 = 64, below the county tax of 15,000 * 0.032 = 480
+    md_local_eitc: 64
+
+- name: Montgomery County family, local EITC at the lowest marginal rate (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 200
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # 200 * 10 * 0.027 = 54, below the county tax of 15,000 * 0.027 = 405
+    md_local_eitc: 54
+
+- name: Montgomery County family, local EITC capped at county tax (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 3_000
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # min(3,000 * 10 * 0.032, 15,000 * 0.032) = min(960, 480) = 480
+    md_local_eitc: 480
+
+- name: Montgomery County family, local EITC capped at county tax (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 3_000
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # min(3,000 * 10 * 0.027, 15,000 * 0.027) = min(810, 405) = 405
+    md_local_eitc: 405

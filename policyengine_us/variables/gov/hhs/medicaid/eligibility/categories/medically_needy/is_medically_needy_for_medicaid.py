@@ -16,11 +16,13 @@ class is_medically_needy_for_medicaid(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/part-435/subpart-D",
+        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-D",
         "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(i)",
         "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
         "https://www.ecfr.gov/current/title-42/section-435.845#p-435.845(a)",
         "https://www.ecfr.gov/current/title-20/section-416.1202#p-416.1202(b)",
+        # Virginia M0530.300-301, PDF pages 83-85.
+        "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
     )
 
     def formula(person, period, parameters):
@@ -28,7 +30,11 @@ class is_medically_needy_for_medicaid(Variable):
         other_categories = [
             category
             for category in ma.eligibility.categories.covered
-            if category != "is_medically_needy_for_medicaid"
+            if category
+            not in (
+                "is_medically_needy_for_medicaid",
+                "is_transitional_for_medicaid",
+            )
         ]
         not_in_other_pathway = add(person, period, other_categories) == 0
         return not_in_other_pathway & person(

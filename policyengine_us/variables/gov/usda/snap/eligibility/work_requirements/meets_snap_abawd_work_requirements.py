@@ -30,9 +30,13 @@ class meets_snap_abawd_work_requirements(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.24",
         "https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=11",
+        # PDF pages 11-12
+        "https://www.govinfo.gov/content/pkg/PLAW-116publ127/pdf/PLAW-116publ127.pdf#page=11",
     )
 
     def formula(person, period, parameters):
+        p = parameters(period).gov.usda.snap.work_requirements.abawd
+        is_working = meets_snap_abawd_work_activity(person, period, parameters)
         # A person satisfies the ABAWD requirement if they are
         # working/compliant OR exempt from the time limit. The full exemption
         # set (age, disability, pregnancy, work-registration exemptions,
@@ -41,7 +45,14 @@ class meets_snap_abawd_work_requirements(Variable):
         # subject-to-ABAWD status can be reused (e.g. by the Medicaid
         # community engagement pass-through).
         is_exempt = person("is_snap_abawd_exempt", period)
-        return meets_snap_abawd_work_activity(person, period, parameters) | is_exempt
+        # Public Law 116-127, section 2301(a): from April 2020 through June
+        # 2023, eligibility is not limited under 7 U.S.C. 2015(o)(2) unless
+        # the person does not comply with a work program or workfare
+        # program the State agency offered.
+        is_suspended = p.time_limit_suspended & ~person(
+            "is_snap_abawd_offered_program_noncompliant", period
+        )
+        return is_working | is_exempt | is_suspended
 
 
 def meets_snap_abawd_work_activity(person, period, parameters):

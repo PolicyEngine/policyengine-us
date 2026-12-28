@@ -8,6 +8,10 @@ metadata:
   reference:
     - title: Child Care Assistance Program Rate Schedule (Revised December 1, 2021), Age Groups
       href: https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=1
+    - title: 7 AAC 41.025(b)(1), effective December 1, 2026
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=7
+    - title: Child Care Assistance Program Rate Schedule (Revised July 13, 2026), Age Groups
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=5
 
 brackets:
   - threshold:
@@ -16,6 +20,7 @@ brackets:
       2022-01-01: 0
   - threshold:
       2022-01-01: 13
+      2026-12-01: 19
     amount:
       2022-01-01: 1
   - threshold:
@@ -24,5 +29,6 @@ brackets:
       2022-01-01: 2
   - threshold:
       2022-01-01: 60
+      2026-12-01: 72
     amount:
       2022-01-01: 3

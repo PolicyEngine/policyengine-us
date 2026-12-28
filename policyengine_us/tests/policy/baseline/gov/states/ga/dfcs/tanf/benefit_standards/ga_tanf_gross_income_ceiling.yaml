@@ -2,27 +2,27 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 1
+    ga_tanf_assistance_unit_size: 1
   output:
     # Standard of need: $235
-    # Gross income ceiling: 235 * 1.85 = 434.75
-    ga_tanf_gross_income_ceiling: 434.75
+    # Gross income ceiling: 235 * 1.85 = 434.75, published as $435
+    ga_tanf_gross_income_ceiling: 435
 
 - name: Case 2, family size 3.
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 3
+    ga_tanf_assistance_unit_size: 3
   output:
     # Standard of need: $424
-    # Gross income ceiling: 424 * 1.85 = 784.4
-    ga_tanf_gross_income_ceiling: 784.4
+    # Gross income ceiling: 424 * 1.85 = 784.4, published as $784
+    ga_tanf_gross_income_ceiling: 784
 
 - name: Case 3, family size 11 at max table size.
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 11
+    ga_tanf_assistance_unit_size: 11
   output:
     # Standard of need: $860
     # Gross income ceiling: 860 * 1.85 = 1591
@@ -32,16 +32,95 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 12
+    ga_tanf_assistance_unit_size: 12
   output:
-    # Standard of need: $884 (860 + 24)
-    # Gross income ceiling: 884 * 1.85 = 1635.4
-    ga_tanf_gross_income_ceiling: 1_635.4
+    # The $24 standard of need increment at 185% gives $44.40, rounded to $44.
+    ga_tanf_gross_income_ceiling: 1_635
 
 - name: Case 5, only calculates for GA.
   period: 2025-01
   input:
     state_code: FL
-    spm_unit_size: 3
+    ga_tanf_assistance_unit_size: 3
   output:
     ga_tanf_gross_income_ceiling: 0
+
+- name: Case 6, a family of 13 earning $1,679.50 fails the gross test despite passing the net test.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 20_154
+      person2:
+        age: 1
+        is_tax_unit_dependent: true
+      person3:
+        age: 3
+        is_tax_unit_dependent: true
+      person4:
+        age: 4
+        is_tax_unit_dependent: true
+      person5:
+        age: 5
+        is_tax_unit_dependent: true
+      person6:
+        age: 7
+        is_tax_unit_dependent: true
+      person7:
+        age: 8
+        is_tax_unit_dependent: true
+      person8:
+        age: 9
+        is_tax_unit_dependent: true
+      person9:
+        age: 10
+        is_tax_unit_dependent: true
+      person10:
+        age: 12
+        is_tax_unit_dependent: true
+      person11:
+        age: 13
+        is_tax_unit_dependent: true
+      person12:
+        age: 15
+        is_tax_unit_dependent: true
+      person13:
+        age: 17
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7,
+          person8, person9, person10, person11, person12, person13]
+        childcare_expenses: 8_400
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7,
+          person8, person9, person10, person11, person12, person13]
+        state_code: GA
+  output:
+    # Appendix A adds $44 per person above 11. Rounding 185% of $908
+    # would give $1,680 and incorrectly allow this family through.
+    ga_tanf_gross_income_ceiling: 1_679  # $1,591 + 2 × $44
+    ga_tanf_standard_of_need: 908
+    ga_tanf_countable_income: 729.50  # $1,679.50 - $250 - $700
+    ga_tanf_income_eligible: false
+    ga_tanf: 0
+
+- name: Case 7, the same $44 increment applies to every member above 11.
+  period: 2026-01
+  input:
+    state_code: GA
+    ga_tanf_assistance_unit_size: 14
+  output:
+    ga_tanf_gross_income_ceiling: 1_723  # $1,591 + 3 × $44
+
+- name: Case 8, changing the ceiling rate also changes the per-person increment.
+  period: 2026-01
+  input:
+    state_code: GA
+    ga_tanf_assistance_unit_size: 13
+    gov.states.ga.dfcs.tanf.financial_standards.gross_income_ceiling_rate: 2
+  output:
+    # At 200%, the ceiling for 11 is $1,720 and each extra member adds $48.
+    ga_tanf_gross_income_ceiling: 1_816

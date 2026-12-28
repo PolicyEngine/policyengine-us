@@ -1,0 +1,45 @@
+- name: Qualifying Louisiana filer receives the full credit with no tax liability
+  # 2025 Louisiana Form IT-540, Schedule F code 76F; La. R.S. 47:297.19(C).
+  period: 2025
+  input:
+    state_code: LA
+    tax_unit_stillborn_children: 1
+    la_income_tax_before_refundable_credits: 0
+    la_refundable_cdcc: 0
+    la_eitc: 0
+  output:
+    la_stillborn_child_credit: 2_000
+    la_income_tax: -2_000
+
+- name: Louisiana return with no stillbirths receives no credit
+  period: 2025
+  input:
+    state_code: LA
+    tax_unit_stillborn_children: 0
+  output:
+    la_stillborn_child_credit: 0
+
+- name: Two stillbirths on one Louisiana return still give one 2,000 credit
+  # The statute and Schedule F code 76F set the amount per return.
+  period: 2025
+  input:
+    state_code: LA
+    tax_unit_stillborn_children: 2
+  output:
+    la_stillborn_child_credit: 2_000
+
+- name: Louisiana stillborn child credit is available in its first effective year
+  period: 2022
+  input:
+    state_code: LA
+    tax_unit_stillborn_children: 1
+  output:
+    la_stillborn_child_credit: 2_000
+
+- name: Louisiana stillborn child credit does not apply before 2022
+  period: 2021
+  input:
+    state_code: LA
+    tax_unit_stillborn_children: 1
+  output:
+    la_stillborn_child_credit: 0

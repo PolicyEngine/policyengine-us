@@ -485,3 +485,30 @@
     ca_sbd_general_relief_income_eligible: true
     ca_sbd_general_relief_eligible: true
     ca_sbd_general_relief: 486
+
+- name: Abolishing TANF lifts the CalWORKs bar for a parent and child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hhs.tanf.abolish_tanf: true
+    people:
+      parent:
+        age: 35
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        snap: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: SAN_BERNARDINO_COUNTY_CA
+  output:
+    ca_sbd_general_relief_receives_other_cash_assistance: {2026-03: [false, false]}
+    # The maximum basic grant for two people from July 2025, with no income.
+    ca_sbd_general_relief: {2026-03: 615}

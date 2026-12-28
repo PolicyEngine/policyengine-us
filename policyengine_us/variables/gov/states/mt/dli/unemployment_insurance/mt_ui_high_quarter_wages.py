@@ -2,17 +2,24 @@ from policyengine_us.model_api import *
 
 
 class mt_ui_high_quarter_wages(Variable):
-    """Wages paid in the calendar quarter of the claim's applicable base
-    period (standard or alternate; see mt_ui_base_period_wages) in which
-    wages were highest. MCA 39-51-2105(1) compares base period wages with
-    1 1/2 times this amount, 39-51-2201(1) adds it to the second-highest
-    quarter for the 1.9% weekly benefit computation, and 39-51-2204 divides
-    base period wages by it to find the weeks of benefits. It must be
-    positive, no more than base period wages, and at least one-fourth of
-    them, or the claimant is treated as monetarily ineligible. PolicyEngine
-    cannot derive quarterly wages from annual data, so this is a direct input
-    rather than a computed value; populate via test fixtures or reform.
-    Defaults to zero, so it is inert in microsimulation until supplied.
+    documentation = """
+    Wages paid in the calendar quarter of the claim's applicable base period
+    (standard or alternate) in which wages were highest. See
+    mt_ui_base_period_wages for the wages to enter: leave out those an earlier
+    claim used, and include assigned federal service on a claim based on it.
+    MCA 39-51-2105(1) compares base period wages with 1 1/2 times this amount,
+    39-51-2201(1) adds it to the second-highest quarter for the 1.9% weekly
+    benefit computation, and 39-51-2204 divides base period wages by it to find
+    the weeks of benefits. For a claimant paid in an earlier benefit year,
+    39-51-2107 also takes 3/13 of it. It must be positive, no more than base
+    period wages, and at least one-fourth of them, or the claimant is treated
+    as monetarily ineligible.
+
+    For a claim that continues past January 1, enter the same amount again for
+    the new year. Left out, it grows with incomes. PolicyEngine cannot derive
+    quarterly wages from annual data, so this is a direct input rather than a
+    computed value; populate via test fixtures or reform. Defaults to zero, so
+    it is inert in microsimulation until supplied.
     """
 
     value_type = float
@@ -26,4 +33,9 @@ class mt_ui_high_quarter_wages(Variable):
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html",
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html",
         "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0040/0390-0510-0220-0040.html",
+        "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html",
+        # ARM 24.40.811
+        "https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/5d6c2530-31a0-4cb1-9d47-e132cc088188",
+        "https://www.law.cornell.edu/uscode/text/5/8502",
+        "https://www.law.cornell.edu/uscode/text/5/8521",
     )

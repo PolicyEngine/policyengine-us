@@ -9,6 +9,7 @@ values:
   2024-01-01: 52_800
   2025-01-01: 54_300
   2026-01-01: 56_700
+  2027-01-01: 58_600
 
 metadata:
   period: year
@@ -35,3 +36,5 @@ metadata:
       href: https://www.oregon.gov/dor/forms/FormsPubs/combined-payroll_211-155-2_2025.pdf#page=6
     - title: Oregon Department of Revenue, Oregon Combined Payroll Tax Report 2026 (taxable wage base)
       href: https://www.oregon.gov/dor/forms/FormsPubs/combined-payroll_211-155-2_2026.pdf#page=6
+    - title: Oregon Employment Department, release on 2027 unemployment insurance tax rates (November 16, 2026; taxable wage base)
+      href: https://www.oregon.gov/employ/NewsAndMedia/Documents/2026-11-16-Press-Release-UI-tax-rates-decreasing-in-2027.pdf#page=2
