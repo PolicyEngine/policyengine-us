@@ -7,12 +7,16 @@ from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours i
 )
 
 
+def storage_error(amount):
+    return np.spacing(np.abs(amount).astype(np.float32)).astype(float) / 2
+
+
 def as_entered(amount):
     """An amount stored in 32 bits, and the most that storage can have moved it.
 
     An amount entered with two decimals is read exactly.
     """
-    half_step = np.spacing(np.abs(amount).astype(np.float32)).astype(float) / 2
+    half_step = storage_error(amount)
     two_decimals = np.round(amount, 2)
     exact = np.abs(amount - two_decimals) <= half_step
     return where(exact, two_decimals, amount), where(exact, 0, half_step)
@@ -20,11 +24,39 @@ def as_entered(amount):
 
 def amount_before_response(person, variable, response, year):
     """Hours or pay before the labor supply response."""
-    amount = person(variable, year).astype(float) - person(response, year)
+    total = person(variable, year).astype(float)
+    amount = total - person(response, year)
     # The stored total is rounded once more. Where only that rounding
     # separates the two, use the amount entered.
     entered = person(PRE_RESPONSE_INPUTS[variable], year).astype(float)
-    return where(np.isclose(amount, entered, rtol=1e-6, atol=0), entered, amount)
+    return where(np.abs(amount - entered) <= storage_error(total), entered, amount)
+
+
+def from_monthly_hours(hours):
+    # A whole number of hours a month converted to weekly hours, reported
+    # directly, to within one unit in the fifth decimal, or rounded to four.
+    monthly = np.round(hours * WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+    weekly = monthly * MONTHS_IN_YEAR / WEEKS_IN_YEAR
+    error = storage_error(hours)
+    return (np.abs(hours - weekly) <= 0.00001 + error) | (
+        np.abs(hours - np.round(weekly, 4)) <= error
+    )
+
+
+def meets_minimum(stored, entered, error, hours, weeks, wage):
+    paid_hours, moved = as_entered(hours)
+    minimum = paid_hours * weeks * wage
+    # Reading one source as cents can lose part of a split payment. Only
+    # hours converted from monthly totals get the half-cent rounding.
+    return (
+        (stored >= minimum)
+        | (entered >= minimum - error - 1e-6)
+        | (
+            (moved > 0)
+            & from_monthly_hours(hours)
+            & (np.round(stored - minimum, 2) >= 0)
+        )
+    )
 
 
 class la_ccap_activity_eligible(Variable):
@@ -70,7 +102,7 @@ class la_ccap_activity_eligible(Variable):
         # federal minimum hourly wage.
         verified_hours = person("la_ccap_minimum_wage_weekly_hours", period)
         # Annual totals can only estimate a single rate across all hours.
-        hours = person("weekly_hours_worked", year)
+        hours = person("weekly_hours_worked", year).astype(float)
         weeks = person("weeks_worked", year)
         weeks = where(weeks > 0, weeks, WEEKS_IN_YEAR)
         # The rate of pay is the one after a labor supply response. The response
@@ -92,6 +124,7 @@ class la_ccap_activity_eligible(Variable):
         )
         pay_before, pay_after = [], []
         total_before = total_after = 0
+        error_before = error_after = 0
         for source in p.income.wage_sources + p.income.self_employment_sources:
             after = person(source, year).astype(float)
             before = after
@@ -103,34 +136,33 @@ class la_ccap_activity_eligible(Variable):
             pay_after.append(max_(after, 0))
             total_before = total_before + pay_before[-1]
             total_after = total_after + pay_after[-1]
-        same_rate = (hours_before > 0) & np.isclose(
-            total_after * hours_before,
-            total_before * hours.astype(float),
-            rtol=1e-6,
-            atol=0,
+            error_before = error_before + storage_error(pay_before[-1])
+            error_after = error_after + storage_error(pay_after[-1])
+        # Bound the rounding of each factor in the two cross products.
+        rate_error = (
+            error_after * hours_before
+            + total_after * storage_error(hours_before)
+            + error_before * hours
+            + total_before * storage_error(hours)
+        )
+        same_rate = (hours_before > 0) & (
+            np.abs(total_after * hours_before - total_before * hours) <= rate_error
         )
         # Hours and pay are stored in 32 bits. Amounts with two decimals are read
         # as entered. For a longer decimal of pay, allow what storage can have
         # moved it, which is under half a cent a year for pay near $7.25 an hour.
         # $0.000001 covers the last digits of the sums.
-        paid_hours, moved = as_entered(where(same_rate, hours_before, hours))
-        long_decimal = moved > 0
-        minimum_pay = paid_hours * weeks * gov.dol.minimum_wage
+        paid_hours = where(same_rate, hours_before, hours)
         annual_pay = stored_pay = 0
-        allowance = 1e-6
+        allowance = 0
         for before, after in zip(pay_before, pay_after):
             stored = where(same_rate, before, after)
             pay, moved = as_entered(stored)
             annual_pay = annual_pay + pay
             stored_pay = stored_pay + stored
             allowance = allowance + moved
-        # Weekly hours from hours a month are longer decimals, which people round.
-        # For those, pay can fall short by up to half a cent a year, as in the test
-        # of the two groups below.
-        meets_wage_floor = where(
-            long_decimal,
-            np.round(stored_pay - minimum_pay, 2) >= 0,
-            annual_pay >= minimum_pay - allowance,
+        meets_wage_floor = meets_minimum(
+            stored_pay, annual_pay, allowance, paid_hours, weeks, gov.dol.minimum_wage
         )
         # In two groups a business loss still offsets the adult's other business
         # income, because the inputs do not settle the case. In the first, they
@@ -147,9 +179,13 @@ class la_ccap_activity_eligible(Variable):
         unclear_hours = has_unclear_hours(person, period, parameters, required)
         wages = add(person, year, p.income.wage_sources).astype(float)
         business = max_(add(person, year, p.income.self_employment_sources), 0)
-        gap = wages + business - hours.astype(float) * weeks * gov.dol.minimum_wage
+        net_pay = wages + business
+        net_entered, net_error = as_entered(net_pay)
+        net_meets = meets_minimum(
+            net_pay, net_entered, net_error, hours, weeks, gov.dol.minimum_wage
+        )
         meets_wage_floor = where(
-            unclear_home | unclear_hours, np.round(gap, 2) >= 0, meets_wage_floor
+            unclear_home | unclear_hours, net_meets, meets_wage_floor
         )
         estimated_hours = where(meets_wage_floor, hours, 0)
         countable_hours = where(verified_hours >= 0, verified_hours, estimated_hours)
