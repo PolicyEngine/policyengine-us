@@ -120,3 +120,43 @@
     il_ccap_protective_care_copay_exempt: true
   output:
     il_ccap_copay: 0
+
+- name: A no for everyone for the year changes nothing.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: {<<: *parent, il_ccap_works_in_child_care: {2026: false}}
+      child: {<<: *child, il_ccap_works_in_child_care: {2026: false}}
+  output:
+    il_ccap_copay: 92
+
+- name: A yes for the year counts in each month.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *parent, il_ccap_works_in_child_care: {2026: true}}
+  output:
+    il_ccap_copay: 1
+
+- name: One family's entry leaves another family's copayment alone.
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *parent, il_ccap_works_in_child_care: true}
+      child: *child
+      other_parent: *parent
+      other_child: *child
+    tax_units:
+      first: {members: *members}
+      second: {members: &other [other_parent, other_child]}
+    spm_units:
+      first: {members: *members}
+      second: {members: *other}
+    households:
+      first: {members: *members, state_code: IL}
+      second: {members: *other, state_code: IL}
+  output:
+    il_ccap_copay: [1, 92]

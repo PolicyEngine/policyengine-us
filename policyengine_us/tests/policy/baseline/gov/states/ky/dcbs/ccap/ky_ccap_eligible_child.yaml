@@ -182,3 +182,17 @@
       second: {members: *other, state_code: KY}
   output:
     ky_ccap: [4_800, 0]
+
+# A 19-year-old who isn't a student would count as the parent's spouse, and
+# the family would then fail the activity test whatever the age limit is.
+- name: Incapacity does not extend coverage to a student of 19.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *care, age: 19, is_incapable_of_self_care: true, is_full_time_student: true}
+  output:
+    ky_ccap_activity_eligible: {2026-01: true}
+    ky_ccap_eligible_child: {2026-01: [false, false, true]}
+    ky_ccap: 0
