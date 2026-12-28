@@ -36,3 +36,14 @@
     in_oc: true
   output:
     ca_oc_general_relief_countable_vehicle_value: 0
+
+# Net values reported for 2025 and read for 2027. No index moves the 4,600,
+# so that vehicle stays within the 4,650 limit: 5,000 - 4,600 = 400.
+- name: The exempt vehicle's reported net value is not indexed
+  period: 2027
+  input:
+    household_vehicles_value: {2025: 5_000}
+    ca_oc_general_relief_exempt_vehicle_equity: {2025: 4_600}
+    in_oc: true
+  output:
+    ca_oc_general_relief_countable_vehicle_value: 400
