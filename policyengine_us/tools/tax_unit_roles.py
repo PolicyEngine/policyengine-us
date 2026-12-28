@@ -105,6 +105,12 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                 for name in members
                 if _is_true(inputs[name].get(_SPOUSE))
             }
+            # One entered status makes Core store single for every other unit.
+            status_entered = any(
+                start is None or start.year == year
+                for entries in situation.get("tax_units", {}).values()
+                for start, _ in _dated_values(entries, "filing_status", default_period)
+            )
             additions = {}
             for unit, members in units.items():
                 # An adult without pay may be the couple's relative.
@@ -163,12 +169,18 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                         for other in members
                         if other not in (filers[0], minors[0])
                     )
+                    and not _is_parent(
+                        people[filers[0]], people[minors[0]], year, default_period
+                    )
                     and (
                         joint
                         or (
-                            not statuses
+                            not status_entered
                             and year in years[_HEAD]
                             and _HEAD not in inputs[filers[0]]
+                            # One spouse entry makes Core store false for the
+                            # rest, so this return would have no filer.
+                            and _SPOUSE not in supplied
                             and _is_true(
                                 _value_in_year(
                                     entries,
@@ -269,6 +281,22 @@ def _has_pay(person, year, default_period, *, minor):
             if _to_age_number(value) != 0:
                 return True
     return False
+
+
+def _is_parent(adult, child, year, default_period):
+    """Whether a parent ID entered for the child names the adult."""
+
+    def number(person, variable):
+        return _to_age_number(
+            _value_in_year(person, variable, year, default_period, 0, True)
+        )
+
+    # An ID of 0 is unknown.
+    adult_id = number(adult, "person_id")
+    return bool(adult_id) and adult_id in (
+        number(child, "parent_1_id"),
+        number(child, "parent_2_id"),
+    )
 
 
 def _ruled_out(person, year, default_period):

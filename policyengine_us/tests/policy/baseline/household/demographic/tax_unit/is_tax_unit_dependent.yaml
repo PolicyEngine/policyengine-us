@@ -542,7 +542,7 @@
       trigger: {age: 42, is_tax_unit_head: true}
     tax_units:
       couple: {members: [adult, spouse], cohabitating_spouses: true}
-      family: {members: [filer, child], cohabitating_spouses: true, filing_status: SINGLE}
+      family: {members: [filer, child]}
       other: {members: [trigger]}
     households:
       a: {members: [adult, spouse], state_code: NV}
@@ -1074,3 +1074,125 @@
     is_tax_unit_spouse: [false, false]
     is_tax_unit_dependent: [false, false]
     income_tax: [25067, 0]
+
+- name: A spouse entered in another home leaves a parent with a teenager as before
+  period: 2025
+  input:
+    people:
+      parent: {age: 43, employment_income: 159600}
+      child: {age: 17}
+      head: {age: 42, is_tax_unit_head: true}
+      spouse: {age: 41, is_tax_unit_spouse: true}
+    tax_units:
+      family: {members: [parent, child], cohabitating_spouses: true}
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+      elsewhere: {members: [head, spouse], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, false, false, true]
+    is_tax_unit_dependent: [false, true, false, false]
+    # The same as without the second home. On a separate return: 26,871.
+    income_tax: [23242, 0]
+
+- name: A spouse entered in another home leaves a cohabiting couple as before
+  period: 2025
+  input:
+    people:
+      older: {age: 43, employment_income: 159500}
+      younger: {age: 16}
+      head: {age: 42, is_tax_unit_head: true}
+      spouse: {age: 41, is_tax_unit_spouse: true}
+    tax_units:
+      family: {members: [older, younger], cohabitating_spouses: true}
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [older, younger], state_code: NV}
+      elsewhere: {members: [head, spouse], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, false, false, true]
+    is_tax_unit_dependent: [false, true, false, false]
+    # The same as without the second home. On a joint return: 17,988.
+    income_tax: [21518, 0]
+
+- name: A spouse and a dependent entered in another home leave a cohabiting couple as before
+  period: 2025
+  input:
+    people:
+      older: {age: 43, employment_income: 157900}
+      younger: {age: 16}
+      head: {age: 42, is_tax_unit_head: true}
+      spouse: {age: 41, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [older, younger], cohabitating_spouses: true}
+      couple: {members: [head, spouse, child]}
+    households:
+      home: {members: [older, younger], state_code: NV}
+      elsewhere: {members: [head, spouse, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false, false]
+    is_tax_unit_spouse: [false, false, false, true, false]
+    is_tax_unit_dependent: [false, true, false, false, true]
+    # The same as without the second home. On a joint return: 17,636.
+    income_tax: [21134, 0]
+
+- name: A filing status entered in another home leaves a separate filer's teenager a dependent
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 150000}
+      child: {age: 16}
+      head: {age: 42, is_tax_unit_head: true}
+      other: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child], cohabitating_spouses: true}
+      second: {members: [head, other], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: NV}
+      elsewhere: {members: [head, other], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, false, false, false]
+    is_tax_unit_dependent: [false, true, false, true]
+    # The status defaults to single here, which gives the separate return's tax.
+    income_tax: [22867, 0]
+
+- name: A parent ID that names the joint filer makes the teenager a dependent
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, person_id: 11, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, person_id: 12, is_tax_unit_dependent: true}
+      child: {age: 16, person_id: 13, parent_1_id: 11}
+    tax_units:
+      family: {members: [filer, older, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, true]
+    income_tax: 13198
+
+- name: A parent ID that names the adult rules out a cohabiting couple
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, person_id: 11, employment_income: 150000, is_tax_unit_dependent: false}
+      child: {age: 17, person_id: 12, parent_2_id: 11}
+      neighbor: {age: 45, person_id: 13, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [parent, child], cohabitating_spouses: true}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+      elsewhere: {members: [neighbor], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, false]
+    # The same as before this change. On a separate return: 24,567.
+    income_tax: [20938, 0]

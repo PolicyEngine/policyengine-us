@@ -247,3 +247,63 @@ def test_prior_pay_still_identifies_lone_adults_after_wages_end(age, filled):
     }
     worker = complete_missing_tax_unit_roles(situation, "2025")["people"]["worker"]
     assert ("is_tax_unit_head" in worker) is filled
+
+
+@pytest.mark.parametrize(
+    "partner, status, guessed",
+    [
+        ({}, {}, True),
+        ({"is_tax_unit_spouse": {"2024": True}}, {}, True),
+        ({"is_tax_unit_spouse": True}, {}, False),
+        ({"is_tax_unit_spouse": False}, {}, False),
+        ({}, {"filing_status": "JOINT"}, False),
+    ],
+)
+def test_entries_in_another_home_never_leave_a_return_without_its_filer(
+    partner, status, guessed
+):
+    situation = {
+        "people": {
+            "adult": {"age": 43},
+            "minor": {"age": 17},
+            "head": {"age": 42, "is_tax_unit_head": True},
+            "partner": {"age": 41, "is_tax_unit_dependent": False, **partner},
+        },
+        "tax_units": {
+            "family": {"members": ["adult", "minor"], "cohabitating_spouses": True},
+            "couple": {"members": ["head", "partner"], **status},
+        },
+        "households": {
+            "home": {"members": ["adult", "minor"]},
+            "elsewhere": {"members": ["head", "partner"]},
+        },
+    }
+    result = complete_missing_tax_unit_roles(situation, "2025")["people"]
+    assert ("is_tax_unit_head" not in result["adult"]) is guessed
+    assert ("is_tax_unit_dependent" not in result["minor"]) is guessed
+
+
+@pytest.mark.parametrize(
+    "adult_id, parent_ids, guessed",
+    [
+        (11, {"parent_1_id": 11}, False),
+        (11, {"parent_1_id": 12, "parent_2_id": 11}, False),
+        (11, {"parent_1_id": 12}, True),
+        (0, {"parent_1_id": 0, "parent_2_id": 0}, True),
+        (None, {"parent_1_id": 11}, True),
+    ],
+)
+def test_parent_id_that_names_the_adult_prevents_spouse_guess(
+    adult_id, parent_ids, guessed
+):
+    people = {
+        "adult": {"age": 40, "is_tax_unit_dependent": False, "person_id": adult_id},
+        "older": {"age": 19, "is_tax_unit_dependent": True},
+        "minor": {"age": 16, **parent_ids},
+    }
+    situation = {
+        "people": people,
+        "tax_units": {"family": {"members": list(people), "filing_status": "JOINT"}},
+    }
+    minor = complete_missing_tax_unit_roles(situation, "2025")["people"]["minor"]
+    assert ("is_tax_unit_dependent" not in minor) is guessed
