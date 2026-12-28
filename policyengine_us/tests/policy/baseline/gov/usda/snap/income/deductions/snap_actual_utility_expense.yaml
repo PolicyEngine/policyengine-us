@@ -1213,3 +1213,64 @@
       2026-01: [105, 56]
       2026-12: [117, 67]
       2026: [1_296, 705]
+
+# Where only a part of the shelter costs counts, Florida rounds that part to the cent
+# (manual 2410.0600). Kentucky keeps the fraction and adds its part of the utility bills.
+# Florida, June 2026: one of five can't get SNAP. Each member pays a fifth of the 609.87
+# rent, and four fifths of that member's fifth count too, so 24/25 does: 585.4752, rounded
+# to 585.48. Income is 4/5 of 1,500, which is 1,200, less 240 and the 223 standard
+# deduction: 737, and half is 368.50. The deduction is 216.98, not 216.9752. The water
+# bill doesn't count, because Florida isn't one of the regions in actual_expenses.yaml.
+#   737 - 216.98 = 520.02. 30% is 156.01, so 157, and 994 - 157 = 837.
+- name: Florida rounds the part of the rent that counts to the cent and counts no water bill
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, ssi: {2026-06: 0}}
+      child1: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child2: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child3: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child4: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2, child3, child4]}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3, child4]
+        housing_cost: {2026: 7_318.44}
+        childcare_expenses: {2026: 0}
+        water_expense: {2026: 3_960}
+        has_snap_qualifying_energy_assistance: {2026: false}
+        snap_utility_allowance: {2026-06: 0}
+        tanf: {2026-06: 0}
+    households:
+      household: {members: [parent, child1, child2, child3, child4], state_code: {2026: FL}}
+  output:
+    snap_actual_utility_expense: 0
+    snap_excess_shelter_expense_deduction: 216.98
+    snap: 837
+
+# Kentucky, June 2026: the worker of 45 and the student above, with 330.03 for water. Half
+# of it is 165.015. 500.50 + 165.015 - 435.50 = 230.015, with no cent rounded off.
+#   871 - 230.015 = 640.985, so 641. 30% is 192.30, so 193, and 298 - 193 = 105.
+- name: Kentucky adds its part of the water bill to the rent without rounding it
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: {age: {2026: 45}, employment_income: {2026: 16_200}, weekly_hours_worked_before_lsr: {2026: 40}, rent: {2026: 6_006}}
+      student: {age: {2026: 20}, is_full_time_college_student: {2026: true}, weekly_hours_worked_before_lsr: {2026: 0}}
+    tax_units:
+      tax_unit1: {members: [worker]}
+      tax_unit2: {members: [student]}
+    spm_units:
+      spm_unit:
+        members: [worker, student]
+        water_expense: {2026: 3_960.36}
+        has_snap_qualifying_energy_assistance: {2026: false}
+    households:
+      household: {members: [worker, student], state_code: {2026: KY}}
+  output:
+    snap_actual_utility_expense: 330.03
+    snap_excess_shelter_expense_deduction: 230.015
+    snap: 105
