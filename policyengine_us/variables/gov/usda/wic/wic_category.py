@@ -9,21 +9,26 @@ def wic_pregnancy_month(person, period, *, history=False):
     month = np.datetime64(period.start.date).astype("datetime64[M]")
     months_since = (month - end.astype("datetime64[M]")).astype(int)
     available = (
-        (period.start.year - FIRST_MODELED_YEAR) * MONTHS_IN_YEAR + period.start.month
-    )
-    positive = (
-        person("current_pregnancy_month", period) > 0
-        if available > 0
-        else np.zeros_like(dated)
-    )
+        period.start.year - FIRST_MODELED_YEAR
+    ) * MONTHS_IN_YEAR + period.start.month
+    # Identical entries are indistinguishable from a carried month. Count
+    # forward from the first one, including runs that started last year.
+    term = 9
+    lookback = MONTHS_IN_YEAR if history else 0
+    repeats = last_positive = 0
+    previous = np.zeros_like(months_since)
+    for offset in range(min(available - 1, lookback + term), -1, -1):
+        entry = person("current_pregnancy_month", period.offset(-offset, "month"))
+        repeats = where(entry == previous, repeats + 1, 0)
+        previous = entry
+        if offset <= lookback:
+            # A carried entry beyond month nine points back to month nine.
+            elapsed = offset + max_(0, entry + repeats - term)
+            last_positive = where(entry > 0, elapsed, last_positive)
+    positive = (previous > 0) & (last_positive == 0)
     if not history:
         return positive & (~dated | (months_since <= 0))
 
-    # Keep the most recent positive month for each person, across years.
-    last_positive = 0
-    for offset in range(min(MONTHS_IN_YEAR, available - 1), 0, -1):
-        prior = person("current_pregnancy_month", period.offset(-offset, "month"))
-        last_positive = where(prior > 0, offset, last_positive)
     inferred = ~dated & ~positive & (last_positive > 0)
     pregnant = positive & (~dated | (months_since < 0))
     return pregnant, dated, where(inferred, last_positive, months_since), inferred
@@ -46,9 +51,9 @@ class wic_category(Variable):
     default_value = WICCategory.NONE
     documentation = (
         "Demographic category for the Special Supplemental Nutrition Program for "
-        "Women, Infants and Children (WIC). A positive current_pregnancy_month "
-        "counts as pregnancy. Without a date, the six months after the last "
-        "positive month are postpartum. A date in ri_pregnancy_end_date takes "
+        "Women, Infants and Children (WIC). Repeated pregnancy months count "
+        "forward through month nine. Without a date, the six months after "
+        "the last pregnancy month are postpartum. A date in ri_pregnancy_end_date takes "
         "precedence from the month the pregnancy ended and makes a "
         "woman in any state postpartum from the month in which the pregnancy ended "
         "through the sixth month after it, and not later, with or without an infant "

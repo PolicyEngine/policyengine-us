@@ -558,8 +558,11 @@
       mother:
         wic: 458.28
 
-- name: January carries without an end
-  # PPPPPPPPPPPP = 1029.77
+- name: January's one entry ends after September
+  # January through September P = 771.230095. Wages are below the one-person
+  # limit. Up to six postpartum months count under 42 USC 1786(b)(10).
+  # October A = 76.962544, November and December A = 153.672629.
+  # Sum before rounding = 1001.87.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -576,7 +579,7 @@
   output:
     people:
       mother:
-        wic: 1029.77
+        wic: 1001.87
 
 - name: Low wages and month 3 end
   # PPAAAAAAA = 706.61
@@ -751,3 +754,60 @@
   output:
     wic_income_limit:
       2026-01: 28_953
+
+- name: A foster infant's mother enters only month 9 in January
+  # January P + February through July A = 84.899169 + 459.024557 = 543.92.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22000, medicaid_enrolled: false, under_60_days_postpartum: true, current_pregnancy_month: {2026-01: 9}}
+      child: {age: 0.18, medicaid_enrolled: false, is_in_foster_care: true}
+    tax_units:
+      unit: {members: [mother, child]}
+    families:
+      family: {members: [mother, child]}
+    spm_units:
+      unit: {members: [mother, child], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, child], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 543.92
+
+- name: After September wages exceed the one-person limit
+  # January through September P = 9 x 48 + 28.12 x 2990.183 / 247.867 = 771.23.
+  # No A from October because 30,000 exceeds the one-person limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 30000, medicaid_enrolled: false, current_pregnancy_month: {2026-01: 1}}
+    tax_units:
+      unit: {members: [mother]}
+    families:
+      family: {members: [mother]}
+    spm_units:
+      unit: {members: [mother], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 771.23
+
+- name: Repeating month 8 across years counts December as 8 and January as 9
+  period: 2026
+  input:
+    current_pregnancy_month:
+      2025-12: 8
+      2026-01: 8
+    age: 32
+    is_female: true
+  output:
+    wic_category:
+      2026-01: PREGNANT
+      2026-02: POSTPARTUM
+      2026-07: POSTPARTUM
+      2026-08: NONE

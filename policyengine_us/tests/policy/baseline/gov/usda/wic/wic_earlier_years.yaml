@@ -75,3 +75,15 @@
     people:
       mother:
         wic: 428.34
+
+- name: December before the first modeled year gives no postpartum months
+  period: 2015
+  input:
+    age: 32
+    is_female: true
+    current_pregnancy_month:
+      2014-12: 9
+      2015-01: 0
+  output:
+    wic_category:
+      2015-01: NONE

@@ -7,8 +7,8 @@ class current_pregnancy_month(Variable):
     label = "Current pregnancy month"
     documentation = (
         "Month of the pregnancy, from 1. WIC reads this in every state. "
-        "An entry carries forward unchanged to "
-        "every later month without an entry. So if you enter it for one month, "
-        "enter it for the others too, with 0 after the birth."
+        "WIC counts forward from a repeated "
+        "entry through month nine. Enter 0 in the first month after an "
+        "earlier end."
     )
     definition_period = MONTH
