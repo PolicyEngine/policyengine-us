@@ -200,6 +200,28 @@ def _amounts(person, period, parameters, outside, deemed):
     return earned, after_disregards, unearned, support
 
 
+def dependent_care(spm_unit, period, parameters, outside):
+    """ARM 37.78.406(2)(c) limits expenses and the cap to care recipients."""
+    person = spm_unit.members
+    year = period.this_year
+    child = person("mt_tanf_eligible_child", period)
+    adult = person("is_adult", year) & person("is_incapable_of_self_care", year)
+    # No dependency requirement. Keep a spouse's costs whichever relative
+    # joins, and everybody's costs when the whole household counts.
+    excluded = adult & outside
+    if excluded.any():
+        placed, _ = _placed_elsewhere(person, period)
+        excluded = excluded & placed
+    adult_cost = spm_unit.sum(~excluded * person("care_expenses", period))
+    # A bill on the payer cannot be for an included adult if all are outside.
+    all_out = spm_unit.any(excluded) & ~spm_unit.any(adult & ~excluded)
+    adult_cost = where(all_out, 0, adult_cost)
+    child_cost = spm_unit("childcare_expenses", period)
+    p = parameters(period).gov.states.mt.dhs.tanf.income.deductions.dependent_care
+    cap = p.amount * spm_unit.sum(child | (adult & ~excluded))
+    return min_(child_cost + adult_cost, cap)
+
+
 def _case_grant(person, period, parameters, outside, deemed):
     """Grant for the children and all filers who aren't outside, from July 2023."""
     home = person.spm_unit
@@ -212,7 +234,9 @@ def _case_grant(person, period, parameters, outside, deemed):
     other = max_(home.sum(unearned), 0)
     countable = case_countable_income(
         home.sum(after_disregards),
-        home("mt_tanf_dependent_care_deduction", period),
+        home.reference_entity.project(
+            dependent_care(home.reference_entity, period, parameters, outside)
+        ),
         other,
         home.reference_entity.project(
             case_support_paid(
@@ -227,7 +251,7 @@ def _case_grant(person, period, parameters, outside, deemed):
     return _grant(tanf, home.sum(member), home.sum(earned) + other, countable)
 
 
-def _relatives_grants(person, period, parameters, relative):
+def _relatives_grants(person, period, parameters, relative, outside):
     """Grant if this relative joins the children's case, and if neither relative does.
 
     Manual 201-1: a relative who isn't the child's parent may ask to be
@@ -239,7 +263,8 @@ def _relatives_grants(person, period, parameters, relative):
     earned, after_disregards, unearned, support = _amounts(
         person, period, parameters, person.filled_array(False), 0
     )
-    care = person.spm_unit("mt_tanf_dependent_care_deduction", period)
+    unit = person.spm_unit.reference_entity
+    care = unit.project(dependent_care(unit, period, parameters, outside))
 
     def grant(joins, spouse_income):
         members = person.spm_unit.sum(child & paid) + joins
@@ -276,14 +301,16 @@ def _relative_couple(person, period):
     return relative & (_couple_sum(person, pregnant | other_child) == 0)
 
 
-def _relatives(person, period, parameters):
+def _relatives(person, period, parameters, placed):
     """Choose the highest grant and deem income from the spouse who stays out."""
     nobody = person.filled_array(False)
     relative = _relative_couple(person, period)
     if not relative.any():
         return nobody, nobody, person.filled_array(0)
 
-    joined, neither = _relatives_grants(person, period, parameters, relative)
+    joined, neither = _relatives_grants(
+        person, period, parameters, relative, placed & ~relative
+    )
     row = np.arange(person.count)
     spouse_joined = _couple_sum(person, relative * joined) - relative * joined
     spouse_row = _couple_sum(person, relative * row) - relative * row
@@ -302,8 +329,8 @@ def _relatives(person, period, parameters):
 
 def outside_case(person, period, parameters):
     """Adults who aren't in the children's case, and the income deemed from them."""
-    couple, outside, deemed = _relatives(person, period, parameters)
     placed, relative = _placed_elsewhere(person, period)
+    couple, outside, deemed = _relatives(person, period, parameters, placed)
     outside = where(couple, outside, placed)
     if not outside.any():
         return outside, deemed
@@ -437,7 +464,10 @@ def _separate_grants(person, period, parameters, outside, deemed, own_case):
         return in_family(member * amount) + home.sum(loose * amount)
 
     # The entries don't show which family has the care costs.
-    care = where(several, 0, home("mt_tanf_dependent_care_deduction", period))
+    unit = home.reference_entity
+    care = where(
+        several, 0, unit.project(dependent_care(unit, period, parameters, outside))
+    )
     other = max_(counted(unearned), 0)
     countable = case_countable_income(counted(after_disregards), care, other)
     tanf = parameters(period).gov.states.mt.dhs.tanf
@@ -563,7 +593,7 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
     helped_child = child & person("mt_tanf_demographic_eligible_person", period)
     helped_adult = filer & ~outside & (paid | on_ssi)
     helped_adult = helped_adult & person("is_incapable_of_self_care", year)
-    care = spm_unit("mt_tanf_dependent_care_deduction", period)
+    care = dependent_care(spm_unit, period, parameters, outside)
     most_care = tanf.income.deductions.dependent_care.amount * spm_unit.sum(
         helped_child | helped_adult
     )
@@ -595,7 +625,7 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
         doubt = doubt | spm_unit.any(several & child & ~helped_child)
         return where(doubt, 0, np.inf)
 
-    joined, neither = _relatives_grants(person, period, parameters, couple)
+    joined, neither = _relatives_grants(person, period, parameters, couple, outside)
     relatives_case = spm_unit.max(where(couple, max_(joined, neither), 0))
     # Child support paid isn't taken off here. That can only lower the result.
     other = max_(spm_unit.sum(unearned), 0)
