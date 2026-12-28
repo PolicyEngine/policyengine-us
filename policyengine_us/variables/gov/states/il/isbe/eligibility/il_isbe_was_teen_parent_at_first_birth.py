@@ -131,8 +131,12 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
         names_two = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
         open_child = minor & has_ids & ~names_two & (first < 0) & (second < 0)
         could_be_theirs = linked
+        possible_filers = np.zeros_like(linked)
         row = np.arange(person.count)
         for member in group_member_indices(person.spm_unit):
+            possible_filers += (
+                (member >= 0) & filer[member] & (age[member] - age >= PARENT_AGE_GAP)
+            )
             could_be_theirs = could_be_theirs + (
                 (member >= 0)
                 & (minor & ~names_two)[member]
@@ -141,6 +145,17 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
                 & (age - age[member] >= PARENT_AGE_GAP)
             )
         count_covers_all = own_children >= could_be_theirs
+        # A child too old for every other filer cannot be a stepchild
+        # from another filer here. The count must cover every possible child.
+        only_one_filer = unlinked_child & (possible_filers == 1)
+        oldest_child_age = max_(
+            oldest_child_age,
+            where(
+                filer & (own_children > 0) & count_covers_all,
+                oldest_possible_child_age(only_one_filer),
+                -np.inf,
+            ),
+        )
         nothing_entered = ~spm_unit.project(
             spm_unit.any((own_children > 0) | (linked > 0))
         )
