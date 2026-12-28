@@ -1,0 +1,1 @@
+Added an optional input for the trade of a tipped worker's employer, so that the federal deduction for tips leaves out tips from a specified service employer and still counts those from the worker's own business.

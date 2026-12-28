@@ -59,6 +59,10 @@ ALLOWED_PYTHON_FILES = {
     "variables/household/income/person/retirement/armed_forces_retirement_pay.py": (
         "armed_forces_retirement_pay keeps the retiree's own armed forces pay"
     ),
+    # Wyoming LIEAP adds both parts of the total, each rounded to the cent.
+    "variables/gov/states/wy/dfs/lieap/wy_lieap_countable_income.py": (
+        "wy_lieap_countable_income adds the retiree pay and survivor annuities"
+    ),
 }
 
 # A list that names the raw input because a partner list in the same concept

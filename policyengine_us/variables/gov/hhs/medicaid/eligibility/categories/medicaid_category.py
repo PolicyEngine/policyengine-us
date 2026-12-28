@@ -57,6 +57,9 @@ class medicaid_category(Variable):
             is_adult_for_medicaid=MedicaidCategory.ADULT,
             # 6. Optional young adult coverage
             is_young_adult_for_medicaid=MedicaidCategory.YOUNG_ADULT,
+            # 42 CFR 435.232 is optional. Use the SSI spending category
+            # only after mandatory groups, including expansion (435.119).
+            is_pa_ssp_only_for_medicaid=MedicaidCategory.SSI_RECIPIENT,
             # Oregon Medicaid expansion CHIP follows the mandatory child,
             # pregnancy, parent and SSI groups under OAR 410-200-0410(3).
             is_or_child_for_medicaid_expansion_chip=MedicaidCategory.OPTIONAL_TARGETED_CHILD,
@@ -78,7 +81,7 @@ class medicaid_category(Variable):
         variable_to_category = {
             name: category
             for name, category in variable_to_category.items()
-            if name in categories
+            if name in categories or name == "is_pa_ssp_only_for_medicaid"
         }
         variable_to_category["ms_hmw_eligible"] = (
             MedicaidCategory.HEALTHIER_MISSISSIPPI_WAIVER

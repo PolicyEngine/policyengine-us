@@ -22,11 +22,10 @@ from hypothesis import strategies as st
 from policyengine_us.system import system
 
 DRIVE_CLEAN = system.parameters.gov.states.ny.nyserda.drive_clean
-ALL_ELECTRIC_RANGES = np.array([10, 20, 39, 40, 100, 120, 199, 200])
-# The manual's section 4 tables, at ranges unaffected by the disclosed
-# pre-existing 119-mile threshold discrepancy.
-OLD_AMOUNTS = [500, 1_100, 1_100, 1_700, 1_700, 2_000, 2_000, 2_000]
-NEW_AMOUNTS = [500, 500, 500, 1_000, 1_000, 1_000, 1_000, 2_000]
+ALL_ELECTRIC_RANGES = np.array([10, 20, 39, 40, 100, 119, 120, 199, 200])
+# The manual's section 4 tables, on both sides of each boundary.
+OLD_AMOUNTS = [500, 1_100, 1_100, 1_700, 1_700, 1_700, 2_000, 2_000, 2_000]
+NEW_AMOUNTS = [500, 500, 500, 1_000, 1_000, 1_000, 1_000, 1_000, 2_000]
 
 
 @pytest.mark.parametrize(

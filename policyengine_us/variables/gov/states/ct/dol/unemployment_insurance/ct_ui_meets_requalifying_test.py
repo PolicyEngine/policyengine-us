@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class ct_ui_meets_requalifying_test(Variable):
@@ -35,18 +40,27 @@ class ct_ui_meets_requalifying_test(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ct.dol.unemployment_insurance.eligibility
         paid_in_prior_benefit_year = person(
             "unemployment_insurance_received_in_prior_benefit_year", period
         )
-        wages = person(
-            "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+        wages = whole_cents(
+            person(
+                "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+            )
         )
-        weekly_benefit_amount = person("ct_ui_weekly_benefit_amount", period)
-        required = max_(
-            p.requalifying_min_wages,
-            p.requalifying_wba_multiple * weekly_benefit_amount,
+
+        # The rate of the claim's own benefit year when its start day is entered.
+        rate = whole_cents(person("ct_ui_weekly_benefit_amount", period))
+
+        def meets_requirement(tree, undated):
+            p = tree.gov.states.ct.dol.unemployment_insurance.eligibility
+            meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, rate)
+            return (wages >= whole_cents(p.requalifying_min_wages)) & meets_multiple
+
+        return ~paid_in_prior_benefit_year | meets_at_start(
+            person,
+            period,
+            parameters,
+            "2020-10-04",
+            meets_requirement,
         )
-        required_cents = np.round(required * 100).astype(int)
-        wage_cents = np.round(wages.astype(np.float64) * 100).astype(int)
-        return ~paid_in_prior_benefit_year | (wage_cents >= required_cents)
