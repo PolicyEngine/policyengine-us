@@ -5,7 +5,8 @@ Policy Manual say which families have a need.
 
 1. Without the other paths, a family has a need when each parent or responsible
    adult works, studies, or can't work and provide care (.0905(a), (b) and (f);
-   Chapter 5 III.A). Any positive earnings count.
+   Chapter 5 III.A). Any wages count, and so does a business with a profit or a
+   loss (Chapter 7 V).
 2. No family without a need receives a subsidy: nc_scca_entry_eligible implies
    nc_scca_need_eligible, and nc_scca is zero without it.
 3. Giving an adult earnings never removes the need.
@@ -87,7 +88,7 @@ def has_need(simulation):
 
 
 def adult_has_need(adult):
-    earns = adult["wages"] > 0 or adult["business"] > 0
+    earns = adult["wages"] > 0 or adult["business"] != 0
     return earns or adult["student"] or adult["disabled"]
 
 

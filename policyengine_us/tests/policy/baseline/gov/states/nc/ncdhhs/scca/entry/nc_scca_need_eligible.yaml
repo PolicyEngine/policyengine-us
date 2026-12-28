@@ -89,7 +89,7 @@
   output:
     nc_scca_need_eligible: true
 
-- name: Case 5, a business loss with no other activity does not.
+- name: Case 5, a business loss with no other activity does too, since Chapter 7 V asks for gross receipts.
   period: 2026-01
   input:
     people:
@@ -109,7 +109,7 @@
         members: [parent, child]
         state_code: NC
   output:
-    nc_scca_need_eligible: false
+    nc_scca_need_eligible: true
 
 - name: Case 6, a business loss does not erase wages.
   period: 2026-01
@@ -1321,3 +1321,87 @@
     nc_scca_child_fee_waived: [false, true]
     nc_scca_parent_fee: 0
     nc_scca: 1_000
+
+- name: A business loss pays the family's bill without a fee
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, self_employment_income: -5_000}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+    # min($1,000, $1,256), and 10% of no income is no fee.
+    nc_scca: 1_000
+
+- name: A farm loss counts as work
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, farm_operations_income: -5_000}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: true
+
+- name: Zero gross receipts outweigh a business loss
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, self_employment_income: -5_000, nc_scca_self_employment_gross_receipts: 0}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Chapter 7 V.B.1: no gross income gives no gainfully employed hours.
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: A business loss doesn't cover the other parent at home
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, self_employment_income: -5_000}
+      other: {age: 30}
+      child: {age: 3}
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, other, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: A business loss beside homes with no receipts and with no business
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 30, self_employment_income: -5_000}
+      child1: {age: 3}
+      parent2: {age: 30, self_employment_income: -5_000, nc_scca_self_employment_gross_receipts: 0}
+      child2: {age: 3}
+      parent3: {age: 30}
+      child3: {age: 3}
+    tax_units:
+      return1: {members: [parent1, child1]}
+      return2: {members: [parent2, child2]}
+      return3: {members: [parent3, child3]}
+    spm_units:
+      family1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home1: {members: [parent1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home2: {members: [parent2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home3: {members: [parent3, child3], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_need_eligible: [true, false, false]
+    nc_scca: [1_000, 0, 0]

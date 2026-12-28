@@ -18,11 +18,13 @@ class nc_scca_employment_eligible(Variable):
         sources = parameters(
             period
         ).gov.states.nc.ncdhhs.scca.need.earned_income_sources
+        # Chapter 7 V asks for gross receipts. Without them, any net business
+        # income shows a business, a loss included.
         has_paid_work = np.any(
             [
                 person("nc_scca_is_working", period)
                 if source == "employment_income"
-                else person(source, period.this_year) > 0
+                else person(source, period.this_year) != 0
                 for source in sources
             ],
             axis=0,
