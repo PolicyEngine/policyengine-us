@@ -166,9 +166,8 @@
     households:
       household: {members: [worker, farmer, child], state_code: {2026: IL}}
   output:
-    # The three-person guideline is $27,320 / 12 = $2,276.67 a month. Half of it
-    # less the 35% payment level is 15% = $341.50, for the worker only.
-    il_tanf_initial_employment_deduction_person: [341.50, 0, 0]
+    # WAG 25-03-02 (3): the three-person deduction is $342, for the worker only.
+    il_tanf_initial_employment_deduction_person: [342, 0, 0]
 
 - name: Excluded spouse uses a one-person IED
   period: 2026-10
