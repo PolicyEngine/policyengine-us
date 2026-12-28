@@ -1,11 +1,21 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.school_meals.school_meal_daily_subsidy import (
+    _school_meal_tiers_without_household_category,
+)
 
 
 class is_acp_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Eligible for Affordable Connectivity Program"
-    documentation = "Eligible for Affordable Connectivity Program"
+    documentation = (
+        "For 2024, enter is_acp_eligible as true for a household already "
+        "enrolled before February 8, for example through Lifeline in January, "
+        "when later benefits obscure that enrollment. Annual Lifeline amounts "
+        "cannot date enrollment. Otherwise omit the entry to calculate "
+        "eligibility. If any household supplies it, supply it for every "
+        "household in the run because blanks count as false."
+    )
     definition_period = YEAR
     reference = [
         # 47 U.S.C. 1752(a)(6): ACP qualification, including any Lifeline route.
@@ -40,24 +50,58 @@ class is_acp_eligible(Variable):
 
         programs = fcc.acp.categorical_eligibility
         if 0 < len(payable) < len(months):
-            # Lifeline runs all year even for a benefit first received after
-            # ACP ended. Keep independent Lifeline receipt and test the
-            # underlying programs directly during the payable months.
+            # DA 24-23, para. 21 froze enrollment February 8. Receipt has
+            # no day, so count a payable month if open on its first day.
+            open_months = [
+                month
+                for month in payable
+                if parameters(month).gov.fcc.acp.enrollment_open
+            ]
+            # Computed Lifeline can reflect a benefit first received in December.
+            entered_lifeline = has_input_for_period(
+                spm_unit.simulation, "lifeline", period
+            ) & (spm_unit("lifeline", period) > 0)
+            receipt_months = [
+                (month, (month in open_months) | entered_lifeline) for month in payable
+            ]
+            meals = "is_approved_for_free_or_reduced_price_school_meals"
             categorically_eligible = _received_during_acp(
-                spm_unit, period, payable, [p for p in programs if p != "lifeline"]
+                spm_unit,
+                period,
+                receipt_months,
+                [p for p in programs if p not in ("lifeline", meals)],
             )
+            if meals in programs:
+                approved = spm_unit(meals, period)
+                covered = spm_unit("school_meal_categorical_eligibility_months", period)
+                # Coverage runs from the first qualifying month through December.
+                late = (covered > 0) & ~np.isin(
+                    covered,
+                    [len(months) - months.index(month) for month in open_months],
+                )
+                exclude = approved & late & ~entered_lifeline
+                if exclude.any():
+                    tiers = _school_meal_tiers_without_household_category(
+                        spm_unit, period, parameters
+                    )
+                    in_school = spm_unit.members("is_in_k12_school", period)
+                    independent = (tiers["breakfast"][1] != "PAID") | (
+                        tiers["lunch"][1] != "PAID"
+                    )
+                    exclude &= ~spm_unit.any(in_school & independent)
+                categorically_eligible |= approved & ~exclude
             if "lifeline" in programs:
                 categorically_eligible |= (
                     spm_unit("lifeline", period) > 0
                 ) & ~lifeline_categorically_eligible
             lifeline_categorically_eligible = _received_during_acp(
-                spm_unit, period, payable, fcc.lifeline.categorical_eligibility
+                spm_unit, period, receipt_months, fcc.lifeline.categorical_eligibility
             ) | (
                 is_on_tribal_land
                 & _received_during_acp(
                     spm_unit,
                     period,
-                    payable,
+                    receipt_months,
                     fcc.lifeline.tribal_categorical_eligibility,
                 )
             )
@@ -72,7 +116,7 @@ class is_acp_eligible(Variable):
         ) & ~ebb_enrolled
 
 
-def _received_during_acp(spm_unit, period, payable, programs):
+def _received_during_acp(spm_unit, period, receipt_months, programs):
     # Annual records give no month of receipt. Restrict only the monthly
     # amounts and receipt flags on the three FCC lists.
     monthly = {
@@ -87,6 +131,6 @@ def _received_during_acp(spm_unit, period, payable, programs):
     annual_programs = [p for p in programs if p not in monthly]
     monthly_programs = [p for p in programs if p in monthly]
     received = add(spm_unit, period, annual_programs) > 0
-    for month in payable:
-        received |= add(spm_unit, month, monthly_programs) > 0
+    for month, counts in receipt_months:
+        received |= counts & (add(spm_unit, month, monthly_programs) > 0)
     return received
