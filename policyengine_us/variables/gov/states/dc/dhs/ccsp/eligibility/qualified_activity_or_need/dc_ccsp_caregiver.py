@@ -7,6 +7,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     has_parent_ids,
     household_member_indices,
+    linked_child_count,
 )
 
 
@@ -20,10 +21,12 @@ class dc_ccsp_caregiver(Variable):
         "Use the co-resident parents in the same SPM unit whom the entries of "
         "the eligible children in care name, or of all eligible children if "
         "none has days of care. Include a named parent's spouse, also with a "
-        "tax return of their own. Where every one of these children has a "
-        "named parent, include someone whose own_children_in_household covers "
-        "everybody in the home who is 15 or more years younger. If neither "
-        "entry shows a second parent who files alone, enter that parent's ID. "
+        "tax return of their own. Use own_children_in_household only when it "
+        "covers everyone at least 15 years younger. After removing children "
+        "who name that person, the remaining count must exceed the number "
+        "of other people that much younger outside care, and a child in care "
+        "must have fewer than two co-resident parents named. Enter a parent "
+        "ID to resolve ambiguous relationships. "
         "Use tax heads and spouses when no parent is found in the child's "
         "household and SPM unit, even if a parent ID was entered. So without a "
         "parent ID a grandparent who heads the return is taken for the "
@@ -68,13 +71,13 @@ class dc_ccsp_caregiver(Variable):
             & (couple.max(where(named_filer, unit, -1)) == unit)
             & (couple.max(where(named_filer, home, -1)) == home)
         )
-        second_parent = (spouse | _parent_by_count(person, period)) & ~child
+        second_parent = (spouse | _parent_by_count(person, period, child)) & ~child
         return (
             linked | linked_couple | (~use_proxy & second_parent) | (use_proxy & proxy)
         )
 
 
-def _parent_by_count(person, period):
+def _parent_by_count(person, period, child):
     # own_children_in_household also counts grown children, such as the mother
     # who lives with a grandparent. So the count shows a parent of the children
     # only if it covers everybody in the home who is young enough.
@@ -82,8 +85,17 @@ def _parent_by_count(person, period):
     own_children = person("own_children_in_household", year)
     if not (own_children > 0).any():
         return np.zeros(person.count, dtype=bool)
+    remaining = own_children - linked_child_count(person, period)
+    first, second = co_resident_parent_indices(person, period)
+    open_child = child & ((first < 0) | (second < 0))
     age = person("age", year)
+    index = np.arange(person.count)
+    outside_care = np.zeros(person.count)
+    has_open_child = person.spm_unit.any(open_child)
     younger = np.zeros(person.count)
     for member in household_member_indices(person):
-        younger += (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
-    return (own_children > 0) & (own_children >= younger)
+        young = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+        younger += young
+        named = (first[member] == index) | (second[member] == index)
+        outside_care += young & ~named & ~child[member]
+    return (own_children >= younger) & (remaining > outside_care) & has_open_child
