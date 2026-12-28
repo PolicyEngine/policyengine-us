@@ -15,9 +15,10 @@ class ne_adc_has_unissued_grant(Variable):
         grant = spm_unit("ne_adc_calculated_grant", period)
         minimum = parameters(period).gov.states.ne.dhhs.adc.benefit.minimum_payment
         abolish_tanf = parameters(period.this_year).gov.hhs.tanf.abolish_tanf
-        return (
-            spm_unit("is_tanf_enrolled", period)
-            & (grant > 0)
-            & (grant < minimum)
-            & (not abolish_tanf)
+        # Under 468 NAC 1-002.23, an applicant taking up a calculated
+        # grant is a grant case too. Without enrollment or take-up,
+        # eligibility alone does not establish a grant case.
+        grant_case = spm_unit("is_tanf_enrolled", period) | spm_unit(
+            "takes_up_tanf_if_eligible", period.this_year
         )
+        return grant_case & (grant > 0) & (grant < minimum) & (not abolish_tanf)

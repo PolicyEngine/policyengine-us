@@ -29,10 +29,13 @@ class ne_liheap_cooling_eligible(Variable):
         # 476 NAC 2-002.02 excludes members who fail the citizenship and
         # residency rules, so they cannot be the qualifying member.
         included = person("is_snap_immigration_status_eligible", period.first_month)
-        # 2-003(A) requires a child under 6 who receives ADC. ADC receipt is
-        # known only for the whole unit, so a child under 6 in a unit that
-        # receives ADC qualifies even if that child is outside the grant.
-        receives_adc = spm_unit("tanf", period) > 0
+        # 2-003(A) requires a child under 6 who receives ADC. A grant
+        # withheld under $10 counts as receipt (45 CFR 233.20(a)(3)(viii)(D)).
+        # Receipt is known only for the unit, so a child under 6 qualifies
+        # even if that child is outside the grant.
+        receives_adc = (spm_unit("tanf", period) > 0) | any_month(
+            spm_unit, period, ["ne_adc_has_unissued_grant"]
+        )
         # 476 NAC 2-003(A) and (B). Route (D), an air conditioner from the
         # Department within four years, has no existing input, so households
         # qualifying only through it are not paid. Disability is not one of

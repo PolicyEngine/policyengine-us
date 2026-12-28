@@ -1,0 +1,204 @@
+- name: Nebraska ADC applicant retains Head Start despite a dependent student's wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &applicant
+    people:
+      parent: &parent {age: 30, social_security: 5_820}
+      child: &child {age: 4}
+      student: &student
+        age: 22
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income_before_lsr: 48_000
+    spm_units:
+      unit: &unit {members: [parent, child, student], is_tanf_enrolled: false}
+    households:
+      home: &home {members: [parent, child, student], state_code: NE}
+  output:
+    # The student is outside ADC. $897 x 55% - $5,820 / 12 = $8.35 withheld.
+    ne_adc_has_unissued_grant: {2026-01: true}
+    tanf: 0
+    # Nebraska spending of $40,894,736.96 / 2,859 children.
+    head_start: [0, 14_303.86, 0]
+
+- name: Nebraska ADC applicant retains WIC above the ordinary income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *applicant
+    people:
+      parent: *parent
+      child: *child
+      student: {<<: *student, employment_income_before_lsr: 60_000}
+  output:
+    # $8.35 withheld. The 12 indexed child packages less embedded vouchers
+    # total $413.91. Add 9 x $26 and 3 x $27 for fresh produce.
+    wic: [0, 728.91, 0]
+
+- name: Nebraska ADC applicant with a young child qualifies for cooling
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: *child
+    spm_units:
+      unit: {members: [parent, child], has_cooling_expense: true}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $493.35 - $485 = $8.35 withheld. Under 6 and below 70% of poverty
+    # gives the first single-family cooling bracket.
+    ne_liheap_cooling: 700
+
+- name: Nebraska ADC applicant above the reduced-price limit gets free meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *applicant
+    people:
+      parent: *parent
+      child: {age: 9}
+      student: *student
+  output:
+    # $493.35 - $485 = $8.35 withheld. One pupil x 180 days x ($4.16 + $2.06).
+    free_school_meals: 1_119.60
+    reduced_price_school_meals: 0
+
+- name: Nebraska ADC applicant in the reduced-price band gets free meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, social_security: 6_960}
+      child: *child
+      pupil: {age: 9}
+      student: *student
+    spm_units:
+      unit: {members: [parent, child, pupil, student]}
+    households:
+      home: {members: [parent, child, pupil, student], state_code: NE}
+  output:
+    # $1,067 x 55% - $580 = $6.85 withheld. One pupil gets 180 x $6.22
+    # in free meals in place of 180 x $5.52 in reduced-price meals.
+    free_school_meals: 1_119.60
+    reduced_price_school_meals: 0
+
+- name: Nebraska half-time college parent meets the SNAP TANF exception
+  period: 2026
+  input:
+    people:
+      parent: {<<: *parent, is_part_time_college_student: true}
+      child: {age: 9}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $493.35 - $485 = $8.35 withheld. Receipt satisfies exception 6.
+    meets_snap_non_parent_student_exception: {2026-01: [true, false]}
+    is_snap_ineligible_student: {2026-01: [false, false]}
+
+- name: Declining Nebraska ADC without enrollment gives no Head Start preference
+  period: 2026
+  input:
+    <<: *applicant
+    spm_units:
+      unit: {<<: *unit, takes_up_tanf_if_eligible: false}
+  output:
+    # $493.35 - $485 = $8.35 potential grant, but no grant case.
+    ne_adc_has_unissued_grant: {2026-01: false}
+    head_start: [0, 0, 0]
+
+- name: Nebraska ADC applicant at the cash minimum
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, social_security: 5_800.20}
+      child: *child
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $493.35 - $483.35 = $10.00 paid.
+    ne_adc_calculated_grant: 10
+    ne_adc_has_unissued_grant: false
+    ne_adc: 10
+
+- name: Nebraska ADC applicant one cent below the cash minimum
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, social_security: 5_800.32}
+      child: *child
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $493.35 - $483.36 = $9.99 withheld.
+    ne_adc_calculated_grant: 9.99
+    ne_adc_has_unissued_grant: true
+    ne_adc: 0
+
+- name: Nebraska applicant before an unrelated Iowa family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      student: *student
+      adult: *parent
+      pupil: {age: 9}
+      sibling: *student
+    tax_units:
+      ne: {members: [parent, child, student]}
+      ia: {members: [adult, pupil, sibling]}
+    families:
+      ne: {members: [parent, child, student]}
+      ia: {members: [adult, pupil, sibling]}
+    spm_units:
+      ne: *unit
+      ia: {members: [adult, pupil, sibling]}
+    households:
+      ne: *home
+      ia: {members: [adult, pupil, sibling], state_code: IA}
+  output:
+    # Only Nebraska has the $8.35 grant and $40,894,736.96 / 2,859
+    # Head Start benefit. Iowa's $53,820 exceeds 185% of $27,320.
+    ne_adc_has_unissued_grant: {2026-01: [true, false]}
+    head_start: [0, 14_303.86, 0, 0, 0, 0]
+    free_school_meals: [0, 0]
+
+- name: Nebraska applicant after an unrelated Iowa family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: *parent
+      pupil: {age: 9}
+      sibling: *student
+      parent: *parent
+      child: *child
+      student: *student
+    tax_units:
+      ia: {members: [adult, pupil, sibling]}
+      ne: {members: [parent, child, student]}
+    families:
+      ia: {members: [adult, pupil, sibling]}
+      ne: {members: [parent, child, student]}
+    spm_units:
+      ia: {members: [adult, pupil, sibling]}
+      ne: *unit
+    households:
+      ia: {members: [adult, pupil, sibling], state_code: IA}
+      ne: *home
+  output:
+    # Only Nebraska has the $8.35 grant and $40,894,736.96 / 2,859
+    # Head Start benefit. Iowa's $53,820 exceeds 185% of $27,320.
+    ne_adc_has_unissued_grant: {2026-01: [false, true]}
+    head_start: [0, 0, 0, 0, 14_303.86, 0]
+    free_school_meals: [0, 0]

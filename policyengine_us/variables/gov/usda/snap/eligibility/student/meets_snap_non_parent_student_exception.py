@@ -46,11 +46,15 @@ class meets_snap_non_parent_student_exception(Variable):
         # Exception 4: Employed at least 20 hours per week or work-study
         meets_work_hours_exception = person("meets_snap_work_exception", year)
 
-        # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs
+        # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs or ADC
         # family whose grant is withheld under $10 is "a recipient of aid for
         # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)).
         tanf = person("tanf_person", year)
-        receipt = ["receives_tanf", "ca_calworks_receives_aid_with_take_up"]
+        receipt = [
+            "receives_tanf",
+            "ca_calworks_receives_aid_with_take_up",
+            "ne_adc_has_unissued_grant",
+        ]
         receives_tanf = (tanf > 0) | (add(person.spm_unit, year, receipt) > 0)
 
         return (

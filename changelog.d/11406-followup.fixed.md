@@ -1,0 +1,1 @@
+Count Nebraska ADC grants withheld below $10 a month for Head Start, WIC, cooling assistance, free school meals and SNAP student eligibility. This includes applicants who take up aid and live with someone whose income does not count toward their ADC grant.
