@@ -31,6 +31,71 @@ def _share(numerator, denominator):
     return share
 
 
+def _split_property_tax(
+    person, period, parameters, deductions, property_tax, limit, eligible
+):
+    """Minimize combined separate tax for one dependent and no care credit."""
+    unit = person.tax_unit
+    eligible &= (
+        unit("de_tax_unit_itemizes", period)
+        & (unit("de_dependent_personal_credit_units", period) == 1)
+        & (unit("de_cdcc_potential", period) == 0)
+    )
+    if not eligible.any():
+        return deductions
+
+    eitc = unit("de_non_refundable_eitc_potential", period)
+
+    p = parameters(period).gov.states.de.tax.income
+    head = person("is_tax_unit_head", period)
+    spouse = person("is_tax_unit_spouse", period)
+    direction = head.astype(float) - spouse
+    personal = p.credits.personal_credits.personal
+    aged = person("de_aged_personal_credit_indv", period)
+    own = where(
+        head,
+        ~unit("head_is_dependent_elsewhere", period),
+        ~unit("spouse_is_dependent_elsewhere", period),
+    )
+    fixed = aged + own * personal
+    taxable = person("de_agi_indiv", period) - deductions
+    head_income = unit.sum(head * taxable)
+    spouse_income = unit.sum(spouse * taxable)
+    head_paid = unit.sum(head * property_tax)
+    spouse_paid = unit.sum(spouse * property_tax)
+
+    # For fixed credits, progressive rates favor equal taxable incomes unless
+    # one column can absorb more income tax-free. Invert the schedule to find
+    # that column's last fully credited dollar, then respect both column caps.
+    thresholds = np.asarray(p.rate.thresholds[1:])
+    taxes = p.rate.calc(thresholds)
+    midpoint = (head_income + spouse_income) / 2
+    original_tax = p.rate.calc(taxable)
+    original_best = np.full_like(head_income, np.inf)
+    best_tax = np.full_like(head_income, np.inf)
+    best_shift = np.zeros_like(head_income)
+    # PIT-RES line 27a allows the dependent credit in either column. Trying
+    # both EITC recipients gives the same minimum as PIT-RSS line 12 because
+    # the larger remaining balance can always use at least as much credit.
+    for dependent in (head, spouse):
+        for recipient in (head, spouse):
+            credits = fixed + dependent * personal + recipient * eitc
+            original = unit.sum(max_(original_tax - credits, 0) * (head | spouse))
+            original_best = min_(original_best, original)
+            covered = np.interp(credits, taxes, thresholds)
+            target = midpoint + unit.sum(direction * max_(covered - midpoint, 0))
+            shift = min_(
+                limit - head_paid, max_(spouse_paid - limit, head_income - target)
+            )
+            income = taxable - direction * shift
+            tax = unit.sum((head | spouse) * max_(p.rate.calc(income) - credits, 0))
+            best_shift = where(tax < best_tax, shift, best_shift)
+            best_tax = min_(tax, best_tax)
+    # Preserve the payer split on ties, including sub-cent rounding noise.
+    improves = np.round(best_tax, 2) < np.round(original_best, 2)
+    return deductions + where(eligible & improves, direction * best_shift, 0)
+
+
 class de_itemized_deductions_indv(Variable):
     value_type = float
     entity = Person
@@ -71,6 +136,7 @@ class de_itemized_deductions_indv(Variable):
         )
         # Allocate each deduction to the spouse who paid the underlying expense.
         allocated = person.empty_array()
+        property_tax = None
         for deduction in p.sources:
             expense_sources = EXPENSE_SOURCES.get(deduction)
             if expense_sources is None:
@@ -118,6 +184,16 @@ class de_itemized_deductions_indv(Variable):
                     min_(limit, max_(amount - limit, preferred)),
                     traced,
                 )
+                # Keep the payer allocation for dependent payments and the
+                # income-dependent SALT limits introduced in 2025.
+                if period.start.year < 2025:
+                    property_tax = traced
+                    eligible = (
+                        (filers == 2)
+                        & (amount < 2 * limit)
+                        & (person.tax_unit.sum(paid > limit) == 1)
+                        & (total_expense == person.tax_unit.sum(paid))
+                    )
             allocated += traced
         allocated *= person.tax_unit("de_itemized_deductions_allowed_share", period)
         # Prorate what could not be specifically allocated.
@@ -125,4 +201,9 @@ class de_itemized_deductions_indv(Variable):
         # An aggregate override can be below the traced deductions; never
         # subtract a negative remainder from either spouse's allocation.
         unallocated = max_(unit_deductions - person.tax_unit.sum(allocated), 0)
-        return allocated + unallocated * income_share
+        deductions = allocated + unallocated * income_share
+        if property_tax is None or not eligible.any():
+            return deductions
+        return _split_property_tax(
+            person, period, parameters, deductions, property_tax, limit, eligible
+        )
