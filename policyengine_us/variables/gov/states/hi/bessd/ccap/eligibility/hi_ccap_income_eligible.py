@@ -30,8 +30,8 @@ class hi_ccap_income_eligible(Variable):
         income_eligible = countable_income <= monthly_limit
         # The income test is waived for family units receiving child
         # protective services (HAR 17-798.2-9(b)(1)(B)). The foster-parent
-        # waiver under (b)(1)(A) is not modeled because no licensed
-        # foster-parent input exists at the moment.
+        # waiver under (b)(1)(A) is not modeled in this older formula,
+        # which does not read is_licensed_foster_parent.
         has_protective_services = (
             add(spm_unit, period, ["receives_or_needs_protective_services"]) > 0
         )
@@ -51,6 +51,7 @@ class hi_ccap_income_eligible(Variable):
         p = parameters(period).gov.states.hi.bessd.ccap.age
         licensed = spm_unit.any(
             person("is_tax_unit_head_or_spouse", year)
+            & person("hi_ccap_is_family_unit_member", year)
             & person("is_licensed_foster_parent", period)
         )
         child_in_care = spm_unit.any(
