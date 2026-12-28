@@ -35,7 +35,8 @@ class la_general_relief_spouse_case(Variable):
         # Spouses who file separately each head their own tax unit, so no one
         # has the spouse role. Their marital unit identifies them.
         marital_unit = person.marital_unit
-        separated = person("is_separated", period)
+        lived_apart = marital_unit("marital_unit_lived_apart", period.this_year)
+        separated = person("is_separated", period) | lived_apart
         spouses_on_two_returns = (
             has_eligible_couple(marital_unit)
             & (marital_unit.min(tax_unit_id) != marital_unit.max(tax_unit_id))

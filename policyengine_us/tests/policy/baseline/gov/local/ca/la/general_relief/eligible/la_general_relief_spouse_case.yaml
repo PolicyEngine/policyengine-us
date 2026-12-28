@@ -712,3 +712,36 @@
     la_general_relief_spouse_case: false
     la_general_relief_net_income_limit: 621
     la_general_relief: 221
+
+- name: Separate filers in one marital unit lived apart all year
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+    marital_units:
+      couple:
+        members: [head, spouse]
+        marital_unit_lived_apart: {2026: true}
+    families:
+      family:
+        members: [head, spouse]
+    tax_units:
+      first: {members: [head]}
+      second: {members: [spouse]}
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 0}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. No income reduces the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
