@@ -43,7 +43,7 @@ values:
     # Nontaxable part of social security and railroad retirement benefits;
     # railroad retirement benefits are not included. The head's and spouse's
     # benefits only: a tax unit dependent's benefits are the dependent's own.
-    - filer_tax_exempt_social_security
+    - filer_social_security_excluded_from_agi
     # Nontaxable IRA, pension, or annuity distributions (excluding rollovers).
     - tax_exempt_pension_income
     - tax_exempt_retirement_distributions

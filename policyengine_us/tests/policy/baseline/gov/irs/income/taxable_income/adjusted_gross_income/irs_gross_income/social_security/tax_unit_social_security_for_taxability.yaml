@@ -148,3 +148,16 @@
   output:
     # The explicit filer amount is $0.
     filer_tax_exempt_social_security: 0
+
+- name: An entered exempt total of zero beside benefits counts as not entered
+  period: 2025
+  input:
+    age: 64
+    social_security_retirement: 12_000
+    tax_exempt_social_security: 0
+  output:
+    # Half of the 12_000 is below the $25,000 base amount, so none of it is
+    # taxable. Section 86 taxes at most 85 percent, so 0 can't be the untaxed
+    # part. Beside another return, the 0 couldn't be told from an empty entry.
+    filer_tax_exempt_social_security: 12_000
+    filer_social_security_excluded_from_agi: 12_000

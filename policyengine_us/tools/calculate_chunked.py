@@ -47,9 +47,8 @@ POPULATION_AGGREGATE_VARIABLES = STATE_AGGREGATE_VARIABLES | frozenset(
     )
 )
 _POPULATION_AGGREGATES = POPULATION_AGGREGATE_VARIABLES
-# filer_tax_exempt_social_security.py takes a zero entered for the tax unit total,
-# and wa_pte_tax_exempt_social_security.py one entered for either amount, as an
-# answer only when the simulation holds one tax unit.
+# wa_pte_tax_exempt_social_security.py takes a zero entered for these amounts as
+# an answer only when the simulation holds one tax unit.
 _SINGLE_TAX_UNIT_INPUTS = (
     "filer_tax_exempt_social_security",
     "tax_exempt_social_security",
@@ -497,8 +496,7 @@ def calculate_chunked(
     can pair SSI spouses differently), are rejected before any chunk is built.
     So is a chunk holding exactly one of several tax units when the file stores
     ``filer_tax_exempt_social_security`` or ``tax_exempt_social_security``: the
-    filers' untaxed benefits and the Washington property tax exemption can read
-    a stored zero differently.
+    Washington property tax exemption can read a stored zero differently.
     Custom reform formulas must also be household-local: population
     reductions, ranking and random draws depending on population order are
     not supported.

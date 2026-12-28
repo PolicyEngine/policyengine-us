@@ -58,6 +58,8 @@ state in READERS, and each scenario runs as one vectorized simulation.
 3. Moving the dependents' benefits and items onto the head changes each
    reader and each amount for some units, so they count the filers' own
    amounts.
+4. A return has the same amounts alone and beside another return, whatever the
+   other return enters.
 """
 
 import numpy as np
@@ -352,3 +354,78 @@ def test_readers_and_amounts_count_the_filers_own_amounts(population):
                 moved[units_checked], kept[units_checked], rtol=0, atol=TOLERANCE
             )
             assert changed.any(), f"{state} {variable}"
+
+
+# A return's own amounts are the same alone and beside another return, whatever
+# the other return enters. Core fills in 0 for a calculated amount that only
+# another return enters (PolicyEngine/policyengine-core#810).
+RETIREE = {"age": 64, "social_security_retirement": 12_000}
+# People, the return's entries, and the filers' income by hand.
+HOMES = {
+    # 26 U.S.C. 86: 33_000 + 20_000 / 2 = 43_000 is 9_000 above $34,000, so
+    # 0.85 * 9_000 + 4_500 = 12_150 is taxable and 7_850 is not.
+    "worker": (
+        {"age": 64, "employment_income": 33_000, "social_security_retirement": 20_000},
+        {},
+        53_000,
+    ),
+    "entered_total": (
+        {"age": 64, "employment_income": 50_000},
+        {"tax_exempt_social_security": 3_000},
+        53_000,
+    ),
+    "entered_filer_amount": (
+        {"age": 64, "employment_income": 50_000},
+        {"filer_tax_exempt_social_security": 3_000},
+        53_000,
+    ),
+    # Half of 12_000 is below $25,000, so none of the benefit is taxable. A zero
+    # beside benefits counts as not entered.
+    "zero_total": (RETIREE, {"tax_exempt_social_security": 0}, 12_000),
+    "zero_filer_amount": (RETIREE, {"filer_tax_exempt_social_security": 0}, 12_000),
+}
+OTHER_RETURNS = {
+    "alone": [],
+    "filer_amount": [{"filer_tax_exempt_social_security": 7_500}],
+    "total": [{"tax_exempt_social_security": 5_000}],
+}
+# The reader in each state, and what 53_000 and 12_000 give: the Schedule A
+# table's row, Colorado's refund for a single filer and Maine's income itself.
+HOME_READERS = {
+    "TX": ("state_sales_tax_income_bracket", {53_000: 5, 12_000: 1}),
+    "CO": ("co_sales_tax_refund", {53_000: 25, 12_000: 19}),
+    "ME": (
+        "me_sales_and_property_tax_fairness_credit_income",
+        {53_000: 53_000, 12_000: 12_000},
+    ),
+}
+
+
+@pytest.mark.parametrize("other", OTHER_RETURNS)
+@pytest.mark.parametrize("state", HOME_READERS)
+@pytest.mark.parametrize("home", HOMES)
+def test_another_returns_entry_leaves_a_return_alone(home, state, other):
+    person, entries, income = HOMES[home]
+    # The home stands before and after the other return.
+    returns = [(person, entries)]
+    for other_entries in OTHER_RETURNS[other]:
+        returns += [
+            ({"age": 64, "employment_income": 30_000}, other_entries),
+            (person, entries),
+        ]
+    situation = {"people": {}, "tax_units": {}, "households": {}}
+    for i, (values, tax_unit_entries) in enumerate(returns):
+        situation["people"][f"p{i}"] = {k: {YEAR: v} for k, v in values.items()}
+        situation["tax_units"][f"t{i}"] = {
+            "members": [f"p{i}"],
+            **{k: {YEAR: v} for k, v in tax_unit_entries.items()},
+        }
+        situation["households"][f"h{i}"] = {
+            "members": [f"p{i}"],
+            "state_code": {YEAR: state},
+        }
+    reader, amounts = HOME_READERS[state]
+    result = Simulation(situation=situation).calculate(reader, YEAR)
+    np.testing.assert_allclose(
+        [result[0], result[-1]], [amounts[income]] * 2, atol=TOLERANCE
+    )

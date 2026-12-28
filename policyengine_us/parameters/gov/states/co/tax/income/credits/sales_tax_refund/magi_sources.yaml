@@ -9,10 +9,10 @@ values:
     # "Social security benefits excluded from federal adjusted gross income":
     # the filers' own, Form 1040 line 6a less line 6b (DR 0104 line 35). A tax
     # unit dependent's benefits are the dependent's own.
-    - filer_tax_exempt_social_security
+    - filer_social_security_excluded_from_agi
   2001-01-01:
     - adjusted_gross_income
-    - filer_tax_exempt_social_security
+    - filer_social_security_excluded_from_agi
     # C.R.S. 39-22-2003(1.5)(b)(IV) adds the bond interest component of DR 0104 line 9.
     - co_taxable_state_local_bond_interest
 metadata:

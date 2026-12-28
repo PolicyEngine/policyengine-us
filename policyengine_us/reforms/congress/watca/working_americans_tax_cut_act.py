@@ -43,7 +43,7 @@ def create_watca() -> Reform:
                     # Section 1A(d)(2): "the portion of the taxpayer's social
                     # security benefits (as defined in section 86(d)) which is
                     # not included in gross income under section 86".
-                    "filer_tax_exempt_social_security",
+                    "filer_social_security_excluded_from_agi",
                 ],
             )
 
