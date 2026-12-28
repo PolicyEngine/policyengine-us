@@ -26,8 +26,20 @@ class ny_drive_clean_rebate(Variable):
         vehicle_over_msrp_threshold = vehicle_cost > p.flat_rebate.msrp_threshold
         # If the vehicle is more expensive than the MSRP treshold, the filer
         # receives the flat rebate, otherwise they receive the range-based rebate
-        return purchased_qualifying_vehicle * where(
+        rebate = where(
             vehicle_over_msrp_threshold,
             p.flat_rebate.amount,
             rebate_amount_based_on_range,
         )
+        if period.start.year == 2021:
+            purchased_after_june_30 = tax_unit(
+                "ny_drive_clean_purchased_after_june_30_2021", period
+            )
+            p_july = parameters("2021-07-01").gov.states.ny.nyserda.drive_clean
+            rebate_july = where(
+                vehicle_cost > p_july.flat_rebate.msrp_threshold,
+                p_july.flat_rebate.amount,
+                p_july.amount.calc(vehicle_range),
+            )
+            rebate = where(purchased_after_june_30, rebate_july, rebate)
+        return purchased_qualifying_vehicle * rebate

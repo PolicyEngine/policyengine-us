@@ -570,6 +570,11 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/smib/eligibility/il_smib_eligible.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
     _STATE_CODE + "in/ihcda/eap/in_eap_separate_household.py": SIGNAL,
+    _STATE_CODE + "la/dcfs/fitap/income/la_fitap_countable_income.py": (
+        "The formula names Social Security only to exclude what an SSI recipient "
+        "receives. The income itself comes from the federal TANF cash income "
+        "list, which has no railroad benefits."
+    ),
     _STATE_CODE + "la/lhc/liheap/la_liheap_matrix_amount.py": SIGNAL,
     # Minn. Stat. 256P.06, subd. 3(2)(xvi) counts only the part of "retirement,
     # survivors, and disability insurance payments" above the maximum SSI payment.
@@ -582,6 +587,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "ms/dhs/tanf/eligibility/"
     "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
+    # Reads the disability benefit only to infer that a parent is incapacitated.
+    _STATE_CODE + "nc/ncdhhs/scca/entry/"
+    "nc_scca_child_caretaker_need_eligible.py": SIGNAL,
     # Reads the disability benefit only to infer that a parent is incapacitated.
     _STATE_CODE + "nd/dhs/tanf/eligibility/"
     "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
@@ -859,7 +867,15 @@ FEDERAL_GAPS = {
     # untaxed Social Security-equivalent amount to the MAGI additions list.
     "medicaid_magi": "MAGI: Colorado CHP+, Healthy Michigan, Montana HELP",
     "medicaid_magi_person": "Person MAGI: IL FPP",
-    "dependent_tax_exempt_social_security": "Dependent's untaxed benefits: IL FPP",
+    "dependent_adjusted_gross_income": (
+        "WA property tax exemption: RCW 84.36.383(7)(g) counts untaxed "
+        "railroad benefits too, but the model has no separate amount for them."
+    ),
+    "dependent_tax_exempt_social_security": (
+        "Dependent's untaxed benefits: IL FPP and WA property tax exemption. "
+        "RCW 84.36.383(7)(g) counts untaxed railroad benefits too, "
+        "but the model has no separate amount for them."
+    ),
     # IL FPP reads the list to see which additions medicaid_magi_person divides.
     "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",

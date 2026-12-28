@@ -52,17 +52,40 @@ class il_tanf_initial_employment_deduction_person(Variable):
         # WAG 08-01-02-b (Barnes and Canyon): only the spouse's own
         # ineligible minor children increase the spouse's deduction.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        outside_child = (
-            person("is_tax_unit_dependent", period)
-            & (person("age_in_month", period) < tanf.age_threshold.minor_child)
-            & ~person("il_tanf_payment_eligible_child", period)
-            & ~receives_ssi
+        minor = person("is_tax_unit_dependent", period) & (
+            person("age_in_month", period) < tanf.age_threshold.minor_child
         )
+        outside_child = (
+            minor & ~person("il_tanf_payment_eligible_child", period) & ~receives_ssi
+        )
+        # A shared link may name a stepparent. Naming only the child's own
+        # parent settles it. Reserve the reported count for sole links first,
+        # including minors in the case, then limit shared links to the balance.
+        own = person("own_children_in_household", period.this_year)
+        # A zero can be blank unless the unit's counts cover all minors.
+        reported = (own > 0) | (person.spm_unit.sum(own) >= person.spm_unit.sum(minor))
         units = person.spm_unit.reference_entity.members_entity_id
-        spouse_size = np.ones(person.count, dtype=int)
-        for parent in co_resident_parent_indices(person, period):
-            linked = outside_child & (parent >= 0) & (units[parent] == units)
-            spouse_size += np.bincount(parent[linked], minlength=person.count)
+        first, second = co_resident_parent_indices(person, period)
+        sole_minors = np.zeros(person.count, dtype=int)
+        sole_outside = np.zeros(person.count, dtype=int)
+        shared_outside = np.zeros(person.count, dtype=int)
+        for parent, other in ((first, second), (second, first)):
+            linked = (parent >= 0) & (units[parent] == units)
+            sole = linked & (other < 0)
+            shared = linked & (other >= 0)
+            sole_minors += np.bincount(parent[sole & minor], minlength=person.count)
+            sole_outside += np.bincount(
+                parent[sole & outside_child], minlength=person.count
+            )
+            shared_outside += np.bincount(
+                parent[shared & outside_child], minlength=person.count
+            )
+        remaining = max_(own - sole_minors, 0)
+        spouse_size = (
+            1
+            + sole_outside
+            + where(reported, min_(shared_outside, remaining), shared_outside)
+        )
 
         spouse_fpg = il_tanf_monthly_fpg(
             person, period, parameters, spouse_size, update_month=3

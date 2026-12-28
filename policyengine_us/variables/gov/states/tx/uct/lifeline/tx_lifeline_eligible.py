@@ -14,6 +14,8 @@ class tx_lifeline_eligible(Variable):
         "Medicaid coverage and a home in public housing. "
         "A CEAP benefit or a positive LIHEAP payment counts as energy aid. "
         "An amount entered for housing assistance, Medicaid or CHIP counts as well."
+        " For a child on CHIP above the modeled income limit, enter true for "
+        "has_chip_health_coverage_at_interview."
     )
     definition_period = YEAR
     defined_for = StateCode.TX
@@ -36,9 +38,12 @@ class tx_lifeline_eligible(Variable):
         # those of the pandemic waivers, which needed no approval for free lunch,
         # and reduced-price meals whose charge Texas pays. Leave both out.
         person = spm_unit.members
-        category = spm_unit.any(
-            person("is_in_k12_school", period)
-            & person("is_school_meal_categorically_eligible", period)
+        # With no K-12 student, a positive meal amount must be reported.
+        # Preschool lunches and migrant children: 7 CFR 210.10(p), 245.6(b)(8).
+        in_school = person("is_in_k12_school", period)
+        eligible = person("is_school_meal_categorically_eligible", period)
+        category = spm_unit.any(in_school & eligible) | (
+            ~spm_unit.any(in_school) & spm_unit.any(eligible)
         )
         ratio = spm_unit("school_meal_fpg_ratio", period)
         fpg = spm_unit("school_meal_fpg", period)

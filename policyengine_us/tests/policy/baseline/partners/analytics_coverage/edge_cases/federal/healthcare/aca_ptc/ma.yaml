@@ -104,7 +104,7 @@
         # MA CHIP per-capita amount; CHIP is disqualifying coverage, so the
         # child is excluded from the SLCSP.
         is_chip_eligible: true
-        chip: 4_021.53
+        chip: 4_944.61
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:

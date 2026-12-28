@@ -398,14 +398,11 @@
     #   Flat exclusion (size 8, uses size 6+ rate): $240/month
     #   After flat: max($833.33 - $240, 0) = $593.33
     #   After 20%: $593.33 * 0.8 = $474.67
-    #   Childcare: min($1,500, $1,225) = $1,225/month
-    #     - 1 disabled adult: $175/month
-    #     - 6 children age 2+: $175 * 6 = $1,050/month
-    #   After childcare: max($474.67 - $1,225, 0) = $0
+    #   Childcare: min($1,500, 6 * $175) = $1,050/month. Adult care costs are $0.
+    #   After childcare: max($474.67 - $1,050, 0) = $0
     va_tanf_countable_earned_income: 0
     #
-    # Childcare deduction: min($1,500, $1,225) = $1,225/month
-    va_tanf_childcare_deduction: 1_225
+    va_tanf_childcare_deduction: 1_050
     #
     # Countable income: $0 + $0 = $0
     va_tanf_countable_income: 0
@@ -461,23 +458,19 @@
     #   Flat exclusion (size 3): $167/month
     #   After flat: max($750 - $167, 0) = $583
     #   After 20%: $583 * 0.8 = $466.40
-    #   Childcare: min($500, $350) = $350/month
-    #     - 1 disabled adult age 50 (2+): $175/month
-    #     - 1 child age 12 (2+): $175/month
-    #   After childcare: max($466.40 - $350, 0) = $116.40
-    va_tanf_countable_earned_income: 116.4
+    #   Childcare: min($500, $175) = $175/month. Adult care costs are $0.
+    #   After childcare: $466.40 - $175 = $291.40
+    va_tanf_countable_earned_income: 291.4
+    va_tanf_childcare_deduction: 175
     #
-    # Childcare deduction: min($500, $350) = $350/month
-    va_tanf_childcare_deduction: 350
+    # Countable income: $291.40 + $0 = $291.40
+    va_tanf_countable_income: 291.4
     #
-    # Countable income: $116.40 + $0 = $116.40
-    va_tanf_countable_income: 116.4
-    #
-    # Income eligibility: $116.40 <= $836? YES
+    # $750 passes the $836 gross screen, and $291.40 is below $417.
     va_tanf_income_eligibility: true
     #
-    # Benefit: $417 - $116.40 = $300.60, rounded down to $300
-    va_tanf: 300
+    # Benefit: $417 - $291.40 = $125.60, rounded down to $125.
+    va_tanf: 125
 
 - name: Family with only unearned income (child support)
   period: 2021-01
