@@ -8,7 +8,7 @@ class sc_ccap_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.SC
     reference = (
-        "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=14",
+        "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=89",
         "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=65",
         "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=91",
     )
@@ -16,14 +16,20 @@ class sc_ccap_eligible(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         eligible_child = person("sc_ccap_eligible_child", period)
-        qualifying_child = spm_unit.any(
-            eligible_child & person("sc_ccap_child_income_eligible", period)
-        )
+        child_income_eligible = person("sc_ccap_child_income_eligible", period)
+        qualifying_child = spm_unit.any(eligible_child & child_income_eligible)
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
-        activity_eligible = spm_unit("sc_ccap_activity_eligible", period)
-
-        # Standard non-welfare low-income pathway (Section 2.13).
-        standard = qualifying_child & asset_eligible & activity_eligible
+        activity_and_care = person("sc_ccap_activity_and_care_eligible", period)
+        # Test the children with a care schedule, or every eligible child when
+        # none of them has one.
+        scheduled = eligible_child & person("sc_ccap_in_care", period)
+        any_scheduled = spm_unit.project(spm_unit.any(scheduled))
+        tested = where(any_scheduled, scheduled, eligible_child)
+        # The same child has to meet the activity, care and income tests.
+        has_child_with_qualifying_care = spm_unit.any(
+            tested & activity_and_care & child_income_eligible
+        )
+        activity_and_care_path = has_child_with_qualifying_care & asset_eligible
 
         # Protective services pathway (Section 2.4) — waives copay and
         # activity. The income test depends on the protective category.
@@ -40,4 +46,4 @@ class sc_ccap_eligible(Variable):
         has_head_start_eligible_child = spm_unit.any(head_start_eligible_child)
         head_start_path = has_head_start_eligible_child & asset_eligible
 
-        return standard | protective_path | head_start_path
+        return activity_and_care_path | protective_path | head_start_path

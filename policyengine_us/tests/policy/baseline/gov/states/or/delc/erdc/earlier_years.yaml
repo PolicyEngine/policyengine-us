@@ -1,0 +1,50 @@
+# The program's age limits have no value before 2015 in the model.
+- name: OR, 2014, a parent who works 30 hours
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        weekly_hours_worked_before_lsr: 30
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    or_erdc_caretaker_weekly_need_hours: 30
+    or_erdc_expanded_child_welfare_eligible: false
+
+- name: OR, 2014, a child in foster care
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+      child:
+        person_id: 2
+        age: 4
+        is_in_foster_care: true
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    or_erdc_expanded_child_welfare_eligible: true
