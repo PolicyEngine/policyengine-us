@@ -13,7 +13,7 @@ class hi_tanf_independent_minor_parent(Variable):
     definition_period = MONTH
     # HAR 17-656.1-2
     reference = (
-        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=5"
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=4"
     )
     defined_for = StateCode.HI
     documentation = (
