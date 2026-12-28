@@ -3746,3 +3746,394 @@
         state_code: NM
   output:
     nm_net_capital_gains_deduction: 0
+
+# The dependents' income isn't in the return's adjusted gross income, and the filers' is all of
+# it. So the filers keep their own deduction, whatever the dependents earn.
+# The dependent of 16 is a filer's sibling. The one of 17 is the sibling's spouse, without income.
+- name: 2024 two couples under 18 on one joint return, the filers have gains and the dependents earn more
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    # 40% x 85,000.
+    nm_net_capital_gains_deduction: 34_000
+    # 4,000 x (2 - 1).
+    nm_deduction_for_certain_dependents: 4_000
+    # 150,000 - 29,200 - 34,000 - 4,000 = 82,800. 768 + 4.9% x 58,800.
+    nm_income_tax_before_non_refundable_credits: 3_649.20
+    # Less 77 for the dependent of 16.
+    nm_income_tax: 3_572.20
+
+- name: 2019 the same two couples
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 34_000
+    nm_deduction_for_certain_dependents: 4_000
+    # 150,000 - 24,400 - 34,000 - 4,000 = 87,600. 768 + 4.9% x 63,600. No child credit yet.
+    nm_income_tax: 3_884.40
+
+- name: 2024 the dependents come first and have gains too
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 68_000
+        long_term_capital_gains: 100_000
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+      younger_spouse:
+        age: 16
+        long_term_capital_gains: 85_000
+    tax_units:
+      tax_unit:
+        members: [dependent, dependents_spouse, older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [dependent, dependents_spouse]
+      couple_2:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [dependent, dependents_spouse, older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 40% x 85,000: the dependents' 100,000 stay out.
+    nm_net_capital_gains_deduction: 34_000
+    # As in the first of these cases.
+    nm_income_tax_before_non_refundable_credits: 3_649.20
+
+# Both couples' incomes can be within a dollar of adjusted gross income. The closer one files.
+- name: 2019 three returns with two couples, the dependents earn a cent, 99 cents and 1.01 more than the filers
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_older_spouse:
+        age: 17
+        employment_income: 72_000
+        long_term_capital_gains: 48_000
+      a_younger_spouse:
+        age: 16
+      a_dependent:
+        age: 17
+      a_dependents_spouse:
+        age: 16
+        employment_income: 120_000.01
+      b_older_spouse:
+        age: 17
+        employment_income: 72_000
+        long_term_capital_gains: 48_000
+      b_younger_spouse:
+        age: 16
+      b_dependent:
+        age: 17
+      b_dependents_spouse:
+        age: 16
+        employment_income: 120_000.99
+      c_older_spouse:
+        age: 17
+        employment_income: 72_000
+        long_term_capital_gains: 48_000
+      c_younger_spouse:
+        age: 16
+      c_dependent:
+        age: 17
+      c_dependents_spouse:
+        age: 16
+        employment_income: 120_001.01
+    tax_units:
+      a:
+        members: [a_older_spouse, a_younger_spouse, a_dependent, a_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 120_000
+      b:
+        members: [b_older_spouse, b_younger_spouse, b_dependent, b_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 120_000
+      c:
+        members: [c_older_spouse, c_younger_spouse, c_dependent, c_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 120_000
+    marital_units:
+      couple_1:
+        members: [a_older_spouse, a_younger_spouse]
+      couple_2:
+        members: [a_dependent, a_dependents_spouse]
+      couple_3:
+        members: [b_older_spouse, b_younger_spouse]
+      couple_4:
+        members: [b_dependent, b_dependents_spouse]
+      couple_5:
+        members: [c_older_spouse, c_younger_spouse]
+      couple_6:
+        members: [c_dependent, c_dependents_spouse]
+    households:
+      household:
+        members: [a_older_spouse, a_younger_spouse, a_dependent, a_dependents_spouse, b_older_spouse, b_younger_spouse, b_dependent, b_dependents_spouse, c_older_spouse, c_younger_spouse, c_dependent, c_dependents_spouse]
+        state_code: NM
+  output:
+    # 40% x 48,000.
+    nm_net_capital_gains_deduction: [19_200, 19_200, 19_200]
+    # 120,000 - 24,400 - 19,200 - 4,000 = 72,400. 768 + 4.9% x 48,400.
+    nm_income_tax: [3_139.60, 3_139.60, 3_139.60]
+
+- name: 2025 two couples under 18 on one joint return, the dependents earn more
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 72_000
+        long_term_capital_gains: 48_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 120_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 2_500
+    # 120,000 - 31,500 - 2,500 - 4,000 = 82,000. 1,739 + 4.7% x 32,000 = 3,243, less 79 for the
+    # dependent of 16.
+    nm_income_tax: 3_164
+
+- name: 2024 spouses of 17 and 16 beside a sibling of 15 who earns more
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      younger_spouse:
+        age: 16
+      sibling:
+        age: 15
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, sibling]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      sibling_unit:
+        members: [sibling]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, sibling]
+        state_code: NM
+  output:
+    # 40% x 85,000.
+    nm_net_capital_gains_deduction: 34_000
+    # 150,000 - 29,200 - 34,000 = 86,800. 768 + 4.9% x 62,800 - 77.
+    nm_income_tax: 3_768.20
+
+# The filers have 5,000 of other deductions, so neither couple's income is adjusted gross
+# income. The entries don't show who files, and both couples count.
+- name: 2024 two couples under 18, the filers' income is above adjusted gross income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 145_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    # The filers' own gains, because the dependents have none.
+    nm_net_capital_gains_deduction: 34_000
+    # 145,000 - 29,200 - 34,000 = 81,800. 768 + 4.9% x 57,800. By law 3,327.20: the model counts
+    # no dependents here, so 4,000 and the child credit of 77 are missing.
+    nm_income_tax: 3_600.20
+
+# Each return is worked out by its own entries. The adults of c and the couple of d had these
+# amounts before.
+- name: 2024 four joint returns in one calculation
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      a_younger_spouse:
+        age: 16
+      a_dependent:
+        age: 17
+      a_dependents_spouse:
+        age: 16
+        employment_income: 168_000
+      b_older_spouse:
+        age: 17
+        employment_income: 100_000
+        long_term_capital_gains: 100_000
+      b_younger_spouse:
+        age: 16
+      b_dependent:
+        age: 17
+        long_term_capital_gains: 4_500
+      b_dependents_spouse:
+        age: 15
+      c_head:
+        age: 40
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      c_spouse:
+        age: 38
+      c_dependent:
+        age: 17
+      c_dependents_spouse:
+        age: 16
+        employment_income: 168_000
+      d_older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      d_younger_spouse:
+        age: 16
+    tax_units:
+      a:
+        members: [a_older_spouse, a_younger_spouse, a_dependent, a_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+      b:
+        members: [b_older_spouse, b_younger_spouse, b_dependent, b_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 200_000
+      c:
+        members: [c_head, c_spouse, c_dependent, c_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+      d:
+        members: [d_older_spouse, d_younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [a_older_spouse, a_younger_spouse]
+      couple_2:
+        members: [a_dependent, a_dependents_spouse]
+      couple_3:
+        members: [b_older_spouse, b_younger_spouse]
+      couple_4:
+        members: [b_dependent, b_dependents_spouse]
+      couple_5:
+        members: [c_head, c_spouse]
+      couple_6:
+        members: [c_dependent, c_dependents_spouse]
+      couple_7:
+        members: [d_older_spouse, d_younger_spouse]
+    households:
+      household:
+        members: [a_older_spouse, a_younger_spouse, a_dependent, a_dependents_spouse, b_older_spouse, b_younger_spouse, b_dependent, b_dependents_spouse, c_head, c_spouse, c_dependent, c_dependents_spouse, d_older_spouse, d_younger_spouse]
+        state_code: NM
+  output:
+    # 40% x 85,000 on returns a, c and d, 40% x 100,000 on return b.
+    nm_net_capital_gains_deduction: [34_000, 40_000, 34_000, 34_000]
+    nm_deduction_for_certain_dependents: [4_000, 4_000, 4_000, 0]
+    # a and c: as in the first of these cases.
+    # b: 200,000 - 29,200 - 40,000 - 4,000 = 126,800. 768 + 4.9% x 102,800.
+    # d: 150,000 - 29,200 - 34,000 = 86,800. 768 + 4.9% x 62,800.
+    nm_income_tax_before_non_refundable_credits: [3_649.20, 5_805.20, 3_649.20, 3_845.20]
