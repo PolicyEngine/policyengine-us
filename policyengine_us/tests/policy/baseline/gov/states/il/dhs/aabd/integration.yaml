@@ -715,7 +715,7 @@
     il_aabd_expense_exemption_person: 77.75
   output:
     il_aabd_countable_income: 254.75 # (800 - 85) / 2 - 25 - 77.75
-    il_aabd: 596.58 # 851.33 - 254.75
+    il_aabd: 624.58 # 879.33 - 254.75
 
 - name: Aged worker reaches the full earnings exemption on gross wages
   period: 2026-01
@@ -728,4 +728,4 @@
     employment_income: 1_200
   output:
     il_aabd_countable_income: 18.80 # 100 - 50 - 25 - 6.20
-    il_aabd: 832.53 # 851.33 - 18.80
+    il_aabd: 860.53 # 879.33 - 18.80
