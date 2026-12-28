@@ -422,7 +422,7 @@
     ok_tanf_earned_income_after_work_expense_person: [390, 0]
     ok_tanf_countable_earned_income: 195
     ok_tanf_countable_income: 195
-    ok_tanf_eid_eligible: false
+    ok_tanf_temporary_disregard_eligible: false
     ok_tanf: 30
 
 - name: Applicant with only a pension cannot receive the temporary disregard
@@ -447,7 +447,7 @@
     # Countable income of $923 exceeds the $225 payment standard, so the
     # applicant fails the net test (OAC 340:10-3-26(8)).
     ok_tanf_income_eligible: false
-    ok_tanf_eid_eligible: false
+    ok_tanf_temporary_disregard_eligible: false
     ok_tanf_countable_income: 923
     ok_tanf: 0
 
@@ -480,7 +480,7 @@
     # $900 is below the $2,064 cap.
     # ($10,800 / 12 - $120) * 50% = $390, above the $225 standard.
     # Exclude the earnings in the first three months and count $390 in month four.
-    ok_tanf_eid_eligible:
+    ok_tanf_temporary_disregard_eligible:
       2026-01: true
       2026-02: true
       2026-03: true
@@ -558,7 +558,7 @@
   output:
     # The second job begins four months after the first, so ($900 - $120) * 50% = $390.
     # The third job begins twelve months after the first, so all $900 is disregarded.
-    ok_tanf_eid_eligible:
+    ok_tanf_temporary_disregard_eligible:
       2025-12: true
       2026-04: false
       2026-12: true
@@ -598,7 +598,7 @@
     # of support, gross income of $2,100 is below $1,203 * 1.85 = $2,225.55.
     # ($1,900 - $240) / 2 + $200 = $1,030 exceeds the $544 for seven people.
     # The disregard leaves $200, and $544 - $200 = $344. It has ended in April.
-    ok_tanf_eid_eligible: {2026-01: true, 2026-04: false}
+    ok_tanf_temporary_disregard_eligible: {2026-01: true, 2026-04: false}
     ok_tanf_countable_income: {2026-01: 200, 2026-04: 1_030}
     ok_tanf: {2026-01: 344, 2026-04: 0}
 
@@ -627,7 +627,7 @@
   output:
     # OAC 340:10-3-31.1(a)(1): people outside the case don't qualify.
     # ($1,800 - $120) / 2 - $398 = $442 counts and exceeds the $225 for two.
-    ok_tanf_eid_eligible: false
+    ok_tanf_temporary_disregard_eligible: false
     ok_tanf_income_from_outside_case: 442
     ok_tanf_countable_income: 442
     ok_tanf: 0
@@ -640,25 +640,26 @@
         age: {2026: 40}
         employment_income_before_lsr: {2026: 25_200}
         weekly_hours_worked_before_lsr: {2026: 40}
-      child1: {age: {2026: 3}, pre_subsidy_childcare_expenses: {2026: 3_000}}
-      child2: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 3_000}}
-      child3: {age: {2026: 5}, pre_subsidy_childcare_expenses: {2026: 3_000}}
+      child1: {age: {2026: 3}, pre_subsidy_childcare_expenses: {2026: 2_100}}
+      child2: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 2_100}}
+      child3: {age: {2026: 5}, pre_subsidy_childcare_expenses: {2026: 2_100}}
       child4: {age: {2026: 7}}
       child5: {age: {2026: 8}}
       child6: {age: {2026: 9}}
     spm_units:
       family:
         members: [parent, child1, child2, child3, child4, child5, child6]
-        childcare_expenses: {2026: 9_000}
+        childcare_expenses: {2026: 6_300}
     households:
       household:
         members: [parent, child1, child2, child3, child4, child5, child6]
         state_code: {2026: OK}
   output:
     # OAC 340:10-3-33(2) exempts half of $2,100 - $240 = $1,860 without a cap.
-    # Care of $750 is above the limit of 3 * $175 = $525, and $930 - $525 = $405.
+    # Care costs $175 a month for each of three children, the most that counts.
+    # $930 - 3 * $175 = $405.
     # $544 - $405 = $139.
-    ok_tanf_eid_eligible: false
+    ok_tanf_temporary_disregard_eligible: false
     ok_tanf_countable_earned_income: 930
     ok_tanf_dependent_care_deduction: 525
     ok_tanf_countable_income: 405

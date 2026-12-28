@@ -42,6 +42,6 @@ class ok_tanf_countable_earned_income(Variable):
     def formula_2020_07_01(spm_unit, period, parameters):
         # OAC 340:10-3-31.1: a recipient who starts work can have all earnings
         # disregarded for up to three months.
-        eid_eligible = spm_unit("ok_tanf_eid_eligible", period)
+        temporary_disregard = spm_unit("ok_tanf_temporary_disregard_eligible", period)
         ordinary_earned = ordinary_countable_earned_income(spm_unit, period, parameters)
-        return where(eid_eligible, 0, ordinary_earned)
+        return where(temporary_disregard, 0, ordinary_earned)
