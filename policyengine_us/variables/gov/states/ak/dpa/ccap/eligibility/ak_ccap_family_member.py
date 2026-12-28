@@ -26,6 +26,9 @@ def ccap_family(person, period, parameters):
     settled = person.spm_unit.any(child) & ~person.spm_unit.any(child & ~has_adult)
     if not np.any(settled):
         return settled, settled, ~settled
+    # Manual §4210-2 keeps children through renewal. Named parents remain
+    # in the family regardless of age and have already counted in has_adult.
+    adult = adult & ~minor_at_certification(person, period, parameters)
     named = np.zeros(person.count, dtype=bool)
     named[first[child & (first >= 0)]] = True
     named[second[child & (second >= 0)]] = True
@@ -54,6 +57,27 @@ def ccap_family(person, period, parameters):
     names_family = ((first >= 0) & family[first]) | ((second >= 0) & family[second])
     members = ~settled | family | (~adult & (~names_outside | names_family))
     return settled, parents, members
+
+
+MONTHS_CERTIFIED = 12
+
+
+def months_since_certification(spm_unit, period):
+    """Count months since a running certification began, 0 in its first month or without one."""
+    start = spm_unit("ak_ccap_certification_start_date", period)
+    month = np.datetime64(period.start.date, "M")
+    months = (month - start.astype("datetime64[M]")).astype(int)
+    return np.where((months > 0) & (months < MONTHS_CERTIFIED), months, 0)
+
+
+def minor_at_certification(person, period, parameters):
+    """Use last year's age only for a certification that began last year."""
+    months = months_since_certification(person.spm_unit, period)
+    previous_year = months >= period.start.month
+    if not np.any(previous_year):
+        return previous_year
+    adult_age = parameters(period).gov.states.ak.dpa.ccap.age_threshold.adult
+    return previous_year & (person("age", period.this_year.offset(-1)) < adult_age)
 
 
 def ccap_smi(spm_unit, period, parameters):

@@ -2,19 +2,11 @@ import numpy as np
 
 from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
     ccap_smi,
+    months_since_certification,
 )
 
-MONTHS_CERTIFIED = 12
 # A change of three months or less is temporary (manual 2026, section 4270-5).
 LASTING_MONTHS = 4
-
-
-def months_since_certification(spm_unit, period):
-    """Count months since a running certification began, 0 in its first month or without one."""
-    start = spm_unit("ak_ccap_certification_start_date", period)
-    month = np.datetime64(period.start.date, "M")
-    months = (month - start.astype("datetime64[M]")).astype(int)
-    return np.where((months > 0) & (months < MONTHS_CERTIFIED), months, 0)
 
 
 def contribution_income(spm_unit, period, parameters):
