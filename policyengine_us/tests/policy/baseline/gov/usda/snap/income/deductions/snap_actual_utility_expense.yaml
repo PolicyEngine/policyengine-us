@@ -1075,3 +1075,91 @@
     has_snap_qualifying_energy_assistance: {2026: false}
   output:
     snap: 1_821
+
+# A home with a member who can't get SNAP because of immigration status keeps the
+# calculation from before Kentucky's three rules, also with all entries. The regulation
+# doesn't count "the ineligible member's share" (921 KAR 3:035, Section 5(4)(d)), and the
+# manual divides all costs evenly to find it (MS 2930 B). For two adults it counts half.
+# The model counts half of what that member pays and all that the other member pays.
+#
+# A worker of 35 earns 1,350 a month. Each of the two adults pays 250 of the rent.
+#   January to September: 1,350 x 80% - 209 = 871, and half is 435.50. Rent counts as
+#     250 + 250 x 50% = 375, so there is no shelter deduction. 30% of 871 is 262, and
+#     298 - 262 = 36.
+#   October to December: 1,350 x 80% - 217 = 863, half is 431.50, 306 - 259 = 47.
+#   The year is 9 x 36 + 3 x 47 = 465.
+# The manual gives 465 too: half of the 500 rent and the 330 water bill is 415. With the
+# model's share of the water bill (247.50), costs would be 622.50 and the year 1,140.
+- name: A couple with one member without eligible status keeps its amount beside a water bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 35, employment_income: 16_200, weekly_hours_worked_before_lsr: 40, rent: 3_000}
+      spouse: {age: 35, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 0, rent: 3_000}
+    tax_units:
+      tax_unit: {members: [worker, spouse]}
+    spm_units:
+      spm_unit:
+        members: [worker, spouse]
+        water_expense: 3_960
+        has_snap_qualifying_energy_assistance: {2026: false}
+    households:
+      household: {members: [worker, spouse], state_code: KY}
+  output:
+    snap_utility_allowance_type:
+      2026-01: IUA
+    snap_actual_utility_expense:
+      2026-01: 0
+      2026-12: 0
+    snap:
+      2026-01: 36
+      2026-12: 47
+      2026: 465
+
+# First home: the couple pays 252.50 and 250 of the rent, so 252.50 + 125 = 377.50 counts,
+# and 200 for water and 130 for sewage. Both bills still bring the basic allowance.
+#   January to September: 377.50 + 331 - 435.50 = 273. 871 - 273 = 598, 298 - 180 = 118.
+#   October to December: 377.50 + 343 - 431.50 = 289. 863 - 289 = 574, 306 - 173 = 133.
+#   The year is 9 x 118 + 3 x 133 = 1,461. The manual gives 465.
+# Second home: a worker of 40 earns 1,500 and lives with a parent of 70 without eligible
+# status. Each pays 450.25 of the rent, so 675.38 counts. Water is 60, and energy
+# assistance counts all year, but it brings no heating allowance.
+#   January to September: 991 - (675.38 - 495.50) = 811, and 298 - 244 = 54.
+#   October to December: 983 - (675.38 - 491.50) = 799, and 306 - 240 = 66.
+#   The year is 9 x 54 + 3 x 66 = 684. The manual gives 765.
+- name: Homes with a member without eligible status keep the basic allowance for water and sewage and get none for energy assistance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker1: {age: 35, employment_income: 16_200, weekly_hours_worked_before_lsr: 40, rent: 3_030}
+      spouse: {age: 35, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 0, rent: 3_000}
+      worker2: {age: 40, employment_income: 18_000, weekly_hours_worked_before_lsr: 40, rent: 5_403}
+      parent: {age: 70, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 0, rent: 5_403}
+    tax_units:
+      tax_unit1: {members: [worker1, spouse]}
+      tax_unit2: {members: [worker2, parent]}
+    spm_units:
+      spm_unit1:
+        members: [worker1, spouse]
+        water_expense: 2_400
+        sewage_expense: 1_560
+        has_snap_qualifying_energy_assistance: {2026: false}
+      spm_unit2:
+        members: [worker2, parent]
+        water_expense: 720
+        has_snap_qualifying_energy_assistance: {2026: true}
+    households:
+      household1: {members: [worker1, spouse], state_code: KY}
+      household2: {members: [worker2, parent], state_code: KY}
+  output:
+    snap_utility_allowance_type:
+      2026-01: [LUA, IUA]
+      2026-12: [LUA, IUA]
+    snap_actual_utility_expense:
+      2026-01: [0, 0]
+    snap:
+      2026-01: [118, 54]
+      2026-12: [133, 66]
+      2026: [1_461, 684]

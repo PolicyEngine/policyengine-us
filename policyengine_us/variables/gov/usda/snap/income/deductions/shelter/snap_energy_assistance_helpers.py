@@ -30,6 +30,16 @@ def has_complete_utility_inputs(spm_unit, period):
         if not complete.any():
             return complete
 
+    person = spm_unit.members
+    # How much of a bill counts beside a member without eligible immigration status is
+    # open in Kentucky: the state's manual takes out that member's equal share, and the
+    # model asks who pays, as the federal rule does
+    # (us-ky:snap-ineligible-noncitizen-shelter-costs in source_conflicts). Such a home
+    # keeps the previous calculation, because more costs could go further from the manual.
+    complete &= ~spm_unit.any(~person("is_snap_immigration_status_eligible", period))
+    if not complete.any():
+        return complete
+
     # Any of these bills may pay for heating or air conditioning. Neither a
     # fuel type nor a calculated false answers both questions.
     fuel = (
