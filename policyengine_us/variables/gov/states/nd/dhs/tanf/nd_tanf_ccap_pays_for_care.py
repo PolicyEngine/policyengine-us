@@ -1,20 +1,30 @@
 from policyengine_us.model_api import *
 
 
+class NDTANFCCAPPayment(Enum):
+    NOT_STATED = "Not stated"
+    PAYS = "Yes, CCAP pays all or part of it"
+    PAYS_NOTHING = "No, CCAP pays nothing"
+
+
 class nd_tanf_ccap_pays_for_care(Variable):
-    value_type = bool
+    value_type = Enum
     entity = SPMUnit
-    label = "CCAP pays for child care claimed for North Dakota TANF"
+    possible_values = NDTANFCCAPPayment
+    default_value = NDTANFCCAPPayment.NOT_STATED
+    label = "Whether CCAP pays for the North Dakota TANF family's child care"
     definition_period = MONTH
-    calculate_output = calculate_output_add
     defined_for = StateCode.ND
     reference = "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_30_10.htm"
     documentation = (
-        "Report whether CCAP actually pays the provider any share of the "
-        "claimed child care bill for this service month. Without an entry, "
-        "use the modeled CCAP payment. In a multi-family input, report "
-        "the flag for every family if reporting it for any in that month."
+        "Whether the Child Care Assistance Program (CCAP) pays any part of the "
+        "family's child care for this month. With PAYS, no cost comes off for "
+        "TANF. With PAYS_NOTHING, the cost in nd_tanf_work_child_care_expenses "
+        "comes off, and the model counts no CCAP benefit for the month. Without "
+        "an answer, the modeled CCAP benefit (nd_ccap) decides. An answer holds "
+        "for its own month only, and doesn't affect another family in the run."
     )
 
-    def formula(spm_unit, period, parameters):
-        return spm_unit("nd_ccap", period) > 0
+    # Core carries an entry over to later months unless this method is defined.
+    def calculate_output(simulation, variable_name, period):
+        return simulation.calculate(variable_name, period)
