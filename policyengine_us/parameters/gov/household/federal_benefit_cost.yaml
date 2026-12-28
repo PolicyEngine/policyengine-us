@@ -4,6 +4,7 @@ values:
     - medicaid_federal_cost
     - chip_federal_cost
     - msp_federal_cost
+    - snap_federal_cost_person
 metadata:
   unit: list
   label: Federal benefit cost sources

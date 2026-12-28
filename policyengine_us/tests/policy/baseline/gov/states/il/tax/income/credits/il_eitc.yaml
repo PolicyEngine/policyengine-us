@@ -386,3 +386,33 @@
     # 5,155.07; IL EIC 20%: 1,031.01. Without netting, earned income would be
     # 40,000 and the IL EIC 20% x (6,604 - 0.2106 x 11,880) = 820.41.
     il_eitc: 1_031.01
+
+- name: Illinois respects each adult's taxpayer number when input names differ
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 10_000
+        has_itin: false
+      second:
+        age: 30
+        employment_income: 10_000
+        has_tin: true
+    tax_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    households:
+      first_home:
+        members: [first]
+        state_code: IL
+      second_home:
+        members: [second]
+        state_code: IL
+  output:
+    # No number gives $0. The second adult gets 20% of the childless
+    # maximum of $649 at $10,000 of earnings, or $129.80.
+    il_eitc: [0, 129.80]

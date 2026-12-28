@@ -637,3 +637,16 @@
     # Next 20,000 * 0.032 = 640
     # Total: 14,572
     md_local_income_tax_before_credits: 14_572
+
+- name: Anne Arundel County rates do not change - $500,000 income (2027, single)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code_str: MD
+    county_str: ANNE_ARUNDEL_COUNTY_MD
+    filing_status: SINGLE
+    md_taxable_income: 500_000
+    md_must_file: true
+  output:
+    # 50,000 * 0.027 + 350,000 * 0.0294 + 100,000 * 0.032 = 14,840
+    md_local_income_tax_before_credits: 14_840

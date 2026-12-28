@@ -70,21 +70,32 @@
   output:
     eitc_phase_out_start: [17_560, 25_470, 25_470, 25_470]
 
-- name: Case 9, 2036 phase-out thresholds are indexed after the 2035 CBO forecast.
+- name: Case 9, 2028 phase-out thresholds are the 2027 IRS amounts, indexed.
   # IRC 32(j)(1)-(2): the phase-out amount and joint-return increase are indexed
-  # by the IRS uprating index and rounded to the nearest $10. 2036 is the first
-  # year after the last explicit CBO value (2035), so it must be uprated from it.
-  # Derivation with the gov.irs.uprating index (2035: 214.46596, 2036: 218.69458,
-  # ratio 1.019717), rounded to the nearest $10:
-  #   no children, single: 12,960 x 1.019717 = 13,215.5 -> 13,220
-  #   1 child, single:     28,490 x 1.019717 = 29,051.7 -> 29,050
-  #   no children, joint:  8,670 x 1.019717 = 8,840.9 -> 8,840, so 13,220 + 8,840 = 22,060
-  #   1 child, joint:      8,680 x 1.019717 = 8,851.1 -> 8,850, so 29,050 + 8,850 = 37,900
-  # The index is the one max.yaml uses. A flat 1.01964 (as in the issue text)
-  # would give 13,210 for the first value, so the index must be the parameter's.
+  # like the maximum credit and rounded to the nearest $10. 2028 is the first
+  # year after the last IRS amounts (Rev. Proc. 2026-35, 2027).
+  # Derivation with the gov.irs.uprating index (2027: 182.50067, 2028: 186.74737,
+  # ratio 1.023269), rounded to the nearest $10:
+  #   no children, single: 11,210 x 1.023269 = 11,470.8 -> 11,470
+  #   1 child, single:     24,660 x 1.023269 = 25,233.8 -> 25,230
+  #   no children, joint:  7,520 x 1.023269 = 7,695.0 -> 7,690, so 11,470 + 7,690 = 19,160
+  #   1 child, joint:      7,510 x 1.023269 = 7,684.8 -> 7,680, so 25,230 + 7,680 = 32,910
+  period: 2028
+  input:
+    filing_status: [SINGLE, SINGLE, JOINT, JOINT]
+    eitc_child_count: [0, 1, 0, 1]
+  output:
+    eitc_phase_out_start: [11_470, 25_230, 19_160, 32_910]
+
+- name: Case 10, 2036 phase-out thresholds are indexed from the 2027 IRS amounts.
+  # As in Case 9, with the 2036 index, 218.69458 (ratio to 2027: 1.198322):
+  #   no children, single: 11,210 x 1.198322 = 13,433.2 -> 13,430
+  #   1 child, single:     24,660 x 1.198322 = 29,550.6 -> 29,550
+  #   no children, joint:  7,520 x 1.198322 = 9,011.4 -> 9,010, so 13,430 + 9,010 = 22,440
+  #   1 child, joint:      7,510 x 1.198322 = 8,999.4 -> 9,000, so 29,550 + 9,000 = 38,550
   period: 2036
   input:
     filing_status: [SINGLE, SINGLE, JOINT, JOINT]
     eitc_child_count: [0, 1, 0, 1]
   output:
-    eitc_phase_out_start: [13_220, 29_050, 22_060, 37_900]
+    eitc_phase_out_start: [13_430, 29_550, 22_440, 38_550]

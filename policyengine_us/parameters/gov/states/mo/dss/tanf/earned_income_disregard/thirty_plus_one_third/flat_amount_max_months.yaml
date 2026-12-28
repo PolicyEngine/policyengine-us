@@ -1,0 +1,15 @@
+description: Missouri deducts the $30 disregard for this number of months, the first four together with the one-third disregard and the next eight alone, under the Temporary Assistance for Needy Families program.
+
+values:
+  # The disregard predates TANF; the start date marks the beginning of
+  # the modeled Missouri TANF period, aligned with the 1999-10-01 start
+  # of the two-thirds disregard (RSMo 208.040.5(1)).
+  1999-10-01: 12
+
+metadata:
+  unit: month
+  period: month
+  label: Missouri TANF thirty dollar disregard maximum months
+  reference:
+    - title: Missouri DSS Manual 0210.015.30.15
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-15-30/

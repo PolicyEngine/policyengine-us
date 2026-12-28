@@ -335,14 +335,16 @@
       pr_home:
         members: [pr]
         state_code: PR
+        snap_region_str: NONE
       ga_home:
         members: [ga]
         state_code: GA
+        snap_region_str: CONTIGUOUS_US
   output:
-    # Puerto Rico has no SNAP region, so calculating its SNAP raises.
-    # Georgia reports SNAP rather than supplying amounts, which would give
-    # Puerto Rico a supplied zero. The supplied eligibility keeps both
-    # values from the year's funding:
+    # The Puerto Rico home has a SNAP region that doesn't exist, so
+    # calculating its SNAP raises. Georgia reports SNAP rather than supplying
+    # amounts, which would give Puerto Rico a supplied zero. The supplied
+    # eligibility keeps both values from the year's funding:
     # 237,082,753 / 22,245 and 103,643,695 / 6,303 (2021-09-01).
     head_start: [10_657.80, 0]
     early_head_start: [16_443.55, 0]

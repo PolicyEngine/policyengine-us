@@ -7,9 +7,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -27,7 +27,7 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
     spm_units:
       spm_unit:
         members: [person1]
@@ -45,9 +45,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -65,9 +65,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -85,7 +85,7 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
     spm_units:
       spm_unit:
         members: [person1]
@@ -103,7 +103,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: true  # Pregnant in 9th month
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: 9
     spm_units:
       spm_unit:
         members: [person1]
@@ -121,9 +123,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -146,10 +148,10 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
         is_citizen_or_legal_immigrant: false
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
         is_citizen_or_legal_immigrant: false
     spm_units:
       spm_unit:
@@ -163,3 +165,45 @@
   output:
     # Has eligible child but no citizen/legal immigrant in unit
     de_tanf_eligible: false
+
+- name: Case 9, a pregnancy counts from the ninth month.
+  period: 2026-01
+  input:
+    age: [30, 30, 30]
+    is_pregnant: [true, true, false]
+    current_pregnancy_month: [8, 9, 9]
+    state_code: [DE, DE, DE]
+  output:
+    # DHSS guidance: a pregnant applicant without children qualifies in the ninth month.
+    # The third person has a month but isn't pregnant.
+    de_tanf_eligible: [false, true, false]
+    # One person with no income: min($997.50 * 50%, $201) = $201.
+    de_tanf: [0, 201, 0]
+
+- name: Case 10, a family needs a child under 18 or a student of 18.
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 40}
+      child_17: {age: 17}
+      parent_b: {age: 40}
+      student_18: {age: 18, is_in_secondary_school: true}
+      parent_c: {age: 40}
+      nonstudent_18: {age: 18}
+      parent_d: {age: 40}
+      student_19: {age: 19, is_in_secondary_school: true}
+    spm_units:
+      unit_a: {members: [parent_a, child_17]}
+      unit_b: {members: [parent_b, student_18]}
+      unit_c: {members: [parent_c, nonstudent_18]}
+      unit_d: {members: [parent_d, student_19]}
+    households:
+      home_a: {members: [parent_a, child_17], state_code: DE}
+      home_b: {members: [parent_b, student_18], state_code: DE}
+      home_c: {members: [parent_c, nonstudent_18], state_code: DE}
+      home_d: {members: [parent_d, student_19], state_code: DE}
+  output:
+    # DSSM 3027 and 3027.1 accept a student of 18 who will graduate before 19.
+    # Two people with no income: min($1,352.50 * 50%, $270) = $270.
+    de_tanf_eligible: [true, true, false, false]
+    de_tanf: [270, 270, 0, 0]

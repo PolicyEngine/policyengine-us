@@ -198,7 +198,7 @@
     ri_ui_weekly_benefit_amount: 423
     ri_ui: 7_260
 
-- name: Second-highest quarter wages one cent below zero are rejected
+- name: Negative second-highest quarter wages count as unreported
   period: 2026
   input:
     people:
@@ -212,11 +212,13 @@
         members: [person1]
         state_code: RI
   output:
-    # $22,000 >= $19,200 passes the alternate test, but S = -$0.01.
-    # The eligibility gate zeros benefits and payable weeks.
-    ri_ui_monetarily_eligible: false
-    ri_ui: 0
-    ri_ui_payable_weeks: 0
+    # Negative means missing. B = H = $22,000 meets the $19,200 test
+    # and leaves $0 in all other quarters. WBA = floor(.0385 * 11,000)
+    # = $423. The 33% cap pays $7,260 over ceil(7,260 / 423) = 18 weeks.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 423
+    ri_ui: 7_260
+    ri_ui_payable_weeks: 18
 
 - name: Second-highest quarter wages can equal the high quarter
   period: 2026
@@ -377,7 +379,7 @@
         state_code: RI
   output:
     # B = 4 x $41,666.67 = $166,666.68 >= $19,200. Float32 stores B as
-    # $166,666.6875, which reads as $166,666.69. The check allows the $0.01 gap.
+    # $166,666.6875, exactly 4 x the stored H of $41,666.671875.
     # WBA = floor(3.85% x $41,666.67) = $1,604, capped at $745.
     # UI = min(25 x $745, 26 x $745, 33% x $166,666.68) = $18,625.
     ri_ui_monetarily_eligible: true

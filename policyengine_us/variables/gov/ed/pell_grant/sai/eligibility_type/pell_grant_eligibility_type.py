@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
 
 
 class PellGrantEligibilityType(Enum):
@@ -15,8 +16,19 @@ class pell_grant_eligibility_type(Variable):
     definition_period = YEAR
     label = "Maximum, minimum, or ineligible for Pell Grant"
 
+    documentation = (
+        "Eligibility uses the award year's tax data in place of the second "
+        "preceding tax year's unless pell_grant_uses_second_preceding_tax_year is true."
+    )
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/20/1070a#a_2_A",
+        "https://www.law.cornell.edu/uscode/text/20/1070a#a_2_C",
+    )
+
     def formula(person, period, parameters):
-        agi = person.tax_unit("adjusted_gross_income", period)
+        agi = from_income_year(
+            person, period, lambda year: person.tax_unit("adjusted_gross_income", year)
+        )
         # FPG from the prior-prior year.
         fpg = person.tax_unit("tax_unit_fpg", period.offset(-2, "year"))
         fpg_percent = agi / fpg

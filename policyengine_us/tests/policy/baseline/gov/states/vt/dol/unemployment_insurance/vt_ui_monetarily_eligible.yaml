@@ -94,3 +94,31 @@
   output:
     # $400 = 4 * $100.
     vt_ui_monetarily_eligible: true
+
+# An exact tie with cents, and one cent below it. Dollars stored in single precision
+# refused the tie.
+- name: Base-period wages with cents, exactly at the high-quarter multiple and below
+  period: 2026
+  input:
+    people:
+      person1:
+        vt_ui_high_quarter_wages: 4_000.05
+        vt_ui_second_high_quarter_wages: 1_600.02
+        vt_ui_base_period_wages: 5_600.07
+      person2:
+        vt_ui_high_quarter_wages: 4_000.05
+        vt_ui_second_high_quarter_wages: 1_600.01
+        vt_ui_base_period_wages: 5_600.06
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VT
+  output:
+    # 40% x 4,000.05 = 1,600.02 outside the high quarter: 5,600.07 - 4,000.05 = 1,600.02
+    # and 5,600.06 - 4,000.05 = 1,600.01.
+    vt_ui_monetarily_eligible: [true, false]

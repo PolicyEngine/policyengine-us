@@ -1,0 +1,18 @@
+from policyengine_us.model_api import *
+
+
+class k403b_sponsor_prior_year_fica_wages(Variable):
+    value_type = float
+    entity = Person
+    label = "Prior-year Social Security wages from the 403(b) sponsor"
+    unit = USD
+    definition_period = YEAR
+    default_value = -1
+    documentation = (
+        "Plan-specific wages for the Roth catch-up rule, including any wages "
+        "the plan elects to aggregate. Enter zero if the sponsor paid no wages. "
+        "The default of -1 uses the common sponsor information."
+    )
+    reference = (
+        "https://www.govinfo.gov/content/pkg/FR-2025-09-16/pdf/2025-17865.pdf#page=23"
+    )

@@ -51,3 +51,52 @@
         state_code: DC
   output:
     dc_tanf_meets_work_requirements: true
+
+- name: Case 3, a grown child who does not work is tested on the hours of the parents, on SSI or not.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2026: 45}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 4_800}}
+      other_parent_1: {age: {2026: 47}, ssi: {2026: 9_600}}
+      grown_child_1: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 45}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 4_800}}
+      other_parent_2: {age: {2026: 47}}
+      grown_child_2: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 45}}
+      other_parent_3: {age: {2026: 47}, ssi: {2026: 9_600}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 4_800}}
+      grown_child_3: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_4: {age: {2026: 45}}
+      other_parent_4: {age: {2026: 47}, ssi: {2026: 9_600}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 4_800}}
+      grown_child_4: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_5: {age: {2026: 45}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 4_800}}
+      grown_child_5: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+      child_5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent_1, other_parent_1, grown_child_1, child_1]}
+      unit_2: {members: [parent_2, other_parent_2, grown_child_2, child_2]}
+      unit_3: {members: [parent_3, other_parent_3, grown_child_3, child_3]}
+      unit_4: {members: [parent_4, other_parent_4, grown_child_4, child_4]}
+      unit_5: {members: [parent_5, grown_child_5, child_5]}
+    tax_units:
+      tax_unit: {members: [parent_1, other_parent_1, grown_child_1, child_1]}
+      tax_unit_2: {members: [parent_2, other_parent_2, grown_child_2, child_2]}
+      tax_unit_3: {members: [parent_3, other_parent_3, grown_child_3, child_3]}
+      tax_unit_4: {members: [parent_4, other_parent_4, grown_child_4, child_4]}
+      tax_unit_5: {members: [parent_5, grown_child_5, child_5]}
+    households:
+      home: {members: [parent_1, other_parent_1, grown_child_1, child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, other_parent_2, grown_child_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, other_parent_3, grown_child_3, child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, other_parent_4, grown_child_4, child_4], state_code: {2026: DC}}
+      home_5: {members: [parent_5, grown_child_5, child_5], state_code: {2026: DC}}
+  output:
+    # In the third family nothing says if the grown child is a parent, so the parent
+    # on SSI stays in the unit. The fourth family enters it, and the other parent does
+    # not work. In the last one a single parent works, and the model tests the grown
+    # child alone.
+    dc_tanf_meets_work_requirements: [true, true, true, false, false]

@@ -352,9 +352,9 @@
         members: [person1, person2]
         state_code: MN
   output:
-    # Couple-level: SSI couple FBR $1,491 + $200 unearned - $20 disregard = $1,671 countable.
-    # Standard $1,582 - $1,671 = floored at $0. Bug fix: no over-payment from per-spouse floor.
-    mn_msa_person: [0, 0]
+    # The couple's FBR replaces the $200: $1,491 - $20 = $1,471 countable.
+    # ($1,582 - $1,471) / 2 = $55.50 per spouse.
+    mn_msa_person: [55.50, 55.50]
 
 - name: Case 11, asymmetric non-SSI couple — only one spouse has earned income.
   period: 2026-01
@@ -400,7 +400,7 @@
     # Couple supplement = max($1,582 - $457.50, 0) = $1,124.50, split 50/50 = $562.25 per spouse.
     mn_msa_person: [562.25, 562.25]
 
-- name: Case 12, SSI-track recipient with extra unearned income reduces supplement.
+- name: Case 12, SSI-track recipient with extra unearned income keeps the supplement.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -428,8 +428,8 @@
         members: [person1]
         state_code: MN
   output:
-    # Standard $1,055 - max($994 + $200 - $20, 0) = $1,055 - $1,174 = floored at $0.
-    mn_msa_person: 0
+    # The FBR replaces the $200: $1,055 - ($994 - $20) = $81.
+    mn_msa_person: 81
 
 - name: Case 13, negative self-employment does not inflate the supplement.
   period: 2026-01
@@ -491,9 +491,9 @@
         members: [person1]
         state_code: MN
   output:
-    # FLA-D carve-out: disregard = 0 (no $20). Countable = $30 FBR + $100 unearned = $130.
-    # Standard $132 - $130 = $2 state supplement.
-    mn_msa_person: 2
+    # FLA-D carve-out: disregard = 0 (no $20). The $30 FBR replaces the $100.
+    # Standard $132 - $30 = $102 state supplement.
+    mn_msa_person: 102
 
 - name: Case 15, special needs are reduced by income above the basic standard.
   period: 2026-01
@@ -641,3 +641,59 @@
     # Standard $1,055 - countable ($1,000 - $20 general) = $75, as in Case 2.
     # Counting the interest would give $58.33.
     mn_msa_person: 75
+
+- name: A pre-1994 couple living alone receives the grandfathered supplement.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 800
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+        ssi_claim_is_joint: true
+        ssi: 745.50
+      person2:
+        age: 68
+        ssi_countable_resources: 800
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+        ssi_claim_is_joint: true
+        ssi: 745.50
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # Both spouses meet the pre-1994 receipt and eligibility continuity rule.
+    # $1,597 - (2 × $745.50 - $20) = $126, or $63 per spouse.
+    mn_msa_assistance_standard: [1_597, 1_597]
+    mn_msa_net_income_eligible: [true, true]
+    mn_msa_person: [63, 63]
+    mn_msa: 126
+
+- name: Social Security does not reduce the grandfathered community SSI supplement
+  period: 2026-01
+  input:
+    people:
+      a:
+        age: 72
+        ssi_claim_is_joint: true
+        ssi: 655.50
+        social_security: 2400
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+      b:
+        age: 70
+        ssi_claim_is_joint: true
+        ssi: 655.50
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MN}
+  output:
+    # § 256D.435 subds. 1 and 5. ($1,597 - ($1,491 - $20)) / 2 = $63.
+    mn_msa_net_income_eligible: [true, true]
+    mn_msa_person: [63, 63]
+    mn_msa: 126

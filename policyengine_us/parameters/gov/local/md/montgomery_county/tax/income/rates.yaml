@@ -1,0 +1,33 @@
+description: Montgomery County, Maryland taxes Maryland taxable income at these marginal rates, regardless of filing status.
+metadata:
+  type: marginal_rate
+  threshold_unit: currency-USD
+  rate_unit: /1
+  period: year
+  label: Montgomery County income tax rates
+  reference:
+    - title: Montgomery County Council Resolution 20-1121 (adopted May 13, 2026), action 1
+      href: https://apps.montgomerycountymd.gov/ccllims/DownloadFilePage?FileName=12808_1_26787_Resolution_20-1121_Adopted_20260513.pdf#page=2
+    - title: Maryland Department of Legislative Services, local income tax rates by county
+      href: https://dls.maryland.gov/pubs/prod/NoPblTabPDF/CountyTaxRates.pdf#page=2
+    - title: Maryland Department of Legislative Services, Issue Papers for the 2027 Legislative Session
+      href: https://dls.maryland.gov/pubs/prod/RecurRpt/Issue_papers_2027_Legislative_Session.pdf#page=185
+# The rates are zero through 2026, while the county's flat rate in
+# gov.local.md.flat_rate applies. Once any rate here is nonzero, this schedule
+# replaces the flat rate. The zeros are explicit because a bracket's first value also applies to earlier dates.
+brackets:
+  - threshold:
+      2021-01-01: 0
+    rate:
+      2021-01-01: 0
+      2027-01-01: 0.027
+  - threshold:
+      2021-01-01: 50_000
+    rate:
+      2021-01-01: 0
+      2027-01-01: 0.03
+  - threshold:
+      2021-01-01: 150_000
+    rate:
+      2021-01-01: 0
+      2027-01-01: 0.033

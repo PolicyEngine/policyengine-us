@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md._md_county_str import md_county_str
 
 
 class MDCCSRegion(Enum):
@@ -25,7 +26,7 @@ class md_ccs_region(Variable):
     reference = "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.11"
 
     def formula(household, period, parameters):
-        county = household("county_str", period)
+        county = md_county_str(household, period)
         p = parameters(period).gov.states.md.msde.ccs.payment
         is_region_u = np.isin(county, p.region_u_counties)
         is_region_v = np.isin(county, p.region_v_counties)

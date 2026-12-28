@@ -5,17 +5,22 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
 
 
 class hi_ui_monetarily_eligible(Variable):
-    """Hawaii UI monetary eligibility under HRS § 383-29(a)(5): base-period
+    documentation = """
+    Hawaii UI monetary eligibility under HRS § 383-29(a)(5): base-period
     wages of at least 26 times the weekly benefit amount as HRS § 383-22(b)
     determines it, and wages in at least two base-period quarters. That
     weekly benefit amount is one twenty-first of high-quarter wages, raised
     to the next whole dollar, at least $5 and at most the annual maximum.
 
-    HAR § 12-5-1 directs this test to use one twenty-first of high-quarter
-    wages before rounding to a whole dollar. The code follows the statute
-    until PolicyEngine rules on the regulation; the open candidate
-    us-hi:ui-qualifying-wages-unrounded-wba in source_conflicts/candidates.yaml
-    records both readings.
+    A claimant with an earlier benefit year must also meet the same
+    paragraph's test of wages paid for work since that year began
+    (hi_ui_meets_requalifying_test). A claimant who fails any of these tests
+    is paid nothing.
+
+    HAR § 12-5-1 directs the § 383-29(a)(5) tests to use one twenty-first of
+    high-quarter wages before rounding to a whole dollar. The model uses the
+    statute's whole-dollar amount in both the 26-times test and the test for a
+    later benefit year. Whether the regulation governs is an open question.
 
     The formula also rejects wage inputs that no real four-quarter base period
     could produce: base-period wages, high-quarter wages and the number of
@@ -33,6 +38,8 @@ class hi_ui_monetarily_eligible(Variable):
     reference = (
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm",
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0022.htm",
+        # HAR § 12-5-1: weekly benefit amount
+        "https://labor.hawaii.gov/ui/files/2013/01/AdminRuleCh5-Title12.pdf#page=7",
     )
 
     def formula(person, period, parameters):
@@ -42,7 +49,6 @@ class hi_ui_monetarily_eligible(Variable):
         weekly_benefit_amount = person("hi_ui_weekly_benefit_amount", period)
         base_period_wages = person("hi_ui_base_period_wages", period)
         quarters_with_wages = person("hi_ui_quarters_with_wages", period)
-        # Candidate: us-hi:ui-qualifying-wages-unrounded-wba
         meets_wages_test = base_period_wages >= p.wba_multiple * weekly_benefit_amount
         meets_quarters_test = quarters_with_wages >= p.min_quarters_with_wages
         wage_record_fits = ui_wage_record_fits(
@@ -50,4 +56,10 @@ class hi_ui_monetarily_eligible(Variable):
             person("hi_ui_high_quarter_wages", period),
             quarters_with_wages=quarters_with_wages,
         )
-        return wage_record_fits & (meets_wages_test & meets_quarters_test)
+        meets_requalifying_test = person("hi_ui_meets_requalifying_test", period)
+        return (
+            wage_record_fits
+            & meets_wages_test
+            & meets_quarters_test
+            & meets_requalifying_test
+        )

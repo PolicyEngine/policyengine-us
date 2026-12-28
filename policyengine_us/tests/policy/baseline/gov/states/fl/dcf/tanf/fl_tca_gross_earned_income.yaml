@@ -1,0 +1,157 @@
+- name: A teen entered as the payee keeps their wages
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 18}
+        own_children_in_household: {2026: 1}
+        fl_tca_is_full_time_high_school_student: true
+        fl_tca_is_payee: true
+        employment_income_before_lsr: {2026: 4_200}
+        pre_subsidy_rent: {2026: 12_000}
+      infant: {age: {2026: 0}}
+    spm_units:
+      family: {members: [parent, infant]}
+    households:
+      home: {members: [parent, infant], state_code: {2026: FL}}
+  output:
+    # The payee's $4,200 / 12 = $350 counts. $350 - $90 = $260 > $241.
+    fl_tca_gross_earned_income: [350, 0]
+    fl_tca_200_and_half_disregard_eligible: false
+    fl_tca_countable_income: 260
+    fl_tca: 0
+
+- name: A middle school student entered as outside high school counts wages
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      student:
+        age: {2026: 13}
+        is_in_secondary_school: {2026: true} # Middle school.
+        is_full_time_student: {2026: true}
+        fl_tca_is_full_time_high_school_student: false
+        tanf_gross_earned_income: 100
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: FL}}
+  output:
+    # The student attends middle school, so all $100 counts.
+    fl_tca_gross_earned_income: [0, 100]
+
+- name: A relative payee counts wages and a teen parent who is not the payee excludes wages
+  period: 2026-04
+  input:
+    people:
+      relative_payee:
+        age: {2026: 19}
+        fl_tca_is_full_time_high_school_student: true
+        fl_tca_is_payee: true
+        tanf_gross_earned_income: 300
+      teen_parent:
+        age: {2026: 17}
+        own_children_in_household: {2026: 1}
+        fl_tca_is_full_time_high_school_student: true
+        fl_tca_is_payee: false
+        tanf_gross_earned_income: 250
+      infant: {age: {2026: 0}}
+    spm_units:
+      family: {members: [relative_payee, teen_parent, infant]}
+    households:
+      home: {members: [relative_payee, teen_parent, infant], state_code: {2026: FL}}
+  output:
+    # All $300 of the payee's wages count. All $250 of the student's wages are excluded.
+    fl_tca_gross_earned_income: [300, 0, 0]
+
+- name: A birthday and a move to part-time attendance change the monthly exclusion
+  period: 2026-08
+  input:
+    people:
+      turns_twenty:
+        age: {2026: 19}
+        monthly_age: {2026-08: 19, 2026-09: 20}
+        fl_tca_is_full_time_high_school_student: {2026-08: true, 2026-09: true}
+        tanf_gross_earned_income: {2026-08: 600, 2026-09: 600}
+        fl_tca_is_payee: {2026-08: false, 2026-09: false}
+      changes_attendance:
+        age: {2026: 16}
+        monthly_age: {2026-08: 16, 2026-09: 16}
+        is_in_secondary_school: {2026: true}
+        fl_tca_is_full_time_high_school_student: {2026-08: true, 2026-09: false}
+        tanf_gross_earned_income: {2026-08: 600, 2026-09: 600}
+        fl_tca_is_payee: {2026-08: false, 2026-09: false}
+    households:
+      home: {members: [turns_twenty, changes_attendance], state_code: {2026: FL}}
+  output:
+    # Each earns $600 in both months. Both exclude all $600 in August.
+    # In September one is 20 and the other is part-time, so each counts $600.
+    fl_tca_gross_earned_income: {2026-08: [0, 0], 2026-09: [600, 600]}
+
+- name: The yearly school inputs establish full-time high school attendance
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, pre_subsidy_rent: {2026: 12_000}}
+      student:
+        age: {2026: 17}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 48_000}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: FL}}
+  output:
+    # All $48,000 / 12 = $4,000 is excluded, so the grant is $241 - $0.
+    fl_tca_gross_income: 0
+    fl_tca_countable_income: 0
+    fl_tca: 241
+
+- name: A teen parent included as a child is not the payee
+  period: 2026-04
+  input:
+    people:
+      teen:
+        age: {2026: 18}
+        own_children_in_household: {2026: 1}
+        fl_tca_is_full_time_high_school_student: true
+        tanf_gross_earned_income: 350
+      infant: {age: {2026: 0}}
+      grandparent:
+        age: {2026: 45}
+        own_children_in_household: {2026: 1}
+        pre_subsidy_rent: {2026: 12_000}
+        tanf_gross_earned_income: 100
+    spm_units:
+      family: {members: [teen, infant, grandparent]}
+    households:
+      home: {members: [teen, infant, grandparent], state_code: {2026: FL}}
+  output:
+    # The 18-year-old attends high school full time, so a payee is paid for
+    # them. The teen's $350 is excluded and the payee's $100 counts.
+    fl_tca_is_payee: [false, false, true]
+    fl_tca_gross_earned_income: [0, 0, 100]
+    # $100 - $90 = $10, below $303, so the whole $200 disregard applies.
+    fl_tca: 303
+
+- name: A student parent who lives alone with a baby is the payee
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 18}
+        own_children_in_household: {2026: 1}
+        fl_tca_is_full_time_high_school_student: true
+        tanf_gross_earned_income: 350
+        pre_subsidy_rent: {2026: 12_000}
+      infant: {age: {2026: 0}}
+    spm_units:
+      family: {members: [parent, infant]}
+    households:
+      home: {members: [parent, infant], state_code: {2026: FL}}
+  output:
+    # Nobody else can be paid for them. $350 - $90 = $260 is above $241.
+    fl_tca_is_payee: [true, false]
+    fl_tca_gross_earned_income: [350, 0]
+    fl_tca: 0

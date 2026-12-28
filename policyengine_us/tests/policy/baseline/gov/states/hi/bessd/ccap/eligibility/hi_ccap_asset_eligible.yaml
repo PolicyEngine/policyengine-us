@@ -1,0 +1,145 @@
+- name: Hawaii compares cents without rounding up to the federal ceiling
+  period: 2026
+  input:
+    people:
+      a: {}
+      b: {}
+      c: {}
+      d: {}
+      e: {}
+      f: {}
+    spm_units:
+      a: {members: [a], spm_unit_assets: 999999.97}
+      b: {members: [b], spm_unit_assets: 999999.98}
+      c: {members: [c], spm_unit_assets: 999999.99}
+      d: {members: [d], spm_unit_assets: 1000000}
+      e: {members: [e], spm_unit_assets: 1000000.01}
+      f: {members: [f], spm_unit_assets: -1}
+    households:
+      a: {members: [a], state_code: HI}
+      b: {members: [b], state_code: HI}
+      c: {members: [c], state_code: HI}
+      d: {members: [d], state_code: HI}
+      e: {members: [e], state_code: HI}
+      f: {members: [f], state_code: HI}
+  output:
+    # HAR 17-798.3-9(b)(2) excludes equality. Differences in cents
+    # from $1 million are -3, -2, -1, 0, +1 and -100,000,100.
+    hi_ccap_asset_eligible: {2026-10: [true, true, true, false, false, true]}
+    is_ccdf_asset_eligible: [true, true, true, true, false, true]
+
+- name: Hawaii counts each SPM unit once within the same household
+  period: 2026
+  input:
+    people:
+      parent: {}
+      child: {}
+      relative: {}
+    spm_units:
+      family: {members: [parent, child], spm_unit_assets: 600000}
+      other: {members: [relative], spm_unit_assets: 400000}
+    households:
+      home: {members: [parent, child, relative], state_code: HI}
+  output:
+    # $600,000 + $400,000 = $1 million, so both fail the strict test.
+    hi_ccap_asset_eligible: {2026-10: [false, false]}
+
+- name: The caller supplies net household assets after Hawaii exclusions
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_assets: 1300000
+    home_equity: 350000
+    household_vehicles_equity: 50000
+    hi_ccap_countable_assets: 900000
+    is_ccdf_asset_eligible: true
+  output:
+    # HAR 17-798.3-2 and -9: $1,300,000 net less $350,000 in the
+    # usual home and $50,000 in one vehicle = $900,000 < $1 million.
+    hi_ccap_asset_eligible: {2026-10: true}
+
+- name: An independent federal denial disqualifies the applicant
+  period: 2026
+  input:
+    state_code: HI
+    spm_unit_assets: 800000
+    is_ccdf_asset_eligible: false
+  output:
+    # $800,000 < $1 million, but 45 CFR 98.20(a)(2)(ii) still applies.
+    hi_ccap_asset_eligible: {2026-10: false}
+
+- name: The determination day controls the August 2021 transition
+  period: 2021-08
+  input:
+    people:
+      before: {}
+      effective: {}
+      after: {}
+    spm_units:
+      before:
+        members: [before]
+        hi_ccap_eligibility_determination_date: "2021-08-05"
+        spm_unit_assets: {2021: 1000000}
+      effective:
+        members: [effective]
+        hi_ccap_eligibility_determination_date: "2021-08-06"
+        spm_unit_assets: {2021: 1000000}
+      after:
+        members: [after]
+        hi_ccap_eligibility_determination_date: "2021-08-07"
+        spm_unit_assets: {2021: 1000000}
+    households:
+      before: {members: [before], state_code: {2021: HI}}
+      effective: {members: [effective], state_code: {2021: HI}}
+      after: {members: [after], state_code: {2021: HI}}
+  output:
+    # $1 million <= the federal ceiling on Aug 5. Equality fails
+    # HAR 17-798.3-9(b)(2) from Aug 6 onward.
+    hi_ccap_asset_eligible: [true, false, false]
+
+- name: A certification carries its asset assessment across January
+  period: 2026
+  input:
+    state_code: {2025: HI, 2026: HI}
+    spm_unit_assets: {2025: 999999, 2026: 1000000}
+    hi_ccap_eligibility_determination_date:
+      2026-01: "2025-10-01"
+      2026-02: "2026-02-01"
+  output:
+    # 45 CFR 98.20(b)(4): $999,999 < $1 million at certification.
+    # The new $1 million balance fails only at redetermination.
+    hi_ccap_asset_eligible: {2026-01: true, 2026-02: false}
+
+- name: Only the household with a confirmed Hawaii emergency waiver passes
+  period: 2021
+  input:
+    people:
+      covered: {}
+      ordinary: {}
+      denied: {}
+    spm_units:
+      covered:
+        members: [covered]
+        spm_unit_assets: &balances {2021: 1000000, 2022: 1000000, 2023: 1000000}
+        is_ccdf_asset_eligible: &federal {2021: true, 2022: true, 2023: true}
+        hi_ccap_asset_test_waived: &waivers {2021-09: true, 2022-05: true, 2023-10: true}
+      ordinary:
+        members: [ordinary]
+        spm_unit_assets: *balances
+        is_ccdf_asset_eligible: *federal
+      denied:
+        members: [denied]
+        spm_unit_assets: *balances
+        hi_ccap_asset_test_waived: *waivers
+        is_ccdf_asset_eligible: {2021: false, 2022: false, 2023: false}
+    households:
+      covered: {members: [covered], state_code: &states {2021: HI, 2022: HI, 2023: HI}}
+      ordinary: {members: [ordinary], state_code: *states}
+      denied: {members: [denied], state_code: *states}
+  output:
+    # $1 million passes the inclusive federal test but fails Hawaii's
+    # strict test unless waived. A federal denial still controls.
+    hi_ccap_asset_eligible:
+      2021-09: [true, false, false]
+      2022-05: [true, false, false]
+      2023-10: [true, false, false]
