@@ -24,6 +24,9 @@ from policyengine_us.tools.parameters import (
     backdate_parameters,
 )
 from policyengine_us.reforms import create_structural_reforms_from_parameters
+from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+    PRE_RESPONSE_INPUTS,
+)
 from policyengine_core.parameters.operations.homogenize_parameters import (
     homogenize_parameter_structures,
 )
@@ -348,6 +351,29 @@ def _backfill_state_code_from_str(simulation):
         state_code_str.delete_arrays(known_period)
 
 
+def _list_moved_inputs(simulation):
+    """Update ``input_variables`` after inputs moved to other variables.
+
+    Core lists the inputs before ``Simulation`` moves earnings, hours and gains
+    to their variables before responses, and ``state_code_str`` to
+    ``state_code``. Formulas that recalculate in a branch, such as
+    ``marginal_tax_rate``, delete every variable that is not listed. With the
+    first list they deleted the household's earnings.
+    """
+    moved = {**PRE_RESPONSE_INPUTS, "state_code_str": "state_code"}
+
+    def stores_values(variable):
+        return len(simulation.get_holder(variable).get_known_periods()) > 0
+
+    emptied = {variable for variable in moved if not stores_values(variable)}
+    listed = [name for name in simulation.input_variables if name not in emptied]
+    simulation.input_variables = listed + [
+        variable
+        for variable in moved.values()
+        if variable not in listed and stores_values(variable)
+    ]
+
+
 class Simulation(SPMSimulationMixin, CoreSimulation):
     """
     A simulation of the tax-benefit system for the United States,
@@ -425,6 +451,7 @@ class Simulation(SPMSimulationMixin, CoreSimulation):
 
         # Geography backfill: state_code_str-only input -> state_code enum.
         _backfill_state_code_from_str(self)
+        _list_moved_inputs(self)
 
 
 def _download_or_explain(dataset_str, download):
