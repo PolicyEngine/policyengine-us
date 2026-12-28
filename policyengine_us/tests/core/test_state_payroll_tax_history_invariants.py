@@ -1,4 +1,4 @@
-"""Invariants for the 2018-2027 histories of state employee payroll taxes.
+"""Invariants for the 2015-2027 histories of state employee payroll taxes.
 
 The tables below copy the rates and wage bases that state agencies published,
 from the sources cited in each parameter file, so these tests compare the
@@ -12,10 +12,8 @@ Two tests read the stored parameters without a simulation:
    date: Connecticut Paid Leave (January 2021), Massachusetts PFML (October
    2019), New York Paid Family Leave (January 2018), the Oregon statewide
    transit tax (July 2018) and the Vermont Child Care Contribution (July 2024).
-   New Jersey's TDI and FLI and Rhode Island's TDI predate 2018. The model does
-   not encode their earlier years, so 2015-2017 read the 2018 value, an
-   intended approximation that this test pins. The New York weekly wage cap
-   applies only during 2018.
+   New Jersey's TDI and FLI and Rhode Island's TDI use each year's rates
+   and wage bases from 2015. The New York weekly wage cap applies only in 2018.
 2. Dates: every stored value of a parameter that an annual rate averages
    by quarter begins a calendar quarter. Those rates read only the four quarter
    starts, so this keeps them equal to the average of all twelve months.
@@ -88,6 +86,9 @@ MA_2027_EMPLOYEE_SHARES = (0.4, 1)
 # New Jersey Department of Labor and Workforce Development, employer rate
 # information: worker TDI rate, worker FLI rate, TDI and FLI worker wage base.
 NJ_WORKER = {
+    2015: (0.0025, 0.0009, 32_000),
+    2016: (0.002, 0.0008, 32_600),
+    2017: (0.0024, 0.001, 33_500),
     2018: (0.0019, 0.0009, 33_700),
     2019: (0.0017, 0.0008, 34_400),
     2020: (0.0026, 0.0016, 134_900),
@@ -124,6 +125,9 @@ OR_TRANSIT_RATE, OR_TRANSIT_START = 0.001, (2018, 7)
 # Rhode Island TDI, Division of Taxation advisories and Department of Labor and
 # Training quick references: employee rate and taxable wage base.
 RI_TDI = {
+    2015: (0.012, 64_200),
+    2016: (0.012, 66_300),
+    2017: (0.012, 68_100),
     2018: (0.011, 69_300),
     2019: (0.011, 71_000),
     2020: (0.013, 72_300),
@@ -160,11 +164,6 @@ def _ma_rates(year_month):
 
 def _from(start, year_month, rate):
     return rate if year_month >= start else 0
-
-
-def _carried_back(table, year):
-    # Years before 2018 are not encoded; the model carries 2018 back to 2015.
-    return table[max(year, 2018)]
 
 
 def _monthly(year, rate_in_month):
@@ -299,7 +298,7 @@ def test_stored_histories_match_published_tables_in_every_month():
         assert vt.employer_rate(instant) == _from(
             VT_START, year_month, VT_EMPLOYER_RATE
         )
-        ri_rate, ri_base = _carried_back(RI_TDI, year)
+        ri_rate, ri_base = RI_TDI[year]
         assert ri.employee_rate(instant) == ri_rate
         assert ri.taxable_wage_base(instant) == ri_base
     for year, month, instant in _instants(MA_LAST_YEAR):
@@ -316,7 +315,7 @@ def test_stored_histories_match_published_tables_in_every_month():
             assert ma.medical_employee_share(instant) == medical_share
             assert ma.employer_headcount_threshold(instant) == MA_EMPLOYER_THRESHOLD
     for year, month, instant in _instants(2027):
-        tdi, fli, base = _carried_back(NJ_WORKER, year)
+        tdi, fli, base = NJ_WORKER[year]
         assert nj.temporary_disability_insurance.employee_rate(instant) == tdi
         assert nj.family_leave_insurance.employee_rate(instant) == fli
         assert nj.temporary_disability_insurance.taxable_wage_base(instant) == base
