@@ -1,3 +1,11 @@
+## [2.289.1] - 2026-12-28
+
+### Fixed
+
+- Correct North Dakota TANF grants when each spouse reports children from a previous relationship and when a parent ID names an entered stepparent. In 2026, a couple with one child each and no income gains $14,100 a year. Without parent IDs, a shared child and a niece or foster child can give the same counts. That household also moves from $0 to $14,100 instead of the $4,392 due. Enter parent IDs to distinguish them.
+- Colorado child care assistance can again be calculated for a child in January to September of 2012 and 2013 and after a review entered for a month before 2015, and children from Compact of Free Association states qualify from April 2024. Savings of exactly the limit pass again next to a member on SSI in the cash aid of Missouri, North Carolina and Washington, and across several accounts in Ohio child care aid.
+
+
 ## [2.289.0] - 2026-12-28
 
 ### Added
