@@ -1,0 +1,12 @@
+description: South Dakota requires full-time secondary students to be younger than this age to qualify as dependent children under the Temporary Assistance for Needy Families program.
+
+values:
+  1997-09-01: 19
+
+metadata:
+  unit: year
+  period: year
+  label: South Dakota TANF full-time secondary student age limit
+  reference:
+    - title: ARSD 67:10:01:01(5) - Definition of dependent child, effective August 31, 1997
+      href: https://sdlegislature.gov/api/Rules/67%3A10%3A01%3A01.html

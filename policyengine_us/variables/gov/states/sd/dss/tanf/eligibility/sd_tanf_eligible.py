@@ -9,7 +9,12 @@ class sd_tanf_eligible(Variable):
     documentation = (
         "South Dakota requires a dependent child. The model checks age and "
         "full-time secondary enrollment, but does not test for lack of parental "
-        "support or parental unemployment."
+        "support or parental unemployment. "
+        "The model assumes full-time school attendance for ages 5 through 17. "
+        "For an 18-year-old in a program requiring full-time secondary school, "
+        "enter both is_in_secondary_school and is_full_time_student. Enter "
+        "is_full_time_student for each person because once supplied for anyone, "
+        "it defaults to false for everyone without an entry."
     )
     reference = (
         "https://sdlegislature.gov/api/Statutes/28-7A-2.html",
@@ -21,7 +26,7 @@ class sd_tanf_eligible(Variable):
     defined_for = StateCode.SD
 
     def formula_1997_09_01(spm_unit, period, parameters):
-        p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        p = parameters(period).gov.states.sd.dss.tanf.eligibility.age_limit
         year = period.this_year
         person = spm_unit.members
         age = person("age", year)

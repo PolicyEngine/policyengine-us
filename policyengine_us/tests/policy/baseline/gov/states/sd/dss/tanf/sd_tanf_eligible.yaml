@@ -1,0 +1,175 @@
+# ARSD 67:10:01:01(5). Isolate age eligibility with a $500 monthly standard
+# and zero countable income. The 2026 independent rate is 6 * (564 + 601).
+- name: Case 1, Child aged 8 in 1997-09.
+  period: 1997-09
+  input:
+    people:
+      adult:
+        age: {1997: 30}
+      child:
+        age: {1997: 8}
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [adult, child]
+        state_code: {1997: SD}
+  output:
+    sd_tanf: 500
+
+- name: Case 2, Child aged 8 in 2009-12.
+  period: 2009-12
+  input:
+    people:
+      adult:
+        age: {2009: 30}
+      child:
+        age: {2009: 8}
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [adult, child]
+        state_code: {2009: SD}
+  output:
+    sd_tanf: 500
+
+- name: Case 3, Child aged 8 in 2010-06.
+  period: 2010-06
+  input:
+    people:
+      adult:
+        age: {2010: 30}
+      child:
+        age: {2010: 8}
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [adult, child]
+        state_code: {2010: SD}
+  output:
+    sd_tanf: 500
+
+- name: Case 4, Child aged 8 in 2010-07.
+  period: 2010-07
+  input:
+    people:
+      adult:
+        age: {2010: 30}
+      child:
+        age: {2010: 8}
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [adult, child]
+        state_code: {2010: SD}
+  output:
+    sd_tanf: 500
+
+- name: Case 5, Child aged 18 in 2009-12.
+  period: 2009-12
+  input:
+    people:
+      adult:
+        age: {2009: 30}
+      child:
+        age: {2009: 18}
+        is_in_secondary_school: {2009: true}
+        is_full_time_student: {2009: true}
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [adult, child]
+        state_code: {2009: SD}
+  output:
+    sd_tanf: 500
+
+- name: Case 6, Child aged 19 in 2009-12.
+  period: 2009-12
+  input:
+    people:
+      adult:
+        age: {2009: 30}
+      child:
+        age: {2009: 19}
+        is_in_secondary_school: {2009: true}
+        is_full_time_student: {2009: true}
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [adult, child]
+        state_code: {2009: SD}
+  output:
+    sd_tanf: 0
+
+- name: Case 7, No property.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+  output:
+    sd_tanf: 6990
+
+- name: Case 8, Full-time secondary pupil aged 18.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+  output:
+    sd_tanf: 6990
