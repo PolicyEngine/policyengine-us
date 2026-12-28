@@ -899,6 +899,8 @@ FEDERAL_GAPS = {
     "medicare_part_b_premium": "Part B premium: energy aid in 28 states, WA exemption",
     "is_adult_for_medicaid": "Medicaid adult test: MS HMW other coverage",
     "is_medicaid_eligible": "Medicaid test: CA CCHIP, CO CHP+",
+    # The category reads the work requirement, which reads Medicare eligibility.
+    "medicaid_category": "Medicaid category: AR, CT, IL, MI and MT programs",
     # These choose the Medicaid cost group that prices coverage. Under 65, reported
     # Social Security disability benefits put a person in the disabled group.
     "medicaid_cost_group": "Cost group: OR Healthier Oregon, WA Apple Health costs",

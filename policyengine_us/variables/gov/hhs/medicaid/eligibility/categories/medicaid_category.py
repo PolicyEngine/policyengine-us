@@ -94,7 +94,9 @@ class medicaid_category(Variable):
         }
         # Work requirements are normally applied after category selection.
         # Preserve optional coverage when the adult work test fails, without
-        # moving adult-only applicants into another optional pathway.
+        # moving adult-only applicants into another optional pathway. A state
+        # looks for "any other basis for eligibility" before it denies or
+        # disenrolls (42 U.S.C. 1396a(xx)(6)(A)(iii)(I)).
         adult = "is_adult_for_medicaid"
         young = "is_young_adult_for_medicaid"
         if adult in eligible and young in eligible:
