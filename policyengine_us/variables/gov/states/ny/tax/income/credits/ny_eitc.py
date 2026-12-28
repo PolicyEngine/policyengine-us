@@ -44,7 +44,8 @@ def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
         election_year = parameters(period).gov.irs.credits.eitc.election_year
         current = tax_unit("eitc_earned_income", period)
         prior = election_earnings(tax_unit, period, election_year)
-        # Entered earnings for this year stand, whichever year they are from.
+        # An entry for this year decides here. The credit below still takes 2019
+        # earnings that exceed this year's plus the addition.
         kept = np.zeros(tax_unit.count, dtype=bool)
         if has_input_for_period(simulation, "eitc_earned_income", period):
             kept = current > 0
