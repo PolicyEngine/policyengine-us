@@ -22,9 +22,8 @@ class me_ccap_countable_income(Variable):
         annual_total = np.zeros(spm_unit.members.count, dtype=np.float64)
         monthly_total = np.zeros_like(annual_total)
         for source in sources:
-            annual = (
-                spm_unit.members.entity.get_variable(source).definition_period == YEAR
-            )
+            # SSI is the only monthly source. All others are yearly.
+            annual = source != "ssi"
             values = spm_unit.members(source, period.this_year if annual else period)
             amounts = values.astype(np.float64)
             if values.dtype == np.float32:
