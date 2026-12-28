@@ -38,7 +38,10 @@ class ne_child_care_subsidy(Variable):
 
         provider = person("ne_child_care_subsidy_provider_type", period)
         in_home = provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
-        out_of_home = spm_unit.sum(cap(charge, state_maximum) * ~in_home)
+        out_of_home_charge = charge
+        if p.provider_rate_model_in_effect:
+            out_of_home_charge = cap(charge, state_maximum)
+        out_of_home = spm_unit.sum(out_of_home_charge * ~in_home)
         # One in-home provider serves the family (392 NAC 4-003(C)), so the
         # charges for all the children share one maximum.
         # Even a child with free care shares the provider maximum.
