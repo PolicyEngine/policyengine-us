@@ -106,3 +106,224 @@
   output:
     # $34.55 × 365 / 12 - $1,023.40 rounds to $27, plus $0.
     mo_ssp: 27
+
+- name: Individual at $999.99 in 2018-06
+  period: 2018-06
+  input:
+    state_code: {2018: MO}
+    age: {2018: 71}
+    social_security: {2018: 12000}
+    ssi_countable_resources: {2018: 999.99}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    # At the inclusive limit, min($200, $156) + $50 = $206.
+    mo_ssp: 206
+
+- name: Individual one cent above $999.99 in 2018-06
+  period: 2018-06
+  input:
+    state_code: {2018: MO}
+    age: {2018: 71}
+    social_security: {2018: 12000}
+    ssi_countable_resources: {2018: 1000.00}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    # Resources exceed $999.99 by $0.01, so no grant.
+    mo_ssp: 0
+
+- name: Individual at $3000 in 2018-07
+  period: 2018-07
+  input:
+    state_code: {2018: MO}
+    age: {2018: 71}
+    social_security: {2018: 12000}
+    ssi_countable_resources: {2018: 3000.00}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    # At the inclusive limit, min($200, $156) + $50 = $206.
+    mo_ssp: 206
+
+- name: Individual one cent above $3000 in 2018-07
+  period: 2018-07
+  input:
+    state_code: {2018: MO}
+    age: {2018: 71}
+    social_security: {2018: 12000}
+    ssi_countable_resources: {2018: 3000.01}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    # Resources exceed $3000 by $0.01, so no grant.
+    mo_ssp: 0
+
+- name: Individual at $5035 in 2021-07
+  period: 2021-07
+  input:
+    state_code: {2021: MO}
+    age: {2021: 71}
+    social_security: {2021: 12000}
+    ssi_countable_resources: {2021: 5035.00}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    # At the inclusive limit, min($200, $156) + $50 = $206.
+    mo_ssp: 206
+
+- name: Individual one cent above $5035 in 2021-07
+  period: 2021-07
+  input:
+    state_code: {2021: MO}
+    age: {2021: 71}
+    social_security: {2021: 12000}
+    ssi_countable_resources: {2021: 5035.01}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    # Resources exceed $5035 by $0.01, so no grant.
+    mo_ssp: 0
+
+- name: Individual at $5726 in 2024-06
+  period: 2024-06
+  input:
+    state_code: {2024: MO}
+    age: {2024: 71}
+    social_security: {2024: 12000}
+    ssi_countable_resources: {2024: 5726.00}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    # At the inclusive limit, min($200, $156) + $50 = $206.
+    mo_ssp: 206
+
+- name: Individual one cent above $5726 in 2024-06
+  period: 2024-06
+  input:
+    state_code: {2024: MO}
+    age: {2024: 71}
+    social_security: {2024: 12000}
+    ssi_countable_resources: {2024: 5726.01}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    # Resources exceed $5726 by $0.01, so no grant.
+    mo_ssp: 0
+
+- name: Couple at $10070 in 2021-07
+  period: 2021-07
+  input:
+    people:
+      resident:
+        age: {2021: 71}
+        social_security: {2021: 12000}
+        ssi_countable_resources: {2021: 10070.00}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1200
+      spouse:
+        age: {2021: 70}
+        social_security: {2021: 12000}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: {2021: MO}}
+  output:
+    # At the inclusive limit, min($200, $156) + $50 = $206.
+    mo_ssp: [206, 0]
+
+- name: Couple one cent above $10070 in 2021-07
+  period: 2021-07
+  input:
+    people:
+      resident:
+        age: {2021: 71}
+        social_security: {2021: 12000}
+        ssi_countable_resources: {2021: 10070.01}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1200
+      spouse:
+        age: {2021: 70}
+        social_security: {2021: 12000}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: {2021: MO}}
+  output:
+    # Resources exceed $10070 by $0.01, so no grant.
+    mo_ssp: [0, 0]
+
+- name: Resident with $1500 in 2019
+  period: 2019
+  input:
+    state_code: MO
+    age: 71
+    social_security: 12000
+    mo_ssp_living_arrangement: &facility_2019 {2019-01: RCF_LEVEL_I, 2019-02: RCF_LEVEL_I, 2019-03: RCF_LEVEL_I,
+          2019-04: RCF_LEVEL_I, 2019-05: RCF_LEVEL_I, 2019-06: RCF_LEVEL_I,
+          2019-07: RCF_LEVEL_I, 2019-08: RCF_LEVEL_I, 2019-09: RCF_LEVEL_I,
+          2019-10: RCF_LEVEL_I, 2019-11: RCF_LEVEL_I, 2019-12: RCF_LEVEL_I}
+    mo_snc_facility_base_charge: &rate_2019 {2019-01: 1200, 2019-02: 1200, 2019-03: 1200,
+          2019-04: 1200, 2019-05: 1200, 2019-06: 1200,
+          2019-07: 1200, 2019-08: 1200, 2019-09: 1200,
+          2019-10: 1200, 2019-11: 1200, 2019-12: 1200}
+    ssi_countable_resources: 1500
+  output:
+    # 12 eligible months × (min($200, $156) + $50).
+    mo_ssp: 2472
+
+- name: Resident with $1500 in 2024
+  period: 2024
+  input:
+    state_code: MO
+    age: 71
+    social_security: 12000
+    mo_ssp_living_arrangement: {2024-01: RCF_LEVEL_I, 2024-02: RCF_LEVEL_I, 2024-03: RCF_LEVEL_I,
+          2024-04: RCF_LEVEL_I, 2024-05: RCF_LEVEL_I, 2024-06: RCF_LEVEL_I,
+          2024-07: RCF_LEVEL_I, 2024-08: RCF_LEVEL_I, 2024-09: RCF_LEVEL_I,
+          2024-10: RCF_LEVEL_I, 2024-11: RCF_LEVEL_I, 2024-12: RCF_LEVEL_I}
+    mo_snc_facility_base_charge: {2024-01: 1200, 2024-02: 1200, 2024-03: 1200,
+          2024-04: 1200, 2024-05: 1200, 2024-06: 1200,
+          2024-07: 1200, 2024-08: 1200, 2024-09: 1200,
+          2024-10: 1200, 2024-11: 1200, 2024-12: 1200}
+    ssi_countable_resources: 1500
+  output:
+    # 12 eligible months × (min($200, $156) + $50).
+    mo_ssp: 2472
+
+- name: Resident with $3500 in 2019
+  period: 2019
+  input:
+    state_code: MO
+    age: 71
+    social_security: 12000
+    mo_ssp_living_arrangement: *facility_2019
+    mo_snc_facility_base_charge: *rate_2019
+    ssi_countable_resources: 3500
+  output:
+    # 6 eligible months × (min($200, $156) + $50).
+    mo_ssp: 1236
+
+- name: Resident with $2500 in 2022
+  period: 2022
+  input:
+    state_code: MO
+    age: 50
+    social_security: 0
+    mo_ssp_living_arrangement: {2022-01: RCF_LEVEL_I, 2022-02: RCF_LEVEL_I, 2022-03: RCF_LEVEL_I,
+          2022-04: RCF_LEVEL_I, 2022-05: RCF_LEVEL_I, 2022-06: RCF_LEVEL_I,
+          2022-07: RCF_LEVEL_I, 2022-08: RCF_LEVEL_I, 2022-09: RCF_LEVEL_I,
+          2022-10: RCF_LEVEL_I, 2022-11: RCF_LEVEL_I, 2022-12: RCF_LEVEL_I}
+    mo_snc_facility_base_charge: {2022-01: 1000, 2022-02: 1000, 2022-03: 1000,
+          2022-04: 1000, 2022-05: 1000, 2022-06: 1000,
+          2022-07: 1000, 2022-08: 1000, 2022-09: 1000,
+          2022-10: 1000, 2022-11: 1000, 2022-12: 1000}
+    ssi_countable_resources: 2500
+    is_blind: true
+    ssi: {2022-01: 0, 2022-02: 0, 2022-03: 0,
+          2022-04: 0, 2022-05: 0, 2022-06: 0,
+          2022-07: 0, 2022-08: 0, 2022-09: 0,
+          2022-10: 0, 2022-11: 0, 2022-12: 0}
+  output:
+    # 12 × (max($750, $156) + $50).
+    mo_ssp: 9600
