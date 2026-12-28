@@ -1,0 +1,554 @@
+- name: One parent with one child receives the payroll refund
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, child1]
+    households:
+      home:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 765
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
+
+- name: One parent with two children receives the local earned income credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1530
+    pr_earned_income_credit: 6576
+    household_refundable_state_tax_credits: 6576
+
+- name: Three children reach the Puerto Rico credit maximum
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 25000
+      child1:
+        age: 9
+      child2:
+        age: 8
+      child3:
+        age: 7
+    tax_units:
+      unit:
+        members: [head, child1, child2, child3]
+    households:
+      home:
+        members: [head, child1, child2, child3]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1912.5
+    pr_earned_income_credit: 7774
+    household_refundable_state_tax_credits: 7774
+
+- name: Federal tax limits the refund for a parent earning 45000
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 45000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 2175
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Joint filers with two children begin the local credit phaseout
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30000
+      spouse:
+        age: 38
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, spouse, child1, child2]
+    households:
+      home:
+        members: [head, spouse, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 2295
+    pr_earned_income_credit: 6541.62
+    household_refundable_state_tax_credits: 6541.62
+
+- name: Joint filers with one child have limited unused CTC
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 40000
+      spouse:
+        age: 38
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, spouse, child1]
+    households:
+      home:
+        members: [head, spouse, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1350
+    pr_earned_income_credit: 500.65
+    household_refundable_state_tax_credits: 500.65
+
+- name: Childless residents aged 30 and 22 qualify only for the local credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 12000
+      head_2:
+        age: 22
+        employment_income: 12000
+    tax_units:
+      unit_1:
+        members: [head_1]
+      unit_2:
+        members: [head_2]
+    households:
+      home_1:
+        members: [head_1]
+        state_code: PR
+      home_2:
+        members: [head_2]
+        state_code: PR
+  output:
+    eitc: [0, 0]
+    refundable_ctc: [0, 0]
+    pr_earned_income_credit: [1794, 1794]
+    household_refundable_state_tax_credits: [1794, 1794]
+
+- name: Issue 13539 - parent aged 67 receives both measures of the refund
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, child1]
+    households:
+      home:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 765
+    pr_refundable_ctc: 765
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
+
+- name: One child does not qualify for the payroll route before 2022
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, child1]
+    households:
+      home:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 0
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Full refundability in 2021 for a nine-year-old
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, child1]
+    households:
+      home:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 3000
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Payroll tax exceeds the phase-in on 20000 of taxable federal pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 40000
+      spouse:
+        age: 38
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, spouse, child1, child2]
+        puerto_rico_income: 20000
+    households:
+      home:
+        members: [head, spouse, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 3060
+    ctc_phase_in_relevant_earnings: 2625
+    pr_earned_income_credit: 3103.62
+    household_refundable_state_tax_credits: 3103.62
+
+- name: Payroll route opens before local credit parameters start
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1530
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Local wages a cent below, at and a cent above the federal threshold
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 2499.99
+      child1_1:
+        age: 9
+      head_2:
+        age: 40
+        employment_income: 2500
+      child1_2:
+        age: 9
+      head_3:
+        age: 40
+        employment_income: 2500.01
+      child1_3:
+        age: 9
+    tax_units:
+      unit_1:
+        members: [head_1, child1_1]
+      unit_2:
+        members: [head_2, child1_2]
+      unit_3:
+        members: [head_3, child1_3]
+    households:
+      home_1:
+        members: [head_1, child1_1]
+        state_code: PR
+      home_2:
+        members: [head_2, child1_2]
+        state_code: PR
+      home_3:
+        members: [head_3, child1_3]
+        state_code: PR
+  output:
+    eitc: [0, 0, 0]
+    refundable_ctc: [191.249235, 191.25, 191.250765]
+    pr_earned_income_credit: [849.496602, 849.5, 849.503398]
+    household_refundable_state_tax_credits: [849.496602, 849.5, 849.503398]
+
+- name: Texas and Puerto Rico families in the same calculation
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20000
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 20000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+    tax_units:
+      unit_1:
+        members: [head_1, child1_1, child2_1]
+      unit_2:
+        members: [head_2, child1_2, child2_2]
+    households:
+      home_1:
+        members: [head_1, child1_1, child2_1]
+        state_code: TX
+      home_2:
+        members: [head_2, child1_2, child2_2]
+        state_code: PR
+  output:
+    eitc: [7152, 0]
+    refundable_ctc: [2625, 1530]
+    pr_earned_income_credit: [0, 6576]
+    household_refundable_state_tax_credits: [0, 6576]
+
+- name: Guam and the Virgin Islands retain mirror credits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20000
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 20000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+    tax_units:
+      unit_1:
+        members: [head_1, child1_1, child2_1]
+      unit_2:
+        members: [head_2, child1_2, child2_2]
+    households:
+      home_1:
+        members: [head_1, child1_1, child2_1]
+        state_code: GU
+      home_2:
+        members: [head_2, child1_2, child2_2]
+        state_code: VI
+  output:
+    eitc: [7152, 7152]
+    refundable_ctc: [2625, 2625]
+    pr_earned_income_credit: [0, 0]
+    household_refundable_state_tax_credits: [0, 0]
+
+- name: Military parent retains federal credits only
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+        is_military: true
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 7152
+    refundable_ctc: 2625
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Joint filers earning 90000 have no refund
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 90000
+      spouse:
+        age: 38
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, spouse, child1, child2]
+    households:
+      home:
+        members: [head, spouse, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 0
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+# A blank or zero exemption treats $20,000 as local even for federal workers.
+# With $5 of exempt bank interest, 15% × ($20,000 - $2,500) beats $1,530.
+- name: Local wages and federal pay with zero or positive exempt income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20000
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 20000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+      head_3:
+        age: 40
+        employment_income: 20000
+        taxable_interest_income: 5
+      child1_3:
+        age: 9
+      child2_3:
+        age: 8
+    tax_units:
+      unit_1:
+        members: [head_1, child1_1, child2_1]
+      unit_2:
+        members: [head_2, child1_2, child2_2]
+        puerto_rico_income: 0
+      unit_3:
+        members: [head_3, child1_3, child2_3]
+        puerto_rico_income: 5
+    households:
+      home_1:
+        members: [head_1, child1_1, child2_1]
+        state_code: PR
+      home_2:
+        members: [head_2, child1_2, child2_2]
+        state_code: PR
+      home_3:
+        members: [head_3, child1_3, child2_3]
+        state_code: PR
+  output:
+    eitc: [0, 0, 0]
+    refundable_ctc: [1530, 1530, 2625]
+    ctc_phase_in_relevant_earnings: [0, 0, 2625]
+    pr_earned_income_credit: [6576, 6576, 6576]
+    household_refundable_state_tax_credits: [6576, 6576, 6576]
+
+- name: Puerto Rico credit enters household credits in 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1530
+    pr_earned_income_credit: 6072
+    household_refundable_state_tax_credits: 6072
