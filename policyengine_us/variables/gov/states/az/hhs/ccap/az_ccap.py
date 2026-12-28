@@ -25,7 +25,8 @@ class az_ccap(Variable):
         year = period.this_year
         bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         days = person("childcare_attending_days_per_month", year)
-        unpriced = person("shares_childcare_bill", year) & (days > 0)
+        shares = person("shares_childcare_bill", year)
+        unpriced = shares & (days > 0)
         invoices = 0
         remainder = bill
         if has_input_for_period(
@@ -35,7 +36,9 @@ class az_ccap(Variable):
             # Omitted invoices default to -0.0. An explicit zero means free care.
             omitted = (invoices == 0) & np.signbit(invoices)
             unpriced = unpriced & omitted
-            invoices = max_(invoices, 0)
+            # A parent may repeat the household total. Keep an older
+            # attendee's own charge even when only minors share the bill.
+            invoices = where(shares | (days > 0), max_(invoices, 0), 0)
             remainder = max_(bill - spm_unit.sum(invoices), 0)
         covered = assisted_child & (reimbursement > 0)
         authorized = spm_unit.sum(where(covered, invoices, 0))
