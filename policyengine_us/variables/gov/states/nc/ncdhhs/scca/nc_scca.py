@@ -3,7 +3,6 @@ from policyengine_us.variables.gov.states.nc.ncdhhs.scca._payment import (
     nc_scca_payment_after_fee,
 )
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
-    itemizes_childcare_charges,
     reports_childcare_charge,
 )
 
@@ -29,13 +28,15 @@ class nc_scca(Variable):
         # A bill entered for one child stays with that child. The rest of the
         # family's bill belongs to the other children whose care is covered, in
         # proportion to their rates, so it is paid up to the sum of those rates.
-        # An entered 0 means free care only beside another child's own bill.
-        has_own_bill = reports_childcare_charge(person, year) & spm_unit.project(
-            itemizes_childcare_charges(spm_unit, year)
+        # An entered 0 means free care only beside another child's own bill. A
+        # charge entered for an adult, such as the parent who pays, isn't a bill
+        # for a child.
+        charge = person("pre_subsidy_childcare_expenses", year)
+        reported = reports_childcare_charge(person, year) & (person("age", year) < 18)
+        has_own_bill = reported & spm_unit.project(
+            spm_unit.any(reported & (charge > 0))
         )
-        own_bill = where(
-            has_own_bill, person("pre_subsidy_childcare_expenses", year), 0
-        )
+        own_bill = where(has_own_bill, charge, 0)
         family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         rest = max_(family_bill - spm_unit.sum(own_bill), 0)
         weight = market_rate * (covered & ~has_own_bill)
