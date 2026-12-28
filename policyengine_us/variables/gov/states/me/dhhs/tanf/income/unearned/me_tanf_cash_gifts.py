@@ -14,6 +14,8 @@ class me_tanf_cash_gifts(Variable):
     )
     definition_period = MONTH
     unit = USD
+    # An entry counts in its own month only.
+    calculate_output = calculate_output_add
 
 
 def cash_gift_receipts(person, period):
