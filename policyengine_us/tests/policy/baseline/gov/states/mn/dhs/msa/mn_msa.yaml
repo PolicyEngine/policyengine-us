@@ -338,8 +338,8 @@
     # $81 in January plus eleven months at $0. Annual false equals omission.
     mn_msa: [81, 0, 0]
 
-- name: A displaced child on full SSI keeps the earlier standard through December 2025
-  period: 2025
+- name: A displaced child on full SSI keeps the earlier standard through March 2024
+  period: 2024
   input:
     people:
       parent: *working_parent
@@ -357,6 +357,8 @@
     households:
       home: {<<: *first_home, state_code: MN}
   output:
-    # $1,028 - ($967 - $20) under the earlier full-rate rule.
+    # $1,004 - ($943 - $20) under the earlier full-rate rule. Then arrangement A is
+    # required, and $923 is more than the standard for somebody who lives with others.
     mn_msa:
-      2025-12: 81
+      2024-03: 81
+      2024-04: 0

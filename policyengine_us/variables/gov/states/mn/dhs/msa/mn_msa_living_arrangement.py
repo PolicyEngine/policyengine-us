@@ -1,4 +1,5 @@
 from policyengine_core.data_storage.store_history import next_sequence_number
+from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
@@ -105,7 +106,7 @@ class mn_msa_living_arrangement(Variable):
         "with SSI of their own count as living alone if homeless (is_homeless) "
         "or displaced (mn_msa_is_displaced_by_disaster for either member "
         "of a qualifying couple), unless SSI places them in another person's "
-        "household. From January 2026, displacement requires the person's "
+        "household. From April 2024, displacement requires the person's "
         "own SSI arrangement A (OWN_HOUSEHOLD). Homelessness still qualifies "
         "a child in the parental household (arrangement C). "
         "A homeless child also counts as living alone when parental income "
@@ -204,10 +205,11 @@ class mn_msa_living_arrangement(Variable):
                 _ssi_couple_total(person, period.this_year, displaced.astype(int)) > 0,
                 displaced,
             )
-            # Combined Manual 0020.21 (January 2026, pp. 4-5) specifies
-            # arrangement A for disaster displacement. Apply it individually
-            # after sharing the report. Earlier full-rate SSI can include C.
-            if period.start.year >= 2026:
+            # Combined Manual 0020.21 (April 2024, p. 17, and January 2026,
+            # pp. 4-5) specifies arrangement A for disaster displacement. The
+            # edition of March 2019 only asks for the full rate, which C has,
+            # too. Apply it individually after sharing the report.
+            if period.start >= instant("2024-04-01"):
                 displaced = displaced & (
                     federal_arrangement
                     == federal_arrangement.possible_values.OWN_HOUSEHOLD
