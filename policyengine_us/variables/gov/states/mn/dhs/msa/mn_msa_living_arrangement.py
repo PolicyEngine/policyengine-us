@@ -40,7 +40,8 @@ def effective_arrangement(person, period):
     other = own[max_(spouse, 0)]
     LA = own.possible_values
     share = (spouse >= 0) & (own == LA.UNSETTLED) & LA.is_couple(other)
-    return where(share, other, own)
+    # Index the original enum array so comparisons retain the enum type.
+    return own[where(share, spouse, np.arange(person.count))]
 
 
 def has_entry_up_to(person, period):

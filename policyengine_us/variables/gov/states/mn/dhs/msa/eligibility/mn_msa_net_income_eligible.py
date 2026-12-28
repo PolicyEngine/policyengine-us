@@ -51,13 +51,14 @@ class mn_msa_net_income_eligible(Variable):
         ssi = person("ssi", period)
         receives_ssi = ssi > 0
         # Somebody with an ineligible spouse is on the individual FBR (Combined
-        # Manual 0020.21 and 0029.06.03). While SSI deems that spouse's income,
-        # ssi_amount_if_eligible holds the couple rate instead.
+        # Manual 0020.21 and 0029.06.03). SSI can hold the couple rate during
+        # deeming or half that rate for a spouse without qualifying status.
         # While the arrangement is unsettled, that rate and the recipient's other
         # income still count, so that the aid stays as it was (unsettled_amounts).
         unsettled = effective_arrangement(person, period) == LA.UNSETTLED
         ssi_fbr = where(
-            person("is_ssi_spousal_deeming_applies_monthly", period) & ~unsettled,
+            ~unsettled
+            & (~is_couple | person("is_ssi_spousal_deeming_applies_monthly", period)),
             ssi_living_arrangement_amount(
                 person,
                 period,
