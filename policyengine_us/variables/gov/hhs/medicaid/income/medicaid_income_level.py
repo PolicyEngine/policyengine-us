@@ -213,12 +213,14 @@ def medicaid_income_eligible(
         annual_income_in_cents(stored, period) / 100 if period.unit == MONTH else stored
     )
     supplied = _entered(person, "medicaid_household_income", period)
-    # Storage can only hide which side of a whole-dollar ceiling a sum is
-    # on when it stores as the ceiling itself. Reuse the uncast sum there.
-    needs_sum = dollars == annual_limit if supplied is None else ~supplied
+    # Next to a whole-dollar ceiling, storage can hide which side a sum is on.
+    # Reuse the uncast sum there, to the whole cent, because the members'
+    # stored amounts can each be off by a fraction of a cent.
+    near_limit = np.abs(dollars - annual_limit) <= 0.02
+    needs_sum = near_limit if supplied is None else ~supplied
     if needs_sum.any():
         calculated = calculated_medicaid_household_income(person, period)
-        dollars = where(needs_sum, calculated, dollars)
+        dollars = where(needs_sum, np.round(calculated, 2), dollars)
 
     # The last eligible cent and the next can share a stored ratio. Compare
     # dollars unless a level was supplied or differs at its own precision.

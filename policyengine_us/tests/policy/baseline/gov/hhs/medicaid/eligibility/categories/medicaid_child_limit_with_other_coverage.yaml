@@ -1163,3 +1163,62 @@
     people:
       child:
         is_older_child_for_medicaid: false
+
+# $28,000.30 + $29,524.30 + $123.40 = $57,648 = 12 × ($4,690 + $114).
+# The stored amounts of the two add up to $57,648.0012.
+- name: An Ohio couple with wages and interest at the limit for an uninsured child and a cent above
+  period: 2026
+  input:
+    people:
+      parent1: {age: 41, employment_income: 28_000.30}
+      spouse1: {age: 40, employment_income: 29_524.30, taxable_interest_income: 123.40}
+      child1: {age: 8, has_esi: false}
+      parent2: {age: 41, employment_income: 28_000.30}
+      spouse2: {age: 40, employment_income: 29_524.31, taxable_interest_income: 123.40}
+      child2: {age: 8, has_esi: false}
+    tax_units:
+      unit1: {members: [parent1, spouse1, child1]}
+      unit2: {members: [parent2, spouse2, child2]}
+    marital_units:
+      couple1: {members: [parent1, spouse1]}
+      child1: {members: [child1]}
+      couple2: {members: [parent2, spouse2]}
+      child2: {members: [child2]}
+    families:
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+    households:
+      home1: {members: [parent1, spouse1, child1], state_code: OH}
+      home2: {members: [parent2, spouse2, child2], state_code: OH}
+  output:
+    people:
+      child1: {is_older_child_for_medicaid: true}
+      child2: {is_older_child_for_medicaid: false}
+
+# $14,000.20 + $15,756.40 + $123.40 = $29,880, the limit for two adults.
+- name: An Ohio couple with wages and interest at the limit for adults and a cent above
+  period: 2026
+  input:
+    people:
+      parent1: {age: 41, employment_income: 14_000.20}
+      spouse1: {age: 40, employment_income: 15_756.40, taxable_interest_income: 123.40}
+      parent2: {age: 41, employment_income: 14_000.20}
+      spouse2: {age: 40, employment_income: 15_756.41, taxable_interest_income: 123.40}
+    tax_units:
+      unit1: {members: [parent1, spouse1]}
+      unit2: {members: [parent2, spouse2]}
+    marital_units:
+      couple1: {members: [parent1, spouse1]}
+      couple2: {members: [parent2, spouse2]}
+    families:
+      family1: {members: [parent1, spouse1]}
+      family2: {members: [parent2, spouse2]}
+    households:
+      home1: {members: [parent1, spouse1], state_code: OH}
+      home2: {members: [parent2, spouse2], state_code: OH}
+  output:
+    people:
+      parent1: {is_adult_for_medicaid: true}
+      spouse1: {is_adult_for_medicaid: true}
+      parent2: {is_adult_for_medicaid: false}
+      spouse2: {is_adult_for_medicaid: false}
