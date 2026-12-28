@@ -118,6 +118,7 @@
         is_disabled: true
         is_tax_unit_dependent: true
         is_tafdc_related_to_head_or_spouse: false
+        ma_eaedc_earnings_disregard_month: 0
         # $20,412 / 12 - $200 = $1,501 with no receipt-month disregard.
         ma_tcap_gross_earned_income: 20_412
         ma_tcap_gross_unearned_income: 0

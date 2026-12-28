@@ -420,6 +420,7 @@
       recipient:
         <<: *historical_recipient
         interest_income: {2021: 0}
+        ma_eaedc_earnings_disregard_month: 0
         ma_tcap_gross_earned_income: 1_500
   output:
     # $1,500 - $200 = $1,300, below the cap.
