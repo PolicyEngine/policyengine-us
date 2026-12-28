@@ -22,6 +22,9 @@ def elective_deferral_scales(
     r401 = max_(person("roth_401k_contributions_desired", period), 0)
     r403 = max_(person("roth_403b_contributions_desired", period), 0)
     limit = person("elective_deferral_limit", period)
+    # Deferrals to the person's own self-employed plan use the same yearly limit.
+    reported = max_(person("self_employed_pension_elective_deferrals", period), 0)
+    limit = max_(limit - reported, 0)
     shared = supplied_amount(person, "elective_deferral_contribution_scale", period)
     if shared is None:
         # Only 403(b) deferrals can use the long-service increase.
@@ -34,7 +37,7 @@ def elective_deferral_scales(
     capped_401 = where(covered_401, t401, 0)
     capped_403 = where(covered_403, t403, 0)
     p = parameters(period).gov.irs.gross_income.retirement_contributions
-    regular = getattr(p.limit, "401k")
+    regular = max_(getattr(p.limit, "401k") - reported, 0)
     pretax_limit = regular + where(covered_403, allowance, 0)
     pretax = min_(
         shared,
