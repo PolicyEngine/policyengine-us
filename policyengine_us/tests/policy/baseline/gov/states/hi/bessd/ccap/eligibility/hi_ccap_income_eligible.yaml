@@ -339,7 +339,7 @@
     # Size 2 ends at $4,749. Size 17 ends at $11,106 + 2 x $209 = $11,524.
     hi_ccap_income_eligible: [true, true, false, true, true, false]
 
-- name: Only a court-ordered plan specifying care for a child receiving services waives income.
+- name: Without a licensed foster parent, only a court-ordered plan for child care waives income.
   period: 2025-01
   input:
     people:
