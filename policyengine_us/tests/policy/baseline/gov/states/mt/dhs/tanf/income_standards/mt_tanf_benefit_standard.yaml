@@ -1,15 +1,15 @@
 - name: Case 1, AU size 1
   period: 2024-01
-  absolute_error_margin: 0.1
+  absolute_error_margin: 0
   input:
     state_code: MT
     mt_tanf_assistance_unit_size: 1
   output:
-    mt_tanf_benefit_standard: 364.5
+    mt_tanf_benefit_standard: 365
 
 - name: Case 2, AU size 8
   period: 2024-01
-  absolute_error_margin: 0.1
+  absolute_error_margin: 0
   input:
     state_code: MT
     mt_tanf_assistance_unit_size: 8
@@ -18,7 +18,7 @@
 
 - name: Case 3, AU size 25 - capped at 20 per ARM 37.78.420
   period: 2024-01
-  absolute_error_margin: 0.1
+  absolute_error_margin: 0
   input:
     state_code: MT
     mt_tanf_assistance_unit_size: 25
@@ -27,37 +27,36 @@
 
 - name: Case 4, AU size 3 - cross-validation with State Plan.
   period: 2024-01
-  absolute_error_margin: 1
+  absolute_error_margin: 0
   input:
     state_code: MT
     mt_tanf_assistance_unit_size: 3
   output:
-    mt_tanf_benefit_standard: 621.5
+    mt_tanf_benefit_standard: 622
 
 - name: Case 5, AU size 3 in 2025 - FPL pinned to 2023 so same as 2024.
   period: 2025-01
-  absolute_error_margin: 0.1
+  absolute_error_margin: 0
   input:
     state_code: MT
     mt_tanf_assistance_unit_size: 3
   output:
-    # benefit_fpg_year = 2023, so uses 2023 FPL regardless of current year
-    # 30% * (14_580 + 2 * 5_140) / 12 = 30% * 2_071.67 = 621.50
-    mt_tanf_benefit_standard: 621.5
+    # TANF 001 p. 2 lists 622 for three people.
+    mt_tanf_benefit_standard: 622
 
 - name: Case 6, AU size 1 in 2026 - FPL pinned to 2023 so same as 2024.
   period: 2026-01
-  absolute_error_margin: 0.1
+  absolute_error_margin: 0
   input:
     state_code: MT
     mt_tanf_assistance_unit_size: 1
   output:
-    # benefit_fpg_year = 2023, 30% * 14_580 / 12 = 364.50
-    mt_tanf_benefit_standard: 364.5
+    # TANF 001 p. 2 lists 365 for one person.
+    mt_tanf_benefit_standard: 365
 
 - name: Case 7, AU size 4 - cross-validation with State Plan.
   period: 2024-01
-  absolute_error_margin: 0.1
+  absolute_error_margin: 0
   input:
     state_code: MT
     mt_tanf_assistance_unit_size: 4

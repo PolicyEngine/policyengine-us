@@ -14,14 +14,14 @@ class aca_ptc_before_filing_gate(Variable):
         "https://www.irs.gov/pub/irs-prior/i8962--2016.pdf#page=6",
         "https://www.irs.gov/pub/irs-prior/i8962--2017.pdf#page=6",
         "https://www.irs.gov/pub/irs-prior/i8962--2018.pdf#page=6",
+        "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8",
     )
     documentation = (
         "The premium tax credit the tax unit could claim on a return: the "
         "benchmark premium less the required contribution. aca_ptc is this "
         "amount for a tax unit that files a return claiming it. The IRS instructs "
-        "filers to enter zero when combined MAGI is negative, including after "
-        "2017. This variable applies that floor in 2014–2017; correcting the "
-        "2018+ negative-input calculation needs a separate change."
+        "filers to enter zero when combined MAGI is negative, in every year, "
+        "so a negative MAGI never raises the credit above the benchmark."
     )
     defined_for = "is_aca_ptc_eligible"
 
@@ -38,6 +38,7 @@ class aca_ptc_before_filing_gate(Variable):
         # The benchmark for the coverage family (26 CFR 1.36B-3(f)), which
         # leaves out an enrollee who can be claimed on another return.
         plan_cost = tax_unit("aca_ptc_slcsp", period)
-        income = tax_unit("aca_magi", period)
+        # Form 8962 line 3: "If the total is less than zero, enter -0-".
+        income = max_(0, tax_unit("aca_magi", period))
         applicable_figure = tax_unit("aca_required_contribution_percentage", period)
         return max_(0, plan_cost - income * applicable_figure)

@@ -11,6 +11,7 @@ class mn_marriage_credit(Variable):
         "https://www.revisor.mn.gov/statutes/cite/290.0675",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1ma_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1ma_22.pdf",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=1",
     )
     defined_for = StateCode.MN
 
@@ -22,9 +23,7 @@ class mn_marriage_credit(Variable):
         joint = filing_status == filing_status.possible_values.JOINT
         # Determine the lesser-earning spouse's income.
         person = tax_unit.members
-        income = add(person, period, p.income_sources) - person(
-            "self_employment_tax_ald_person", period
-        )
+        income = person("mn_marriage_credit_earned_income", period)
         is_head = person("is_tax_unit_head", period)
         head_income = tax_unit.sum(is_head * income)
         is_spouse = person("is_tax_unit_spouse", period)

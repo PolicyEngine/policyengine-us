@@ -191,3 +191,40 @@
     hi_liheap_countable_income: [125_489, 125_490]
   output:
     hi_liheap_eligible: [true, false]
+
+- name: Case 9, in FY2026 SSI replaces the income test in June, the application month.
+  period: 2026
+  # SSI in January only: reported by the first person, paid to the second. SSI in
+  # June only: reported by the third, paid to the fourth. A report holds until the
+  # next listed month.
+  input:
+    state_code: [HI, HI, HI, HI]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900, 900, 900]
+    ssi:
+      2026-01: [0, 994, 0, 0]
+      2026-02: [0, 0, 0, 0]
+      2026-03: [0, 0, 0, 0]
+      2026-04: [0, 0, 0, 0]
+      2026-05: [0, 0, 0, 0]
+      2026-06: [0, 0, 0, 994]
+      2026-07: [0, 0, 0, 0]
+      2026-08: [0, 0, 0, 0]
+      2026-09: [0, 0, 0, 0]
+      2026-10: [0, 0, 0, 0]
+      2026-11: [0, 0, 0, 0]
+      2026-12: [0, 0, 0, 0]
+    receives_ssi:
+      2026-01: [true, false, false, false]
+      2026-02: [false, false, false, false]
+      2026-06: [false, false, true, false]
+      2026-07: [false, false, false, false]
+    snap: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0]
+    hi_liheap_countable_income: [100_000, 100_000, 100_000, 100_000]
+  output:
+    # Plan 1.4a: SSI eligibility counts "on the first day of the month of
+    # application". 100_000 is above the one-person limit of 41_941, so only SSI
+    # can qualify the household.
+    hi_liheap_eligible: [false, false, true, true]

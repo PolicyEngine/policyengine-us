@@ -1,4 +1,7 @@
+import sys
 from types import SimpleNamespace
+
+import pytest
 
 from policyengine_us.tests import run_selective_tests
 from policyengine_us.tests.run_selective_tests import SelectiveTestRunner
@@ -91,6 +94,33 @@ def test_limit_test_paths_can_defer_to_full_suite_when_no_changed_tests_exist():
     )
 
     assert limited_paths == set()
+
+
+@pytest.mark.parametrize(
+    "file, result, waits",
+    [
+        # More than 100 test files match, and none was edited.
+        (
+            "policyengine_us/variables/gov/irs/credits/ctc/ctc.py",
+            "No tests ran.",
+            True,
+        ),
+        ("docs/index.md", "No relevant tests found for changed files.", False),
+    ],
+)
+def test_a_run_without_tests_says_so_and_when_the_full_suites_start(
+    monkeypatch, capsys, file, result, waits
+):
+    # A draft runs no full suite beside this script, so a green result that
+    # tested nothing must not point to one.
+    monkeypatch.setenv("SELECTIVE_TEST_MAX_FILES", "100")
+    monkeypatch.setattr(sys, "argv", ["run_selective_tests.py", "--files", file])
+    with pytest.raises(SystemExit) as stopped:
+        run_selective_tests.main()
+    output = capsys.readouterr().out
+    assert stopped.value.code == 0
+    assert result in output
+    assert ("marked ready for review" in output) == waits
 
 
 def test_limit_test_paths_defers_slow_ssa_baseline_directory():

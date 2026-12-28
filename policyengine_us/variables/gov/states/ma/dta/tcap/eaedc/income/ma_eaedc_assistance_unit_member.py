@@ -31,7 +31,7 @@ class ma_eaedc_assistance_unit_member(Variable):
         elderly_age = parameters(
             period
         ).gov.states.ma.dta.tcap.eaedc.age_threshold.elderly
-        elderly = person("monthly_age", period) >= elderly_age
+        elderly = person("age_in_month", period) >= elderly_age
         disabled = person("is_disabled", period.this_year)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         ssi_eligible = person("is_ssi_eligible", period)

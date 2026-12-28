@@ -6,7 +6,7 @@ def has_caretaker_family(spm_unit, person, period, parameters, included):
     dependent = person("ma_eaedc_eligible_dependent", period)
     custody = person("ma_eaedc_caretaker_custody_eligible", period)
     head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-    adult = person("monthly_age", period) >= p.caretaker
+    adult = person("age_in_month", period) >= p.caretaker
     return spm_unit.any(included & dependent & custody) & spm_unit.any(
         included & adult & head_or_spouse
     )

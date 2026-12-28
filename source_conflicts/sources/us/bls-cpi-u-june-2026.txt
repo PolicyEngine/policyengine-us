@@ -1,0 +1,7 @@
+Source: https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?startyear=2023&endyear=2026
+BLS public data API (version 2) JSON response for CUUR0000SA0, CPI-U U.S. city average all items (1982-84=100), not seasonally adjusted, fetched on 2026-12-13. The June rows (period M06), one per line as series_id year period value.
+series_id year period value
+CUUR0000SA0 2023 M06 305.109
+CUUR0000SA0 2024 M06 314.175
+CUUR0000SA0 2025 M06 322.561
+CUUR0000SA0 2026 M06 333.952
