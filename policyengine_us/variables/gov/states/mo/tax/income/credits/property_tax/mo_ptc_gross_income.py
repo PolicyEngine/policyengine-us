@@ -92,6 +92,10 @@ class mo_ptc_gross_income(Variable):
         nonbusiness_losses = (
             tax_unit("limited_capital_loss", period) + listed_losses * deducted_share
         )
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # A reform that repeals the loss deduction leaves no loss that
+            # lowered Line 1, so there is nothing to add back.
+            nonbusiness_losses = 0 * nonbusiness_losses
         if p.federal_agi.negative_floor_applies:
             # A negative federal AGI enters Missouri AGI as zero, so the part
             # of the losses below zero never reduced Line 1. Add back only the

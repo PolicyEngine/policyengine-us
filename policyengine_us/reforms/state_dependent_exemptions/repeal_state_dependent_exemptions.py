@@ -565,38 +565,46 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             self.neutralize_variable("me_dependent_exemption_credit")
 
             # Capture the current formulas so earlier reforms still apply
-            # outside the repeal period. Core inherits their variable metadata.
+            # outside the repeal period. Core inherits their variable metadata,
+            # but not defined_for.
             class de_dependent_personal_credit_units(Variable):
+                defined_for = StateCode.DE
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("de_dependent_personal_credit_units")
                 )
 
             class mi_dependent_exemptions(Variable):
+                defined_for = StateCode.MI
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("mi_dependent_exemptions")
                 )
 
             class ma_part_b_dependent_exemption(Variable):
+                defined_for = StateCode.MA
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("ma_part_b_dependent_exemption")
                 )
 
             class in_additional_exemptions(Variable):
+                defined_for = StateCode.IN
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("in_additional_exemptions")
                 )
 
             class in_adoption_exemption(Variable):
+                defined_for = StateCode.IN
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("in_adoption_exemption")
                 )
 
             class ks_dependent_exemptions(Variable):
+                defined_for = StateCode.KS
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("ks_dependent_exemptions")
                 )
 
             class ks_unborn_child_exemptions(Variable):
+                defined_for = StateCode.KS
                 formula = keep_ks_stillbirth_exemptions_formula(
                     self.get_variable("ks_unborn_child_exemptions")
                 )

@@ -105,3 +105,29 @@
     is_english_proficient: true
   output:
     vita_eligible: false
+
+- name: Case 13, 2023 incomes with cents that add to exactly the $64,000 limit.
+  period: 2023
+  input:
+    age: 40
+    employment_income: 62_848.48
+    taxable_interest_income: 621.60
+    dividend_income: 529.92
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    # 62,848.48 + 621.60 + 529.92 = 64,000.00. The 2023 limit is $64,000.
+    vita_eligible: true
+
+- name: Case 14, 2023 incomes with cents that add to a cent above the $64,000 limit.
+  period: 2023
+  input:
+    age: 40
+    employment_income: 62_848.48
+    taxable_interest_income: 621.60
+    dividend_income: 529.93
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    # 62,848.48 + 621.60 + 529.93 = 64,000.01. The 2023 limit is $64,000.
+    vita_eligible: false

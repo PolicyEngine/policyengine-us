@@ -1,0 +1,6 @@
+Source: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=8
+Retrieved: 2026-11-29
+Source PDF SHA-256: bed29192ae2fb020272962d8629101f05133ca00ccda04bf508c8bf939d2ef98
+Extraction: PDF page 8, printed page 2. pdftotext 25.03.0, right column with line wraps joined.
+
+While resident servicemembers must file a Montana tax return, basic, special, and incentive pay are not taxable in Montana.

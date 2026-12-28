@@ -47,7 +47,7 @@ class rrc_caa(Variable):
         # who is not a dependent of another taxpayer.
         filer_has_ssn = tax_unit.any(
             person("is_tax_unit_head_or_spouse", period)
-            & person("meets_eitc_identification_requirements", period)
+            & person("has_ssn_valid_for_work", period)
         )
         no_eligible_filer = tax_unit("every_filer_is_dependent_elsewhere", period)
         count_children = where(filer_has_ssn & ~no_eligible_filer, children_with_ssn, 0)
