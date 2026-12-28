@@ -1,0 +1,11 @@
+description: New Hampshire FANF treats an applicant who received assistance in any of these previous months as a recipient for the income and resource tests.
+# Effective date of the cited resource rule. The model backdates the
+# first value for earlier modeled years.
+values:
+  2023-05-24: 6
+metadata:
+  unit: month
+  label: New Hampshire FANF prior receipt lookback
+  reference:
+    - title: N.H. Admin. Rules He-W 654.13(e) and He-W 656.06(a)(1)
+      href: https://gc.nh.gov/rules/state_agencies/he-w600.html
