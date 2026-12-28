@@ -1272,10 +1272,12 @@
         state_code: NH
   output:
     nh_fanf_ssi_counts:
-      2026-03: [false, false]
+      # RSA 167:79 II includes the named parent at 17. No older relative
+      # lives here, so the grant is $1,082 - $500 = $582 a month.
+      2026-03: [true, false]
     nh_fanf:
-      2026-03: 1082
-      2026: 12984
+      2026-03: 582
+      2026: 6984
 
 - name: Named parent aged 18
   period: 2026
@@ -1445,3 +1447,275 @@
     nh_fanf:
       2026-03: 1366
       2026: 16392
+
+- name: Teen parent paying support with parent_1_id, child aged 1
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_1_id: 1
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    # $1082 - ($600 x 50% + $500 - $241) = $523 per month.
+    nh_fanf:
+      2026-03: 523
+      2026: 6276
+
+- name: Teen parent paying support with parent_1_id, child aged 1, relative aged 45
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_1_id: 1
+      relative:
+        person_id: 3
+        age: 45
+    spm_units:
+      unit:
+        members: [parent, child, relative]
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    # $1366 - ($600 x 50% - $241) = $1307 per month.
+    nh_fanf:
+      2026-03: 1307
+      2026: 15684
+
+- name: Teen parent paying support with parent_2_id, child aged 1, relative aged 28
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_2_id: 1
+      relative:
+        person_id: 3
+        age: 28
+    spm_units:
+      unit:
+        members: [parent, child, relative]
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, false]
+    # $1366 - ($600 x 50% + $500 - $241) = $807 per month.
+    nh_fanf:
+      2026-03: 807
+      2026: 9684
+
+- name: Teen parent paying support with parent_2_id, child aged 1, relative aged 29
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_2_id: 1
+      relative:
+        person_id: 3
+        age: 29
+    spm_units:
+      unit:
+        members: [parent, child, relative]
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    # $1366 - ($600 x 50% - $241) = $1307 per month.
+    nh_fanf:
+      2026-03: 1307
+      2026: 15684
+
+- name: Teen parent paying support with parent_2_id, child aged 1, relative aged 30
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_2_id: 1
+      relative:
+        person_id: 3
+        age: 30
+    spm_units:
+      unit:
+        members: [parent, child, relative]
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    # $1366 - ($600 x 50% - $241) = $1307 per month.
+    nh_fanf:
+      2026-03: 1307
+      2026: 15684
+
+- name: Teen parent paying support with no relationship entry, child aged 1
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    # $1082 - ($600 x 50% - $241) = $1023 per month.
+    nh_fanf:
+      2026-03: 1023
+      2026: 12276
+
+- name: Teen parent paying support with own child count, child aged 4
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        own_children_in_household: 1
+      child:
+        person_id: 2
+        age: 4
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    # $1082 - ($600 x 50% + $500 - $241) = $523 per month.
+    nh_fanf:
+      2026-03: 523
+      2026: 6276
+
+- name: Teen parent paying support with own child count, child aged 5
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        own_children_in_household: 1
+      child:
+        person_id: 2
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    # $1082 - ($600 x 50% + $500 - $241) = $523 per month.
+    nh_fanf:
+      2026-03: 523
+      2026: 6276
+
+- name: Teen parent paying support with own child count, child aged 6
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        own_children_in_household: 1
+      child:
+        person_id: 2
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    # $1082 - ($600 x 50% - $241) = $1023 per month.
+    nh_fanf:
+      2026-03: 1023
+      2026: 12276

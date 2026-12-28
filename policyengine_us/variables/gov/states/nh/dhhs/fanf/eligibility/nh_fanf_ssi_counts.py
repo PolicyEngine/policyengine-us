@@ -29,6 +29,7 @@ class nh_fanf_ssi_counts(Variable):
         index = np.arange(person.count)
         linked = np.zeros(person.count, dtype=bool)
         younger = np.zeros(person.count, dtype=int)
+        younger_child = np.zeros(person.count, dtype=bool)
         plausible = np.ones(person.count, dtype=bool)
         tax_unit = person.tax_unit.reference_entity.members_entity_id
         marital_unit = person.marital_unit.reference_entity.members_entity_id
@@ -43,6 +44,7 @@ class nh_fanf_ssi_counts(Variable):
             )
             gap = age - age[member]
             younger += here & (gap >= 12)
+            younger_child |= here & child[member] & (gap >= 12)
             plausible &= ~(here & child[member]) | (
                 (gap >= 12) & (gap <= 45) & (tax_unit == tax_unit[member])
             )
@@ -67,10 +69,11 @@ class nh_fanf_ssi_counts(Variable):
         )
         p = parameters(period).gov.states.nh.dhhs.fanf.dependent_child
         adult = person("age_in_month", period) >= p.non_student_age_limit
-        return (
-            adult
-            & ~child
-            & where(
-                children > 0, linked | counted | inferred, person("is_pregnant", year)
-            )
+        # RSA 167:79 II includes parents of any age. Under He-W 654.04(d),
+        # exclude a minor's SSI when an older relative can support them.
+        older_relative = home.max(age) >= age + 12
+        minor_parent = ~older_relative & (linked | ((own > 0) & younger_child))
+        adult_parent = where(
+            children > 0, linked | counted | inferred, person("is_pregnant", year)
         )
+        return ~child & where(adult, adult_parent, minor_parent)
