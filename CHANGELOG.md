@@ -1,3 +1,35 @@
+## [2.291.0] - 2026-12-28
+
+### Added
+
+- Split the Louisiana school readiness tax credit into separate `la_refundable_school_readiness_credit`, `la_non_refundable_school_readiness_credit_potential`, and `la_non_refundable_school_readiness_credit` variables and included both credits in Louisiana's refundable and non-refundable income tax credit trees.
+
+### Fixed
+
+- Corrected Arizona’s parent and grandparent exemption eligibility and prevented the dependent credit from overlapping with that exemption in baseline and reforms.
+- Apply Connecticut's March 1 Temporary Family Assistance schedule and match the published whole-dollar amounts. Require applicant income below the standard of need. Use the statewide maximum TANF benefit benchmark from July 2022, including the published October 2023 payment amounts.
+- Answer again, as in version 2.276.19, when some child care, cash aid and tax credit tests are asked for months or years before the first value of a limit that newer tests read (Alaska, DC, Hawaii, Indiana, New Jersey, New Mexico, North Dakota, Oregon, Tennessee, Washington and Wisconsin). No result from 2015 on changes.
+- Count military retired pay of parents and responsible adults with eligible children for Illinois and Mississippi child care assistance. Exclude federal survivor benefits in Illinois and count military survivor annuities for the same adults in Mississippi.
+- Added Maine’s TANF housing allowance, corrected grant schedules and Step disregards, and rounded payments down to whole dollars. A parent under 18 who lives on their own with a baby gets the grant amounts with an adult included ($8,289 in 2026 instead of $5,982), and so does a pregnant minor who lives alone ($5,268 instead of $3,141). A brother and sister without any adult who are 15 or more years apart have the same entries and also move to $8,289, unless the younger one’s parent ID is entered.
+- Read military retired pay as proof of two facts that had to be entered separately: North Carolina's 20 years of service when no years are entered, and veteran status for New Jersey's $6,000 exemption, on either side of a joint return.
+- Count reported New York Safety Net Assistance once in household and SPM unit benefits, net income, Census money income, CBO means-tested transfers, HUD annual income and New York household gross income for the property tax credit through 2024. The model then calculates no Family Assistance in a month in which the entries show that a parent or caretaker gets the payment, and no SSI or state supplement in a month in which a person alone in the SPM unit gets it.
+- Ohio children with employer, Marketplace or other direct-purchase health coverage now qualify for Medicaid on income only up to 161% of the poverty guideline; the 211% limit covers uninsured children. Ohio's 2026 Medicaid limits now round the monthly limit and the 5% disregard up separately, as the state publishes them.
+- From 2025 through 2028, deductible business tips no longer count as federal qualified business income, which can raise federal tax. Filers who also earn wages should enter `self_employment_tip_income` to identify their business tips.
+- Backfill state employee payroll taxes from 2018 and use the 2015–2017 rates and wage bases for New Jersey disability and family leave insurance and Rhode Island temporary disability insurance. Apply New York's 2018 Paid Family Leave cap to weekly wages and exempt Rhode Island workers aged 14 and 15 from Temporary Disability Insurance. Use wages paid after the start date for first-year Massachusetts Paid Family and Medical Leave, Oregon statewide transit tax, and Vermont Child Care Contribution when those wages are supplied. Estimate covered wages from annual payroll when payment timing is unknown.
+
+  Estimate missing covered wages separately for each worker. Honor Oregon's monthly transit tax schedule and rate overrides, apply the annual cap to eligible New York state payroll after the 2018 switch, and leave the weekly cap inactive outside 2018. Estimate Massachusetts covered employer wages from gross payroll when available and floor negative Massachusetts employer and Vermont covered wage inputs at zero.
+
+  Return estimated first-year payroll wages for workers with missing inputs, and apply Oregon transit tax rate overrides only to the workers who supply them. Estimate Massachusetts employer PFML from employer payroll totals when exact covered wages are unavailable.
+- From 2009, apply the 15-year 403(b) allowance only when the 403(b) deferrals asked for reach the regular limit. Use the $75,000 annual additions limit for 2027. A self-employed plan now uses only its own sponsor's wages. New partners who enter only common wages can deduct up to $11,750 too much a year ($8,500 at age 55 in 2027). Report the firm's prior-year Social Security wages in `self_employed_pension_sponsor_prior_year_fica_wages`.
+- Apply Wyoming POWER’s unused earned income disregard to counted child wages and allow young parents living with their own children a separate worker disregard.
+- Virginia TANF no longer counts the earnings of part-time college students under 18 who don't head the household.
+- Illinois Benefit Access now excludes supported dependents' income, counts dependents on either spouse's return, and includes tax-exempt interest. A child on someone else's return no longer raises the income limit automatically. If you provide more than half the child's support and the child qualifies, set `is_il_bap_qualified_additional_resident` to true. The difference between free and reduced CTA fares is $420 a year per person.
+
+### Removed
+
+- Removed the combined `la_school_readiness_credit`, `la_school_readiness_credit_refundable`, `la_school_readiness_credit_non_refundable`, and `la_school_readiness_credit_refundable_eligible` variables in favor of the separate refundable and non-refundable variables.
+
+
 ## [2.290.0] - 2026-12-28
 
 ### Added
