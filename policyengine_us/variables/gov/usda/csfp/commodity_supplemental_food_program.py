@@ -17,19 +17,27 @@ class commodity_supplemental_food_program(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.usda.csfp
         takes_up = person("takes_up_csfp_if_eligible", period)
+        # Entered eligibility covers the whole year regardless of monthly ages.
+        entered = has_input_for_period(
+            person.simulation, "commodity_supplemental_food_program_eligible", period
+        )
         # The annual eligibility gate still checks December participation.
         # Only Texans above the direct income limit need certification
         # through SNAP, SSI or Extra Help (Texas Handbook, Section 3).
-        in_tx = person.household("state_code", period) == StateCode.TX
-        needs_help = in_tx & ~person("tx_dta_csfp_income_eligible", period)
+        months = period.get_subperiods(MONTH)
+        helped = [
+            person("tx_dta_csfp_categorically_eligible", month) for month in months
+        ]
+        needs_help = np.any(helped, axis=0) & ~person(
+            "tx_dta_csfp_income_eligible", period
+        )
         certified = ~needs_help
         packages = 0
-        for month in period.get_subperiods(MONTH):
+        for month, participating in zip(months, helped):
             # 7 CFR 247.9(a) applies to every package. Certification starts
             # when both age and participation qualify, including a birthday
             # month, and lasts through December.
-            old_enough = person("age_in_month", month) >= p.min_age
-            participating = person("tx_dta_csfp_categorically_eligible", month)
+            old_enough = entered | (person("age_in_month", month) >= p.min_age)
             certified = certified | (old_enough & participating)
             packages = packages + (old_enough & certified)
         return p.amount * takes_up * (packages / MONTHS_IN_YEAR)
