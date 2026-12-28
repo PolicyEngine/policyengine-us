@@ -39,6 +39,8 @@ class is_head_start_categorically_eligible(Variable):
         family_eligible = (
             (add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0)
             | person.spm_unit("is_tanf_recipient_paid_or_withheld", period)
+            # Another family's entry of that status stores false for this one.
+            | person.spm_unit("az_tanf_withheld_aid", period)
             | (add(person.spm_unit, period, list(HEAD_START_REPORTED_ASSISTANCE)) > 0)
         )
         # A yearly read of a monthly flag would only check December.

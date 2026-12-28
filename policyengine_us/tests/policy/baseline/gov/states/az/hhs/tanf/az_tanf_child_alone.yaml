@@ -829,3 +829,44 @@
     people:
       niece:
         is_head_start_categorically_eligible: true
+
+- name: A withheld grant opens Head Start beside a family that enters its own aid status
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 4}
+      aunt: {age: 45, employment_income: 90_000, pre_subsidy_rent: 7_200}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_kinship_foster_child: true}
+    tax_units:
+      tax0: {members: [parent, child]}
+      tax1: {members: [aunt, niece]}
+    spm_units:
+      unit0: {members: [parent, child], is_tanf_recipient_paid_or_withheld: true}
+      unit1: {members: [aunt, niece], takes_up_snap_if_eligible: false}
+    households:
+      home0: {members: [parent, child], state_code: AZ}
+      home1: {members: [aunt, niece], state_code: AZ}
+  output:
+    # The entry of the first family stores false for the second one.
+    az_tanf_withheld_aid: [false, true]
+    is_head_start_categorically_eligible: [true, true, true, true]
+
+- name: A grown student on a return without children gets no part of the withheld grant
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      parent: {age: 45, pre_subsidy_rent: 7_200, pension_income: 5_022}
+      child: {age: 12}
+      sibling: {age: 13}
+      student: {age: 20, is_full_time_college_student: true}
+    tax_units:
+      tax: {members: [parent, child, sibling]}
+      own: {members: [student]}
+    spm_units: {unit: {members: [parent, child, sibling, student]}}
+    households: {home: {members: [parent, child, sibling, student], state_code: AZ}}
+  output:
+    meets_snap_non_parent_student_exception: {2026-01: [false, false, false, false]}
+    # The most for three people: $785 x 9 + $808 x 3.
+    snap: 9_489

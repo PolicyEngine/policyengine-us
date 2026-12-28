@@ -54,10 +54,12 @@ class meets_snap_non_parent_student_exception(Variable):
         receives_tanf = (tanf > 0) | (add(person.spm_unit, year, receipt) > 0)
         # Arizona's R6-12-705(C) says the same of its withheld grants. They cover the
         # parent or caretaker, unless only a child applied, but no grown child.
+        filer = person("is_tax_unit_head_or_spouse", year)
+        with_child = person.tax_unit.any(person("az_tanf_dependent_child", period))
         receives_tanf = receives_tanf | (
             person.spm_unit("az_tanf_withheld_aid", year)
             & ~person.spm_unit("az_tanf_child_only_application", period)
-            & (person("is_parent", year) | person("is_tax_unit_head_or_spouse", year))
+            & (person("is_parent", year) | (filer & with_child))
         )
 
         return (
