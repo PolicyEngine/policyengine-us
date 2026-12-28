@@ -468,3 +468,57 @@
   output:
     # 7 CFR 273.2(j)(2)(i) requires every member to receive assistance or SSI.
     meets_snap_categorical_eligibility: [false, true]
+
+- name: Paid Kansas TANF covers the SNAP household only if the nonmember gets SSI
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      child: {age: {2026: 7}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      other: {age: {2026: 35}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: false}}
+    spm_units:
+      family:
+        members: [parent, child, other]
+        tanf: {2026: 1_200}
+        receives_tanf: {2026-02: false}
+        is_tanf_non_cash_eligible: {2026-02: false}
+        ks_tanf_payment_withheld: {2026-02: false}
+    households:
+      home: {members: [parent, child, other], state_code: {2026: KS}}
+    axes:
+      - - name: ssi
+          index: 2
+          period: 2026-02
+          min: 0
+          max: 100
+          count: 2
+  output:
+    # KEESM 2510(1) and 7 CFR 273.2(j)(2)(i) require coverage of every member.
+    meets_snap_categorical_eligibility: [false, true]
+
+- name: Reported Kansas TANF covers the SNAP household only if the nonmember gets SSI
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      child: {age: {2026: 7}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      other: {age: {2026: 35}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: false}}
+    spm_units:
+      family:
+        members: [parent, child, other]
+        tanf: {2026: 0}
+        receives_tanf: {2026-02: true}
+        is_tanf_non_cash_eligible: {2026-02: false}
+        ks_tanf_payment_withheld: {2026-02: false}
+    households:
+      home: {members: [parent, child, other], state_code: {2026: KS}}
+    axes:
+      - - name: ssi
+          index: 2
+          period: 2026-02
+          min: 0
+          max: 100
+          count: 2
+  output:
+    # KEESM 2510(1) and 7 CFR 273.2(j)(2)(i) require coverage of every member.
+    meets_snap_categorical_eligibility: [false, true]
