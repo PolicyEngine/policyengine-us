@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_known_claim_by_named_parent,
 )
@@ -39,11 +40,11 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
         has_parent_filer_in_tax_unit = person.tax_unit.any(
             unlinked_parent(person, period) & head_or_spouse
         )
-        # When two returns each claim one spouse of a married couple, each
-        # filer is the presumed parent of the spouse they claim, at any age
-        # (in_law_rule). If a filer of either return shows as a parent, by a
-        # child count or an id, the home entered its parents, and only the
-        # rule above applies.
+        # When two returns each claim one spouse of a married couple, a filer at
+        # least PARENT_AGE_GAP years older is the presumed parent of the spouse
+        # they claim, even of one of 19 or older (in_law_rule). If a filer of
+        # either return shows as a parent, by a child count or an id, the home
+        # entered its parents, and only the rule above applies.
         spouse = claimed_spouse_index(person, period)
         shows_parent = person.tax_unit.any(head_or_spouse & person("is_parent", period))
         age = person("age", period)
@@ -64,6 +65,16 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
                 (in_law >= 0) & head_or_spouse[in_law] & (tax_unit[in_law] == tax_unit)
             )
         dependent = person("is_tax_unit_dependent", period)
+        # A claim needs a return: a tax unit that doesn't expect to file claims
+        # nobody. This asks only about a dependent whose spouse another return
+        # claims, and only from the child age limit on. A younger one has their
+        # parents in the household either way (42 CFR 435.603(f)(3)(iii)).
+        if period.start.year >= FIRST_MODELED_YEAR:
+            dependent = dependent & (
+                (spouse < 0)
+                | person("medicaid_non_filer_child_age_eligible", period)
+                | person.tax_unit("medicaid_expects_to_file", period)
+            )
         inferred_parent = ~claimed_by_in_law & (
             person("is_qualifying_child_dependent", period)
             | has_parent_filer_in_tax_unit

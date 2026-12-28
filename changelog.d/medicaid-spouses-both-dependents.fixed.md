@@ -1,1 +1,1 @@
-Count each of two married dependents in their own claimant's Medicaid household with their spouse, and no longer take the spouse's parent for their own parent.
+When two tax returns each claim one spouse of a married couple, put the spouses in each other's Medicaid household, and take each claimant for a parent of the spouse they claim, not of the other, unless the entries show otherwise.
