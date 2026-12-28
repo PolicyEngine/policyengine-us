@@ -10229,6 +10229,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11894
   state: ruled
   note: 'Ruled 2026-12-09: 19. PE-US follows the statute: the age limit is 19.'
+- id: us-wi:works-work-authorized-residents
+  program: wisconsin-works
+  years:
+    from: 2023
+    type: calendar
+  question: Does a lawfully residing applicant authorized to work qualify when the desk guide omits that status?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 49.145(2)(c)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/145
+  - kind: regulation
+    citation: Wis. Admin. Code DCF 101.09(2)(c)14
+    url: https://docs.legis.wisconsin.gov/code/admin_code/dcf/101_199/101/09/2/c
+  - kind: guidance
+    citation: Wisconsin DCF, Noncitizen Eligibility Documentation, June 2023
+    url: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/Noncitizen_Eligibility_Documentation.pdf
+  readings:
+    statute: Section 49.145(2)(c) delegates the definition to the department by rule. Item 14 includes “An alien who is lawfully residing in the United States and authorized to work by the immigration and naturalization service.”
+    other: The June 2023 guide says “if their immigration status is one of those listed below” and omits both item 14 and Temporary Protected Status.
+  example: In February 2026 a jobless parent with Temporary Protected Status and a five-year-old citizen child receives $653 under the rule and $0 under the guide.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/dcf/works/wi_works_immigration_status_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11568
+  state: unreviewed
 - id: us-wv:medicaid-medically-needy-child-age
   program: medicaid
   years:
