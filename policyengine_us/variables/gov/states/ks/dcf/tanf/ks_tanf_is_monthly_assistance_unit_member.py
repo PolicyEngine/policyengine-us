@@ -21,10 +21,22 @@ class ks_tanf_is_monthly_assistance_unit_member(Variable):
         "https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=23",
         "https://content.dcf.ks.gov/ees/keesm/current/keesm4113.htm#4113",
         "https://content.dcf.ks.gov/ees/keesm/current/keesm7110.htm#7110",
+        "https://content.dcf.ks.gov/ees/keesm/current/keesm6510.htm",
     )
 
     def formula(person, period, parameters):
         # KEESM 4113 leaves SSI recipients out of the plan, and KEESM 7110
         # budgets by calendar month. Reported receipt covers people the model
         # computes as $0.
-        return ~((person("ssi", period) > 0) | person("receives_ssi", period))
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        return ~receives_ssi & person("is_citizen_or_legal_immigrant", period.this_year)
+
+
+def income_counts(person, period):
+    """KEESM 4113 and 6510 count an ineligible parent's income for the children."""
+    member = person("ks_tanf_is_monthly_assistance_unit_member", period)
+    excluded_parent = person("is_parent", period.this_year) & ~person(
+        "is_citizen_or_legal_immigrant", period.this_year
+    )
+    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    return (member | excluded_parent) & ~receives_ssi

@@ -33,7 +33,8 @@ class ks_tanf_maximum_benefit(Variable):
         person = spm_unit.members
         excluded = ~person("ks_tanf_is_monthly_assistance_unit_member", period)
         arrangement = person("ssi_federal_living_arrangement", period)
-        has_one_third_reduction = (
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        has_one_third_reduction = receives_ssi & (
             arrangement == arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
         )
         people_outside_plan = (

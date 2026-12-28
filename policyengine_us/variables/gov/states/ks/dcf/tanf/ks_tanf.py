@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
+    income_counts,
+)
 from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_storage_helpers import (
     storage_error,
 )
@@ -20,7 +23,7 @@ def ks_tanf_grant_before_minimum(spm_unit, period):
     # Subtract only assistance-unit members' child support, matching the
     # SSI exclusion applied to countable income (KEESM 4113).
     person = spm_unit.members
-    is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
+    is_member = income_counts(person, period)
     assigned_child_support = spm_unit.sum(
         person("child_support_received", period) * is_member
     )

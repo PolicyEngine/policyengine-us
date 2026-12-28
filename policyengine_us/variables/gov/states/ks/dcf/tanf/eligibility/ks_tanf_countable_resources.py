@@ -19,13 +19,9 @@ class ks_tanf_countable_resources(Variable):
         # count in full.
         total = spm_unit("spm_unit_cash_assets", period.this_year)
         person = spm_unit.members
-        # Only SSI recipients are left out of the assistance unit.
         is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
-        # Read the components from spm_unit_cash_assets.adds, so the
-        # subtraction removes exactly the excluded members' share.
-        components = spm_unit.simulation.tax_benefit_system.get_variable(
-            "spm_unit_cash_assets"
-        ).adds
+        # Match the individually owned components of spm_unit_cash_assets.
+        components = ["bank_account_assets", "stock_assets", "bond_assets"]
         person_assets = add(person, period.this_year, components)
         excluded_assets = spm_unit.sum(person_assets * ~is_member)
         return max_(total - excluded_assets, 0)

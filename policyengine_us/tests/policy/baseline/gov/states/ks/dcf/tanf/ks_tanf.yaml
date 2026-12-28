@@ -365,3 +365,34 @@
     ks_tanf_eligible: true
     ks_tanf: 0
     ks_tanf_payment_withheld: true
+
+- name: Only the children get aid when their parent lacks qualifying status, but the parent's income counts
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        is_citizen_or_legal_immigrant: {2026: false}
+        employment_income_before_lsr: {2026: 2_280}
+        pension_income: {2026: 600}
+      child: {age: {2026: 8}, is_citizen_or_legal_immigrant: {2026: true}}
+      other_parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        is_citizen_or_legal_immigrant: {2026: true}
+        employment_income_before_lsr: {2026: 2_280}
+        pension_income: {2026: 600}
+      other_child: {age: {2026: 8}, is_citizen_or_legal_immigrant: {2026: true}}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first: {members: [parent, child], state_code: {2026: KS}, county: {2026: ALLEN_COUNTY_KS}}
+      second: {members: [other_parent, other_child], state_code: {2026: KS}, county: {2026: ALLEN_COUNTY_KS}}
+  output:
+    # KEESM 4113, 6510 and 7211. Both count (190 - 90) * 0.4 + 50.
+    # Table II for one pays 168 - 90. Table I for two pays 309 - 90.
+    ks_tanf_monthly_assistance_unit_size: [1, 2]
+    ks_tanf_countable_income: [90, 90]
+    ks_tanf: [78, 219]

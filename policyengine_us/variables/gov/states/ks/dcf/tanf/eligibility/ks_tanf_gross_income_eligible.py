@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
+    income_counts,
+)
 from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_storage_helpers import (
     storage_error,
 )
@@ -27,7 +30,7 @@ class ks_tanf_gross_income_eligible(Variable):
         # Per KEESM 6410: a child's earned income is exempt as income, so it is
         # excluded from the gross-income test.
         person = spm_unit.members
-        is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
+        is_member = income_counts(person, period)
         child_income_exempt = person("ks_tanf_child_earned_income_exempt", period)
         earned = person("tanf_gross_earned_income", period) * ~child_income_exempt
         unearned = person("tanf_gross_unearned_income", period)
