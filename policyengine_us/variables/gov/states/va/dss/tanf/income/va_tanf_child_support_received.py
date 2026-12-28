@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_is_assistance_unit_member import (
+    is_child,
+)
 
 
 class va_tanf_child_support_received(Variable):
@@ -19,3 +22,12 @@ class va_tanf_child_support_received(Variable):
 
     def formula(spm_unit, period, parameters):
         return max_(add(spm_unit, period, ["child_support_received"]), 0)
+
+    def formula_2010_11(spm_unit, period, parameters):
+        # Manual 305.4 E, p. 73. Support recorded for an adult belongs to
+        # the child. Only an excluded child's own record identifies it as out.
+        person = spm_unit.members
+        member = person("va_tanf_is_assistance_unit_member", period)
+        include = member | ~is_child(person, period, parameters)
+        support = add(person, period, ["child_support_received"])
+        return max_(spm_unit.sum(where(include, support, 0)), 0)

@@ -25,3 +25,13 @@ class va_tanf_unearned_income_before_deductions(Variable):
     def formula_2010_07(spm_unit, period, parameters):
         unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
         return _replace_annual_child_support(spm_unit, period, unearned)
+
+    def formula_2010_11(spm_unit, period, parameters):
+        person = spm_unit.members
+        member = person("va_tanf_is_assistance_unit_member", period)
+        gross = person("tanf_gross_unearned_income", period)
+        support = add(person, period, ["child_support_received"])
+        other = spm_unit.sum(where(member, gross - support, 0))
+        monthly_support = max_(spm_unit("va_tanf_child_support_received", period), 0)
+        deemed = spm_unit("va_tanf_income_deemed_from_ineligible_adults", period)
+        return other + monthly_support + deemed
