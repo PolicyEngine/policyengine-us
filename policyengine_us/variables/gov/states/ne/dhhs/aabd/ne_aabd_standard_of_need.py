@@ -9,6 +9,9 @@ class ne_aabd_standard_of_need(Variable):
     definition_period = MONTH
     defined_for = "ne_aabd_eligible"
     reference = (
+        # 469 NAC 3-006.02B2b and 3-006.02B3a(1), PDF pages 129-130
+        "https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=129",
+        "https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3",
         "https://dhhs.ne.gov/Documents/469-000-211.pdf",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=2",
     )
@@ -39,10 +42,13 @@ class ne_aabd_standard_of_need(Variable):
             independent_total / 2,
             independent_total,
         )
-        # Alternate-living standards already include the $64 personal
-        # needs allowance (except LONG_TERM_CARE, where Medicaid covers
-        # personal needs and the standard is just $60). Per SSA 2011 PDF
-        # p.2 footnote a, alternate-living couples are treated as two
-        # individuals -- no pooling.
-        alternate_amount = p.alternate_living_standard[living_arrangement]
+        # The board and room standard is a maximum that includes personal needs.
+        # Use it in full unless the person reports what they pay.
+        standard = p.alternate_living_standard[living_arrangement]
+        charge = person("ne_aabd_board_and_room_charge", period)
+        alternate_amount = where(
+            (living_arrangement == LA.BOARD_AND_ROOM) & (charge > 0),
+            min_(charge + p.board_and_room_personal_needs, standard),
+            standard,
+        )
         return where(is_independent, independent_amount, alternate_amount)

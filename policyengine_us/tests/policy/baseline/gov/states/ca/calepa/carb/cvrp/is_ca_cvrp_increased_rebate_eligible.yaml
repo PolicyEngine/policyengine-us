@@ -57,3 +57,19 @@
     medicaid_enrolled: false
   output:
     is_ca_cvrp_increased_rebate_eligible: true
+
+- name: One month of reported SSI also qualifies above the income threshold.
+  period: 2022
+  # Reported SSI: June only, then never. July's value holds until December.
+  input:
+    ca_cvrp_countable_income: [40_100, 40_100]
+    spm_unit_fpg: [10_000, 10_000]
+    medicaid_enrolled: [false, false]
+    ssi: [0, 0]
+    receives_ssi:
+      2022-06: [true, false]
+      2022-07: [false, false]
+  output:
+    # 40,100 / 10,000 = 401% of the guideline, above the 400% limit, so only SSI
+    # can qualify the buyer.
+    is_ca_cvrp_increased_rebate_eligible: [true, false]

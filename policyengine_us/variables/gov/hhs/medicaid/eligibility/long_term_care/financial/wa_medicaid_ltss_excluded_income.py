@@ -29,8 +29,10 @@ class wa_medicaid_ltss_excluded_income(Variable):
     )
 
     def formula_2026_01_01(person, period, parameters):
+        from policyengine_us.tools.ltss_mn_inputs import ltss_setting_at
+
         state = person.household("state_code", period)
-        setting = person("medicaid_ltss_setting", period)
+        setting = ltss_setting_at(person, period)
         settings = setting.possible_values
         waiver = person("medicaid_ltss_waiver", period)
         waivers = waiver.possible_values
