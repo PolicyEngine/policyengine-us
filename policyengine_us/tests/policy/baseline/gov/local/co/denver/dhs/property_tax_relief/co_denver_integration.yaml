@@ -951,3 +951,42 @@
         in_denver: true
   output:
     co_denver_property_tax_relief: 1_800
+
+- name: Case 30, another home's SSI entry does not mask a disabled renter's calculated SSI.
+  period: 2025
+  input:
+    people:
+      renter:
+        age: 48
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        rent: 5_400
+      neighbor:
+        age: 40
+        ssi: 1_200
+    families:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    tax_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    spm_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    households:
+      first:
+        members: [renter]
+        state_code: CO
+        in_denver: true
+      second:
+        members: [neighbor]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief: [1_000, 0]
