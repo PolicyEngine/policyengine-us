@@ -1,0 +1,134 @@
+# IT-216 Worksheet 2 allocates 75% of $363 by expense share.
+# Without itemization the estimate remains half, or $136.125.
+- name: All employer care for toddler
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 23000
+        dependent_care_employer_benefits: 10500
+      younger: {age: 2, pre_subsidy_childcare_expenses: 10500}
+      older: {age: 8, pre_subsidy_childcare_expenses: 0}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first:
+        members: [parent, younger, older]
+        dependent_care_assistance_qualified_expenses: 10500
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NY, in_nyc: true}
+  output:
+    cdcc_qualifying_childcare_expenses: 10500
+    cdcc: 0
+    ny_income_tax: -2802.47
+    ny_cdcc: 363
+    nyc_cdcc: 272.25
+
+- name: All employer care for older child
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 23000
+        dependent_care_employer_benefits: 10500
+      younger: {age: 2, pre_subsidy_childcare_expenses: 0}
+      older: {age: 8, pre_subsidy_childcare_expenses: 10500}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first:
+        members: [parent, younger, older]
+        dependent_care_assistance_qualified_expenses: 10500
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NY, in_nyc: true}
+  output:
+    cdcc_qualifying_childcare_expenses: 10500
+    cdcc: 0
+    ny_income_tax: -2802.47
+    ny_cdcc: 363
+    nyc_cdcc: 0
+
+- name: Pooled employer care
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 23000
+        dependent_care_employer_benefits: 10500
+      younger: {age: 2}
+      older: {age: 8}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first:
+        members: [parent, younger, older]
+        dependent_care_assistance_qualified_expenses: 10500
+    spm_units:
+      home:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 10500
+    households:
+      home: {members: [parent, younger, older], state_code: NY, in_nyc: true}
+  output:
+    cdcc_qualifying_childcare_expenses: 10500
+    cdcc: 0
+    ny_income_tax: -2802.47
+    ny_cdcc: 363
+    nyc_cdcc: 136.125
+
+- name: All qualifying care for toddler
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 23000}
+      younger: {age: 2, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NY, in_nyc: true}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 500
+    ny_income_tax: -2476.67
+    ny_cdcc: 341
+    nyc_cdcc: 255.75
+
+- name: Subsidized care preserves both NY calculations
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 23000}
+      younger: {age: 2, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 500}
+    households:
+      home: {members: [parent, younger, older], state_code: NY, in_nyc: true}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 500
+    ny_income_tax: -2988.17
+    ny_cdcc: 852.5
+    nyc_cdcc: 319.6875
