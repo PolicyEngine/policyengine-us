@@ -1,9 +1,17 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_assistance_unit_fpg import (
     il_tanf_monthly_fpg,
 )
 from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_payment_level_for_initial_eligibility import (
     il_tanf_regional_with_adult_payment_level,
+)
+from policyengine_us.variables.gov.states.il.dhs.tanf.income.earned.il_tanf_countable_gross_earned_income import (
+    il_tanf_budgeted_earnings,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
 )
 
 
@@ -16,7 +24,12 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=15864",
         "https://www.dhs.state.il.us/page.aspx?item=15882",
+        "https://www.dhs.state.il.us/page.aspx?item=15884",  # PM 10-04-02
         "https://www.dhs.state.il.us/page.aspx?item=15885",
+        "https://www.dhs.state.il.us/page.aspx?item=15745",  # PM 09-02-00
+        "https://www.dhs.state.il.us/page.aspx?item=15868",
+        "https://www.dhs.state.il.us/page.aspx?item=15870",  # WAG 10-02-04
+        "https://www.dhs.state.il.us/page.aspx?item=15234",  # PM 08-01-02-d
     )
     defined_for = StateCode.IL
 
@@ -41,7 +54,7 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
             & ~receives_ssi
         )
         gross_excluded_earnings = spm_unit.sum(
-            excluded_parent * person("il_tanf_gross_earned_income", period)
+            excluded_parent * il_tanf_budgeted_earnings(person, period)
         )
         # Share the unit's childcare deduction by each group's share of wages.
         gross = countable_gross_earned_income
@@ -50,15 +63,41 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
         )
         excluded_earnings = excluded_share * adjusted_earned_income
         included_earnings = adjusted_earned_income - excluded_earnings
-        disregard = p.income.disregard.rate * included_earnings
+        rate = p.income.disregard.rate
+        countable_included = max_(included_earnings - rate * included_earnings, 0)
+        if period.start.date >= date(2010, 7, 1):
+            # Active cases take the deduction first, without its cents, and
+            # subtract the included earners' share of the care costs from the rest.
+            included_gross = max_(gross - max_(gross_excluded_earnings, 0), 0)
+            included_care = childcare_deduction * (1 - excluded_share)
+            active_included = max_(
+                included_gross - np.floor(rate * included_gross) - included_care, 0
+            )
+            enrolled = spm_unit("is_tanf_enrolled", period)
+            countable_included = where(enrolled, active_included, countable_included)
 
         # WAG 10-04-02 counts excluded dependents under 18 for diversion
-        # without adding them to the payable assistance unit.
+        # without adding them to the payable assistance unit. PM 10-04-02 diverts
+        # for a child "for whom the person is responsible". This reads PM 09-02-00,
+        # which makes only parents responsible for a child's support, as leaving
+        # out a foster child and that child's own child, unless a parent link
+        # names the excluded wage earner as their parent. That is an interpretation.
+        excluded_earner = excluded_parent & (
+            person("il_tanf_gross_earned_income", period) > 0
+        )
+        first, second = co_resident_parent_indices(person, period)
+        child_of_excluded_earner = ((first >= 0) & excluded_earner[first]) | (
+            (second >= 0) & excluded_earner[second]
+        )
+        no_responsible_earner = (
+            person("il_tanf_excluded_foster_child", period) & ~child_of_excluded_earner
+        )
         excluded_child = (
             person("is_tax_unit_dependent", period)
             & (person("age_in_month", period) < p.age_threshold.minor_child)
             & ~person("il_tanf_payment_eligible_child", period)
             & ~receives_ssi
+            & ~no_responsible_earner
         )
         excluded_count = spm_unit.sum(excluded_parent | excluded_child)
         unit_size = spm_unit("il_tanf_assistance_unit_size", period)
@@ -75,7 +114,14 @@ class il_tanf_countable_earned_income_for_grant_calculation(Variable):
             combined_fpg = il_tanf_monthly_fpg(
                 spm_unit, period, parameters, combined_size
             )
-            combined_payment = np.floor(payment_level.rate * combined_fpg + 0.5)
+            published_payment = payment_level.initial_eligibility_amount.calc(
+                combined_size
+            )
+            combined_payment = where(
+                published_payment > 0,
+                published_payment,
+                np.floor(payment_level.rate * combined_fpg + 0.5),
+            )
         diversion = combined_payment * excluded_count / max_(combined_size, 1)
         countable_excluded = max_(excluded_earnings - diversion, 0)
-        return max_(included_earnings - disregard, 0) + countable_excluded
+        return countable_included + countable_excluded

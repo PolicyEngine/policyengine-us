@@ -1,0 +1,6 @@
+Source: https://www.legislature.mi.gov/documents/2015-2016/publicact/pdf/2016-PA-0268.pdf#page=154
+Retrieved: 2026-12-01
+Source PDF SHA-256: 853ee63f61cccd6b4114ef457446c57203724caafed2302ecd451513ff0e1b9b
+Extraction: pdftotext -layout. 2016 Michigan Public Act 268, section 686(3), PDF page 154.
+
+The department shall prohibit individuals with property assets assessed at a value higher than $200,000.00

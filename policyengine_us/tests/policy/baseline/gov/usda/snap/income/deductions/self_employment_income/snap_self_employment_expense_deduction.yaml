@@ -101,13 +101,14 @@
     snap_self_employment_expense_deduction: 8_000
 
 
-- name: The cost condition applies only in states where the parameter sets it, so Iowa keeps its 40%
+- name: California keeps its 40% deduction without an allowable cost
   period: 2026
   input:
     self_employment_income_before_lsr: 3_000
     snap_self_employment_has_allowable_cost: false
-    state_code: IA
+    state_code: CA
   output:
+    # 40% of $3,000 = $1,200.
     snap_self_employment_expense_deduction: 1_200
 
 
@@ -140,3 +141,188 @@
     state_code: GA
   output:
     snap_self_employment_expense_deduction: 0
+
+- name: Alaska denies the flat deduction without an allowable cost in 2026
+  period: 2026
+  input:
+    state_code: AK
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: Alaska allows 50% by default in 2026
+  period: 2026
+  input:
+    state_code: AK
+    self_employment_income_before_lsr: 24_000
+  output:
+    # 50% of $24,000 is $12,000. $24,000 - $12,000 = $12,000.
+    snap_self_employment_expense_deduction: 12_000
+    snap_self_employment_income_after_expense_deduction: 12_000
+
+- name: Alaska allows actual costs above 50% in 2026
+  period: 2026
+  input:
+    state_code: AK
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # 50% of $24,000 is $12,000, below $15,000 in actual costs. $24,000 - $15,000 = $9,000.
+    snap_self_employment_expense_deduction: 15_000
+    snap_self_employment_income_after_expense_deduction: 9_000
+
+- name: Delaware denies the flat deduction without an allowable cost in 2026
+  period: 2026
+  input:
+    state_code: DE
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: Iowa denies the flat deduction without an allowable cost in 2026
+  period: 2026
+  input:
+    state_code: IA
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: Iowa allows 40% by default in 2026
+  period: 2026
+  input:
+    state_code: IA
+    self_employment_income_before_lsr: 24_000
+  output:
+    # 40% of $24,000 is $9,600. $24,000 - $9,600 = $14,400.
+    snap_self_employment_expense_deduction: 9_600
+    snap_self_employment_income_after_expense_deduction: 14_400
+
+- name: Iowa allows actual costs above 40% in 2026
+  period: 2026
+  input:
+    state_code: IA
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # 40% of $24,000 is $9,600, below $15,000 in actual costs. $24,000 - $15,000 = $9,000.
+    snap_self_employment_expense_deduction: 15_000
+    snap_self_employment_income_after_expense_deduction: 9_000
+
+- name: Nebraska denies the flat deduction without an allowable cost in 2026
+  period: 2026
+  input:
+    state_code: NE
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: Nebraska denies the flat deduction without an allowable cost in 2017
+  period: 2017
+  input:
+    state_code: NE
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: Oklahoma denies the flat deduction without an allowable cost in 2026
+  period: 2026
+  input:
+    state_code: OK
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: Oregon denies the flat deduction without an allowable cost in 2026
+  period: 2026
+  input:
+    state_code: OR
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: South Carolina denies the flat deduction without an allowable cost in 2026
+  period: 2026
+  input:
+    state_code: SC
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: South Dakota denies the flat deduction without an allowable cost in 2026
+  period: 2026
+  input:
+    state_code: SD
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: South Dakota allows 55% by default in 2026
+  period: 2026
+  input:
+    state_code: SD
+    self_employment_income_before_lsr: 24_000
+  output:
+    # 55% of $24,000 is $13,200. $24,000 - $13,200 = $10,800.
+    snap_self_employment_expense_deduction: 13_200
+    snap_self_employment_income_after_expense_deduction: 10_800
+
+- name: South Dakota allows actual costs above 55% in 2026
+  period: 2026
+  input:
+    state_code: SD
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_income_expense: 15_000
+  output:
+    # 55% of $24,000 is $13,200, below $15,000 in actual costs. $24,000 - $15,000 = $9,000.
+    snap_self_employment_expense_deduction: 15_000
+    snap_self_employment_income_after_expense_deduction: 9_000
+
+- name: Wyoming denies the flat deduction without an allowable cost in 2026
+  period: 2026
+  input:
+    state_code: WY
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # $24,000 - $0 = $24,000.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 24_000
+
+- name: The model backdates Nebraska's 49% rate, so 2016 has no cost condition
+  period: 2016
+  input:
+    state_code: NE
+    self_employment_income_before_lsr: 24_000
+    snap_self_employment_has_allowable_cost: false
+  output:
+    # The model backdates the first rate. 49% of $24,000 = $11,760.
+    # $24,000 - $11,760 = $12,240.
+    snap_self_employment_expense_deduction: 11_760
+    snap_self_employment_income_after_expense_deduction: 12_240

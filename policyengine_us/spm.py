@@ -748,9 +748,8 @@ class SharedParameterPolicy:
     through core, leaving the lending system's tree and warm caches untouched.
     Cloning rebuilds every node of a 130,000-parameter tree and takes seconds,
     which is why it is deferred to the reforms that actually reach the tree:
-    the structural reform that every simulation re-applies at its own start
-    instant only rebinds variables, so it never reads ``parameters`` and never
-    pays for a clone.
+    variable-only reforms (such as active structural reforms) only rebind
+    variables, so they never read ``parameters`` and never pay for a clone.
     """
 
     shared_policy_base = None

@@ -1,0 +1,12 @@
+description: Hawaii requires countable assets below this amount for Child Care Subsidy eligibility.
+
+values:
+  2021-08-06: 1_000_000
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Hawaii CCAP asset limit
+  reference:
+    - title: "Hawaii Administrative Rules 17-798.3-9(b)(2), Child Care Payments #page 19,24"
+      href: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=19

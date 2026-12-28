@@ -337,3 +337,35 @@
     # person2's only household member is absent, so person2 lives alone as a
     # single individual.
     ut_dws_ssp_eligible: [false, false]
+
+- name: January 2026 SSI spouses sharing private care quarters with Medicaid paying half
+  period: 2026-01
+  input:
+    people:
+      head:
+        age: 72
+        is_tax_unit_head: true
+        receives_ssi: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: false
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        receives_ssi: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: false
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      shared_quarters:
+        members: [head, spouse]
+        state_code: UT
+  output:
+    ssi_federal_living_arrangement: [OWN_HOUSEHOLD, OWN_HOUSEHOLD]
+    # Federal SSI: $1,491 / 2 = $745.50 per spouse.
+    ssi: [745.50, 745.50]
+    # Both receive SSI, share quarters and Medicaid pays only half.
+    ut_dws_ssp_eligible: [true, true]
+    # Manual 205-10 (2026): $5.75 / 2 = $2.875 per spouse.
+    ut_dws_ssp: [2.875, 2.875]

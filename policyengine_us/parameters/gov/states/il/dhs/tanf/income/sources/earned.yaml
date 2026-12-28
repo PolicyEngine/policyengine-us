@@ -4,6 +4,10 @@ values:
     - employment_income
     - self_employment_income
     - sstb_self_employment_income
+    # 112.145(a) treats self-employment income as earned income, and IDHS PM
+    # 08-01-01-a lists farming as self-employment. This is
+    # farm_operations_income floored at zero for each person.
+    - il_tanf_farm_profit
     - rental_income
 metadata:
   unit: list
@@ -12,5 +16,9 @@ metadata:
   reference:
     - title: Ill. Admin. Code tit. 89, § 112.130 - Earned Income
       href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.130
+    - title: Ill. Admin. Code tit. 89, § 112.145 - Earned Income From Self-Employment
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.145
     - title: Ill. Admin. Code tit. 89, § 112.147 - Income From Rental Property
       href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.147
+    - title: IDHS Policy Manual, PM 08-01-01-a - Self-employment
+      href: https://www.dhs.state.il.us/page.aspx?item=15193

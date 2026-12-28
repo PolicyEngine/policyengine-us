@@ -1,0 +1,30 @@
+description: Alabama counts no recomputed earned income credit for joint filers at or above this income in its 2021 federal income tax deduction, depending on the number of children.
+metadata:
+  type: single_amount
+  period: year
+  threshold_unit: child
+  amount_unit: currency-USD
+  label: Alabama recomputed EITC income limit for joint filers
+  reference:
+    - title: Rev. Proc. 2020-45, section 3.07(1), Completed Phaseout Amount (Married Filing Jointly)
+      href: https://www.irs.gov/pub/irs-drop/rp-20-45.pdf#page=10
+    - title: Alabama Act 2022-37 (HB 231), section 1
+      href: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2022RS/PrintFiles/HB231-Enr.pdf#page=2
+
+brackets:
+  - threshold:
+      2021-01-01: 0
+    amount:
+      2021-01-01: 21_920
+  - threshold:
+      2021-01-01: 1
+    amount:
+      2021-01-01: 48_108
+  - threshold:
+      2021-01-01: 2
+    amount:
+      2021-01-01: 53_865
+  - threshold:
+      2021-01-01: 3
+    amount:
+      2021-01-01: 57_414

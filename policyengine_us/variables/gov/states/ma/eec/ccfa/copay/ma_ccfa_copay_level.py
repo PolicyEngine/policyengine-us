@@ -15,7 +15,7 @@ class ma_ccfa_copay_level(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ma.eec.ccfa.copay.fee_level
         income = spm_unit("ma_ccfa_countable_income", period)
-        family_size = spm_unit("spm_unit_size", period)
+        family_size = spm_unit("ma_ccfa_family_size", period.this_year)
         capped_size = np.clip(family_size, 2, 12)
         chart_fpg = spm_unit("ma_ccfa_copay_chart_fpg", period)
         exact_fpg = spm_unit("ma_ccfa_fpg", period)
