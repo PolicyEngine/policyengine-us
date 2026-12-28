@@ -175,6 +175,7 @@ def is_below_gross_limit(spm_unit, period, parameters, income, limit, share):
         period
     ).gov.usda.snap.income.limit.increment_household_size_threshold
     additional_people = max_(spm_unit("tanf_non_cash_unit_size", period) - threshold, 0)
+    # It counts only above eight people, where the steps of HHS's 2016 table are equal.
     _, additional_fpg = tanf_non_cash_fpg_amounts(spm_unit, period, parameters)
     fpg = spm_unit("tanf_non_cash_fpg", period)
     rate = limit / where(fpg > 0, fpg, 1)

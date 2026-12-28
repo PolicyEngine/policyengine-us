@@ -237,3 +237,65 @@
     tanf_non_cash_gross_income_limit: 2_772
     meets_tanf_non_cash_gross_income_test: false
     snap: 0
+
+# Oregon needs income below the limit that its rule prints, which was 185% before 2022.
+# The rule prints $3,108 for three people and $6,946 for nine from March 2016
+# (OAR 461-155-0180(4), version of April 1, 2016):
+# https://ch461rules.odhs.oregon.gov/historical/461-155-0180_history.pdf#page=118
+
+- name: An Oregon parent with two children keeps SNAP at $3,107 a month in October 2016, and gets none at $3,110
+  # 185% of 1,680 is 3,108. Equal steps would give 185% of 20,200 / 12 = 3,114.17.
+  period: 2016-10
+  input:
+    people:
+      parent_below: {age: {2016: 36}, employment_income: {2016: 37_284}, weekly_hours_worked_before_lsr: {2016: 40}}
+      older_below: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      younger_below: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+      parent_above: {age: {2016: 36}, employment_income: {2016: 37_320}, weekly_hours_worked_before_lsr: {2016: 40}}
+      older_above: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      younger_above: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+    spm_units:
+      below:
+        members: [parent_below, older_below, younger_below]
+        housing_cost: {2016: 18_000}
+        childcare_expenses: {2016: 12_000}
+        tanf: 0
+        snap_utility_allowance: 0
+      above:
+        members: [parent_above, older_above, younger_above]
+        housing_cost: {2016: 18_000}
+        childcare_expenses: {2016: 12_000}
+        tanf: 0
+        snap_utility_allowance: 0
+    tax_units:
+      below:
+        members: [parent_below, older_below, younger_below]
+      above:
+        members: [parent_above, older_above, younger_above]
+    households:
+      below:
+        members: [parent_below, older_below, younger_below]
+        state_code: {2016: OR}
+        household_vehicles_value: {2016: 0}
+      above:
+        members: [parent_above, older_above, younger_above]
+        state_code: {2016: OR}
+        household_vehicles_value: {2016: 0}
+  output:
+    tanf_non_cash_gross_income_limit: [3_108, 3_108]
+    meets_tanf_non_cash_gross_income_test: [true, false]
+    # Each step in whole dollars: 3,107 - 621 - 157 - 1,000 = 1,329. Rent of 1,500 less
+    # half of that is over the 517 cap. Net 812. 30% is 243.60, so 244. 511 - 244.
+    snap: [267, 0]
+
+- name: Oregon homes of three and nine people reach the limit that the rule prints for 2016
+  # 37,296 / 12 = 3,108. Nine people: 6,304 + 642 = 6,946, where equal steps from the
+  # first person would give 6,962.17. 83,340 / 12 = 6,945 and 83,352 / 12 = 6,946.
+  period: 2016-10
+  input:
+    age: {2016: [40, 40, 40]}
+    employment_income: {2016: [37_296, 83_340, 83_352]}
+    snap_unit_size: [3, 9, 9]
+    state_code: {2016: [OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [false, true, false]
