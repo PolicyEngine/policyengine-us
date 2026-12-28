@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import (
+    has_input_for_period,
+    reform_changed_variable,
+)
 
 
 class tax_unit_social_security_for_taxability(Variable):
@@ -13,29 +17,17 @@ class tax_unit_social_security_for_taxability(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        person = tax_unit.members
+        simulation = tax_unit.simulation
         total_name = "tax_unit_social_security"
-        # Read the total so Core invalidates cached results if a branch
-        # later supplies an override.
-        total_social_security = tax_unit(total_name, period)
-        total_holder = tax_unit.get_holder(total_name)
+        # Read the total first, so that a total entered later clears this amount.
+        total = tax_unit(total_name, period)
+        person = tax_unit.members
         is_dependent = person("is_tax_unit_dependent", period)
         social_security = person("social_security", period)
-        total_variable = total_holder.variable
-        standard_sum = (
-            total_variable.get_formula(period) is None
-            and total_variable.adds == ["social_security"]
-            and not total_variable.subtracts
-            and total_variable.defined_for is None
-            and total_variable.end is None
-            and total_variable.uprating is None
-        )
-        reported = period in total_holder.get_input_periods(
-            tax_unit.simulation.branch_name
-        )
-        # The direct sum avoids losing filer cents in a large dependent total.
-        if standard_sum and not reported:
-            return max_(0, tax_unit.sum(~is_dependent * social_security))
-        return max_(
-            0, total_social_security - tax_unit.sum(is_dependent * social_security)
-        )
+        if has_input_for_period(simulation, total_name, period) or (
+            reform_changed_variable(simulation.tax_benefit_system, total_name, period)
+        ):
+            return max_(0, total - tax_unit.sum(is_dependent * social_security))
+        # Sum the filers' benefits directly. Taking a large dependent benefit out
+        # of the float32 total would round away the filers' cents.
+        return max_(0, tax_unit.sum(~is_dependent * social_security))

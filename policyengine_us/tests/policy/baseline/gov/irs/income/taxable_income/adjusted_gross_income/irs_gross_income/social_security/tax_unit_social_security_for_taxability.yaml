@@ -97,6 +97,49 @@
     # The reported 12_500 household total less the child's 8_000 is 4_500.
     filer_tax_exempt_social_security: 4_500
 
+- name: An entered exempt total below a dependent's benefits is the filer's own
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 64
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 8_000
+    tax_units:
+      return:
+        members: [filer, child]
+        tax_exempt_social_security: 3_000
+  output:
+    # 3_000 is less than the child's 8_000, so it can't include them.
+    filer_tax_exempt_social_security: 3_000
+
+- name: One return's entered exempt total leaves another return's amount alone
+  period: 2025
+  input:
+    people:
+      filer_1:
+        age: 64
+      filer_2:
+        age: 64
+        social_security_retirement: 10_000
+    tax_units:
+      return_1:
+        members: [filer_1]
+        tax_exempt_social_security: 12_500
+      return_2:
+        members: [filer_2]
+    households:
+      home_1:
+        members: [filer_1]
+      home_2:
+        members: [filer_2]
+  output:
+    # The second return enters no total. Half of its 10_000 is below the $25,000
+    # base amount, so none of the benefit is taxable.
+    filer_tax_exempt_social_security: [12_500, 10_000]
+
 - name: The explicitly reported filer amount overrides the legacy exempt total
   period: 2025
   input:

@@ -25,10 +25,10 @@ spouse's benefits. These measures count the filers' own return:
   `wa_pte_combined_disposable_income`: RCW 84.36.383(2) combines the
   claimant's, spouse's and cotenants' disposable income, and WAC
   458-16A-120(2)(b) adds each item left out of AGI to the AGI of "the person
-  receiving these benefits". The measure also subtracts members' medical
-  costs, and a member's net Medicare premium can turn on another member's
-  income through the Medicare Savings Program, so the population's Medicare
-  premiums are zero.
+  receiving these benefits". The measure also subtracts the claimant's and
+  spouse's medical costs, and their net Medicare premium can turn on another
+  member's income through the Medicare Savings Program, so the population's
+  Medicare premiums are zero.
 
 READERS holds the income measures. AMOUNTS holds what they feed: the table
 amount, the refund, the credits and Washington's tier and eligibility. These also read the filing status and

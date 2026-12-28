@@ -699,9 +699,11 @@ _CHUNK_SAFE_POPULATION_READERS = {
     "gov/ssa/ssi/eligibility/resources/deemed/_ssi_spouses.py": "chunk guard",
     # The state retained-pair test makes the same one-marital-unit test.
     "gov/states/_spouses.py": "chunk guard",
-    # Takes an entered zero as an answer only when the simulation holds one tax
-    # unit. calculate_chunked rejects a chunk holding exactly one of several tax
-    # units when the file stores either amount this applies to.
+    # These two take an entered zero as an answer only when the simulation holds
+    # one tax unit. calculate_chunked rejects a chunk holding exactly one of
+    # several tax units when the file stores either amount this applies to.
+    "gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/"
+    "social_security/filer_tax_exempt_social_security.py": "chunk guard",
     "gov/states/wa/dor/property_tax_exemption/senior_disabled/income/"
     "wa_pte_tax_exempt_social_security.py": "chunk guard",
 }

@@ -8,26 +8,32 @@ class filer_tax_exempt_social_security(Variable):
     unit = USD
     documentation = (
         "Social Security benefits of the head and spouse that section 86 "
-        "leaves out of this return's AGI. A reported tax_exempt_social_security "
-        "total is accepted as a household amount, with known dependent benefits "
-        "removed. Supply filer_tax_exempt_social_security directly to report "
-        "only the filers' amount."
+        "leaves out of this return's AGI. An entered tax_exempt_social_security "
+        "total counts as the whole tax unit's amount, less the dependents' "
+        "benefits. If the total is below those benefits, all of it is the "
+        "filers' own. Enter filer_tax_exempt_social_security to report the "
+        "filers' amount directly."
     )
     definition_period = YEAR
     reference = "https://www.irs.gov/pub/irs-prior/p915--2025.pdf#page=5"
 
     def formula(tax_unit, period, parameters):
-        legacy_name = "tax_exempt_social_security"
-        # Read the total so a later input invalidates cached filer amounts.
-        legacy_total = tax_unit(legacy_name, period)
-        holder = tax_unit.get_holder(legacy_name)
-        if period in holder.get_input_periods(tax_unit.simulation.branch_name):
-            person = tax_unit.members
-            dependents = person("is_tax_unit_dependent", period)
-            dependent_benefits = tax_unit.sum(
-                dependents * person("social_security", period)
-            )
-            return max_(0, legacy_total - dependent_benefits)
-        return tax_unit("tax_unit_social_security_for_taxability", period) - tax_unit(
+        total_name = "tax_exempt_social_security"
+        # Read the total first, so that a total entered later clears this amount.
+        total = tax_unit(total_name, period)
+        amount = tax_unit("tax_unit_social_security_for_taxability", period) - tax_unit(
             "tax_unit_taxable_social_security", period
         )
+        if not has_input_for_period(tax_unit.simulation, total_name, period):
+            return amount
+        person = tax_unit.members
+        dependent = person("is_tax_unit_dependent", period)
+        benefits = tax_unit.sum(dependent * person("social_security", period))
+        # A total below the dependents' benefits can't include them, so all of it
+        # is the filers' own. Compare whole cents.
+        cents = np.rint(total.astype(float) * 100)
+        includes_dependents = cents >= np.rint(benefits.astype(float) * 100)
+        entered = where(includes_dependents, total - benefits, total)
+        # An input fills other tax units' rows with zeros. Only a single tax unit
+        # can report an unambiguous zero.
+        return where((tax_unit.count == 1) | (cents != 0), entered, amount)
