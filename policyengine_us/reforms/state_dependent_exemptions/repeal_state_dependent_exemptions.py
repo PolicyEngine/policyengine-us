@@ -126,11 +126,11 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ne.tax.income.exemptions
             count = (
-                ne_personal_exemption_filer_count
+                ne_personal_exemption_filer_count(tax_unit, period)
                 if repeal_in_effect(parameters, period)
-                else ne_personal_exemption_count
+                else ne_personal_exemption_count(tax_unit, period, parameters)
             )
-            return count(tax_unit, period) * p.amount
+            return count * p.amount
 
     class oh_personal_exemptions_eligible_person(Variable):
         value_type = bool

@@ -69,7 +69,7 @@ def filer_count_from_roles(tax_unit, period):
     return max_(filer_count - tax_unit.sum(filers & credit_eligible_elsewhere), 0)
 
 
-def takes_federal_child_or_dependent_credit(tax_unit, period):
+def takes_federal_child_or_dependent_credit(tax_unit, period, parameters):
     """Whether the return takes any federal child or dependent credit.
 
     Once one return enters its own credit, Core reads zero for every other
@@ -84,9 +84,20 @@ def takes_federal_child_or_dependent_credit(tax_unit, period):
         return takes_credit
     maximum = tax_unit("ctc_maximum_with_arpa_addition", period)
     left_after_phase_out = maximum - tax_unit("ctc_phase_out", period)
-    usable = tax_unit("ctc_limiting_tax_liability", period) + min_(
-        tax_unit("ctc_refundable_maximum", period), tax_unit("ctc_phase_in", period)
-    )
+    refundable_max = tax_unit("ctc_refundable_maximum", period)
+    if parameters(period).gov.irs.credits.ctc.refundable.fully_refundable:
+        # Schedule 8812 (2021), lines 12 and 14a–b. Only the child credit
+        # left after both reductions is refundable without earnings.
+        reduction = tax_unit("ctc_arpa_phase_out", period) + tax_unit(
+            "ctc_phase_out", period
+        )
+        refundable = max_(0, refundable_max - reduction)
+    else:
+        barred = tax_unit("refundable_ctc_barred_by_section_911_exclusion", period)
+        refundable = where(
+            barred, 0, min_(refundable_max, tax_unit("ctc_phase_in", period))
+        )
+    usable = tax_unit("ctc_limiting_tax_liability", period) + refundable
     return takes_credit | ((left_after_phase_out > 0) & (usable > 0))
 
 
@@ -106,12 +117,16 @@ def federal_exemption_count(tax_unit, period):
     return where(exemptions_count > 0, exemptions_count, people)
 
 
-def ne_personal_exemption_count(tax_unit, period):
+def ne_personal_exemption_count(tax_unit, period, parameters):
     """Personal exemption credits on the return, one person at a time."""
-    return count_with_filer_roles(tax_unit, period, exemption_count_from_roles)
+    return count_with_filer_roles(
+        tax_unit,
+        period,
+        lambda unit, year: exemption_count_from_roles(unit, year, parameters),
+    )
 
 
-def exemption_count_from_roles(tax_unit, period):
+def exemption_count_from_roles(tax_unit, period, parameters):
     if period.start.year < 2018:
         # Neb. Rev. Stat. 77-2716.01(1)(a): through tax year 2017, the number
         # of exemptions allowed on the federal return.
@@ -126,7 +141,9 @@ def exemption_count_from_roles(tax_unit, period):
     # credit. Use those counts only if the return takes a federal credit.
     dependent_with_credit = (
         person("ctc_individual_maximum", period) > 0
-    ) & tax_unit.project(takes_federal_child_or_dependent_credit(tax_unit, period))
+    ) & tax_unit.project(
+        takes_federal_child_or_dependent_credit(tax_unit, period, parameters)
+    )
     # A return without a filer, a member without a role and a spouse on a return
     # that is neither joint nor separate show that another return's entry hides
     # this one's (policyengine-core#810). The federal credit can't be told
@@ -167,4 +184,4 @@ class ne_exemptions(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ne.tax.income.exemptions
-        return ne_personal_exemption_count(tax_unit, period) * p.amount
+        return ne_personal_exemption_count(tax_unit, period, parameters) * p.amount

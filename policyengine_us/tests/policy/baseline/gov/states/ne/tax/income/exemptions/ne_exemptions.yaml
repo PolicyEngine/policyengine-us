@@ -728,3 +728,254 @@
   output:
     # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176. Neighbor: 1 × $176.
     ne_exemptions: [176, 352]
+
+- name: Fully refundable child credit without earnings alone
+  period: 2021
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    ne_exemptions: 284
+
+- name: Fully refundable child credit without earnings before a return entering ctc
+  period: 2021
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [neighbor], ctc: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [284, 142]
+
+- name: Fully refundable child credit without earnings after a return entering ctc
+  period: 2021
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], ctc: 0}
+      family: {members: [parent, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [142, 284]
+
+- name: Fully refundable child credit without earnings before a return entering ctc_value
+  period: 2021
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [neighbor], ctc_value: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [284, 142]
+
+- name: Fully refundable child credit without earnings after a return entering ctc_value
+  period: 2021
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], ctc_value: 0}
+      family: {members: [parent, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [142, 284]
+
+- name: Fully refundable child credit without earnings before a return entering refundable_ctc
+  period: 2021
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [neighbor], refundable_ctc: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [284, 142]
+
+- name: Fully refundable child credit without earnings after a return entering refundable_ctc
+  period: 2021
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], refundable_ctc: 0}
+      family: {members: [parent, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [142, 284]
+
+- name: Section 911 exclusion with no tax liability alone
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $10,000 less $4,000 leaves no taxable income after deductions.
+    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
+    ne_exemptions: 171
+
+- name: Section 911 exclusion with no tax liability before a return entering ctc
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+      other: {members: [neighbor], ctc: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # $10,000 less $4,000 leaves no taxable income after deductions.
+    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 171]
+
+- name: Section 911 exclusion with no tax liability after a return entering ctc
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], ctc: 0}
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $10,000 less $4,000 leaves no taxable income after deductions.
+    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 171]
+
+- name: Section 911 exclusion with no tax liability before a return entering ctc_value
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+      other: {members: [neighbor], ctc_value: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # $10,000 less $4,000 leaves no taxable income after deductions.
+    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 171]
+
+- name: Section 911 exclusion with no tax liability after a return entering ctc_value
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], ctc_value: 0}
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $10,000 less $4,000 leaves no taxable income after deductions.
+    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 171]
+
+- name: Section 911 exclusion with no tax liability before a return entering refundable_ctc
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+      other: {members: [neighbor], refundable_ctc: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # $10,000 less $4,000 leaves no taxable income after deductions.
+    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 171]
+
+- name: Section 911 exclusion with no tax liability after a return entering refundable_ctc
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], refundable_ctc: 0}
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $10,000 less $4,000 leaves no taxable income after deductions.
+    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 171]
