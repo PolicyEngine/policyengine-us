@@ -1,0 +1,67 @@
+- name: Round each parent's monthly wages before adding them together
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1:
+        age: {"2026": 40}
+        person_id: {"2026": 1}
+        employment_income: {"2026": 24_006}
+      parent_2:
+        age: {"2026": 41}
+        person_id: {"2026": 2}
+        employment_income: {"2026": 24_006}
+      claimant:
+        age: {"2026": 9}
+        person_id: {"2026": 3}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 2}
+        meets_ssi_disability_criteria: {"2026": true}
+    marital_units:
+      parents: {members: [parent_1, parent_2]}
+      child: {members: [claimant]}
+    families:
+      family: {members: [parent_1, parent_2, claimant]}
+    households:
+      home: {members: [parent_1, parent_2, claimant], state_code: {"2026": OK}}
+  output:
+    # OAC 317:35-5-42(i) rounds each income source, 50 cents upward.
+    # Each parent: 24_006 / 12 = 2_000.50, which rounds to 2_001.
+    # (2 * 2_001 - 85) / 2 - 1_491 = 467.50. Rounding the pooled 4_001
+    # would deem 467.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 0, 467.50]
+    # Federal SSI deems (4_001 - 85) / 2 - 1_491 = 467 and pays
+    # 994 - (467 - 20) = 547.
+    ssi: [0, 0, 547]
+    # 1_034 - (467.50 - 20 + 547) = 39.50, below the 40 maximum.
+    ok_ssp: [0, 0, 39.50]
+
+- name: Lower the payment when the only child receives TANF
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: {"2026": 45}
+        meets_ssi_disability_criteria: {"2026": true}
+      spouse:
+        age: {"2026": 43}
+        employment_income: {"2026": 37_068}
+      child:
+        age: {"2026": 10}
+        ssi_receives_public_income_maintenance: {"2026": true}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+    families:
+      family: {members: [claimant, spouse, child]}
+    households:
+      home: {members: [claimant, spouse, child], state_code: {"2026": OK}}
+  output:
+    # OAC 317:35-5-42(m)(2)(B) gives no allocation for a child who receives
+    # public income-maintenance payments.
+    # (37_068 / 12 - 85) / 2 = 1_502 exceeds the 1_491 couple rate: no SSI.
+    ssi: [0, 0, 0]
+    # 1_532 - 1_502 = 30. A 498 allocation would leave
+    # 1_532 - (3_089 - 498 - 85) / 2 = 279, capped at 40.
+    ok_ssp: [30, 0, 0]

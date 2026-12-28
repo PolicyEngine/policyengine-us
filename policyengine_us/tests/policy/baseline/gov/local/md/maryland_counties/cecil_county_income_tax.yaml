@@ -145,3 +145,51 @@
   output:
     # 100,000 * 0.0274 = 2,740
     md_local_income_tax_before_credits: 2_740
+
+- name: Cecil County income tax - $50,000 income (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code_str: MD
+    county_str: CECIL_COUNTY_MD
+    md_taxable_income: 50_000
+    md_must_file: true
+  output:
+    # 50,000 * 0.0274 = 1,370
+    md_local_income_tax_before_credits: 1_370
+
+- name: Cecil County income tax - $200,000 income (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code_str: MD
+    county_str: CECIL_COUNTY_MD
+    md_taxable_income: 200_000
+    md_must_file: true
+  output:
+    # 200,000 * 0.0274 = 5,480
+    md_local_income_tax_before_credits: 5_480
+
+- name: Cecil County income tax - $50,000 income (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code_str: MD
+    county_str: CECIL_COUNTY_MD
+    md_taxable_income: 50_000
+    md_must_file: true
+  output:
+    # 50,000 * 0.0272 = 1,360
+    md_local_income_tax_before_credits: 1_360
+
+- name: Cecil County income tax - $200,000 income (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code_str: MD
+    county_str: CECIL_COUNTY_MD
+    md_taxable_income: 200_000
+    md_must_file: true
+  output:
+    # 200,000 * 0.0272 = 5,440
+    md_local_income_tax_before_credits: 5_440

@@ -579,3 +579,37 @@
     # Parent's taxable income: 50,000 - 23,625 = 26,375, in the 12% bracket,
     # as is the 2,300 on top. Tax: 12% x 2,300 + 10% x 2,250 = 276 + 225.
     dependent_income_tax: [0, 0, 501]
+
+- name: A student who puts their wages and taxable dependent care benefits in an IRA owes no tax (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        taxable_interest_income: 5_000
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # AGI: 3,500 + 2,000 + 5,000 - 5,500 = 5,000.
+    dependent_adjusted_gross_income: [0, 5_000]
+    # Earned income 5,500 + 450 = 5,950, above the AGI.
+    dependent_standard_deduction: [0, 5_950]
+    dependent_taxable_income: [0, 0]
+    dependent_income_tax: [0, 0]
+    # The student must file, so their 5,000 joins the parent's 65,000.
+    medicaid_magi: 70_000

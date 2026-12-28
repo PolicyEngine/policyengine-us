@@ -324,6 +324,26 @@ def test_supplied_tax_roles_decide_the_couple(roles, pairs):
 
 
 @pytest.mark.parametrize(
+    "second, groups, marked",
+    [
+        ({"age": 20}, {}, True),
+        ({"age": 20, "is_tax_unit_spouse": True}, {}, False),
+        ({"age": 20}, {"filing_status": "JOINT"}, False),
+    ],
+)
+def test_only_a_couple_from_ages_alone_is_marked(second, groups, marked):
+    # A formula can't see whether an entry named the couple, so the helper says so.
+    people = {"first": {"age": 45}, "second": second, "child": {"age": 8}}
+    tax_units = {"tax_unit": {"members": list(people), **groups}}
+    situation = {"people": people, "tax_units": tax_units}
+    units = infer_missing_marital_units(situation, "2024", system)["marital_units"]
+    assert units["first"]["members"] == ["first", "second"]
+    expected = {"2024": True} if marked else None
+    assert units["first"].get("is_couple_inferred_from_ages") == expected
+    assert "is_couple_inferred_from_ages" not in units["child"]
+
+
+@pytest.mark.parametrize(
     "inputs, pairs",
     [
         # A true role input wins over tax_unit_role_input, as in the role
@@ -790,19 +810,22 @@ def test_a_parent_and_child_who_file_separately_do_not_pair(first, second, paire
 
 
 @pytest.mark.parametrize(
-    "one, two, paired",
+    "one, two, lived_apart",
     [
-        (False, False, False),
-        # A false on one return is enough, and the other's blank isn't one.
-        (False, None, False),
-        (None, {"2024": False}, False),
-        ({"2024": True, "2025": False}, True, False),
-        (0, 1, False),
-        (True, None, True),
-        ({"2024": None}, None, True),
+        # False is the default, and some callers enter every default, so a
+        # false on one return or on both doesn't separate the couple.
+        (False, False, None),
+        (False, None, None),
+        (None, {"2024": False}, None),
+        ({"2024": None}, None, None),
+        (True, None, None),
+        # Beside a true for the same year it says nothing either.
+        (0, 1, None),
+        # Beside a true for another year it says that they lived apart then.
+        ({"2024": True, "2025": False}, True, {"2024": False, "2025": True}),
     ],
 )
-def test_a_false_cohabitating_input_keeps_separate_filers_apart(one, two, paired):
+def test_a_false_cohabitating_input_keeps_separate_filers_paired(one, two, lived_apart):
     situation = {
         "people": {"first": {"age": 65}, "second": {"age": 65}},
         "tax_units": {
@@ -816,7 +839,10 @@ def test_a_false_cohabitating_input_keeps_separate_filers_apart(one, two, paired
         "households": {"home": {"members": ["first", "second"]}},
     }
     units = infer_missing_marital_units(situation, "2024", system)["marital_units"]
-    assert len(units) == (1 if paired else 2)
+    expected = {"members": ["first", "second"]}
+    if lived_apart is not None:
+        expected["marital_unit_lived_apart"] = lived_apart
+    assert units == {"first": expected}
 
 
 @pytest.mark.parametrize(

@@ -27,3 +27,20 @@
     mo_tanf_standard_of_need: 846
   output:
     mo_tanf_gross_income_eligible: false
+
+- name: A business loss does not bring wages under the gross income limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 19_200
+        self_employment_income_before_lsr: -9_600
+      first_child: {age: 5, is_tax_unit_dependent: true}
+      second_child: {age: 7, is_tax_unit_dependent: true}
+    households:
+      home: {members: [parent, first_child, second_child], state_code: MO}
+  output:
+    # $1,600 of wages counts in full. The limit is $846 x 1.85 = $1,565.10.
+    mo_tanf_gross_earned_income: 1_600
+    mo_tanf_gross_income_eligible: false
