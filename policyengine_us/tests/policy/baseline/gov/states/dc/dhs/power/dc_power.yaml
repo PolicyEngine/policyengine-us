@@ -45,3 +45,36 @@
     # $4,750 meets October's cap and the two-person grant is $629 - $0 = $629.
     dc_power_eligible: {2026-09: false, 2026-10: true}
     dc_power: {2026-09: 0, 2026-10: 629}
+
+- name: An unrelated child's pregnancy does not bring the caretaker a POWER grant
+  period: 2026-10
+  input:
+    people:
+      caretaker: {age: {2026: 60}}
+      child:
+        age: {2026: 17}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        is_related_to_head_or_spouse: {2026: false}
+        bank_account_assets: {2026: 9_000}
+      grandparent: {age: {2026: 60}}
+      grandchild:
+        age: {2026: 17}
+        is_pregnant: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        bank_account_assets: {2026: 4_750}
+    spm_units:
+      unit: {members: [caretaker, child]}
+      unit_2: {members: [grandparent, grandchild]}
+    tax_units:
+      tax_unit: {members: [caretaker, child]}
+      tax_unit_2: {members: [grandparent, grandchild]}
+    households:
+      home: {members: [caretaker, child], state_code: {2026: DC}}
+      home_2: {members: [grandparent, grandchild], state_code: {2026: DC}}
+  output:
+    # POWER uses TANF's eligibility rules (D.C. Code 4-205.72(a)), so an
+    # unrelated child's pregnancy doesn't qualify the first caretaker.
+    # The grandparent and grandchild meet the $4,750 limit: $629 - $0 = $629.
+    dc_power_eligible: [false, true]
+    dc_power: [0, 629]

@@ -1,9 +1,10 @@
-# HEAP Manual, Chapter 8 D.4(a) (PDF page 36): foster members and federal
-# living arrangement Code C SSI recipients are not household members; D.4(a)(7)
-# still counts nonqualified members' income.
+# 18 NYCRR 393.4(b) counts relatives, including Code C SSI children, but
+# excludes foster members. This controls over HEAP Manual Chapter 8 D.4(a)(5).
+# https://www.law.cornell.edu/regulations/new-york/18-NYCRR-393.4
 # https://otda.ny.gov/programs/heap/HEAP-manual.pdf#page=36
+# https://liheapch.acf.gov/docs/2026/benefits-matricies/NY_BenefitMatrix_2026.docx
 
-- name: Case 1, foster members and federal Code C SSI recipients do not affect the household award.
+- name: Case 1, the SSI child counts and the foster child stays out.
   period: 2026
   input:
     people:
@@ -35,26 +36,19 @@
         members: [person1, person2, person3]
         state_code: NY
   output:
-    # Only the adult counts: D.4(a)(3) excludes the foster child, and the model
-    # maps D.4(a)(5) to the federal child-in-parental-household arrangement
-    # with SSI receipt.
-    ny_heap_household_size: 1
-    # The excluded members' income leaves with them: 24,000 of wages, which is
-    # 2,000 a month.
-    ny_heap_countable_income: 24_000
-    # Chapter 9 B.3(b) (page 49): the only members under six or receiving SSI
-    # are excluded, and the adult is 40.
-    ny_heap_vulnerable: false
-    # No SNAP or TA, and the SSI recipient is not a household member (D.11(b),
-    # page 37).
+    # 393.4(b): adult + SSI child = 2. Exclude the foster child and
+    # the foster child's $6,000 Social Security.
+    ny_heap_household_size: 2
+    # $24,000 wages + $6,000 SSI = $30,000.
+    ny_heap_countable_income: 30_000
+    # Chapter 9 B.3(b): the ten-year-old receives SSI.
+    ny_heap_vulnerable: true
+    # No SNAP or TA, and the child does not live alone (Code A).
     ny_heap_categorically_eligible: false
-    # 2,000 a month exceeds the one-person Tier I maximum of 1,695 and is
-    # within the 3,473 limit (2025-2026 HEAP Monthly Income Eligibility
-    # Guidelines).
+    # $30,000 / 12 = $2,500, above $2,291 Tier I and within $4,542.
     ny_heap_tier_one: false
-    # Utility base $400 with no add-ons (2025-2026 HEAP Direct Heating Regular
-    # Base Benefit Levels).
-    ny_heap: 400
+    # Gas $400 + vulnerability $35 = $435.
+    ny_heap: 435
 
 - name: Case 2, the federal Code C arrangement without SSI receipt does not exclude a child.
   period: 2026
@@ -67,13 +61,12 @@
     ssi_federal_living_arrangement:
       2026-01: CHILD_IN_PARENTAL_HOUSEHOLD
   output:
-    # D.4(a)(5) (page 36) names SSI recipients, so a child in that arrangement
-    # who receives no SSI is counted.
+    # One non-foster child counts regardless of SSI receipt.
     ny_heap_household_size: 1
     # Chapter 9 B.3(b) (page 49): aged 10, so not under six, and no SSI receipt.
     ny_heap_vulnerable: false
 
-- name: Case 3, reported SSI receipt in the federal Code C arrangement excludes a child.
+- name: Case 3, reported SSI receipt leaves the child in the household.
   period: 2026
   input:
     people:
@@ -100,11 +93,10 @@
         members: [person1, person2]
         state_code: NY
   output:
-    # D.4(a)(5) (page 36): the child is an SSI recipient by reported receipt,
-    # so only the adult counts.
-    ny_heap_household_size: 1
+    # 393.4(b): one parent + one child = 2 even with reported SSI.
+    ny_heap_household_size: 2
 
-- name: Case 4, SSI in the federal Code C arrangement excludes a child in January, the month that stands in for the application.
+- name: Case 4, neither the month nor the form of SSI receipt excludes a child.
   period: 2026
   # SSI in January only: reported by the first person, paid to the second. SSI in
   # June only: reported by the third, paid to the fourth. A report holds until the
@@ -133,8 +125,180 @@
     ssi_federal_living_arrangement:
       2026-01: [CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
   output:
-    # D.4(a)(5) (page 36) leaves out Code C SSI recipients, and D.9.b (page 37)
-    # uses the household size "for the month of application".
-    ny_heap_is_excluded_person: [true, true, false, false]
-    # The child is the only person in each home.
-    ny_heap_household_size: [0, 0, 1, 1]
+    # 393.4(b): no foster children, so each home counts 1 - 0 = 1.
+    ny_heap_is_excluded_person: [false, false, false, false]
+    ny_heap_household_size: [1, 1, 1, 1]
+
+- name: Case 5, January SSI brings a gas-heated family under the two-person limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 46_800
+      child:
+        age: 4
+        receives_ssi:
+          2026-01: true
+          2026-02: false
+        ssi_federal_living_arrangement:
+          2026-01: CHILD_IN_PARENTAL_HOUSEHOLD
+    families:
+      family:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      adult:
+        members: [parent]
+      minor:
+        members: [child]
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # $46,800 exceeds $3,473 x 12 = $41,676 for one but falls below
+    # $4,542 x 12 = $54,504 for two. Reported receipt adds no dollars.
+    ny_heap_household_size: 2
+    ny_heap_income_limit: 54_504
+    ny_heap_countable_income: 46_800
+    ny_heap_categorically_eligible: false
+    ny_heap_tier_one: false
+    ny_heap_vulnerable: true
+    # Gas $400 + $35 for a child under six = $435 instead of $0.
+    ny_heap: 435
+
+- name: Case 6, entered SSI moves only the recipient's family out of Tier I.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+      child:
+        age: 10
+        ssi: 11_000
+        ssi_federal_living_arrangement:
+          2026-01: CHILD_IN_PARENTAL_HOUSEHOLD
+      other_parent:
+        age: 40
+        employment_income: 20_000
+      foster_child:
+        age: 10
+        is_in_foster_care:
+          2026-01: true
+        ssi: 11_000
+        ssi_federal_living_arrangement:
+          2026-01: CHILD_IN_PARENTAL_HOUSEHOLD
+    families:
+      first:
+        members: [parent, child]
+      second:
+        members: [other_parent, foster_child]
+    tax_units:
+      first:
+        members: [parent, child]
+      second:
+        members: [other_parent, foster_child]
+    spm_units:
+      first:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        snap: 0
+        tanf: 0
+      second:
+        members: [other_parent, foster_child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        snap: 0
+        tanf: 0
+    households:
+      first:
+        members: [parent, child]
+        state_code: NY
+      second:
+        members: [other_parent, foster_child]
+        state_code: NY
+  output:
+    # Only the first family counts the child and $11,000 SSI.
+    # Floor $31,000 / 12 to $2,583 and $20,000 / 12 to $1,666, then x 12.
+    ny_heap_household_size: [2, 1]
+    ny_heap_countable_income: [30_996, 19_992]
+    ny_heap_categorically_eligible: [false, false]
+    # $2,583 > $2,291 for two, but $1,666 <= $1,695 for one.
+    ny_heap_tier_one: [false, true]
+    ny_heap_vulnerable: [true, false]
+    # $400 + $35 = $435 versus $400 + $61 = $461, a $26 decrease.
+    ny_heap: [435, 461]
+
+- name: Case 7, computed year-round SSI counts alongside a sibling without SSI.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 12_000
+      child:
+        age: 10
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        ssi_federal_living_arrangement:
+          2026-01: CHILD_IN_PARENTAL_HOUSEHOLD
+      sibling:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, child, sibling]
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: NY
+  output:
+    # One parent + two children. No deemed income, so the child gets
+    # $994 x 12 = $11,928 (https://www.ssa.gov/oact/cola/SSIamts.html).
+    ny_heap_household_size: 3
+    # $12,000 + $11,928 = $23,928, within Tier I even for two.
+    ny_heap_countable_income: 23_928
+    ny_heap_tier_one: true
+    ny_heap_vulnerable: true
+    # Gas $400 + $61 Tier I + $35 for SSI receipt.
+    ny_heap: 496
+
+- name: Case 8, a family on SSI outside New York receives no New York HEAP.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+        ssi: 6_000
+        ssi_federal_living_arrangement:
+          2026-01: CHILD_IN_PARENTAL_HOUSEHOLD
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+    households:
+      home:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    ny_heap_household_size: 0
+    ny_heap: 0
