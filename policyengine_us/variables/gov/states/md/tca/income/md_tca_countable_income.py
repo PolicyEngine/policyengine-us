@@ -34,7 +34,10 @@ class md_tca_countable_income(Variable):
 
 def net_countable_income(spm_unit, period, parameters, earnings, wage_rate):
     person = spm_unit.members
+    # "Remember to drop cents when calculating earnings and deductions" (the note
+    # that ends TCA Manual 904). Rounding to cents first undoes float error.
     support_paid = max_(person("child_support_expense", period), 0)
+    support_paid = np.floor(in_cents(support_paid) / 100)
     immigration_status = person("immigration_status", period.this_year)
     undocumented = immigration_status == immigration_status.possible_values.UNDOCUMENTED
     # An SSI recipient is outside the unit, and none of that person's income
@@ -48,7 +51,14 @@ def net_countable_income(spm_unit, period, parameters, earnings, wage_rate):
     own_earnings = members_countable_earnings(
         spm_unit, period, parameters, earnings, wage_rate
     )
-    own_unearned = person("tanf_gross_unearned_income", period)
+    # Child support received is the children's income, so all of it counts, even
+    # if it's entered on an undocumented parent. An undocumented child's own
+    # support stays with that child's income.
+    child = person("is_child", period.this_year) & ~person(
+        "is_tax_unit_head_or_spouse", period.this_year
+    )
+    received_for_children = person("child_support_received", period) * ~child
+    own_unearned = person("tanf_gross_unearned_income", period) - received_for_children
     own_income = prorated * in_cents(own_earnings + own_unearned)
     after_support = max_(own_income - in_cents(support_paid), 0)
     size = spm_unit("md_tca_assistance_unit_size", period)

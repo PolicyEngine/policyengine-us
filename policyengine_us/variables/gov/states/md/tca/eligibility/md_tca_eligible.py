@@ -14,6 +14,7 @@ class md_tca_eligible(Variable):
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.10.aspx",
         "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0903%20Unearned%20Income%2011.22.doc",
         "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0904%20Deductions%20and%20Expenses%20rev%2011.22.1.doc",
+        "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0300-Technical-Eligibility/0302%20Assistance%20Unit%20Composition%20rev%2011.22%20(1).doc",
     )
 
     def formula(spm_unit, period, parameters):
@@ -24,7 +25,22 @@ class md_tca_eligible(Variable):
         grant_standard = spm_unit("md_tca_maximum_benefit", period)
         # Deny or close the case when net countable income equals the standard.
         below_standard = countable_income != grant_standard
-        return meets_requirements(spm_unit, period) & below_standard
+        return (
+            meets_requirements(spm_unit, period)
+            & below_standard
+            & ~all_children_undocumented(spm_unit, period)
+        )
+
+
+def all_children_undocumented(spm_unit, period):
+    # "There must be a child in the assistance unit unless the only child is" on
+    # SSI or unborn (TCA Manual 302.2). An undocumented child can't be in it.
+    person = spm_unit.members
+    child = person("is_person_demographic_tanf_eligible", period)
+    immigration_status = person("immigration_status", period.this_year)
+    undocumented = immigration_status == immigration_status.possible_values.UNDOCUMENTED
+    pregnant = person("is_pregnant", period.this_year)
+    return spm_unit.any(child) & ~spm_unit.any(child & (~undocumented | pregnant))
 
 
 def meets_requirements(spm_unit, period):
