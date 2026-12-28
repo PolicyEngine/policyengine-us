@@ -18,8 +18,8 @@ class ut_ccap_income_group(Variable):
         size = spm_unit("spm_unit_size", period.this_year)
         capped_size = clip(size, p.min_household_size, p.max_household_size)
         limits = p.income_limits[capped_size]
-        size_node = next(iter(p.income_limits._children.values()))
-        group_count = len(size_node._children)
+        first_size = next(iter(p.income_limits))
+        group_count = len(list(p.income_limits[first_size]))
         # Income at or below a group's published upper bound falls in that
         # group; income above the bound falls in the next group. Income above
         # the group 16 bound stays in group 16 (the 85% state median income

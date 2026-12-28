@@ -1,0 +1,12 @@
+description: Massachusetts taxes Part A taxable long-term gains on collectibles at this rate.
+values:
+  2002-01-01: 0.12
+metadata:
+  label: Massachusetts long-term collectible gains tax rate
+  unit: /1
+  period: year
+  reference:
+    - title: M.G.L. c. 62, § 4(a)(1)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section4
+    - title: Massachusetts DOR TIR 02-21, II.C
+      href: https://www.mass.gov/technical-information-release/tir-02-21-capital-gains-and-losses-massachusetts-tax-law-changes

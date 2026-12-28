@@ -14,6 +14,7 @@ class or_liheap_dwelling_type(Variable):
     default_value = ORLIHEAPDwellingType.STANDARD
     entity = SPMUnit
     definition_period = YEAR
+    defined_for = StateCode.OR
     label = "Oregon LIHEAP dwelling arrangement"
     # PDF pages 30, 61-62.
     reference = "https://www.oregon.gov/ohcs/energy-weatherization/Documents/2026%20Final%20Energy%20Assistance%20Intake%20Operations%20%26%20Policy%20Manual.pdf#page=30"

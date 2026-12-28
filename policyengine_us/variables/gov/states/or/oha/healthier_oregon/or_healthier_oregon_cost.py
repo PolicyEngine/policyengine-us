@@ -10,5 +10,5 @@ class or_healthier_oregon_cost(Variable):
     defined_for = "or_healthier_oregon_eligible"
     reference = ("https://www.oregon.gov/oha/hsd/ohp/pages/healthier-oregon.aspx",)
 
-    # Cost is calculated using per capita Medicaid costs by eligibility group.
+    # Cost is the Medicaid spending per enrollee of the person's group.
     adds = ["or_healthier_oregon_cost_if_enrolled"]

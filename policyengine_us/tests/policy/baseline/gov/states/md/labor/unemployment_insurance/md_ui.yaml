@@ -1,0 +1,102 @@
+# See Md. Code, Lab. & Empl. §§ 8-804(b), (e) and 8-808(a), (c).
+
+# No waiting week. One week at $150 pays $150.
+- name: The first eligible week is payable
+  period: 2026
+  input:
+    state_code: MD
+    weeks_unemployed: 1
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 150
+    md_ui_weekly_payable: 150
+    md_ui_maximum_benefit_amount: 3_900
+  output:
+    md_ui: 150
+
+# 0 weeks times $158 pays $0, including $0 of dependent allowance.
+- name: No weeks claimed means no benefits
+  period: 2026
+  input:
+    state_code: MD
+    weeks_unemployed: 0
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 150
+    md_ui_weekly_payable: 158
+    md_ui_dependent_allowance: 8
+    md_ui_maximum_benefit_amount: 3_900
+  output:
+    md_ui: 0
+
+# 27 * $150 = $4,050, capped at 26 * $150 = $3,900.
+- name: Full benefits exhaust after 26 weeks
+  period: 2026
+  input:
+    state_code: MD
+    weeks_unemployed: 27
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 150
+    md_ui_weekly_payable: 150
+    md_ui_maximum_benefit_amount: 3_900
+  output:
+    md_ui: 3_900
+
+# 30 * ($108 - $8) = $3,000 < $3,900. Allowance = 26 * $8 = $208.
+- name: Partial payments can run beyond the last dependent allowance week
+  period: 2026
+  input:
+    state_code: MD
+    weeks_unemployed: 30
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 150
+    md_ui_gross_weekly_earnings: 100
+    md_ui_weekly_payable: 108
+    md_ui_dependent_allowance: 8
+    md_ui_maximum_benefit_amount: 3_900
+  output:
+    md_ui: 3_208
+
+# 40 * $100 is capped at $3,900. Add 26 * $8 = $208 outside the account.
+- name: Dependent allowances are outside the maximum base benefit account
+  period: 2026
+  input:
+    state_code: MD
+    weeks_unemployed: 40
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 150
+    md_ui_gross_weekly_earnings: 100
+    md_ui_weekly_payable: 108
+    md_ui_dependent_allowance: 8
+    md_ui_maximum_benefit_amount: 3_900
+  output:
+    md_ui: 4_108
+
+# $155 < $150 + $8, so the first 26 weeks pay $158 - ($155 - $50) = $53.
+# After that $155 >= $150, so 26 * $53 = $1,378 in all.
+- name: The weekly earnings test stops payment when the allowance expires
+  period: 2026
+  input:
+    state_code: MD
+    weeks_unemployed: 30
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 150
+    md_ui_gross_weekly_earnings: 155
+    md_ui_weekly_payable: 53
+    md_ui_dependent_allowance: 8
+    md_ui_maximum_benefit_amount: 3_900
+  output:
+    md_ui: 1_378
+
+# A week with $0 payable also pays $0 in dependent allowances.
+- name: The allowance cannot be paid in weeks with no payable benefit
+  period: 2026
+  input:
+    state_code: MD
+    weeks_unemployed: 2
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 150
+    md_ui_gross_weekly_earnings: 158
+    md_ui_weekly_payable: 0
+    md_ui_dependent_allowance: 8
+    md_ui_maximum_benefit_amount: 3_900
+  output:
+    md_ui: 0

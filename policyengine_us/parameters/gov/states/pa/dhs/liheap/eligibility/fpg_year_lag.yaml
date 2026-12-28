@@ -1,18 +1,32 @@
-description: Pennsylvania uses federal poverty guidelines from this many years before the benefit year for the opening-season income limit under the Low Income Home Energy Assistance Program.
-# The model applies the season-opening limit all year. The FY2026 plan updates
-# the guidelines each January (page 38) and the FY2027 plan each February (page
-# 35). For one person in calendar 2026, the updated limit is 15,960 * 1.5 =
-# 23,940, 465 above the modeled 23,475.
+description: Pennsylvania uses federal poverty guidelines from this many years before the calendar year for the income limit under the Low Income Home Energy Assistance Program.
 values:
-  2024-11-04: 1
+  2024-01-01: 1 # Preserve the earlier, unverified annual estimate.
+  2024-11-04: 0 # FY2025 opens with 2024 guidelines.
+  2025-01-01: 1 # FY2025 retains the opening limit through spring 2025.
+  2025-12-03: 0 # FY2026 opens with 2025 guidelines after the shutdown delay.
+  2026-01-01: 1 # Continue using the 2025 guidelines until the update.
+  2026-02-01: 0 # DHS's published effective date for the 2026 guidelines.
+  2027-01-01: 1 # Continue using the 2026 guidelines until the update.
+  2027-02-01: 0 # FY2027 State Plan section 601.31 updates each February.
+  2028-01-01: 1 # Retain the opening-season estimate beyond verified FY2027.
 metadata:
   unit: year
   period: year
-  label: Pennsylvania LIHEAP opening-season poverty guideline year lag
+  label: Pennsylvania LIHEAP poverty guideline year lag
   reference:
+    - title: 55 Pa. Code § 601.31(1), income limit at application
+      href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter601/s601.31.html
     - title: Pennsylvania FY2025 LIHEAP State Plan (2024 guidelines at opening)
       href: https://web.archive.org/web/20250311051110/https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/services/assistance/documents/heating-assistance_liheap/2025-liheap-state-plan.pdf#page=10
     - title: Pennsylvania FY2026 LIHEAP State Plan (2025 guidelines at opening)
       href: https://web.archive.org/web/20251016232745/https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/services/assistance/documents/heating-assistance_liheap/2026-liheap-state-plan.pdf#page=10
-    - title: Pennsylvania FY2027 LIHEAP State Plan (2026 guidelines at opening; February update)
+    - title: "Pennsylvania FY2027 LIHEAP State Plan, income limits and § 601.31 #page 9,35"
       href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/services/assistance/documents/heating-assistance_liheap/2027-liheap-state-plan.pdf#page=9
+    - title: Pennsylvania DHS 2024-25 LIHEAP season opening announcement
+      href: https://www.pa.gov/agencies/dhs/newsroom/announces-start-of-the-2024-25-liheap-season
+    - title: Pennsylvania DHS 2024-25 LIHEAP season extension announcement
+      href: https://www.pa.gov/agencies/dhs/newsroom/extends-liheap-season-to-april-18
+    - title: Pennsylvania DHS 2025-26 LIHEAP season opening announcement
+      href: https://www.pa.gov/agencies/dhs/newsroom/shapiro-administration-announces-opening-of-2025-26-liheap-seaso
+    - title: Pennsylvania DHS LIHEAP income requirements effective February 1, 2026
+      href: https://www.pa.gov/services/dhs/apply-for-the-low-income-home-energy-assistance-program-liheap

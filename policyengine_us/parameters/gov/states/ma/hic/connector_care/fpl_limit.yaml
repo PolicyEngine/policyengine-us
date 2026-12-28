@@ -1,5 +1,8 @@
 description: Massachusetts limits income to this share of the federal poverty line under the ConnectorCare program.
 values:
+  # St. 2023 c.28 s.81 expanded the limit to 500% FPL for PY2025, including
+  # Plan Type 3D (over 400% through 500%) in the 2025 Overview, Table 2.
+  2025-01-01: 5
   # For PY2026 the operational program caps household income at 400% FPL (Plan Type
   # 3C ceiling), applied as a "<=" comparison. The 500% pilot has lapsed
   # operationally: the 2026 ConnectorCare Overview states households above 400% FPL
@@ -24,6 +27,8 @@ metadata:
   period: year
   label: Massachusetts ConnectorCare income limit as a share of the federal poverty line
   reference:
+    - title: ConnectorCare Overview 2025, Table 2 income bands
+      href: https://betterhealthconnector.com/wp-content/uploads/ConnectorCare-Overview-2025.pdf#page=1
     - title: ConnectorCare Overview 2026
       href: https://www.mahealthconnector.org/wp-content/uploads/ConnectorCare-Overview-2026.pdf#page=1
     - title: 956 CMR 12.04(3)(b)3.c
@@ -33,7 +38,7 @@ metadata:
     - title: M.G.L. c.176Q s.3(b), premium assistance at or below 300% of the federal poverty guidelines
       href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter176Q/Section3
     - title: St. 2023 c.28 s.81, ConnectorCare Expansion Pilot
-      href: https://malegislature.gov/Laws/SessionLaws/Acts/2023/Chapter28
+      href: https://budget.digital.mass.gov/summary/fy24/outside-section/section-81-connector-care-pilot-program/
     - title: St. 2026 c.137 (FY2027 General Appropriation Act) s.92 (4-year pilot) and s.102 (fourth year of the pilot)
       href: https://malegislature.gov/Laws/SessionLaws/Acts/2026/Chapter137
     - title: Health Connector 2027 Guide to Subsidies, Plan Type 3C (300% to 400% FPL) in plan year 2027

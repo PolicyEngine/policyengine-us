@@ -1,5 +1,6 @@
-# Indiana Income Tax Information Bulletin 70: disability pay at most $100 a
-# week, less federal AGI above $15,000 ($7,500 married filing separately).
+# IC 6-3-2-9 and Schedule IT-2440: disability pay at most $100 for each week
+# it was received, less federal AGI above $15,000 ($7,500 married filing
+# separately).
 
 - name: Deduction reduced by federal AGI above $15,000, with no age limit.
   period: 2024
@@ -91,3 +92,109 @@
         state_code: IN
   output:
     in_disability_retirement_deduction: 0
+
+- name: Pay received for part of the year is limited to $100 for each week, IT-2440 worksheet example.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 55
+        retired_on_total_disability: true
+        disability_benefits: 780
+        total_disability_payments: 780
+        permanent_disability_retirement_pay_weeks: 6
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IN
+  output:
+    # Jim: $130 a week for six weeks. Line 3A: (130 - 100) x 6 = 180.
+    # 780 - 180 = 600, federal AGI 780 is below $15,000.
+    in_disability_retirement_deduction: 600
+
+- name: Pay at exactly $100 a week for part of the year is fully deductible.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 55
+        retired_on_total_disability: true
+        disability_benefits: 2_000
+        total_disability_payments: 2_000
+        permanent_disability_retirement_pay_weeks: 20
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IN
+  output:
+    # min(2,000, 100 x 20) = 2,000.
+    in_disability_retirement_deduction: 2_000
+
+- name: Full-year pay above $100 a week is limited to $5,200 by default.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 55
+        retired_on_total_disability: true
+        disability_benefits: 8_000
+        total_disability_payments: 8_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IN
+  output:
+    # Weeks default to 52: min(8,000, 100 x 52) = 5,200.
+    in_disability_retirement_deduction: 5_200
+
+- name: Weeks above 52 are limited to the year.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 55
+        retired_on_total_disability: true
+        disability_benefits: 8_000
+        total_disability_payments: 8_000
+        permanent_disability_retirement_pay_weeks: 60
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IN
+  output:
+    in_disability_retirement_deduction: 5_200
+
+- name: Part-year weekly limit and AGI reduction together.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 55
+        retired_on_total_disability: true
+        disability_benefits: 4_000
+        total_disability_payments: 4_000
+        permanent_disability_retirement_pay_weeks: 26
+        taxable_interest_income: 12_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IN
+  output:
+    # min(4,000, 100 x 26) = 2,600; federal AGI 16,000 is 1,000 over
+    # $15,000: 2,600 - 1,000 = 1,600.
+    in_disability_retirement_deduction: 1_600

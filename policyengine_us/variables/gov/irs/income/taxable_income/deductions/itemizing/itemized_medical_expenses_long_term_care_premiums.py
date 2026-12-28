@@ -8,8 +8,8 @@ class itemized_medical_expenses_long_term_care_premiums(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/213#d_10",
-        "https://www.law.cornell.edu/uscode/text/26/162#l_3",
+        "https://uscode.house.gov/us/usc/t26/s213/",
+        "https://uscode.house.gov/us/usc/t26/s162/#l-3",
         "https://www.irs.gov/pub/irs-prior/i1040sca--2022.pdf#page=2",
     )
     documentation = (

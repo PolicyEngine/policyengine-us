@@ -1,0 +1,181 @@
+# NJ-1040 line 24, net gambling winnings (category g): gambling losses of the
+# year offset gambling winnings, never below zero and never against another
+# category (N.J.S.A. 54A:5-2; TB-20(R)).
+
+- name: Case 1, losses below winnings offset in full.
+  period: 2026
+  input:
+    gambling_winnings: 10_000
+    gambling_losses: 6_000
+    state_code: NJ
+  output:
+    nj_gambling_loss_offset: 6_000
+    nj_net_gambling_winnings: 4_000
+
+- name: Case 2, losses above winnings offset only up to winnings.
+  period: 2026
+  input:
+    gambling_winnings: 3_000
+    gambling_losses: 8_000
+    state_code: NJ
+  output:
+    nj_gambling_loss_offset: 3_000
+    nj_net_gambling_winnings: 0
+
+- name: Case 3, losses equal to winnings leave nothing.
+  period: 2026
+  input:
+    gambling_winnings: 5_000
+    gambling_losses: 5_000
+    state_code: NJ
+  output:
+    nj_gambling_loss_offset: 5_000
+    nj_net_gambling_winnings: 0
+
+- name: Case 4, losses without winnings offset nothing and do not reduce wages.
+  period: 2026
+  input:
+    employment_income: 50_000
+    gambling_losses: 6_000
+    state_code: NJ
+  output:
+    nj_gambling_loss_offset: 0
+    nj_gross_income: 50_000
+
+- name: Case 5, worked example, wages with net gambling winnings.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        gambling_winnings: 10_000
+        gambling_losses: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # 50,000 wages + (10,000 - 6,000) net winnings = 54,000, not 60,000.
+    nj_gross_income: 54_000
+
+- name: Case 6, on a joint return a spouse's losses offset the other spouse's winnings.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        gambling_winnings: 10_000
+        gambling_losses: 2_000
+        is_tax_unit_head: true
+      person2:
+        age: 40
+        gambling_losses: 5_000
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # Line 24 combines both spouses: 10,000 - (2,000 + 5,000) = 3,000.
+    # Person 1's own 2,000 first, then person 2's 5,000 against person 1's
+    # remaining 8,000.
+    nj_gambling_loss_offset: [7_000, 0]
+    nj_net_gambling_winnings: [3_000, 0]
+    nj_gross_income: [53_000, 0]
+
+- name: Case 7, on a joint return pooled losses are shared in proportion to remaining winnings and capped at them.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        gambling_winnings: 6_000
+        is_tax_unit_head: true
+      person2:
+        age: 40
+        gambling_winnings: 2_000
+        gambling_losses: 12_000
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # Person 2's own 2,000, then 10,000 left against person 1's 6,000,
+    # capped at 6,000. Combined line 24 is zero.
+    nj_gambling_loss_offset: [6_000, 2_000]
+    nj_net_gambling_winnings: [0, 0]
+
+- name: Case 8, a married couple filing separately does not pool losses.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        gambling_winnings: 10_000
+        is_tax_unit_head: true
+      person2:
+        age: 40
+        gambling_losses: 5_000
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_gambling_loss_offset: [0, 0]
+    nj_net_gambling_winnings: [10_000, 0]
+
+- name: Case 9, a dependent's losses do not offset the filers' winnings.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        gambling_winnings: 10_000
+        is_tax_unit_head: true
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+      person3:
+        age: 19
+        gambling_losses: 4_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NJ
+  output:
+    nj_gambling_loss_offset: [0, 0, 0]
+
+- name: Case 10, gambling losses are netted in 2021.
+  period: 2021
+  input:
+    employment_income: 50_000
+    gambling_winnings: 10_000
+    gambling_losses: 6_000
+    state_code: NJ
+  output:
+    nj_gross_income: 54_000

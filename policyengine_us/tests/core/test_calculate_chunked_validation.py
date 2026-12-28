@@ -148,6 +148,7 @@ GUARDED = sorted(_POPULATION_AGGREGATES)
 
 def test_guard_covers_known_population_formulas():
     assert set(GUARDED) == {
+        "medicaid_slcsp_relative_cost_index",
         "medicaid_slcsp_state_average_cost_index",
         "medicaid_slcsp_state_denominator",
         "household_income_decile",
@@ -287,6 +288,9 @@ def guarded_simulations():
     stored = Microsimulation(dataset=USMultiYearDataset(datasets=[single]))
     stored.set_input("spm_unit_income_decile", YEAR, np.asarray([3, 8]))
     stored.set_input("medicaid_slcsp_state_denominator", YEAR, np.asarray([2.5, 4.0]))
+    stored.set_input(
+        "medicaid_slcsp_relative_cost_index", YEAR, np.asarray([0.75, 1.25])
+    )
     _guard(simulation)
     _guard(stored)
     yield simulation, stored
@@ -341,6 +345,10 @@ def test_guarded_variable_with_stored_value_returns_it(guarded_simulations):
     np.testing.assert_array_equal(
         stored.calculate("medicaid_slcsp_state_denominator", YEAR, use_weights=False),
         [2.5, 4.0],
+    )
+    np.testing.assert_array_equal(
+        stored.calculate("medicaid_slcsp_relative_cost_index", YEAR, use_weights=False),
+        [0.75, 1.25],
     )
     _rejects(lambda: stored.calculate("household_income_decile", YEAR))
 
@@ -691,6 +699,11 @@ _CHUNK_SAFE_POPULATION_READERS = {
     "gov/ssa/ssi/eligibility/resources/deemed/_ssi_spouses.py": "chunk guard",
     # The state retained-pair test makes the same one-marital-unit test.
     "gov/states/_spouses.py": "chunk guard",
+    # Takes an entered zero as an answer only when the simulation holds one tax
+    # unit. calculate_chunked rejects a chunk holding exactly one of several tax
+    # units when the file stores either amount this applies to.
+    "gov/states/wa/dor/property_tax_exemption/senior_disabled/income/"
+    "wa_pte_tax_exempt_social_security.py": "chunk guard",
 }
 _POPULATION_SIGNAL = re.compile(
     r"MicroSeries|[\"'](?:"
@@ -884,3 +897,80 @@ def test_rejects_stored_names_only_the_factory_system_defines(tmp_path, dataset)
             dataset=str(path),
         )
     assert _chunk_directories() == before
+
+
+@pytest.mark.parametrize(
+    "name", ["filer_tax_exempt_social_security", "tax_exempt_social_security"]
+)
+@pytest.mark.parametrize("layout", ["single_year", "multi_year", "variable_centric"])
+def test_rejects_one_tax_unit_chunk_if_untaxed_benefits_are_stored(
+    tmp_path, dataset, layout, name
+):
+    # Each default chunk holds one of the file's two tax units.
+    source = dataset
+    if layout == "multi_year":
+        # Only the second year stores the amount.
+        later = dataset.copy()
+        later.time_period = str(YEAR + 1)
+        later.tax_unit[name] = [0.0, 0.0]
+        source = USMultiYearDataset(datasets=[dataset, later])
+    else:
+        dataset.tax_unit[name] = [0.0, 0.0]
+    if layout == "variable_centric":
+        source = str(write_variable_centric(tmp_path / "population.h5", dataset))
+    with pytest.raises(ValueError, match=f"exactly one tax unit.* {name} differently"):
+        calculate(source)
+
+
+def _washington_homes(count):
+    """Homes of a 70-year-old with $30,000 of Social Security and a grandchild.
+
+    Each home is one tax unit and two marital units, and the file stores a zero
+    for the filer's untaxed benefits.
+    """
+    homes = np.arange(count) + 1
+    person = pd.DataFrame(
+        {
+            "person_id": np.arange(2 * count) + 1,
+            "age": [70, 10] * count,
+            "is_tax_unit_dependent": [False, True] * count,
+            "social_security_retirement": [30_000.0, 0.0] * count,
+        }
+    )
+    tables = {"person": person}
+    for entity in US_ENTITIES:
+        if entity != "person":
+            ids = person.person_id if entity == "marital_unit" else np.repeat(homes, 2)
+            person[f"person_{entity}_id"] = ids
+            tables[entity] = pd.DataFrame({f"{entity}_id": np.unique(ids)})
+    tables["household"]["household_weight"] = 1.0
+    tables["household"]["state_fips"] = 53
+    tables["tax_unit"]["filer_tax_exempt_social_security"] = 0.0
+    single = USSingleYearDataset(**tables, time_period=YEAR)
+    return USMultiYearDataset(datasets=[single])
+
+
+def test_one_tax_unit_alone_reads_a_stored_zero_differently():
+    from policyengine_us import Microsimulation
+
+    name = "wa_pte_tax_exempt_social_security"
+
+    def untaxed(count, household_chunks):
+        result = calculate_chunked(
+            lambda chunk: Microsimulation(dataset=chunk),
+            [name],
+            YEAR,
+            2,
+            dataset=_washington_homes(count),
+            household_chunks=household_chunks,
+        )
+        return result.entities["tax_unit"][name].tolist()
+
+    # A file of one home: the stored zero is the answer.
+    assert untaxed(1, [0]) == [0]
+    # Two homes: the zero can be a row that Core filled in, so each home gets
+    # its benefits less their taxable part, which is zero at this income.
+    assert untaxed(2, [0, 0]) == [30_000, 30_000]
+    # Each home in a chunk of its own would get the first answer.
+    with pytest.raises(ValueError, match="exactly one tax unit"):
+        untaxed(2, [0, 1])
