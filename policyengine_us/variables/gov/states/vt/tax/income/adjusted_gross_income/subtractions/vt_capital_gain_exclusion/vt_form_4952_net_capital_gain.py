@@ -11,7 +11,8 @@ class vt_form_4952_net_capital_gain(Variable):
     documentation = (
         "Enter federal Form 4952 line 4e for the filers, including zero if "
         "none of their gains are from property held for investment. When "
-        "omitted, all net long-term capital gain is treated as investment gain."
+        "omitted, all net long-term capital gain is treated as investment gain, "
+        "except the gains entered as noninvestment."
     )
     unit = USD
     definition_period = YEAR
@@ -20,4 +21,10 @@ class vt_form_4952_net_capital_gain(Variable):
 
     def formula(tax_unit, period):
         lines = filer_schedule_d_lines(tax_unit, period)
-        return max_(0, min_(lines.line_15, lines.line_16))
+        noninvestment = max_(
+            0,
+            tax_unit_non_dep_add(
+                tax_unit, period, ["long_term_noninvestment_capital_gains"]
+            ),
+        )
+        return max_(0, min_(lines.line_15, lines.line_16) - noninvestment)

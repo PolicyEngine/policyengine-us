@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class az_long_term_capital_gains_subtraction(Variable):
@@ -30,7 +33,7 @@ class az_long_term_capital_gains_subtraction(Variable):
         long_term_capital_gains = tax_unit_non_dep_add(
             tax_unit, period, ["long_term_capital_gains"]
         )
-        federal_net_gain = tax_unit("filer_loss_limited_net_capital_gains", period)
+        federal_net_gain = filer_schedule_d_lines(tax_unit, period).line_16
         ltcg_in_agi = where(federal_net_gain > 0, max_(0, long_term_capital_gains), 0)
 
         return ltcg_in_agi * p.rate

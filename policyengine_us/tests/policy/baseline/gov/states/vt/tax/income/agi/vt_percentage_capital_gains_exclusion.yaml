@@ -189,3 +189,20 @@
     # Line 4e is zero, so the $5,000 election is all dividends.
     # Vermont excludes 40% of the $20,000 eligible gain = $8,000.
     vt_percentage_capital_gains_exclusion: 8_000
+
+- name: Gains entered as noninvestment stay out of line 4e when it is blank
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    employment_income: 60_000
+    long_term_capital_gains: 20_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 20_000
+    long_term_noninvestment_capital_gains: 20_000
+    qualified_dividend_income: 10_000
+    investment_income_elected_form_4952: 5_000
+  output:
+    # Line 4e = $20,000 - $20,000 = $0, so the election is all dividends:
+    # 40% of $20,000.
+    vt_form_4952_net_capital_gain: 0
+    vt_percentage_capital_gains_exclusion: 8_000

@@ -159,3 +159,39 @@
       state_code: AZ
   output:
     az_long_term_capital_gains_subtraction: 2_500
+
+- name: A dependent's gain stays out in 2013, without an entered filing status
+  period: 2013
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 60_000
+        long_term_capital_gains: 10_000
+      child:
+        age: 10
+        long_term_capital_gains: 1_000
+    household:
+      state_code: AZ
+  output:
+    # 10% of the filer's $10,000.
+    az_long_term_capital_gains_subtraction: 1_000
+
+- name: A dependent's gain stays out in 2014, without an entered filing status
+  period: 2014
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 60_000
+        long_term_capital_gains: 10_000
+      child:
+        age: 10
+        long_term_capital_gains: 1_000
+    household:
+      state_code: AZ
+  output:
+    # 20% of the filer's $10,000.
+    az_long_term_capital_gains_subtraction: 2_000
