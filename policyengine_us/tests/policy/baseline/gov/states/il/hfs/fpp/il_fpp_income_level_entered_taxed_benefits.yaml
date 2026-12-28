@@ -80,11 +80,13 @@
     il_fpp_income_level: 1.894640
     il_fpp_income_eligible: true
 
-- name: Entered interest explains the other $6,500 of AGI without a taxed benefit entry.
+- name: Without waiver pay, entered interest explains the other $6,500 of AGI.
   period: 2026
   absolute_error_margin: 0.000002
   input:
     <<: *caregiver
+    employment_income: 5_000
+    qualified_medicaid_waiver_payments: 0
     taxable_interest_income: 6_500
   output: *over
 
@@ -111,3 +113,12 @@
   output:
     il_fpp_income_level: [2.079482, 2.079482]
     il_fpp_income_eligible: [true, true]
+
+- name: With waiver pay, entered interest and taxed benefits fully explain AGI.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    <<: *reported
+    taxable_interest_income: 6_500
+  # $13,750 AGI + ($36,000 benefits - $2,250 taxed) = $47,500.
+  output: *over
