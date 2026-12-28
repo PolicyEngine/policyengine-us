@@ -110,7 +110,7 @@
   output:
     ky_ssp_earned_income:
       2026: [6_000]
-    # MS 2450 C (unverified): active farm income is earned; ($500 - $65) / 2.
+    # Volume IVA MS 2450 B.4 and C.7–C.8 (pp. 187–188). Active farm profit counts. ($500 - $65) / 2.
     ky_ssp_countable_income: [217.50]
 
 - name: Case 7, qualifying partnership profit is earned income.
@@ -174,7 +174,7 @@
   output:
     ky_ssp_earned_income:
       2026: [6_000]
-    # MS 2450 C.8(b) (unverified) disallows loss from one business to another.
+    # Volume IVA MS 2450 B.4 and C.7–C.8 (pp. 187–188) bar loss transfers.
     ky_ssp_countable_income: [217.50]
 
 - name: Case 10, a partnership loss cannot reduce positive SSTB income.
@@ -217,8 +217,10 @@
         state_code: KY
   output:
     ky_ssp_earned_income:
-      2026: [6_000]
-    ky_ssp_countable_income: [217.50]
+      # Volume IVA MS 2180 C and 2410 A.1.b.ii. $1,200 gross + $6,000 profit.
+      2026: [7_200]
+    # ($7,200 / 12 - $65) / 2 = $267.50.
+    ky_ssp_countable_income: [267.50]
 
 - name: Case 12, existing eligible-couple computation pools Kentucky own earnings.
   period: 2026-01
@@ -790,3 +792,15 @@
   output:
     # All twelve $800 months fit within the $9,730 annual exclusion.
     ky_ssp_countable_income: [0, 0]
+
+- name: Kentucky counts gross wages before pretax health premiums.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KY, KY]
+    age: [70, 70]
+    employment_income: [12_000, 6_000]
+    pre_tax_health_insurance_premiums: [1_200, 600]
+  output:
+    # Volume IVA MS 2180 C and 2410 A.1.b.ii. (Gross monthly wages - $65) / 2.
+    ky_ssp_countable_income: [467.50, 217.50]

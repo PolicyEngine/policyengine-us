@@ -747,9 +747,9 @@ def test_ky_own_earned_income_preserves_each_business_profit(policy, batch):
         )
         expected.extend(
             (
-                wages
-                - min(wages, max(premiums, 0))
-                + sum(max(profit, 0) for profit in businesses),
+                # Volume IVA MS 2180 C and 2410 A.1.b.ii count gross wages
+                # plus each positive profit, e.g. $1,200 + $6,000 = $7,200.
+                wages + sum(max(profit, 0) for profit in businesses),
                 0,
             )
         )

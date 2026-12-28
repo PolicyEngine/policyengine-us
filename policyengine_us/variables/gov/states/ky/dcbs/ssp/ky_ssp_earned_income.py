@@ -10,16 +10,18 @@ class ky_ssp_earned_income(Variable):
     defined_for = StateCode.KY
     reference = (
         "https://apps.legislature.ky.gov/law/kar/titles/921/002/015/",
-        # MS 2450; text and page numbers unverified against the current PDF.
+        # Volume IVA MS 2180 C, 2410 A.1.b.ii and 2450 B.4, C.7–C.8.
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=171",
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=183",
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=188",
         "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=187",
     )
     documentation = (
-        "Kentucky SSP own earned income, retaining the existing wage-limited "
-        "pretax premium exclusion. 921 KAR 2:015 section 8(1) incorporates "
+        "Kentucky counts wages before payroll deductions under Volume IVA "
+        "MS 2180 C and 2410 A.1.b.ii. 921 KAR 2:015 section 8(1) incorporates "
         "medically needy policy. Volume IVA MS 2450 B.4 measures business "
         "profit; C.7 lists allowable deductions; C.8(b) forbids transferring "
-        "a loss between businesses. The MS 2450 text remains unverified "
-        "against the current official manual. PolicyEngine floors each "
+        "a loss between businesses. PolicyEngine floors each "
         "business at zero, so its loss reduces neither another business's "
         "profit nor wages or a spouse's earnings. This departs from SSI's "
         "loss offsets under POMS SI 00820.210 A.2 and B.2.b-c. Inputs may "
@@ -30,10 +32,9 @@ class ky_ssp_earned_income(Variable):
     def formula(person, period, parameters):
         sources = parameters(period).gov.ssa.ssi.income.sources.self_employment
         wages = max_(person("employment_income", period), 0)
-        # MS 2450 B.4, C.7 and C.8(b) (unverified): profit after allowable expenses,
+        # Volume IVA MS 2450 B.4, C.7–C.8 (pp. 187–188). Count profit,
         # without transferring losses to other businesses or other income.
         earned = wages
         for source in sources:
             earned = earned + max_(person(source, period), 0)
-        pretax_premiums = max_(person("pre_tax_health_insurance_premiums", period), 0)
-        return earned - min_(wages, pretax_premiums)
+        return earned
