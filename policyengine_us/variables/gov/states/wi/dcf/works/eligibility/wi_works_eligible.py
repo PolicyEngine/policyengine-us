@@ -37,6 +37,9 @@ def family_eligible(person, period, parameters, children, selected, pairs):
         + person("tanf_gross_unearned_income", period)[other]
         - person("child_support_received", period)[other]
     )
+    # Match the precision of monthly income so an annual amount exactly
+    # at the limit still qualifies after division by twelve.
+    limit = limit.astype(income.dtype)
     # The applicant's resources already include the home's vehicles.
     resources = (
         person.spm_unit("wi_works_countable_resources", year)[parent]
