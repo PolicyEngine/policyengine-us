@@ -4979,6 +4979,9 @@ candidates:
   - kind: guidance
     citation: DHSS TANF web page, eligibility
     url: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+  - kind: regulation
+    citation: 45 CFR § 260.30, definition of minor child
+    url: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-260/subpart-A/section-260.30
   readings:
     statute: Section 505(1) grants assistance with respect to a child or children under the age of 18.
     other: The Department also accepts an 18-year-old secondary school student who will graduate before age 19, and it
