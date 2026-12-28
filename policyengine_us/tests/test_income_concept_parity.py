@@ -359,6 +359,8 @@ FORMULA_PARTS = {
     "census_retirement_distributions": ("retirement_distributions",),
     # The federally administered payment plus the amount the state pays.
     "ia_ssa": ("ia_ssa_federal",),
+    # SSI, unless Safety Net Assistance takes its place.
+    "ssi": ("ssi_if_takes_up",),
     # The head's or spouse's share of the tax unit's gain or loss.
     "other_net_gain_person": ("other_net_gain",),
 }
@@ -519,7 +521,7 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
-    "ia_ssa": {"ssi"},
+    "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
     "in_ssp_rcap": {"ssi"},
     "in_ssp_sapn": {"ssi"},
