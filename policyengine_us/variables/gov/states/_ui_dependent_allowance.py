@@ -16,6 +16,15 @@ def filers(person, period):
     return person("is_tax_unit_head", period) | person("is_tax_unit_spouse", period)
 
 
+def filers_share_marital_unit(person, period):
+    """Whether a marital unit holds two filers, who are then spouses.
+
+    Their children can stand in the same unit: some callers put the whole family
+    into one.
+    """
+    return person.marital_unit.sum(filers(person, period)) == 2
+
+
 def can_claim_shared_children(person, period):
     """A spouse can be a stepparent. Otherwise one possible child suffices."""
     dependent = person("is_tax_unit_dependent", period)
@@ -26,7 +35,7 @@ def can_claim_shared_children(person, period):
     for parent in tax_unit_parent_indices(person, period):
         named[parent[dependent & (parent >= 0)]] = True
     return (
-        (person.marital_unit.nb_persons() == 2)
+        filers_share_marital_unit(person, period)
         | person.tax_unit.any(dependent & unknown_parent)
         | named
     )

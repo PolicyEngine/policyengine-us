@@ -1,7 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
-    filers,
     can_claim_shared_children,
+    filers,
+    filers_share_marital_unit,
     weeks_without_other_filer,
 )
 from policyengine_us.variables.gov.states.ct.dol.unemployment_insurance.ct_ui_dependent_allowance import (
@@ -332,7 +333,9 @@ class ct_ui(Variable):
             tax_unit.sum(disabled_or_pregnant) - disabled_or_pregnant > 0
         )
         nonworking_spouse = (
-            filer & (person.marital_unit.nb_persons() == 2) & other_disabled_or_pregnant
+            filer
+            & filers_share_marital_unit(person, period)
+            & other_disabled_or_pregnant
         )
         single_allowance = capped_allowance(
             person,

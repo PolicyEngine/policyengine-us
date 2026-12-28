@@ -660,3 +660,42 @@
     # 9 x (400 + 1 x 25) + 25 x 400 = 13,825.
     # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
     me_ui: [3825, 10000, 0, 3825, 10400, 0]
+
+- name: Mother, stepfather and child in one marital unit
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      family:
+        members: [p1, p2, p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]

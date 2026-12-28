@@ -916,3 +916,76 @@
     # 10 x (500 + 1 x 15) + 26 x 500 = 18,150.
     # 10 x (500 + 1 x 15) + 26 x 500 + 16 x 1 x 15 = 18,390.
     ct_ui: [5150, 13000, 0, 5150, 13240, 0]
+
+- name: Mother, stepfather and child in one marital unit
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        ct_ui_high_quarter_wages: 13000
+        ct_ui_second_high_quarter_wages: 13000
+        ct_ui_base_period_wages: 30000
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        ct_ui_high_quarter_wages: 13000
+        ct_ui_second_high_quarter_wages: 13000
+        ct_ui_base_period_wages: 30000
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      family:
+        members: [p1, p2, p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: CT
+  output:
+    # 10 x (500 + 1 x 15) + 26 x 500 + 16 x 1 x 15 = 18,390.
+    ct_ui: [5150, 13240, 0]
+
+- name: Nonworking husband without a claim and the whole family in one marital unit
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 26
+        ct_ui_high_quarter_wages: 13000
+        ct_ui_second_high_quarter_wages: 13000
+        ct_ui_base_period_wages: 30000
+      p2:
+        person_id: 2
+        age: 31
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      family:
+        members: [p1, p2, p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: CT
+  output:
+    # 26 x (500 + 2 x 15) = 13,780.
+    ct_ui: [13780, 0, 0]
