@@ -588,11 +588,11 @@
     households:
       household1:
         members: [marion]
-        state_code: IN
+        state_code: {2026: IN}
         county: {2026: MARION_COUNTY_IN}
       household2:
         members: [marion_level_4]
-        state_code: IN
+        state_code: {2026: IN}
         county: {2026: MARION_COUNTY_IN}
   output:
     # marion: 144 * 52 / 12
@@ -619,15 +619,15 @@
     households:
       household1:
         members: [marion]
-        state_code: IN
+        state_code: {2025: IN}
         county: {2025: MARION_COUNTY_IN}
       household2:
         members: [adams]
-        state_code: IN
+        state_code: {2025: IN}
         county: {2025: ADAMS_COUNTY_IN}
       household3:
         members: [benton]
-        state_code: IN
+        state_code: {2025: IN}
         county: {2025: BENTON_COUNTY_IN}
   output:
     # marion: 218 * 52 / 12
@@ -648,7 +648,7 @@
     households:
       household1:
         members: [before_and_after]
-        state_code: IN
+        state_code: {2026: IN}
         county: {2026: MARION_COUNTY_IN}
   output:
     # before_and_after: 54 * 52 / 12
@@ -675,15 +675,15 @@
     households:
       household1:
         members: [no_entry]
-        state_code: IN
+        state_code: {2026: IN}
         county: {2026: MARION_COUNTY_IN}
       household2:
         members: [five_in_school]
-        state_code: IN
+        state_code: {2026: IN}
         county: {2026: MARION_COUNTY_IN}
       household3:
         members: [five_no_entry]
-        state_code: IN
+        state_code: {2026: IN}
         county: {2026: MARION_COUNTY_IN}
   output:
     # no_entry: school age, 54 * 52 / 12

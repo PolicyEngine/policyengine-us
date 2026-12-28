@@ -40697,8 +40697,8 @@ candidates:
     citation: Indiana CCDF Provider Manual, February 2025, page 12
     url: https://web.archive.org/web/20250527224734/https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=12
   readings:
-    policy-manual: The kindergarten group holds a child enrolled in half-day kindergarten and every child of six, regardless of whether they are attending kindergarten.
-    provider-manual: The kindergarten group holds a child of six who has not started school. A child in all-day kindergarten is in the school-age group.
+    policy-manual: The kindergarten group holds "a child enrolled in half-day kindergarten or a child six (6) years of age regardless of whether they are attending kindergarten". The edition effective January 29, 2024, page 37, has the same words.
+    provider-manual: The kindergarten group holds "a child enrolled in half-day kindergarten or a child six (6) years of age, but has not started school". The school-age group includes "children attending all-day kindergarten".
   example: A child of six in school at a Marion County licensed center in January 2026 has a ceiling of $745.33 a month at the kindergarten rate and $234 at the school-age rate.
   pe_us:
     follows: gap-fill
@@ -40708,4 +40708,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13312
   state: unreviewed
-  note: The Policy Manual tells the eligibility offices which age group to select.
+  note: The model follows the Policy Manual, because it tells the eligibility offices which age group to select "based on date of birth and school participation". From October 4, 2026 its page 41 reads "a child that turns six (6) years of age and has not started school yet", as the Provider Manual does on page 15.

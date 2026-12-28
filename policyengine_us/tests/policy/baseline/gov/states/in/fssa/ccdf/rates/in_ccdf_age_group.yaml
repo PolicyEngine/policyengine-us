@@ -245,10 +245,10 @@
     households:
       household1:
         members: [age_seven]
-        state_code: IN
+        state_code: {2026: IN}
       household2:
         members: [age_twelve]
-        state_code: IN
+        state_code: {2026: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
 
@@ -263,10 +263,10 @@
     households:
       household1:
         members: [age_seven]
-        state_code: IN
+        state_code: {2026: IN}
       household2:
         members: [age_twelve]
-        state_code: IN
+        state_code: {2026: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]
 
@@ -281,10 +281,10 @@
     households:
       household1:
         members: [age_seven]
-        state_code: IN
+        state_code: {2026: IN}
       household2:
         members: [age_twelve]
-        state_code: IN
+        state_code: {2026: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]
 
@@ -299,10 +299,10 @@
     households:
       household1:
         members: [age_seven]
-        state_code: IN
+        state_code: {2026: IN}
       household2:
         members: [age_twelve]
-        state_code: IN
+        state_code: {2026: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
 
@@ -317,10 +317,10 @@
     households:
       household1:
         members: [age_seven]
-        state_code: IN
+        state_code: {2024: IN}
       household2:
         members: [age_twelve]
-        state_code: IN
+        state_code: {2024: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]
 
@@ -343,13 +343,13 @@
     households:
       household1:
         members: [unknown]
-        state_code: IN
+        state_code: {2026: IN}
       household2:
         members: [in_school]
-        state_code: IN
+        state_code: {2026: IN}
       household3:
         members: [not_started]
-        state_code: IN
+        state_code: {2026: IN}
   output:
     in_ccdf_age_group: [KINDERGARTEN, KINDERGARTEN, KINDERGARTEN]
 
@@ -365,10 +365,10 @@
     households:
       household1:
         members: [unknown]
-        state_code: IN
+        state_code: {2026: IN}
       household2:
         members: [in_school]
-        state_code: IN
+        state_code: {2026: IN}
   output:
     in_ccdf_age_group: [KINDERGARTEN, KINDERGARTEN]
 
@@ -387,13 +387,13 @@
     households:
       household1:
         members: [unknown]
-        state_code: IN
+        state_code: {2026: IN}
       household2:
         members: [in_school]
-        state_code: IN
+        state_code: {2026: IN}
       household3:
         members: [not_started]
-        state_code: IN
+        state_code: {2026: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
 
@@ -412,13 +412,13 @@
     households:
       household1:
         members: [unknown]
-        state_code: IN
+        state_code: {2027: IN}
       household2:
         members: [in_school]
-        state_code: IN
+        state_code: {2027: IN}
       household3:
         members: [not_started]
-        state_code: IN
+        state_code: {2027: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER, KINDERGARTEN]
 
@@ -434,10 +434,10 @@
     households:
       household1:
         members: [unknown]
-        state_code: IN
+        state_code: {2027: IN}
       household2:
         members: [not_started]
-        state_code: IN
+        state_code: {2027: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_OTHER, KINDERGARTEN]
 
@@ -453,10 +453,10 @@
     households:
       household1:
         members: [unknown]
-        state_code: IN
+        state_code: {2027: IN}
       household2:
         members: [not_started]
-        state_code: IN
+        state_code: {2027: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
 
@@ -497,10 +497,10 @@
     households:
       household1:
         members: [unknown]
-        state_code: IN
+        state_code: {2026: IN}
       household2:
         members: [in_school]
-        state_code: IN
+        state_code: {2026: IN}
   output:
     in_ccdf_age_group: [THREE_TO_FIVE, SCHOOL_AGE_OTHER]
 
@@ -523,15 +523,80 @@
     households:
       household1:
         members: [infant]
-        state_code: IN
+        state_code: {2027: IN}
       household2:
         members: [toddler]
-        state_code: IN
+        state_code: {2027: IN}
       household3:
         members: [age_four]
-        state_code: IN
+        state_code: {2027: IN}
       household4:
         members: [age_seven]
-        state_code: IN
+        state_code: {2027: IN}
   output:
     in_ccdf_age_group: [INFANT, TODDLER, THREE_TO_FIVE, SCHOOL_AGE_BEFORE_AFTER]
+
+# A website may store the default for every child. UNKNOWN must read as no entry.
+- name: The default school status stored for every child in July 2026.
+  period: 2026-07
+  input:
+    people:
+      age_two:
+        age: {2026: 2}
+        in_ccdf_school_status: UNKNOWN
+      age_five:
+        age: {2026: 5}
+        in_ccdf_school_status: UNKNOWN
+      age_six:
+        age: {2026: 6}
+        in_ccdf_school_status: UNKNOWN
+      age_eight:
+        age: {2026: 8}
+        in_ccdf_school_status: UNKNOWN
+    households:
+      household1:
+        members: [age_two]
+        state_code: {2026: IN}
+      household2:
+        members: [age_five]
+        state_code: {2026: IN}
+      household3:
+        members: [age_six]
+        state_code: {2026: IN}
+      household4:
+        members: [age_eight]
+        state_code: {2026: IN}
+  output:
+    in_ccdf_age_group: [TODDLER, THREE_TO_FIVE, KINDERGARTEN, SCHOOL_AGE_OTHER]
+
+- name: The default school status stored for every child in March 2027.
+  period: 2027-03
+  input:
+    people:
+      age_two:
+        age: {2027: 2}
+        in_ccdf_school_status: UNKNOWN
+      age_five:
+        age: {2027: 5}
+        in_ccdf_school_status: UNKNOWN
+      age_six:
+        age: {2027: 6}
+        in_ccdf_school_status: UNKNOWN
+      age_eight:
+        age: {2027: 8}
+        in_ccdf_school_status: UNKNOWN
+    households:
+      household1:
+        members: [age_two]
+        state_code: {2027: IN}
+      household2:
+        members: [age_five]
+        state_code: {2027: IN}
+      household3:
+        members: [age_six]
+        state_code: {2027: IN}
+      household4:
+        members: [age_eight]
+        state_code: {2027: IN}
+  output:
+    in_ccdf_age_group: [TODDLER, THREE_TO_FIVE, SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
