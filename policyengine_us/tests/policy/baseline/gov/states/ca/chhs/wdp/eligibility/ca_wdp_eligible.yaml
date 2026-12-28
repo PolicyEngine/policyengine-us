@@ -1430,7 +1430,7 @@
         # = 26,508.
         ca_wdp_eligible: false
 
-- name: Case 38, a teenager must pass after the student deduction runs out.
+- name: Case 38, a teenager keeps coverage after the student deduction runs out.
   period: 2026
   input:
     people:
@@ -1503,9 +1503,9 @@
     people:
       teenager_1:
         # The parent leaves ((48,600 - 1,020) / 2 - 11,928 - 240) / 12 = 968.50.
-        # (5,000 - 65) / 2 + 968.50 = 3,436. May leaves 3,391 after $90 off.
-        # Only January through April pass with $2,410 off.
-        ca_wdp_eligible: false
+        # January leaves (5,000 - 2,410 - 65) / 2 + 968.50 = 2,231 < 3,325.
+        # At 17, 42 CFR 435.926 keeps coverage after the deduction runs out.
+        ca_wdp_eligible: true
       teenager_3:
         # (4,750 - 65) / 2 + 968.50 = 3,311 < 3,325 in every month.
         ca_wdp_eligible: true
@@ -2672,9 +2672,10 @@
         # entry.
         ca_wdp_eligible: false
       teenager_2:
-        # From June (5,000 - 65) / 2 + 968.50 = 3,436 > 3,325.
-        # May leaves 3,391 at best. Only four months can pass even in school.
-        ca_wdp_eligible: false
+        # January is uncertain, so the earlier result stands. Even without
+        # the student deduction, (60,000 - 1,020) / 2 < 39,900 without deeming.
+        # At 17, January coverage continues under 42 CFR 435.926.
+        ca_wdp_eligible: true
 
 - name: Case 49, two children with different incomes, only one of them the couple's.
   period: 2026

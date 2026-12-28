@@ -1,0 +1,127 @@
+- name: A student aged 16 keeps coverage after January
+  period: 2026
+  input:
+    people:
+      student:
+        age: 16
+        employment_income: 86000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      student_unit:
+        members: [student]
+      parent_unit:
+        members: [parent]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CA
+  output:
+    people:
+      student:
+        # January leaves $2,335.83 < $3,325. 42 CFR 435.926 keeps coverage.
+        ca_wdp_eligible: true
+
+- name: A student aged 18 keeps coverage after January
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        employment_income: 85000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      student_unit:
+        members: [student]
+      parent_unit:
+        members: [parent]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CA
+  output:
+    people:
+      student:
+        # January leaves $2,294.17 < $3,325. 42 CFR 435.926 keeps coverage.
+        ca_wdp_eligible: true
+
+- name: A student aged 19 loses the student exclusion during the year
+  period: 2026
+  input:
+    people:
+      student:
+        age: 19
+        employment_income: 85000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      student_unit:
+        members: [student]
+      parent_unit:
+        members: [parent]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CA
+  output:
+    people:
+      student:
+        # January leaves $2,294.17 < $3,325. Only four months pass.
+        ca_wdp_eligible: false
+
+- name: A student aged 20 loses the student exclusion during the year
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        employment_income: 85000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      student_unit:
+        members: [student]
+      parent_unit:
+        members: [parent]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CA
+  output:
+    people:
+      student:
+        # January leaves $2,294.17 < $3,325. Only four months pass.
+        ca_wdp_eligible: false
