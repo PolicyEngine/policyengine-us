@@ -1,0 +1,9 @@
+Source: https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2017R%2FPublic%2FACT49.pdf#page=2
+Retrieved: 2026-11-30
+SHA-256 (source PDF): 7bea19e3a33ee5439c62cedf11a563cb9f1a654b5bb06a94f45a7ced0d2d748c
+Page 2, section 2, excerpt extracted with pdftotext (Poppler).
+
+(4)(5)(A)      "Property owner" means a person who is:
+[Subdivision (i) omitted.]
+(ii)    A buyer under a recorded contract to purchase
+real property; or

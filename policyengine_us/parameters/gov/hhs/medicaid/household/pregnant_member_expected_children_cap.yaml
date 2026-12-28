@@ -8,122 +8,300 @@ metadata:
   reference:
     - title: 42 CFR 435.603(b), family size
       href: https://www.law.cornell.edu/cfr/text/42/435.603#b
+    - title: Alaska Medicaid State Plan Amendment 13-0029-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-13-0029-MM3.pdf#page=5
+    - title: Alabama Medicaid State Plan Amendment 13-0022-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AL/AL-13-0022-MM3.pdf#page=6
+    - title: Arkansas Medicaid State Plan Amendment 13-14-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AR/AR-13-14-MM3.pdf#page=7
+    - title: Arizona Medicaid State Plan Amendment 13-0013-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AZ/AZ-13-0013-MM.pdf#page=6
     - title: California Medicaid State Plan Amendment 13-0023-MM, S10 MAGI-Based Income Methodologies
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CA/CA-13-0023-MM.pdf#page=7
     - title: California DHCS All County Welfare Directors Letter 20-10
       href: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c20-10.pdf#page=3
+    - title: Colorado Medicaid State Plan Amendment 13-047-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CO/CO-13-047-MM.pdf#page=6
+    - title: Connecticut Medicaid State Plan Amendment 14-0003-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CT/CT-14-0003-MM3.pdf#page=5
+    - title: District of Columbia Medicaid State Plan Amendment 13-0013-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/DC/DC-13-0013-MM.pdf#page=5
+    - title: Delaware Medicaid State Plan Amendment 13-0007-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/DE/DE-13-0007-MM.pdf#page=4
+    - title: Florida Medicaid State Plan Amendment 13-0017-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/FL/FL-13-0017-MM3.pdf#page=7
+    - title: Georgia Medicaid State Plan Amendment 13-0022-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0022-MM3.pdf#page=7
+    - title: Hawaii Medicaid State Plan Amendment 13-0007-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM3.pdf#page=7
+    - title: Hawaii Medicaid State Plan Amendment 15-0002, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-15-0002.pdf#page=4
+    - title: Iowa Medicaid State Plan Amendment 13-0027-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-13-0027-MM3.pdf#page=5
+    - title: Idaho Medicaid State Plan Amendment 13-0010-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-13-0010-MM.pdf#page=6
+    - title: Illinois Medicaid State Plan Amendment 13-0016-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IL/IL-13-0016-MM3.pdf#page=5
+    - title: Indiana Medicaid State Plan Amendment 13-003-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-13-003-MM3.pdf#page=5
+    - title: "Kansas Medicaid State Plan Amendment 15-0003, approval letter and S10 MAGI-Based Income Methodologies #page 2,4"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
+    - title: Kansas Medicaid State Plan Amendment 19-0023, MAGI-Based Methodologies
+      href: https://www.medicaid.gov/medicaid/spa/downloads/KS-19-0023.pdf#page=11
+    # The Kansas value follows the two plan pages above, not this regulation.
+    - title: K.A.R. 129-6-34(a)(8), Kansas definition of household size
+      href: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-34
+    - title: Kentucky Medicaid State Plan Amendment 13-0010-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0010-MM3.pdf#page=6
+    - title: Louisiana Medicaid State Plan Amendment 13-51-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/LA/LA-13-51-MM.pdf#page=5
+    - title: Massachusetts Medicaid State Plan Amendment 13-0025-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-13-0025-MM3.pdf#page=5
+    - title: Maryland Medicaid State Plan Amendment 13-0022-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-13-0022-MM3.pdf#page=5
+    - title: Maine Medicaid State Plan Amendment 13-0026-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-13-0026-MM3.pdf#page=7
+    - title: Michigan Medicaid State Plan Amendment 13-0110-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MI/MI-13-0110-MM3.pdf#page=4
+    - title: Minnesota Medicaid State Plan Amendment 13-0027-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MN/MN-13-0027-MM3.pdf#page=4
+    - title: Missouri Medicaid State Plan Amendment 13-0026-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MO/MO-13-0026-MM3.pdf#page=4
+    - title: Mississippi Medicaid State Plan, Section 8, page S10 MAGI-Based Income Methodologies (TN 13-0021-MM3)
+      href: https://www.medicaid.ms.gov/sites/dom/files/State%20Plan/Section-8-MAGI-updated-12.14.23.pdf#page=39
+    - title: Montana Medicaid State Plan Amendment 13-0043-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MT/MT-13-0043-MM.pdf#page=6
+    - title: North Carolina Medicaid State Plan Amendment 13-0015-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0015-MM3.pdf#page=8
+    - title: North Dakota Medicaid State Plan Amendment 13-0019-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0019-MM.pdf#page=5
+    - title: Nebraska Medicaid State Plan Amendment 13-0029-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NE/NE-13-0029-MM3.pdf#page=5
+    - title: New Hampshire Medicaid State Plan Amendment 13-019-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-019-MM3.pdf#page=7
     - title: New Jersey Medicaid State Plan Amendment 13-0016-MM3, S10 MAGI-Based Income Methodologies
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0016-MM3.pdf#page=5
+    - title: New Mexico Medicaid State Plan Amendment 13-23-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-23-MM3.pdf#page=5
+    - title: Nevada Medicaid State Plan Amendment 13-0022-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-13-0022-MM.pdf#page=5
+    - title: New York Medicaid State Plan Amendment 13-0055-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0055-MM3.pdf#page=5
+    - title: Ohio Medicaid State Plan Amendment 13-0027, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-13-0027.pdf#page=4
+    - title: Oklahoma Medicaid State Plan Amendment 13-18-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OK/OK-13-18-MM3.pdf#page=6
+    - title: Oregon Medicaid State Plan Amendment 13-0014-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OR/OR-13-0014-MM3.pdf#page=7
+    - title: Pennsylvania Medicaid State Plan Amendment 14-0013-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/PA/PA-14-0013-MM3.pdf#page=5
+    - title: Rhode Island Medicaid State Plan Amendment 13-0020-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/RI/RI-13-0020-MM3.pdf#page=5
+    - title: South Carolina Medicaid State Plan Amendment 13-0016-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/SC/SC-13-0016-MM3.pdf#page=7
+    - title: South Dakota Medicaid State Plan Amendment 13-0014-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/SD/SD-13-0014-MM.pdf#page=6
+    - title: Tennessee Medicaid State Plan Amendment 14-0001-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TN/TN-14-0001-MM3.pdf#page=7
+    - title: Texas Medicaid State Plan Amendment 14-0003-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TX/TX-14-0003-MM3.pdf#page=5
+    - title: 1 Tex. Admin. Code § 366.1107(h), household composition
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-366-1107
+    - title: Utah Medicaid State Plan Amendment 14-0003-MM, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/UT/UT-14-0003-MM.pdf#page=5
+    - title: Virginia Medicaid State Plan Amendment 13-0011-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VA/VA-13-0011-MM3.pdf#page=6
+    - title: Vermont Medicaid State Plan Amendment 13-0010-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VT/VT-13-0010-MM3.pdf#page=5
+    - title: Washington Medicaid State Plan Amendment 13-0032-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WA/WA-13-0032-MM3.pdf#page=6
+    - title: Wisconsin Medicaid State Plan Amendment 13-023-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WI/WI-13-023-MM3.pdf#page=5
+    - title: West Virginia Medicaid State Plan Amendment 13-0016-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-13-0016-MM3.pdf#page=6
+    - title: Wyoming Medicaid State Plan Amendment 13-0007-MM3, S10 MAGI-Based Income Methodologies
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WY/WY-13-0007-MM3.pdf#page=5
 
 # 42 CFR 435.603(b) lets each state count a pregnant woman in the household of
 # the other members as herself (0 here), herself plus one (1) or herself plus
 # the number of children she is expected to deliver (.inf). Her own household
-# always counts every expected child. States other than California and New
-# Jersey are not yet researched (issue 5251); they keep 0, the treatment the
-# model applied before this parameter.
+# always counts every expected child. Each state records its choice on state
+# plan page S10, MAGI-Based Income Methodologies, effective 2014-01-01, and
+# each value below follows that page. Hawaii replaced its page from 2015-04-01.
+# Kansas corrected the mark on its page from 2015-04-01 and is 0 throughout.
+# Georgia, Kansas, New Hampshire, North Carolina and Texas each have a state
+# text that reads differently from the page; the note at each state names it.
 AK:
+  # S10 (AK-13-0029-MM3): just herself.
   2014-01-01: 0
 AL:
-  2014-01-01: 0
+  # S10 (AL-13-0022-MM3): herself plus her expected children.
+  2014-01-01: .inf
 AR:
-  2014-01-01: 0
+  # S10 (AR-13-14-MM3): herself plus her expected children.
+  2014-01-01: .inf
 AZ:
+  # S10 (AZ-13-0013-MM): just herself.
   2014-01-01: 0
 CA:
-  # S10, effective 2014-01-01: herself plus the number of children she is
-  # expected to deliver.
+  # S10 (CA-13-0023-MM): herself plus her expected children.
   2014-01-01: .inf
 CO:
-  2014-01-01: 0
+  # S10 (CO-13-047-MM): herself plus her expected children.
+  2014-01-01: .inf
 CT:
+  # S10 (CT-14-0003-MM3): just herself.
   2014-01-01: 0
 DC:
-  2014-01-01: 0
+  # S10 (DC-13-0013-MM): herself plus her expected children.
+  2014-01-01: .inf
 DE:
-  2014-01-01: 0
+  # S10 (DE-13-0007-MM): herself plus her expected children.
+  2014-01-01: .inf
 FL:
-  2014-01-01: 0
+  # S10 (FL-13-0017-MM3): herself plus her expected children.
+  2014-01-01: .inf
 GA:
-  2014-01-01: 0
+  # S10 (GA-13-0022-MM3): herself plus one. Georgia Medicaid Policy Manual
+  # section 2610 adds every unborn child to the budget group of each MAGI class
+  # of assistance, so the two differ only when she expects more than one child.
+  # Candidate: us-ga:medicaid-pregnant-member-family-size until registered.
+  2014-01-01: 1
 HI:
-  2014-01-01: 0
+  # S10 (HI-13-0007-MM3): herself plus her expected children.
+  2014-01-01: .inf
+  # S10 (HI-15-0002, effective 2015-04-01): just herself.
+  2015-04-01: 0
 IA:
-  2014-01-01: 0
+  # S10 (IA-13-0027-MM3): herself plus her expected children.
+  2014-01-01: .inf
 ID:
-  2014-01-01: 0
+  # S10 (ID-13-0010-MM): herself plus her expected children.
+  2014-01-01: .inf
 IL:
-  2014-01-01: 0
+  # S10 (IL-13-0016-MM3): herself plus her expected children.
+  2014-01-01: .inf
 IN:
+  # S10 (IN-13-003-MM3): just herself.
   2014-01-01: 0
 KS:
+  # S10 (KS-15-0003, effective 2015-04-01, and KS-19-0023): just herself. The
+  # first page (KS-14-0004-MM3) marked herself plus her expected children. The
+  # CMS approval letter for KS-15-0003 calls that mark an error and records that
+  # Kansas counted her as one member from the start, so the value is 0 from
+  # 2014. K.A.R. 129-6-34(a)(8) still includes her expected children in household
+  # size.
+  # Candidate: us-ks:medicaid-pregnant-member-family-size until registered.
   2014-01-01: 0
 KY:
-  2014-01-01: 0
+  # S10 (KY-13-0010-MM3): herself plus her expected children.
+  2014-01-01: .inf
 LA:
+  # S10 (LA-13-51-MM3): just herself.
   2014-01-01: 0
 MA:
-  2014-01-01: 0
+  # S10 (MA-13-0025-MM3): herself plus her expected children.
+  2014-01-01: .inf
 MD:
-  2014-01-01: 0
+  # S10 (MD-13-0022-MM3): herself plus her expected children.
+  2014-01-01: .inf
 ME:
+  # S10 (ME-13-0026-MM3): just herself.
   2014-01-01: 0
 MI:
-  2014-01-01: 0
+  # S10 (MI-13-0110-MM3): herself plus her expected children.
+  2014-01-01: .inf
 MN:
-  2014-01-01: 0
+  # S10 (MN-13-0027-MM3): herself plus her expected children.
+  2014-01-01: .inf
 MO:
+  # S10 (MO-13-0026-MM3): just herself.
   2014-01-01: 0
 MS:
-  2014-01-01: 0
+  # S10 (MS-13-0021-MM3): herself plus her expected children.
+  2014-01-01: .inf
 MT:
-  2014-01-01: 0
+  # S10 (MT-13-0043-MM): herself plus her expected children.
+  2014-01-01: .inf
 NC:
+  # S10 (NC-13-0015-MM3): just herself, as section MA-3240 of the state's
+  # Medicaid manual also reads. One sentence in section MA-3306 counts her as
+  # herself plus one.
+  # Candidate: us-nc:medicaid-pregnant-member-family-size until registered.
   2014-01-01: 0
 ND:
-  2014-01-01: 0
+  # S10 (ND-13-0019-MM): herself plus her expected children.
+  2014-01-01: .inf
 NE:
-  2014-01-01: 0
+  # S10 (NE-13-0029-MM3): herself plus her expected children.
+  2014-01-01: .inf
 NH:
-  2014-01-01: 0
+  # S10 (NH-13-019-MM3): herself plus her expected children, as Medical
+  # Assistance Manual 259.03 also reads. A flow chart note in the ACA
+  # Director's Memo of 2013-10-01 counts them for the pregnant woman only.
+  # Candidate: us-nh:medicaid-pregnant-member-family-size until registered.
+  2014-01-01: .inf
 NJ:
-  # S10, effective 2014-01-01: herself plus the number of children she is
-  # expected to deliver.
+  # S10 (NJ-13-0016-MM3): herself plus her expected children.
   2014-01-01: .inf
 NM:
-  2014-01-01: 0
+  # S10 (NM-13-23-MM3): herself plus her expected children.
+  2014-01-01: .inf
 NV:
+  # S10 (NV-13-0022-MM): just herself.
   2014-01-01: 0
 NY:
-  2014-01-01: 0
+  # S10 (NY-13-0055-MM3): herself plus her expected children.
+  2014-01-01: .inf
 OH:
-  2014-01-01: 0
+  # S10 (OH-13-0027): herself plus her expected children.
+  2014-01-01: .inf
 OK:
-  2014-01-01: 0
+  # S10 (OK-13-18-MM3): herself plus her expected children.
+  2014-01-01: .inf
 OR:
-  2014-01-01: 0
+  # S10 (OR-13-0014-MM3): herself plus her expected children.
+  2014-01-01: .inf
 PA:
-  2014-01-01: 0
+  # S10 (PA-14-0013-MM3): herself plus her expected children.
+  2014-01-01: .inf
 RI:
-  2014-01-01: 0
+  # S10 (RI-13-0020-MM3): herself plus her expected children.
+  2014-01-01: .inf
 SC:
+  # S10 (SC-13-0016-MM3): just herself.
   2014-01-01: 0
 SD:
-  2014-01-01: 0
+  # S10 (SD-13-0014-MM): herself plus her expected children.
+  2014-01-01: .inf
 TN:
+  # S10 (TN-14-0001-MM3): just herself.
   2014-01-01: 0
 TX:
-  2014-01-01: 0
+  # S10 (TX-14-0003-MM3): herself plus her expected children. Until 2016-11-20,
+  # 1 Tex. Admin. Code 366.1107(h) counted an unborn child for the pregnant
+  # woman and for a child in her household, but not for another adult.
+  # gov.states.tx.hhs.medicaid.household.other_adults_count_expected_children
+  # holds that limit.
+  2014-01-01: .inf
 UT:
-  2014-01-01: 0
+  # S10 (UT-14-0003-MM): herself plus her expected children.
+  2014-01-01: .inf
 VA:
+  # S10 (VA-13-0011-MM3): just herself.
   2014-01-01: 0
 VT:
-  2014-01-01: 0
+  # S10 (VT-13-0010-MM3): herself plus her expected children.
+  2014-01-01: .inf
 WA:
-  2014-01-01: 0
+  # S10 (WA-13-0032-MM3): herself plus her expected children.
+  2014-01-01: .inf
 WI:
-  2014-01-01: 0
+  # S10 (WI-13-023-MM3): herself plus her expected children.
+  2014-01-01: .inf
 WV:
+  # S10 (WV-13-0016-MM3): just herself.
   2014-01-01: 0
 WY:
+  # S10 (WY-13-0007-MM3): just herself.
   2014-01-01: 0

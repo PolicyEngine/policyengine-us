@@ -1,0 +1,18 @@
+description: Arizona requires total base-period wages to reach this taxable wage limit under the alternate eligibility test for Unemployment Insurance.
+
+values:
+  2023-01-01: 8_000
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Arizona UI taxable wage limit for the alternate test
+  reference:
+    - title: A.R.S. § 23-771(A)(6)(b)
+      href: https://www.azleg.gov/ars/23/00771.htm
+    - title: A.R.S. § 23-622(B)(1)–(2)
+      href: https://www.azleg.gov/ars/23/00622.htm
+    - title: Arizona DES, 2026 Unemployment Tax Rate Chart
+      href: https://des.az.gov/sites/default/files/dl/UIT-0603A_FY26.pdf#page=1
+    - title: Arizona DES, A Guide to Arizona UI Benefits
+      href: https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=9

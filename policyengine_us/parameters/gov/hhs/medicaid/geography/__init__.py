@@ -1,5 +1,6 @@
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
 
 FOLDER = Path(__file__).parent
 
@@ -14,4 +15,22 @@ aca_rating_areas = pd.read_csv(FOLDER / "aca_rating_areas.csv")
 aca_rating_area_corrections = pd.read_csv(
     FOLDER / "aca_rating_area_corrections.csv",
     usecols=["county", "rating_area", "start_year"],
+)
+
+# County-wide adult EHB benchmarks, one row per year and county. get_indexer
+# raises an error if the index repeats a key.
+aca_county_slcsp = pd.read_csv(
+    FOLDER / "aca_county_slcsp.csv",
+    dtype={
+        "state": str,
+        "county_fips": str,
+        "county": str,
+        "rating_area": str,
+        "plan_id": str,
+        "plan_count": "Int64",
+        "age40_ehb_cents": "int64",
+    },
+)
+aca_county_slcsp_index = pd.MultiIndex.from_frame(
+    aca_county_slcsp[["year", "state", "county"]]
 )

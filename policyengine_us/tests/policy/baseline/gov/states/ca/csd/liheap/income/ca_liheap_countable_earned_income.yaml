@@ -163,3 +163,16 @@
   output:
     ca_liheap_countable_earned_income: [45_000, 30_000, 0]
     ca_liheap_utility_heating: [0, 381]
+
+- name: Case 4, other miscellaneous deductions are not job expenses.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 35
+    employment_income: 40_500
+    unreimbursed_business_employee_expenses: 1_000
+    other_limited_miscellaneous_deductions: 2_000
+  output:
+    # 40,500 - 1,000
+    ca_liheap_countable_earned_income: 39_500

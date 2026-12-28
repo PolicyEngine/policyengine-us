@@ -2,7 +2,7 @@
 # mo_child_care_subsidies is SPMUnit, YEAR, adds = ["mo_ccs"].
 # At a YEAR period it sums the 12 monthly mo_ccs benefits.
 
-- name: Case 1, annual subsidy is twelve times the monthly benefit.
+- name: Case 1, annual subsidy sums monthly benefits across the October rate change.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -32,8 +32,10 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # Monthly benefit $1,820 (see mo_ccs Case 1) * 12 = $21,840.
-    mo_child_care_subsidies: 21_840
+    # Jan-Sep: 9 * ($73 * 20 - $100) = $12,240.
+    # Oct-Dec: 3 * ($96 * 20 - $100) = $5,460.
+    # Annual benefit = $17,700.
+    mo_child_care_subsidies: 17_700
 
 - name: Case 2, ineligible family receives zero annually.
   period: 2025

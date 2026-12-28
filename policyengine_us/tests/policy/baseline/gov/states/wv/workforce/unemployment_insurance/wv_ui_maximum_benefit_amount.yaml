@@ -1,0 +1,61 @@
+# Tests for the West Virginia UI maximum benefit amount (W. Va. Code
+# §21A-6-10(b), §21A-6-13): 26 x the weekly benefit rate, which equals
+# column (D) of the benefit table.
+# Reference: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=10
+
+# Class 1: $24 x 26 = $624 (column D "624.00").
+- name: Case 1, minimum rate - $624.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 2_200
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_maximum_benefit_amount: 624
+
+# Class 186: $317 x 26 = $8,242 (column D "8,242.00").
+- name: Case 2, mid-table rate of $317 - $8,242.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_maximum_benefit_amount: 8_242
+
+# Class 404: $662 x 26 = $17,212 (column D "17,212.00"; agency WVUC-B-59
+# "404 $62,650.00 - and over $662.00 $17,212.00").
+- name: Case 3, maximum rate - $17,212.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 100_000
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_maximum_benefit_amount: 17_212
+
+# Under $2,200: rate $0 -> $0 x 26 = $0.
+- name: Case 4, base period wages under $2,200 - $0.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_maximum_benefit_amount: 0
