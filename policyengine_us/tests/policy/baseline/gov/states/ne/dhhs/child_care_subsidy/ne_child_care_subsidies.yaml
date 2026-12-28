@@ -491,3 +491,107 @@
       b: {members: [b], state_code: NE}
   output:
     ne_child_care_subsidy_countable_income: {2026-10: [5594.67, 5500]}
+
+- name: Only the grandparent has a covered bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 46, person_id: 1, employment_income: 66000}
+      mother:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_full_time_student: true
+        ne_child_care_subsidy_verified_unborn_children:
+          2026-07: 1
+          2026-08: 1
+          2026-09: 1
+          2026-10: 1
+          2026-11: 1
+          2026-12: 1
+      baby:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        pre_subsidy_childcare_expenses: 0
+        childcare_attending_days_per_month: 0
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+      child:
+        age: 5
+        person_id: 4
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 7200
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+    marital_units:
+      grandparent: {members: [grandparent]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+      child: {members: [child]}
+    tax_units:
+      grandparent: {members: [grandparent, mother, baby, child]}
+    spm_units:
+      unit: {members: [grandparent, mother, baby, child]}
+    households:
+      home:
+        members: [grandparent, mother, baby, child]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_child_care_subsidies: 0}
+
+- name: Both families have a bill and retain the common test
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 46, person_id: 1, employment_income: 66000}
+      mother:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_full_time_student: true
+        ne_child_care_subsidy_verified_unborn_children:
+          2026-07: 1
+          2026-08: 1
+          2026-09: 1
+          2026-10: 1
+          2026-11: 1
+          2026-12: 1
+      baby:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        pre_subsidy_childcare_expenses: 1200
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+      child:
+        age: 5
+        person_id: 4
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 7200
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+    marital_units:
+      grandparent: {members: [grandparent]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+      child: {members: [child]}
+    tax_units:
+      grandparent: {members: [grandparent, mother, baby, child]}
+    spm_units:
+      unit: {members: [grandparent, mother, baby, child]}
+    households:
+      home:
+        members: [grandparent, mother, baby, child]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_child_care_subsidies: 1890}
