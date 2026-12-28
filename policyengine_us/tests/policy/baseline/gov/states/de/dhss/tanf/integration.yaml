@@ -1026,3 +1026,129 @@
     de_tanf:
       2026-01: 270
       2026-02: 0
+
+- name: Assistance entered for 2005 stops neither this family nor another one
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 6_000}
+      child:
+        age: {2026: 10}
+      other_parent:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+      other_child:
+        age: {2026: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        receives_tanf: {2005: true, 2009-06: false, 2026: true}
+      other_family:
+        members: [other_parent, other_child]
+        receives_tanf: {2026: true}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: DE}
+      other_home:
+        members: [other_parent, other_child]
+        state_code: {2026: DE}
+  output:
+    # $500 a month leaves the full payment, $270 * 9 + $324 * 3 = $3,402.
+    # $1,800: ($1,800 - $90 - $30) * 2/3 = $1,120 for four months, and half of
+    # $1,352.50 - $1,120 is $116. From month five, $1,680 is over the standard.
+    de_tanf: [3_402, 464]
+
+- name: Assistance entered for 2005 gives the same grant without another family
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 6_000}
+      child:
+        age: {2026: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        receives_tanf: {2005: true, 2026: true}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: DE}
+  output:
+    de_tanf: 3_402
+
+- name: A suspension of two months in a row ends the four months
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_gross_earned_income:
+          2026-03: 3_000
+          2026-04: 3_000
+          2026-08: 3_000
+          2026-09: 3_000
+          2026-10: 3_000
+          2026-11: 3_000
+          2026-12: 3_000
+      child:
+        age: {2026: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: false
+          2026-04: false
+          2026-05: true
+          2026-06: true
+          2026-07: true
+        de_tanf_earned_income_disregard_suspended:
+          2026-03: true
+          2026-04: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: DE}
+  output:
+    # DSSM 4004.2 pauses the count for a suspension of one month. After two, May
+    # is month one again. January, February and May to July pay $116 each.
+    de_tanf_earned_income_disregard_month:
+      2026-03: [3, 1]
+      2026-05: [1, 1]
+      2026-07: [3, 1]
+    de_tanf: 580
+
+- name: An entered month of the cycle carries into the next year
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2024: 34, 2025: 35, 2026: 36}
+        employment_income_before_lsr: {2024: 21_600, 2025: 21_600, 2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2025-12: 1}
+      child:
+        age: {2024: 8, 2025: 9, 2026: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        # The website stores this default where nothing is entered.
+        receives_tanf: {2026: false}
+        is_tanf_enrolled: {2024: true, 2025-01: true, 2025-12: true, 2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2024: DE, 2025: DE, 2026: DE}
+  output:
+    # December is month one by the case record, so January to March are months two
+    # to four with $116 each.
+    de_tanf_earned_income_disregard_month:
+      2026-01: [2, 1]
+      2026-04: [5, 1]
+    de_tanf: 348

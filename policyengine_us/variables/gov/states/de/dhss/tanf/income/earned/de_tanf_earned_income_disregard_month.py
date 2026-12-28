@@ -1,4 +1,9 @@
+from policyengine_core.periods import instant
+
 from policyengine_us.model_api import *
+
+# The lists of TANF earnings and the age limits have no values before this month.
+FIRST_COUNTED_MONTH = instant("2010-07-01")
 
 
 class de_tanf_earned_income_disregard_month(Variable):
@@ -11,9 +16,10 @@ class de_tanf_earned_income_disregard_month(Variable):
     documentation = (
         "Months 1 to 4 allow the flat and percentage disregards. Months "
         "5 to 12 allow only the flat disregard. Month 13 means exhausted. "
-        "Uses recorded monthly TANF receipt, wages and suspensions. Supply "
-        "the month directly to advance it through December. Without a "
-        "record or receipt history, zero allows both disregards."
+        "Uses recorded monthly TANF receipt since July 2010, wages and "
+        "suspensions. Supply the month directly to advance it through "
+        "December. With recorded receipt, it carries into the next year. "
+        "Without a record or receipt history, zero allows both disregards."
     )
 
     def formula(person, period, parameters):
@@ -43,7 +49,12 @@ class de_tanf_earned_income_disregard_month(Variable):
             for month in simulation.get_holder(name).get_input_periods(
                 simulation.branch_name
             )
-            if month.unit == MONTH and month.start < period.start
+            if month.unit == MONTH and FIRST_COUNTED_MONTH <= month.start < period.start
+        }
+        recorded_months = {
+            month
+            for month in entered
+            if month.unit == MONTH and FIRST_COUNTED_MONTH <= month.start < period.start
         }
         months_used = np.zeros(person.count, dtype=int)
         if not receipt_months:
@@ -61,7 +72,8 @@ class de_tanf_earned_income_disregard_month(Variable):
         has_receipt = np.zeros(person.count, dtype=bool)
         no_receipt_months = np.zeros_like(months_used)
         last_wages_above_allowance = np.zeros(person.count, dtype=bool)
-        month = min(receipt_months)
+        last_suspended = np.zeros(person.count, dtype=bool)
+        month = min(receipt_months | recorded_months)
         while month.start < period.start:
             received = (
                 (
@@ -93,13 +105,28 @@ class de_tanf_earned_income_disregard_month(Variable):
                 last_wages_above_allowance = received
 
             # The flat-only phase advances with calendar time, including gaps.
+            # Before it, a suspension of one month pauses the count. A second
+            # month in a row ends it.
+            pauses = suspended & ~last_suspended
+            last_suspended = suspended
             months_used = where(
                 months_used >= disregard.percentage_months,
                 min_(months_used + 1, disregard.flat_months),
-                where(suspended, months_used, where(qualifies, months_used + 1, 0)),
+                where(
+                    pauses,
+                    months_used,
+                    where(qualifies & ~suspended, months_used + 1, 0),
+                ),
             )
             no_receipt_months = where(received & ~suspended, 0, no_receipt_months + 1)
             months_used = where(no_receipt_months >= 12, 0, months_used)
+            if month in recorded_months:
+                # The case record replaces the count, also in the next year.
+                recorded = person("de_tanf_earned_income_disregard_month", month)
+                months_used = where(
+                    recorded > 0, min_(recorded, disregard.flat_months), months_used
+                )
+                no_receipt_months = where(recorded > 0, 0, no_receipt_months)
             month = month.offset(1, MONTH)
 
         return where((explicit > 0) | ~has_receipt, explicit, months_used + 1)

@@ -265,3 +265,18 @@
     de_tanf_countable_earned_income_person:
       2026-04: 400
       2026-05: 380
+
+- name: Assistance since January 2010 allows only the flat disregard at the end of the year
+  period: 2010-12
+  absolute_error_margin: 0.01
+  input:
+    age: {2010: 30}
+    state_code: {2010: DE}
+    employment_income_before_lsr: {2010: 6_000}
+    receives_tanf: {2010: true}
+  output:
+    # The count starts in July 2010, so November is month five:
+    # $500 - $90 - $30 = $380.
+    de_tanf_countable_earned_income_person:
+      2010-11: 380
+      2010-12: 380
