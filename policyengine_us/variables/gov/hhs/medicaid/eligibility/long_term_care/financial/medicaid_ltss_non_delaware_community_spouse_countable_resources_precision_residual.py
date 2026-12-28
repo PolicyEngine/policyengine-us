@@ -17,4 +17,4 @@ class medicaid_ltss_non_delaware_community_spouse_countable_resources_precision_
         "external community-spouse resource inputs preserve exact cent fidelity "
         "through PolicyEngine Core's float32 storage and dump/restore."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/"

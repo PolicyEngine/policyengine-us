@@ -18,8 +18,8 @@ class snap_expected_contribution(Variable):
         expected_food_contribution = parameters(
             period
         ).gov.usda.snap.expected_contribution
-        # snap_net_income is already rounded to the nearest whole dollar per
-        # 7 CFR 273.10(e)(1)(ii)(A).
+        # snap_net_income is already in whole dollars per 7 CFR
+        # 273.10(e)(1)(ii)(A), except in a state that keeps its cents.
         net_income = spm_unit("snap_net_income", period)
         # 7 CFR 273.10(e)(2)(ii)(A)(1): 30 percent of net income is rounded
         # up to the next higher dollar — the rounding option PolicyEngine

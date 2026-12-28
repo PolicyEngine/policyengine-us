@@ -9,6 +9,9 @@
   period: 2021
   input:
     md_taxable_income: 1_000_000
+    # A filer below the Maryland filing level owes no tax, so the case also says
+    # that a return is due.
+    md_must_file: true
     filing_status: SINGLE
     state_code: MD
   output:
@@ -27,6 +30,9 @@
   period: 2021
   input:
     md_taxable_income: 1_000_000
+    # A filer below the Maryland filing level owes no tax, so the case also says
+    # that a return is due.
+    md_must_file: true
     filing_status: JOINT
     state_code: MD
   output:
@@ -45,6 +51,9 @@
   period: 2025
   input:
     md_taxable_income: 1_000_000
+    # A filer below the Maryland filing level owes no tax, so the case also says
+    # that a return is due.
+    md_must_file: true
     filing_status: SINGLE
     state_code: MD
   output:
@@ -64,6 +73,9 @@
   period: 2025
   input:
     md_taxable_income: 1_000_000
+    # A filer below the Maryland filing level owes no tax, so the case also says
+    # that a return is due.
+    md_must_file: true
     filing_status: JOINT
     state_code: MD
   output:

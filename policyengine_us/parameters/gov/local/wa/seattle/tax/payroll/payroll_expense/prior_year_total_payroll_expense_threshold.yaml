@@ -1,5 +1,6 @@
 description: Prior-year Seattle payroll expense threshold for Seattle payroll expense tax liability.
 values:
+  2025-01-01: 8_837_302
   2026-01-01: 9_074_409
 
 metadata:

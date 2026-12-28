@@ -1,0 +1,15 @@
+description: Maine counts a child only for a claimant who wholly or mainly supports the child under the Unemployment Insurance program if this is true.
+values:
+  1989-07-02: true
+  2021-10-18: false
+metadata:
+  unit: bool
+  period: year
+  label: Maine UI main support of a child required
+  reference:
+    - title: P.L. 1989, c. 363, § 1
+      href: https://lldc.mainelegislature.org/Open/Laws/1989/1989_PL_c363.pdf#page=4
+    - title: P.L. 2021, c. 456, § 16
+      href: https://lldc.mainelegislature.org/Open/Laws/2021/2021_PL_c456.pdf#page=7
+    - title: 26 MRSA §1191(6)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1191.html

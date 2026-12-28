@@ -6,6 +6,7 @@ values:
     - receives_snap # Reported SNAP receipt, for households the model gives a $0 allotment.
     - tanf # Temporary Assistance to Needy Families. Currently only available in CA and IL.
     - receives_tanf # Reported TANF receipt, for households the model gives a $0 benefit.
+    - ca_calworks_receives_aid_with_take_up # Counts CalWORKs grants withheld under $10.
     - fdpir # Food Distribution Program on Indian Reservations.
     # Congress defines a homeless child as one who lacks a fixed, regular and
     # adequate nighttime residence (42 U.S.C. 11434a(2)(A)), so each child in
@@ -23,5 +24,7 @@ metadata:
       href: https://www.ecfr.gov/current/title-7/section-245.6#p-245.6(b)(7)
     - title: 42 U.S.C. 1758(b)(12)(A) - Categorical eligibility for free meals
       href: https://uscode.house.gov/us/usc/119-124/t42/s1758/#b-12-A
+    - title: 45 CFR § 233.20(a)(3)(viii)(D) - A family whose grant is withheld under $10 is a recipient for all other purposes
+      href: https://www.ecfr.gov/current/title-45/section-233.20#p-233.20(a)(3)(viii)
     - title: 42 U.S.C. 11434a(2) - Homeless children and youths
       href: https://uscode.house.gov/us/usc/119-124/t42/s11434a/#2
