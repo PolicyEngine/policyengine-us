@@ -295,6 +295,167 @@
     # Month 10 counts in January, where it is entered: $436.
     # Month 8 in December 2025 is 9 in January: $436.
     # One entry of 7 for the year reads as 7 in January, 8 and 9: 3 * $436 = $1,308.
-    # Month 9 can stand on the first of February and of March: 3 * $436 = $1,308.
+    # Months 8, 9 and 9 read as 8 and 9, because the second 9 can't be told from a
+    # carried one: 2 * $436 = $872.
     # Months 7, 8, 9 and 10 entered each: 4 * $436 = $1,744.
-    me_tanf: [1_308, 436, 436, 1_308, 1_308, 1_744]
+    me_tanf: [1_308, 436, 436, 1_308, 872, 1_744]
+
+- name: A month of pregnancy entered for February alone.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-02: 6}
+  output:
+    # Month 6 in February, then 7, 8 and 9 in March, April and May. 3 * $436 = $1,308.
+    me_tanf: 1_308
+
+- name: Another home's month of pregnancy for the year changes nobody else's grant.
+  period: 2026
+  input:
+    people:
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+      year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 7}}
+    tax_units:
+      february_0: {members: [february]}
+      year_0: {members: [year]}
+    spm_units:
+      february: {members: [february]}
+      year: {members: [year]}
+    households:
+      february: {members: [february], state_code: ME}
+      year: {members: [year], state_code: ME}
+  output:
+    # Months 7, 8 and 9 are March to May for the first home, as alone, and January to March
+    # for the second: 3 * $436 = $1,308 each.
+    me_tanf: [1_308, 1_308]
+
+- name: Another home's month of pregnancy changes nothing if that home comes first.
+  period: 2026
+  input:
+    people:
+      year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 7}}
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+    tax_units:
+      year_0: {members: [year]}
+      february_0: {members: [february]}
+    spm_units:
+      year: {members: [year]}
+      february: {members: [february]}
+    households:
+      year: {members: [year], state_code: ME}
+      february: {members: [february], state_code: ME}
+  output:
+    # The same two homes in the other order, and the same three months each: $1,308.
+    me_tanf: [1_308, 1_308]
+
+- name: Another home's month of pregnancy for January alone changes nobody else's grant.
+  period: 2026
+  input:
+    people:
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+      january: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-01: 7}}
+    tax_units:
+      february_0: {members: [february]}
+      january_0: {members: [january]}
+    spm_units:
+      february: {members: [february]}
+      january: {members: [january]}
+    households:
+      february: {members: [february], state_code: ME}
+      january: {members: [january], state_code: ME}
+  output:
+    # March to May for the first home, as alone, and January to March for the second.
+    me_tanf: [1_308, 1_308]
+
+- name: Another home's month of pregnancy for March alone changes nobody else's grant.
+  period: 2026
+  input:
+    people:
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+      march: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-03: 7}}
+    tax_units:
+      february_0: {members: [february]}
+      march_0: {members: [march]}
+    spm_units:
+      february: {members: [february]}
+      march: {members: [march]}
+    households:
+      february: {members: [february], state_code: ME}
+      march: {members: [march], state_code: ME}
+  output:
+    # March to May for both homes: 3 * $436 = $1,308.
+    me_tanf: [1_308, 1_308]
+
+- name: A partner's month of pregnancy of 0 for the year changes nothing.
+  period: 2026
+  input:
+    people:
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+      partner: {age: 32, is_pregnant: false, current_pregnancy_month: {2026: 0}}
+    tax_units:
+      couple_0: {members: [february]}
+      couple_1: {members: [partner]}
+    spm_units:
+      couple: {members: [february, partner]}
+    households:
+      couple: {members: [february, partner], state_code: ME}
+  output:
+    # The grant is for one person: 3 * $436 = $1,308.
+    me_tanf: 1_308
+
+- name: The same month of pregnancy entered twice reads as one entry.
+  period: 2026
+  input:
+    people:
+      ninth_once: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 9}}
+      ninth_twice: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 9, 2026-03: 9}}
+      first_for_the_year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 1}}
+      third_in_april: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-04: 3}}
+    tax_units:
+      ninth_once_0: {members: [ninth_once]}
+      ninth_twice_0: {members: [ninth_twice]}
+      first_for_the_year_0: {members: [first_for_the_year]}
+      third_in_april_0: {members: [third_in_april]}
+    spm_units:
+      ninth_once: {members: [ninth_once]}
+      ninth_twice: {members: [ninth_twice]}
+      first_for_the_year: {members: [first_for_the_year]}
+      third_in_april: {members: [third_in_april]}
+    households:
+      ninth_once: {members: [ninth_once], state_code: ME}
+      ninth_twice: {members: [ninth_twice], state_code: ME}
+      first_for_the_year: {members: [first_for_the_year], state_code: ME}
+      third_in_april: {members: [third_in_april], state_code: ME}
+  output:
+    # Once a home enters the year, core fills the others' later months with their last
+    # entry. So a second 9 can't be told from a carried one, and both count February alone.
+    # Month 1 in January reaches 7 to 9 in July to September: 3 * $436 = $1,308. Month 3 in
+    # April reaches them in August to October: 2 * $436 + $448 = $1,320.
+    me_tanf: [436, 436, 1_308, 1_320]
+
+- name: Months of pregnancy that repeat, end or start again.
+  period: 2026
+  input:
+    people:
+      sixth_twice: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6, 2026-03: 6, 2026-04: 7, 2026-05: 8, 2026-06: 9}}
+      tenth_for_the_year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 10}}
+      seventh_each_year: {age: 32, is_pregnant: true, current_pregnancy_month: {2025: 7, 2026: 7}}
+    tax_units:
+      sixth_twice_0: {members: [sixth_twice]}
+      tenth_for_the_year_0: {members: [tenth_for_the_year]}
+      seventh_each_year_0: {members: [seventh_each_year]}
+    spm_units:
+      sixth_twice: {members: [sixth_twice]}
+      tenth_for_the_year: {members: [tenth_for_the_year]}
+      seventh_each_year: {members: [seventh_each_year]}
+    households:
+      sixth_twice: {members: [sixth_twice], state_code: ME}
+      tenth_for_the_year: {members: [tenth_for_the_year], state_code: ME}
+      seventh_each_year: {members: [seventh_each_year], state_code: ME}
+  output:
+    # Month 7 is entered for April, so March stays in the sixth: April to June, 3 * $436.
+    # Month 10 for the year reads as 10 in January: $436.
+    # An entry for 2026 is new, although 2025 has the same: January to March, 3 * $436.
+    me_tanf: [1_308, 436, 1_308]

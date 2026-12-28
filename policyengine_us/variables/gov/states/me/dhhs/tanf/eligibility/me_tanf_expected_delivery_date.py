@@ -9,8 +9,8 @@ class me_tanf_expected_delivery_date(Variable):
         "Enter it for the whole year or for one month. It also counts for the later "
         "months. Without it, months 7 to 10 of current_pregnancy_month count. An "
         "entry of that month for January alone goes on by itself through the ninth "
-        "month, and 0 reads as no entry. With neither entry, pregnancy alone "
-        "doesn't qualify for Maine TANF."
+        "month. The same month entered again reads as one entry, and 0 as none. "
+        "With neither entry, pregnancy alone doesn't qualify for Maine TANF."
     )
     definition_period = MONTH
     default_value = date.min
