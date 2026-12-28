@@ -1267,3 +1267,59 @@
     people:
       first: {pell_grant: 7395}
       second: {pell_grant: 740}
+
+# Neither a grandchild nor a sibling establishes this parent's filing status.
+# 1.75 x $15,060 = $26,355 < $30,000 <= 3.5 x $15,060 = $52,710.
+
+- name: A daughter filing separately can explain the count when her child names only the absent father
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 3, parent_1_id: 3, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 27, is_tax_unit_head: true, employment_income: 62000}
+      daughter: {person_id: 4, age: 22, is_tax_unit_head: true}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+      daughter_unit: {members: [daughter]}
+    households:
+      student_home: {members: [student, child, daughter], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+- name: A parent living with a younger sibling shares the recorded mother
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        parent_2_id: 3
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        is_parent: true
+      child: {person_id: 2, age: 7, parent_1_id: 3, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 60, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}

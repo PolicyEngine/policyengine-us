@@ -30,14 +30,24 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
     count = max_(
         person("own_children_in_household", period), person("is_parent", period)
     )
-    unexplained = count > linked + other_children
     # A shared parent identifies siblings. Check each candidate against
     # each filer so a sibling cannot rule out a different child.
     first = person("parent_1_id", period)
     second = person("parent_2_id", period)
     absent = where(first != 0, first, second)
+    # A younger filer on another return can be the grown child behind
+    # the count. Without links the child claimed away may be a grandchild.
+    age = person("age", period)
+    unit = person.tax_unit.reference_entity.members_entity_id
+    unlinked_filer = ~person("is_tax_unit_dependent", period) & ~has_ids
     one_absent_parent = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
+        other_children += (
+            (member >= 0)
+            & unlinked_filer[member]
+            & (unit[member] != unit)
+            & (age[member] < age)
+        )
         parent = absent[member]
         one_absent_parent |= (
             (member >= 0)
@@ -46,7 +56,7 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
             & (parent != first)
             & (parent != second)
         )
-    one_absent_parent &= unexplained
+    one_absent_parent &= count > linked + other_children
     return (
         (linked_child_count(person, period, children) > 0)
         | without_ids
