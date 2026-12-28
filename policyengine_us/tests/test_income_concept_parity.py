@@ -430,6 +430,10 @@ FORMULA_READS = {
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "ia_ssa_federal": INCOME_TEST,
+    "id_tafi": (
+        "checks only whether the household entered id_tafi_grant_standard "
+        "itself and adds no income"
+    ),
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": INCOME_TEST,
@@ -591,6 +595,7 @@ READS_BY_COMPUTED_NAME = {
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
+    "id_tafi",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",
