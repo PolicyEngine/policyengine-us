@@ -18,7 +18,8 @@ class wy_power_individual_disregard_eligible(Variable):
         "for the sole member of a unit. If the adults receive SSI, infer "
         "it for the children who are left. Treat minors and 18-year-old "
         "secondary students living with their parents in the unit as "
-        "children. Supply eligibility directly when these roles differ."
+        "children unless their own child lives with them. Supply eligibility "
+        "directly when these roles differ."
     )
     defined_for = StateCode.WY
 
@@ -38,4 +39,8 @@ class wy_power_individual_disregard_eligible(Variable):
             member & adult
         )
         applicant = adult | (person.spm_unit.nb_persons() == 1) | only_children_left
-        return applicant & ~(child & with_parent)
+        # A parent flag alone does not establish that a child lives here.
+        has_child = person("own_children_in_household", year) > 0
+        has_child[first[first >= 0]] = True
+        has_child[second[second >= 0]] = True
+        return (applicant & ~(child & with_parent)) | (child & has_child)
