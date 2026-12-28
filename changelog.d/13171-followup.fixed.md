@@ -1,0 +1,1 @@
+Pennsylvania renters can now enter the rent they paid during months of cash public assistance. A qualifying renter who paid all $4,800 of annual rent outside six assistance months can enter $0 for those months and receive $960 instead of $480.
