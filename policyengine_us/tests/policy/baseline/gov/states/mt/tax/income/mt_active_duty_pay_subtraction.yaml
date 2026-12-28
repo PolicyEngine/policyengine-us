@@ -69,3 +69,74 @@
     # $42,200 × 4.7% + ($90,000 - $31,500 - $42,200) × 5.9%.
     mt_active_duty_pay_subtraction: [0, 0]
     mt_income_tax_before_refundable_credits_unit: 2_945.10
+
+- name: The 2019 exemption leaves the preceding year's subtraction unchanged
+  period: 2018
+  input:
+    state_code: MT
+    employment_income: 25_000
+    military_service_income: 10_000
+    mt_qualifying_military_pay_share: 1
+  output:
+    mt_active_duty_pay_subtraction: 0
+
+- name: Qualifying active-duty salary comes off federal AGI starting in 2019
+  period: 2019
+  input:
+    state_code: MT
+    age: 35
+    employment_income: 25_000
+    military_service_income: 10_000
+    mt_qualifying_military_pay_share: 1
+  output:
+    mt_active_duty_pay_subtraction: 10_000
+    mt_agi_joint: 15_000
+
+- name: In 2023 only the resident reporting a qualifying share exempts the wages
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimed: {age: 35, employment_income: 40_000, military_service_income: 40_000, mt_qualifying_military_pay_share: 1}
+      blank: {age: 35, employment_income: 40_000, military_service_income: 40_000}
+    tax_units:
+      first: {members: [claimed]}
+      second: {members: [blank]}
+    households:
+      a: {members: [claimed], state_code: MT}
+      b: {members: [blank], state_code: MT}
+  output:
+    # Without a share, $40,000 - $5,540 - $2,960 = $31,500.
+    # Tax is $802 through $21,600 plus $9,900 × 6.75%.
+    mt_agi_joint: [0, 40_000]
+    mt_income_tax_before_refundable_credits_unit: [0, 1_470.25]
+
+- name: In 2022 joint and separate columns exempt each spouse's pay once and exclude dependent pay
+  period: 2022
+  input:
+    people:
+      head: {age: 40, employment_income: 50_000}
+      spouse: {age: 35, employment_income: 40_000, military_service_income: 10_000, mt_qualifying_military_pay_share: 1}
+      service_head: {age: 40, employment_income: 50_000, military_service_income: 10_000, mt_qualifying_military_pay_share: 1}
+      civilian: {age: 35, employment_income: 40_000}
+      parent: {age: 40, employment_income: 50_000}
+      partner: {age: 35, employment_income: 40_000}
+      child: {age: 18, employment_income: 3_000, military_service_income: 3_000, mt_qualifying_military_pay_share: 1}
+    marital_units:
+      m1: {members: [head, spouse]}
+      m2: {members: [service_head, civilian]}
+      m3: {members: [parent, partner]}
+      m4: {members: [child]}
+    tax_units:
+      joint: {members: [head, spouse], mt_files_separately: false}
+      columns: {members: [service_head, civilian], mt_files_separately: true}
+      parents: {members: [parent, partner, child]}
+    households:
+      a: {members: [head, spouse], state_code: MT}
+      b: {members: [service_head, civilian], state_code: MT}
+      c: {members: [parent, partner, child], state_code: MT}
+  output:
+    # Only a head or spouse reduces the couple's $90,000 by $10,000.
+    mt_active_duty_pay_subtraction: [0, 10_000, 10_000, 0, 0, 0, 3_000]
+    mt_agi_joint: [80_000, 80_000, 90_000]
+    mt_agi_indiv: [50_000, 30_000, 40_000, 40_000, 50_000, 40_000, 0]
