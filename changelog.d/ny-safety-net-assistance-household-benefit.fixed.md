@@ -1,1 +1,1 @@
-Count reported New York Safety Net Assistance in household and SPM unit benefits, net income, Census money income and CBO means-tested transfers.
+Count reported New York Safety Net Assistance once in household and SPM unit benefits, net income, Census money income, CBO means-tested transfers, HUD annual income and New York household gross income for the property tax credit through 2024. The model then pays no Family Assistance, SSI or state supplement for the same person and month.
