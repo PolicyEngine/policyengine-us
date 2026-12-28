@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class ks_ccap_activity_eligible(Variable):
@@ -22,7 +26,7 @@ class ks_ccap_activity_eligible(Variable):
         caretaker = person("ks_ccap_is_caretaker", period)
 
         # Usual weekly hours describe weeks actually worked. When weeks are
-        # unavailable, assume earnings cover the full year.
+        # unavailable, assume business earnings cover the full year.
         weekly_hours = person("weekly_hours_worked_before_lsr", year)
         weeks_worked = person("weeks_worked", year)
         weeks = where(
@@ -37,11 +41,15 @@ class ks_ccap_activity_eligible(Variable):
         cost = max_(gross * eligibility.self_employment_expense_rate, actual_cost)
         # With only tax-net inputs, use positive earnings as a proxy. A
         # business loss cannot offset wages or another income source.
-        tax_net_proxy = (
-            max_(person("self_employment_income_before_lsr", year), 0)
-            + max_(person("sstb_self_employment_income_before_lsr", year), 0)
-            + max_(person("farm_operations_income", year), 0)
-        )
+        net_sources = [
+            person(source, year)
+            for source in (
+                "self_employment_income_before_lsr",
+                "sstb_self_employment_income_before_lsr",
+                "farm_operations_income",
+            )
+        ]
+        tax_net_proxy = sum(max_(source, 0) for source in net_sources)
         business_earnings = where(gross >= 0, max_(gross - cost, 0), tax_net_proxy)
 
         # Compare total earnings. Allow one representable step at the
@@ -50,12 +58,39 @@ class ks_ccap_activity_eligible(Variable):
         wage_floor = np.nextafter(required_earnings.astype(weekly_hours.dtype), -np.inf)
         meets_wage_floor = wages + business_earnings >= wage_floor
         approved = person("ks_ccap_new_self_employment_approved", period)
+
+        # An employer must pay the minimum wage. With wages alone and no weeks
+        # reported, lower pay points to work in part of the year, so test only
+        # the hours.
+        has_business = (gross > 0) | (sum(source != 0 for source in net_sources) > 0)
+        short_job = (weeks_worked <= 0) & (wages > 0) & ~has_business
+
+        # KEESM 4410 leaves relatives such as a grown child off the case. Test
+        # only the hours of a filer whose return holds no eligible child and
+        # whom no eligible child in the unit names as a parent.
+        child = person("ks_ccap_eligible_child", period)
+        named_parent = is_parent_of_child_in_spm_unit(
+            person, year, child & has_parent_ids(person, year)
+        )
+        filer = person("is_tax_unit_head_or_spouse", year)
+        other_filer = filer & ~person.tax_unit.any(child) & ~named_parent
+
         individually_eligible = (weekly_hours >= eligibility.activity_hours) & (
-            meets_wage_floor | approved
+            meets_wage_floor | approved | short_job | other_filer
         )
 
+        # KEESM 2835(3) asks no 20 hours of an adult with a documented
+        # condition. The care must still support a caretaker's employment, so
+        # another caretaker of the child has to qualify.
+        supported = person.spm_unit.any(
+            caretaker & individually_eligible & ~other_filer
+        )
+        excused = person("is_disabled", year) & supported
+
         has_caretaker = spm_unit.sum(caretaker) > 0
-        no_ineligible_caretaker = spm_unit.sum(caretaker & ~individually_eligible) == 0
+        no_ineligible_caretaker = (
+            spm_unit.sum(caretaker & ~individually_eligible & ~excused) == 0
+        )
         return spm_unit("is_tanf_enrolled", period) | (
             has_caretaker & no_ineligible_caretaker
         )
