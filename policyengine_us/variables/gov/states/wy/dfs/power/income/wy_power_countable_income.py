@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_unit_member import (
     _dependent_child,
+    _grown_child_with_other_adult,
     _receives_ssi,
 )
 
@@ -12,6 +13,7 @@ class wy_power_countable_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/",
         "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-1100-extended-menu/",
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=5",
     )
@@ -29,10 +31,13 @@ class wy_power_countable_income(Variable):
         child = _dependent_child(person, period, parameters)
         ssi = _receives_ssi(person, period)
         for_member = spm_unit.any(child & member) & ~spm_unit.any(child & ssi)
-        recipient = (person("age", period.this_year) >= 18) & ssi & ~member
+        recipient = (person("age_in_month", period) >= 18) & ssi & ~member
+        beneficiary = person("wy_power_child_support_beneficiary", period)
+        nonmember = beneficiary == beneficiary.possible_values.NONMEMBER
+        excluded = nonmember & _grown_child_with_other_adult(person, period, parameters)
         support = person("child_support_received", period)
         return (
             earned
             + spm_unit.sum(unearned * member)
-            + for_member * spm_unit.sum(support * recipient)
+            + for_member * spm_unit.sum(support * (recipient & ~excluded))
         )
