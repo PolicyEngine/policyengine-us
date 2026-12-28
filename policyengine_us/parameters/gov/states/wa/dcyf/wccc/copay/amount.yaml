@@ -8,33 +8,42 @@ metadata:
   reference:
     - title: WAC 110-15-0075(2)
       href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075
-    - title: DCYF Copay Calculation Table (effective October 1, 2025)
+    - title: RCW 43.216.804(1) and (3)
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.804
+    - title: WSR 26-20-064, WAC 110-15-0075(2)
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2026/20/26-20-064.htm
+    - title: DCYF Copay Calculation Table (effective October 1, 2026)
       href: https://www.dcyf.wa.gov/sites/default/files/pdf/copay_calculation_table.pdf#page=1
 
+# Through September 2026 the scale approximates "above" 20%, 36%, 50%
+# and 60% with a 0.01 percentage point offset. From October 2026 the
+# thresholds are inclusive lower edges at 25%, 35%, 45% and 55%.
 brackets:
-  # At or below 20% SMI: waived
   - threshold:
       2018-07-01: 0
     amount:
       2018-07-01: 0
-  # Above 20% and at or below 36% SMI
   - threshold:
       2018-07-01: 0.2001
+      2026-10-01: 0.25
     amount:
       2018-07-01: 65
-  # Above 36% and at or below 50% SMI
+      2026-10-01: 104
   - threshold:
       2018-07-01: 0.3601
+      2026-10-01: 0.35
     amount:
       2018-07-01: 90
-  # Above 50% and at or below 60% SMI
+      2026-10-01: 160
   - threshold:
       2018-07-01: 0.5001
+      2026-10-01: 0.45
     amount:
       2018-07-01: 165
-  # Above 60% and at or below 65% SMI (reapplication)
-  # or above 60% and at or below 75% SMI (state-registered apprenticeship)
+      2026-10-01: 225
   - threshold:
       2018-07-01: 0.6001
+      2026-10-01: 0.55
     amount:
       2018-07-01: 215
+      2026-10-01: 297

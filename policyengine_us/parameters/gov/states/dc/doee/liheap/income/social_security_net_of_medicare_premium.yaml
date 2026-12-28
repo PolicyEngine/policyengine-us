@@ -1,0 +1,17 @@
+description: The District of Columbia counts Social Security net of the Medicare premium when this is true under the Low Income Home Energy Assistance Program.
+# Plan section 1.9 ticks "Including MediCare deduction" under Social Security
+# for FY2025 and "Excluding MediCare deduction" for FY2026 and FY2027.
+values:
+  2024-10-01: false
+  2025-10-01: true
+metadata:
+  unit: bool
+  period: year
+  label: District of Columbia LIHEAP Social Security net of Medicare premium
+  reference:
+    - title: District of Columbia FY2025 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2025/state-plans/DC_Plan_2025.pdf#page=6
+    - title: District of Columbia FY2026 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2026/state-plans/DC_Plan_2026.pdf#page=6
+    - title: District of Columbia FY2027 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2027/state-plans/DC_Plan_2027.pdf#page=6

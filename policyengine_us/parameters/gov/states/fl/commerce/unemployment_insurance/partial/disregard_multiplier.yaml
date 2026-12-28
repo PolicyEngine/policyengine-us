@@ -1,0 +1,16 @@
+description: Florida disregards this many times the federal hourly minimum wage in weekly earnings before reducing the weekly benefit under the Unemployment Insurance program.
+
+values:
+  1992-07-05: 8
+
+metadata:
+  unit: /1
+  period: week
+  label: Florida UI partial benefit earnings disregard multiplier
+  reference:
+    - title: Fla. Stat. § 443.111(4)(b)
+      href: https://www.flsenate.gov/Laws/Statutes/2026/443.111
+    - title: Reemployment Assistance Benefit Rights Information Handbook (2026)
+      href: https://www.floridajobs.org/docs/reemployment-assistance-center/unemployment/bri/bri_english.pdf#page=22
+    - title: Fla. Stat. § 443.111(4)(b) (1997)
+      href: https://www.leg.state.fl.us/statutes/index.cfm?App_Mode=Display_Statute&Search_String=&StatuteYear=1997&URL=Ch0443/Sec111.htm
