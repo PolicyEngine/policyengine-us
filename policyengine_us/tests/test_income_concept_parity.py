@@ -442,7 +442,6 @@ FORMULA_READS = {
     "mo_ssp": OFFSET,
     "mt_ssp": SPLITS,
     "nd_tanf": SUPPORT_PAID,
-    "ne_adc": OFFSET,
     "nh_ssp": SPLITS,
     "nj_ssp": SPLITS,
     "nv_oss": SPLITS,

@@ -10,6 +10,7 @@ class meets_snap_categorical_eligibility(Variable):
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(vii)",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=28",
     )
 
     def formula(spm_unit, period, parameters):
@@ -23,6 +24,7 @@ class meets_snap_categorical_eligibility(Variable):
             | (add(spm_unit, period, spm_level_programs) > 0)
             | spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
             | spm_unit("receives_tanf", period)
+            | spm_unit("ne_adc_has_unissued_grant", period)
         )
         # 7 CFR 273.2(j)(2)(vii)(C): no household is categorically eligible
         # if "the head of the household is disqualified for failure to comply
