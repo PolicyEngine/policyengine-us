@@ -1230,3 +1230,38 @@
     # Only the first family falls from the three-person maximum to
     # the two-person maximum in December (20 CAR 502-909(a)).
     snap: [785 * 9 + 808 * 2 + 562, 785 * 9 + 808 * 3]
+
+- name: Arkansas counts only the student aunt entered as a TEA member
+  period: 2025
+  input:
+    people:
+      grandmother1: {age: 57, person_id: 1, ar_tea_unit_member: false}
+      child1: {age: 13, person_id: 2, parent_1_id: 8, parent_2_id: 9, ar_tea_unit_member: true}
+      aunt1: {age: 29, person_id: 3, parent_1_id: 1, is_full_time_college_student: true, ar_tea_unit_member: true}
+      grandmother2: {age: 57, person_id: 11, ar_tea_unit_member: true}
+      child2: {age: 13, person_id: 12, parent_1_id: 18, parent_2_id: 19, ar_tea_unit_member: true}
+      aunt2: {age: 29, person_id: 13, parent_1_id: 11, is_full_time_college_student: true, ar_tea_unit_member: false}
+    tax_units:
+      family1: {members: [grandmother1, child1]}
+      student1: {members: [aunt1]}
+      family2: {members: [grandmother2, child2]}
+      student2: {members: [aunt2]}
+    marital_units:
+      g1: {members: [grandmother1]}
+      c1: {members: [child1]}
+      a1: {members: [aunt1]}
+      g2: {members: [grandmother2]}
+      c2: {members: [child2]}
+      a2: {members: [aunt2]}
+    spm_units:
+      family1: {members: [grandmother1, child1, aunt1]}
+      family2: {members: [grandmother2, child2, aunt2]}
+    households:
+      home1: {members: [grandmother1, child1, aunt1], state_code: AR}
+      home2: {members: [grandmother2, child2, aunt2], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, true, false, false, false]
+    # Both grants are $162 a month. The deduction covers the grant,
+    # leaving the three-person maximum for one family and two for the other.
+    snap: [768 * 9 + 785 * 3, 536 * 9 + 546 * 3]

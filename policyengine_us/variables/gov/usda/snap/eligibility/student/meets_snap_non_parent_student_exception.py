@@ -5,6 +5,26 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def entered_tea_membership(person, period):
+    # Core fills missing boolean entries with False. In a situation, check
+    # each person's own entry before applying the stored answer. Direct
+    # array inputs supply one answer for every person.
+    situation = getattr(person.simulation, "situation_input", None) or {}
+    people = situation.get("people", {})
+    if not people:
+        return np.ones(person.count, dtype=bool)
+    month = str(period)
+    year = str(period.this_year)
+
+    def entered(row):
+        value = row.get("ar_tea_unit_member")
+        if isinstance(value, dict):
+            return value.get(month) is not None or value.get(year) is not None
+        return value is not None
+
+    return np.array([entered(people.get(key, {})) for key in person.ids])
+
+
 class meets_snap_non_parent_student_exception(Variable):
     value_type = bool
     entity = Person
@@ -15,7 +35,8 @@ class meets_snap_non_parent_student_exception(Variable):
         "Use own_children_in_household or parent ids to identify parents. The "
         "estimate can miss a grown child a state keeps in the assistance "
         "unit or an adult relative receiving aid for a child. Enter the "
-        "student's annual tanf_person amount to specify receipt."
+        "student's annual tanf_person amount to specify receipt, or "
+        "ar_tea_unit_member for monthly Arkansas family membership."
     )
     definition_period = MONTH
     defined_for = "is_snap_higher_ed_student"
@@ -108,6 +129,12 @@ class meets_snap_non_parent_student_exception(Variable):
                 & ~person("is_pregnant", year)
                 & ~could_be_parent
             )
+            if has_input_for_period(person.simulation, "ar_tea_unit_member", period):
+                excluded = where(
+                    in_ar & entered_tea_membership(person, period),
+                    ~person("ar_tea_unit_member", period),
+                    excluded,
+                )
             receives_tanf = (paid | withheld) & ~excluded
             if entered:
                 receives_tanf = paid | receives_tanf
