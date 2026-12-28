@@ -537,7 +537,7 @@
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 500
 
-- name: Case 20, a minor dependent qualifies an owner in the same home who is in another SPM unit.
+- name: Case 20, a minor dependent qualifies only the owner in the child's income unit.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -569,10 +569,11 @@
         state_code: CO
         in_denver: true
   output:
-    # Program guidelines (May 2026), page 2: a dependent minor child in the home.
-    # Each scaled amount is above what its owner paid, so each gets the tax paid.
-    co_denver_property_tax_relief_homeowner_eligible: [true, true]
-    co_denver_property_tax_relief: [400, 600]
+    # Count the child where income is tested. The first unit receives
+    # min(400, 372 + 1,428 * 63,400 / 83,400). The second has no child
+    # or qualifying adult, so its 600 of tax yields no rebate.
+    co_denver_property_tax_relief_homeowner_eligible: [true, false]
+    co_denver_property_tax_relief: [400, 0]
 
 - name: Case 21, a negative payment doesn't reduce what someone else paid.
   period: 2025
@@ -1040,3 +1041,36 @@
     in_denver: true
   output:
     co_denver_property_tax_relief: 0
+
+- name: Case 34, both owners share the child's income unit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 45
+        real_estate_taxes: 400
+      child:
+        age: 9
+        is_tax_unit_dependent: true
+      second:
+        age: 50
+        real_estate_taxes: 600
+    tax_units:
+      first_return:
+        members: [first, child]
+      second_return:
+        members: [second]
+    spm_units:
+      shared:
+        members: [first, child, second]
+        co_denver_property_tax_relief_income: 40_000
+    households:
+      household:
+        members: [first, child, second]
+        state_code: CO
+        in_denver: true
+  output:
+    # 372 + 1,428 * 53,800 / 93,800 = 1,191.04, capped at 400 + 600.
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief: 1_000

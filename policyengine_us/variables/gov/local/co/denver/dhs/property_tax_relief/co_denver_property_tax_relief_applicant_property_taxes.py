@@ -12,7 +12,7 @@ class co_denver_property_tax_relief_applicant_property_taxes(Variable):
         "Property taxes paid by people who qualify for Denver Property Tax Relief "
         "as homeowners"
     )
-    documentation = "Property taxes paid by a person who meets the age or disability test, or by their spouse. A minor dependent in the home qualifies every owner who lives there. A surviving spouse qualifies as the only adult."
+    documentation = "Property taxes paid by a person who meets the age or disability test, or by their spouse. A minor dependent qualifies owners in the same SPM unit. A surviving spouse qualifies as the only adult."
     definition_period = YEAR
     reference = (
         # D.R.M.C. 53-497(b), formerly (d): the rebate can't exceed the taxes
@@ -28,11 +28,10 @@ class co_denver_property_tax_relief_applicant_property_taxes(Variable):
         person = spm_unit.members
         adult = person("age", period) >= p.adult_age
         minor_dependent = person("is_tax_unit_dependent", period) & ~adult
-        # The guidelines ask for a minor dependent in the home, not in the owner's
-        # own family, so look at the whole household.
+        # Count the child in the same unit whose income is tested.
         qualifies = qualifies_by_age_or_disability(
             person, period, p.adult_age
-        ) | person.household.any(minor_dependent)
+        ) | person.spm_unit.any(minor_dependent)
         if p.surviving_spouse_eligible:
             survivor = person("is_surviving_spouse", period)
             sole_adult = adult & (person.household.sum(adult) == 1)

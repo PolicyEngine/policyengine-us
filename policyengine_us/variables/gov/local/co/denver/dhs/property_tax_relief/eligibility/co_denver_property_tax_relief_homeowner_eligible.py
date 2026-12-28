@@ -15,8 +15,7 @@ class co_denver_property_tax_relief_homeowner_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # The owner's own age, disability or loss of a spouse counts, or a minor
-        # dependent in the home, so someone who qualifies has to pay some of the
-        # property taxes.
+        # dependent in the same SPM unit. A qualifying applicant must pay tax.
         applicant_pays_property_taxes = (
             spm_unit("co_denver_property_tax_relief_applicant_property_taxes", period)
             > 0
