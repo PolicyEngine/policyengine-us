@@ -56,7 +56,9 @@ class mn_ccap(Variable):
             # A zero bill also settles a child's charge. Keep the usual
             # share for months with no eligible child or any missing bill.
             eligible = person("mn_ccap_eligible_child", month)
-            fully_billed = spm_unit.any(eligible) & ~spm_unit.any(eligible & (bills < 0))
+            fully_billed = spm_unit.any(eligible) & ~spm_unit.any(
+                eligible & (bills < 0)
+            )
             share = where(fully_billed, 0, max_(monthly_budget - charges, 0))
             total_unused += share
             if month == period:

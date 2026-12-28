@@ -9,7 +9,9 @@ class mn_ccap_provider_attending_days_per_month(Variable):
     unit = "day"
     label = "Monthly attendance days with the modeled Minnesota CCAP provider"
     documentation = (
-        "Supply provider-specific attendance when a child uses more than one provider."
+        "Enter the schedule for the provider CCAP pays. Zero means this provider "
+        "gives no care. A yearly entry applies in every month. If omitted, "
+        "the child's total is used."
     )
     defined_for = StateCode.MN
     reference = "https://www.dhs.state.mn.us/main/groups/manuals/documents/pub/mndhs-063513.pdf#page=287"
