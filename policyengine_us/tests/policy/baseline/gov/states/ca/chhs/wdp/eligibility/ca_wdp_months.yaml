@@ -1020,3 +1020,270 @@
       student:
         # $2,000 * 2/3 - $20 = $1,313.33 exceeds the $1,233.94 adult level.
         ca_wdp_eligible: false
+
+- name: Pay entered for the year and by month in one calculation
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 35
+        employment_income: 30000
+        ssi_earned_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_1:
+        age: 45
+        ssi_earned_income: 60000
+      worker_2:
+        age: 35
+        employment_income: 30000
+        ssi_earned_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_2:
+        age: 45
+        ssi_earned_income: 51000
+      worker_3:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_3:
+        age: 45
+        employment_income: 60000
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 3200
+          2026-04: 3200
+          2026-05: 3200
+          2026-06: 3200
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+      worker_4:
+        age: 40
+        employment_income: 70300
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 1550
+          2026-02: 1550
+          2026-03: 1550
+          2026-04: 1550
+          2026-05: 1550
+          2026-06: 1550
+          2026-07: 1550
+          2026-08: 11890
+          2026-09: 11890
+          2026-10: 11890
+          2026-11: 11890
+          2026-12: 11890
+      worker_5:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_5:
+        age: 45
+        employment_income: 103200
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 14000
+          2026-04: 14000
+          2026-05: 14000
+          2026-06: 14000
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+      couple_4:
+        members: [worker_4]
+      couple_5:
+        members: [worker_5, spouse_5]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+      family_4:
+        members: [worker_4]
+      family_5:
+        members: [worker_5, spouse_5]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      home_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+      home_4:
+        members: [worker_4]
+        state_code: CA
+      home_5:
+        members: [worker_5, spouse_5]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (60,000 - 1,020) / 24 = 2,457.50 > 2,098.83.
+        ca_wdp_eligible: false
+      worker_2:
+        # (51,000 - 1,020) / 24 = 2,082.50 < 2,098.83.
+        ca_wdp_eligible: true
+      worker_3:
+        # 10 months at (3,200 - 85) / 2 = 1,557.50 < 2,098.83.
+        ca_wdp_eligible: true
+      worker_4:
+        # January to July at (1,550 - 85) / 2 = 732.50 < 3,325: seven months, with January.
+        ca_wdp_eligible: true
+      worker_5:
+        # The spouse's 14,000 in January fails too: 6,957.50 > 2,098.83. Only six months pass.
+        ca_wdp_eligible: false
+
+- name: The same family with pay entered for the year alone
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 35
+        employment_income: 30000
+        ssi_earned_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_1:
+        age: 45
+        ssi_earned_income: 60000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (60,000 - 1,020) / 24 = 2,457.50 > 2,098.83.
+        ca_wdp_eligible: false
+
+- name: The same families with pay entered by month alone
+  period: 2026
+  input:
+    people:
+      worker_4:
+        age: 40
+        employment_income: 70300
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 1550
+          2026-02: 1550
+          2026-03: 1550
+          2026-04: 1550
+          2026-05: 1550
+          2026-06: 1550
+          2026-07: 1550
+          2026-08: 11890
+          2026-09: 11890
+          2026-10: 11890
+          2026-11: 11890
+          2026-12: 11890
+      worker_5:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_5:
+        age: 45
+        employment_income: 103200
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 14000
+          2026-04: 14000
+          2026-05: 14000
+          2026-06: 14000
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+    marital_units:
+      couple_1:
+        members: [worker_4]
+      couple_2:
+        members: [worker_5, spouse_5]
+    tax_units:
+      family_1:
+        members: [worker_4]
+      family_2:
+        members: [worker_5, spouse_5]
+    households:
+      home_1:
+        members: [worker_4]
+        state_code: CA
+      home_2:
+        members: [worker_5, spouse_5]
+        state_code: CA
+  output:
+    people:
+      worker_4:
+        # January to July at (1,550 - 85) / 2 = 732.50 < 3,325: seven months, with January.
+        ca_wdp_eligible: true
+      worker_5:
+        # The spouse's 14,000 in January fails too: 6,957.50 > 2,098.83. Only six months pass.
+        ca_wdp_eligible: false

@@ -900,8 +900,19 @@ def ca_wdp_income_tests(person, period, parameters):
     safe_spouse = np.maximum(spouse, 0)
     blind = _work_expenses(person, period, "medicaid_ltss_blind_work_expenses")
     annual_pay = earned_parts - premiums
-    if not has_schedule:
-        annual_pay = _yearly_total(person, period, "ssi_earned_income", annual_pay)
+    entered_pay = _yearly_total(person, period, "ssi_earned_income", annual_pay)
+    if has_schedule:
+        # Monthly entries of one person store zero for everybody without any.
+        is_yearly = ~has_pay & (entered_pay != 0)
+        if supplied[0] is not None and is_yearly.any():
+            # A yearly entry is stored in January and replaces everybody else's
+            # January with zero. Their wages for the year still include it.
+            # Leave a dollar a month for rounded entries.
+            rest = annual_pay - sum(monthly_pay)
+            is_lost = has_pay & (monthly_pay[0] == 0) & (rest > MONTHS_IN_YEAR)
+            monthly_pay[0] = where(is_lost, rest, monthly_pay[0])
+        entered_pay = where(is_yearly, entered_pay, annual_pay)
+    annual_pay = entered_pay
     # 20 CFR 416.1161(a)(2) and (3) exclude need-based aid and income
     # already counted for that aid.
     has_need_based_aid = person("ssi_receives_public_income_maintenance", period)
