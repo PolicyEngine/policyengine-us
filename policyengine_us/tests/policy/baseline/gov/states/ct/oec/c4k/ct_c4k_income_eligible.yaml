@@ -360,8 +360,8 @@
     # $150,000 / ($156,135 * 1.62) is between 40% and 60%.
     # $12,500 * 0.05 = $625.
     ct_c4k_family_fee: 625
-    # min($253 * 52 / 12, $24,000 / 12) - $625 = $471.33.
-    ct_c4k: 471.33
+    # min($253 * 4.3, $24,000 / 12) - $625 = $462.90.
+    ct_c4k: 462.90
 
 - name: October applicants below and at 60 percent SMI
   period: 2026-10

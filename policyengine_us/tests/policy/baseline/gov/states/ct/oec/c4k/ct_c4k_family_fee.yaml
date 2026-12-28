@@ -413,8 +413,8 @@
     ct_c4k_family_fee:
       '2026-09': 258.33
       '2026-10': 155
-    # min($253 * 52 / 12, $24,000 / 12) - $155 = $941.33.
-    ct_c4k: 941.33
+    # min($253 * 4.3, $24,000 / 12) - $155 = $932.90.
+    ct_c4k: 932.90
 
 - name: FY 2027 three-person family at the published 40 percent fee boundary
   period: 2026-10
@@ -465,8 +465,8 @@
     # November uses the October standard. $4,666.67 < $4,861.77 (40%) and
     # exceeds $3,646.33 (30%), so the new 6% fee is $280.
     ct_c4k_family_fee: {"2024-09": 373.33, "2024-10": 373.33, "2024-11": 280}
-    # October: min($228 × 52 / 12, $12,000 / 12) − $373.33 = $614.67.
-    ct_c4k: 614.67
+    # October: min($228 × 4.3, $12,000 / 12) − $373.33 = $607.07.
+    ct_c4k: 607.07
 
 - name: A new October assessment uses the October standard
   period: 2024-10
