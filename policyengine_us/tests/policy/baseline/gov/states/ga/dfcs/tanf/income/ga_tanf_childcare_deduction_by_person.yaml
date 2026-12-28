@@ -1,0 +1,346 @@
+# PAMMS 1615 keeps the higher limit through the birthday month.
+# Under 1605 and Appendix A, subtract wages less $250 and care from
+# $424 for three people or $356 for two, subject to the family maximum.
+- name: Only the seven-year-old has a bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9324}
+      younger:
+        age: 2
+        monthly_age: {"2026-04": 1, "2026-05": 2, "2026-06": 2}
+        is_tax_unit_dependent: true
+      older:
+        age: 7
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 5076
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-05": true, "2026-06": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-05": 175, "2026-06": 175}
+    ga_tanf: {"2026-05": 72, "2026-06": 72}
+
+- name: Only the child turning two has a bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9240}
+      younger:
+        age: 2
+        monthly_age: {"2026-04": 1, "2026-05": 2, "2026-06": 2}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 4800
+      older:
+        age: 7
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-05": true, "2026-06": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-05": 200, "2026-06": 175}
+    ga_tanf: {"2026-05": 104, "2026-06": 79}
+
+- name: An undivided family bill keeps both limits
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9324}
+      younger:
+        age: 2
+        monthly_age: {"2026-04": 1, "2026-05": 2, "2026-06": 2}
+        is_tax_unit_dependent: true
+      older:
+        age: 7
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        childcare_expenses: 5076
+        is_tanf_enrolled: {"2026-05": true, "2026-06": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-05": 375, "2026-06": 350}
+    ga_tanf: {"2026-05": 272, "2026-06": 247}
+
+- name: A sibling cannot use the last $25 of the birthday limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9360}
+      younger:
+        age: 2
+        monthly_age: {"2025-12": 1, "2026-01": 2, "2026-02": 2}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2100
+      older:
+        age: 6
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2400
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-01": true, "2026-02": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-01": 350, "2026-02": 350}
+    ga_tanf: {"2026-01": 244, "2026-02": 244}
+
+- name: The younger child uses only $100 of either limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9360}
+      younger:
+        age: 2
+        monthly_age: {"2025-12": 1, "2026-01": 2, "2026-02": 2}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1200
+      older:
+        age: 6
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 3600
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-01": true, "2026-02": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-01": 275, "2026-02": 275}
+    ga_tanf: {"2026-01": 169, "2026-02": 169}
+
+- name: Both children use their entire limits in March
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9240}
+      younger:
+        age: 2
+        monthly_age: {"2026-02": 1, "2026-03": 2, "2026-04": 2}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2400
+      older:
+        age: 7
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2100
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-03": true, "2026-04": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-03": 375, "2026-04": 350}
+    ga_tanf: {"2026-03": 279, "2026-04": 254}
+
+- name: An incapacitated son's own charge counts alongside the child's
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1200
+      relative:
+        age: 20
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1800
+        is_incapable_of_self_care: true
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        child_care_subsidies: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 250
+    ga_tanf: 206
+
+- name: Without evidence of incapacity the son's charge remains unresolved
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1200
+      relative:
+        age: 20
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1800
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        child_care_subsidies: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 250
+    ga_tanf: 206
+
+- name: A subsidy leaves only $100 of the combined child and adult bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1200
+      relative:
+        age: 20
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1800
+        is_incapable_of_self_care: true
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        childcare_expenses: 1200
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 100
+    ga_tanf: 56
+
+- name: A dependent grandparent adds no room to a family bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      relative:
+        age: 72
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        childcare_expenses: 3660
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 131
+
+- name: A dependent grandparent adds no room to the child's own bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 3660
+      relative:
+        age: 72
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        child_care_subsidies: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 131
+
+- name: Net costs, incomplete bills and unrelated families are assessed separately
+  period: 2026-01
+  input:
+    people:
+      p1: {age: 32}
+      a1: {age: 5, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 7200}
+      b1: {age: 7, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 4800}
+      p2: {age: 32}
+      a2: {age: 5, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1200}
+      b2: {age: 7, is_tax_unit_dependent: true}
+      p3: {age: 32}
+      a3: {age: 5, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 600}
+      b3: {age: 7, is_tax_unit_dependent: false, pre_subsidy_childcare_expenses: 2400}
+    spm_units:
+      subsidized: {members: [p1, a1, b1], childcare_expenses: 1200}
+      partial: {members: [p2, a2, b2], childcare_expenses: 5076}
+      nondependent: {members: [p3, a3, b3], childcare_expenses: 3000}
+    households:
+      home1: {members: [p1, a1, b1], state_code: GA}
+      home2: {members: [p2, a2, b2], state_code: GA}
+      home3: {members: [p3, a3, b3], state_code: GA}
+  output:
+    # Net bill, two pooled limits, one pooled limit.
+    ga_tanf_childcare_deduction: [100, 350, 175]
+
+- name: One family's itemization does not change its neighbor's pooled deduction
+  period: 2026-01
+  input:
+    people:
+      p1: {age: 32}
+      a1: {age: 5, is_tax_unit_dependent: true}
+      b1: {age: 7, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 5076}
+      p2: {age: 32}
+      a2: {age: 5, is_tax_unit_dependent: true}
+      b2: {age: 7, is_tax_unit_dependent: true}
+    spm_units:
+      itemized: {members: [p1, a1, b1], childcare_expenses: 5076}
+      pooled: {members: [p2, a2, b2], childcare_expenses: 5076}
+    households:
+      home1: {members: [p1, a1, b1], state_code: GA}
+      home2: {members: [p2, a2, b2], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: [175, 350]
+
+- name: An adult's two bills share one limit even for a nondependent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 5, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1201}
+      adult:
+        age: 35
+        is_tax_unit_dependent: false
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 1200
+        pre_subsidy_childcare_expenses: 1800
+    spm_units:
+      family: {members: [parent, child, adult], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child, adult], state_code: GA}
+  output:
+    # Truncate 1201 / 12 to 100.08, then add 100 + min(150, 75).
+    ga_tanf_childcare_deduction: 275.08
+  absolute_error_margin: 0.0001
+
+- name: Rent and wages alone give no care deduction
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800, rent: 6000}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 0
+    ga_tanf: 0
