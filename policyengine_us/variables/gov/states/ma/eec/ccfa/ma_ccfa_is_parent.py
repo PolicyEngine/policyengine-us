@@ -44,7 +44,8 @@ def has_own_entry(person, name, year):
     known = [y for entered in years for y in entered if y <= year.start.year]
     if not known:
         return person.filled_array(True)
-    return np.resize([max(known) in entered for entered in years], person.count)
+    latest = max(known)
+    return np.resize([latest in entered for entered in years], person.count)
 
 
 def says_not_a_parent(person, year):
@@ -118,11 +119,13 @@ class ma_ccfa_is_parent(Variable):
         "their spouses and tax filers claiming a child. Without parent IDs, "
         "child counts or reported parent status, every nondependent head "
         "or spouse counts, including another adult filing alone. With one "
-        "known parent, another adult filing alone still counts if they may be "
-        "the other parent: they have no child count, the child has no second "
-        "parent ID, and they are within 15 years of the known parent's age. "
-        "Enter own_children_in_household as 0 for a roommate or a partner who "
-        "isn't a parent. "
+        "known parent, another adult filing alone still counts if they alone "
+        "may be the other parent: they have no child count, the child has no "
+        "second parent ID, and they are within 15 years of the known parent's "
+        "age. If several adults may be, none of them counts. For a roommate or "
+        "a partner who isn't a parent, enter own_children_in_household as 0, "
+        "and enter the parent's own count too: if everybody in the home has 0, "
+        "the model reads each 0 as a blank. "
         "A grandparent known only by a child count still counts as a parent."
     )
     reference = (
@@ -156,5 +159,7 @@ class ma_ccfa_is_parent(Variable):
         identified = caregiver | spouse
         # Somebody with a spouse of their own here isn't the known parent's partner.
         files_alone = filer & ~couple & (person.tax_unit.sum(filer) == 1)
-        other = files_alone & may_be_other_parent(person, period, child, identified)
+        possible = files_alone & may_be_other_parent(person, period, child, identified)
+        # A child has at most one other parent, and no entry says which of several.
+        other = possible & (person.spm_unit.sum(possible) == 1)
         return where(person.spm_unit.any(parent), identified | other, filer)
