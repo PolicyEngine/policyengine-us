@@ -34,8 +34,8 @@ class ssi_engaged_in_sga(Variable):
         sources = parameters(period).gov.ssa.ssi.income.sources
         income = annual_input(person, period, "ssi_earned_income")
         if income is None:
-            # Add gross sources directly so the SSI deduction and premium
-            # exclusion cannot introduce rounding at the SGA threshold.
+            # Read wage components before aggregation and keep business losses
+            # from reducing gross wages at the SGA threshold.
             business_sources = [
                 name for name in sources.self_employment if name in sources.earned
             ]

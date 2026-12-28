@@ -213,3 +213,36 @@
     # = $248.896324375. Lower wages by $0.01/month add $0.005 to SSI.
     ssi:
       2026-01: [248.901324375, 248.896324375, 0]
+
+- name: Supplied wages and farm income within one annual cent of SGA.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [45, 45, 45]
+    meets_ssi_disability_criteria: [true, true, true]
+    takes_up_ssi_if_eligible: [true, true, true]
+    employment_income: [5_500.03, 5_500.03, 5_500.03]
+    farm_operations_income: [14_779.96, 14_779.97, 14_779.98]
+  output:
+    # $5,500.03 + $14,779.97 = 12 × $1,690. Only the last exceeds SGA.
+    ssi_engaged_in_sga: [false, false, true]
+    # $994 - (($5,500.03 + $14,779.97 × 0.9235) / 12 - $85) / 2.
+    ssi:
+      2026-01: [238.61, 238.61, 0]
+
+- name: Calculated wages and farm income within one annual cent of SGA.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [45, 45, 45]
+    meets_ssi_disability_criteria: [true, true, true]
+    takes_up_ssi_if_eligible: [true, true, true]
+    employment_income_before_lsr: [5_000.02, 5_000.02, 5_000.02]
+    labor_supply_behavioral_response: [500.01, 500.01, 500.01]
+    farm_operations_income: [14_779.96, 14_779.97, 14_779.98]
+  output:
+    # $5,500.03 + $14,779.97 = 12 × $1,690. Only the last exceeds SGA.
+    ssi_engaged_in_sga: [false, false, true]
+    # $994 - (($5,500.03 + $14,779.97 × 0.9235) / 12 - $85) / 2.
+    ssi:
+      2026-01: [238.61, 238.61, 0]
