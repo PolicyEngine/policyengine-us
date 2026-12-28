@@ -14,6 +14,7 @@ class msp_asset_eligible(Variable):
         "cost-saving-programs/medicare-savings-programs-qmb-slmb-qi/"
         "medicare-savings-program-income-and-asset-limits",
         "https://www.law.cornell.edu/uscode/text/42/1396a#r_2",
+        "https://www.law.cornell.edu/cfr/text/20/416.1205",
     )
 
     def formula(person, period, parameters):
@@ -23,7 +24,11 @@ class msp_asset_eligible(Variable):
         asset_test_applies = p.asset.applies[state_code]
         # If asset test doesn't apply, everyone is asset-eligible
         personal_resources = person("ssi_countable_resources", period.this_year)
-        married = person.spm_unit("spm_unit_is_married", period.this_year)
+        # SSI's resource rules (42 U.S.C. 1396d(p)(1)(C), 1382b) count a
+        # spouse's resources and the couple limit only for a person's own
+        # spouse (20 CFR 416.1202, 416.1205), not for anyone who shares an SPM
+        # unit with a married couple.
+        married = person.marital_unit.nb_persons() == 2
         countable_resources = where(
             married,
             person.marital_unit.sum(personal_resources),

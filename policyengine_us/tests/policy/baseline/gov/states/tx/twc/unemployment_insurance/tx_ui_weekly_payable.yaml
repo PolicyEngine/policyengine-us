@@ -1,0 +1,94 @@
+# Tex. Labor Code §§ 201.091, 207.003, and 207.006.
+
+# WBA = $5,000 / 25 = $200. Earnings of $50 exactly equal 25% × $200,
+# so the full $200 is payable.
+- name: Texas UI pays the full weekly benefit at the earnings disregard
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 5_000
+    tx_ui_base_period_wages: 8_000
+    tx_ui_quarters_with_wages: 2
+    tx_ui_gross_weekly_earnings: 50
+  output:
+    tx_ui_weekly_payable: 200
+
+# WBA = $5,000 / 25 = $200. Earnings of $51 exceed the $50 disregard by $1,
+# so $200 − $1 = $199 is payable.
+- name: Texas UI reduces the weekly benefit one dollar above the disregard
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 5_000
+    tx_ui_base_period_wages: 8_000
+    tx_ui_quarters_with_wages: 2
+    tx_ui_gross_weekly_earnings: 51
+  output:
+    tx_ui_weekly_payable: 199
+
+# WBA = $5,000 / 25 = $200. Earnings of $250 equal $200 + 25% × $200,
+# so $0 is payable.
+- name: Texas UI pays zero when earnings reach the partial benefit cutoff
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 5_000
+    tx_ui_base_period_wages: 8_000
+    tx_ui_quarters_with_wages: 2
+    tx_ui_gross_weekly_earnings: 250
+  output:
+    tx_ui_weekly_payable: 0
+
+# WBA = $5,725 / 25 = $229. Partial benefit = $229 + 25% × $229 − $70
+# = $216.25, rounded up to $217 under § 207.006.
+- name: Texas UI rounds the reduced weekly payment up to a whole dollar
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 5_725
+    tx_ui_base_period_wages: 8_500
+    tx_ui_quarters_with_wages: 2
+    tx_ui_gross_weekly_earnings: 70
+  output:
+    tx_ui_weekly_payable: 217
+
+# WBA = $1,875 / 25 = $75. Weekly payment = $75 + 25% × $75 − $93.50
+# = $0.25, rounded up to $1 under § 207.006.
+- name: Texas UI rounds a positive payment below one dollar up to one dollar
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 1_875
+    tx_ui_base_period_wages: 2_800
+    tx_ui_quarters_with_wages: 2
+    tx_ui_gross_weekly_earnings: 93.50
+  output:
+    tx_ui_weekly_payable: 1
+
+# WBA = $1,875 / 25 = $75. Earnings of $93.80 exceed $75 + $18.75,
+# so $0 is payable. Dropping the cents would put earnings below the cutoff.
+- name: Texas UI retains earnings cents when applying the partial benefit cutoff
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 1_875
+    tx_ui_base_period_wages: 2_800
+    tx_ui_quarters_with_wages: 2
+    tx_ui_gross_weekly_earnings: 93.80
+  output:
+    tx_ui_weekly_payable: 0
+
+# TWC, How to Calculate and Report Earnings, Juan's worked example.
+# https://www.twc.texas.gov/files/jobseekers/calculate-report-earnings-twc.pdf#page=4
+# WBA = $9,900 / 25 = $396. Using the tutorial's reported $231 earnings,
+# the payment is $396 + 25% × $396 − $231 = $264.
+- name: Texas UI reproduces the agency tutorial's partial benefit example
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 9_900
+    tx_ui_base_period_wages: 15_000
+    tx_ui_quarters_with_wages: 2
+    tx_ui_gross_weekly_earnings: 231
+  output:
+    tx_ui_weekly_payable: 264

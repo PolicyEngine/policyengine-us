@@ -107,3 +107,59 @@
         state_code: SC
   output:
     sc_two_wage_earner_credit: 126
+
+- name: The instructions' couple with an IRA deduction gets $112
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 40_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 17_000
+        traditional_ira_contributions: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        sc_income_tax_before_non_refundable_credits: 1_000_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: SC
+  output:
+    # 2025 SC1040 instructions, page 18: the lower earner's $17,000 less a
+    # $1,000 IRA deduction is $16,000, and $16,000 * 0.007 = $112.
+    sc_gross_earned_income: [40_000, 16_000]
+    sc_two_wage_earner_credit: 112
+
+- name: The same couple without an IRA keeps $119
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 40_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 17_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        sc_income_tax_before_non_refundable_credits: 1_000_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: SC
+  output:
+    # $17,000 * 0.007 = $119.
+    sc_gross_earned_income: [40_000, 17_000]
+    sc_two_wage_earner_credit: 119

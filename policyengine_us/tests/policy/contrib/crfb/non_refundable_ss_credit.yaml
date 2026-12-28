@@ -157,4 +157,6 @@
   output:
     highest_tax_rate: 0.35
     ss_credit: 600
+    # The reform adds ss_credit to the nonrefundable credit list from 2026
+    # with no end date, so the total must still include it in 2073.
     income_tax_non_refundable_credits: 600

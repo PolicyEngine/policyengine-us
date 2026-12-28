@@ -1,0 +1,14 @@
+description: Arizona requires this many eligible unpaid weeks before paying benefits under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Arizona UI unpaid waiting weeks
+  reference:
+    - title: A.R.S. § 23-771(A)(5)
+      href: https://www.azleg.gov/ars/23/00771.htm
+    - title: Arizona DES, A Guide to Arizona UI Benefits
+      href: https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=5

@@ -8,28 +8,33 @@ class meets_wic_categorical_eligibility(Variable):
     documentation = "Meets the program participation eligibility criteria for WIC"
     label = "Meets WIC categorical (program participation) eligibility"
     reference = (
-        "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(d)(2)(vi)(A)"
+        "https://www.law.cornell.edu/uscode/text/42/1786#d_2_A",
+        "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(d)(2)(vi)(A)",
     )
 
     def formula(person, period, parameters):
         spm_unit = person.spm_unit
-        # 7 CFR 246.7(d)(2)(vi)(A) recognizes documented TANF eligibility.
+        # https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_ii
         meets_snap_or_tanf_route = (
-            (add(spm_unit, period, ["snap", "tanf"]) > 0)
+            (spm_unit("snap", period) > 0)
+            | spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
             | spm_unit("receives_snap", period)
             | spm_unit("receives_tanf", period)
             | spm_unit("nd_tanf_certified_eligible", period)
         )
+        # https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_iii
         receives_medicaid = person("medicaid_enrolled", period)
         # "is a member of a family in which a pregnant woman or an infant receives [Medicaid]."
         pregnant = person("is_pregnant", period)
         wic_category = person("wic_category", period)
         infant = wic_category == wic_category.possible_values.INFANT
+        foster_child = person("ga_wic_foster_child", period)
         pregnant_or_infant_medicaid_in_spmu = spm_unit.any(
-            receives_medicaid & (pregnant | infant)
+            receives_medicaid & (pregnant | infant) & ~foster_child
         )
         return (
-            meets_snap_or_tanf_route
+            foster_child
+            | meets_snap_or_tanf_route
             | receives_medicaid
             | pregnant_or_infant_medicaid_in_spmu
         )

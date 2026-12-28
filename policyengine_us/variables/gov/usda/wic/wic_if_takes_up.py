@@ -18,7 +18,6 @@ class wic_if_takes_up(Variable):
         "https://www.fns.usda.gov/wic/food-packages",
     )
     unit = USD
-    exhaustive_parameter_dependencies = "gov.usda.wic"
     defined_for = "is_wic_eligible"
 
     def formula(person, period, parameters):

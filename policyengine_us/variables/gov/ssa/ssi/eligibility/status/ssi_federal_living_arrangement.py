@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
+    _ssi_parental_deeming_child,
+)
 
 
 class SSIFederalLivingArrangement(Enum):
@@ -46,7 +49,7 @@ class ssi_federal_living_arrangement(Variable):
         )
         is_child_in_parental = (
             ~is_medical_facility
-            & person("is_child", period.this_year)
+            & _ssi_parental_deeming_child(person, period)
             & has_ineligible_parent
         )
 
