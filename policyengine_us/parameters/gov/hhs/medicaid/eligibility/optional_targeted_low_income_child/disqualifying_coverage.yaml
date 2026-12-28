@@ -1,4 +1,5 @@
 description: Health coverage sources that keep a child out of the Medicaid optional targeted low-income children group, which takes only children not covered by a group health plan or health insurance coverage.
+# Candidate: us-oh:medicaid-child-other-coverage
 values:
   0000-01-01:
     - has_esi

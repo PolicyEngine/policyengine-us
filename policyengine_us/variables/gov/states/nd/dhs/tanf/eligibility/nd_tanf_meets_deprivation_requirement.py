@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
     has_parent_ids,
     linked_child_count,
 )
@@ -25,6 +26,44 @@ def entered_left_out_child(person, period):
     if has_input_for_period(person.simulation, "nd_tanf_is_left_out_child", period):
         return person("nd_tanf_is_left_out_child", period)
     return person.filled_array(False)
+
+
+def names_entered_stepparent(person, period, first, second):
+    """Children whose ids name both a parent and an entered stepparent."""
+    step = entered_stepparent(person, period)
+    if not np.any(step):
+        return person.filled_array(False)
+    child = person("is_person_demographic_tanf_eligible", period) & ~person(
+        "nd_tanf_is_caretaker", period
+    )
+    parent = where(step[first], second, first)
+    spouse = where(step[first], first, second)
+    left_out = entered_left_out_child(person, period)
+    # An unlinked sibling can be the stepchild. Keep the two ids in force
+    # unless the entry already identifies that sibling as a child of both.
+    unlinked = child & ~has_parent_ids(person, period.this_year) & ~left_out
+    matches = (
+        child
+        & (parent >= 0)
+        & (spouse >= 0)
+        & ~step[parent]
+        & step[spouse]
+        & ~left_out
+        & ~person.household.any(unlinked)
+    )
+    # A sibling naming just this parent of the pair distinguishes a stepchild
+    # from the couple's child in common.
+    for sibling in household_member_indices(person):
+        a, b = first[sibling], second[sibling]
+        same_parent = (a == parent) | (b == parent)
+        matches &= ~(
+            (sibling >= 0)
+            & child[sibling]
+            & same_parent
+            & (a != spouse)
+            & (b != spouse)
+        )
+    return matches
 
 
 def entered_outside_household(person, period):
@@ -93,7 +132,11 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         "entered as a stepparent, a left-out child or outside the household. The "
         "child then meets it unless ids name two able parents. A child who is entered "
         "as left out (nd_tanf_is_left_out_child) doesn't meet it. "
-        "An id that names a stepparent makes them count as a parent. "
+        "Without ids, count each caretaker's own children without stepchildren "
+        "(own_children_in_household). If both counts are positive and add up to "
+        "the children without ids on the return, those children meet the requirement. "
+        "An id naming a stepparent counts them as a parent unless entered as "
+        "nd_tanf_is_stepparent that month, subject to the exceptions there. "
         "Enter is_disabled for an incapacitated parent without SSI or Social "
         "Security disability benefits. A pregnant woman without a child at home "
         "meets it unless she lives with her husband and both are able. An entry "
@@ -121,6 +164,7 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         # An id that names nobody at home names a parent who lives elsewhere.
         first, second = co_resident_parent_indices(person, year)
         linked_able_parents = (first >= 0) & (second >= 0) & able[first] & able[second]
+        linked_able_parents &= ~names_entered_stepparent(person, period, first, second)
 
         # Without ids, two caretakers in this unit who share the child's return.
         unit = person.spm_unit.reference_entity.members_entity_id
@@ -167,7 +211,16 @@ class nd_tanf_meets_deprivation_requirement(Variable):
             person("is_adult", year)
             & (over_youngest >= MIN_YEARS_BETWEEN_PARENT_AND_CHILD),
         )
-        unclear = person.tax_unit.any(shown | other_parent) | (~adults & several)
+        # Each spouse can have a deprived child from before (400-19-45-05).
+        own = where(is_caretaker, person("own_children_in_household", year), 0)
+        separate_children = (person.tax_unit.sum(own > 0) == 2) & (
+            person.tax_unit.sum(own) == person.tax_unit.sum(without_ids)
+        )
+        unclear = (
+            person.tax_unit.any(shown | other_parent)
+            | (~adults & several)
+            | separate_children
+        )
         able_couple = able_couple & ~(person.tax_unit.any(without_ids) & unclear)
         entered_as_parent = any_(person, year, ["is_parent", "is_mother", "is_father"])
         young_parent = person.tax_unit.any(~is_caretaker & entered_as_parent)

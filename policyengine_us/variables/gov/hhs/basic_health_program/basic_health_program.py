@@ -3,12 +3,15 @@ from policyengine_us.tools.period_branch import temporary_override_branch
 from policyengine_us.variables.gov.aca.eligibility.is_aca_tax_family_member import (
     claimed_in_other_tax_unit,
 )
+from policyengine_us.variables.gov.aca.ptc.marketplace_share_of_year_outside_family_medicaid import (
+    share_outside_family_medicaid,
+)
 
 
 class basic_health_program(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Basic Health Program"
+    label = "Basic Health Program payment outside family Medicaid months"
     unit = USD
     definition_period = YEAR
     reference = (
@@ -19,6 +22,7 @@ class basic_health_program(Variable):
     )
     defined_for = "basic_health_program_tax_unit_enrolled"
     documentation = (
+        "Equal family Medicaid counts among enrollees reduce payment to the remaining months. Different counts retain the annual payment. "
         "Initial BHP payment proxy using the 2026 CMS federal funding "
         "methodology: the adjusted reference premium minus the household "
         "contribution amount, multiplied by the income reconciliation factor "
@@ -53,7 +57,15 @@ class basic_health_program(Variable):
             max_(0, adjusted_reference_premium - contribution),
             0,
         )
-        return ptc_component * p.income_reconciliation_factor * p.federal_payment_rate
+        share = share_outside_family_medicaid(
+            tax_unit, period, "basic_health_program_enrolled"
+        )
+        return (
+            ptc_component
+            * p.income_reconciliation_factor
+            * p.federal_payment_rate
+            * share
+        )
 
 
 def payment_income(tax_unit, period):
