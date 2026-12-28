@@ -1,9 +1,10 @@
 # NM CCAP monthly provider reimbursement rate lookup (rate flyer, effective
 # August 2023; rate tables and units of service in 8.9.3.17 NMAC, formerly
-# 8.15.2.17, and 8.9.3.19 NMAC from 2026-09-09). Standard part-time
-# family-home preschool care uses the published column from September 9,
-# 2026. Other part-time rates use the service-unit fraction. Apply any
-# non-traditional-hours supplement to the resulting rate.
+# 8.15.2.17, and 8.9.3.19 NMAC from 2026-09-09). The published part-time
+# column starts on November 4, 2025, and the model uses it from December 2025.
+# Preschool and school-age children who may be in wrap-around care keep the
+# service-unit fraction. Apply any non-traditional-hours supplement to the
+# resulting rate.
 # Cases 1-22 use the August 2023 schedule and 23-31 the November 2025 schedule.
 # state_code: NM so defined_for does not zero the rate, and immigration/age make
 # each child eligible.
@@ -642,8 +643,9 @@
         members: [person1]
         state_code: NM
   output:
-    # Center 2-Star Infant new base 1_200 x 0.75 (PT1) x 1.10 (+10%) = 990.
-    nm_ccap_monthly_rate: 990
+    # 8.9.3.17(G) NMAC, page 16: an infant below 29 hours in a 2-Star center gets
+    # the part-time rate of $600. $600 x 1.10 (+10%) = $660.
+    nm_ccap_monthly_rate: 660
 
 - name: Case 32, September 2026 family home full time preschool rates by star level.
   period: 2026-10
