@@ -55,4 +55,6 @@ class az_tanf_payment_standard(Variable):
 
         reduced_standard = base_standard * (1 - p.reduction)
 
-        return where(has_shelter_costs, base_standard, reduced_standard)
+        # R6-12-705(A)(4)-(5) gives child-only units A1 regardless of rent.
+        full = has_shelter_costs | ((children > 0) & p.full_child_only)
+        return where(full, base_standard, reduced_standard)
