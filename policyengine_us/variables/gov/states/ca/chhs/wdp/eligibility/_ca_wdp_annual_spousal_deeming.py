@@ -860,7 +860,8 @@ def ca_wdp_income_tests(person, period, parameters):
         else np.round(np.asarray(value, dtype=np.float64), 2)
         for value in supplied
     ]
-    has_pay = np.any(np.asarray(monthly_pay) > 0, axis=0)
+    has_pay = np.any(np.asarray(monthly_pay[1:]) > 0, axis=0)
+    started_work = ~has_pay
     # Without an entry, the model takes everyone aged 5 to 17 for a student.
     is_school_entered = any(
         has_input_for_period(person.simulation, name, period)
@@ -1169,8 +1170,10 @@ def ca_wdp_income_tests(person, period, parameters):
         ):
             poverty, ssi = monthly_tests()
             previous = current
-        together = poverty & ssi
+        # Keep the cached worksheet unchanged when the pay history changes.
+        started_work |= monthly_pay[index] > 0
+        together = started_work & poverty & ssi
         continuous |= under_19 & together
-        counts += np.stack((poverty, ssi, together)) | continuous
+        counts += (np.stack((poverty, ssi, together)) & started_work) | continuous
     poverty, ssi, together = counts > MONTHS_IN_YEAR // 2
     return poverty & (~ssi | together), ssi

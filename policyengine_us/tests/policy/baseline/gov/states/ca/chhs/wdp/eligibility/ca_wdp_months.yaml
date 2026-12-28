@@ -819,3 +819,98 @@
       worker_2:
         # (64,000 - 780) / 2 + 8,679 - 240 = 40,049 against 40,050.
         ca_wdp_income_eligible: true
+
+- name: Monthly pay starts the work period separately for each family
+  period: 2026
+  input:
+    people:
+      december:
+        age: 35
+        meets_ssi_disability_criteria: true
+        employment_income: 90000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 90000
+      march:
+        age: 35
+        meets_ssi_disability_criteria: true
+        employment_income: 20000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 2000
+          2026-07: 2000
+          2026-08: 2000
+          2026-09: 2000
+          2026-10: 2000
+          2026-11: 2000
+          2026-12: 2000
+      annual:
+        age: 35
+        meets_ssi_disability_criteria: true
+        employment_income: 84000
+        ssi_earned_income: 84000
+      spouse:
+        age: 35
+        employment_income: 2400
+        ssi_earned_income:
+          2026-01: 200
+          2026-02: 200
+          2026-03: 200
+          2026-04: 200
+          2026-05: 200
+          2026-06: 200
+          2026-07: 200
+          2026-08: 200
+          2026-09: 200
+          2026-10: 200
+          2026-11: 200
+          2026-12: 200
+    marital_units:
+      single_1:
+        members: [december]
+      single_2:
+        members: [march]
+      couple:
+        members: [annual, spouse]
+    tax_units:
+      return_1:
+        members: [december]
+      return_2:
+        members: [march]
+      return_3:
+        members: [annual, spouse]
+    households:
+      home_1:
+        members: [december]
+        state_code: CA
+      home_2:
+        members: [march]
+        state_code: CA
+      home_3:
+        members: [annual, spouse]
+        state_code: CA
+  output:
+    people:
+      december:
+        # The only paid month leaves ($90,000 - $85) / 2 > $3,325.
+        ca_wdp_eligible: false
+      march:
+        # Ten months at ($2,000 - $85) / 2 < $3,325.
+        ca_wdp_eligible: true
+      annual:
+        # ($84,000 / 12 - $85) / 2 = $3,457.50 > $3,325.
+        ca_wdp_eligible: false
