@@ -138,3 +138,75 @@
     # Each missing condition bars January or February. March pays $327 - $0.
     nm_works_demographic_eligible: {2026-01: false, 2026-02: false, 2026-03: true}
     nm_works: {2026-01: 0, 2026-02: 0, 2026-03: 327}
+
+- name: Pupil of 18 entered only as in secondary school
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45}
+      pupil: {age: 18, is_in_secondary_school: true}
+    tax_units:
+      family: {members: [parent, pupil]}
+    spm_units:
+      family: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: {2026: NM}}
+  output:
+    # Nobody stated high school by month, so the year's school entry decides.
+    # The two-person grant is $439 - $0.
+    nm_works_demographic_eligible: true
+    nm_works: 439
+
+- name: Each pupil of 18 is judged by the own school entries
+  period: 2026-01
+  input:
+    people:
+      parent_1: {age: 45}
+      general_entry: {age: 18, is_in_secondary_school: true}
+      parent_2: {age: 45}
+      high_school_entry: {age: 18, nm_works_high_school_enrolled: true}
+      parent_3: {age: 45}
+      entered_no: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: false}
+      parent_4: {age: 45}
+      no_entry: {age: 18}
+    tax_units:
+      family_1: {members: [parent_1, general_entry]}
+      family_2: {members: [parent_2, high_school_entry]}
+      family_3: {members: [parent_3, entered_no]}
+      family_4: {members: [parent_4, no_entry]}
+    spm_units:
+      family_1: {members: [parent_1, general_entry]}
+      family_2: {members: [parent_2, high_school_entry]}
+      family_3: {members: [parent_3, entered_no]}
+      family_4: {members: [parent_4, no_entry]}
+    households:
+      home_1: {members: [parent_1, general_entry], state_code: {2026: NM}}
+      home_2: {members: [parent_2, high_school_entry], state_code: {2026: NM}}
+      home_3: {members: [parent_3, entered_no], state_code: {2026: NM}}
+      home_4: {members: [parent_4, no_entry], state_code: {2026: NM}}
+  output:
+    # The first two are pupils: $439 - $0. The third says no high school, and
+    # the fourth has no school entry: $0.
+    nm_works: [439, 439, 0, 0]
+
+- name: Default values stored for the whole year count as not stated
+  period: 2026-05
+  input:
+    people:
+      parent_1: {age: {2026: 45}, is_in_secondary_school: {2026: false}, nm_works_high_school_enrolled: {2026: -1}}
+      pupil: {age: {2026: 18}, is_in_secondary_school: {2026: true}, nm_works_high_school_enrolled: {2026: -1}}
+      parent_2: {age: {2026: 45}, is_in_secondary_school: {2026: false}, nm_works_high_school_enrolled: {2026: -1}}
+      out_of_school: {age: {2026: 18}, is_in_secondary_school: {2026: false}, nm_works_high_school_enrolled: {2026: -1}}
+    tax_units:
+      family_1: {members: [parent_1, pupil]}
+      family_2: {members: [parent_2, out_of_school]}
+    spm_units:
+      family_1: {members: [parent_1, pupil]}
+      family_2: {members: [parent_2, out_of_school]}
+    households:
+      home_1: {members: [parent_1, pupil], state_code: {2026: NM}}
+      home_2: {members: [parent_2, out_of_school], state_code: {2026: NM}}
+  output:
+    # The pupil gets $439 - $0, as without the stored defaults. The other
+    # family has no child under the age limit: $0.
+    nm_works: [439, 0]

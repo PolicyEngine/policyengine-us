@@ -16,7 +16,10 @@ class nm_works_dependent_child_eligible(Variable):
         age = person("age_in_month", period)
         previous_age = person("age_in_month", period.offset(-1))
         # Candidate: us-nm:nm-works-standalone-vocational-training
-        enrolled = person("nm_works_high_school_enrolled", period)
+        stated = person("nm_works_high_school_enrolled", period)
+        in_school = person("is_in_secondary_school", period.this_year)
+        # Below zero means not stated.
+        enrolled = where(stated < 0, in_school, stated > 0)
         turns_19 = (age >= 19) & (age < 20) & (previous_age < 19)
         ordinary_student = enrolled & (((age >= 18) & (age < 19)) | turns_19)
         special_education = (
