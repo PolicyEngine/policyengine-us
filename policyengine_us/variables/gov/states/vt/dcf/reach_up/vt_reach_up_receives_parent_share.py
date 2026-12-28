@@ -5,6 +5,10 @@ class vt_reach_up_receives_parent_share(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Receives a Vermont Reach Up parent share payment this month"
+    documentation = (
+        "Enter vt_reach_up_parent_share_status instead of this variable. An entry "
+        "here sets every other home in the simulation without one to false."
+    )
     definition_period = MONTH
     defined_for = "vt_reach_up_eligible"
     reference = (
@@ -19,4 +23,10 @@ class vt_reach_up_receives_parent_share(Variable):
         # them the part above the monthly disregard as a parent share.
         p = parameters(period).gov.states.vt.dcf.reach_up.income.deductions
         child_support = add(spm_unit, period, ["child_support_received"])
-        return child_support > p.child_support
+        status = spm_unit("vt_reach_up_parent_share_status", period)
+        types = status.possible_values
+        return where(
+            status == types.NOT_STATED,
+            child_support > p.child_support,
+            status == types.RECEIVES,
+        )
