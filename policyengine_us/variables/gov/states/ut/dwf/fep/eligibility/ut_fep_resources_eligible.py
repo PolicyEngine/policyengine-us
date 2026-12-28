@@ -14,7 +14,10 @@ class ut_fep_resources_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         limit = parameters(period).gov.states.ut.dwf.fep.resources.limit.amount
-        assets = spm_unit("ut_fep_cash_assets", period)
+        entry = spm_unit("ut_fep_cash_assets", period)
+        assets = where(
+            entry >= 0, entry, spm_unit("spm_unit_cash_assets", period.this_year)
+        )
         equity = spm_unit("ut_fep_available_real_estate_equity", period)
         exempt_equity = spm_unit("ut_fep_exempt_real_estate_equity", period)
         countable_equity = max_(equity - max_(exempt_equity, 0), 0)
