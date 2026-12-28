@@ -52,24 +52,29 @@ class ak_atap_countable_earned_income_person(Variable):
 
 
 def _receipt_gap(person, period):
-    # An unpaid month between payments differs from a record that ends
-    # with nonreceipt. Check reported payments on both sides per unit.
+    # A break can run through the end of the reporting year. Across
+    # years, distinguish a gap between payments from a returning applicant.
     simulation = person.simulation
     months = simulation.get_holder("receives_tanf").get_input_periods(
         simulation.branch_name
     )
     before = person.filled_array(False)
-    after = person.filled_array(False)
+    paid_this_year = person.filled_array(False)
+    resumed = person.filled_array(False)
     if period not in months:
         return before
     for month in months:
         if month.unit != MONTH or month.size != 1:
             continue
         if month.start < period.start:
-            before |= person.spm_unit("receives_tanf", month)
+            paid = person.spm_unit("receives_tanf", month)
+            before |= paid
+            if month.this_year == period.this_year:
+                paid_this_year |= paid
         elif month.start > period.start:
-            after |= person.spm_unit("receives_tanf", month)
-    return before & ~person.spm_unit("receives_tanf", period) & after
+            resumed |= person.spm_unit("receives_tanf", month)
+    unpaid = ~person.spm_unit("receives_tanf", period)
+    return unpaid & (paid_this_year | (before & resumed))
 
 
 def _prior_input_months(person, period, variable):

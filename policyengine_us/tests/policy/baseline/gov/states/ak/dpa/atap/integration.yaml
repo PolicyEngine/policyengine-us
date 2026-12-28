@@ -750,3 +750,19 @@
   output:
     # After 60 months, ($1,908 - ($800 - $150)) x $821 / $1,908 = $541.31.
     ak_atap: [515.49, 541.31]
+
+- name: A gap lasting through December keeps the applicant deduction without a count
+  period: 2026-12
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: *worker
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {2026-10: true, 2026-11: false, 2026-12: false}
+    households: *ak_home
+  output:
+    # ($1,908 - ($800 - $90)) x $821 / $1,908 = $515.49.
+    ak_atap: 515.49
