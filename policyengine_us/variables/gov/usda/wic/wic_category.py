@@ -16,11 +16,20 @@ class wic_category(Variable):
     definition_period = MONTH
     possible_values = WICCategory
     default_value = WICCategory.NONE
-    documentation = "Demographic category for the Special Supplemental Nutrition Program for Women, Infants and Children (WIC)"
+    documentation = (
+        "Demographic category for the Special Supplemental Nutrition Program for "
+        "Women, Infants and Children (WIC). A date in ri_pregnancy_end_date makes a "
+        "woman in any state postpartum from the month in which the pregnancy ended "
+        "through the sixth month after it, and not later, with or without an infant "
+        "at home. The yes-or-no entry under_60_days_postpartum doesn't say when the "
+        "pregnancy ended, so beside a foster infant under six months it counts in "
+        "every month of the year."
+    )
     label = "WIC demographic category"
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1786#b",
         "https://www.ecfr.gov/current/title-7/part-246/section-246.2",
+        "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(g)(1)(ii)",
         # WIC Policy Memorandum 96-1: states may certify a woman who
         # breastfeeds an infant she did not give birth to.
         "https://www.fna.usda.gov/wic/non-birth-mothers-certified-breastfeeding-women",
@@ -100,6 +109,19 @@ class wic_category(Variable):
             candidate
             & person("under_60_days_postpartum", year)
             & (tax_unit.any(foster_infant) | family.any(foster_infant))
+        )
+
+        # 3. From the month in which the pregnancy ended, an entered date decides
+        # for her alone: postpartum through the sixth month after it (7 CFR
+        # 246.7(g)(1)(ii)). The default, January 1, 1970, means no entry.
+        pregnancy_end = person("ri_pregnancy_end_date", year)
+        entered = pregnancy_end != np.datetime64("1970-01-01")
+        month = np.datetime64(period.start.date).astype("datetime64[M]")
+        months_since = (month - pregnancy_end.astype("datetime64[M]")).astype(int)
+        postpartum = where(
+            entered & (months_since >= 0),
+            months_since <= p.postpartum_period,
+            postpartum,
         )
 
         return select(

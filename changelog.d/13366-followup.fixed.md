@@ -1,0 +1,1 @@
+End the WIC food package for postpartum women six months after the pregnancy when its end date is entered in `ri_pregnancy_end_date`, up to $919 less in 2026, and start it in the month the pregnancy ended for women without an infant at home. Without a date, results stay as they were.
