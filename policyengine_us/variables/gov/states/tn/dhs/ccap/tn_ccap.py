@@ -18,6 +18,16 @@ class tn_ccap(Variable):
     label = "Tennessee CCAP benefit amount"
     definition_period = MONTH
     defined_for = "tn_ccap_eligible"
+    documentation = (
+        "Each child's pre_subsidy_childcare_expenses takes priority. For a "
+        "shared bill, shares_childcare_bill answers decide who takes a share. "
+        "Children without an answer share equally if they have hours or days "
+        "of care. Blank hours with no days mean no care. A $0 charge or a no "
+        "marks free care. If the answers leave nobody, use the care schedules "
+        "again, still excluding children with a $0 charge. Enter each child's "
+        "own pre_subsidy_childcare_expenses when prices differ or a child in "
+        "care is too old for the program."
+    )
     reference = (
         "https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-54.20170308.pdf#page=1",
         "https://www.tn.gov/content/dam/tn/human-services/documents/Reimbursement_Rate_Chart_1.1.26.pdf",
