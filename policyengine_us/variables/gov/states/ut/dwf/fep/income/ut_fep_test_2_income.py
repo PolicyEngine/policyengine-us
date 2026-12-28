@@ -49,5 +49,5 @@ class ut_fep_test_2_income(Variable):
         earned = person("ut_fep_earned_income_after_work_expense", period)
         countable_earned = spm_unit.sum(earned * (1 - recent_receipt * disregard.rate))
         unearned = add(spm_unit, period, ["ut_fep_gross_unearned_income_person"])
-        child_support = add(spm_unit, period, ["child_support_expense"])
+        child_support = spm_unit("ut_fep_child_support_deduction", period)
         return countable_earned + unearned - child_support

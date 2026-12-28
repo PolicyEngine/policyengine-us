@@ -14,4 +14,4 @@ class ut_fep_countable_income(Variable):
         "ut_fep_countable_earned_income",
         "ut_fep_gross_unearned_income_person",
     ]
-    subtracts = ["child_support_expense"]
+    subtracts = ["ut_fep_child_support_deduction"]
