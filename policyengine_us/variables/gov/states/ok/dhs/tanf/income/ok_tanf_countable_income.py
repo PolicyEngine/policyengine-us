@@ -25,4 +25,6 @@ class ok_tanf_countable_income(Variable):
         # OAC 340:10-3-33(b) exempts dependent care expenses from earnings.
         dependent_care = spm_unit("ok_tanf_dependent_care_deduction", period)
         earned_after_care = max_(earned_income - dependent_care, 0)
-        return max_(earned_after_care + unearned_income, 0)
+        # OAC 340:10-3-57(e)(5) adds what counts from adults outside the case.
+        outside_income = spm_unit("ok_tanf_income_from_outside_case", period)
+        return max_(earned_after_care + unearned_income + outside_income, 0)

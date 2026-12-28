@@ -308,10 +308,10 @@
     people:
       first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
       first_spouse: {age: 44, is_tax_unit_spouse: true}
-      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      first_adult: {age: 30, is_tax_unit_dependent: true}
       second: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
       second_spouse: {age: 44, is_tax_unit_spouse: true}
-      second_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      second_adult: {age: 30, is_tax_unit_dependent: true}
     tax_units:
       first_unit:
         members: [first, first_spouse, first_adult]
@@ -347,7 +347,7 @@
     people:
       first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
       first_spouse: {age: 44, is_tax_unit_spouse: true}
-      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      first_adult: {age: 30, is_tax_unit_dependent: true}
     tax_units:
       first_unit:
         members: [first, first_spouse, first_adult]
@@ -373,7 +373,7 @@
     people:
       first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
       first_spouse: {age: 44, is_tax_unit_spouse: true}
-      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      first_adult: {age: 30, is_tax_unit_dependent: true}
     tax_units:
       first_unit:
         members: [first, first_spouse, first_adult]
@@ -399,7 +399,7 @@
     people:
       first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
       first_spouse: {age: 44, is_tax_unit_spouse: true}
-      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      first_adult: {age: 30, is_tax_unit_dependent: true}
     tax_units:
       first_unit:
         members: [first, first_spouse, first_adult]
@@ -441,7 +441,8 @@
     households:
       first_home: {members: [first, first_spouse, first_adult]}
   output:
-    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    # SAI 8,000 > 7,395. An unrelated adult isn't a child, so the $740 minimum ends
+    # at 2.75 x 23,030 = 63,332.50 (20 USC 1070a(b)(1)(C)(ii)(III)).
     people:
       first: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
 
@@ -479,7 +480,8 @@
       first_home: {members: [first, first_spouse, first_adult]}
       second_home: {members: [second, second_spouse, second_adult]}
   output:
-    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    # SAI 8,000 > 7,395. An unrelated adult isn't a child, so the $740 minimum ends
+    # at 2.75 x 23,030 = 63,332.50 (20 USC 1070a(b)(1)(C)(ii)(III)).
     people:
       first: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
       second: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
@@ -516,7 +518,7 @@
     people:
       first: {age: 45, is_tax_unit_head: true, is_full_time_college_student: true, pell_grant_sai: 8_000, cost_of_attending_college: 20_000}
       first_spouse: {age: 44, is_tax_unit_spouse: true}
-      first_adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      first_adult: {age: 30, is_tax_unit_dependent: true}
     tax_units:
       first_unit:
         members: [first, first_spouse, first_adult]

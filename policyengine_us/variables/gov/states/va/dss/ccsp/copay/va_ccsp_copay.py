@@ -16,7 +16,7 @@ class va_ccsp_copay(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.va.dss.ccsp.copay
         countable_income = spm_unit("va_ccsp_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        fpg = spm_unit("va_ccsp_fpg", period)
 
         # FPG ratio for copay bracket lookup
         fpg_ratio = np.divide(
