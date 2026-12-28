@@ -582,3 +582,107 @@
     mo_snc_countable_income:
       2026-01: [2400, 1200]
       2026-07: [1200, 2400]
+
+- name: Blind claimant living apart in 2019 with reason omitted
+  period: 2019
+  input:
+    people:
+      claimant:
+        age: 50
+        is_blind: true
+        ssi: &no_ssi_2019 {2019-01: 0, 2019-02: 0, 2019-03: 0,
+          2019-04: 0, 2019-05: 0, 2019-06: 0,
+          2019-07: 0, 2019-08: 0, 2019-09: 0,
+          2019-10: 0, 2019-11: 0, 2019-12: 0}
+        ssi_countable_resources: 3500
+        mo_ssp_living_arrangement: &home_2019 {2019-01: SAB, 2019-02: SAB, 2019-03: SAB,
+          2019-04: SAB, 2019-05: SAB, 2019-06: SAB,
+          2019-07: SAB, 2019-08: SAB, 2019-09: SAB,
+          2019-10: SAB, 2019-11: SAB, 2019-12: SAB}
+      spouse:
+        age: 52
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      one: {members: [claimant], state_code: MO}
+      two: {members: [spouse], state_code: MO}
+  output:
+    # 12 × $750.
+    mo_ssp: [9000, 0]
+
+- name: Blind claimant living apart in 2019 for nonmedical reasons
+  period: 2019
+  input:
+    people:
+      claimant:
+        age: 50
+        is_blind: true
+        ssi: *no_ssi_2019
+        ssi_countable_resources: 3500
+        mo_ssp_living_arrangement: *home_2019
+        mo_ssp_separated_for_nonmedical_reasons: {2019-01: true, 2019-02: true, 2019-03: true,
+          2019-04: true, 2019-05: true, 2019-06: true,
+          2019-07: true, 2019-08: true, 2019-09: true,
+          2019-10: true, 2019-11: true, 2019-12: true}
+      spouse:
+        age: 52
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      one: {members: [claimant], state_code: MO}
+      two: {members: [spouse], state_code: MO}
+  output:
+    # July onward only, 6 × $750.
+    mo_ssp: [4500, 0]
+
+- name: Blind claimant living apart in 2023 with reason omitted
+  period: 2023
+  input:
+    people:
+      claimant:
+        age: 50
+        is_blind: true
+        ssi: &no_ssi_2023 {2023-01: 0, 2023-02: 0, 2023-03: 0,
+          2023-04: 0, 2023-05: 0, 2023-06: 0,
+          2023-07: 0, 2023-08: 0, 2023-09: 0,
+          2023-10: 0, 2023-11: 0, 2023-12: 0}
+        ssi_countable_resources: 7000
+        mo_ssp_living_arrangement: &home_2023 {2023-01: SAB, 2023-02: SAB, 2023-03: SAB,
+          2023-04: SAB, 2023-05: SAB, 2023-06: SAB,
+          2023-07: SAB, 2023-08: SAB, 2023-09: SAB,
+          2023-10: SAB, 2023-11: SAB, 2023-12: SAB}
+      spouse:
+        age: 52
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      one: {members: [claimant], state_code: MO}
+      two: {members: [spouse], state_code: MO}
+  output:
+    # 6 × ($750 + $789).
+    mo_ssp: [9234, 0]
+
+- name: Blind claimant living apart in 2023 for nonmedical reasons
+  period: 2023
+  input:
+    people:
+      claimant:
+        age: 50
+        is_blind: true
+        ssi: *no_ssi_2023
+        ssi_countable_resources: 7000
+        mo_ssp_living_arrangement: *home_2023
+        mo_ssp_separated_for_nonmedical_reasons: {2023-01: true, 2023-02: true, 2023-03: true,
+          2023-04: true, 2023-05: true, 2023-06: true,
+          2023-07: true, 2023-08: true, 2023-09: true,
+          2023-10: true, 2023-11: true, 2023-12: true}
+      spouse:
+        age: 52
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      one: {members: [claimant], state_code: MO}
+      two: {members: [spouse], state_code: MO}
+  output:
+    # $7,000 exceeds both individual limits.
+    mo_ssp: [0, 0]
