@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
+    counts_income,
+)
 
 
 class me_tanf_countable_unearned_income(Variable):
@@ -18,8 +21,14 @@ class me_tanf_countable_unearned_income(Variable):
         # is excluded from income calculations
         p = parameters(period).gov.states.me.dhhs.tanf
 
-        gross_unearned = add(spm_unit, period, ["me_tanf_gross_unearned_income"])
-        child_support = add(spm_unit, period, ["child_support_received"])
+        person = spm_unit.members
+        support = person("child_support_received", period.this_year) / 12
+        gross = person("me_tanf_gross_unearned_income", period)
+        # Rule 120A IV E(4): preserve support whoever reports it.
+        gross_unearned = spm_unit.sum(
+            where(counts_income(person, period), gross, support)
+        )
+        child_support = spm_unit.sum(support)
         child_support_deduction = min_(child_support, p.child_support_deduction)
 
         return max_(gross_unearned - child_support_deduction, 0)

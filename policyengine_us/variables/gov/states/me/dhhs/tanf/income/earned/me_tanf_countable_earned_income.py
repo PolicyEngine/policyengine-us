@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
+    counts_income,
+)
 
 
 class me_tanf_countable_earned_income(Variable):
@@ -29,7 +32,11 @@ class me_tanf_countable_earned_income(Variable):
             ordinary_person_income,
         )
         care_deduction = spm_unit("me_tanf_child_care_deduction", period)
-        step_income = max_(spm_unit.sum(step_person_income) - care_deduction, 0)
+        step_income = max_(
+            spm_unit.sum(step_person_income * counts_income(spm_unit.members, period))
+            - care_deduction,
+            0,
+        )
         unearned_income = spm_unit("me_tanf_countable_unearned_income", period)
         standard = spm_unit("me_tanf_standard_of_need", period)
         maximum = spm_unit("me_tanf_maximum_benefit", period)
@@ -47,8 +54,10 @@ def _income_after_ordinary_disregard(spm_unit, period):
     # Per 22 M.R.S. Section 3762(3)(B)(7-D):
     # Each employed person gets $108 flat + 50% disregard (applied per person)
     # Then child care deduction applies at household level
-    earned_after_disregard = add(
-        spm_unit, period, ["me_tanf_earned_income_after_disregard_person"]
+    person = spm_unit.members
+    earned_after_disregard = spm_unit.sum(
+        person("me_tanf_earned_income_after_disregard_person", period)
+        * counts_income(person, period)
     )
 
     # Subtract child care deduction (work-related expense)
