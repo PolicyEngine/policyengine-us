@@ -186,7 +186,7 @@
     ne_adc_eligible: {2015-05: true, 2015-06: false}
 
 # 2026 annual grants with $3,600 wages. Count $300 x 50% = $150 monthly.
-# $897 - $150 = $747 exceeds $897 x 55% = $493.35. Pay 12 x $493.35.
+# $897 - $150 = $747 exceeds $897 x 55% = $493.35. Pay 12 x $493 (468 NAC 3-005).
 - name: Only the child with earlier refugee status clears the wait
   period: 2026
   absolute_error_margin: 0.01
@@ -215,7 +215,7 @@
       exempt_home: {members: [other_parent, other_child], state_code: NE}
   output:
     ne_adc_immigration_status_eligible: [true, false, true, true]
-    ne_adc: [0, 5_920.20]
+    ne_adc: [0, 5_916]
 
 - name: Confirmation of refugee admission substitutes for missing history
   period: 2026
@@ -231,7 +231,7 @@
     households:
       home: {members: [parent, child], state_code: NE}
   output:
-    ne_adc: 5_920.20
+    ne_adc: 5_916
 
 - name: A former refugee parent counts with either a citizen or former refugee child
   period: 2026
@@ -260,8 +260,8 @@
       first: {members: [parent, child], state_code: NE}
       second: {members: [other_parent, other_child], state_code: NE}
   output:
-    # Including the parent replaces 12 x $727 x 55% = $4,798.20.
-    ne_adc: [5_920.20, 5_920.20]
+    # Including the parent replaces 12 x $399, from $727 x 55% = $399.85.
+    ne_adc: [5_916, 5_916]
 
 - name: The linked dependent child and spouse of a veteran clear the wait
   period: 2026
@@ -288,8 +288,8 @@
       first_home: {members: [veteran, child], state_code: NE}
       second_home: {members: [other_veteran, spouse, other_child], state_code: NE}
   output:
-    # $1,067 - $150 = $917 exceeds $1,067 x 55% = $586.85. Pay 12 x $586.85.
-    ne_adc: [5_920.20, 7_042.20]
+    # $1,067 - $150 = $917 exceeds $1,067 x 55% = $586.85. Pay 12 x $586.
+    ne_adc: [5_916, 7_032]
 
 - name: A veteran claiming someone else's child cannot waive the wait
   period: 2026
@@ -384,8 +384,8 @@
       home_40: {members: [parent_40, child_40], state_code: NE}
       home_41: {members: [parent_41, child_41], state_code: NE}
   output:
-    # Four years and 39 quarters fall short. Each passing pair gets 12 x $493.35.
-    ne_adc: [0, 5_920.20, 5_920.20, 0, 5_920.20, 5_920.20]
+    # Four years and 39 quarters fall short. Each passing pair gets 12 x $493.
+    ne_adc: [0, 5_916, 5_916, 0, 5_916, 5_916]
 
 - name: A default marital unit cannot make an unrelated veteran a spouse
   period: 2026
