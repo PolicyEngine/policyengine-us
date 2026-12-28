@@ -1,0 +1,1 @@
+Use the state median income of the Texas contract year, October to September, for child care copayments and for income limits before October 2026. Round those limits to the nearest dollar from October 2020, as the Texas Workforce Commission prints them, and compare income with them in whole cents.
