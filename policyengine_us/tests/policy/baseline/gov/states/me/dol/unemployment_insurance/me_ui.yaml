@@ -1150,10 +1150,13 @@
         state_code: ME
   output:
     # Filed on May 31 the head's claim is due 623 a week, filed from June 1 649. The
-    # inputs do not show the day, so both claims keep the 649 of January 1, 2027.
-    # Head 2 x (649 + 25). Spouse 5 x 649, and no allowance passes to the spouse.
-    me_ui_weekly_benefit_amount: [649, 649, 113]
-    me_ui: [1_348, 3_245, 0]
+    # inputs do not show the day, so it keeps the 649 of January 1, 2027. The
+    # spouse's claim began on March 15, 2026, and 26 M.R.S. § 1191(2) gives it the
+    # 623 of its own day, whenever the head filed.
+    # Head 2 x (649 + 25) = 1,348. Spouse 5 x 623 = 3,115, and no allowance passes
+    # to the spouse.
+    me_ui_weekly_benefit_amount: [649, 623, 113]
+    me_ui: [1_348, 3_115, 0]
 
 - name: A refused December claim leaves the spouse the full rate and child allowance
   period: 2026
