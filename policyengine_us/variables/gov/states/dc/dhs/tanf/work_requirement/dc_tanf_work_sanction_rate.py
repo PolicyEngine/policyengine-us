@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     PARENT_AGE_GAP,
     dc_tanf_earlier_sanction_rate,
+    dc_tanf_parent_entries,
     dc_tanf_receives_ssi,
 )
 
@@ -63,7 +64,40 @@ class dc_tanf_work_sanction_rate(Variable):
             spm_unit.any(other_adult) & spm_unit.any(member & receives_ssi)
         ) | spm_unit.any(grown_child)
         earlier_rate = dc_tanf_earlier_sanction_rate(parameters, period)
-        rate = where(everybody_in & open_question, earlier_rate, rate)
+        # Compare the reduced grant with the children's own payment.
+        # An exempt parent outside SSI remains in their unit even if the
+        # separate filer fails the work test (D.C. Code § 4-205.19g).
+        caregiver = (
+            member
+            & ~receives_ssi
+            & person("is_tax_unit_head_or_spouse", period)
+            & person.tax_unit.any(related_child)
+        )
+        protected = (related_child & member & ~receives_ssi) | (
+            caregiver & person("dc_tanf_work_requirement_exempt", period)
+        )
+        table = parameters(period).gov.states.dc.dhs.tanf.standard_payment
+        size = min_(spm_unit.sum(protected), table.max_unit_size).astype(int)
+        child_payment = table.amount[size]
+        payment = spm_unit("dc_tanf_standard_payment", period) - spm_unit(
+            "dc_tanf_countable_income", period
+        )
+        after_cut = np.round(payment.astype(np.float64) * (1 - earlier_rate), 2)
+        old_enough, parent, others_named, _ = dc_tanf_parent_entries(
+            person, period, related_child
+        )
+        possible_second_parent = (
+            spm_unit.any(parent & receives_ssi)
+            & ~spm_unit.any(parent & ~receives_ssi)
+            & spm_unit.any(other_adult & old_enough & ~others_named)
+        )
+        advance = (
+            everybody_in
+            & open_question
+            & ~possible_second_parent
+            & (after_cut >= child_payment)
+        )
+        rate = where(advance, earlier_rate, rate)
         # CPS does not observe applicant-side orientation / IRP compliance. Restrict
         # the sanction proxy to enrolled recipients, where we at least observe TANF
         # participation and can use work-requirement status as a continuing-case proxy.
