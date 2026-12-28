@@ -1,0 +1,429 @@
+# An SSI recipient isn't in the assistance unit (COMAR 07.03.03.06 C(12)), and
+# none of that person's income counts (COMAR 07.03.03.13 D(4), TCA Manual
+# 907.2 B). Monthly standards from January 2026 (FIA IM 26-13): $348 for one
+# person, $612 for two, $773 for three. Wages of $5,200 a year budget to
+# $5,200 / 52 * 4 = $400 a month, and $400 * 60% = $240 counts for the payment.
+
+- name: Case 1, an enrolled parent on SSI with wages and one child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        ssi: 300
+        employment_income_before_lsr: {2026: 5_200}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # The child is a unit of one, and the parent's wages don't count.
+    # $348 - $0 = $348.
+    md_tca_maximum_benefit: 348
+    md_tca_countable_income: 0
+    md_tca: 348
+
+- name: Case 2, an applicant parent on SSI with wages and one child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        ssi: 300
+        employment_income_before_lsr: {2026: 3_900}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $348 - $0 = $348.
+    md_tca: 348
+
+- name: Case 3, a parent on SSI without wages.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        ssi: 300
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $348 - $0 = $348.
+    md_tca: 348
+
+- name: Case 4, a parent on SSI who also gets Social Security disability benefits.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        ssi: 300
+        social_security_disability: {2026: 6_000}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # The parent's $6,000 / 12 = $500 a month doesn't count. $348 - $0 = $348.
+    md_tca_countable_unearned_income: 0
+    md_tca_income_eligible: true
+    md_tca: 348
+
+- name: Case 5, two parents, one on SSI and one with wages.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        ssi: 300
+      parent2:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 5_200}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: MD}
+  output:
+    # The second parent and the child are a unit of two. $612 - $240 = $372.
+    md_tca_maximum_benefit: 612
+    md_tca_payment_countable_income: 240
+    md_tca: 372
+
+- name: Case 6, a parent whose only child gets SSI.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 5_200}
+      child:
+        age: {2026: 5}
+        ssi: 300
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # "There must be a child in the assistance unit unless the only child is:
+    # An SSI customer" (TCA Manual 302.2), so the parent is a unit of one.
+    # $348 - $240 = $108.
+    md_tca_maximum_benefit: 348
+    md_tca: 108
+
+- name: Case 7, one child gets SSI and the other survivor benefits.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+      child1:
+        age: {2026: 5}
+        ssi: 300
+      child2:
+        age: {2026: 7}
+        social_security_survivors: {2026: 1_200}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # The parent and the second child are a unit of two. That child's
+    # $1,200 / 12 = $100 a month counts. $612 - $100 = $512.
+    md_tca_countable_unearned_income: 100
+    md_tca: 512
+
+- name: Case 8, everyone in the home gets SSI.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        ssi: 300
+      child:
+        age: {2026: 5}
+        ssi: 300
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # Nobody is left in the unit.
+    md_tca_maximum_benefit: 0
+    md_tca: 0
+
+- name: Case 9, a person who lives alone on SSI.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: {2026: 35}
+        ssi: 300
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MD}
+  output:
+    md_tca_maximum_benefit: 0
+    md_tca: 0
+
+- name: Case 10, wages without SSI.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        ssi: 0
+        employment_income_before_lsr: {2026: 5_200}
+      child:
+        age: {2026: 5}
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $612 - $240 = $372.
+    md_tca_maximum_benefit: 612
+    md_tca: 372
+
+- name: Case 11, SSI that starts in July.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        ssi:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+        employment_income_before_lsr: 5_200
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # January to June: 6 * ($612 - $240) = $2,232.
+    # July to December: 6 * $348 = $2,088. The year: $4,320.
+    md_tca: 4_320
+
+- name: Case 12, October 2022 stays as it was.
+  period: 2022-10
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        ssi: 300
+        employment_income_before_lsr: {2022: 5_200}
+        social_security_disability: {2022: 600}
+      child:
+        age: {2022: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2022: MD}
+  output:
+    # $575 for two people. $5,200 / 12 = $433.33, and 60% is $260.
+    # $600 / 12 = $50 also counts. $575 - $310 = $265.
+    md_tca_maximum_benefit: 575
+    md_tca_countable_unearned_income: 50
+    md_tca: 265
+
+- name: Case 13, November 2022 leaves the SSI recipient out.
+  period: 2022-11
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        ssi: 300
+        employment_income_before_lsr: {2022: 5_200}
+        social_security_disability: {2022: 600}
+      child:
+        age: {2022: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2022: MD}
+  output:
+    # $328 for one person, and nothing counts.
+    md_tca_maximum_benefit: 328
+    md_tca_countable_unearned_income: 0
+    md_tca: 328
+
+- name: Case 14, SSI entered for one person and every other entry at its default.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        ssi: 3_600
+        receives_ssi: false
+        employment_income_before_lsr: 5_200
+        self_employment_income_before_lsr: 0
+        sstb_self_employment_income_before_lsr: 0
+        social_security_disability: 0
+        social_security_retirement: 0
+        social_security_survivors: 0
+        social_security_dependents: 0
+        child_support_received: 0
+        is_pregnant: false
+        is_disabled: false
+        is_blind: false
+        takes_up_ssi_if_eligible: true
+      child:
+        age: 5
+        receives_ssi: false
+        employment_income_before_lsr: 0
+        self_employment_income_before_lsr: 0
+        sstb_self_employment_income_before_lsr: 0
+        social_security_disability: 0
+        social_security_retirement: 0
+        social_security_survivors: 0
+        social_security_dependents: 0
+        child_support_received: 0
+        is_pregnant: false
+        is_disabled: false
+        is_blind: false
+        takes_up_ssi_if_eligible: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        receives_tanf: false
+        md_tca_child_support_noncooperation: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The child has no entered SSI and stays in the unit. 12 * $348 = $4,176.
+    md_tca: 4_176
+
+- name: Case 15, every entry at its default and no income.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        receives_ssi: false
+        employment_income_before_lsr: 0
+        self_employment_income_before_lsr: 0
+        sstb_self_employment_income_before_lsr: 0
+        social_security_disability: 0
+        is_disabled: false
+        is_blind: false
+        takes_up_ssi_if_eligible: true
+      child:
+        age: 5
+        receives_ssi: false
+        employment_income_before_lsr: 0
+        self_employment_income_before_lsr: 0
+        sstb_self_employment_income_before_lsr: 0
+        social_security_disability: 0
+        is_disabled: false
+        is_blind: false
+        takes_up_ssi_if_eligible: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        receives_tanf: false
+        md_tca_child_support_noncooperation: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # Nobody gets SSI. 12 * $612 = $7,344.
+    md_tca: 7_344
+
+- name: Case 16, SSI that the model works out counts like an entered amount.
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: {2026: 67}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [grandparent, child]
+    households:
+      household:
+        members: [grandparent, child]
+        state_code: {2026: MD}
+  output:
+    # At 67 without income, the grandparent gets SSI by age. The child is a
+    # unit of one.
+    md_tca_maximum_benefit: 348
+    md_tca: 348

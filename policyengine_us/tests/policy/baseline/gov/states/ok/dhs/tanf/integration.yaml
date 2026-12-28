@@ -290,3 +290,83 @@
     ok_tanf_countable_income: 340
     ok_tanf_payment_standard: 422
     ok_tanf: 82
+
+- name: Full-time dependent student's earnings do not reduce the grant
+  period: 2026-07
+  input: &ok_student_family
+    people:
+      parent: {age: {2026: 37}}
+      child:
+        age: {2026: 16}
+        is_full_time_student: {2026: true}
+        weekly_hours_worked: {2026: 8}
+        tanf_gross_earned_income: 360
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      case: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    ok_tanf_gross_earned_income_person: [0, 0]
+    ok_tanf: 225
+
+- name: Student earnings above the gross limit are excluded before the test
+  period: 2026-07
+  input:
+    <<: *ok_student_family
+    people:
+      parent: {age: {2026: 37}}
+      child:
+        age: {2026: 16}
+        is_full_time_student: {2026: true}
+        weekly_hours_worked: {2026: 8}
+        tanf_gross_earned_income: 1_000
+  output:
+    # The gross test compares $0 to $499 times 1.85.
+    ok_tanf_income_eligible: true
+    ok_tanf: 225
+
+- name: A student's parent still has countable earnings
+  period: 2026-07
+  input:
+    <<: *ok_student_family
+    people:
+      parent: {age: {2026: 37}, weekly_hours_worked: {2026: 8}, tanf_gross_earned_income: 360}
+      child: {age: {2026: 16}, is_full_time_student: {2026: true}}
+  output:
+    # $225 - ($360 - $120) / 2 = $105.
+    ok_tanf_gross_earned_income_person: [360, 0]
+    ok_tanf: 105
+
+- name: An 18-year-old college student does not meet the secondary school extension
+  period: 2026-07
+  input:
+    <<: *ok_student_family
+    people:
+      parent: {age: {2026: 37}}
+      child:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_college_student: {2026: true}
+        is_in_secondary_school: {2026: false}
+        tanf_gross_earned_income: 360
+  output:
+    ok_tanf_gross_earned_income_person: [0, 360]
+
+- name: A 17-year-old student heading her own tax unit keeps her earnings
+  period: 2026-07
+  input:
+    <<: *ok_student_family
+    people:
+      parent:
+        age: {2026: 17}
+        tax_unit_role_input: {2026: HEAD}
+        is_full_time_student: {2026: true}
+        tanf_gross_earned_income: 360
+      child:
+        age: {2026: 1}
+        tax_unit_role_input: {2026: DEPENDENT}
+  output:
+    is_tax_unit_head: {2026: [true, false]}
+    ok_tanf_gross_earned_income_person: [360, 0]

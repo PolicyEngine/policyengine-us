@@ -3295,6 +3295,33 @@ candidates:
     coverage family''s benchmark (aca_ptc_slcsp.py) less the federal credit. The regulation text is the amended
     version linked from the Division of Insurance''s adoption notice of September 29, 2025, effective November 30, 2025; its Section 2 sets standards
     for "including payments to carriers pursuant to" 10-16-1205(1)(b)(II).'
+- id: us-dc:ccsp-age-termination-during-approved-period
+  program: child-care-subsidy
+  years:
+    from: 2024
+    type: program
+    note: The current DC manual was published October 1, 2024.
+  question: If adding a sibling extends approval past the child's 14th birthday (20th for a child with a disability),
+    does care end at the birthday or at redetermination?
+  sources:
+  - kind: regulation
+    citation: 45 CFR 98.21(a)(1)(ii)(F) and (a)(5)
+    url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.21
+  - kind: manual
+    citation: DC Child Care Subsidy Program Policy Manual, sections 6.1 and 10.1, PDF pages 30 and 37
+    url: https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=30
+  readings:
+    regulation: A change in age does not end care between determinations, including in an extended eligibility period.
+    manual: Care ends immediately at age 14, or 20 for a child with a disability.
+  example: A child turns 14 before the family's extended redetermination. The model ends age eligibility at 14 under the
+    DC manual. Reading the federal rule to cover the extended period keeps the child eligible until redetermination.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/ccsp/eligibility/dc_ccsp_child_age_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11415
+  state: open
 - id: us-co:ptc-rebate-income-limit-boundary
   program: property-tax-relief
   years:
@@ -12534,7 +12561,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction.py
+    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction_agi_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13113
   state: unreviewed
@@ -21054,6 +21081,37 @@ candidates:
   note: PE-US applies no resource test to winter heating or summer cooling (ok_liheap_eligible.py,
     ok_liheap_cooling_eligible.py), and the heating comment records that the September 15, 2026 amendment removed
     both provisions. Verify agency practice while the rules were in force.
+- id: us-ok:tanf-maximum-reserve-boundary
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Is a TANF case eligible when its countable reserve is exactly $2,250?
+  sources:
+  - kind: regulation
+    citation: OAC 340:10-3-2(c) (2022 rule packet, PDF page 18)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=18
+  - kind: plan
+    citation: Oklahoma TANF State Plan, Resources (printed page 7)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8
+  - kind: form
+    citation: Oklahoma TANF State Plan, Attachment A, Appendix C-1, Schedule IX.C (July 2023, printed page 5)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=27
+  - kind: form
+    citation: OKDHS Appendix C-1, Schedule IX.C (July 2026, page 5)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5
+  readings:
+    statute: OAC 340:10-3-2(c) denies eligibility when resources exceed the maximum. Schedule IX.C allows exactly $2,250.
+    other: The state plan summary requires resources below $2,250, excluding equality.
+  example: A nine-person case with $2,250 in savings and no income qualifies for the $650 grant under Schedule IX.C.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ok/dhs/tanf/resources/limit.yaml
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/eligibility/ok_tanf_resources_eligible.py
+    prs: []
+  state: open
+  note: PolicyEngine applies the specific TANF reserve standard in Schedule IX.C from the July 2023 edition.
 - id: us-ok:snap-bbce-net-income-test
   program: snap
   years:
@@ -31194,6 +31252,75 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-ut:ccap-participation-tier-starts
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: What weekly hours start each Utah Child Care Assistance participation tier from October 2026?
+  sources:
+  - kind: manual
+    citation: Utah DWS Eligibility Policy Manual section 620-1, needs test
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+  - kind: guidance
+    citation: Utah DWS Table 5, October 2026, weekly and monthly participation ranges
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+  - kind: guidance
+    citation: Utah DWS Table 13, October 2026, weekly and monthly participation ranges
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_13_-_Special_Needs_CC_Monthly_Tiered_Participation_Maximum.htm
+  readings:
+    manual-weekly: Section 620-1 starts the higher weekly tiers at 15, 23, and 32 hours for all providers.
+    converted-monthly: Using the section 620-1 multiplier of 4.3 and Table 5 monthly starts, 15 and 23 weekly hours are 64.5 and 98.9 monthly hours, below 64.7 and 99.4. At 32 weekly hours, 137.6 is also below the 138.4 monthly start. Table 13's licensed-center monthly ranges overlap at 98.4 to 99.3 hours.
+    table-weekly: Table 5 starts tier 2 at 15.1 for FFN and commercial preschool and at 15 otherwise. Tier 3 starts at 23 for licensed centers and 23.1 otherwise. Tier 4 starts at 32. Table 13 starts the higher weekly tiers at 15, 23, and 32.
+  example: In October 2026 a two-year-old in home-based care at exactly 15 weekly hours has a $254 cap.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/participation_hours.yaml
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/rates/ut_ccap_market_rate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11498
+  state: unreviewed
+  note: Table 5 leaves exactly 15 and 23 weekly hours unassigned in some rows. Section 620-1 fills those gaps and Table 13 agrees. The model starts the tiers at 15, 23 and 32 hours for every provider.
+- id: us-ut:ccap-participation-unit-cost
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+  question: Does the participation limit use exact approved hours at the regulatory unit cost or the agency's published tier schedule?
+  sources:
+  - kind: regulation
+    citation: Utah Administrative Code R986-700-713(3), filing 57546, PDF page 67
+    url: https://rules.utah.gov/wp-content/uploads/b20251101.pdf#page=67
+  - kind: regulation
+    citation: 45 CFR 98.45(m)(3)(i)
+    url: https://www.ecfr.gov/current/title-45/section-98.45
+  - kind: guidance
+    citation: Utah CCDF State Plan FFY 2025-2027, sections 4.3.3 and 4.4.2, PDF pages 62 and 64
+    url: https://jobs.utah.gov/occ/ccdfplan.pdf#page=62
+  - kind: manual
+    citation: Utah DWS Eligibility Policy Manual section 620-1, Participation Maximum
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+  - kind: guidance
+    citation: Utah DWS Tables 5 and 13, monthly participation maximums
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+  - kind: guidance
+    citation: Utah DWS Table 7, October 2026, computer hourly rate
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_7_-_Child_Care_Computer_Hourly_Rate_per_Participation_Unit.htm
+  readings:
+    regulation: Multiply the actual approved monthly hours by the maximum monthly local market rate divided by 137.6.
+    published-tiers: Section 620-1 instructs the eligibility system to select the tier for the approved hours and multiply a fixed participation unit by an hourly rate. Tables 5 and 13 publish the monthly results. Table 7's October 2026 hourly amount also differs from the regulatory divisor.
+  example: At 20 approved weekly hours the October 2026 standard licensed-center cap for a three-year-old is $516 in Table 5. The regulation's formula gives 20 times 4.3 times $900 divided by 137.6, or $562.50 before dropping cents. Its hourly rate rounded to cents is $6.54 versus $5.19 in Table 7.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/rates/ut_ccap_market_rate.py
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/participation_maximum.yaml
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/special_needs_maximum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11498
+  state: unreviewed
+  note: The federal rule requires part-time and full-time rates instead of hourly payments unless the state demonstrates an exception. Utah's State Plan identifies the third limit as the part-time or full-time tier. The model uses the published tier amounts subject to the market and provider limits.
 - id: us-mn:mfip-dependent-care-deduction-order
   program: mfip
   years:
@@ -40082,6 +40209,58 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-wa:wccc-ffn-hourly-rate
+  program: wccc
+  years:
+    from: 2025
+    type: calendar
+  question: Which hourly rate applies per child for in-home or relative care from July 1, 2025?
+  sources:
+  - kind: statute
+    citation: Washington ESSB 5167, section 236(4)(b)(ii)(A), printed page 296
+    url: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5167-S.SL.pdf#page=297
+  - kind: regulation
+    citation: WAC 110-15-0240(1)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0240
+  - kind: guidance
+    citation: DCYF family, friend and neighbor rates effective July 1, 2025, page 1
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/FFN-Rate-July-2025.pdf#page=1
+  readings:
+    statute: The enacted budget funds an additional $0.50 per child-hour from July 1, 2025. DCYF publishes $4.50 per hour.
+    other: The regulation lists a maximum of $4.00 per child-hour beginning July 1, 2024.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/rates/in_home_relative.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11623
+  state: unreviewed
+- id: us-wa:wccc-family-home-preschool-age
+  program: wccc
+  years:
+    from: 2025
+    type: calendar
+  question: Which family-home rate covers a six-year-old outside school?
+  sources:
+  - kind: regulation
+    citation: WAC 110-15-0003, preschool age
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0003
+  - kind: regulation
+    citation: WAC 110-15-0205(2)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0205
+  - kind: guidance
+    citation: DCYF licensed family-home rates effective July 1, 2025, page 1
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/LFH-Base-Rates-July-2025.pdf#page=1
+  readings:
+    regulation: Preschool extends through age six outside kindergarten or elementary school.
+    other: The DCYF preschool heading ends at five and its school-age heading requires attendance, leaving an unenrolled six-year-old unclassified.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/payment/wa_wccc_family_home_age_group.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11623
+  state: unreviewed
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:

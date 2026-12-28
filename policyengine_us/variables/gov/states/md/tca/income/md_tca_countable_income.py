@@ -14,6 +14,7 @@ class md_tca_countable_income(Variable):
     reference = (
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.13.aspx",
         "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0904%20Deductions%20and%20Expenses%20rev%2011.22.1.doc",
+        "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0907%20Income%20Calculation%20of%20Ineligible%20Member%20rev%2011.22.doc",
     )
     documentation = "For TCA, child_support_expense represents verified payments to people outside the assistance unit."
 
@@ -21,7 +22,7 @@ class md_tca_countable_income(Variable):
         return add(
             spm_unit,
             period,
-            ["md_tca_countable_earned_income", "tanf_gross_unearned_income"],
+            ["md_tca_countable_earned_income", "md_tca_countable_unearned_income"],
         )
 
     def formula_2022_12_01(spm_unit, period, parameters):
@@ -33,11 +34,13 @@ class md_tca_countable_income(Variable):
 
 def net_countable_income(spm_unit, period, parameters, earnings, wage_rate):
     person = spm_unit.members
-    year = period.this_year
-    unearned = person("tanf_gross_unearned_income", period)
     support_paid = max_(person("child_support_expense", period), 0)
-    immigration_status = person("immigration_status", year)
+    immigration_status = person("immigration_status", period.this_year)
     undocumented = immigration_status == immigration_status.possible_values.UNDOCUMENTED
+    # An SSI recipient is outside the unit, and none of that person's income
+    # counts, not even a share (TCA Manual 907.2 B).
+    on_ssi = person("ssi", period) > 0
+    prorated = undocumented & ~on_ssi
     # COMAR 07.03.03.13 A(3): take the disregards of E(3) off an undocumented
     # member's own income, divide by the unit's size plus that member, and
     # multiply by the unit's size. Dropping fractions of a cent keeps later
@@ -45,14 +48,17 @@ def net_countable_income(spm_unit, period, parameters, earnings, wage_rate):
     own_earnings = members_countable_earnings(
         spm_unit, period, parameters, earnings, wage_rate
     )
-    own_income = undocumented * in_cents(own_earnings + unearned)
+    own_unearned = person("tanf_gross_unearned_income", period)
+    own_income = prorated * in_cents(own_earnings + own_unearned)
     after_support = max_(own_income - in_cents(support_paid), 0)
-    size = spm_unit("md_tca_assistance_unit_size", year)
+    size = spm_unit("md_tca_assistance_unit_size", period)
     counted = np.floor(spm_unit.sum(after_support) * size / (size + 1))
     not_counted = (spm_unit.sum(own_income) - counted) / 100
-    income = earnings + spm_unit.sum(unearned) - not_counted
+    unearned = spm_unit("md_tca_countable_unearned_income", period)
+    income = earnings + unearned - not_counted
     # Support that a unit member pays comes off the unit's income (E(3)(d)).
-    unit_support = spm_unit.sum(support_paid * ~undocumented)
+    in_unit = ~(undocumented | on_ssi)
+    unit_support = spm_unit.sum(support_paid * in_unit)
     return income - min_(unit_support, max_(income, 0))
 
 
