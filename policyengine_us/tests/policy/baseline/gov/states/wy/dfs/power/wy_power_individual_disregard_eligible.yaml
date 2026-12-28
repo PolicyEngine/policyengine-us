@@ -1,0 +1,224 @@
+# DFS §§906.B and 1101.F, Table II. Six months on each schedule.
+# Two people: 6 * (847 + 882) = 10,374. Three: 6 * (902 + 939) = 11,046.
+
+- name: An 18-year-old uses the entire family's available disregard.
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 0}
+      worker:
+        age: 18
+        employment_income_before_lsr: 6000
+        parent_1_id: 1
+        is_in_secondary_school: true
+    spm_units:
+      unit: {members: [adult, worker]}
+    households:
+      home: {members: [adult, worker], state_code: WY}
+  output:
+    # 500 is below 600.
+    wy_power: 10374
+
+- name: A parent already uses the full disregard.
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      worker:
+        age: 18
+        employment_income_before_lsr: 7200
+        parent_1_id: 1
+        is_in_secondary_school: true
+    spm_units:
+      unit: {members: [adult, worker]}
+    households:
+      home: {members: [adult, worker], state_code: WY}
+  output:
+    # 10,374 - 12 * (700 + 600 - 600).
+    wy_power: 1974
+
+- name: An 18-year-old uses the remaining 300.
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 3600}
+      worker:
+        age: 18
+        employment_income_before_lsr: 6000
+        parent_1_id: 1
+        is_in_secondary_school: true
+    spm_units:
+      unit: {members: [adult, worker]}
+    households:
+      home: {members: [adult, worker], state_code: WY}
+  output:
+    # 10,374 - 12 * (800 - 600).
+    wy_power: 7974
+
+- name: Unmarried parents retain separate wage limits.
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 12000}
+      worker:
+        age: 32
+        employment_income_before_lsr: 6000
+      child: {age: 1}
+    tax_units:
+      first: {members: [adult]}
+      second: {members: [worker, child]}
+    marital_units:
+      first: {members: [adult]}
+      second: {members: [worker]}
+      third: {members: [child]}
+    spm_units:
+      unit: {members: [adult, worker, child]}
+    households:
+      home: {members: [adult, worker, child], state_code: WY}
+  output:
+    # 11,046 - 12 * (1,500 - 600 - 500).
+    wy_power: 6246
+
+- name: A part-time student's counted wages use the disregard.
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 0}
+      worker:
+        age: 16
+        employment_income_before_lsr: 5760
+        parent_1_id: 1
+        is_in_secondary_school: true
+        is_full_time_student: false
+    spm_units:
+      unit: {members: [adult, worker]}
+    households:
+      home: {members: [adult, worker], state_code: WY}
+  output:
+    # 480 is below 600.
+    wy_power: 10374
+
+- name: Full-time wages stay exempt.
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      worker:
+        age: 16
+        employment_income_before_lsr: 7200
+        parent_1_id: 1
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      unit: {members: [adult, worker]}
+    households:
+      home: {members: [adult, worker], state_code: WY}
+  output:
+    # 10,374 - 12 * (700 - 600).
+    wy_power: 9174
+
+- name: A high school parent is named by her baby.
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 12000}
+      worker:
+        age: 18
+        employment_income_before_lsr: 7200
+        parent_1_id: 1
+        is_in_secondary_school: true
+        person_id: 2
+      child: {age: 1, parent_2_id: 2}
+    tax_units:
+      first: {members: [adult]}
+      second: {members: [worker, child]}
+    marital_units:
+      first: {members: [adult]}
+      second: {members: [worker]}
+      third: {members: [child]}
+    spm_units:
+      unit: {members: [adult, worker, child]}
+    households:
+      home: {members: [adult, worker, child], state_code: WY}
+  output:
+    # 11,046 - 12 * (1,600 - 1,200) with all three still included.
+    wy_power: 6246
+
+- name: Married parents pool their limit with one job.
+  period: 2026-10
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 18000}
+      worker:
+        age: 32
+        employment_income_before_lsr: 0
+      child: {age: 1}
+    spm_units:
+      unit: {members: [adult, worker, child]}
+    households:
+      home: {members: [adult, worker, child], state_code: WY}
+  output:
+    # 939 - (1,500 - 1,200).
+    wy_power: 639
+
+- name: A minor parent reports a child without a link from the baby.
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 12000}
+      worker:
+        age: 17
+        employment_income_before_lsr: 7200
+        parent_1_id: 1
+        is_in_secondary_school: true
+        own_children_in_household: 1
+      child: {age: 1}
+    tax_units:
+      first: {members: [adult]}
+      second: {members: [worker, child]}
+    marital_units:
+      first: {members: [adult]}
+      second: {members: [worker]}
+      third: {members: [child]}
+    spm_units:
+      unit: {members: [adult, worker, child]}
+    households:
+      home: {members: [adult, worker, child], state_code: WY}
+  output:
+    # 11,046 - 12 * (1,600 - 1,200) on the default schedule.
+    wy_power: 6246
+
+- name: A student's parent link leaves unrelated unmarried workers independent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      student: {age: 18, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 6000}
+      first: {age: 35, employment_income_before_lsr: 12000}
+      second: {age: 32, employment_income_before_lsr: 6000}
+      child: {age: 5}
+    tax_units:
+      one: {members: [parent, student]}
+      two: {members: [first, child]}
+      three: {members: [second]}
+    spm_units:
+      one: {members: [parent, student]}
+      two: {members: [first, second, child]}
+    households:
+      one: {members: [parent, student], state_code: WY}
+      two: {members: [first, second, child], state_code: WY}
+  output:
+    # Zero countable wages in the first home and 400 per month in the second.
+    wy_power: [10374, 6246]
+
+- name: An ordinary renter needs only ages and wages besides rent and state.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8400, rent: 9600}
+      child: {age: 7}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 10,374 - 12 * (700 - 600).
+    wy_power: 9174
