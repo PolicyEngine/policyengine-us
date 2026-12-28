@@ -17,6 +17,15 @@ def continued_repeat_claim(person, period):
     return began_last_year & repeat & (earlier_amount == 0)
 
 
+def continued_claim(person, period):
+    """Claims from last year with known payments or a waiting week this year."""
+    start = person("unemployment_insurance_benefit_year_start_day", period)
+    paid = person("unemployment_insurance_benefits_already_paid", period)
+    return continued_repeat_claim(person, period) | (
+        (start < 0) & ((start > -7) | (paid > 0))
+    )
+
+
 def reads_2026_amounts(person, period):
     """Whether a claim run for 2027 reads the amounts of December 31, 2026.
 
@@ -24,7 +33,8 @@ def reads_2026_amounts(person, period):
     """
     if period.start.year != 2027:
         return False
-    return continued_repeat_claim(person, period)
+    start = person("unemployment_insurance_benefit_year_start_day", period)
+    return continued_claim(person, period) | ((start >= 1) & (start < 3))
 
 
 def constant_step_amount(wages, parameters):
