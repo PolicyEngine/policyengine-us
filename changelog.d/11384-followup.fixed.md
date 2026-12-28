@@ -1,0 +1,1 @@
+Oklahoma TANF now counts a full-time student's wages when the student is the parent in a separate case. In 2026, a 17-year-old earning $600 a month at 15 hours a week with a one-year-old child, both claimed by the grandmother in another case, receives $0 instead of $2,460 a year.
