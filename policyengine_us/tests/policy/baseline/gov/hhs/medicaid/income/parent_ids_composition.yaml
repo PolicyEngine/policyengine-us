@@ -2273,3 +2273,139 @@
     medicaid_uses_non_filer_rules: [false, false, true]
     medicaid_household_size: [2, 2, 2]
     medicaid_household_income: [40_000, 40_000, 0]
+
+# Ohio Admin. Code 5160:1-4-01(C)(4), 42 CFR 435.603(f)(2)(ii) and (f)(3).
+# Each home reuses the same person ids. Only the absent-parent home supplies
+# is_parent explicitly. The other homes rely on their own reported counts.
+# Ohio rounds the standard and disregard separately (2026 standards sheet).
+# Two people: 12 x ($2,814 + $91) = $34,860. Three: 12 x ($3,552 + $114) = $43,992.
+# $39,000 + $4,992 is exactly the three-person limit. One cent more fails.
+- name: Ohio counts a uniquely reported second parent and both wages for an insured child
+  period: 2026
+  input:
+    people:
+      employer_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      employer_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      employer_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      absent_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000, is_parent: true}
+      absent_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0, is_parent: true}
+      absent_child: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 99, has_esi: true}
+      direct_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      direct_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      direct_child: {age: 3, person_id: 3, parent_1_id: 1, has_non_marketplace_direct_purchase_health_coverage_at_interview: true}
+      reverse_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      reverse_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      reverse_child: {age: 3, person_id: 3, parent_2_id: 1, has_esi: true}
+      both_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      both_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      both_child: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 2, has_esi: true}
+      below_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      below_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 4_991.99}
+      below_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      at_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      at_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 4_992}
+      at_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      above_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      above_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 4_992.01}
+      above_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      competing_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      competing_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      competing_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      competing_c: {age: 35, person_id: 4, own_children_in_household: 1}
+    tax_units:
+      employer_return: {members: [employer_a, employer_child], medicaid_expects_to_file: true}
+      employer_separate: {members: [employer_b], medicaid_expects_to_file: true}
+      absent_return: {members: [absent_a, absent_child], medicaid_expects_to_file: true}
+      absent_separate: {members: [absent_b], medicaid_expects_to_file: true}
+      direct_return: {members: [direct_a, direct_child], medicaid_expects_to_file: true}
+      direct_separate: {members: [direct_b], medicaid_expects_to_file: true}
+      reverse_return: {members: [reverse_a, reverse_child], medicaid_expects_to_file: true}
+      reverse_separate: {members: [reverse_b], medicaid_expects_to_file: true}
+      both_return: {members: [both_a, both_child], medicaid_expects_to_file: true}
+      both_separate: {members: [both_b], medicaid_expects_to_file: true}
+      below_return: {members: [below_a, below_child], medicaid_expects_to_file: true}
+      below_separate: {members: [below_b], medicaid_expects_to_file: true}
+      at_return: {members: [at_a, at_child], medicaid_expects_to_file: true}
+      at_separate: {members: [at_b], medicaid_expects_to_file: true}
+      above_return: {members: [above_a, above_child], medicaid_expects_to_file: true}
+      above_separate: {members: [above_b], medicaid_expects_to_file: true}
+      competing_return: {members: [competing_a, competing_child], medicaid_expects_to_file: true}
+      competing_separate: {members: [competing_b], medicaid_expects_to_file: true}
+      competing_third: {members: [competing_c]}
+    families:
+      employer: {members: [employer_a, employer_b, employer_child]}
+      absent: {members: [absent_a, absent_b, absent_child]}
+      direct: {members: [direct_a, direct_b, direct_child]}
+      reverse: {members: [reverse_a, reverse_b, reverse_child]}
+      both: {members: [both_a, both_b, both_child]}
+      below: {members: [below_a, below_b, below_child]}
+      at: {members: [at_a, at_b, at_child]}
+      above: {members: [above_a, above_b, above_child]}
+      competing: {members: [competing_a, competing_b, competing_child, competing_c]}
+    spm_units:
+      employer: {members: [employer_a, employer_b, employer_child]}
+      absent: {members: [absent_a, absent_b, absent_child]}
+      direct: {members: [direct_a, direct_b, direct_child]}
+      reverse: {members: [reverse_a, reverse_b, reverse_child]}
+      both: {members: [both_a, both_b, both_child]}
+      below: {members: [below_a, below_b, below_child]}
+      at: {members: [at_a, at_b, at_child]}
+      above: {members: [above_a, above_b, above_child]}
+      competing: {members: [competing_a, competing_b, competing_child, competing_c]}
+    households:
+      employer: {members: [employer_a, employer_b, employer_child], state_code: OH}
+      absent: {members: [absent_a, absent_b, absent_child], state_code: OH}
+      direct: {members: [direct_a, direct_b, direct_child], state_code: OH}
+      reverse: {members: [reverse_a, reverse_b, reverse_child], state_code: OH}
+      both: {members: [both_a, both_b, both_child], state_code: OH}
+      below: {members: [below_a, below_b, below_child], state_code: OH}
+      at: {members: [at_a, at_b, at_child], state_code: OH}
+      above: {members: [above_a, above_b, above_child], state_code: OH}
+      competing: {members: [competing_a, competing_b, competing_child, competing_c], state_code: OH}
+  output:
+    people:
+      employer_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: true
+      absent_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: false
+        medicaid_household_size: 2
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: false
+      direct_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: true
+      reverse_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: true
+      both_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: true
+      below_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 43_991.99
+        is_medicaid_eligible: true
+      at_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 43_992
+        is_medicaid_eligible: true
+      above_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 43_992.01
+        is_medicaid_eligible: false
+      competing_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: false
+        medicaid_household_size: 2
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: false
