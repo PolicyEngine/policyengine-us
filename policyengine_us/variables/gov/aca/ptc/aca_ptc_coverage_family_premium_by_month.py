@@ -27,11 +27,13 @@ def distribute_premium(annual, supplied, estimates, months_outside):
     prices = where(fixed, supplied, estimates)
     if (annual < 0).all():
         return prices
-    # A reported annual total already excludes months of family Medicaid.
-    paid = priced_month_share(prices, months_outside)
-    balance = max_(0, annual / paid - where(fixed, supplied, 0).sum(axis=0))
     weights = where(fixed, 0, estimates)
     weights = where(weights.sum(axis=0) > 0, weights, ~fixed)
+    # A reported annual total already excludes months of family Medicaid.
+    # Count even the equal-weight fallback months when they receive a price.
+    fixed_total = where(fixed, supplied, 0).sum(axis=0)
+    paid = priced_month_share(where(fixed, supplied, weights), months_outside)
+    balance = max_(0, annual / paid - fixed_total)
     total = weights.sum(axis=0)
     allocated = np.divide(
         weights * balance,
@@ -77,6 +79,9 @@ def marketplace_prices(tax_unit, year, parameters, months):
     plan = distribute_premium(
         annual_plan, monthly_plan, where(benchmarks > 0, estimates, 0), months_outside
     )
+    # A zero family benchmark gives no weight to an unquoted month.
+    # Enrollees outside the credit family can still pay a whole-policy price.
+    whole_policy = where((annual_plan < 0) & (monthly_plan < 0), estimates, plan)
     member = in_ptc_coverage_family(person, year)
     shared = tax_unit.filled_array(False)
     family_prices = plan
@@ -109,7 +114,7 @@ def marketplace_prices(tax_unit, year, parameters, months):
         annual_family, monthly_family, family_prices, months_outside
     )
     return (
-        plan,
+        whole_policy,
         family,
         shared,
         (annual_plan >= 0) | (monthly_plan >= 0),
