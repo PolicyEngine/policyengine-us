@@ -425,3 +425,284 @@
   output:
     # Rule 5.4 counts retirement and pension income: 24,000 / 12 + 12,000 / 12.
     ms_ccpp_countable_income: 3_000
+
+- name: Grandfather claims a child whose named parent files separately.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 2}
+      grandfather:
+        age: {2026: 56}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 36_000}
+        person_id: {2026: 2}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_2_id: {2026: 1}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        ms_ccpp_provider_type: {2026-11: CENTER}
+    tax_units:
+      separate:
+        members: [parent]
+      claimant:
+        members: [grandfather, child]
+    spm_units:
+      family:
+        members: [parent, grandfather, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 4_800}
+    households:
+      home:
+        members: [parent, grandfather, child]
+        state_code: {2026: MS}
+  output:
+    # Only the parent counts: $18,000 / 12 = $1,500.
+    ms_ccpp_countable_income: 1_500
+    # Counting grandfather would give a $54,000 x 6% / 12 = $270 copay,
+    # leaving ($400 - $270) x 12 = $1,560 annualized.
+    # Family of three below the $28,000 first paid row. Care costs
+    # $4,800 / 12 = $400 below the cap, less $0 copay = $4,800 annualized.
+    ms_ccpp: 400
+
+- name: Grandfather claims a child with no parent IDs.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      grandfather:
+        age: {2026: 56}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 36_000}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        ms_ccpp_provider_type: {2026-11: CENTER}
+    tax_units:
+      separate:
+        members: [parent]
+      claimant:
+        members: [grandfather, child]
+    spm_units:
+      family:
+        members: [parent, grandfather, child]
+    households:
+      home:
+        members: [parent, grandfather, child]
+        state_code: {2026: MS}
+  output:
+    # No resident parent identified: ($18,000 + $36,000) / 12 = $4,500.
+    ms_ccpp_countable_income: 4_500
+
+- name: Grandfather claims a child whose parent ID resolves outside the home.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 2}
+      grandfather:
+        age: {2026: 56}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 36_000}
+        person_id: {2026: 2}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_2_id: {2026: 99}
+        childcare_hours_per_day: {2026: 8}
+        childcare_hours_per_week: {2026: 40}
+        ms_ccpp_provider_type: {2026-11: CENTER}
+    tax_units:
+      separate:
+        members: [parent]
+      claimant:
+        members: [grandfather, child]
+    spm_units:
+      family:
+        members: [parent, grandfather, child]
+    households:
+      home:
+        members: [parent, grandfather, child]
+        state_code: {2026: MS}
+  output:
+    # No resident parent identified: ($18,000 + $36,000) / 12 = $4,500.
+    ms_ccpp_countable_income: 4_500
+
+- name: A child explicitly heading a separate return receives a survivor annuity.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 46}
+        employment_income: {2026: 24_000}
+        tax_unit_role_input: {2026: HEAD}
+      child:
+        age: {2026: 10}
+        military_retirement_pay_survivors: {2026: 24_000}
+        tax_unit_role_input: {2026: HEAD}
+    tax_units:
+      adult:
+        members: [parent]
+      separate:
+        members: [child]
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: MS}
+  output:
+    # Exclude the child's annuity: $24,000 wages / 12 = $2,000.
+    ms_ccpp_countable_income: 2_000
+
+- name: A disabled 18-year-old heads a separate return by default.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 46}
+        employment_income: {2026: 24_000}
+      child:
+        age: {2026: 18}
+        military_retirement_pay_survivors: {2026: 24_000}
+        is_disabled: {2026: true}
+    tax_units:
+      adult:
+        members: [parent]
+      separate:
+        members: [child]
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: MS}
+  output:
+    # Exclude the child's annuity: $24,000 wages / 12 = $2,000.
+    ms_ccpp_countable_income: 2_000
+
+- name: The named father's wife receives retired pay on their joint return.
+  period: 2026-11
+  input:
+    people:
+      father:
+        age: {2026: 50}
+        person_id: {2026: 1}
+        employment_income: {2026: 18_000}
+      wife:
+        age: {2026: 48}
+        person_id: {2026: 2}
+        military_retirement_pay: {2026: 36_000}
+      child:
+        age: {2026: 3}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      joint:
+        members: [father, wife, child]
+    spm_units:
+      family:
+        members: [father, wife, child]
+    households:
+      home:
+        members: [father, wife, child]
+        state_code: {2026: MS}
+  output:
+    # Wages plus spouse pay: ($18,000 + $36,000) / 12 = $4,500.
+    ms_ccpp_countable_income: 4_500
+
+- name: A grandfather claims a teen mother and her baby.
+  period: 2026-11
+  input:
+    people:
+      grandfather:
+        age: {2026: 56}
+        person_id: {2026: 1}
+        military_retirement_pay: {2026: 36_000}
+      mother:
+        age: {2026: 16}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+      baby:
+        age: {2026: 0}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      claimant:
+        members: [grandfather, mother, baby]
+    spm_units:
+      family:
+        members: [grandfather, mother, baby]
+    households:
+      home:
+        members: [grandfather, mother, baby]
+        state_code: {2026: MS}
+  output:
+    # Only the mother is the baby's parent: $0 + $0 of grandfather's $36,000 = $0.
+    ms_ccpp_countable_income: 0
+
+- name: A parent link in one family leaves an unrelated grandfather's fallback intact.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 27}
+        person_id: {2026: 1}
+      grandfather:
+        age: {2026: 56}
+        person_id: {2026: 2}
+        military_retirement_pay: {2026: 36_000}
+      child:
+        age: {2026: 3}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+      other_grandfather:
+        age: {2026: 56}
+        military_retirement_pay: {2026: 36_000}
+      other_child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      separate:
+        members: [parent]
+      claimant:
+        members: [grandfather, child]
+      other_claimant:
+        members: [other_grandfather, other_child]
+    spm_units:
+      linked:
+        members: [parent, grandfather, child]
+      unlinked:
+        members: [other_grandfather, other_child]
+    households:
+      home:
+        members: [parent, grandfather, child]
+        state_code: {2026: MS}
+      other_home:
+        members: [other_grandfather, other_child]
+        state_code: {2026: MS}
+  output:
+    # Named parent has $0. The other claimant counts: $36,000 / 12 = $3,000.
+    ms_ccpp_countable_income: [0, 3_000]
