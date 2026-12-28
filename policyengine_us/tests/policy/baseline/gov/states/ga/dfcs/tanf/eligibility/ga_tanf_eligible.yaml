@@ -167,3 +167,26 @@
     ga_tanf_assistance_unit_size: 0
     ga_tanf_resources_eligible: true
     ga_tanf_eligible: false
+
+- name: The only child is a full-time student who turns 19 in March.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      student:
+        age: 18
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        monthly_age: {"2026-02": 18, "2026-03": 19, "2026-04": 19}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: GA}
+  output:
+    # PAMMS 1305 and 1347: 18 < 19 in February. From March, 19 < 19
+    # is false, leaving zero eligible children.
+    ga_tanf_child_age_eligible:
+      2026-02: [false, true]
+      2026-03: [false, false]
+    ga_tanf_eligible: {"2026-02": true, "2026-03": false, "2026-04": false}
