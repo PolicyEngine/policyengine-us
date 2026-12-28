@@ -252,7 +252,8 @@ def minor_parent_family(person, period, parameters):
     """Return the parents and all members of a minor parent's own family.
 
     The family is the parents of the minor's child in care and those parents'
-    children.
+    children, except a child who lives with another parent outside this
+    application (Employees' Manual 13-G, pages 55 and 56).
     """
     year = period.this_year
     minors_child_in_care = (
@@ -261,7 +262,8 @@ def minor_parent_family(person, period, parameters):
         & is_child_of(person, year, is_minor(person, period, parameters))
     )
     is_parent = child_count(person, year, minors_child_in_care) > 0
-    return is_parent, is_parent | is_child_of(person, year, is_parent)
+    child = is_child_of(person, year, is_parent) & ~is_child_of(person, year, ~is_parent)
+    return is_parent, is_parent | child
 
 
 def is_in_adults_family(person, period, parameters):
