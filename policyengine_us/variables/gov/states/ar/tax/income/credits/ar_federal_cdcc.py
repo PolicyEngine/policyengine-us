@@ -40,7 +40,7 @@ class ar_federal_cdcc(Variable):
         capped_expenses = min_(expenses, p.max * count_eligible)
         # AR2441 lines 4-6: cap at the lower of head and spouse earnings.
         relevant_expenses = min_(
-            capped_expenses, tax_unit("min_head_spouse_earned", period)
+            capped_expenses, tax_unit("cdcc_credit_earned_income_limit", period)
         )
         # AR2441 lines 7-8: the rate phases from 35 to 20 percent of the
         # smallest amount as adjusted gross income rises; the 2013-law
