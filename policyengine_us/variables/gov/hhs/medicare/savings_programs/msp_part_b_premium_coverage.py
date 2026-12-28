@@ -19,9 +19,9 @@ class msp_part_b_premium_coverage(Variable):
     documentation = """
     Annual standard Part B premium amount paid on the enrollee's behalf through a
     Medicare Savings Program. Other aged or disabled Medicaid excludes QI,
-    but leaves QMB and SLMB intact. Preserve coverage where a higher state
-    limit covers the federal QI band. This does not model the raised limits
-    in Connecticut, Maine, Indiana or DC, or Illinois's own SMIB program.
+    but leaves QMB and SLMB intact. Retain QI-band premium coverage for
+    Connecticut, Maine, Massachusetts and New York pending modeling of
+    higher limits, and for Illinois pending clarification of SMIB coverage.
 
     The coverage amount is capped at the standard Part B premium. Any IRMAA amount
     above the standard premium remains the enrollee's responsibility.
@@ -30,7 +30,7 @@ class msp_part_b_premium_coverage(Variable):
     def formula(person, period, parameters):
         return person("msp_part_b_premium_coverage_before_medicaid", period)
 
-    def formula_1998_01_01(person, period, parameters):
+    def formula_2024_01_01(person, period, parameters):
         state = person.household("state_code_str", period)
         income = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
         buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in

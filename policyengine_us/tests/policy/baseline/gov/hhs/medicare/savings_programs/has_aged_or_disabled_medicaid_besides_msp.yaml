@@ -4,10 +4,9 @@
 # Spenddown limits are $425 x 12 in PA and $317 x 12 in GA.
 # CMS manual Appendix 1.D lists GA for all groups and PA for cash/MSPs.
 
-# Isolate the start from state eligibility and premium tables that begin later.
-# With a supplied $100 monthly premium, 12 x 100 = 1,200 before QI begins.
-- name: The other Medicaid exclusion does not apply before 1998
-  period: 1997
+# Test the policy date with a supplied monthly premium of $100.
+- name: The other Medicaid exclusion does not apply before 2024
+  period: 2023
   input:
     state_code: PA
     medicare_enrolled: true
@@ -19,9 +18,9 @@
   output:
     msp_part_b_premium_coverage: 1_200
 
-- name: Other Medicaid excludes QI from 1998
+- name: Other Medicaid excludes QI from 2024
   # Supplied monthly countable income of 1,250 is 125% of 1,000.
-  period: 1998
+  period: 2024
   input:
     state_code: PA
     medicare_enrolled: true

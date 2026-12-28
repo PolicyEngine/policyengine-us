@@ -10,15 +10,15 @@ from policyengine_us import Simulation
 
 
 def test_buy_in_start():
-    # The model's SSI and medically needy state tables start after 1998.
+    # CMS Appendix 1.D, footnote 54 dates the list to January 1, 2024.
     path = (
         Path(__file__).resolve().parents[2]
         / "parameters/gov/hhs/medicare/part_b/buy_in/covers_all_medicaid_groups.yaml"
     )
     states = load_parameter_file(str(path), "covers_all_medicaid_groups")
     for code, rule in states.children.items():
-        assert not rule("1997-12-31")
-        assert rule("1998-01-01") == (
+        assert not rule("2023-12-31")
+        assert rule("2024-01-01") == (
             code
             in "AL AK AZ AR CA CO DE DC FL GA HI IN IA KS MD MI MS NV NJ NM NC OH OR SC UT VA WA WY GU MP VI".split()
         )
@@ -26,9 +26,9 @@ def test_buy_in_start():
 
 def test_msp_category_matches_standard_premium_coverage():
     # One batch exercises state indexing, including the AK and HI guidelines.
-    # Omit the four states with provisional higher-limit treatment.
+    # Omit the five states that retain coverage in the QI band.
     states = (
-        "AL AK AZ AR CA CO DE DC FL GA HI ID IL IN IA KS KY LA MD MI MN MS MO "
+        "AL AK AZ AR CA CO DE DC FL GA HI ID IN IA KS KY LA MD MI MN MS MO "
         "MT NE NV NH NJ NM NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY"
     ).split()
     year = "2026"

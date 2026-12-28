@@ -1,8 +1,8 @@
-description: States set a QMB or SLMB income limit above the federal QI band as follows.
+description: States retain premium coverage in the federal QI band because of higher QMB or SLMB limits or unresolved state buy-in coverage.
 metadata:
   unit: bool
   period: year
-  label: State QMB or SLMB limit covers the federal QI band
+  label: State preserves premium coverage in the federal QI band
   breakdown:
     - state_code
   reference:
@@ -37,7 +37,7 @@ HI:
 ID:
   0000-01-01: false
 IL:
-  0000-01-01: false
+  0000-01-01: true
 IN:
   0000-01-01: false
 IA:
