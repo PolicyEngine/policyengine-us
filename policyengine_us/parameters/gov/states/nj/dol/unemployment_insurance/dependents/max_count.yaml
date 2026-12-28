@@ -1,0 +1,17 @@
+description: New Jersey counts up to this many dependents for the dependency allowance under the Unemployment Insurance program.
+
+values:
+  # N.J.S.A. 43:21-3(c)(2)(A): 7% for the first dependent and 4% each for the
+  # next two "(up to a maximum of three dependents)", for benefit years
+  # commencing after September 30, 1984.
+  1984-10-01: 3
+
+metadata:
+  unit: person
+  period: year
+  label: New Jersey UI maximum dependents
+  reference:
+    - title: N.J.S.A. 43:21-3(c)(2)(A)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm
+    - title: NJDOL Division of Unemployment Insurance, Dependency Benefits
+      href: https://www.nj.gov/labor/myunemployment/before/about/howtoapply/dependencybenefits.shtml

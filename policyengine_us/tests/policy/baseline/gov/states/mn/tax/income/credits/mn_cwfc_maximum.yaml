@@ -1,0 +1,25 @@
+- name: Case 1, the combined amount adds the working family credit and the child tax credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        mn_cwfc_wfc_amount: 379.20
+        mn_cwfc_ctc_amount: 3_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MN
+  output:
+    # Schedule M1CWFC line 9: line 6 (379.20) plus line 8 (3,500).
+    mn_cwfc_maximum: 3_879.20

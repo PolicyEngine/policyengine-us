@@ -1,6 +1,7 @@
 - name: Eligible 4-person tax unit gets $100 for AZ increased excise credit
   period: 2023
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: True
     tax_unit_size: 4
   output:
@@ -9,6 +10,7 @@
 - name: Eligible 3-person tax unit gets $75 for AZ increased excise credit
   period: 2023
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: True
     tax_unit_size: 3
   output:
@@ -17,6 +19,7 @@
 - name: Eligible 2-person tax unit gets $50 for AZ increased excise credit
   period: 2023
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: True
     tax_unit_size: 2
   output:
@@ -25,6 +28,7 @@
 - name: Eligible 1-person tax unit gets $25 for AZ increased excise credit
   period: 2023
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: True
     tax_unit_size: 1
   output:
@@ -33,6 +37,7 @@
 - name: Ineligible 4-person tax unit gets $0 for AZ increased excise credit
   period: 2023
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: False
     tax_unit_size: 4
   output:
@@ -41,6 +46,7 @@
 - name: Ineligible 3-person tax unit gets $0 for AZ increased excise credit
   period: 2023
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: False
     tax_unit_size: 3
   output:
@@ -49,6 +55,7 @@
 - name: Ineligible 2-person tax unit gets $0 for AZ increased excise credit
   period: 2023
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: False
     tax_unit_size: 2
   output:
@@ -57,6 +64,7 @@
 - name: Ineligible 1-person tax unit gets $0 for AZ increased excise credit
   period: 2023
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: False
     tax_unit_size: 1
   output:
@@ -65,6 +73,7 @@
 - name: Eligible 5-person tax unit gets $100 for AZ increased excise credit
   period: 2023
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: True
     tax_unit_size: 5
   output:
@@ -82,6 +91,7 @@
 - name: 2025 - Single person eligible
   period: 2025
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: true
     tax_unit_size: 1
   output:
@@ -91,6 +101,7 @@
 - name: 2025 - Family of 4 at max
   period: 2025
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: true
     tax_unit_size: 4
   output:
@@ -100,6 +111,7 @@
 - name: 2025 - Large family capped at max
   period: 2025
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: true
     tax_unit_size: 6
   output:
@@ -109,6 +121,7 @@
 - name: 2025 - Not eligible gets zero
   period: 2025
   input:
+    state_code: AZ
     az_increased_excise_tax_credit_eligible: false
     tax_unit_size: 4
   output:

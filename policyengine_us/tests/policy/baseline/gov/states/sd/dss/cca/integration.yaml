@@ -119,6 +119,7 @@
       person2:
         age: 0.5  # infant
         is_disabled: true
+        sd_cca_special_needs_rate_approved: true
         sd_cca_provider_type: FAMILY_DAY_CARE
         childcare_hours_per_week: 40
     spm_units:
