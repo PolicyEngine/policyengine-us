@@ -4217,7 +4217,8 @@ def _normalize_household_states(people, households, default_period, axes=None):
     updated_households = {hh_name: dict(hh) for hh_name, hh in households.items()}
 
     # In a year for which only some homes give a state, Core stores the default,
-    # California, for the others. Record which homes gave one.
+    # California, for the others. Record which homes gave one, over any default
+    # that a caller stored for the record itself.
     given = {
         hh_name: (states.keys() | names.keys() | fips.keys() | swept_dates) - {None}
         for _, hh_name, _, states, names, fips, swept_dates in rows
@@ -4226,10 +4227,9 @@ def _normalize_household_states(people, households, default_period, axes=None):
     some_blank = any(home_dates != dates for home_dates in given.values())
     if some_blank:
         for hh_name, home_dates in given.items():
-            updated_households[hh_name].setdefault(
-                "state_was_entered",
-                {date: date in home_dates for date in sorted(dates)},
-            )
+            updated_households[hh_name]["state_was_entered"] = {
+                date: date in home_dates for date in sorted(dates)
+            }
 
     if not code_periods:
         return updated_households if some_blank else None

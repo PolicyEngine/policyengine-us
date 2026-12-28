@@ -543,7 +543,7 @@ def test_only_the_own_households_last_state_decides(entry, year):
     names = STATE_ENTRIES[entry]
     period, previous = str(year), str(year - 1)
 
-    def owed(last_states):
+    def owed(last_states, **stored):
         situation = {"people": {}, "households": {}}
         for i, last_state in enumerate(last_states):
             situation["people"][f"worker_{i}"] = {
@@ -558,6 +558,7 @@ def test_only_the_own_households_last_state_decides(entry, year):
             situation["households"][f"home_{i}"] = {
                 "members": [f"worker_{i}"],
                 entry: state,
+                **stored,
             }
         sim = Simulation(tax_benefit_system=SYSTEM, situation=situation)
         return sim.calculate(CONTRIBUTION, period).tolist()
@@ -568,3 +569,7 @@ def test_only_the_own_households_last_state_decides(entry, year):
         assert owed(batch) == pytest.approx(
             [OWED_BY_LAST_STATE[home] for home in batch], abs=TOLERANCE
         ), batch
+    # A caller that stores every blank entry's default for this year stores true
+    # for the record of who entered a state. Last year's record still holds.
+    stored = {"state_was_entered": {period: True}}
+    assert owed([None, "HI", "CA"], **stored) == pytest.approx([3, 3, 0], abs=TOLERANCE)
