@@ -2035,8 +2035,8 @@
 
 # 8 USC § 1613(b)(2)(C) exempts the child of the person who served, not a
 # brother or sister. Two people who name the same parent are siblings. Someone
-# less than 12 years older needs a link to count as the parent of a child who
-# names one parent.
+# less than 12 years older needs a link, or an entered marriage to the parent whom
+# the child names, to count for a child who names one parent.
 
 - name: A shared absent parent or a count gives no exemption
   period: 2026-01
