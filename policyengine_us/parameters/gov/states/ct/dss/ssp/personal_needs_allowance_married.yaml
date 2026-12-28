@@ -1,6 +1,7 @@
 description: Connecticut provides this amount as the personal needs allowance for a married person living in the community under the State Supplement to the Aged, Blind or Disabled program.
 
 values:
+  2004-01-01: 165.10
   2022-07-01: 181.65
   2025-10-01: 198.55
 
@@ -9,6 +10,8 @@ metadata:
   period: month
   label: Connecticut SSP community married personal needs allowance
   reference:
+    - title: Connecticut DSS Uniform Policy Manual 4520.15 B, Non-Rated Housing (January 2004)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm4--treatment-of-assets-standards-and-assistance/4520_15.doc
     - title: DSS Program Standards Chart (October 2025)
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart.pdf
     - title: DSS Program Standards Chart (July 2022)
