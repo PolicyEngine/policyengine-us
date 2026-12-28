@@ -1,17 +1,15 @@
-description: States retain premium coverage in the federal QI band because of higher QMB or SLMB limits or unresolved state buy-in coverage.
+description: States retain premium coverage in the QI band because of unresolved state buy-in coverage.
 metadata:
   unit: bool
   period: year
-  label: State preserves premium coverage in the federal QI band
+  label: State preserves premium coverage in the QI band
   breakdown:
     - state_code
   reference:
-    - title: Connecticut General Statutes, section 17b-256f
-      href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-256f
     - title: "National Council on Aging, Medicare Savings Programs Eligibility and Coverage (2026), State Eligibility Information #page 4-6"
       href: https://assets.ncoa.org/ffacfe7d-10b6-0083-2632-604077fd4eca/cfc85c3a-1175-4f2a-9f92-2d2631401f9e/2026_MSP_Coverage_and_Eligibility_FINAL_01-28-26.pdf#page=4
-# Preserve current premium coverage until the state limits are modeled.
-# This proxy does not date each state's increase.
+# Illinois keeps its premium coverage until its SMIB coverage is clarified. The
+# higher limits of other states stand in state_fpl_limit.
 AL:
   0000-01-01: false
 AK:
@@ -25,7 +23,7 @@ CA:
 CO:
   0000-01-01: false
 CT:
-  0000-01-01: true
+  0000-01-01: false
 DE:
   0000-01-01: false
 FL:
@@ -49,11 +47,11 @@ KY:
 LA:
   0000-01-01: false
 ME:
-  0000-01-01: true
+  0000-01-01: false
 MD:
   0000-01-01: false
 MA:
-  0000-01-01: true
+  0000-01-01: false
 MI:
   0000-01-01: false
 MN:
@@ -75,7 +73,7 @@ NJ:
 NM:
   0000-01-01: false
 NY:
-  0000-01-01: true
+  0000-01-01: false
 NC:
   0000-01-01: false
 ND:
