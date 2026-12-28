@@ -78,3 +78,199 @@
     state_code: OH
   output:
     oh_owf_income_eligible: true
+
+- name: Countable income equal to the payment standard is ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 1_251
+        tanf_gross_unearned_income: 61
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 40.50
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # ($1,251 - $250) x 50% - $40.50 + $61 = $521, which is not below $521.
+    oh_owf_countable_income: 521
+    oh_owf_income_eligible: false
+    oh_owf: 0
+
+- name: Countable income one cent below the payment standard is eligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 1_251
+        tanf_gross_unearned_income: 61
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 40.51
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # ($1,251 - $250) x 50% - $40.51 + $61 = $520.99. $521 - $520.99 = $0.01.
+    oh_owf_countable_income: 520.99
+    oh_owf_income_eligible: true
+    oh_owf: 0.01
+
+- name: Countable income one cent above the payment standard is ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: 1_251
+        tanf_gross_unearned_income: 61
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 40.49
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # ($1,251 - $250) x 50% - $40.49 + $61 = $521.01, which is over $521.
+    oh_owf_countable_income: 521.01
+    oh_owf_income_eligible: false
+    oh_owf: 0
+
+- name: Float error just below the payment standard does not make a family eligible.
+  period: 2026-01
+  input:
+    state_code: OH
+    is_tanf_enrolled: true
+    oh_owf_payment_standard: 521
+    oh_owf_countable_income: 520.99994
+  output:
+    # In whole cents, $521 is not below $521.
+    oh_owf_income_eligible: false
+
+- name: Two sources of earnings that reach the payment standard exactly are not eligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 15_501.72
+        self_employment_income_before_lsr: 2.28
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $1,291.81 + $0.19 = $1,292, stored as 1,291.99988.
+    # ($1,292 - $250) x 50% = $521, which equals the standard.
+    oh_owf_countable_income: 521
+    oh_owf_income_eligible: false
+    oh_owf: 0
+
+- name: Two sources of unearned income that reach the payment standard exactly are not eligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        social_security_retirement: 6_250.80
+        rental_income: 1.20
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $520.90 + $0.10 = $521, stored as 520.99994. In whole cents it equals the standard.
+    oh_owf_countable_income: 521
+    oh_owf_income_eligible: false
+    oh_owf: 0
+
+- name: Three sources of earnings with care that reach the payment standard exactly are not eligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 33_392.08
+        self_employment_income_before_lsr: 1_895.19
+        sstb_self_employment_income_before_lsr: 712.73
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 854
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $33,392.08 + $1,895.19 + $712.73 = $36,000, or $3,000 a month.
+    # ($3,000 - $250) x 50% - $854 = $521, which equals the standard.
+    oh_owf_countable_income: 521
+    oh_owf_income_eligible: false
+    oh_owf: 0
+
+- name: Three sources of earnings with ten dollars more care leave a ten-dollar grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 33_392.08
+        self_employment_income_before_lsr: 1_895.19
+        sstb_self_employment_income_before_lsr: 712.73
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        oh_owf_verified_private_child_care: 864
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $33,392.08 + $1,895.19 + $712.73 = $36,000, or $3,000 a month.
+    # ($3,000 - $250) x 50% - $864 = $511. $521 - $511 = $10.
+    oh_owf_countable_income: 511
+    oh_owf_income_eligible: true
+    oh_owf: 10

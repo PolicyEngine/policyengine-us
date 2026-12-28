@@ -15,7 +15,7 @@ class ks_ccap_is_caretaker(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        adult_filer = (person("age", year) >= 18) & person(
+        adult_filer = (person("age_in_month", period) >= 18) & person(
             "is_tax_unit_head_or_spouse", year
         )
         return person("is_parent", year) | adult_filer

@@ -1,6 +1,7 @@
 # Kansas CCAP integration tests.
-# Fee-sensitive cases use the May 2026 Appendix F-1 schedule and the
-# C-18 provider rates effective October 1, 2024. The income limit and family share are derived from the 2026
+# Tested at 2026-05 so the Appendix F-1 income-limit and family-share schedule
+# (effective May 1, 2026) and the C-18 provider rates (effective 10-1-2024)
+# both apply. The income limit and family share are derived from the 2026
 # federal poverty guideline and the FFY2026 (2025-10-01) state median income,
 # the figures DCF used to build the published F-1 dollars, so at 2026 the
 # computed values match the published schedule exactly.
@@ -52,7 +53,7 @@
     ks_ccap: {2026-05: 690}
 
 - name: Case 2, low-income family of 2 owes no family share.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -64,7 +65,7 @@
         age: 0  # 0 months -> center Infant
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 6_000  # $500/month
     tax_units:
@@ -80,13 +81,13 @@
         state_code: KS
         county: FINNEY_COUNTY_KS  # Group 3
   output:
-    ks_ccap_eligible: true
+    ks_ccap_eligible: {2026-05: true}
     # Center Group 3 Infant = $6.28/hr; max rate = 6.28 * 173.3333 = $1,088.53.
     # Per-child = min($500 expense, $1,088.53) = $500.
     # FSD (size 2, $1,000/mo below 100% FPL) = $0.
     # Benefit = max($500 - $0, 0) = $500, capped at $500 expenses.
-    ks_ccap_family_share: 0
-    ks_ccap: 500
+    ks_ccap_family_share: {2026-05: 0}
+    ks_ccap: {2026-05: 500}
 
 - name: Case 3, family of 3 with center preschooler in Group 2.
   period: 2026
@@ -215,7 +216,7 @@
     ks_ccap: {2026-05: 320.55}
 
 - name: Case 6, TANF-enrolled family eligible despite high income and no work hours.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -227,7 +228,7 @@
         age: 1  # 12 months -> center Toddler
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 12_000  # $1,000/month
     tax_units:
@@ -236,7 +237,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        is_tanf_enrolled: true
+        is_tanf_enrolled: {2026-05: true}
         spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
@@ -245,16 +246,16 @@
         county: FINNEY_COUNTY_KS  # Group 3
   output:
     # TANF bypass grants income and activity eligibility.
-    ks_ccap_income_eligible: true
-    ks_ccap_activity_eligible: true
-    ks_ccap_eligible: true
+    ks_ccap_income_eligible: {2026-05: true}
+    ks_ccap_activity_eligible: {2026-05: true}
+    ks_ccap_eligible: {2026-05: true}
     # Center Group 3 Toddler = $5.26/hr; max rate = $911.73.
     # Per-child = min($1,000 expense, $911.73) = $911.73.
     # KEESM 7541 assesses the family share only for Income Eligible (Non-TANF)
     # clients, so a TANF-enrolled family owes $0.
     # Benefit = max($911.73 - $0, 0) = $911.73.
-    ks_ccap_family_share: 0
-    ks_ccap: 911.73
+    ks_ccap_family_share: {2026-05: 0}
+    ks_ccap: {2026-05: 911.73}
 
 - name: Case 7, disabled child with the enhanced special-care rate.
   period: 2026
@@ -296,7 +297,7 @@
     ks_ccap: {2026-05: 1_212.27}
 
 - name: Case 8, income-ineligible family gets zero benefit.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -308,7 +309,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 12_000
     tax_units:
@@ -325,12 +326,12 @@
         county: FINNEY_COUNTY_KS
   output:
     # $7,000/month > $5,439 size-2 limit -> ineligible.
-    ks_ccap_income_eligible: false
-    ks_ccap_eligible: false
-    ks_ccap: 0
+    ks_ccap_income_eligible: {2026-05: false}
+    ks_ccap_eligible: {2026-05: false}
+    ks_ccap: {2026-05: 0}
 
 - name: Case 9, non-Kansas family gets zero benefit.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -342,7 +343,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 9_000
     tax_units:
@@ -358,8 +359,8 @@
         # Missouri household: defined_for = StateCode.KS zeroes the benefit.
         state_code: MO
   output:
-    ks_ccap_eligible: false
-    ks_ccap: 0
+    ks_ccap_eligible: {2026-05: false}
+    ks_ccap: {2026-05: 0}
 
 # Cases 10-11 are a non-TANF vs TANF contrast pair on the SAME family, isolating
 # the KEESM 7541 family-share waiver: the deduction is assessed only for Income
@@ -408,7 +409,7 @@
     ks_ccap: {2026-05: 911}
 
 - name: Case 11, same family TANF-enrolled owes no family share.
-  period: 2026-01
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -424,7 +425,7 @@
         age: 0  # 0 months -> center Infant
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 12_000  # $1,000/month
     tax_units:
@@ -433,7 +434,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        is_tanf_enrolled: true
+        is_tanf_enrolled: {2026-05: true}
         spm_unit_pre_subsidy_childcare_expenses: 12_000
     households:
       household:
@@ -441,12 +442,12 @@
         state_code: KS
         county: JOHNSON_COUNTY_KS  # Group 1
   output:
-    ks_ccap_eligible: true
+    ks_ccap_eligible: {2026-05: true}
     # Same reimbursement ($1,000), but KEESM 7541 waives the family share for
     # TANF-enrolled families, so the deduction is $0.
     # Benefit = max($1,000 - $0, 0) = $1,000.
-    ks_ccap_family_share: 0
-    ks_ccap: 1_000
+    ks_ccap_family_share: {2026-05: 0}
+    ks_ccap: {2026-05: 1_000}
 
 # Edge case: in-home relative provider (the one provider type not exercised by
 # the cases above). Flat $2.42/hr statewide; the 215-hour relative cap does not
@@ -593,20 +594,24 @@
     ks_ccap_family_share: {2026-05: 182}
     ks_ccap: {2026-05: 568}
 
-- name: Case 14, an established business loss fails the activity test.
-  period: 2026-01
+# Edge case: negative income (self-employment loss) end-to-end. The family stays
+# income eligible, the family share floors at $0, and the benefit is not
+# inflated by the negative income.
+- name: Case 14, negative income does not inflate the benefit end-to-end.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
         self_employment_income_before_lsr: -60_000  # -$5,000/month loss
+        ks_ccap_new_self_employment_approved: {2026-05: true}
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 1  # center Toddler Group 3 = $5.26/hr
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: CENTER
+        ks_ccap_provider_type: {2026-01: CENTER, 2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 9_000  # $750/month
     tax_units:
@@ -623,9 +628,13 @@
         state_code: KS
         county: FINNEY_COUNTY_KS  # Group 3
   output:
-    ks_ccap_income_eligible: true
+    ks_ccap_income_eligible: {2026-01: true, 2026-05: true}
     # max(-$60,000, $0) / (40 x 52) = $0 per hour, below $7.25.
-    ks_ccap_activity_eligible: false
-    ks_ccap_eligible: false
-    ks_ccap_family_share: 0
-    ks_ccap: 0
+    # Only May has DCF approval to waive the wage floor.
+    ks_ccap_activity_eligible: {2026-01: false, 2026-05: true}
+    ks_ccap_eligible: {2026-01: false, 2026-05: true}
+    # FSD floors at $0 for negative income (first F-1 bracket).
+    # Per-child = min($750, $911.73) = $750; benefit = max($750 - $0, 0) = $750,
+    # capped at the $750 expense -> $750, NOT $750 + $5,000.
+    ks_ccap_family_share: {2026-01: 0, 2026-05: 0}
+    ks_ccap: {2026-01: 0, 2026-05: 750}

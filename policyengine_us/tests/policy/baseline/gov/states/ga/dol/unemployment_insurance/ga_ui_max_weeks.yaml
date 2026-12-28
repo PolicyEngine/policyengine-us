@@ -1,0 +1,63 @@
+# Rule 300-2-4-.13 substitutes September 2025 because October was unavailable.
+# GDOL's September rate, 3.4%, is at or below 4.5%, so the cap is 14 weeks.
+- name: June claim uses the first-half substitute rate
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_claim_filing_month: 6
+  output:
+    ga_ui_max_weeks: 14
+
+# O.C.G.A. § 34-8-193(d)(3) applies April 2026's 3.5% from July 1.
+# That rate is at or below 4.5%, so the cap is 14 weeks.
+- name: July claim uses the April rate
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_claim_filing_month: 7
+  output:
+    ga_ui_max_weeks: 14
+
+# Each distinct override copies the full model. Probe both ends of the
+# schedule with four overrides.
+
+# 4.5% is included in the statutory 14-week bracket.
+- name: Rate at the 14-week ceiling
+  period: 2026
+  input:
+    gov.states.ga.dol.unemployment_insurance.duration.unemployment_rate: 0.045
+    state_code: GA
+    ga_ui_claim_filing_month: 1
+  output:
+    ga_ui_max_weeks: 14
+
+# A rate above 4.5% and within the first half-point band yields 14 + 1 weeks.
+- name: Rate just above the 14-week ceiling
+  period: 2026
+  input:
+    gov.states.ga.dol.unemployment_insurance.duration.unemployment_rate: 0.046
+    state_code: GA
+    ga_ui_claim_filing_month: 1
+  output:
+    ga_ui_max_weeks: 15
+
+# At 10.0% the rate has crossed 11 half-point bands above the 4.5% ceiling.
+# Only a rate exceeding 10% receives the 26th full payment.
+- name: Rate at the 25-week ceiling
+  period: 2026
+  input:
+    gov.states.ga.dol.unemployment_insurance.duration.unemployment_rate: 0.10
+    state_code: GA
+    ga_ui_claim_filing_month: 1
+  output:
+    ga_ui_max_weeks: 25
+
+# A rate of 10.1% exceeds 10%, giving the 26-week statutory maximum.
+- name: Rate just above the 25-week ceiling
+  period: 2026
+  input:
+    gov.states.ga.dol.unemployment_insurance.duration.unemployment_rate: 0.101
+    state_code: GA
+    ga_ui_claim_filing_month: 1
+  output:
+    ga_ui_max_weeks: 26
