@@ -1139,3 +1139,30 @@
     # MPP 44-315.5 keeps both members. Net income of $13 then $0
     # gives a rounded-up contribution of $4 then $0.
     snap: (536 - 4) * 9 + 546 * 3
+
+- name: Arkansas student married to the child's mother files separately
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1}
+      student: {age: 31, person_id: 2, parent_1_id: 4, is_full_time_college_student: true}
+      child: {age: 13, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      grandmother: {age: 59, person_id: 4}
+    marital_units:
+      couple: {members: [mother, student]}
+      minor: {members: [child]}
+      adult: {members: [grandmother]}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [student]}
+      adult: {members: [grandmother]}
+    spm_units:
+      family: {members: [mother, student, child, grandmother]}
+    households:
+      home: {members: [mother, student, child, grandmother], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2026-01: [false, true, false, false]
+    # 20 CAR 502-402 includes the stepparent. The $204 grant is below
+    # the standard deduction, so all four receive the maximum.
+    snap: 994 * 9 + 1_023 * 3

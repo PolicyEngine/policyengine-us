@@ -99,7 +99,7 @@ class meets_snap_non_parent_student_exception(Variable):
             )
             could_be_parent = annual_age >= youngest + 12
             excluded = (
-                ~parent
+                ~person.marital_unit.any(parent)
                 & other_parent
                 & ~child
                 & ~person("is_pregnant", year)
