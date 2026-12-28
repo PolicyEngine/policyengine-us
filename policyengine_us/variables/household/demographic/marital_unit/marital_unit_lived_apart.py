@@ -4,13 +4,15 @@ from policyengine_us.model_api import *
 class marital_unit_lived_apart(Variable):
     value_type = bool
     entity = MaritalUnit
-    label = "Marital unit spouses lived apart during the claim year"
+    label = "Spouses in one home lived apart all year"
     definition_period = YEAR
+    default_value = False
     documentation = (
-        "Whether the returns of an inferred couple say that the two lived "
-        "apart in this year and together in another. Membership is fixed "
-        "across the simulation."
+        "Whether the two spouses of this marital unit lived apart for the whole "
+        "year, although the input puts them in one household. Enter it for a "
+        "couple listed together in a marital unit. If no marital units are "
+        "listed, the model sets it for two separate filers whose "
+        "cohabitating_spouses entries say that they lived apart in this year "
+        "and together in another. An entry carries forward to later years "
+        "until the next entry."
     )
-
-    def formula(marital_unit, period, parameters):
-        return marital_unit.filled_array(False)

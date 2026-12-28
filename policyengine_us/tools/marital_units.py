@@ -194,8 +194,10 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     default of ``cohabitating_spouses``, and some callers enter every default,
     so a false input alone doesn't separate them. Beside a true input on
     either return, it says that they lived apart in its own year, unless one
-    of the returns says true for that year. The marital unit keeps those
-    years. Filers in different households stay apart.
+    of the returns says true for that year. The marital unit then gets a
+    ``marital_unit_lived_apart`` input for each year that the returns name,
+    because an input carries forward to later years. Filers in different
+    households stay apart.
 
     Everyone else receives their own unit, without claiming that their
     marital status is known. Inputs that can't settle one static couple
@@ -457,7 +459,7 @@ def _units_at_point(situation, people, default_period, system):
             units[pair[0]]["is_couple_inferred_from_ages"] = {
                 str(year): True for year in years
             }
-    for pair, apart_years in _separate_filer_pairs(
+    for pair, lived_apart in _separate_filer_pairs(
         situation,
         people,
         tax_units,
@@ -467,10 +469,8 @@ def _units_at_point(situation, people, default_period, system):
     ):
         if all(units.get(name, {}).get("members") == [name] for name in pair):
             _join(units, pair)
-            if apart_years:
-                units[pair[0]]["marital_unit_lived_apart"] = {
-                    str(year): True for year in sorted(apart_years)
-                }
+            if lived_apart:
+                units[pair[0]]["marital_unit_lived_apart"] = lived_apart
     return units
 
 
@@ -558,7 +558,13 @@ def _separate_filer_pairs(
             for year, together in cohabitation
             if together_years and not together and year is not None
         } - together_years
-        pairs.append((pair, apart_years))
+        lived_apart = {}
+        if apart_years:
+            named_years = apart_years | (together_years - {None})
+            lived_apart = {
+                str(year): year in apart_years for year in sorted(named_years)
+            }
+        pairs.append((pair, lived_apart))
     return pairs
 
 
