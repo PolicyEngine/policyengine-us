@@ -94,8 +94,9 @@ def qualified_applicants(person, period):
     on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
     # The state's ordinary supplement follows federal SSI. Read reported
     # amounts for state-only recipients, including in years before SSP is modeled.
-    if has_input_for_period(person.simulation, "wi_ssp", period):
-        on_ssi |= person("wi_ssp", period) > 0
+    for payment in ("wi_ssp", "wi_ssp_regular", "wi_ssi_e"):
+        if has_input_for_period(person.simulation, payment, period):
+            on_ssi |= person(payment, period) > 0
     on_ssdi = person("wi_works_receives_ssdi", period)
     return (
         person("is_adult", year)
@@ -110,6 +111,10 @@ def arp_applicants(person, period, placement, custodial, qualified):
         return np.zeros(person.count, dtype=bool)
     year = period.this_year
     married = (person.marital_unit.nb_persons() > 1) | person("is_separated", year)
+    if has_input_for_period(person.simulation, "tax_unit_married", year):
+        married |= person("is_tax_unit_head_or_spouse", year) & person.tax_unit(
+            "tax_unit_married", year
+        )
     # A reported married filing status can identify a spouse who lives elsewhere.
     # Computing it requires federal exemptions missing in early W-2 years.
     if has_input_for_period(person.simulation, "filing_status", year):
@@ -194,12 +199,7 @@ def split_family_pairs(person, year, children):
     """Pair each parent with a co-resident spouse or coparent outside their unit."""
     first, second = custodial_parent_indices(person, year)
     unit = person.spm_unit.reference_entity.members_entity_id
-    shared = (
-        children
-        & (first >= 0)
-        & (second >= 0)
-        & (unit[first] != unit[second])
-    )
+    shared = children & (first >= 0) & (second >= 0) & (unit[first] != unit[second])
     parents = [first[shared], second[shared]]
     others = [second[shared], first[shared]]
     home = person.household.reference_entity.members_entity_id
