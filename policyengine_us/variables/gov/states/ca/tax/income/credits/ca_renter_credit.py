@@ -36,7 +36,7 @@ class ca_renter_credit(Variable):
         )
         has_qualified_renter = tax_unit.any(filer & ~excluded)
         eligible = income_eligible & has_rent & has_qualified_renter
-        # Determine amount if eligible based on filing status.
-        amount_if_eligible = p.amount[filing_status]
+        # Keep the federal amount until the partners’ allocation is known.
+        amount_if_eligible = p.amount[tax_unit("filing_status", period)]
         # Return eligibility * (amount if eligible).
         return eligible * amount_if_eligible

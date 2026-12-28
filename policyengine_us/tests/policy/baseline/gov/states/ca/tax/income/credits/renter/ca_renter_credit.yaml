@@ -493,3 +493,39 @@
     rent: 12_000
   output:
     ca_renter_credit: 0
+
+- name: Federal head of household filing separately in California with $50000 of income
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_separate_return: PARTNER_METHOD_UNKNOWN
+    ca_agi: 50000
+    rent: 12_000
+  output:
+    ca_renter_credit: 120
+
+- name: Federal head of household filing separately in California with $53994 of income
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_separate_return: PARTNER_METHOD_UNKNOWN
+    ca_agi: 53994
+    rent: 12_000
+  output:
+    ca_renter_credit: 120
+
+- name: Federal head of household filing separately in California with $53995 of income
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_separate_return: PARTNER_METHOD_UNKNOWN
+    ca_agi: 53995
+    rent: 12_000
+  output:
+    ca_renter_credit: 0
