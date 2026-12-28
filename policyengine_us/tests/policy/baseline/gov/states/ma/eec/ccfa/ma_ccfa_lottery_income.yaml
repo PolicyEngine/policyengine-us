@@ -415,3 +415,104 @@
   output:
     ma_ccfa_countable_income: {2026-01: [5_000, 0], 2026-12: [5_000, 0]}
     ma_ccfa: {2026: [9_254.59, 0]}
+
+- name: A grandparent with a child of their own who isn't in care keeps a prize
+  # Only the 20-year-old is a parent of the child in care. The wages of
+  # $48,000 / 12 count, the prize of $12,000 adds $0.
+  # The fee is ($4,000 - $2,679) * 5.35% = $70.67 of $1,100.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 45
+        person_id: 1
+        employment_income_before_lsr: 48_000
+        weekly_hours_worked_before_lsr: 30
+        ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}
+      own_child: {age: 10, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      young_parent:
+        age: 20
+        person_id: 3
+        parent_1_id: 1
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+      child:
+        age: 3
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    tax_units: {family: {members: [grandparent, own_child, young_parent, child]}}
+    spm_units:
+      family:
+        members: [grandparent, own_child, young_parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 13_200
+        ma_ccfa_authorization_date: "2026-01-12"
+    households: {home: {members: [grandparent, own_child, young_parent, child], state_code: MA}}
+  output:
+    ma_ccfa_countable_income_person: [4_000, 0, 0, 0]
+    ma_ccfa_countable_income: 4_000
+    ma_ccfa: 1_029.33
+
+- name: A partner's prize counts only if a child of theirs is in care too
+  # Both homes: $48,000 / 12 = $4,000. In the second one, the partner's child
+  # has days in care, so $60,000 / 12 = $5,000 counts too.
+  period: 2026-01
+  input:
+    people:
+      parent_1: {age: 35, person_id: 1, employment_income_before_lsr: 48_000}
+      child_1: {age: 3, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      partner_1: {age: 30, person_id: 3, ma_ccfa_lottery_lump_sum: {"2026-01-05": 60_000}}
+      partner_child_1: {age: 9, person_id: 4, parent_1_id: 3, is_tax_unit_dependent: true}
+      parent_2: {age: 35, person_id: 1, employment_income_before_lsr: 48_000}
+      child_2: {age: 3, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      partner_2: {age: 30, person_id: 3, ma_ccfa_lottery_lump_sum: {"2026-01-05": 60_000}}
+      partner_child_2: {age: 9, person_id: 4, parent_1_id: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+    tax_units:
+      parent_1: {members: [parent_1, child_1]}
+      partner_1: {members: [partner_1, partner_child_1]}
+      parent_2: {members: [parent_2, child_2]}
+      partner_2: {members: [partner_2, partner_child_2]}
+    spm_units:
+      home_1: {members: [parent_1, child_1, partner_1, partner_child_1], ma_ccfa_authorization_date: "2026-01-12"}
+      home_2: {members: [parent_2, child_2, partner_2, partner_child_2], ma_ccfa_authorization_date: "2026-01-12"}
+    households:
+      home_1: {members: [parent_1, child_1, partner_1, partner_child_1], state_code: MA}
+      home_2: {members: [parent_2, child_2, partner_2, partner_child_2], state_code: MA}
+  output:
+    ma_ccfa_countable_income: [4_000, 9_000]
+
+- name: Before October 2023 a dependent's prize counts also if their own child isn't in care
+  # The dependent's $6,000 / 12 = $500 is unearned income of a dependent in
+  # September. From October, only the income of the child's parent counts.
+  period: 2023-09
+  input:
+    people:
+      parent: {age: {2023: 40}, person_id: {2023: 1}, employment_income_before_lsr: {2023: 36_000}}
+      child:
+        age: {2023: 4}
+        person_id: {2023: 2}
+        parent_1_id: {2023: 1}
+        is_tax_unit_dependent: {2023: true}
+        childcare_attending_days_per_month: {2023: 20}
+      daughter:
+        age: {2023: 19}
+        person_id: {2023: 3}
+        parent_1_id: {2023: 1}
+        is_tax_unit_dependent: {2023: true}
+        ma_ccfa_lottery_lump_sum: {"2023-09-04": 6_000}
+      grandchild:
+        age: {2023: 1}
+        person_id: {2023: 4}
+        parent_1_id: {2023: 3}
+        is_tax_unit_dependent: {2023: true}
+    tax_units: {family: {members: [parent, child, daughter, grandchild]}}
+    spm_units:
+      family:
+        members: [parent, child, daughter, grandchild]
+        ma_ccfa_authorization_date: {2023-09: "2023-09-12", 2023-10: "2023-09-12"}
+    households: {home: {members: [parent, child, daughter, grandchild], state_code: {2023: MA}}}
+  output:
+    ma_ccfa_countable_income_person: {2023-09: [3_000, 0, 500, 0], 2023-10: [3_000, 0, 0, 0]}

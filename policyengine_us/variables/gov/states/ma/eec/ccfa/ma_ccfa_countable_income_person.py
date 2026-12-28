@@ -38,7 +38,11 @@ class ma_ccfa_countable_income_person(Variable):
         # ma_ccfa_is_parent is broader: it also covers parents of other
         # residents and nonparent tax unit heads.
         year = period.this_year
+        # Only a child with days in care receives assistance. If no eligible
+        # child in the family has days entered, any of them may be in care.
         child = person("ma_ccfa_eligible_child", period)
+        in_care = child & (person("childcare_attending_days_per_month", year) > 0)
+        child = where(person.spm_unit.any(in_care), in_care, child)
         child_without_ids = child & ~has_parent_ids(person, year)
         is_childs_parent = (linked_child_count(person, year, child) > 0) | (
             possible_parent(person, year) & (person.tax_unit.sum(child_without_ids) > 0)
@@ -51,4 +55,6 @@ class ma_ccfa_countable_income_person(Variable):
         # ma_ccfa_countable_income, without capping it at the payer's income.
         dependent = person("is_tax_unit_dependent", period.this_year)
         dependent_income = where(dependent, max_(gross - earned + lottery, 0), 0)
-        return where(is_parent, gross + parent_lottery, dependent_income)
+        # A dependent's own unearned income counts, also if they are a parent.
+        parent_income = gross + where(dependent, lottery, parent_lottery)
+        return where(is_parent, parent_income, dependent_income)
