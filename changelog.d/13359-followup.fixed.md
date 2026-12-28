@@ -1,0 +1,1 @@
+Count untaxed Social Security and railroad benefits for Illinois Benefit Access, exclude independent adults from a claimant’s income and household size, and count supported residents across SPM units. Clarify when to update resident status.
