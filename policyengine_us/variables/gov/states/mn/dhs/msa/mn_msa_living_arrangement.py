@@ -3,6 +3,7 @@ from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_spouse_index,
 )
 
 
@@ -30,6 +31,17 @@ class MNMSALivingArrangement(Enum):
         return (arrangement == cls.COUPLE_LIVING_ALONE_PRE_1994) | (
             arrangement == cls.COUPLE_LIVING_WITH_OTHERS_PRE_1994
         )
+
+
+def effective_arrangement(person, period):
+    """Use a co-resident spouse's couple entry for an unsettled person."""
+    own = person("mn_msa_living_arrangement", period)
+    spouse = _ssi_spouse_index(person, period)
+    other = own[max_(spouse, 0)]
+    LA = own.possible_values
+    share = (spouse >= 0) & (own == LA.UNSETTLED) & LA.is_couple(other)
+    # Index the original enum array so comparisons retain the enum type.
+    return own[where(share, spouse, np.arange(person.count))]
 
 
 def has_entry_up_to(person, period):
@@ -77,10 +89,11 @@ class mn_msa_living_arrangement(Variable):
     possible_values = MNMSALivingArrangement
     # Without any entry, the formula reads the arrangement from the household.
     # The default is for people without an entry in a simulation that has one.
-    # The formula doesn't run for them, so their aid stays as it was.
+    # A spouse's couple entry can still settle their payment.
     default_value = MNMSALivingArrangement.UNSETTLED
     documentation = (
-        "An entered arrangement counts from its month until the next entry. "
+        "An entered arrangement counts from its month until the next entry, "
+        "even one for somebody else in the simulation. "
         "Without an entry for the month or an earlier one, spouses who live "
         "together are a couple if both are aged, blind or disabled, both are "
         "citizens or qualified noncitizens, and neither is in a Medicaid "
@@ -89,9 +102,12 @@ class mn_msa_living_arrangement(Variable):
         "own minor children included, or if the federal SSI living "
         "arrangement is another person's household. Somebody in a Medicaid "
         "facility does not count as sharing the household. From 2019, people "
-        "with SSI of their own count as living alone while is_homeless is "
-        "true, a blind child with a parent included, unless their federal SSI "
+        "with SSI of their own count as living alone if homeless (is_homeless) "
+        "or displaced (mn_msa_is_displaced_by_disaster for either member "
+        "of a qualifying couple), unless their federal SSI "
         "living arrangement is another person's household. "
+        "A homeless child also counts as living alone when parental income "
+        "alone prevents an SSI payment. "
         "Since January 2018 the state also treats a person in a shared home "
         "as living alone if they are a separate household: somebody who 'Is "
         "subject to an individual written lease or rental agreement', "
@@ -112,11 +128,11 @@ class mn_msa_living_arrangement(Variable):
         "COUPLE_LIVING_WITH_OTHERS for anyone else, or put people who eat "
         "together into one SPM unit. "
         "An entry for one person turns the formula off for "
-        "everyone in the simulation from that month on. People without an "
-        "entry, married couples included, are UNSETTLED then and keep the "
-        "earlier amounts, so enter everyone's arrangement for the same "
-        "months. "
-        "Set the same pre-1994 living arrangement for both spouses if they "
+        "everyone in the simulation from that month on. For payment, an "
+        "UNSETTLED person takes a co-resident spouse's couple arrangement, "
+        "including a pre-1994 arrangement. An individual entry never carries "
+        "over. Other UNSETTLED people keep the earlier amounts. "
+        "Set mn_msa_received_since_before_1994 for both spouses if they "
         "received MSA before January 1, 1994 and their eligibility has never "
         "been terminated for a full calendar month."
     )
@@ -174,15 +190,39 @@ class mn_msa_living_arrangement(Variable):
             # Medicaid facility (arrangement D) doesn't count, and SSI's
             # reduced rate (arrangement B) still means living with others,
             # below. A spouse's SSI counts only for a couple in the community.
-            # The model has no entry for a disaster.
-            own_ssi = (person("ssi", period) > 0) & ~in_medicaid_facility
+            # Displacement applies to the guests, not their hosts.
+            ssi = person("ssi", period)
+            own_ssi = (ssi > 0) & ~in_medicaid_facility
             receives_ssi = where(
                 both_qualify,
                 _ssi_couple_total(person, period.this_year, own_ssi.astype(int)) > 0,
                 own_ssi,
             )
             homeless = person.household("is_homeless", period.this_year)
-            shares_home = shares_home & ~(homeless & receives_ssi)
+            displaced = person("mn_msa_is_displaced_by_disaster", period)
+            displaced = where(
+                both_qualify,
+                _ssi_couple_total(person, period.this_year, displaced.astype(int)) > 0,
+                displaced,
+            )
+            # SI 01310.140 B.1.b excludes parental deeming without a residence.
+            # Only restore the arrangement here. SSI itself is unchanged.
+            deemed = person(
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
+            )
+            child_without_ssi = (
+                homeless
+                & ~in_medicaid_facility
+                & (person("age", period.this_year) < 18)
+                & (ssi == 0)
+                & person("is_ssi_eligible", period)
+                & person("takes_up_ssi_if_eligible", period.this_year)
+                & (deemed > 0)
+                & (person("uncapped_ssi", period) + deemed > 0)
+            )
+            shares_home = shares_home & ~(
+                ((homeless | displaced) & receives_ssi) | child_without_ssi
+            )
         in_anothers_home = (
             federal_arrangement
             == federal_arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
@@ -215,12 +255,18 @@ class mn_msa_living_arrangement(Variable):
         # The aid of a relative in a Medicaid facility waits for the same entry,
         # so that a family's total doesn't move further from the law.
         unsettled = unsettled | (in_medicaid_facility & person.spm_unit.any(unsettled))
+        continuous = person("mn_msa_received_since_before_1994", period)
+        pre_1994 = both_qualify & (
+            _ssi_couple_total(person, period.this_year, continuous.astype(int)) == 2
+        )
         # mn_msa_payment_category applies the facility standard and the
         # exceptions of subd. 2.
         return select(
             [
                 unsettled,
                 in_medicaid_facility,
+                pre_1994 & couple_with_others,
+                pre_1994,
                 both_qualify & couple_with_others,
                 both_qualify,
                 with_others,
@@ -228,6 +274,8 @@ class mn_msa_living_arrangement(Variable):
             [
                 MNMSALivingArrangement.UNSETTLED,
                 MNMSALivingArrangement.INDIVIDUAL_LIVING_ALONE,
+                MNMSALivingArrangement.COUPLE_LIVING_WITH_OTHERS_PRE_1994,
+                MNMSALivingArrangement.COUPLE_LIVING_ALONE_PRE_1994,
                 MNMSALivingArrangement.COUPLE_LIVING_WITH_OTHERS,
                 MNMSALivingArrangement.COUPLE_LIVING_ALONE,
                 MNMSALivingArrangement.INDIVIDUAL_LIVING_WITH_OTHERS,
