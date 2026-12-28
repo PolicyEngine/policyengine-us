@@ -32,8 +32,13 @@ class ak_ssp(Variable):
         individual_rate = ssi_living_arrangement_amount(
             person, period, parameters, parameters(period).gov.ssa.ssi.amount.individual
         )
+        # SSI can still use the couple rate for deeming after APA separates
+        # the spouses. Keep the individual federal rate in that case.
+        deemed_individual = (claim_type == claim_type_values.INDIVIDUAL) & person(
+            "is_ssi_spousal_deeming_applies_monthly", period
+        )
         federal_part = where(
-            claim_type == claim_type_values.COUPLE_ONE_ELIGIBLE,
+            (claim_type == claim_type_values.COUPLE_ONE_ELIGIBLE) | deemed_individual,
             individual_rate,
             person("ssi_amount_if_eligible", period),
         )
