@@ -1,0 +1,10 @@
+description: Arkansas limits the maximum benefit amount to this share of base-period wages under the Unemployment Insurance program.
+values:
+  2024-01-01: 0.3333333333
+metadata:
+  unit: /1
+  period: year
+  label: Arkansas UI maximum benefit base-period wages share
+  reference:
+    - title: Arkansas Act 196 of 2023, § 2, Ark. Code § 11-10-504(a)(2)
+      href: https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT196.pdf#page=2

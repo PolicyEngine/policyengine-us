@@ -9,7 +9,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 727
-        md_tca_countable_income: 200
+        md_tca_payment_countable_income: 200
     households:
       household:
         state_code: MD
@@ -28,7 +28,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 575
-        md_tca_countable_income: 0
+        md_tca_payment_countable_income: 0
     households:
       household:
         state_code: MD
@@ -47,7 +47,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 575
-        md_tca_countable_income: 600
+        md_tca_payment_countable_income: 600
     households:
       household:
         state_code: MD
@@ -66,7 +66,7 @@
         members: [person1]
         md_tca_eligible: false
         md_tca_maximum_benefit: 575
-        md_tca_countable_income: 0
+        md_tca_payment_countable_income: 0
     households:
       household:
         state_code: MD
@@ -84,7 +84,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 448
-        md_tca_countable_income: 443.2
+        md_tca_payment_countable_income: 443.2
     households:
       household:
         state_code: MD
@@ -105,7 +105,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 448
-        md_tca_countable_income: 438
+        md_tca_payment_countable_income: 438
     households:
       household:
         state_code: MD
@@ -124,7 +124,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 448
-        md_tca_countable_income: 438.5
+        md_tca_payment_countable_income: 438.5
     households:
       household:
         state_code: MD
@@ -146,7 +146,7 @@
         members: [person1]
         md_tca_eligible: true
         md_tca_maximum_benefit: 727
-        md_tca_countable_income: 200.75
+        md_tca_payment_countable_income: 200.75
     households:
       household:
         state_code: MD
@@ -154,3 +154,288 @@
     # Net countable income $200.75 is rounded down to $200.
     # Benefit = $727 - $200 = $527
     md_tca: 527
+
+- name: Case 9, cooperating recipient receives the full grant.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: false
+        md_tca_eligible: true
+        md_tca_maximum_benefit: 727
+        md_tca_payment_countable_income: 200
+    households:
+      household:
+        state_code: MD
+  output:
+    # Benefit = $727 - $200 = $527
+    md_tca: 527
+
+- name: Case 10, noncooperating recipient has the entire grant reduced by 25%.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+        md_tca_eligible: true
+        md_tca_maximum_benefit: 727
+        md_tca_payment_countable_income: 200
+    households:
+      household:
+        state_code: MD
+  output:
+    # Grant = $727 - $200 = $527
+    # Benefit = $527 * (1 - 0.25) = $395.25
+    md_tca: 395.25
+
+- name: Case 11, the $10 minimum applies to the grant before the child support cut.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 30
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        md_tca_child_support_noncooperation: true
+        md_tca_eligible: true
+        md_tca_maximum_benefit: 575
+        md_tca_payment_countable_income: 563
+    households:
+      household:
+        state_code: MD
+  output:
+    # No source sets the order of the minimum and the cut. The model tests
+    # the minimum (COMAR 07.03.03.13 E(2)) on the grant before the cut.
+    # Grant = $575 - $563 = $12, at least the $10 minimum
+    # Benefit = $12 * (1 - 0.25) = $9
+    md_tca: 9
+
+- name: Case 12, a parent and child with no income in December 2025.
+  period: 2025-12
+  input:
+    people:
+      parent: {age: {2025: 40}}
+      child: {age: {2025: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: MD}
+  output:
+    # FIA IM 25-12, PDF page 3: the two-person standard is $596.
+    md_tca: 596
+
+- name: Case 13, a parent and child with no income in January 2026.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # FIA IM 26-13, PDF page 3: the two-person standard is $612.
+    md_tca: 612
+
+- name: Case 14, the January 2026 grant at the $10 minimum.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_tca_countable_income: 602.99
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $602.99 rounds down to $602 (COMAR 07.03.03.13 E(1)). $612 - $602 = $10.
+    md_tca_income_eligible: true
+    md_tca: 10
+
+- name: Case 15, a January 2026 grant of $9 is not paid.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_tca_countable_income: 603
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $612 - $603 = $9, below the $10 minimum (COMAR 07.03.03.13 E(2)).
+    md_tca_income_eligible: true
+    md_tca: 0
+
+- name: Case 16, income equal to the January 2026 standard.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_tca_countable_income: 612
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $612 does not exceed $612, and $612 - $612 = $0.
+    md_tca_income_eligible: true
+    md_tca: 0
+
+- name: Case 17, income $1 above the January 2026 standard.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        md_tca_countable_income: 613
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    md_tca_income_eligible: false
+    md_tca: 0
+
+- name: Case 18, use the payment disregard after an applicant passes the initial test.
+  period: 2025-12
+  input:
+    people:
+      person1:
+        age: {2025: 35}
+        tanf_gross_earned_income: 300
+      person2:
+        age: {2025: 16}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        is_tanf_enrolled: false
+    households:
+      household:
+        state_code: {2025: MD}
+  output:
+    # $300 * 12 / 52 gives $69 whole dollars a week, or $276.
+    # TCA Manual 902.5–902.6: $276 * 80% = $220.8, below the $596 standard.
+    # After approval, $276 * 60% = $165.60. The grant is $596 - $165.
+    md_tca_countable_earned_income: 220.8
+    md_tca_income_eligible: true
+    md_tca: 431
+
+- name: Case 19, a recipient's entered countable income sets the payment.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        md_tca_countable_income: 603
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # No earnings are entered, so the payment uses the entered $603.
+    # $612 - $603 = $9, below the $10 minimum (COMAR 07.03.03.13 E(2)).
+    md_tca_payment_countable_income: 603
+    md_tca: 0
+
+- name: Case 20, an applicant's entered countable income sets the payment.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        md_tca_countable_income: 320
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # The entry doesn't say how much of the $320 is earned. $612 - $320 = $292.
+    md_tca_payment_countable_income: 320
+    md_tca: 292
+
+- name: Case 21, a recipient's entered countable earnings set the payment.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        md_tca_countable_earned_income: 240
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # A recipient's countable earnings already have the 40% disregard
+    # (TCA Manual 902.6). $612 - $240 = $372.
+    md_tca_countable_income: 240
+    md_tca_payment_countable_income: 240
+    md_tca: 372
+
+- name: Case 22, entered countable earnings and unearned income both reduce the payment.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        tanf_gross_unearned_income: 100
+      child: {age: {2026: 5}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        md_tca_countable_earned_income: 240
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $240 + $100 = $340. $612 - $340 = $272.
+    md_tca_payment_countable_income: 340
+    md_tca: 272

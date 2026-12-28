@@ -1,16 +1,36 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.aca.slspc.is_aca_family_tier_dependent_child import (
-    family_tier_child_condition_for_enrollee,
-)
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.aca.slspc.slcsp_family_tier_category import (
     FamilyTierCategory,
+    marketplace_family_tier_members,
 )
 
 
-def family_tier_multiplier(tax_unit, period, parameters, family_category, enrolled):
+def ny_age_29_tier_factor(tax_unit, period, parameters, age_29_child):
+    """New York's Age 29 factor where the unit covers an Age 29 dependent child.
+
+    The factor is first dated 2023, and the model backdates it only to its
+    first modeled year, 2015, so no value exists for 2014. For 2014 the
+    factor is 1 and the parameter is not read: New York extended dependents
+    use the ordinary child tier, and no 2014 family-tier premium, New York's
+    or Vermont's, fails on the missing value.
+    """
+    if period.start.year < FIRST_MODELED_YEAR:
+        return 1
+    return where(
+        tax_unit.any(age_29_child),
+        parameters(period).gov.aca.ny_age_29_dependent_child_tier_multiplier,
+        1,
+    )
+
+
+def family_tier_multiplier(
+    tax_unit, period, parameters, family_category, enrolled, child
+):
     """
     Family tier premium multiplier for `family_category`, counting only the
-    members flagged in `enrolled` (a person-level boolean array).
+    members flagged in `enrolled` (a person-level boolean array). `child`
+    flags the members who meet the family-tier child test.
     """
     p = parameters(period).gov.aca.family_tier_ratings
     state_code = tax_unit.household("state_code", period)
@@ -28,7 +48,7 @@ def family_tier_multiplier(tax_unit, period, parameters, family_category, enroll
         p.ny.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
         p.vt.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
     )
-    child_only = where(in_ny, p.ny.CHILD_ONLY, 0)
+    child_only = where(in_ny, p.ny.CHILD_ONLY, p.vt.CHILD_ONLY * tax_unit.sum(enrolled))
 
     base_multiplier = select(
         [
@@ -49,21 +69,13 @@ def family_tier_multiplier(tax_unit, period, parameters, family_category, enroll
     )
 
     person = tax_unit.members
-    dependent_child = enrolled & family_tier_child_condition_for_enrollee(
-        person, period, parameters
-    )
+    dependent_child = enrolled & child
     adult_count = tax_unit.sum(enrolled & ~dependent_child)
     extra_adults = max_(adult_count - 2, 0)
-    age_29_multiplier = 1
-    # New York's Age 29 factor is first dated 2023, and the model backdates
-    # it to 2015. No value exists for 2014.
-    if period.start.year >= 2015:
-        age_29_child = enrolled & person("is_aca_ny_age_29_dependent_child", period)
-        age_29_multiplier = where(
-            tax_unit.any(age_29_child),
-            parameters(period).gov.aca.ny_age_29_dependent_child_tier_multiplier,
-            1,
-        )
+    age_29_child = enrolled & person("is_aca_ny_age_29_dependent_child", period)
+    age_29_multiplier = ny_age_29_tier_factor(
+        tax_unit, period, parameters, age_29_child
+    )
     return base_multiplier * age_29_multiplier + extra_adults * one_adult
 
 
@@ -84,7 +96,9 @@ class slcsp_family_tier_multiplier(Variable):
 
     def formula_2014(tax_unit, period, parameters):
         family_category = tax_unit("slcsp_family_tier_category", period)
-        enrolled = tax_unit.members("pays_aca_premium", period)
+        enrolled, child = marketplace_family_tier_members(
+            tax_unit.members, period, parameters
+        )
         return family_tier_multiplier(
-            tax_unit, period, parameters, family_category, enrolled
+            tax_unit, period, parameters, family_category, enrolled, child
         )

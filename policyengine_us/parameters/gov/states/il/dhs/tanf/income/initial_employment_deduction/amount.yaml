@@ -1,0 +1,129 @@
+description: Illinois uses this published monthly initial employment deduction for Temporary Assistance for Needy Families applicants by assistance unit size.
+
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  period: month
+  label: Illinois TANF published initial employment deduction
+  reference:
+    - title: IDHS MR 26.25 - 2026 Annual October Changes to TANF Payment Levels and Initial Employment Deduction (IED)
+      href: https://www.dhs.state.il.us/page.aspx?item=177396
+    - title: IDHS WAG 25-03-02 (3) TANF
+      href: https://www.dhs.state.il.us/page.aspx?item=138862
+
+brackets:
+  - threshold:
+      2026-10-01: 1
+    amount:
+      2015-01-01: null
+      2026-10-01: 199
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 2
+    amount:
+      2015-01-01: null
+      2026-10-01: 271
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 3
+    amount:
+      2015-01-01: null
+      2026-10-01: 342
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 4
+    amount:
+      2015-01-01: null
+      2026-10-01: 412
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 5
+    amount:
+      2015-01-01: null
+      2026-10-01: 484
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 6
+    amount:
+      2015-01-01: null
+      2026-10-01: 555
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 7
+    amount:
+      2015-01-01: null
+      2026-10-01: 625
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 8
+    amount:
+      2015-01-01: null
+      2026-10-01: 697
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 9
+    amount:
+      2015-01-01: null
+      2026-10-01: 768
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 10
+    amount:
+      2015-01-01: null
+      2026-10-01: 838
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 11
+    amount:
+      2015-01-01: null
+      2026-10-01: 910
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 12
+    amount:
+      2015-01-01: null
+      2026-10-01: 981
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 13
+    amount:
+      2015-01-01: null
+      2026-10-01: 1_051
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 14
+    amount:
+      2015-01-01: null
+      2026-10-01: 1_123
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 15
+    amount:
+      2015-01-01: null
+      2026-10-01: 1_194
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 16
+    amount:
+      2015-01-01: null
+      2026-10-01: 1_264
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 17
+    amount:
+      2015-01-01: null
+      2026-10-01: 1_336
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 18
+    amount:
+      2015-01-01: null
+      2026-10-01: 1_407
+      2027-03-01: null
+  - threshold:
+      2026-10-01: 19
+    amount:
+      2015-01-01: null
+      2026-10-01: 0
+      2027-03-01: null

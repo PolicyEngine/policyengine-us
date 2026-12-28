@@ -1,0 +1,102 @@
+- name: Texas facility resident with full federal SSI during temporary institutionalization
+  # In the first full month of a certified stay of 90 days or less, prior SSI
+  # and documented home expenses allow the $994 federal rate to continue.
+  # Texas pays $45 ($75 - $30) only under the reduced facility standard.
+  period: 2026-03
+  input:
+    age:
+      2026: 70
+    state_code:
+      2026: TX
+    is_in_medicaid_facility: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    receives_ssi: true
+    ssi: 994
+  output:
+    ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+    ssi_countable_income_monthly: 0
+    meets_ssi_resource_test: true
+    tx_ssi_state_supplement_eligible: false
+    tx_ssi_state_supplement: 0
+
+- name: Continued April SSI of $30 does not qualify for the Texas supplement
+  # January and February budget income leave $994 - $964 = $30 in March
+  # and April. April income is $0, but the community standard still applies.
+  # SNAP counts $30 federal SSI + $0 Texas supplement = $30.
+  period: 2026-04
+  input:
+    age: {2026: 70}
+    state_code: {2026: TX}
+    is_in_medicaid_facility: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+    receives_ssi: true
+    ssi_countable_income_monthly: {2026-01: 964, 2026-02: 964, 2026-04: 0}
+    ssi: {2026-03: 30, 2026-04: 30}
+  output:
+    tx_ssi_state_supplement_eligible: false
+    tx_ssi_state_supplement: 0
+    snap_unearned_income_person: 30
+
+- name: Ordinary facility payment of $30 still receives the Texas supplement
+  # The reduced federal standard is $30 and Texas pays $75 - $30 = $45.
+  period: 2026-04
+  input:
+    age: {2026: 70}
+    state_code: {2026: TX}
+    is_in_medicaid_facility: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    receives_ssi: true
+    ssi: 30
+  output:
+    tx_ssi_state_supplement_eligible: true
+    tx_ssi_state_supplement: 45
+
+- name: Continuing community SSI for one resident preserves the other resident's supplement
+  # The first payment is $1 above the $30 facility standard. The second
+  # resident receives the facility rate and gets $75 - $30 = $45 from Texas.
+  period: 2026-03
+  input:
+    people:
+      continued:
+        age: {2026: 70}
+        is_in_medicaid_facility: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+        receives_ssi: true
+        ssi: 31
+      ordinary:
+        age: {2026: 70}
+        is_in_medicaid_facility: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+        receives_ssi: true
+        ssi: 30
+    households:
+      tx:
+        members: [continued, ordinary]
+        state_code: {2026: TX}
+    spm_units:
+      unit:
+        members: [continued, ordinary]
+  output:
+    tx_ssi_state_supplement_eligible: [false, true]
+    tx_ssi_state_supplement: [0, 45]
+
+- name: Federal SSI payment guard starts in July 1988
+  # The $354 community payment exceeds the $30 July facility standard by
+  # $324. In June the guard had yet to take effect.
+  period: 1988-07
+  input:
+    age: {1988: 70}
+    state_code: {1988: TX}
+    is_in_medicaid_facility: {1988-06: true, 1988-07: true}
+    ssi_lives_in_medical_treatment_facility: {1988-06: true, 1988-07: true}
+    ssi_medicaid_pays_majority_of_care: {1988-06: true, 1988-07: true}
+    receives_ssi: {1988-06: true, 1988-07: true}
+    ssi: {1988-06: 354, 1988-07: 354}
+  output:
+    tx_ssi_state_supplement_eligible: {1988-06: true, 1988-07: false}

@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.expense.retirement.self_employed_pension_contribution_limit import (
-    elective_deferral_room,
     pension_annual_additions_bounds,
     pension_deferral_rooms,
 )
@@ -219,8 +218,8 @@ def separate_plan_deduction_attributable_to_business(
     return max_(0, minimum_group_total - same_employer_income)
 
 
-def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
-    """Form 7206 line 13 for the plan business.
+def form_7206_earned_incomes(person, period, parameters, other_line_5_profits=0):
+    """Form 7206 earned income for each possible plan business.
 
     other_line_5_profits adds the profits of businesses that cannot
     establish the plan here but whose self-employment tax is in Schedule 1
@@ -268,14 +267,12 @@ def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
     own_businesses_employer_room = reduced_rate * own_line_8
     partnership_employer_room = reduced_rate * partnership_line_8
     # Elective deferrals can sit in any of the plans.
-    deferral_room = elective_deferral_room(person, period)
+    regular, catch_up = pension_deferral_rooms(person, period)
+    deferral_room = regular + catch_up
 
     separate = person(
         "self_employed_partnership_has_separate_pension_limits", period
     ) & (retirement_plan_business == retirement_plan_businesses.ALL)
-    has_separate = np.any(separate)
-    if has_separate:
-        regular, catch_up = pension_deferral_rooms(person, period)
 
     def line_9(
         other_businesses_line_8,
@@ -295,7 +292,7 @@ def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
             other_businesses_employer_room,
             deferral_room,
         )
-        if has_separate:
+        if np.any(separate):
             under_partnership = business == retirement_plan_businesses.PARTNERSHIP
             employer_income = partnership_line_8 if under_partnership else own_line_8
             other_employer_income = (
@@ -353,8 +350,13 @@ def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
     )
     # Line 11: an S corporation shareholder's wages from the corporation.
     s_corporation = max_(0, person("s_corp_shareholder_medicare_wages", period))
+    return schedule_c, farm, partnership, s_corporation
+
+
+def form_7206_plan_index(person, period, earned):
     plan_business = person("self_employed_health_insurance_plan_business", period)
     businesses = plan_business.possible_values
+    # Break unspecified ties in form order, so only one plan bears the deduction.
     return select(
         [
             plan_business == businesses.SCHEDULE_C,
@@ -362,7 +364,11 @@ def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
             plan_business == businesses.PARTNERSHIP,
             plan_business == businesses.S_CORPORATION,
         ],
-        [schedule_c, farm, partnership, s_corporation],
-        # UNSPECIFIED: the business with the largest earned income.
-        default=max_(max_(schedule_c, farm), max_(partnership, s_corporation)),
+        [0, 1, 2, 3],
+        default=np.argmax(np.broadcast_arrays(*earned), axis=0),
     )
+
+
+def form_7206_line_13(person, period, parameters, other_line_5_profits=0):
+    earned = form_7206_earned_incomes(person, period, parameters, other_line_5_profits)
+    return np.choose(form_7206_plan_index(person, period, earned), earned)

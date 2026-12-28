@@ -1,1 +1,3 @@
 Extended the self-employed retirement deduction to farm and partnership plans, applied separate limits where specified, corrected its attribution for health insurance and qualified business income, and limited the saver’s credit to elective deferrals.
+
+For 2026, excluding rent from the self-employment tax split changes ordinary and service QBI from $36,616.06 and $17,558.03 to $37,087.045 and $17,087.045. Sharing a $10,000 plan deduction across $40,000 of farm and $60,000 of service profits changes QBI from $40,000 and $50,000 to $36,000 and $54,000. Naming Schedule C alone keeps $40,000 and $50,000.

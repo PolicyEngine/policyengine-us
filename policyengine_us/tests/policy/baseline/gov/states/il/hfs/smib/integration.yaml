@@ -18,6 +18,9 @@
         members: [person]
         state_code: IL
   output:
+    # Both routes apply, but the person receives only one Part B premium.
+    il_smib_categorical_eligible: [true]
+    msp_eligible: [true]
     il_smib_eligible: [true]
     il_smib_person: [174.70]
     il_smib: [174.70]
@@ -57,6 +60,8 @@
       person:
         age: 67
         medicare_quarters_of_coverage: 40
+        # $2,500 monthly pension also excludes the MSP route.
+        pension_income: 30000
         # Explicitly disable categorical eligibility
         il_aabd_eligible_person: false
         is_ssi_aged_blind_disabled: false
@@ -68,6 +73,7 @@
         members: [person]
         state_code: IL
   output:
+    msp_eligible: [false]
     il_smib_eligible: [false]
     il_smib_person: [0]
     il_smib: [0]

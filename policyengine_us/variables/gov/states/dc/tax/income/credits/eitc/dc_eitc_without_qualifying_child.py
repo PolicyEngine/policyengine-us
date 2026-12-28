@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     eitc_filing_requirement_met,
     eitc_filing_status_eligible,
@@ -27,7 +28,7 @@ class dc_eitc_without_qualifying_child(Variable):
         # ITIN filers, overriding the IRC 32(m) Social Security number rule.
         person = tax_unit.members
         age = person("age", period)
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         filer_has_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
         p = parameters(period).gov.states.dc.tax.income.credits.eitc
@@ -60,7 +61,9 @@ class dc_eitc_without_qualifying_child(Variable):
         )
         us_eitc = us_eligible * tax_unit("eitc_phased_in", period)
         # phase out us_eitc for income above DC phase-out start threshold
-        earnings = tax_unit("tax_unit_earned_income", period)
+        # Phase out on the same earned income measure as the federal
+        # phase-in amount above.
+        earnings = tax_unit("eitc_earned_income", period)
         us_agi = tax_unit("adjusted_gross_income", period)
         greater_of = max_(earnings, us_agi)
         dc = parameters(period).gov.states.dc.tax.income.credits

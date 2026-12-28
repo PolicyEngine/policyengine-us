@@ -445,6 +445,140 @@
     self_employed_pension_contributions: 0
     self_employed_pension_contribution_ald_person: 0
 
+- name: Case 1, 2017 annual additions limit is fifty-four thousand dollars.
+  # Notice 2016-62, PDF page 1, section 415(c)(1)(A).
+  period: 2017
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 54_000
+    self_employed_pension_contributions: 54_000
+
+- name: Case 2, 2017 catch-up contributions sit outside the annual additions limit.
+  # Sections 414(v)(3)(A) and 415(c); Notice 2016-62, PDF pages 1-2.
+  period: 2017
+  input:
+    age: 50
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 60_000
+    self_employed_pension_contributions: 60_000
+
+- name: Case 3, 2018 annual additions preserve the next-year increase.
+  # Notice 2017-64, section 415(c)(1)(A).
+  period: 2018
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 55_000
+
+# IRS retirement COLA table, PDF pages 1 and 3, section 415(c)(1)(A).
+# https://www.irs.gov/pub/irs-tege/cola-table.pdf
+- name: Case 4, 2019 actual self-employed additions stop at that year's dollar limit.
+  period: 2019
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 56_000
+    self_employed_pension_contributions: 56_000
+- name: Case 5, 2020 actual self-employed additions stop at that year's dollar limit.
+  period: 2020
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 57_000
+    self_employed_pension_contributions: 57_000
+- name: Case 6, 2021 actual self-employed additions stop at that year's dollar limit.
+  period: 2021
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 58_000
+    self_employed_pension_contributions: 58_000
+- name: Case 7, 2022 actual self-employed additions stop at that year's dollar limit.
+  period: 2022
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 61_000
+    self_employed_pension_contributions: 61_000
+- name: Case 8, 2023 actual self-employed additions stop at that year's dollar limit.
+  period: 2023
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 66_000
+    self_employed_pension_contributions: 66_000
+- name: Case 9, 2024 actual self-employed additions stop at that year's dollar limit.
+  period: 2024
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 69_000
+    self_employed_pension_contributions: 69_000
+- name: Case 10, 2025 actual self-employed additions stop at that year's dollar limit.
+  period: 2025
+  input:
+    age: 40
+    self_employed_pension_earned_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    self_employed_pension_contribution_limit: 70_000
+    self_employed_pension_contributions: 70_000
+
+- name: 403(b) long-service deferrals preserve solo 401(k) age catch-up room.
+  period: 2026
+  input:
+    age: [55, 55, 55]
+    employment_income:
+      2025: [175_000, 175_000, 175_000]
+      2026: [175_000, 175_000, 175_000]
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: [true, true, true]
+    k403b_long_service_catch_up_allowance: [3_000, 3_000, 3_000]
+    traditional_403b_contributions_desired: [27_500, 21_000, 0]
+    roth_403b_contributions_desired: [0, 6_500, 0]
+    traditional_401k_contributions_desired: [0, 0, 24_500]
+    self_employed_pension_earned_income: [55_000, 55_000, 55_000]
+  output:
+    traditional_403b_contributions: [27_500, 21_000, 0]
+    roth_403b_contributions: [0, 6_500, 0]
+    # All use $24,500 of shared regular room. The first two use $3,000
+    # of separate 403(b) room. All can deduct $55,000 × 20% + $8,000.
+    self_employed_pension_contribution_limit: [19_000, 19_000, 19_000]
+
+- name: A same-firm partner cannot deduct age catch-up required to be Roth.
+  period: 2027
+  input:
+    age: [55, 55, 55]
+    employment_income:
+      2026: [156_000, 156_000, 156_000]
+    retirement_plan_sponsor_prior_year_fica_wages: [156_000, 156_000, -1]
+    self_employed_pension_sponsor_prior_year_fica_wages: [-1, 0, 156_000]
+    self_employed_pension_earned_income: [55_000, 55_000, 55_000]
+    self_employed_pension_contributions: [45_000, 45_000, 45_000]
+  output:
+    # $55,000 × 20% + $25,500 = $36,500. The unrelated plan has $0 of
+    # sponsor wages, so it can also deduct $8,500 of age catch-up.
+    self_employed_pension_contribution_limit: [36_500, 45_000, 36_500]
+    self_employed_pension_contribution_ald_person: [36_500, 45_000, 36_500]
+
 - name: A farm (Schedule F) is the only business.
   period: 2025
   absolute_error_margin: 0.01
@@ -585,104 +719,6 @@
     self_employment_tax_ald_person: 19_473.45
     self_employed_pension_contribution_limit: 72_000
 
-- name: Case 1, 2017 annual additions limit is fifty-four thousand dollars.
-  # Notice 2016-62, PDF page 1, section 415(c)(1)(A).
-  period: 2017
-  input:
-    age: 40
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 54_000
-    self_employed_pension_contributions: 54_000
-
-- name: Case 2, 2017 catch-up contributions sit outside the annual additions limit.
-  # Sections 414(v)(3)(A) and 415(c); Notice 2016-62, PDF pages 1-2.
-  period: 2017
-  input:
-    age: 50
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 60_000
-    self_employed_pension_contributions: 60_000
-
-- name: Case 3, 2018 annual additions preserve the next-year increase.
-  # Notice 2017-64, section 415(c)(1)(A).
-  period: 2018
-  input:
-    age: 40
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 55_000
-
-# IRS retirement COLA table, PDF pages 1 and 3, section 415(c)(1)(A).
-# https://www.irs.gov/pub/irs-tege/cola-table.pdf
-- name: Case 4, 2019 actual self-employed additions stop at that year's dollar limit.
-  period: 2019
-  input:
-    age: 40
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 56_000
-    self_employed_pension_contributions: 56_000
-- name: Case 5, 2020 actual self-employed additions stop at that year's dollar limit.
-  period: 2020
-  input:
-    age: 40
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 57_000
-    self_employed_pension_contributions: 57_000
-- name: Case 6, 2021 actual self-employed additions stop at that year's dollar limit.
-  period: 2021
-  input:
-    age: 40
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 58_000
-    self_employed_pension_contributions: 58_000
-- name: Case 7, 2022 actual self-employed additions stop at that year's dollar limit.
-  period: 2022
-  input:
-    age: 40
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 61_000
-    self_employed_pension_contributions: 61_000
-- name: Case 8, 2023 actual self-employed additions stop at that year's dollar limit.
-  period: 2023
-  input:
-    age: 40
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 66_000
-    self_employed_pension_contributions: 66_000
-- name: Case 9, 2024 actual self-employed additions stop at that year's dollar limit.
-  period: 2024
-  input:
-    age: 40
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 69_000
-    self_employed_pension_contributions: 69_000
-- name: Case 10, 2025 actual self-employed additions stop at that year's dollar limit.
-  period: 2025
-  input:
-    age: 40
-    self_employed_pension_earned_income: 500_000
-    self_employed_pension_contributions_desired: 100_000
-  output:
-    self_employed_pension_contribution_limit: 70_000
-    self_employed_pension_contributions: 70_000
-
 - name: An independent partnership has its own annual additions cap
   period: 2026
   absolute_error_margin: 0.03
@@ -699,3 +735,45 @@
     # below each 72,000 cap. Line 16 is 2 x 70,302.655 = 140,605.31.
     self_employed_pension_contribution_limit: 140_605.31
     self_employed_pension_contribution_ald_person: 140_605.31
+
+- name: Unrelated households keep pooled and separate employer limits in one run
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    self_employment_income: [300_000, 300_000]
+    partnership_self_employment_net_earnings: [300_000, 300_000]
+    self_employed_partnership_has_separate_pension_limits: [false, true]
+    self_employed_pension_contributions_desired: [150_000, 150_000]
+  output:
+    # One annual cap versus two employer amounts plus one shared deferral.
+    self_employed_pension_contribution_limit: [72_000, 140_605.31]
+    self_employed_pension_contribution_ald_person: [72_000, 140_605.31]
+
+- name: Contributions one cent below, at and above the shared limit
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    age: [45, 45, 45]
+    self_employed_pension_earned_income: [55_000, 55_000, 55_000]
+    self_employed_pension_contributions_desired: [35_499.99, 35_500, 35_500.01]
+  output:
+    # 55,000 x 20% + 24,500 = 35,500.
+    self_employed_pension_contribution_ald_person: [35_499.99, 35_500, 35_500]
+
+- name: Independent plans share one age catch-up unless it must be Roth
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [55, 55, 55]
+    self_employment_income: [300_000, 300_000, 300_000]
+    partnership_self_employment_net_earnings: [300_000, 300_000, 300_000]
+    self_employed_partnership_has_separate_pension_limits: [true, true, true]
+    self_employed_pension_sponsor_prior_year_fica_wages: [149_999.99, 150_000, 150_000.01]
+    self_employed_pension_contributions_desired: [160_000, 160_000, 160_000]
+  output:
+    # Notice 2025-67 p. 2. Only wages above 150,000 require Roth.
+    # Two employer amounts of 58,052.655 plus 24,500 regular deferrals
+    # and one deductible catch-up of 8,000, 8,000 or zero.
+    self_employed_pension_roth_catch_up_required: [false, false, true]
+    self_employed_pension_contribution_ald_person: [148_605.31, 148_605.31, 140_605.31]

@@ -21,7 +21,8 @@ class self_employed_pension_contribution_limit(Variable):
         "defers, before tax, all of the elective deferral room that "
         "deferrals to other employers' 401(k) and 403(b) plans leave. With no "
         "room left, it is the SEP and profit-sharing limit. Catch-up "
-        "contributions sit outside the dollar limit, and the total never "
+        "contributions sit outside the dollar limit. Any catch-up required "
+        "to be Roth is excluded from the deduction, and the total never "
         "exceeds earned income. A SEP allows less, so the limit overstates "
         "its deductions. A SIMPLE IRA usually allows less too, but the "
         "contributions don't reduce its compensation, and section 415 "
@@ -91,6 +92,11 @@ class self_employed_pension_contribution_limit(Variable):
         regular, catch_up = pension_deferral_rooms(person, period)
         additions = p.annual_additions
         employer_limit = earned_income * rate / (1 + rate)
+        # Steps 10 to 15: employer contributions stay within step 7 and
+        # within half of what is left of earned income after the regular
+        # deferrals (step 12), because compensation also excludes the
+        # employer contribution. With the regular deferrals, they stay
+        # within the dollar limit (step 8).
         annual_additions = min_(
             min_(additions, employer_limit + regular),
             (earned_income + regular) / 2,
@@ -155,26 +161,43 @@ def pension_annual_additions_bounds(earned_income, reduced_rate, dollar_limit):
 
 def pension_deferral_rooms(person, period):
     """Regular and catch-up deferrals left after deferrals to workplace plans."""
-    room = elective_deferral_room(person, period)
-    catch_up = min_(room, person("k401_catch_up_limit", period))
-    return room - catch_up, catch_up
+    # Step 9: elective deferrals, up to the section 402(g) room left
+    # after deferrals to other employers' plans, which use the regular
+    # limit before the catch-up amount.
+    other_401k = person("traditional_401k_contributions", period) + person(
+        "roth_401k_contributions", period
+    )
+    other_403b = person("traditional_403b_contributions", period) + person(
+        "roth_403b_contributions", period
+    )
+    other_deferrals = other_401k + other_403b
+    catch_up_limit = person("k401_catch_up_limit", period)
+    elective_deferral_limit = person("elective_deferral_limit", period)
+    regular_limit = elective_deferral_limit - catch_up_limit
+    # The 403(b) long-service increase applies before the age catch-up.
+    long_service_deferrals = min_(
+        min_(
+            max_(person("k403b_long_service_catch_up_allowance", period), 0),
+            other_403b,
+        ),
+        max_(other_deferrals - regular_limit, 0),
+    )
+    deferral_room = max_(
+        0, elective_deferral_limit - (other_deferrals - long_service_deferrals)
+    )
+    catch_up_room = min_(deferral_room, catch_up_limit)
+    regular_deferral_room = deferral_room - catch_up_room
+    # Steps 16 to 19: catch-up contributions, outside the dollar limit.
+    # Steps 20 and 21 exclude Roth contributions from the deduction.
+    catch_up_room = where(
+        person("self_employed_pension_roth_catch_up_required", period),
+        0,
+        catch_up_room,
+    )
+    return regular_deferral_room, catch_up_room
 
 
 def elective_deferral_room(person, period):
-    """Section 402(g) elective deferral room, with any catch-up amount, left
-    after the person's deferrals to other employers' 401(k) and 403(b) plans.
-
-    The limit covers all of an individual's elective deferrals, whatever the
-    employer (402(g)(1)(A)), so the person's own plans share this room.
-    """
-    other_deferrals = add(
-        person,
-        period,
-        [
-            "traditional_401k_contributions",
-            "roth_401k_contributions",
-            "traditional_403b_contributions",
-            "roth_403b_contributions",
-        ],
-    )
-    return max_(0, person("elective_deferral_limit", period) - other_deferrals)
+    """Remaining deductible deferrals across all the person's plans."""
+    regular, catch_up = pension_deferral_rooms(person, period)
+    return regular + catch_up

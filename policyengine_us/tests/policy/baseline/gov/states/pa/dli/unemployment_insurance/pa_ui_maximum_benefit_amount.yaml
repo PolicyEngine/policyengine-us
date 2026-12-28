@@ -1,0 +1,110 @@
+# Pennsylvania UI maximum benefit amount: weekly benefit rate x credit weeks,
+# up to 26 (§ 404(c)).
+
+# $295 x 26 = $7,670.
+- name: Twenty-six credit weeks at $295
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_maximum_benefit_amount: 7_670
+
+# $295 x 18 = $5,310.
+- name: Eighteen credit weeks at $295
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_maximum_benefit_amount: 5_310
+
+# $295 x min(30, 26) = $7,670.
+- name: Credit weeks above 26
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 30
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_maximum_benefit_amount: 7_670
+
+# $605 x 26 = $15,730.
+- name: Maximum weekly benefit rate
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 20_000
+        pa_ui_base_period_wages: 40_000
+        pa_ui_credit_weeks: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_maximum_benefit_amount: 15_730
+
+# $68 x 18 = $1,224.
+- name: Minimum weekly benefit rate and credit weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 1_688
+        pa_ui_base_period_wages: 2_718
+        pa_ui_credit_weeks: 18
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_maximum_benefit_amount: 1_224
+
+# Ineligible (17 credit weeks), so 0.
+- name: Ineligible claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 17
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_maximum_benefit_amount: 0

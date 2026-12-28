@@ -20,6 +20,18 @@ values:
     # Gambling losses, Schedule A line 16 (other itemized deductions).
     - wagering_losses_deduction
     - claim_of_right_deduction
+  2026-01-01:
+    - charitable_deduction
+    - interest_deduction
+    - salt_deduction
+    - medical_expense_deduction
+    - casualty_loss_deduction
+    - misc_deduction
+    - wagering_losses_deduction
+    - claim_of_right_deduction
+    # Educator expenses not deducted above the line. Section 67(b)(13) keeps
+    # them out of the miscellaneous itemized deductions that 67(h) disallows.
+    - itemized_educator_expense_deduction
 metadata:
   unit: list
   period: year
@@ -31,3 +43,7 @@ metadata:
       href: https://www.irs.gov/pub/irs-prior/f1040sa--2024.pdf#page=1
     - title: 2024 Instructions for Schedule A (Form 1040), line 16 - Other itemized deductions
       href: https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf#page=11
+    - title: 26 U.S.C. 67(b)(13) and (g), educator expenses
+      href: https://www.law.cornell.edu/uscode/text/26/67#b_13
+    - title: Public Law 119-21, section 70110, educator expenses for taxable years beginning after 2025
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=94

@@ -118,3 +118,19 @@
   output:
     # min(40,000, 30% * 100,000) - 0.5% * 100,000 = 29,500.
     hi_charitable_deduction: 29_500
+
+- name: Negative non-50-percent box does not inflate federal or Hawaii deductions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    employment_income: 60_000
+    hi_agi: 60_000
+    charitable_cash_donations: 1_000
+    charitable_cash_donations_non_50_pct_orgs: -100
+  output:
+    # The 50% organization cash box resolves to $1,000 - max(-$100, $0) = $1,000.
+    # The non-50% box resolves to $0. Both AGI bases are $60,000.
+    # min($1,000, 60% * $60,000) - 0.5% * $60,000 = $1,000 - $300 = $700.
+    charitable_deduction: 700
+    hi_charitable_deduction: 700

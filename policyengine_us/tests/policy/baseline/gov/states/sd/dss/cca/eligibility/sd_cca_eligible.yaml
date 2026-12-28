@@ -1,10 +1,8 @@
 # Tests for sd_cca_eligible (SPMUnit, MONTH, bool).
-# A unit is eligible when it has at least one eligible child AND is income
-# eligible AND asset eligible (ARSD 67:47:01:03, :05; Subsidy Manual
-# Section 3). The activity requirement is embedded per child: an eligible
-# child must have a reason for care (caretaker activity or protective
-# services) via sd_cca_reason_for_care_eligible. Each case below meets every
-# condition except the one under test.
+# A unit needs an eligible child and must pass the income test. The asset
+# test applies unless the family qualifies for an exemption (DSS Child Care
+# Assistance Policy Manual, Section 8.1). Each child needs a reason for care
+# through caretaker activity or protective services.
 
 - name: Case 1, all conditions met, eligible.
   period: 2027-01
@@ -19,11 +17,13 @@
       spm_unit:
         members: [person1, person2]
         meets_ccdf_activity_test: true
+        spm_unit_assets: 1_000_000
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
+    # $1,000,000 is exactly the inclusive asset limit.
     sd_cca_eligible: true
 
 - name: Case 2, no eligible child, ineligible.
@@ -81,12 +81,13 @@
       spm_unit:
         members: [person1, person2]
         meets_ccdf_activity_test: true
-        spm_unit_assets: 2_000_000  # above the $1,000,000 CCDF asset limit
+        spm_unit_assets: 1_000_001
     households:
       household:
         members: [person1, person2]
         state_code: SD
   output:
+    # $1,000,001 exceeds the asset limit by $1.
     sd_cca_eligible: false
 
 - name: Case 5, activity test not met, ineligible.
@@ -196,3 +197,239 @@
     # Protective services gives the child a reason for care
     # (ARSD 67:47:01:03), so the unit is eligible without caretaker activity.
     sd_cca_eligible: true
+
+- name: Case 10, a protective services case is exempt from the asset limit.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        is_full_time_student:
+          2026: true
+      infant:
+        age:
+          2026: 0.5
+        receives_or_needs_protective_services:
+          2026: true
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week:
+          2026: 40
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_assets:
+          2026: 1_000_001
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      home:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # DSS Manual Section 8.1 exempts the family even though assets exceed
+    # $1,000,000 by $1. With no income, the copay is $0.
+    # min($276 * 52 / 12, $24,000 / 12) = min($1,196, $2,000) = $1,196.
+    sd_cca_eligible: true
+    sd_cca: 1_196
+
+- name: Case 11, the family asset exemption covers a child in ordinary care too.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        is_full_time_student:
+          2026: true
+      protective_child:
+        age:
+          2026: 0.5
+        receives_or_needs_protective_services:
+          2026: true
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week:
+          2026: 40
+      sibling:
+        age:
+          2026: 0.5
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week:
+          2026: 40
+    spm_units:
+      family:
+        members: [parent, protective_child, sibling]
+        spm_unit_assets:
+          2026: 1_000_001
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 36_000
+    households:
+      home:
+        members: [parent, protective_child, sibling]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # DSS Manual Section 8.1 exempts the family. Each infant qualifies for
+    # $276 * 52 / 12 = $1,196. min(2 * $1,196, $36,000 / 12) = $2,392.
+    # With no income, the copay is $0.
+    sd_cca_eligible: true
+    sd_cca: 2_392
+
+- name: Case 12, no care requested for the protective child.
+  period: 2026-09
+  input: &no_protective_care
+    people: &two_child_people
+      parent: &student_parent {age: {2026: 30}, is_full_time_student: {2026: true}}
+      protective_child: &protective_child
+        age: {2026: 0.5}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: true
+        childcare_hours_per_week: {2026: 0}
+      ordinary_sibling:
+        age: {2026: 0.5}
+        childcare_hours_per_week: {2026: 40}
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, protective_child, ordinary_sibling]
+        spm_unit_assets: {2026: 1_000_001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+    households:
+      home:
+        members: [parent, protective_child, ordinary_sibling]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output:
+    # $1,000,001 - $1,000,000 = $1 over the cap. The protective child has
+    # zero requested hours, so the asset test bars the sibling's payment.
+    sd_cca_eligible: false
+    sd_cca: 0
+
+- name: Case 13, a family that fails the asset test owes no copay.
+  period: 2026-09
+  input:
+    <<: *no_protective_care
+    people:
+      <<: *two_child_people
+      parent:
+        <<: *student_parent
+        interest_income: {2026: 50_400}
+  output:
+    # If eligible, the family would owe floor(5% * ($50,400 / 12 -
+    # 1.70 * $27,320 / 12)) = $16. It fails the asset test, so it owes $0.
+    sd_cca_copay: 0
+
+- name: Case 14, a protective care request lacks waiver approval for September.
+  period: 2026-09
+  input:
+    <<: *no_protective_care
+    people:
+      <<: *two_child_people
+      protective_child:
+        <<: *protective_child
+        sd_cca_protective_services_asset_waiver_approved: {2026-08: true}
+        childcare_hours_per_week: {2026: 40}
+  output:
+    # $1,000,001 is $1 above the cap. Forty hours and an August approval
+    # do not waive the September asset test.
+    sd_cca_eligible: false
+    sd_cca: 0
+
+- name: Case 15, the flagged child is age-ineligible at application.
+  period: 2026-09
+  input:
+    <<: *no_protective_care
+    people:
+      <<: *two_child_people
+      protective_child:
+        <<: *protective_child
+        age: {2026: 13}
+        childcare_hours_per_week: {2026: 40}
+  output:
+    # 13 is outside the ordinary age range (age < 13). The sibling meets
+    # that test, but the family's $1,000,001 still exceeds the cap by $1.
+    sd_cca_eligible: false
+    sd_cca: 0
+
+- name: Case 16, ordinary applicant at the inclusive asset limit.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input: &ordinary_care
+    people:
+      parent: *student_parent
+      infant:
+        age: {2026: 0.5}
+        childcare_hours_per_week: {2026: 40}
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family: &ordinary_family
+        members: [parent, infant]
+        spm_unit_assets: {2026: 1_000_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+    households:
+      home:
+        members: [parent, infant]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output: &ordinary_payment
+    # $1,000,000 equals the cap. At zero income, the copay is $0.
+    # min($276 * 52 / 12, $24,000 / 12) = min($1,196, $2,000) = $1,196.
+    sd_cca_eligible: true
+    sd_cca: 1_196
+    sd_cca_copay: 0
+
+- name: Case 17, ordinary applicant one dollar over the asset limit.
+  period: 2026-09
+  input:
+    <<: *ordinary_care
+    spm_units:
+      family:
+        <<: *ordinary_family
+        spm_unit_assets: {2026: 1_000_001}
+  output:
+    # $1,000,001 - $1,000,000 = $1 over the cap, so no benefit or copay.
+    sd_cca_eligible: false
+    sd_cca: 0
+    sd_cca_copay: 0
+
+- name: Case 18, ordinary applicant with negative reported assets.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    <<: *ordinary_care
+    spm_units:
+      family:
+        <<: *ordinary_family
+        spm_unit_assets: {2026: -1}
+  # -$1 is below the cap. The monthly payment is $276 * 52 / 12 = $1,196.
+  output: *ordinary_payment
+
+- name: Case 19, approved protective care at the modeled October 2024 start.
+  period: 2024-10
+  input:
+    people:
+      parent: {age: {2024: 30}}
+      infant:
+        age: {2024: 0.5}
+        receives_or_needs_protective_services: {2024: true}
+        sd_cca_protective_services_asset_waiver_approved:
+          2024-09: true
+          2024-10: true
+        childcare_hours_per_week: {2024: 40}
+    spm_units:
+      family: {members: [parent, infant], spm_unit_assets: {2024: 1_000_001}}
+    households:
+      home: {members: [parent, infant], state_code: {2024: SD}}
+  output:
+    # $1,000,001 exceeds the cap by $1. The model applies the approved
+    # waiver starting with the first month of the FFY 2025–2027 plan.
+    sd_cca_eligible: {2024-09: false, 2024-10: true}

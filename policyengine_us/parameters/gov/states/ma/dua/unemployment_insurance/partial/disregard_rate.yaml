@@ -1,0 +1,13 @@
+description: Massachusetts disregards weekly earnings up to this share of the weekly benefit amount before reducing partial benefits under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 0.3333333333333333
+
+metadata:
+  unit: /1
+  label: Massachusetts UI partial benefit earnings disregard rate
+  reference:
+    - title: "M.G.L. c. 151A, § 29(b)"
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151a/Section29
+    - title: "Massachusetts DUA, Working While Receiving Unemployment Benefits"
+      href: https://www.mass.gov/info-details/working-while-receiving-unemployment-benefits

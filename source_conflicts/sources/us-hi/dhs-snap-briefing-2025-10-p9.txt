@@ -1,0 +1,14 @@
+Source: https://data.capitol.hawaii.gov/sessions/session2025/testimony/INFO_TESTIMONY_HHS_10-28-25_DHS.pdf#page=9
+Page 9 of the briefing "Federal Shutdown Effects on SNAP", dated October 28, 2025, without its footer, fetched 2026-12-24, text extracted with pdftotext -layout (poppler).
+PDF SHA256: 2e069c823d455f2d14971e2608f0e6efb329a04a1f11dc6f4bb18a8ae6865a45
+
+  Changes to SNAP eligibility for Non-Citizens
+ ▪ Effective November 1, 2025 only the following non-citizen households will be eligible for SNAP:
+       ▪ Lawful Permanent Residents (LPR) – Must also meet additional criteria for non-citizens
+         receiving SNAP.
+       ▪ Individuals present in the United States based on the Compact of Free Association (COFA).
+       ▪ Cuban or Haitian entrants.
+ ▪ Ineligible non-citizens must still be reported as part of a household applying or during
+   recertification.
+ ▪ Income of the ineligible non-citizen will be counted in full towards a household’s total income
+   without any exclusions.

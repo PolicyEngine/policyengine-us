@@ -1,0 +1,66 @@
+# SC Code § 41-27-310: high quarter wages >= $1,092, base period wages
+# >= $4,455, and base period wages >= 1.5 times high quarter wages.
+
+# $1,091 < $1,092; $4,455 >= $4,455 and $4,455 >= 1.5 * $1,091.
+# Synthetic direct wage inputs isolate this statutory test, because even
+# four quarters of $1,091 could not meet the $4,455 base-period minimum.
+- name: High quarter wages one dollar below minimum
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 1_091
+    sc_ui_base_period_wages: 4_455
+  output:
+    sc_ui_monetarily_eligible: false
+
+# $1,092 = $1,092; $4,455 >= $4,455 and $4,455 >= 1.5 * $1,092.
+# As above, synthetic direct inputs isolate the high-quarter threshold.
+- name: High quarter wages at statutory minimum
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 1_092
+    sc_ui_base_period_wages: 4_455
+  output:
+    sc_ui_monetarily_eligible: true
+
+# $2,000 >= $1,092 and $4,454 >= 1.5 * $2,000 = $3,000,
+# but $4,454 < $4,455.
+- name: Base period wages one dollar below minimum
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 2_000
+    sc_ui_base_period_wages: 4_454
+  output:
+    sc_ui_monetarily_eligible: false
+
+# $2,000 >= $1,092; $4,455 = $4,455; $4,455 >= 1.5 * $2,000 = $3,000.
+- name: Base period wages at statutory minimum
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 2_000
+    sc_ui_base_period_wages: 4_455
+  output:
+    sc_ui_monetarily_eligible: true
+
+# Both dollar minimums met, but $5,999 < 1.5 * $4,000 = $6,000.
+- name: Base period wages below 1.5 times high quarter wages
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 4_000
+    sc_ui_base_period_wages: 5_999
+  output:
+    sc_ui_monetarily_eligible: false
+
+# Both dollar minimums met and $6,000 = 1.5 * $4,000.
+- name: Base period wages at 1.5 times high quarter wages
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 4_000
+    sc_ui_base_period_wages: 6_000
+  output:
+    sc_ui_monetarily_eligible: true

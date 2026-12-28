@@ -1,0 +1,32 @@
+# USDA's SY 2026-27 income eligibility guidelines (91 FR 17932, 17934) list
+# one table for the "48 contiguous States, District of Columbia, Guam, and
+# territories", with a one-person poverty guideline of $15,960 and a
+# two-person guideline of $21,640; Alaska ($19,950) and Hawaii ($18,360)
+# have their own tables. HHS defines no guideline for the territories, so
+# spm_unit_fpg stays $0 there.
+# https://www.govinfo.gov/content/pkg/FR-2026-04-09/pdf/2026-06842.pdf#page=3
+- name: Case 1, Guam, Puerto Rico and the Virgin Islands use the 48-state guideline for one person in 2026.
+  period: 2026
+  input:
+    state_code: [GU, PR, VI, NC, AK, HI]
+  output:
+    spm_unit_fpg: [0, 0, 0, 15_960, 19_950, 18_360]
+    school_meal_fpg: [15_960, 15_960, 15_960, 15_960, 19_950, 18_360]
+
+- name: Case 2, a parent and child in Guam use the 48-state guideline for two people in 2026.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GU
+  output:
+    school_meal_fpg: 21_640

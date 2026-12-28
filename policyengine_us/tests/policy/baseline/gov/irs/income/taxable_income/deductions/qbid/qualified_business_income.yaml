@@ -105,6 +105,73 @@
   output:
     qualified_business_income: 99_000
 
+- name: SE tax follows earnings before qualification
+  period: 2026
+  input:
+    self_employment_income: [30_000, 5_000, 0, 0]
+    self_employment_income_would_be_qualified: [true, false, true, true]
+    sstb_self_employment_income: [70_000, 0, 60_000, 0]
+    s_corp_income: [50_000, 4_000, 0, 4_000]
+    partnership_income: [0, 0, 50_000, 0]
+    partnership_self_employment_net_earnings: [0, 0, 40_000, 0]
+    self_employment_tax_ald_person: [1_000, 500, 1_000, 500]
+    self_employed_health_insurance_ald_person: [0, 0, 0, 0]
+    self_employed_pension_contribution_ald_person: [0, 0, 0, 0]
+  output:
+    # Split 300/700 on 30/70 and 400/600 on 40/60. Neither the
+    # unqualified business's 500 nor an unsupported 500 reduces S corp QBI.
+    qualified_business_income: [79_700, 4_000, 49_600, 4_000]
+    sstb_qualified_business_income: [69_300, 0, 59_400, 0]
+
+- name: Pension and Schedule C health deductions skip losses
+  period: 2026
+  input:
+    self_employment_income: [0, -50_000, 100_000]
+    sstb_self_employment_income: [60_000, 100_000, -50_000]
+    farm_operations_income: [40_000, 0, 0]
+    self_employment_tax_ald_person: [0, 0, 0]
+    self_employed_pension_contribution_ald_person: [10_000, 1_000, 0]
+    self_employed_health_insurance_ald_person: [0, 0, 1_000]
+  output:
+    # Under ALL the farm bears 10,000 x 40% = 4,000 and the service
+    # business bears 10,000 x 60% = 6,000. Losses receive no deduction.
+    qualified_business_income: [36_000, -50_000, 99_000]
+    sstb_qualified_business_income: [54_000, 99_000, -50_000]
+
+- name: Health insurance follows the named business or largest earned income
+  period: 2026
+  input:
+    sstb_self_employment_income: [10_000, 10_000, 10_000, 0]
+    s_corp_income: [20_000, 20_000, 0, 4_000]
+    s_corp_shareholder_medicare_wages: [30_000, 30_000, 0, 0]
+    farm_operations_income: [0, 0, 40_000, 0]
+    self_employed_health_insurance_plan_business: [S_CORPORATION, SCHEDULE_C, UNSPECIFIED, UNSPECIFIED]
+    self_employment_tax_ald_person: [0, 0, 0, 0]
+    self_employed_pension_contribution_ald_person: [0, 0, 0, 0]
+    self_employed_health_insurance_ald_person: [3_000, 3_000, 3_000, 3_000]
+  output:
+    # Subtract 3,000 from 20,000, 10,000, 40,000 (farm wins), or nothing.
+    qualified_business_income: [17_000, 20_000, 37_000, 4_000]
+    sstb_qualified_business_income: [10_000, 7_000, 10_000, 0]
+
+- name: Passive general partner shares deductions in proportion to passive earnings
+  period: 2026
+  input:
+    taxable_income_less_qbid: [0, 0, 0]
+    partnership_income: [50_000, 50_000, 50_000]
+    partnership_self_employment_net_earnings: [50_000, 50_000, 50_000]
+    passive_partnership_s_corp_income: [50_000, 25_000, 25_000]
+    eitc_passive_income_also_in_earned_income: [50_000, 25_000, 25_000]
+    self_employment_tax_ald_person: [1_000, 1_000, 0]
+    self_employed_pension_contribution_ald_person: [0, 0, 0]
+    self_employed_health_insurance_ald_person: [0, 0, 1_000]
+  output:
+    # 50,000 - 1,000 is all or half passive. With a zero taxable income
+    # cap, only the two with 24,500 active qualify for the minimum.
+    qualified_business_income: [49_000, 49_000, 49_000]
+    passive_qualified_business_income: [49_000, 24_500, 24_500]
+    qualified_business_income_deduction: [0, 400, 400]
+
 - name: A named farm plan deduction only reduces farm QBI
   period: 2026
   absolute_error_margin: 0.02
@@ -128,8 +195,39 @@
     rental_income: 20_000
     self_employed_pension_contributions_desired: 3_000
   output:
-    # Each category receives one third of 2,825.91 in deductible SE tax
-    # per the general model split. Only farm and SSTB profits enter the
-    # pension limit, so each receives half of the 3,000 pension deduction.
-    qualified_business_income: 36_616.06
-    sstb_qualified_business_income: 17_558.03
+    # Rent bears no SE tax. Each business bears 2,825.91 / 2 in tax
+    # and 3,000 / 2 in pension. Subtract both from 40,000 and 20,000.
+    qualified_business_income: 37_087.045
+    sstb_qualified_business_income: 17_087.045
+
+- name: A partner's K-1 plan follows the passive share of covered earnings
+  period: 2026
+  input:
+    partnership_income: 50_000
+    partnership_self_employment_net_earnings: 50_000
+    passive_partnership_s_corp_income: 25_000
+    eitc_passive_income_also_in_earned_income: 25_000
+    self_employed_pension_plan_business: PARTNERSHIP
+    self_employed_pension_contributions_desired: 10_000
+    self_employment_tax_ald_person: 1_000
+    sstb_self_employment_income: 50_000
+  output:
+    # Half the tax and the whole pension belong to the partnership.
+    # Half of 50,000 - 500 - 10,000 is passive.
+    qualified_business_income: 39_500
+    passive_qualified_business_income: 19_750
+    sstb_qualified_business_income: 49_500
+
+- name: Only Schedule C bears the deduction when its plan is named
+  period: 2026
+  input:
+    sstb_self_employment_income: 60_000
+    farm_operations_income: 40_000
+    self_employment_tax_ald_person: 0
+    self_employed_pension_plan_business: SCHEDULE_C
+    self_employed_pension_contribution_ald_person: 10_000
+    self_employed_health_insurance_ald_person: 0
+  output:
+    # The farm keeps 40,000 and the service business keeps 60,000 - 10,000.
+    qualified_business_income: 40_000
+    sstb_qualified_business_income: 50_000
