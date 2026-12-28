@@ -1,0 +1,99 @@
+# Alaska CCAP Manual §4070-4 A.1
+- name: Case 1, relatives, older siblings and children of excluded adults.
+  period: 2027-01
+  input:
+    people:
+      parent: {age: 34, person_id: 1, employment_income: 30_000, child_support_expense: 1_200}
+      child: {age: 4, person_id: 2, parent_2_id: 1}
+      aunt: {age: 39, person_id: 3, child_support_expense: 2_400}
+      sibling: {age: 19, person_id: 4, parent_1_id: 1}
+      cousin: {age: 15, person_id: 5, parent_1_id: 3}
+      unknown: {age: 16, person_id: 6}
+      shared: {age: 17, person_id: 7, parent_1_id: 3, parent_2_id: 1}
+    tax_units:
+      one: {members: [parent, child, unknown, shared]}
+      two: {members: [aunt, cousin]}
+      three: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, aunt, sibling, cousin, unknown, shared]}
+    households:
+      home: {members: [parent, child, aunt, sibling, cousin, unknown, shared], state_code: AK}
+  output:
+    ak_ccap_family_member: [true, true, false, true, false, true, true]
+    # Only the parent's support is deducted. The adult sibling need not work.
+    ak_ccap_countable_income: 2_400
+    ak_ccap_parent_in_eligible_activity: true
+
+- name: Case 2, a joint filer or a separately filing spouse must also work.
+  period: 2027-01
+  input:
+    people:
+      mother: {age: 34, person_id: 1, employment_income: 84_000}
+      son: {age: 4, person_id: 2, parent_1_id: 1}
+      husband: {age: 35, person_id: 3}
+      father: {age: 34, person_id: 4, employment_income: 84_000}
+      daughter: {age: 4, person_id: 5, parent_1_id: 4}
+      wife: {age: 35, person_id: 6}
+    marital_units:
+      one: {members: [mother]}
+      two: {members: [son]}
+      three: {members: [husband]}
+      four: {members: [father, wife]}
+      five: {members: [daughter]}
+    tax_units:
+      joint: {members: [mother, son, husband]}
+      separate: {members: [father, daughter]}
+      spouse: {members: [wife]}
+    spm_units:
+      first: {members: [mother, son, husband]}
+      second: {members: [father, daughter, wife]}
+    households:
+      first: {members: [mother, son, husband], state_code: AK}
+      second: {members: [father, daughter, wife], state_code: AK}
+  output:
+    ak_ccap_family_member: [true, true, true, true, true, true]
+    ak_ccap_parent_in_eligible_activity: [false, false]
+
+- name: Case 3, absent or minor parent and incomplete links preserve the entire unit.
+  period: 2027-01
+  input:
+    people:
+      adult: {age: 34, person_id: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 99}
+      teen: {age: 17, person_id: 3}
+      infant: {age: 1, person_id: 4, parent_1_id: 3}
+      grandparent: {age: 58, person_id: 5}
+      parent: {age: 34, person_id: 6}
+      linked: {age: 4, person_id: 7, parent_1_id: 6}
+      unlinked: {age: 6, person_id: 8}
+      relative: {age: 58, person_id: 9}
+    spm_units:
+      first: {members: [adult, child]}
+      second: {members: [teen, infant, grandparent]}
+      third: {members: [parent, linked, unlinked, relative]}
+    households:
+      first: {members: [adult, child], state_code: AK}
+      second: {members: [teen, infant, grandparent], state_code: AK}
+      third: {members: [parent, linked, unlinked, relative], state_code: AK}
+  output:
+    ak_ccap_family_member: [true, true, true, true, true, true, true, true, true]
+
+- name: Case 4, rescale entered SMI for both eligibility and copay.
+  period: 2027-01
+  input:
+    people:
+      parent: {age: 34, person_id: 1, employment_income: 30_000}
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+      relative: {age: 58, person_id: 3}
+    tax_units:
+      one: {members: [parent, child]}
+      two: {members: [relative]}
+    spm_units:
+      unit: {members: [parent, child, relative], hhs_smi: 42_000}
+    households:
+      home: {members: [parent, child, relative], state_code: AK}
+  output:
+    # $42,000 × .68 / .84 = $34,000. $30,000 exceeds 85% and is in the 9% band.
+    ak_ccap_family_member: [true, true, false]
+    ak_ccap_income_eligible: false
+    ak_ccap_copay_rate: 0.09
