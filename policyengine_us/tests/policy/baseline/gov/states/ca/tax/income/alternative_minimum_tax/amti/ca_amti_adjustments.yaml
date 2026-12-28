@@ -73,3 +73,26 @@
     ca_deductions: 5_706
     ca_itemized_deductions_limitation: 0
     ca_amti_adjustments: 5_581
+
+- name: Standard deduction excludes Schedule A interest from Schedule P line 7
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_itemized_deductions: 0
+    investment_interest_expense: 10_000
+    ca_investment_interest_deduction: 10_000
+  output:
+    ca_amti_adjustments: 5_706
+
+- name: Standard deduction includes separately reported Schedule E interest on line 7
+  period: 2025
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_itemized_deductions: 0
+    investment_interest_expense: 10_000
+    ca_investment_interest_deduction: 10_000
+    ca_schedule_e_investment_interest_adjustment: 10_000
+  output:
+    ca_amti_adjustments: 15_706

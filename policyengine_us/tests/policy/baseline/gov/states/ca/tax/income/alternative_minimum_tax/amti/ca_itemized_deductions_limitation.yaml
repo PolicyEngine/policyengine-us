@@ -253,7 +253,6 @@
     state_code: CA
     filing_status: HEAD_OF_HOUSEHOLD
     ca_separate_return: PARTNER_TAKES_STANDARD
-    ca_separate_filer_itemizes: false
     adjusted_gross_income: 378_310
     ca_agi: 378_310
     ca_itemized_deductions_pre_limitation: 12_000
@@ -274,7 +273,6 @@
     state_code: CA
     filing_status: SINGLE
     ca_separate_return: PARTNER_TAKES_STANDARD
-    ca_separate_filer_itemizes: false
     adjusted_gross_income: 300_000
     ca_agi: 300_000
     ca_itemized_deductions_pre_limitation: 12_000
