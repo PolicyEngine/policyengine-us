@@ -1102,3 +1102,236 @@
   output:
     # The mother pays for one infant, so min($300, $120) = $120.
     va_tanf_childcare_deduction: 120
+
+- name: Infant care with eleven monthly bills of $0 and December omitted
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 9600}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: -1  # Blank month. An absent key carries November forward.
+    spm_units:
+      unit: {members: [parent, infant], childcare_expenses: 192}
+    households:
+      home: {members: [parent, infant], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # December uses $192 / 12. The grant before care is $210 a year.
+    va_tanf_childcare_deduction: {2026-12: 16}
+    va_tanf: 226
+
+- name: Infant care with eleven monthly bills of $192 and December omitted
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 9600}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses:
+          2026-01: 192
+          2026-02: 192
+          2026-03: 192
+          2026-04: 192
+          2026-05: 192
+          2026-06: 192
+          2026-07: 192
+          2026-08: 192
+          2026-09: 192
+          2026-10: 192
+          2026-11: 192
+          2026-12: -1  # Blank month. An absent key carries November forward.
+    spm_units:
+      unit: {members: [parent, infant], childcare_expenses: 2112}
+    households:
+      home: {members: [parent, infant], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # December uses $2112 / 12. The grant before care is $210 a year.
+    va_tanf_childcare_deduction: {2026-12: 176}
+    va_tanf: 2498
+
+- name: Infant care with eleven monthly bills of $0 and December entered as $192
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 9600}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 192
+    spm_units:
+      unit: {members: [parent, infant], childcare_expenses: 192}
+    households:
+      home: {members: [parent, infant], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # December uses the actual bill. The grant before care is $210 a year.
+    va_tanf_childcare_deduction: {2026-12: 192}
+    va_tanf: 402
+
+- name: Infant care with eleven monthly bills of $192 and December entered as $0
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 9600}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses:
+          2026-01: 192
+          2026-02: 192
+          2026-03: 192
+          2026-04: 192
+          2026-05: 192
+          2026-06: 192
+          2026-07: 192
+          2026-08: 192
+          2026-09: 192
+          2026-10: 192
+          2026-11: 192
+          2026-12: 0
+    spm_units:
+      unit: {members: [parent, infant], childcare_expenses: 2112}
+    households:
+      home: {members: [parent, infant], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # December uses the actual bill. The grant before care is $210 a year.
+    va_tanf_childcare_deduction: {2026-12: 0}
+    va_tanf: 2322
+
+- name: First child has varying bills and the second child's bills are omitted
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 9600}
+      first:
+        age: 5
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses:
+          2026-01: 75
+          2026-02: 75
+          2026-03: 75
+          2026-04: 75
+          2026-05: 75
+          2026-06: 75
+          2026-07: 175
+          2026-08: 175
+          2026-09: 175
+          2026-10: 175
+          2026-11: 175
+          2026-12: 175
+      second:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      unit: {members: [parent, first, second], childcare_expenses: 3600}
+    households:
+      home: {members: [parent, first, second], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Add six months each of $250 and $300 to the $1,386 grant before care.
+    va_tanf_childcare_deduction: {2026-01: 250, 2026-07: 300}
+    va_tanf: 4686
+
+- name: First child has varying bills and the second child's bills are constant
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 9600}
+      first:
+        age: 5
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses:
+          2026-01: 75
+          2026-02: 75
+          2026-03: 75
+          2026-04: 75
+          2026-05: 75
+          2026-06: 75
+          2026-07: 175
+          2026-08: 175
+          2026-09: 175
+          2026-10: 175
+          2026-11: 175
+          2026-12: 175
+      second:
+        age: 8
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses: 2100
+    spm_units:
+      unit: {members: [parent, first, second], childcare_expenses: 3600}
+    households:
+      home: {members: [parent, first, second], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Add six months each of $250 and $350 to the $1,386 grant before care.
+    va_tanf_childcare_deduction: {2026-01: 250, 2026-07: 350}
+    va_tanf: 4986
+
+- name: First child has varying bills and the second child's bills are variable
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 9600}
+      first:
+        age: 5
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses:
+          2026-01: 75
+          2026-02: 75
+          2026-03: 75
+          2026-04: 75
+          2026-05: 75
+          2026-06: 75
+          2026-07: 175
+          2026-08: 175
+          2026-09: 175
+          2026-10: 175
+          2026-11: 175
+          2026-12: 175
+      second:
+        age: 8
+        is_tax_unit_dependent: true
+        va_tanf_dependent_care_expenses:
+          2026-01: 225
+          2026-02: 225
+          2026-03: 225
+          2026-04: 225
+          2026-05: 225
+          2026-06: 225
+          2026-07: 125
+          2026-08: 125
+          2026-09: 125
+          2026-10: 125
+          2026-11: 125
+          2026-12: 125
+    spm_units:
+      unit: {members: [parent, first, second], childcare_expenses: 3600}
+    households:
+      home: {members: [parent, first, second], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Add six months each of $250 and $300 to the $1,386 grant before care.
+    va_tanf_childcare_deduction: {2026-01: 250, 2026-07: 300}
+    va_tanf: 4686
