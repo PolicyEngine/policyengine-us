@@ -1,0 +1,1 @@
+California CalWORKs now checks each identified parent for the higher payment table, recognizes siblings with a shared parent ID, and preserves income rounding for units counting another adult. Where no extra adult is counted, grants reflect varying monthly earnings and include private pensions in income.

@@ -26,7 +26,9 @@ def yearly_income(spm_unit, period, sources, total, *parts, pension=None):
         # Match ca_tanf_other_unearned_income, retaining cents and leaving
         # directly entered totals above untouched.
         include = ~person.spm_unit("ca_tanf_has_other_adult", period)
-        amounts += where(include, np.round(add(person, period, pension).astype(float), 2), 0)
+        amounts += where(
+            include, np.round(add(person, period, pension).astype(float), 2), 0
+        )
     return np.round(spm_unit.sum(amounts * is_member), 2)
 
 
@@ -36,7 +38,11 @@ def recipient_income(spm_unit, period, p, earned):
         spm_unit, period, p.sources.db_unearned, "ca_tanf_db_unearned_income"
     )
     other_unearned = yearly_income(
-        spm_unit, period, p.sources.other_unearned, "ca_tanf_other_unearned_income", pension=p.sources.pension
+        spm_unit,
+        period,
+        p.sources.other_unearned,
+        "ca_tanf_other_unearned_income",
+        pension=p.sources.pension,
     )
 
     # Flat exclusion only applies to disability-based unearned income and earned income.

@@ -35,7 +35,9 @@ def monthly_income(spm_unit, period, parameters, annual_amount):
     person = spm_unit.members
     months = year.get_subperiods(MONTH)
     earnings = [
-        spm_unit.sum(np.rint(person("ca_tanf_earned_income_person", month).astype(float) * 100))
+        spm_unit.sum(
+            np.rint(person("ca_tanf_earned_income_person", month).astype(float) * 100)
+        )
         for month in months
     ]
     varies = np.ptp(earnings, axis=0) > 0
@@ -84,7 +86,9 @@ class ca_tanf_grant_before_minimum(Variable):
         pregnancy_special_need = spm_unit("ca_tanf_pregnancy_special_need", period)
         # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.
         annual_amount = spm_unit("ca_tanf_countable_income_recipient", year)
-        tolerance = max_(ONE_CENT, 4 * np.spacing(np.abs(annual_amount).astype(np.float32)))
+        tolerance = max_(
+            ONE_CENT, 4 * np.spacing(np.abs(annual_amount).astype(np.float32))
+        )
         countable_income = where(
             has_other_adult,
             np.floor((annual_amount + tolerance) / MONTHS_IN_YEAR),

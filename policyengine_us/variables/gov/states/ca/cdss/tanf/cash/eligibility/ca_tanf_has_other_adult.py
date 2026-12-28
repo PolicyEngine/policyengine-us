@@ -29,9 +29,9 @@ def parent_roles(person, period, parameters):
     # Otherwise the oldest adult in the child's tax unit counts as the parent,
     # unless an entry marks them as someone else. An adult on SSI, whom the unit
     # leaves out, can be the parent too.
-    not_parent = person(
-        "is_parent_or_grandparent_of_filer_or_spouse", period
-    ) | person("is_grandparent_raising_grandchild", period)
+    not_parent = person("is_parent_or_grandparent_of_filer_or_spouse", period) | person(
+        "is_grandparent_raising_grandchild", period
+    )
     with_child = person.tax_unit.any(parent_unknown)
     nobody_with_child = ~person.spm_unit.any(adult & with_child)
     candidate = adult & ~not_parent & (with_child | nobody_with_child)
@@ -51,14 +51,12 @@ def parent_or_spouse(person, period, parameters):
     # A shared parent can be in either slot and need not live here.
     first = person("parent_1_id", period)
     second = person("parent_2_id", period)
-    siblings = ((first != 0) & ((first == first[spouse]) | (first == second[spouse]))) | (
-        (second != 0) & ((second == first[spouse]) | (second == second[spouse]))
-    )
+    siblings = (
+        (first != 0) & ((first == first[spouse]) | (first == second[spouse]))
+    ) | ((second != 0) & ((second == first[spouse]) | (second == second[spouse])))
     inferred = person.marital_unit("is_couple_inferred_from_ages", period)
     relatives = inferred & ((years_apart >= PARENT_AGE_GAP) | siblings)
-    married_to_parent = (
-        (spouse >= 0) & parent[spouse] & ~not_parent & ~relatives
-    )
+    married_to_parent = (spouse >= 0) & parent[spouse] & ~not_parent & ~relatives
     return parent | married_to_parent
 
 

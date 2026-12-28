@@ -1,6 +1,5 @@
 # Unit tests for ca_tanf_exempt
-# California grants the exempt maximum aid payment to assistance units with a
-# member participating in SSI, IHSS, SDI, or workers' compensation.
+# When no parent is identified, receipt by any member still suffices.
 
 - name: Assistance unit with a member receiving SSI is exempt.
   period: 2025
@@ -35,3 +34,49 @@
     workers_compensation: 0
   output:
     ca_tanf_exempt: false
+
+- name: Each parent must qualify for the exempt MAP (MPP 89-110.21-.22).
+  period: 2026
+  input:
+    people:
+      parent1: {age: 36}
+      spouse1: {age: 38, receives_ssi: true}
+      child1: {age: 7}
+      parent2: {age: 36, receives_ssi: true}
+      spouse2: {age: 38, receives_ssi: true}
+      child2: {age: 7}
+      parent3: {age: 36, receives_ssi: true}
+      child3: {age: 7}
+      parent4: {age: 36}
+      child4: {age: 7, receives_ssi: true}
+      parent5: {age: 36}
+      child5: {age: 7}
+      child6: {age: 9}
+      grand: {age: 69}
+    spm_units:
+      one: {members: [parent1, spouse1, child1], is_tanf_enrolled: true}
+      both: {members: [parent2, spouse2, child2], is_tanf_enrolled: true}
+      single: {members: [parent3, child3], is_tanf_enrolled: true}
+      child_only: {members: [parent4, child4], is_tanf_enrolled: true}
+      grandparent: {members: [parent5, child5, child6, grand], is_tanf_enrolled: true}
+    tax_units:
+      one: {members: [parent1, spouse1, child1]}
+      both: {members: [parent2, spouse2, child2]}
+      single: {members: [parent3, child3]}
+      child_only: {members: [parent4, child4]}
+      grandparent: {members: [parent5, child5, child6]}
+      grand: {members: [grand]}
+    households:
+      one: {members: [parent1, spouse1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      both: {members: [parent2, spouse2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      single: {members: [parent3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      child_only: {members: [parent4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grandparent: {members: [parent5, child5, child6, grand], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # SSI recipients leave the unit. Only both and single meet the parent test.
+    # One qualifying parent of two leaves $930 x 9 + $947 x 3 = $11,211.
+    # Both and single leave one child at $809 x 9 + $824 x 3 = $9,753.
+    # Example 5 leaves one parent at $734 x 9 + $747 x 3 = $8,847.
+    # The grandparent's SSI leaves three at $1,175 x 9 + $1,196 x 3 = $14,163.
+    ca_tanf_exempt: [false, true, true, false, false]
+    ca_tanf: [11_211, 9_753, 9_753, 8_847, 14_163]

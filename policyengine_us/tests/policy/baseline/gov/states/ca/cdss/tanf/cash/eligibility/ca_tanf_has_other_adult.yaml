@@ -237,13 +237,13 @@
       couple: {members: [parent5, child5, spouse5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
     # The unit leaves out a person on SSI (MPP 82-832.1(d)), so each unit has two people.
-    # The model pays the exempt MAP to a family with SSI: $1,039 a month, and $1,058 from
-    # October. In the first family the parent gets SSI, so the grandparent counts in the
-    # parent's place. In the third the adult on SSI could be the parent and the other a
-    # grandparent. Ids settle it. $1,039 x 12 = $12,468. $1,039 x 9 + $1,058 x 3 = $12,525.
+    # MPP 89-110.21 requires every parent to qualify. Only the first unit
+    # meets that test, at $1,039 x 12. The grandparent, grown children and
+    # just one spouse cannot qualify the others. The third unit still counts
+    # an extra adult, so $930 x 12. The rest get $930 x 9 + $947 x 3.
     ca_tanf_assistance_unit_size: [2, 2, 2, 2, 2]
     ca_tanf_has_other_adult: [true, false, true, false, false]
-    ca_tanf: [12_468, 12_525, 12_468, 12_525, 12_525]
+    ca_tanf: [12_468, 11_211, 11_160, 11_211, 11_211]
 
 - name: Case 7, without entries a much younger adult can be a grown child.
   period: 2026
@@ -359,3 +359,37 @@
     # settles it.
     ca_tanf_has_other_adult: [true, true, false]
     ca_tanf: [14_100, 14_100, 14_163]
+
+- name: Only a shared nonzero parent id rules out an age-inferred couple.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 36, parent_1_id: 91}
+      sister: {age: 38, parent_1_id: 91}
+      child1: {age: 7}
+      parent2: {age: 36}
+      partner2: {age: 38}
+      child2: {age: 7}
+      parent3: {age: 36, parent_1_id: 92}
+      partner3: {age: 38, parent_1_id: 93}
+      child3: {age: 7}
+    spm_units:
+      siblings: {members: [parent1, sister, child1], is_tanf_enrolled: true}
+      unknown: {members: [parent2, partner2, child2], is_tanf_enrolled: true}
+      different: {members: [parent3, partner3, child3], is_tanf_enrolled: true}
+    tax_units:
+      siblings: {members: [parent1, sister, child1]}
+      unknown: {members: [parent2, partner2, child2]}
+      different: {members: [parent3, partner3, child3]}
+    households:
+      siblings: {members: [parent1, sister, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      unknown: {members: [parent2, partner2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      different: {members: [parent3, partner3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.3 excludes the sister. While she is counted, freeze the
+    # MAP at $1,175 x 12. Couples get $1,175 x 9 + $1,196 x 3.
+    ca_tanf_has_other_adult: [true, false, false]
+    ca_tanf: [14_100, 14_163, 14_163]
+    # SNAP pays $495 x 9 plus three times ($808 less 30% of $958 or
+    # $979, rounding the deduction up), i.e. $520 or $514 from October.
+    snap: [6_015, 5_997, 5_997]
