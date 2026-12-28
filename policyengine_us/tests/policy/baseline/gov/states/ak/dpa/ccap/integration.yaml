@@ -246,7 +246,7 @@
     ak_ccap_copay: 80
 
     # Total per-child = 1_019 + 1_768 = 2_787; expense cap not binding (3_000/mo)
-    # Total benefit = min(10_000, 2_787) - 80 = 2_707
+    # Total benefit = min(3_000, 2_787) - 80 = 2_707
     ak_ccap: 2_707
 
 - name: Case 6, Anchorage with Licensed Group Home falls back to 0 rate.
