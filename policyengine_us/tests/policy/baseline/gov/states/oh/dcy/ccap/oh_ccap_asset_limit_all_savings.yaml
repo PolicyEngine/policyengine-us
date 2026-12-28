@@ -1,0 +1,110 @@
+# 45 CFR 98.20(a)(2)(ii). At $12,000 of wages there is no copay.
+# The county rate covers each child's $2,100, so three children get $6,300.
+- name: Four accounts total exactly $1,000,000 before a cent of stock.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &depositor {age: 33, weekly_hours_worked_before_lsr: 40, employment_income: 12_000, bank_account_assets: 64_768.15}
+      child_1: &first
+        <<: &child {age: 4, immigration_status: CITIZEN, oh_ccap_provider_type: CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 2_100}
+        bank_account_assets: 10_230.65
+      child_2: &second {<<: *child, bank_account_assets: 606_391.06}
+      child_3: &third {<<: *child, bank_account_assets: 318_610.14}
+      parent_2: {<<: *depositor, stock_assets: 0.01}
+      child_4: *first
+      child_5: *second
+      child_6: *third
+    tax_units: &returns
+      return_1: &unit_1 {members: [parent_1, child_1, child_2, child_3]}
+      return_2: &unit_2 {members: [parent_2, child_4, child_5, child_6]}
+    spm_units: *returns
+    households: &homes
+      home_1: &home {<<: *unit_1, state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {<<: *home, members: [parent_2, child_4, child_5, child_6]}
+  output:
+    oh_child_care_subsidies: [6_300, 0]
+
+- name: Bank accounts and stocks together reach or exceed the ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &families
+    people: &people
+      parent_1: &investor
+        <<: &parent {age: 33, weekly_hours_worked_before_lsr: 40, employment_income: 12_000}
+        bank_account_assets: 600_000
+        stock_assets: 400_000
+      child_1: *child
+      child_2: *child
+      child_3: *child
+      parent_2: {<<: *investor, stock_assets: 400_000.01}
+      child_4: *child
+      child_5: *child
+      child_6: *child
+    tax_units: *returns
+    spm_units: *returns
+    households: *homes
+  output:
+    oh_child_care_subsidies: [6_300, 0]
+
+- name: Entered cash alone reaches or exceeds the ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &no_accounts
+    <<: *families
+    people: {<<: *people, parent_1: *parent, parent_2: *parent}
+    spm_units:
+      at_limit: {<<: *unit_1, spm_unit_cash_assets: 1_000_000}
+      above: {<<: *unit_2, spm_unit_cash_assets: 1_000_001}
+  output:
+    oh_child_care_subsidies: [6_300, 0]
+
+- name: Total assets alone reach or exceed the ceiling by one cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *no_accounts
+    spm_units:
+      at_limit: {<<: *unit_1, spm_unit_assets: 1_000_000}
+      above: {<<: *unit_2, spm_unit_assets: 1_000_000.01}
+  output:
+    oh_child_care_subsidies: [6_300, 0]
+
+- name: A bank account inside total assets and a family without savings both qualify.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *families
+    people: {<<: *people, parent_1: {<<: *parent, bank_account_assets: 600_000}, parent_2: *parent}
+    spm_units:
+      at_limit: {<<: *unit_1, spm_unit_assets: 1_000_000}
+      no_savings: *unit_2
+  output:
+    oh_child_care_subsidies: [6_300, 6_300]
+
+- name: Protective care waives excess bonds while homelessness does not.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *families
+    people:
+      <<: *people
+      parent_1: &bonds {<<: *parent, bond_assets: 1_000_001}
+      child_1: {<<: *child, receives_or_needs_protective_services: true}
+      parent_2: *bonds
+    households:
+      home_1: *home
+      home_2: {<<: *home, members: [parent_2, child_4, child_5, child_6], is_homeless: true}
+  output:
+    oh_child_care_subsidies: [6_300, 0]
+
+- name: An entered cash balance overlaps bank accounts and cannot hide larger reported accounts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *families
+    spm_units:
+      at_limit: {<<: *unit_1, spm_unit_cash_assets: 1_000_000}
+      above: {<<: *unit_2, spm_unit_cash_assets: 0}
+  output:
+    oh_child_care_subsidies: [6_300, 0]
