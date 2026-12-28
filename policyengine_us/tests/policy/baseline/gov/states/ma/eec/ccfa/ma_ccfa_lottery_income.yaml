@@ -366,3 +366,52 @@
       2026-04: -100
   output:
     ma_ccfa_lottery_income: {2026-01: 0, 2026-02: 1_250, 2026-04: 0}
+
+- name: Another household that enters is_parent leaves a parent's prize counted
+  # The first parent is known by a child count: $48,000 / 12 + $12,000 / 12 = $5,000.
+  # The fee is ($5,000 - $1,763) * 10.3% through September and
+  # ($5,000 - $1,803) * 9.85% from October: 9 * $766.589 + 3 * $785.0955 of aid.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent:
+        age: 35
+        own_children_in_household: 1
+        employment_income_before_lsr: 48_000
+        weekly_hours_worked_before_lsr: 30
+        ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      other_parent: {age: 35, is_parent: true}
+      other_child: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [other_parent, other_child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 13_200
+        ma_ccfa_authorization_date:
+          2026-01: "2026-01-12"
+          2026-02: "2026-01-12"
+          2026-03: "2026-01-12"
+          2026-04: "2026-01-12"
+          2026-05: "2026-01-12"
+          2026-06: "2026-01-12"
+          2026-07: "2026-01-12"
+          2026-08: "2026-01-12"
+          2026-09: "2026-01-12"
+          2026-10: "2026-01-12"
+          2026-11: "2026-01-12"
+          2026-12: "2026-01-12"
+      other: {members: [other_parent, other_child]}
+    households:
+      family: {members: [parent, child], state_code: MA}
+      other: {members: [other_parent, other_child], state_code: MA}
+  output:
+    ma_ccfa_countable_income: {2026-01: [5_000, 0], 2026-12: [5_000, 0]}
+    ma_ccfa: {2026: [9_254.59, 0]}

@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    is_parent_of_any,
+    has_parent_ids,
+    linked_child_count,
+    possible_parent,
 )
 
 
@@ -31,11 +33,16 @@ class ma_ccfa_countable_income_person(Variable):
         # 606 CMR 10.04(2)(a)3 counts the income of "the parents living with
         # the child receiving financial assistance". A child with parent ids
         # belongs to the residents they name. A child without ids belongs to
-        # a reported parent on the same tax return. ma_ccfa_is_parent is
-        # broader: it also covers parents of other residents and nonparent
-        # tax unit heads.
-        eligible_child = person("ma_ccfa_eligible_child", period)
-        is_childs_parent = is_parent_of_any(person, period.this_year, eligible_child)
+        # a reported parent on the same tax return, also if an is_parent entry
+        # in another household masks the parent's child count.
+        # ma_ccfa_is_parent is broader: it also covers parents of other
+        # residents and nonparent tax unit heads.
+        year = period.this_year
+        child = person("ma_ccfa_eligible_child", period)
+        child_without_ids = child & ~has_parent_ids(person, year)
+        is_childs_parent = (linked_child_count(person, year, child) > 0) | (
+            possible_parent(person, year) & (person.tax_unit.sum(child_without_ids) > 0)
+        )
         parent_lottery = where(is_childs_parent, lottery, 0)
         if p.only_parent_income_in_effect:
             return where(is_parent, gross + parent_lottery, 0)
