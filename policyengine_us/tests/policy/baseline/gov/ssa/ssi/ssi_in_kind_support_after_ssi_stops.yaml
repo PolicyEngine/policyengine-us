@@ -1,0 +1,540 @@
+# An SSI payment counts the support of the second month before it, but the first
+# payment after a month without SSI counts its own month, and the second payment
+# counts the first one's month (20 CFR 416.420(a) and (b)). A month's own income
+# decides whether SSI is payable in it (42 U.S.C. 1382(c)(1)).
+# 2026: $994 a month for one person, $1,491 for a couple. 2025: $967 and $1,450.
+- name: Wages that ended SSI last November and December make January a first payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first1:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 36_000, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+        ssi_shelter_support_value: {2026: 6_000}
+      second1:
+        age: {2025: 68, 2026: 69}
+        employment_income: {2025: 0, 2026: 0}
+      first2:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 0, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+        ssi_shelter_support_value: {2026: 6_000}
+      second2:
+        age: {2025: 68, 2026: 69}
+        employment_income: {2025: 0, 2026: 0}
+    tax_units:
+      tax_unit1:
+        members: [first1, second1]
+      tax_unit2:
+        members: [first2, second2]
+    marital_units:
+      marital_unit1:
+        members: [first1, second1]
+      marital_unit2:
+        members: [first2, second2]
+    spm_units:
+      spm_unit1:
+        members: [first1, second1]
+      spm_unit2:
+        members: [first2, second2]
+    households:
+      household1:
+        members: [first1, second1]
+        state_code: {2025: AL, 2026: AL}
+      household2:
+        members: [first2, second2]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # Only one spouse of the first couple worked in 2025: $36,000 / 12 = $3,000.
+    # ($3,000 - $85) / 2 = $1,457.50, more than $1,450, so SSI starts in January
+    # 2026 and counts that month's $500 of shelter: 12 x ($1,491 - $480) = $12,132.
+    # The second couple had no wages. January and February count last November and
+    # December without shelter: 2 x $1,491 + 10 x $1,011 = $13,092.
+    ssi:
+      2026-01: [505.50, 505.50, 745.50, 745.50]
+      2026: [6_066, 6_066, 6_546, 6_546]
+
+- name: Wages that ended in the summer leave SSI payable in November and December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 18_000, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+        ssi_shelter_support_value: {2026: 6_000}
+        ssi_marital_earned_income: {2025-11: 0, 2025-12: 0}
+      second:
+        age: {2025: 68, 2026: 69}
+        employment_income: {2025: 18_000, 2026: 0}
+    tax_units:
+      tax_unit1:
+        members: [first, second]
+    marital_units:
+      marital_unit1:
+        members: [first, second]
+    spm_units:
+      spm_unit1:
+        members: [first, second]
+    households:
+      household1:
+        members: [first, second]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # The two entries of $0 say that the wages had ended. SSI was payable in both
+    # months, which had no shelter: 2 x $1,491 + 10 x ($1,491 - $480) = $13,092.
+    ssi:
+      2026: [6_546, 6_546]
+
+- name: Shelter that starts long after the first payment still counts two months later
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 36_000, 2026: 0}
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value: {2026: 6_000}
+      second:
+        age: {2025: 68, 2026: 69}
+        employment_income: {2025: 0, 2026: 0}
+    tax_units:
+      tax_unit1:
+        members: [first, second]
+    marital_units:
+      marital_unit1:
+        members: [first, second]
+    spm_units:
+      spm_unit1:
+        members: [first, second]
+    households:
+      household1:
+        members: [first, second]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # SSI starts in January 2026. Nobody pays for shelter before September, so
+    # November is the first payment that counts it: 10 x $1,491 + 2 x $1,011 =
+    # $16,932.
+    ssi:
+      2026-10: [745.50, 745.50]
+      2026-11: [505.50, 505.50]
+      2026: [8_466, 8_466]
+
+- name: Full shelter support after a year of wages above the SSI limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 36_000, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+      person2:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 0, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: {2025: AL, 2026: AL}
+      household2:
+        members: [person2]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # The presumed value takes $994 / 3 = $331.33. After the wages every month
+    # counts it: 12 x $662.67 = $7,952. Without them January and February count
+    # none: 2 x $994 + 10 x $662.67 = $8,614.67.
+    ssi:
+      2026: [7_952, 8_614.67]
+
+- name: Last year's Social Security at the SSI limit, a cent below and a cent above
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 11_843.99, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+      person2:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 11_844, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+      person3:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 11_844.01, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+    households:
+      household1:
+        members: [person1]
+        state_code: {2025: AL, 2026: AL}
+      household2:
+        members: [person2]
+        state_code: {2025: AL, 2026: AL}
+      household3:
+        members: [person3]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # Income of not more than the rate leaves SSI payable (42 U.S.C. 1382(a)).
+    # 12 x ($967 + $20) = $11,844. A cent more ends SSI in both months.
+    ssi:
+      2026: [8_614.67, 8_614.67, 7_952]
+
+- name: Wages through June, entered by the month, end SSI with the shelter
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 0, 2026: 9_600}
+        ssi_marital_earned_income:
+          2026-01: 1_600
+          2026-02: 1_600
+          2026-03: 1_600
+          2026-04: 1_600
+          2026-05: 1_600
+          2026-06: 1_600
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+        ssi_shelter_support_value: {2026: 3_600}
+    tax_units:
+      tax_unit1:
+        members: [person]
+    marital_units:
+      marital_unit1:
+        members: [person]
+    spm_units:
+      spm_unit1:
+        members: [person]
+    households:
+      household1:
+        members: [person]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # January to June: ($1,600 - $65) / 2 + $300 - $20 = $1,047.50, more than $994.
+    # July is a first payment and counts its own month: 6 x ($994 - $280) = $4,284.
+    ssi:
+      2026-01: 0
+      2026-06: 0
+      2026-07: 714
+      2026: 4_284
+
+- name: Steady wages of $800 keep the second month before
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 0, 2026: 9_600}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+        ssi_shelter_support_value: {2026: 3_600}
+    tax_units:
+      tax_unit1:
+        members: [person]
+    marital_units:
+      marital_unit1:
+        members: [person]
+    spm_units:
+      spm_unit1:
+        members: [person]
+    households:
+      household1:
+        members: [person]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # January and February count no shelter: $994 - ($800 - $85) / 2 = $636.50.
+    # Then $994 - ($800 - $65) / 2 - $280 = $346.50.
+    # 2 x $636.50 + 10 x $346.50 = $4,738.
+    ssi:
+      2026: 4_738
+
+- name: Wages that end SSI in October leave the earlier payments as they are
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 0, 2026: 7_800}
+        ssi_marital_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 2_600
+          2026-11: 2_600
+          2026-12: 2_600
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+    tax_units:
+      tax_unit1:
+        members: [person]
+    marital_units:
+      marital_unit1:
+        members: [person]
+    spm_units:
+      spm_unit1:
+        members: [person]
+    households:
+      household1:
+        members: [person]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # Shelter from June counts from August. From October ($2,600 - $85) / 2 =
+    # $1,257.50 ends SSI, and no payment follows. 7 x $994 + 2 x $714 = $8,386.
+    ssi:
+      2026-07: 994
+      2026-08: 714
+      2026-10: 0
+      2026: 8_386
+
+- name: Neither month is right for every payment, and the nearer one counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 0, 2026: 6_400}
+        ssi_marital_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 1_600
+          2026-04: 1_600
+          2026-05: 1_600
+          2026-06: 1_600
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+        ssi_receives_outside_shelter_support:
+          2025-11: false
+          2025-12: false
+          2026-01: false
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_shelter_support_value:
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+    tax_units:
+      tax_unit1:
+        members: [person]
+    marital_units:
+      marital_unit1:
+        members: [person]
+    spm_units:
+      spm_unit1:
+        members: [person]
+    households:
+      household1:
+        members: [person]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # By law February pays $994 (it counts December), March to June nothing
+    # ($1,047.50 of countable income) and July to December $714: $6,272.
+    # The second month before pays $994 - ($1,600 - $85) / 2 = $236.50 too much in
+    # March, because January had no shelter. The month of the payment would pay $280
+    # too little in February. One answer holds for the year, so the nearer one counts.
+    ssi:
+      2026-02: 994
+      2026-03: 236.50
+      2026-04: 0
+      2026-07: 714
+      2026: 6_508.50
+
+- name: Two unrelated households, one with too much income last year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 36_000, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+        ssi_shelter_support_value: {2026: 3_600}
+      first2:
+        age: {2025: 70, 2026: 71}
+        employment_income: {2025: 0, 2026: 0}
+        ssi_receives_outside_shelter_support: {2025: false, 2026: true}
+        ssi_shelter_support_value: {2026: 6_000}
+      second2:
+        age: {2025: 68, 2026: 69}
+        employment_income: {2025: 0, 2026: 0}
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [first2, second2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [first2, second2]
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [first2, second2]
+    households:
+      household1:
+        members: [person1]
+        state_code: {2025: AL, 2026: AL}
+      household2:
+        members: [first2, second2]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # The first person's wages of $3,000 a month ended SSI in 2025: 12 x ($994 -
+    # $280) = $8,568. The couple beside them had none and keeps $13,092.
+    ssi:
+      2026: [8_568, 6_546, 6_546]
+
+- name: A calculation for 1985 reads the resource limits of 1984
+  period: 1985
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: {1984: 70, 1985: 71}
+        ssi_receives_outside_shelter_support:
+          1984-11: false
+          1984-12: false
+          1985-01: false
+          1985-02: false
+          1985-03: false
+          1985-04: false
+          1985-05: false
+          1985-06: false
+          1985-07: false
+          1985-08: false
+          1985-09: false
+          1985-10: false
+          1985-11: true
+          1985-12: true
+        ssi_shelter_support_value: {1985-11: 60, 1985-12: 60}
+    tax_units:
+      tax_unit1:
+        members: [person]
+    marital_units:
+      marital_unit1:
+        members: [person]
+    spm_units:
+      spm_unit1:
+        members: [person]
+    households:
+      household1:
+        members: [person]
+        state_code: {1984: AL, 1985: AL}
+  output:
+    # Until January 1, 1985 one person could have $1,500 of resources (42 U.S.C.
+    # 1382(a)(3)(B)). The $60 of shelter in November and December counts in January
+    # and February 1986, so 1985 pays 12 x $325 = $3,900.
+    ssi:
+      1985-11: 325
+      1985: 3_900
