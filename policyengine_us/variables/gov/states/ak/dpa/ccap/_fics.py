@@ -1,5 +1,9 @@
 import numpy as np
 
+from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
+    ccap_smi,
+)
+
 MONTHS_CERTIFIED = 12
 # A change of three months or less is temporary (manual 2026, section 4270-5).
 LASTING_MONTHS = 4
@@ -40,12 +44,17 @@ def contribution_income(spm_unit, period, parameters):
     return held
 
 
+def family_size(spm_unit, period):
+    """Count the SPM unit without the relatives outside the CCAP family."""
+    outside = spm_unit.sum(~spm_unit.members("ak_ccap_family_member", period))
+    return spm_unit("spm_unit_size", period.this_year) - outside
+
+
 def fics_groups(spm_unit, period, parameters):
     """Group families by schedule date and look up the corresponding monthly SMI."""
     start = spm_unit("ak_ccap_certification_start_date", period)
     supplied = start <= np.datetime64(period.stop.date)
-    # SPM unit size approximates parents and minor children in the CCAP family.
-    size = spm_unit("spm_unit_size", period)
+    size = family_size(spm_unit, period)
     p = parameters.gov.states.ak.dpa.ccap.income
     fics_smi = p.fics_smi
     current = period.start.date
@@ -63,7 +72,8 @@ def fics_groups(spm_unit, period, parameters):
         else:
             # Above the earlier limit, a family can only be on the new schedule.
             countable = spm_unit("ak_ccap_countable_income", period)
-            above = countable > spm_unit("hhs_smi", period) * p.smi_rate(earliest)
+            smi = ccap_smi(spm_unit, period, parameters)
+            above = countable > smi * p.smi_rate(earliest)
             earlier, later = ~supplied & ~above, ~supplied & above
             yield earliest, earlier, np.zeros(np.count_nonzero(earlier))
             yield current, later, fics_smi(current).calc(size[later])

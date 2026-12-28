@@ -1,7 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ak.dpa.ccap._fics import (
+    family_size,
     fics_groups,
     months_since_certification,
+)
+from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
+    ccap_smi,
 )
 
 
@@ -24,8 +28,10 @@ class ak_ccap_income_eligible(Variable):
         countable = spm_unit("ak_ccap_countable_income", period)
         certified = spm_unit("ak_ccap_countable_income_at_certification", period)
         running = months_since_certification(spm_unit, period) > 0
-        size = spm_unit("spm_unit_size", period)
-        hhs_smi = spm_unit("hhs_smi", period)
+        # Manual §4070-4 A.1 counts parents and minor children, excluding
+        # co-resident relatives when the parent links identify the family.
+        size = family_size(spm_unit, period)
+        smi = ccap_smi(spm_unit, period, parameters)
         current = period.start.date
 
         def income_limit(instant, selected, fics_smi):
@@ -33,7 +39,7 @@ class ak_ccap_income_eligible(Variable):
             return where(
                 fics_smi > 0,
                 np.floor(fics_smi * rate + 0.5),
-                hhs_smi[selected] * rate,
+                smi[selected] * rate,
             )
 
         eligible = np.empty(countable.shape, dtype=bool)
