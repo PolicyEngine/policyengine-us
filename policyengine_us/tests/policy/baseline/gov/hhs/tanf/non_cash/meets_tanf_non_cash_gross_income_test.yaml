@@ -1467,23 +1467,29 @@
     meets_tanf_non_cash_gross_income_test: {2024-02: true, 2024-03: false}
 
 - name: Oregon and Florida families below the limit with only wages, ages and rent
-  period: 2026
+  # 2,500 - 500 - 229 = 1,771. The rent over half of it, 2,000 - 885.50 = 1,114.50
+  # (Oregon rounds the half to 886), is above the cap of 769. Net 1,002, and
+  # 30 percent rounds up to 301. 1,023 - 301 = 722.
+  period: 2026-11
   input:
     people:
-      o1: {age: 40, employment_income: 18_000, rent: 24_000}
-      o2: {age: 38, employment_income: 12_000}
-      o3: *older_child
-      o4: *younger_child
-      f1: {age: 35, employment_income: 18_000, rent: 24_000}
-      f2: {age: 36, employment_income: 12_000}
-      f3: *older_child
-      f4: *younger_child
-    spm_units:
+      o1: {age: {2026: 35}, employment_income: {2026: 30_000}, rent: {2026: 24_000}}
+      o2: {age: {2026: 36}}
+      o3: {age: {2026: 9}}
+      o4: {age: {2026: 4}}
+      f1: {age: {2026: 35}, employment_income: {2026: 30_000}, rent: {2026: 24_000}}
+      f2: {age: {2026: 36}}
+      f3: {age: {2026: 9}}
+      f4: {age: {2026: 4}}
+    spm_units: &ordinary_units
       oregon: {members: [o1, o2, o3, o4]}
       florida: {members: [f1, f2, f3, f4]}
+    tax_units: *ordinary_units
+    families: *ordinary_units
     households:
-      oregon: {members: [o1, o2, o3, o4], state_code: OR}
-      florida: {members: [f1, f2, f3, f4], state_code: FL}
+      oregon: {members: [o1, o2, o3, o4], state_code: {2026: OR}}
+      florida: {members: [f1, f2, f3, f4], state_code: {2026: FL}}
   output:
-    meets_tanf_non_cash_gross_income_test: {2026-11: [true, true]}
-    snap: {2026-11: [491, 491]}
+    meets_tanf_non_cash_gross_income_test: [true, true]
+    snap_excess_shelter_expense_deduction: [769, 769]
+    snap: [722, 722]
