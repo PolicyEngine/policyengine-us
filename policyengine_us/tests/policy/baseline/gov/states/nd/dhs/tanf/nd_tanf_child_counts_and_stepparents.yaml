@@ -342,3 +342,84 @@
   output:
     # The two ids identify the shared child. Only the mother and stepchild get 12 x $739.
     nd_tanf: 8868
+
+- name: Support paid by a minor mother’s parent does not reduce countable income.
+  period: 2026
+  input:
+    people:
+      parent_support: {age: 40, person_id: 1, employment_income_before_lsr: 9600, child_support_expense: 1200}
+      daughter_support: {age: 16, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+      baby_support: {age: 1, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+      parent_alimony: {age: 40, person_id: 1, employment_income_before_lsr: 9600, alimony_expense: 1200}
+      daughter_alimony: {age: 16, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+      baby_alimony: {age: 1, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+      parent_son_too: {age: 40, person_id: 1, employment_income_before_lsr: 9600, child_support_expense: 1200}
+      daughter_son_too: {age: 16, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+      baby_son_too: {age: 1, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+      son_son_too: {age: 9, person_id: 4, parent_1_id: 1, parent_2_id: 97}
+    spm_units:
+      support: {members: [parent_support, daughter_support, baby_support]}
+      alimony: {members: [parent_alimony, daughter_alimony, baby_alimony]}
+      son_too: {members: [parent_son_too, daughter_son_too, baby_son_too, son_son_too]}
+    tax_units:
+      support: {members: [parent_support, daughter_support, baby_support]}
+      alimony: {members: [parent_alimony, daughter_alimony, baby_alimony]}
+      son_too: {members: [parent_son_too, daughter_son_too, baby_son_too, son_son_too]}
+    households:
+      support: {members: [parent_support, daughter_support, baby_support], state_code: ND}
+      alimony: {members: [parent_alimony, daughter_alimony, baby_alimony], state_code: ND}
+      son_too: {members: [parent_son_too, daughter_son_too, baby_son_too, son_son_too], state_code: ND}
+  output:
+    # From $962 subtract $584 times 50%, 65%, then 75%. Floor each grant.
+    # 6 x $670 + 3 x $582 + 3 x $524. The son adds 12 x ($1,175 - $962).
+    nd_tanf: [7338, 7338, 9894]
+
+- name: Parents of children without babies can still deduct ordered support.
+  period: 2026
+  input:
+    people:
+      parent_teen: {age: 40, person_id: 1, employment_income_before_lsr: 9600, child_support_expense: 1200}
+      daughter_teen: {age: 16, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+      parent_young: {age: 30, person_id: 1, employment_income_before_lsr: 9600, child_support_expense: 1200}
+      daughter_young: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+    spm_units:
+      teen: {members: [parent_teen, daughter_teen]}
+      young: {members: [parent_young, daughter_young]}
+    tax_units:
+      teen: {members: [parent_teen, daughter_teen]}
+      young: {members: [parent_young, daughter_young]}
+    households:
+      teen: {members: [parent_teen, daughter_teen], state_code: ND}
+      young: {members: [parent_young, daughter_young], state_code: ND}
+  output:
+    # $739 less the same earnings after $100 support gives 6 x $547 + 3 x $459 + 3 x $401.
+    nd_tanf: [5862, 5862]
+
+- name: Ordinary returns with rent keep their grants.
+  period: 2026
+  input:
+    people:
+      parent_single: {age: 30, employment_income_before_lsr: 9600, rent: 7200}
+      child_single: {age: 8}
+      parent_couple: {age: 30, employment_income_before_lsr: 9600, rent: 7200}
+      spouse_couple: {age: 32}
+      child_couple: {age: 8}
+      mother_step: {age: 30, person_id: 1, rent: 7200}
+      husband_step: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, employment_income_before_lsr: 12000}
+      child_step: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+    spm_units:
+      single: {members: [parent_single, child_single]}
+      couple: {members: [parent_couple, spouse_couple, child_couple]}
+      step: {members: [mother_step, husband_step, child_step]}
+    tax_units:
+      single: {members: [parent_single, child_single]}
+      couple: {members: [parent_couple, spouse_couple, child_couple]}
+      step: {members: [mother_step, husband_step, child_step]}
+    households:
+      single: {members: [parent_single, child_single], state_code: ND}
+      couple: {members: [parent_couple, spouse_couple, child_couple], state_code: ND}
+      step: {members: [mother_step, husband_step, child_step], state_code: ND}
+  output:
+    # Single parent gets 6 x $447 + 3 x $359 + 3 x $301. Two able parents get $0.
+    # The stepfather has $207 left, giving 12 x $532.
+    nd_tanf: [4662, 0, 6384]
