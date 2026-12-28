@@ -53,7 +53,8 @@ def entered_county_str(household, period):
     alphabetically first county. Use this where that county's amounts would
     be a poor guess. A county_str outranks a county, and a county outranks a
     county_fips. An entry that isn't a county in the household's state is
-    passed over for the next one.
+    passed over for the next one. Core carries a county_fips to later years, so
+    one entered for an earlier year counts, as it does in the county formula.
     """
     year = period.this_year
     simulation = household.simulation

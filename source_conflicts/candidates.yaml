@@ -41002,3 +41002,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13312
   state: unreviewed
   note: The model follows the Policy Manual, because it tells the eligibility offices which age group to select "based on date of birth and school participation". From October 4, 2026 its page 41 reads "a child that turns six (6) years of age and has not started school yet", as the Provider Manual does on page 15.
+- id: us-in:ccdf-benton-level-3-toddler-rate
+  program: child-care-assistance
+  years:
+    from: 2025
+    type: calendar
+    note: Rates effective October 5, 2025.
+  question: What is the weekly ceiling for a toddler in a Benton County licensed center at Paths to QUALITY level 3?
+  sources:
+  - kind: guidance
+    citation: Indiana OECOSL reimbursement schedule and county classification, pages 1 and 2
+    url: https://www.in.gov/fssa/carefinder/files/6399-Indiana-3-Region-Classification_v3.pdf#page=1
+  - kind: guidance
+    citation: Indiana OECOSL, Provider reimbursements, Benton County
+    url: https://www.in.gov/fssa/carefinder/provider-reimbursements/
+  readings:
+    schedule: $315 for toddlers in every rural county, Benton included. The 2025 final report, page 3, has the same amount.
+    web-page: $389 for Benton County, the amount in the infant column. The page shows $315 for the other 38 rural counties.
+  example: A child of two in a Benton County level 3 licensed center in January 2026 has a ceiling of $1,365 a month under the schedule and $1,685.67 on the web page.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/in/fssa/ccdf/rates/full_time_by_region.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11318
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: The web page repeats the infant amount in the toddler column, which looks like a copying error.

@@ -708,3 +708,48 @@
   output:
     # Ten months at 54 a week and two at 144: (10 * 54 + 2 * 144) * 52 / 12
     in_ccdf_max_rate_per_child: 3_588
+
+- name: Each household keeps its own county group, however the county is entered.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      marion_fips:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      adams_string:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      benton_fips_unknown_string:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      no_county:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household1:
+        members: [marion_fips]
+        state_code: {2025: IN}
+        county_fips: {2025: "18097"}
+      household2:
+        members: [adams_string]
+        state_code: {2025: IN}
+        county_str: {2025: ADAMS_COUNTY_IN}
+      household3:
+        members: [benton_fips_unknown_string]
+        state_code: {2025: IN}
+        county_str: {2025: UNKNOWN}
+        county_fips: {2025: "18007"}
+      household4:
+        members: [no_county]
+        state_code: {2025: IN}
+  output:
+    # marion_fips: urban, 411 * 52 / 12
+    # adams_string: mixed, 387 * 52 / 12
+    # benton_fips_unknown_string: rural, 369 * 52 / 12
+    # no_county: mixed, 387 * 52 / 12
+    in_ccdf_max_rate_per_child: [1_781.00, 1_677.00, 1_599.00, 1_677.00]

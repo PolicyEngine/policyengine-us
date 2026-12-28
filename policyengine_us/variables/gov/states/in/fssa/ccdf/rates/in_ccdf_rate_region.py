@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    entered_county_str,
+)
 
 
 class INCCDFRateRegion(Enum):
@@ -27,7 +30,8 @@ class in_ccdf_rate_region(Variable):
 
 
 def household_region(person, period, parameters):
-    county = person.household("county_str", period.this_year)
+    # The mixed group stands for a household with no county entered.
+    county = entered_county_str(person.household, period)
     p = parameters(period).gov.states["in"].fssa.ccdf.rates.rate_region
     return np.select(
         [np.isin(county, p.urban_counties), np.isin(county, p.rural_counties)],
