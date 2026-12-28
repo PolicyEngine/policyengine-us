@@ -453,3 +453,29 @@
       2026-10: 0
       2026-11: 531
       2026-12: 231
+
+- name: Reported TANF receipt counts as an earlier payment
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, tanf_gross_earned_income: 8_400}
+      child: {age: 4}
+      applicant: {age: 30, tanf_gross_earned_income: 8_400}
+      applicant_child: {age: 4}
+      unpaid_parent:
+        age: 30
+        tanf_gross_earned_income: 8_400
+        ut_fep_received_cash_assistance: {2025: NOT_RECEIVED, 2026: NOT_RECEIVED}
+      unpaid_child: {age: 4}
+    spm_units:
+      reported: {members: [parent, child], receives_tanf: true}
+      blank: {members: [applicant, applicant_child], receives_tanf: false}
+      not_paid: {members: [unpaid_parent, unpaid_child], receives_tanf: true}
+    households:
+      reported: {members: [parent, child], state_code: UT}
+      blank: {members: [applicant, applicant_child], state_code: UT}
+      not_paid: {members: [unpaid_parent, unpaid_child], state_code: UT}
+  output:
+    # $700 a month: with an earlier payment, $531 - $300 = $231, times 12. The
+    # website's default, false, says nothing. An entered "not received" wins.
+    ut_fep: [2_772, 0, 0]

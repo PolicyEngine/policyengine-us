@@ -15,6 +15,7 @@ class ut_fep_received_cash_assistance(Variable):
     label = "Received a Utah DWS financial assistance payment in the month"
     documentation = (
         "The second income test looks at the four months before. Without an entry, "
+        "reported TANF receipt (receives_tanf) counts, and "
         "a month of the same year counts if the model itself pays the family for "
         "it, and a month of the year before counts as unpaid. So for a family that "
         "was paid at the end of the year before, enter those months."
