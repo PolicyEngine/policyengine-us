@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources 
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_receives_ssi,
 )
+from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_countable_income import (
+    deemed_parent_wages,
+)
 from policyengine_us.variables.gov.states.dc.dhs.tanf.eligibility.dc_tanf_resources_eligible import (
     meets_dc_resource_limit,
 )
@@ -74,8 +77,18 @@ class dc_tanf_is_working(Variable):
         within_limit = meets_dc_resource_limit(
             spm_unit, period, parameters, is_member, savings
         )
+        # A separate filer claiming only an unrelated child cannot use
+        # the SSI parent's hours without evidence of shared parenthood.
+        separate_filer = (
+            is_parent_in_unit
+            & person.tax_unit.any(gac_child)
+            & person("dc_tanf_is_possible_relative", period)
+        )
+        all_parents_work = all_parents_work & ~spm_unit.any(separate_filer)
+        deemed = spm_unit.sum(deemed_parent_wages(person, period, parameters))
+        affordable = deemed <= spm_unit("dc_tanf_standard_payment", period)
         return where(
             parents > 1,
             two_parent_requirement,
             single_parent_requirement,
-        ) | (applicant & is_parent & all_parents_work & within_limit)
+        ) | (applicant & is_parent & all_parents_work & within_limit & affordable)

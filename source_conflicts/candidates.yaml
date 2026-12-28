@@ -4410,7 +4410,8 @@ candidates:
     other: The manual says that staff "should never deem the income and/or assets of an SSI recipient to the group", and
       counts a parent's assets "except parents receiving SSI".
   example: In September 2026 a parent on SSI earns $1,100 a month and has one child. The Code counts 1,100 - 90 - 504 = $506,
-    so the child gets $0. By the manual, and in the model, the child gets $504.
+    so the child gets $0. The manual gives the child $504. With another parent and no other income the Code gives
+    the family 629 - 506 = $123 a month.
   pe_us:
     follows: conflicting-source
     code:
@@ -4419,9 +4420,10 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13248
     - https://github.com/PolicyEngine/policyengine-us/pull/13449
   state: ruled
-  note: The Code controls, but the model doesn't work out the Code's amount yet. A parent on SSI is left out of the unit,
-    and then nothing of that parent's income and assets counts, as in the manual. In 2026 the Code counts
-    nothing either for a parent with one child up to $594 of monthly wages or $504 of other income.
+  note: The Code controls. The model checks a working SSI parent's wages when applicants rely on that parent's
+    hours or when excluding a separate filer who claims an unrelated child. In other homes it can still leave out
+    income and assets that the Code counts. In 2026 the Code counts nothing for a parent with one child up to
+    $594 of monthly wages or $504 of other income alone.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:

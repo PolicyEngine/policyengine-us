@@ -523,9 +523,11 @@
       home_4: {members: [parent_4, other_parent_4, infant_4], state_code: {2026: DC}}
   output:
     # D.C. Code 4-205.19g exempts a single custodial parent of a child under 12
-    # months. In the last two families both parents are in the unit, and nobody
-    # works: 803 * 0.94 = 754.82 and $0.
-    dc_tanf: [629, 629, 754.82, 0]
+    # months. Under §§ 4-205.11(b) and 4-205.22(b)(2), the first family
+    # counts $700 - $90 - $504 = $106 of the SSI parent's wages.
+    # The grant is $629 - $106 = $523. In the last two families both
+    # parents are in the unit and nobody works: 803 * 0.94 = 754.82 and $0.
+    dc_tanf: [523, 629, 754.82, 0]
 
 - name: Case 20, 30 hours of work are enough when the other adult gets SSI.
   period: 2026-09
