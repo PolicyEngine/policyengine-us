@@ -1,10 +1,72 @@
 from policyengine_us.model_api import *
 
-# Sources that depend on filing_status and would cause circular dependencies
-CIRCULAR_SOURCES = {
-    "taxable_unemployment_compensation": "unemployment_compensation",
-    "taxable_social_security": "social_security",
+# Gross income sources that dependent_gross_income and dependent_taxable_ss_magi
+# replace. The model's taxable unemployment compensation and taxable Social
+# Security allocate tax-unit amounts that depend on filing_status, which in
+# turn depends on this variable through the qualifying relative test, so
+# neither is read here.
+DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
+    # Unemployment compensation is counted in full, reported or, when none is
+    # reported, modeled state unemployment insurance. IRC 86(b)(2)(A) also
+    # disregards the IRC 85(c) exclusion when figuring modified AGI.
+    "taxable_unemployment_compensation": ["total_unemployment_compensation"],
+    # Only the IRC 86 taxable part of Social Security is gross income. It is
+    # computed in dependent_taxable_social_security, on the dependent's own
+    # income, and modified AGI is figured without it (IRC 86(b)(2)(A)).
+    "taxable_social_security": [],
+    # Gross income includes gains but not losses (computed below). Modified
+    # AGI nets them, subject to the IRC 1211(b) limit.
+    "capital_gains": [],
+    # Dependent care benefits above the IRC 129 exclusion are gross income,
+    # but this measure leaves them out. In general, a relative with a child of
+    # their own can exclude benefits only if they aren't a dependent (IRC
+    # 152(b)(1)), and that depends on the gross income test. The statute
+    # doesn't say where to start. There are exceptions: a dependent who is the
+    # child's custodial parent (IRC 21(e)(5); Treas. Reg. 1.21-1(b)(5)), or
+    # who pays for the care of someone who can't care for themselves (IRC
+    # 21(b)(1)(B)), can exclude benefits too, and no input holds which case
+    # applies. Measures of a dependent's own return add the taxable
+    # benefits with dependent_line_1e. Excluded benefits are already out of
+    # irs_employment_income.
+    "taxable_dependent_care_benefits": [],
 }
+
+
+def gross_capital_gains(person, period):
+    """Count gains before losses, preserving a directly supplied net gain."""
+    long_term = max_(0, person("long_term_capital_gains", period))
+    short_term = max_(0, person("short_term_capital_gains", period))
+    return max_(long_term + short_term, person("capital_gains", period))
+
+
+def dependent_positive_income(person, period, parameters):
+    """Positive sources before Social Security, on the same basis as
+    dependent_income_and_deductions but before business and capital losses.
+    """
+    sources = parameters(period).gov.irs.gross_income.sources
+    gross_income = 0
+    for source in sources:
+        components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
+        for component in components:
+            # Add positive values only.
+            gross_income += max_(0, add(person, period, [component]))
+
+    if "capital_gains" in sources:
+        gross_income += gross_capital_gains(person, period)
+    return gross_income
+
+
+def dependent_gross_income_amount(person, period, parameters, taxable_social_security):
+    """A dependent's gross income with this much taxable Social Security."""
+    sources = parameters(period).gov.irs.gross_income.sources
+    gross_income = dependent_positive_income(person, period, parameters)
+
+    if "taxable_social_security" in sources:
+        gross_income += taxable_social_security
+
+    # Only dependents' own income is tested.
+    is_dependent = ~person("is_tax_unit_head_or_spouse", period)
+    return is_dependent * gross_income
 
 
 class dependent_gross_income(Variable):
@@ -13,24 +75,29 @@ class dependent_gross_income(Variable):
     label = "Gross income for dependents"
     unit = USD
     documentation = """
-    Gross income for dependents, used for the qualifying relative income test
-    under IRC 152(d)(1)(B). Mirrors irs_gross_income but calculates income for
-    dependents (not head or spouse) instead of non-dependents.
+    The dependent's gross income for the qualifying relative income test
+    under IRC 152(d)(1)(B). Both this test and the Medicaid filing test
+    count capital gains before losses and only the Social Security taxable
+    under IRC 86 on the dependent's own return.
     """
     definition_period = YEAR
-    reference = [
+    reference = (
         "https://www.law.cornell.edu/uscode/text/26/61",
+        "https://www.law.cornell.edu/uscode/text/26/86",
         "https://www.law.cornell.edu/uscode/text/26/152#d_1_B",
-    ]
+        # Treas. Reg. 1.61-6(a): gain realized on the sale or exchange of
+        # property is included in gross income.
+        "https://www.law.cornell.edu/cfr/text/26/1.61-6",
+        # IRS Pub. 501 (2022): gross income "includes gains, but not losses",
+        # and Social Security counts only when taxable.
+        # PDF pages 2, 19
+        "https://www.irs.gov/pub/irs-prior/p501--2022.pdf#page=2",
+    )
 
     def formula(person, period, parameters):
-        sources = parameters(period).gov.irs.gross_income.sources
-        total = 0
-        is_dependent = ~person("is_tax_unit_head_or_spouse", period)
-        for source in sources:
-            # Replace sources that would cause circular dependencies
-            if source in CIRCULAR_SOURCES:
-                source = CIRCULAR_SOURCES[source]
-            # Add positive values only - losses are deducted later.
-            total += is_dependent * max_(0, add(person, period, [source]))
-        return total
+        return dependent_gross_income_amount(
+            person,
+            period,
+            parameters,
+            person("dependent_taxable_social_security", period),
+        )

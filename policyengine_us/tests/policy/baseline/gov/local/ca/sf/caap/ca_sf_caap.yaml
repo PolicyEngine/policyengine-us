@@ -1,5 +1,6 @@
 # Benefit = max(max_grant - max(countable_income, 0), 0), topped up to the $59
 # floor only when in-kind value is present (SEC. 20.7-21 / 20.7-24).
+# From October 2026, final grants below $5 pay $0 (Manual 99.1-3).
 - name: Case 1, fully eligible single adult with zero income gets the full grant.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -316,8 +317,8 @@
     # size-1 grant ($714) is paid through the top-level benefit, not the GA $578.
     ca_sf_caap: 714
 
-- name: Case 15, aged TPS member with a CAPI payment is excluded from the
-    budget unit along with her income.
+- name: Case 15, aged TPS member whose pension rules out CAPI stays in the
+    budget unit with her income.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -339,22 +340,14 @@
         spm_unit_cash_assets: 0
   output:
     # person2 is categorically CAPI-eligible (aged 68 + noncitizen + TPS is not
-    # an SSI-qualified status) and the model pays her unit CAPI, so the
-    # receipt-based bar (ca_capi > 0) drops her from the budget unit and her
-    # pension is masked out of countable income; the remaining member collects
-    # the size-1 grant.
-    # NOTE: in real life her 2,000/month pension is roughly double the CAPI
-    # payment standard, so she would receive no CAPI and would stay in the
-    # CAAP budget unit (size 2, max grant 1,036), where her income fails the
-    # strict income test: ca_sf_caap = 0. The model currently pays her CAPI
-    # regardless of income because ca_capi's income test reads
-    # ssi_countable_income, which is zeroed for anyone failing the SSI
-    # immigration test (CAPI's entire target population) -- an upstream CAPI
-    # limitation. When that is fixed upstream, this case's expectations flip
-    # to budget_unit_size 2, countable_income 2_000, ca_sf_caap 0.
-    ca_sf_caap_budget_unit_size: 1
-    ca_sf_caap_countable_income: 0
-    ca_sf_caap: 578
+    # an SSI-qualified status), but CAPI counts her pension: her countable
+    # pension (2,000 - 20 = 1,980/month) exceeds CAPI's payment standard, so
+    # ca_capi = 0. The receipt-based bar (ca_capi > 0) does not apply, and she
+    # stays in the CAAP budget unit (size 2, max grant 1,036), where her
+    # income fails the strict income test.
+    ca_sf_caap_budget_unit_size: 2
+    ca_sf_caap_countable_income: 2_000
+    ca_sf_caap: 0
 
 - name: Case 16, one spouse receiving SSI and only one spouse applying yields
     the full one-person grant against the applicant's own income.
@@ -392,3 +385,230 @@
     ca_sf_caap_max_grant: 578
     ca_sf_caap_countable_income: 300
     ca_sf_caap: 278
+
+- name: September 2026 single adult still receives the previous GA maximum.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+  output:
+    ca_sf_caap_max_grant: 578
+    ca_sf_caap: 578
+
+- name: October 2026 single adult receives the increased GA maximum.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+  output:
+    # CAAP Eligibility Manual, section 99.3-1, revised 10/1/26.
+    ca_sf_caap_max_grant: 588
+    ca_sf_caap: 588
+
+- name: October 2026 income between the old and new GA maximum is eligible.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        social_security: {2026: 6_996}  # $583/month
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+  output:
+    # SEC. 20.7-21(i): $588 maximum less $583 unearned income = $5.
+    ca_sf_caap_income_eligible: true
+    ca_sf_caap: 5
+
+- name: October 2026 GA pays nothing when cash income leaves $4.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        social_security: {2026: 7_008}  # $584/month
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+  output:
+    # $588 - $584 = $4, below the $5 issuance minimum.
+    ca_sf_caap_income_eligible: true
+    ca_sf_caap: 0
+
+- name: October 2026 GA pays $6 just above the minimum.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        social_security: {2026: 6_984}  # $582/month
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+  output:
+    # $588 - $582 = $6.
+    ca_sf_caap: 6
+
+# CAAP Eligibility Manual, section 99.1-3, revised 10/1/26.
+# Current recipients disregard $200 + $100 + $75 + $50 + $30 = $455 at these earnings.
+- name: October 2026 PAES pays nothing when earnings leave $4.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_in_work_program: true
+        employment_income: {2026: 14_136}  # $1,178/month
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+        ca_sf_caap_is_recipient: {2026: true}
+  output:
+    # $727 - ($1,178 - $455) = $4, below the $5 issuance minimum.
+    ca_sf_caap_countable_income: 723
+    ca_sf_caap_income_eligible: true
+    ca_sf_caap: 0
+
+- name: October 2026 PAES pays exactly the $5 minimum.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_in_work_program: true
+        employment_income: {2026: 14_124}  # $1,177/month
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+        ca_sf_caap_is_recipient: {2026: true}
+  output:
+    # $727 - ($1,177 - $455) = $5.
+    ca_sf_caap_countable_income: 722
+    ca_sf_caap: 5
+
+- name: October 2026 PAES pays $6 just above the minimum.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_in_work_program: true
+        employment_income: {2026: 14_112}  # $1,176/month
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+        ca_sf_caap_is_recipient: {2026: true}
+  output:
+    # $727 - ($1,176 - $455) = $6.
+    ca_sf_caap_countable_income: 721
+    ca_sf_caap: 6
+
+- name: October 2026 GA special allowance restores $59 when in-kind food leaves $4.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        social_security: {2026: 4_236}  # $353/month
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+        ca_sf_caap_food_provided_in_kind: true
+  output:
+    # $588 - $353 - $231 = $4. The allowance raises cash to $59 before issuance.
+    ca_sf_caap_income_in_kind: 231
+    ca_sf_caap: 59
+
+- name: October 2026 GA pays nothing when cash income caps the special allowance at $4.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        social_security: {2026: 7_008}  # $584/month
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+        ca_sf_caap_food_provided_in_kind: true
+  output:
+    # In-kind food reduces cash to $0. The allowance can restore only $588 - $584 = $4.
+    ca_sf_caap_income_in_kind: 231
+    ca_sf_caap: 0

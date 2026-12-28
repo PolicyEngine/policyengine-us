@@ -1,4 +1,8 @@
-description: Connecticut provides a child tax rebate of this amount for each eligible child under the Child Tax Rebate program.
+description: >-
+  Connecticut provides a child tax rebate of this amount for each eligible child under
+  the Child Tax Rebate program. PolicyEngine attributes this one-time rebate to
+  eligibility tax year 2021 rather than to its 2022 payment year. The amount and child
+  cap are zero outside 2021.
 metadata:
   period: year
   unit: currency-USD
@@ -8,9 +12,7 @@ metadata:
       href: https://portal.ct.gov/drs/credit-programs/child-tax-rebate/overview
     - title: TSSB 2022-5 - Frequently Asked Questions Concerning the Child Tax Rebate Q4
       href: https://portal.ct.gov/-/media/drs/publications/tssb/2022/tssb-2022-5.pdf#page=1
-    - title: House Bill No. 5506 Public Act No. 22-118 Sec. 411(b)(2)
-      href: https://cga.ct.gov/2022/ACT/PA/PDF/2022PA-00118-R00HB-05506-PA.PDF#page=549
-    - title: House Bill No. 5506 Public Act No. 22-118 Sec. 411(b)(1)
+    - title: "House Bill No. 5506 Public Act No. 22-118 Sec. 411(b)(1)-(2) #page 548-549"
       href: https://cga.ct.gov/2022/ACT/PA/PDF/2022PA-00118-R00HB-05506-PA.PDF#page=548
     # PA 22-118 Sec. 411 is uncodified session law, keyed to TY2021, never added to
     # the General Statutes; it sunsets to 0 in 2022. The $250 amount is set in the

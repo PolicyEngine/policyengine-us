@@ -5,8 +5,11 @@ values:
     - ssi
     - veterans_benefits
     - pension_income
+    # LAC 28:CLXV.509.A.3.b counts recurring "retirement benefits" (iv) and
+    # "disability benefits" (v), which railroad retirement annuities are.
+    - railroad_benefits_excluding_lump_sums
     - disability_benefits
-    - unemployment_compensation
+    - total_unemployment_compensation
     - workers_compensation
     - child_support_received
     - alimony_income
@@ -18,8 +21,11 @@ values:
     - ssi
     - veterans_benefits
     - pension_income
+    # LAC 28:CLXV.509.A.3.b counts recurring "retirement benefits" (iv) and
+    # "disability benefits" (v), which railroad retirement annuities are.
+    - railroad_benefits_excluding_lump_sums
     - disability_benefits
-    - unemployment_compensation
+    - total_unemployment_compensation
     - workers_compensation
 
 metadata:

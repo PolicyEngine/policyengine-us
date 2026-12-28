@@ -1,0 +1,888 @@
+- name: Case 1, eligible SSI couple receives eight and seven dollars.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+      person2:
+        age: 65
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    sd_ssp: [8, 7]
+
+- name: Case 2, annual independent supplement and SNAP income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 65
+    state_code: SD
+  output:
+    sd_ssp: 180
+    household_state_benefits: 180
+    snap_unearned_income: 12_108
+    hud_unearned_income: 12_108
+
+- name: Case 3, other cash income of either eligible spouse excludes the couple.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+      person2:
+        age: 65
+        social_security_retirement: 6_000
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # Couple countable (6_000 / 12 - 20) / 2 = 240 each;
+    # SSI = 1_491 / 2 - 240 = 505.50 each.
+    ssi: [505.5, 505.5]
+    # Both qualify, so pooled other income of 500 > 0 excludes both.
+    sd_ssp: [0, 0]
+
+- name: Case 4, lone qualifying spouse listed second receives the individual amount.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 65
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # Both are aged, so the SSI claim is joint, but only person2 (citizen)
+    # receives SSI; person1 has no SSI and no reported receipt.
+    # One qualifier: individual 15, not the 7 second couple amount.
+    sd_ssp_independent: [0, 15]
+    sd_ssp_care: [0, 0]
+    sd_ssp: [0, 15]
+
+- name: Case 5, joint entry pools spouses' resources against the joint limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        social_security_retirement: 14_400
+        ssi_countable_resources: 1_800
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+      person2:
+        age: 65
+        social_security_retirement: 9_600
+        ssi_countable_resources: 1_400
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # SSI is 0 on either ground: couple countable income
+    # (1_200 + 800 - 20) / 2 = 990 > 1_491 / 2 = 745.50, and pooled
+    # resources 1_800 + 1_400 = 3_200 > 3_000 SSI couple resource limit.
+    ssi: [0, 0]
+    sd_ssp_independent: [0, 0]
+    # Pooled 1_800 + 1_400 = 3_200 > 3_000 joint entry limit.
+    sd_ssp_care: [0, 0]
+    sd_ssp: [0, 0]
+
+- name: Case 6, without joint entry each spouse meets the individual limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        social_security_retirement: 14_400
+        ssi_countable_resources: 1_800
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+      person2:
+        age: 65
+        social_security_retirement: 9_600
+        ssi_countable_resources: 1_400
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # SSI is 0 on either ground: couple countable income
+    # (1_200 + 800 - 20) / 2 = 990 > 1_491 / 2 = 745.50, and pooled
+    # resources 1_800 + 1_400 = 3_200 > 3_000 SSI couple resource limit.
+    ssi: [0, 0]
+    sd_ssp_independent: [0, 0]
+    # 1_800 and 1_400 are each <= 2_000; min(2_200, 31 x 77.16 = 2_391.96)
+    # less own income: 2_200 - 14_400 / 12 = 1_000; 2_200 - 9_600 / 12 = 1_400.
+    sd_ssp_care: [1_000, 1_400]
+    sd_ssp: [1_000, 1_400]
+
+- name: Case 7, joint entry within the pooled limit shares the couple's income equally.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        social_security_retirement: 14_400
+        ssi_countable_resources: 2_100
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+      person2:
+        age: 65
+        social_security_retirement: 9_600
+        ssi_countable_resources: 800
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # SSI couple resources 2_100 + 800 = 2_900 <= 3_000 pass.
+    meets_ssi_resource_test: [true, true]
+    # Couple countable income (1_200 + 800 - 20) / 2 = 990
+    # > 1_491 / 2 = 745.50, so SSI is 0.
+    ssi: [0, 0]
+    sd_ssp_independent: [0, 0]
+    # Pooled 2_100 + 800 = 2_900 <= 3_000 joint entry limit. ARSD
+    # 67:46:04:10(6) shares the income equally in the month of entry:
+    # (1_200 + 800) / 2 = 1_000 each; min(2_200, 2_391.96) - 1_000 = 1_200.
+    sd_ssp_care: [1_200, 1_200]
+    sd_ssp: [1_200, 1_200]
+
+- name: Case 8, same couple without joint entry faces the individual limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        social_security_retirement: 14_400
+        ssi_countable_resources: 2_100
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+      person2:
+        age: 65
+        social_security_retirement: 9_600
+        ssi_countable_resources: 800
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # SSI still pools the couple: 2_100 + 800 = 2_900 <= 3_000.
+    meets_ssi_resource_test: [true, true]
+    # Couple countable income (1_200 + 800 - 20) / 2 = 990
+    # > 1_491 / 2 = 745.50, so SSI is 0.
+    ssi: [0, 0]
+    sd_ssp_independent: [0, 0]
+    # Individual 2_000 limit: person1 2_100 > 2_000 is ineligible;
+    # person2 800 <= 2_000: min(2_200, 2_391.96) - 9_600 / 12 = 1_400.
+    sd_ssp_care: [0, 1_400]
+    sd_ssp: [0, 1_400]
+
+- name: Case 9, joint entry sharing keeps a spouse with high income eligible.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 30_000
+        ssi_countable_resources: 1_000
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+      person2:
+        age: 68
+        social_security_retirement: 6_000
+        ssi_countable_resources: 1_000
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    ssi: [0, 0]
+    # (2_500 + 500) / 2 = 1_500 each; 2_200 - 1_500 = 700. Person1's own
+    # 2_500 would exceed the care rate.
+    sd_ssp_care: [700, 700]
+
+- name: Case 10, partial-month days for one resident leave another resident's full month.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_partial_month_days: 10
+      person2:
+        age: 65
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+    marital_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    tax_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # person1: min(2_200, 10 x 77.16) = 771.60 with no income applied.
+    # person2: 2_200 - SSI 994 = 1_206.
+    sd_ssp_care: [771.6, 1_206]
+
+- name: Case 11, death or transfer for one partial-month resident leaves another's.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_died_or_transferred: true
+      person2:
+        age: 65
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_partial_month_days: 10
+    marital_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    tax_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # person1: min(2_200, 20 x 77.16 = 1_543.20) - SSI 994 = 549.20.
+    # person2: income not applied, so 771.60.
+    sd_ssp_care: [549.2, 771.6]
+
+- name: Case 12, joint entry shares income before each spouse's own deductions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 30_000
+        ssi_countable_resources: 1_000
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+        sd_ssp_care_income_deductions: 100
+      person2:
+        age: 68
+        social_security_retirement: 6_000
+        ssi_countable_resources: 1_000
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # (2_500 + 500) / 2 = 1_500 each; person1 2_200 - (1_500 - 100) = 800;
+    # person2 2_200 - 1_500 = 700.
+    sd_ssp_care: [800, 700]
+
+- name: Case 13, joint entry flagged for only one spouse budgets each spouse alone.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 30_000
+        ssi_countable_resources: 1_000
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+      person2:
+        age: 68
+        social_security_retirement: 6_000
+        ssi_countable_resources: 1_000
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # Own income: person1 2_500 > 2_200, so 0; person2 2_200 - 500 = 1_700.
+    sd_ssp_care: [0, 1_700]
+
+- name: Case 14, joint entry flagged for the entry month budgets the spouses separately the next month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        social_security_retirement: 14_400
+        ssi_countable_resources: 2_100
+        sd_ssp_care_certified:
+          2026-01: true
+          2026-02: true
+        sd_ssp_approved_care_cost:
+          2026-01: 2_200
+          2026-02: 2_200
+        sd_ssp_care_joint_entry:
+          2026-01: true
+      person2:
+        age: 65
+        social_security_retirement: 9_600
+        ssi_countable_resources: 800
+        sd_ssp_care_certified:
+          2026-01: true
+          2026-02: true
+        sd_ssp_approved_care_cost:
+          2026-01: 2_200
+          2026-02: 2_200
+        sd_ssp_care_joint_entry:
+          2026-01: true
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: SD
+  output:
+    # January (Case 7): pooled resources and shared income, [1_200, 1_200].
+    # February: separate individuals; person1's 2_100 exceeds 2_000, and
+    # person2 gets min(2_200, 28 x 77.16 = 2_160.48) - 800 = 1_360.48.
+    sd_ssp_care:
+      2026-01: [1_200, 1_200]
+      2026-02: [0, 1_360.48]
+
+- name: One spouse enters care and combined income exceeds the monthly rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 21_600
+        sd_ssp_care_setting:
+          2026-01: ASSISTED_LIVING
+          2026-02: ASSISTED_LIVING
+        sd_ssp_care_certified:
+          2026-01: true
+          2026-02: true
+        sd_ssp_approved_care_cost:
+          2026-01: 1_543.20
+          2026-02: 2_160.48
+        sd_ssp_care_partial_month_days:
+          2026-01: 20
+        sd_ssp_care_single_entry:
+          2026-01: true
+      spouse:
+        age: 68
+        social_security_retirement: 8_400
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    sd_ssp_care_single_entry:
+      2026-01: [true, false]
+      2026-02: [false, false]
+    ssi:
+      2026-01: [0, 0]
+    # January: (21_600 + 8_400) / 12 = 2_500 exceeds 31 x 77.16 = 2_391.96.
+    # February: 28 x 77.16 - 21_600 / 12 = 360.48.
+    sd_ssp:
+      2026-01: [0, 0]
+      2026-02: [360.48, 0]
+
+- name: One spouse enters care and combined resources exceed the limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 18_000
+        ssi_countable_resources: 1_000
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_single_entry: true
+      spouse:
+        age: 68
+        social_security_retirement: 3_600
+        ssi_countable_resources: 2_100
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    ssi: [0, 0]
+    # Income of (18_000 + 3_600) / 12 = 1_800 is below the monthly rate,
+    # but resources of 1_000 + 2_100 = 3_100 exceed the 2_000 limit.
+    sd_ssp: [0, 0]
+
+- name: Partial-month care without a single-entry flag uses the resident's income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident:
+        age: 70
+        social_security_retirement: 21_600
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+      spouse:
+        age: 68
+        social_security_retirement: 8_400
+    marital_units:
+      couple:
+        members: [resident, spouse]
+    households:
+      hh:
+        members: [resident, spouse]
+        state_code: SD
+  output:
+    # The resident's 21_600 / 12 = 1_800 passes the 2_391.96 income test.
+    # There is no contribution for the partial month, so 20 x 77.16 = 1_543.20.
+    sd_ssp: [1_543.20, 0]
+
+- name: One spouse enters care and combined income and resources meet both limits.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 21_600
+        ssi_countable_resources: 1_000
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_single_entry: true
+      spouse:
+        age: 68
+        social_security_retirement: 3_600
+        ssi_countable_resources: 1_000
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    # (21_600 + 3_600) / 12 = 2_100 is below 2_391.96.
+    # Pooled resources of 1_000 + 1_000 equal the 2_000 limit.
+    # There is no contribution for the partial month, so 20 x 77.16 = 1_543.20.
+    sd_ssp: [1_543.20, 0]
+
+- name: One spouse enters care and combined resources exceed the individual limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 18_000
+        ssi_countable_resources: 1_000
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_single_entry: true
+      spouse:
+        age: 68
+        social_security_retirement: 3_600
+        ssi_countable_resources: 1_500
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    # Pooled resources of 1_000 + 1_500 = 2_500 exceed the 2_000 limit.
+    sd_ssp_care: [0, 0]
+
+- name: One spouse enters care for the full month and contributes pooled income after deductions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 25_200
+        sd_ssp_care_setting: ADULT_FOSTER_CARE
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_single_entry: true
+        sd_ssp_care_income_deductions: 250
+      spouse:
+        age: 68
+        social_security_retirement: 3_600
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    # After the entrant's 250 deduction, (25_200 + 3_600) / 12 - 250 = 2_150
+    # passes the 2_200 income test. The payment is 2_200 - 2_150 = 50.
+    sd_ssp_care: [50, 0]
+
+- name: Joint entry takes precedence over single entry.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        social_security_retirement: 21_600
+        ssi_countable_resources: 1_000
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+        sd_ssp_care_single_entry: true
+      second:
+        age: 68
+        social_security_retirement: 8_400
+        ssi_countable_resources: 1_500
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 2_200
+        sd_ssp_care_joint_entry: true
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      hh:
+        members: [first, second]
+        state_code: SD
+  output:
+    # 1_000 + 1_500 = 2_500 is below 3_000. Each spouse pays
+    # (21_600 + 8_400) / 12 / 2 = 1_250, leaving 2_200 - 1_250 = 950.
+    sd_ssp_care: [950, 950]
+
+- name: Joint entry flags apply only in the month of entry.
+  period: 2026
+  input:
+    people:
+      first:
+        sd_ssp_care_joint_entry:
+          2026-01: true
+      second:
+        sd_ssp_care_joint_entry:
+          2026-01: true
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      hh:
+        members: [first, second]
+        state_code: SD
+  output:
+    # Both spouses have one flagged month each.
+    sd_ssp_care_joint_entry:
+      2026-01: [true, true]
+      2026-02: [false, false]
+
+- name: The death or transfer flag credits income only in the event month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    social_security_retirement: 18_000
+    sd_ssp_care_certified:
+      2026-01: true
+      2026-02: true
+    sd_ssp_approved_care_cost:
+      2026-01: 1_543.20
+      2026-02: 1_543.20
+    sd_ssp_care_partial_month_days:
+      2026-01: 20
+      2026-02: 20
+    sd_ssp_care_died_or_transferred:
+      2026-01: true
+  output:
+    sd_ssp_care_died_or_transferred:
+      2026-01: true
+      2026-02: false
+    # January: 20 x 77.16 - 18_000 / 12 = 43.20 after a transfer.
+    # February: 20 x 77.16 = 1_543.20 for partial care without a transfer.
+    sd_ssp_care:
+      2026-01: 43.20
+      2026-02: 1_543.20
+
+- name: Fractional pooled resources equal to $2,000 pass the limit despite float32 noise.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 21_600
+        ssi_countable_resources: 500.20
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_single_entry: true
+      spouse:
+        age: 68
+        social_security_retirement: 3_600
+        ssi_countable_resources: 1_499.80
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    # 500.20 + 1_499.80 = 2_000.00 meets ARSD 67:46:05:30 at cent precision.
+    sd_ssp: [1_543.20, 0]
+
+- name: Fractional pooled resources one cent over $2,000 fail the limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 21_600
+        ssi_countable_resources: 500.21
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_single_entry: true
+      spouse:
+        age: 68
+        social_security_retirement: 3_600
+        ssi_countable_resources: 1_499.80
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    # 500.21 + 1_499.80 = 2_000.01 exceeds the 2_000.00 limit by one cent.
+    sd_ssp: [0, 0]
+
+- name: Pooled net income equal to the monthly care rate remains eligible.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 21_600
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_single_entry: true
+        sd_ssp_care_income_deductions: 108.04
+      spouse:
+        age: 68
+        social_security_retirement: 8_400
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    # Pooled net income = 2_500 - 108.04 = 2_391.96 equals 31 x 77.16 = 2_391.96.
+    # ARSD 67:46:06:09 exempts this partial month from contributions.
+    sd_ssp: [1_543.20, 0]
+
+- name: Pooled net income one cent above the monthly care rate is ineligible.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 21_600
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_single_entry: true
+        sd_ssp_care_income_deductions: 108.03
+      spouse:
+        age: 68
+        social_security_retirement: 8_400
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    # Pooled net income = 2_500 - 108.03 = 2_391.97 exceeds 2_391.96 by one cent.
+    sd_ssp: [0, 0]
+
+- name: Separate facility and home households pool entry-month income via shared marital unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 21_600
+        sd_ssp_care_setting:
+          2026-01: ASSISTED_LIVING
+          2026-02: ASSISTED_LIVING
+        sd_ssp_care_certified:
+          2026-01: true
+          2026-02: true
+        sd_ssp_approved_care_cost:
+          2026-01: 1_543.20
+          2026-02: 2_160.48
+        sd_ssp_care_partial_month_days:
+          2026-01: 20
+        sd_ssp_care_single_entry:
+          2026-01: true
+      spouse:
+        age: 68
+        social_security_retirement: 8_400
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      facility:
+        members: [entrant]
+        state_code: SD
+      home:
+        members: [spouse]
+        state_code: SD
+  output:
+    # Shared marital_unit pools couple income across separate households in January
+    # (2_500 > 2_391.96 -> 0), then separates in February (2_160.48 - 1_800 = 360.48).
+    sd_ssp:
+      2026-01: [0, 0]
+      2026-02: [360.48, 0]
+
+- name: Spouse taxable interest pushes pooled net income above the monthly care rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entrant:
+        age: 70
+        social_security_retirement: 21_600
+        sd_ssp_care_setting: ASSISTED_LIVING
+        sd_ssp_care_certified: true
+        sd_ssp_approved_care_cost: 1_543.20
+        sd_ssp_care_partial_month_days: 20
+        sd_ssp_care_single_entry: true
+        sd_ssp_care_income_deductions: 108.04
+      spouse:
+        age: 68
+        social_security_retirement: 8_400
+        taxable_interest_income: 360
+    marital_units:
+      couple:
+        members: [entrant, spouse]
+    households:
+      hh:
+        members: [entrant, spouse]
+        state_code: SD
+  output:
+    # Spouse's $30/mo taxable interest is counted via ssi_gross_unearned_income,
+    # raising pooled net income to $2,421.96 > $2,391.96 -> $0 payment.
+    sd_ssp: [0, 0]

@@ -9,9 +9,9 @@ class ia_standard_deduction_indiv(Variable):
     definition_period = YEAR
     reference = (
         "https://revenue.iowa.gov/sites/default/files/2022-01/IA1040%2841-001%29.pdf",
-        "https://revenue.iowa.gov/sites/default/files/2023-01/2021%20Expanded%20Instructions_010323.pdf",
+        "https://revenue.iowa.gov/media/2650/download?inline",
         "https://revenue.iowa.gov/sites/default/files/2023-01/2022IA1040%2841001%29.pdf",
-        "https://revenue.iowa.gov/sites/default/files/2023-03/2022%20Expanded%20Instructions_022023.pdf",
+        "https://revenue.iowa.gov/media/2721/download?inline",
     )
     defined_for = StateCode.IA
 
@@ -49,7 +49,12 @@ class ia_standard_deduction_indiv(Variable):
                 aged_blind_per_person
                 * fed_p.standard.aged_or_blind.amount[filing_status]
             )
-            deduction = basic_half + additional_per_person
+            # 26 U.S.C. 63(c)(6)(A) makes federal line 12e zero, extra amounts
+            # included, for a separate filer whose spouse itemizes.
+            federal_deduction = person.tax_unit("standard_deduction", period)
+            deduction = where(
+                federal_deduction > 0, basic_half + additional_per_person, 0
+            )
         else:
             deduction = p.amount[filing_status]
 

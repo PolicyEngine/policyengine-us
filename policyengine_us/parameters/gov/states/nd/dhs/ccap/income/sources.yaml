@@ -10,12 +10,15 @@ values:
     # and dependents components, so social_security_disability is not listed
     # separately to avoid double-counting Social Security Disability Insurance.
     - social_security
-    - unemployment_compensation
+    - total_unemployment_compensation
     - workers_compensation
     - veterans_benefits
     # Regular periodic withdrawals from annuities, pensions, and other
     # retirement plans are countable income (exclusion #8 exception).
     - pension_income
+    # PolicyEngine subtracts the reported retroactive and nonretroactive
+    # railroad lump sums.
+    - railroad_benefits_excluding_lump_sums
     - alimony_income
     - child_support_received
 
@@ -93,3 +96,5 @@ metadata:
       href: https://www.nd.gov/dhs/policymanuals/40028/40028.htm
     - title: NDAC 75-02-01.3-07
       href: https://ndlegis.gov/prod/acdata/pdf/75-02-01.3.pdf
+    - title: NDAC 75-02-01.3-08, disregarded income
+      href: https://ndlegis.gov/prod/acdata/pdf/75-02-01.3.pdf#page=5

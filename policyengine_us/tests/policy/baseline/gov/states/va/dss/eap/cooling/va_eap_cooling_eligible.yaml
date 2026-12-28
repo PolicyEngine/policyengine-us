@@ -1,0 +1,535 @@
+# Virginia EAP cooling assistance electric bill payment eligibility (Complete
+# EAP Manual J.3, J.7.g; FY2026 plan section 3; 22VAC40-680-63): the Fuel
+# Assistance income and citizenship tests against the current-year guideline,
+# at least one member aged 60 or older, under 6 or disabled, a cooling cost
+# paid separately from rent, a positive electric bill, and not homeless. No
+# heating fuel is required. A member aged 60 or older has $50 a month ($600 a
+# year) deducted from income. 2026 one-person cooling limit 23,940 (2026
+# guideline); 2026 one-person heating limit 23,472 (2025 guideline). The $150
+# a month ($1,800 a year) electric bill is about the EIA 2024 Virginia average
+# residential bill of $148.77 a month (Electric Sales, Revenue, and Average
+# Price, Table 5A).
+
+- name: Case 1, a retiree at the 2026 one-person cooling limit is eligible though over the heating limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 62
+        social_security_retirement: 24_540
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # 24,540 - 600 = 23,940 <= 23,940 cooling limit; > 23,472 heating limit.
+    va_eap_countable_income: 23_940
+    va_eap_cooling_income_limit: 23_940
+    va_eap_income_eligible: false
+    va_eap_cooling_eligible: true
+
+- name: Case 2, a retiree one dollar over the 2026 one-person cooling limit is ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 62
+        social_security_retirement: 24_541
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # 24,541 - 600 = 23,941 > 23,940.
+    va_eap_cooling_eligible: false
+
+- name: Case 3, a working adult with no vulnerable member is ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income_before_lsr: 20_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # 20,000 <= 23,940, but no member is 60 or older, under 6 or disabled.
+    va_eap_vulnerability_points: 0
+    va_eap_cooling_eligible: false
+
+- name: Case 4, a parent with a five-year-old child is eligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 30_000
+      person2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_800
+        has_cooling_expense: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # 30,000 <= 32,460 two-person cooling limit (2,705 x 12); child under 6.
+    va_eap_cooling_eligible: true
+
+- name: Case 5, the same parent once the child is six is ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 30_000
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_800
+        has_cooling_expense: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    va_eap_cooling_eligible: false
+
+- name: Case 6, an adult receiving Social Security disability is eligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        social_security_disability: 18_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Disabled under 22VAC40-680-10; 18,000 - 600 = 17,400 <= 23,940.
+    va_eap_disabled: true
+    va_eap_cooling_eligible: true
+
+- name: Case 7, a working disabled couple who both receive SSI is eligible above the two-person cooling limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income_before_lsr: 17_000
+        ssi: 701
+        is_ssi_disabled: true
+      person2:
+        age: 42
+        employment_income_before_lsr: 17_000
+        ssi: 701
+        is_ssi_disabled: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # 34,000 + 1,402 - 2 x 600 = 34,202 > 32,460, but every member receives
+    # SSI (Manual B.6.a, applied to cooling by J.3.a).
+    va_eap_countable_income: 34_202
+    va_eap_cooling_eligible: true
+
+- name: Case 8, a household without a separate cooling cost is ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 62
+        social_security_retirement: 18_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        has_cooling_expense: false
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    va_eap_cooling_eligible: false
+
+- name: Case 9, a household with no electric bill is ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 62
+        social_security_retirement: 18_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 0
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    va_eap_cooling_eligible: false
+
+- name: Case 10, a homeless household is ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 62
+        social_security_retirement: 18_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NONE
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+        is_homeless: true
+  output:
+    va_eap_cooling_eligible: false
+
+- name: Case 11, a household with no heating fuel is eligible for cooling only.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 62
+        social_security_retirement: 18_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NONE
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    va_eap_eligible: false
+    va_eap_cooling_eligible: true
+
+- name: Case 12, an unspecified heating type is eligible for cooling only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 62
+        social_security_retirement: 18_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: UNSPECIFIED
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Regular heating pays no unspecified fuel; cooling sets no heating-fuel
+    # condition (manual J.3.a).
+    va_eap_eligible: false
+    # Was false, now true: cooling sets no heating-fuel condition.
+    va_eap_cooling_eligible: true
+    # Was 0, now 365: the household is eligible; min(1,800, 365) = 365.
+    va_eap_cooling: 365
+
+- name: Case 13, a public housing tenant who pays the electric bill is eligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 62
+        social_security_retirement: 18_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+        is_in_public_housing: true
+  output:
+    # Living arrangement G on the cooling application.
+    va_eap_cooling_eligible: true
+
+- name: Case 14, a public housing tenant whose heat is in the rent and who pays a separate cooling cost is eligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 62
+        social_security_retirement: 18_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+        is_in_public_housing: true
+  output:
+    # Regular heating excludes a subsidized household whose heat is in the
+    # rent. Cooling follows manual J.3.a (Chapter B sections 6-8) and plan
+    # 3.3, which excludes such a household only when its cooling is in the
+    # rent: 18,000 - 600 = 17,400 <= 23,940; min(1,800, 365) = 365.
+    # Candidate us-va:eap-cooling-subsidized-heat-in-rent.
+    va_eap_eligible: false
+    va_eap_cooling_eligible: true
+    va_eap_cooling: 365
+
+- name: Case 15, a household with no citizen or qualified alien member is ineligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 62
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 17_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Manual B.7 (applied by J.3.a): the member is not counted in household
+    # size. The income limit uses a size of at least one: 17,000 - 600 =
+    # 16,400 <= 23,940, and the member is 60 or older, so only the household
+    # size term denies.
+    va_eap_household_size: 0
+    va_eap_countable_income: 16_400
+    va_eap_cooling_income_limit: 23_940
+    va_eap_cooling_eligible: false
+    va_eap_cooling: 0
+
+- name: Case 16, June and October SSI amounts qualify only for their own program.
+  period: 2026
+  input:
+    people:
+      june:
+        age: 40
+        employment_income: 40_000
+        is_ssi_disabled: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0.01, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      october:
+        age: 40
+        employment_income: 40_000
+        is_ssi_disabled: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0.01, 2026-11: 0, 2026-12: 0}
+      december:
+        age: 40
+        employment_income: 40_000
+        is_ssi_disabled: true
+        ssi: {
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0.01}
+      annual:
+        age: 40
+        employment_income: 40_000
+        is_ssi_disabled: true
+        ssi: {
+          2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1,
+          2026-05: 1, 2026-06: 1, 2026-07: 1, 2026-08: 1,
+          2026-09: 1, 2026-10: 1, 2026-11: 1, 2026-12: 1}
+    spm_units:
+      june: {members: [june], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      october: {members: [october], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      december: {members: [december], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      annual: {members: [annual], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+    households:
+      june: {members: [june], state_code: VA}
+      october: {members: [october], state_code: VA}
+      december: {members: [december], state_code: VA}
+      annual: {members: [annual], state_code: VA}
+  output:
+    # B.6.a and J.3, even $40,000 - $600 exceeds both one-person limits.
+    # A positive payment in the application month satisfies both the SSI
+    # exception and (with SSI disability) the vulnerability requirement.
+    va_eap_disabled: [false, true, false, true]
+    va_eap_income_eligible: [false, true, false, true]
+    va_eap_cooling_eligible: [true, false, false, true]
+
+- name: Case 17, June disability deduction puts two people around the cooling limit.
+  period: 2026
+  input:
+    people:
+      below:
+        age: 40
+        employment_income: 33_059.99
+        ssi: 0
+        is_ssi_disabled: true
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: true, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      below_other: {age: 45, ssi: 0}
+      at:
+        age: 40
+        employment_income: 33_060
+        ssi: 0
+        is_ssi_disabled: true
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: true, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      at_other: {age: 45, ssi: 0}
+      above:
+        age: 40
+        employment_income: 33_060.01
+        ssi: 0
+        is_ssi_disabled: true
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: true, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      above_other: {age: 45, ssi: 0}
+    spm_units:
+      below: {members: [below, below_other], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      at: {members: [at, at_other], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      above: {members: [above, above_other], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+    households:
+      below: {members: [below, below_other], state_code: VA}
+      at: {members: [at, at_other], state_code: VA}
+      above: {members: [above, above_other], state_code: VA}
+  output:
+    # Only one receives SSI. B.6.c and J.3 deduct 12 x $50 for that member.
+    # $33,060 - $600 = $32,460 (12 x $2,705), inclusive. No October deduction.
+    va_eap_disabled: [false, false, false, false, false, false]
+    va_eap_cooling_eligible: [true, true, false]
+
+- name: Case 18, reported SSI waives only the application month's income test.
+  period: 2026
+  input:
+    people:
+      june:
+        age: 40
+        employment_income: 40_000
+        is_disabled: true
+        ssi: 0
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: true, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      october:
+        age: 40
+        employment_income: 40_000
+        is_disabled: true
+        ssi: 0
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: true, 2026-11: false, 2026-12: false}
+      december:
+        age: 40
+        employment_income: 40_000
+        is_disabled: true
+        ssi: 0
+        receives_ssi: {
+          2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: true}
+      annual:
+        age: 40
+        employment_income: 40_000
+        is_disabled: true
+        ssi: 0
+        receives_ssi: {
+          2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    spm_units:
+      june: {members: [june], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      october: {members: [october], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      december: {members: [december], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      annual: {members: [annual], has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+    households:
+      june: {members: [june], state_code: VA}
+      october: {members: [october], state_code: VA}
+      december: {members: [december], state_code: VA}
+      annual: {members: [annual], state_code: VA}
+  output:
+    # All are vulnerable. $39,400 exceeds $23,472 and $23,940, so only
+    # the B.6.a exception can qualify each household (J.3.a for cooling).
+    va_eap_income_eligible: [false, true, false, true]
+    va_eap_cooling_eligible: [true, false, false, true]

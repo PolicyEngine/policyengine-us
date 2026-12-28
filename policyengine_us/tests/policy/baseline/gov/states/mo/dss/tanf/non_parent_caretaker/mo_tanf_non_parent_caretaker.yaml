@@ -1,0 +1,352 @@
+- name: A married grandparent couple supplies one caretaker relative, the head
+  period: 2026-01
+  input:
+    people:
+      grandfather:
+        age: 62
+        mo_tanf_is_non_parent_caretaker: true
+      grandmother:
+        age: 60
+        mo_tanf_is_non_parent_caretaker: true
+      grandchild:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [grandfather, grandmother, grandchild]
+    spm_units:
+      spm_unit:
+        members: [grandfather, grandmother, grandchild]
+    households:
+      household:
+        members: [grandfather, grandmother, grandchild]
+        state_code: MO
+  output:
+    mo_tanf_non_parent_caretaker: [true, false, false]
+    mo_tanf_non_parent_caretaker_budget_member: [true, true, false]
+
+- name: A non-parent caretaker with no dependent child in the tax unit is not a caretaker
+  period: 2026-01
+  input:
+    people:
+      aunt:
+        age: 40
+        mo_tanf_is_non_parent_caretaker: true
+      nephew:
+        age: 20
+    tax_units:
+      tax_unit:
+        members: [aunt]
+      tax_unit_2:
+        members: [nephew]
+    spm_units:
+      spm_unit:
+        members: [aunt, nephew]
+    households:
+      household:
+        members: [aunt, nephew]
+        state_code: MO
+  output:
+    mo_tanf_non_parent_caretaker: [false, false]
+
+- name: An aunt caring for her nephew is the caretaker relative
+  period: 2026-01
+  input:
+    people:
+      aunt:
+        age: 40
+        mo_tanf_is_non_parent_caretaker: true
+      nephew:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [aunt, nephew]
+    spm_units:
+      spm_unit:
+        members: [aunt, nephew]
+    households:
+      household:
+        members: [aunt, nephew]
+        state_code: MO
+  output:
+    mo_tanf_non_parent_caretaker: [true, false]
+    mo_tanf_non_parent_caretaker_needy: true
+    mo_tanf_non_parent_caretaker_included: true
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
+
+- name: A non-parent caretaker who receives SSI is never the caretaker relative
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 70
+        receives_ssi: true
+        mo_tanf_is_non_parent_caretaker: true
+      grandchild:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [grandparent, grandchild]
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: MO
+  output:
+    mo_tanf_non_parent_caretaker: [false, false]
+    mo_tanf_non_parent_caretaker_needy: false
+    mo_tanf_is_assistance_unit_member: [false, true]
+    mo_tanf: 136
+
+- name: A parent on SSI in the home still excludes a non-parent caretaker
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 58
+        mo_tanf_is_non_parent_caretaker: true
+      mother:
+        age: 30
+        is_tax_unit_dependent: true
+        receives_ssi: true
+        own_children_in_household: 1
+      grandchild:
+        age: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [grandparent, mother, grandchild]
+    spm_units:
+      spm_unit:
+        members: [grandparent, mother, grandchild]
+    households:
+      household:
+        members: [grandparent, mother, grandchild]
+        state_code: MO
+  output:
+    # The mother on SSI is excluded from the unit but is still in the home
+    # (DSS Manual 0210.005.10).
+    mo_tanf_non_parent_caretaker: [false, false, false]
+    mo_tanf_is_assistance_unit_member: [false, false, true]
+    mo_tanf_assistance_unit_size: 1
+
+- name: A minor mother on SSI is not a cash-eligible child, so she excludes the non-parent caretaker
+  period: 2026-01
+  input:
+    people:
+      aunt:
+        age: 40
+        mo_tanf_is_non_parent_caretaker: true
+      niece:
+        age: 16
+        is_tax_unit_dependent: true
+        receives_ssi: true
+        own_children_in_household: 1
+      baby:
+        age: 0
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [aunt, niece, baby]
+    spm_units:
+      spm_unit:
+        members: [aunt, niece, baby]
+    households:
+      household:
+        members: [aunt, niece, baby]
+        state_code: MO
+  output:
+    # DSS Manual 0210.005.05's exception covers a parent who "is also a cash
+    # eligible child"; an SSI recipient is not (0210.005.10).
+    mo_tanf_non_parent_caretaker: [false, false, false]
+    mo_tanf_is_assistance_unit_member: [false, false, true]
+
+- name: The parent input overrides a count of own children who are not the dependent children
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+      great_grandparent:
+        age: 80
+        is_tax_unit_dependent: true
+        # Her own child in the household is the grandparent, an adult.
+        own_children_in_household: 1
+        mo_tanf_is_parent_of_dependent_child: false
+      grandchild:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [grandparent, great_grandparent, grandchild]
+    spm_units:
+      spm_unit:
+        members: [grandparent, great_grandparent, grandchild]
+    households:
+      household:
+        members: [grandparent, great_grandparent, grandchild]
+        state_code: MO
+  output:
+    # No parent of the grandchild is in the home, so the grandparent is the
+    # caretaker relative, needy with no spouse, and included (size 2).
+    mo_tanf_non_parent_caretaker: [true, false, false]
+    mo_tanf_non_parent_caretaker_included: true
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
+
+- name: Without the override the default rules out a great-grandparent too old to be the child's parent
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+      great_grandparent:
+        age: 80
+        is_tax_unit_dependent: true
+        own_children_in_household: 1
+      grandchild:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [grandparent, great_grandparent, grandchild]
+    spm_units:
+      spm_unit:
+        members: [grandparent, great_grandparent, grandchild]
+    households:
+      household:
+        members: [grandparent, great_grandparent, grandchild]
+        state_code: MO
+  output:
+    # own_children_in_household cannot tell whose parent she is, but the
+    # default also requires being 12 to 50 years older than a dependent
+    # child, and 80 - 8 = 72. So no parent is in the home and the
+    # grandparent is the caretaker relative, as with the override above.
+    mo_tanf_is_parent_of_dependent_child: [false, false, false]
+    mo_tanf_non_parent_caretaker: [true, false, false]
+    mo_tanf_non_parent_caretaker_included: true
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
+
+- name: A parent on a separate return replaces the caretaker and the caretaker's assets
+  period: 2026-01
+  input:
+    people:
+      grandma: {age: 55, mo_tanf_is_non_parent_caretaker: true, bank_account_assets: 1_500}
+      parent: {person_id: 22, age: 30}
+      child: {age: 5, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [grandma, child]}
+      t1: {members: [parent]}
+    spm_units:
+      s0: {members: [grandma, parent, child]}
+    households:
+      home: {members: [grandma, parent, child], state_code: MO}
+  output:
+    # The parent and child make two members: $234. The grandmother's $1,500
+    # is not theirs, so the $1,000 limit is met.
+    mo_tanf_non_parent_caretaker: [false, false, false]
+    mo_tanf_is_assistance_unit_member: [false, true, true]
+    mo_tanf_countable_resources: 0
+    mo_tanf: 234
+
+- name: A stepparent's own baby does not make them a parent of the caretaker's grandchild
+  period: 2026-01
+  input:
+    people:
+      grandma: {person_id: 11, age: 55, mo_tanf_is_non_parent_caretaker: true}
+      child:
+        person_id: 12
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 22
+        mo_tanf_parent_1_is_biological_or_adoptive: false
+      stepfather: {person_id: 22, age: 35, mo_tanf_is_parent_of_dependent_child: true}
+      baby: {person_id: 23, age: 0, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [grandma, child]}
+      t1: {members: [stepfather, baby]}
+    spm_units:
+      s0: {members: [grandma, child]}
+      s1: {members: [stepfather, baby]}
+    households:
+      home: {members: [grandma, child, stepfather, baby], state_code: MO}
+  output:
+    # Each two-person unit gets $234.
+    mo_tanf_non_parent_caretaker: [true, false, false, false]
+    mo_tanf_is_assistance_unit_member: [true, true, true, true]
+    mo_tanf: [234, 234]
+
+- name: A replaced caretaker's unmarked spouse's assets are left out too
+  period: 2026-01
+  input:
+    people:
+      grandma: {age: 55, mo_tanf_is_non_parent_caretaker: true}
+      grandpa: {age: 56, bank_account_assets: 1_500}
+      parent: {person_id: 22, age: 30}
+      child: {age: 5, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [grandma, grandpa, child]}
+      t1: {members: [parent]}
+    spm_units:
+      s0: {members: [grandma, grandpa, parent, child]}
+    households:
+      home: {members: [grandma, grandpa, parent, child], state_code: MO}
+  output:
+    mo_tanf_countable_resources: 0
+    mo_tanf: 234
+
+- name: A replaced caretaker's spouse on a separate return is left out too
+  period: 2026-01
+  input:
+    people:
+      grandma: {age: 55, mo_tanf_is_non_parent_caretaker: true}
+      grandpa: {age: 56, bank_account_assets: 1_500}
+      parent: {person_id: 22, age: 30}
+      child: {age: 5, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [grandma, child]}
+      t1: {members: [parent]}
+      t2: {members: [grandpa]}
+    marital_units:
+      m0: {members: [grandma, grandpa]}
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      s0: {members: [grandma, grandpa, parent, child]}
+    households:
+      home: {members: [grandma, grandpa, parent, child], state_code: MO}
+  output:
+    # The $1,500 belongs to nobody in the unit. The parent and child get $234.
+    mo_tanf_countable_resources: 0
+    mo_tanf: 234
+
+- name: A parent only of a child on another return does not replace the caretaker
+  period: 2026-01
+  input:
+    people:
+      grandma: {person_id: 1, age: 55, mo_tanf_is_non_parent_caretaker: true}
+      grandchild: {person_id: 2, age: 8, parent_1_id: 99, is_tax_unit_dependent: true}
+      daughter: {person_id: 3, age: 20, is_tax_unit_dependent: true}
+      father: {person_id: 4, age: 24}
+      baby: {person_id: 5, age: 1, parent_1_id: 3, parent_2_id: 4, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [grandma, grandchild, daughter]}
+      t1: {members: [father, baby]}
+    spm_units:
+      s0: {members: [grandma, grandchild, daughter]}
+      s1: {members: [father, baby]}
+    households:
+      home: {members: [grandma, grandchild, daughter, father, baby], state_code: MO}
+  output:
+    # The daughter is not the grandchild's parent. Two members in each unit.
+    mo_tanf_non_parent_caretaker: [true, false, false, false, false]
+    mo_tanf_is_assistance_unit_member: [true, true, false, true, true]
+    mo_tanf: [234, 234]

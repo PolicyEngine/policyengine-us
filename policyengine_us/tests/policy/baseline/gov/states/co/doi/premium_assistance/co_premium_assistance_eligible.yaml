@@ -1,15 +1,23 @@
 # Unit tests for Colorado Premium Assistance eligibility.
-# A tax unit is eligible when the program is in effect (PY2026-2027, verified by
-# SB26-178), the household is in Colorado, at least one member is eligible for
-# the federal ACA premium tax credit, and household ACA MAGI is at or below the
-# 400% FPL ceiling (upper = 4.0 as an FPL fraction). Regulation 4-2-78 Section
-# 4.C sets a 400%-inclusive ceiling with NO lower bound, so there is no 100% FPL
-# floor: a sub-100%-FPL unit with an is_aca_ptc_eligible member is eligible.
-# is_aca_ptc_eligible and aca_magi_fraction are supplied directly so the gate
-# logic is tested in isolation from the premium-data / FPL lookups.
+# A tax unit is eligible when the program is in effect (from PY2026 with no end
+# date: SB26-178 and Amended Regulation 4-2-78 apply to 2027 and each year
+# thereafter), the household is in Colorado, at least one member is eligible for
+# the federal ACA premium tax credit, the household receives that credit (the
+# annual credit is positive, or advance payments are reported for an eligible
+# member), and household ACA MAGI is at or below the 400% FPL ceiling
+# (upper = 4.0 as an FPL fraction). Regulation 4-2-78 Section
+# 4.C ("no greater than 400% of the Federal Poverty Level") sets a 400%-inclusive
+# ceiling with NO lower bound, so there is no 100% FPL floor: a sub-100%-FPL unit
+# with an is_aca_ptc_eligible member and positive PTC is eligible. The ceiling
+# applies to the exact ratio of ACA MAGI to aca_fpg (the prior-year guideline
+# for the section 36B tax family), not the truncated aca_magi_fraction.
+# is_aca_ptc_eligible and a positive aca_ptc are supplied directly for isolated
+# qualifying-member cases. Supplied-income cases pin aca_fpg to $10,000 and set
+# aca_magi to the target ratio, so the gate logic is tested in isolation from
+# the premium-data / FPL lookups. Other cases use actual poverty guidelines.
 
 - name: Case 1, CO APTC-eligible unit at 250% FPL in 2026 is eligible.
-  # in_effect true, one is_aca_ptc_eligible member, 1.0 <= 2.50 <= 4.0.
+  # in_effect true, one is_aca_ptc_eligible member, positive PTC, 2.50 <= 4.0.
   period: 2026
   input:
     people:
@@ -19,7 +27,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 2.50
+        aca_magi: 25_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -30,7 +40,7 @@
 - name: Case 2, below 100% FPL (0.99) is now ELIGIBLE (FPL floor removed).
   # Regulation 4-2-78 Section 4.C has no lower bound; the deleted fpl_limit.lower
   # floor no longer excludes sub-100%-FPL units. With an is_aca_ptc_eligible
-  # member and magi_frac 0.99 <= 4.0, the unit is eligible. (A genuinely
+  # member, positive PTC, and magi_frac 0.99 <= 4.0, the unit is eligible. (A genuinely
   # ineligible low-income unit now fails via the is_aca_ptc_eligible any() gate,
   # exercised in Case 14, not via any income floor.)
   period: 2026
@@ -42,7 +52,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 0.99
+        aca_magi: 9_900
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -62,7 +74,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 1.00
+        aca_magi: 10_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -80,7 +94,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 4.00
+        aca_magi: 40_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -99,7 +115,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 4.01
+        aca_magi: 40_100
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -108,7 +126,7 @@
     co_premium_assistance_eligible: false
 
 - name: Case 6, no federal-APTC-eligible member makes the unit ineligible.
-  # No member has is_aca_ptc_eligible true, so the any() gate fails.
+  # Isolate the any() gate by supplying a positive PTC but no eligible member.
   period: 2026
   input:
     people:
@@ -118,7 +136,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 2.50
+        aca_magi: 25_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -140,7 +160,9 @@
     tax_units:
       tax_unit:
         members: [person1, person2]
-        aca_magi_fraction: 3.00
+        aca_magi: 30_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1, person2]
@@ -158,7 +180,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 2.50
+        aca_magi: 25_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -177,7 +201,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 2.50
+        aca_magi: 25_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -185,8 +211,12 @@
   output:
     co_premium_assistance_eligible: false
 
-- name: Case 10, program sunset in 2028 (after PY2027 end, verified by SB26-178).
-  # in_effect: 2028-01-01 false. 2028 resolves to false.
+- name: Case 10, program still in effect in 2028 (the statute and rule apply to 2027 and thereafter).
+  # in_effect: 2026-01-01 true with no later switch-off, so 2028 resolves to
+  # true. SB26-178, C.R.S. 10-16-1205(2)(f)(I), allocates revenue "for the 2027
+  # calendar year and for each calendar year thereafter", and Amended
+  # Regulation 4-2-78 Section 5 applies "For the 2027 benefit year, and annually
+  # thereafter".
   period: 2028
   input:
     people:
@@ -196,16 +226,19 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 2.50
+        aca_magi: 25_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
         state_code: CO
   output:
-    co_premium_assistance_eligible: false
+    co_premium_assistance_eligible: true
 
-- name: Case 11, PY2027 in-window year is still eligible (in_effect true).
-  # in_effect true for 2026 and 2027; 2027 is inside the PY2026-2027 window.
+- name: Case 11, PY2027 is still eligible (in_effect true).
+  # in_effect true from 2026 onward; SB26-178 and the amended regulation cover
+  # 2027.
   period: 2027
   input:
     people:
@@ -215,7 +248,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 2.50
+        aca_magi: 25_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -236,7 +271,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 1.01
+        aca_magi: 10_100
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -257,7 +294,9 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 3.99
+        aca_magi: 39_900
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
@@ -269,8 +308,7 @@
   # After the FPL floor removal, the exclusion path for a low-income unit is the
   # is_aca_ptc_eligible any() gate, NOT any income floor: magi_frac 0.50 <= 4.0
   # passes the ceiling, but no member is is_aca_ptc_eligible, so the unit is
-  # ineligible. Contrasts with Case 2 (same low FPL, eligible because a member is
-  # APTC-eligible).
+  # ineligible. Supply a positive credit to isolate the member gate, as in Case 6.
   period: 2026
   input:
     people:
@@ -280,10 +318,544 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 0.50
+        aca_magi: 5_000
+        aca_ptc: 1_000
+        aca_fpg: 10_000
     households:
       household:
         members: [person1]
         state_code: CO
   output:
     co_premium_assistance_eligible: false
+
+- name: Case 13, $62,599 (399.994% of the 2025 guideline) is eligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 62_599
+        aca_ptc: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    aca_magi_fraction: 3.99
+    co_premium_assistance_eligible: true
+
+- name: Case 14, $62,600 (exactly 400%) is eligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 62_600
+        aca_ptc: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    aca_magi_fraction: 4.00
+    co_premium_assistance_eligible: true
+
+- name: Case 15, $62,600.47 (400.003%) is ineligible though truncated to 4.00.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 62_600.47
+        aca_ptc: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    aca_magi_fraction: 4.00
+    co_premium_assistance_eligible: false
+
+- name: Case 16, $62,755.56 (400.994%) is ineligible though truncated to 4.00.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 62_755.56
+        aca_ptc: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    aca_magi_fraction: 4.00
+    co_premium_assistance_eligible: false
+
+- name: Case 17, with the federal credit extended above 400%, 400.003% is still ineligible.
+  # A reform that keeps the premium tax credit above 400% FPL (the enhanced-credit
+  # extension) makes is_aca_ptc_eligible true at $62,600.47. Supply a positive
+  # credit so the Colorado ceiling alone decides. 400.003% is above 400%.
+  period: 2026
+  input:
+    gov.aca.ptc_income_eligibility[2].amount: true
+    people:
+      person1:
+        age: 40
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 62_600.47
+        aca_ptc: 1_000
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    co_premium_assistance_eligible: false
+
+- name: Case 18, a joint return with one claimable spouse at 400% of the one-person guideline is eligible.
+  # The claimable spouse is outside the section 36B tax family, so aca_fpg is
+  # the one-person guideline: 62_600 / 15_650 = 4.00.
+  period: 2026
+  input:
+    people:
+      person_a:
+        age: 30
+        is_aca_ptc_eligible: false
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        is_aca_ptc_eligible: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+        aca_magi: 62_600
+        aca_ptc: 1_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: CO
+  output:
+    aca_tax_family_size: 1
+    aca_fpg: 15_650
+    co_premium_assistance_eligible: true
+
+- name: Case 19, the same return above 400% of the one-person guideline is ineligible.
+  # 70_000 / 15_650 = 4.47 > 4.0. Against the two-person guideline of the whole
+  # tax unit ($21,150) the ratio would be 3.31.
+  period: 2026
+  input:
+    people:
+      person_a:
+        age: 30
+        is_aca_ptc_eligible: false
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        is_aca_ptc_eligible: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+        aca_magi: 70_000
+        aca_ptc: 1_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: CO
+  output:
+    aca_tax_family_size: 1
+    aca_fpg: 15_650
+    co_premium_assistance_eligible: false
+
+- name: Case 20, otherwise PTC-eligible but no federal credit in 2026.
+  # C.R.S. 10-16-1205(2)(e)(I)(B) restricts assistance to PTC recipients.
+  # $61,500 / $15,650 (2025 HHS guideline) is below 400% FPL.
+  # Rev. Proc. 2025-25, section 3: required contribution = 9.96% * $61,500
+  # = $6,125.40, exceeding the $6,100 benchmark. The federal credit is zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 61_500
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_100
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    assigned_aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 21, same income but a positive federal credit in 2026.
+  # With a $6,200 benchmark, PTC = $6,200 - $6,125.40 = $74.60.
+  # The remaining premium exceeds the $80/month state wrap (12 * $80).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 61_500
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_200
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 74.60
+    assigned_aca_ptc: 74.60
+    co_premium_assistance_eligible: true
+    co_premium_assistance: 960
+    assigned_co_premium_assistance: 960
+
+- name: Case 22, otherwise PTC-eligible but no federal credit in 2027.
+  # C.R.S. 10-16-1205(1)(b)(II) limits carrier payments to PTC recipients.
+  # $63,000 / $15,960 (2026 HHS guideline) is below 400% FPL.
+  # Rev. Proc. 2026-26, section 3: required contribution = 10.22% * $63,000
+  # = $6,438.60, exceeding the $6,400 benchmark.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 63_000
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_400
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    assigned_aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 23, advance payments reported but no credit for the year in 2026.
+  # C.R.S. 10-16-1205(1)(b)(II) covers "COLORADANS WHO RECEIVE THE PREMIUM TAX
+  # CREDIT". The Exchange paid advance credits on a lower income estimate.
+  # Actual income of $62,000 / $15,650 (2025 HHS guideline) is 396% FPL. Rev.
+  # Proc. 2025-25, section 3: required contribution = 9.96% * $62,000 =
+  # $6,175.20, above the $6,000 benchmark, so the annual credit is zero.
+  # Assistance = min(12 * $80, $6,000 - $0) = $960.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: true
+    co_premium_assistance: 960
+    assigned_co_premium_assistance: 960
+
+- name: Case 24, the same household without advance payments gets nothing.
+  # No annual credit and no advance payments: no premium tax credit received.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_000
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 25, a couple with advance payments reported for one member only.
+  # $84,000 / $21,150 (2025 guideline for two) is 397% FPL. Required
+  # contribution = 9.96% * $84,000 = $8,366.40, above the $8,200 benchmark.
+  # One report is enough for the tax unit. Both members are eligible for the
+  # credit, so assistance = min(12 * ($80 + $29), $8,200) = $1,308.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 60_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      person2:
+        age: 40
+        employment_income: 24_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 8_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true, true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: true
+    co_premium_assistance: 1_308
+    assigned_co_premium_assistance: 1_308
+
+- name: Case 26, the same couple without advance payments gets nothing.
+  # The annual credit is zero, as in Case 25.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 60_000
+        is_aca_eshi_eligible: false
+      person2:
+        age: 40
+        employment_income: 24_000
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 8_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true, true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 27, a report for a member who is not eligible doesn't count.
+  # An offer of employer coverage bars person1's credit. person2 is eligible
+  # but has no advance payments, and the $4,000 benchmark is below the
+  # $8,366.40 required contribution, so nobody eligible receives the credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 60_000
+        is_aca_eshi_eligible: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      person2:
+        age: 40
+        employment_income: 24_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        slcsp: 4_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [false, true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 28, advance payments reported at exactly 400% FPL.
+  # 4 * $15,650 = $62,600, within the inclusive ceiling. Required contribution
+  # = 9.96% * $62,600 = $6,234.96, above the $6,000 benchmark.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_600
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: true
+    co_premium_assistance: 960
+    assigned_co_premium_assistance: 960
+
+- name: Case 29, advance payments don't lift the 400% FPL ceiling.
+  # $62,601 is above 4 * $15,650 = $62,600.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_601
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_000
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [false]
+    aca_ptc: 0
+    co_premium_assistance_eligible: false
+    co_premium_assistance: 0
+    assigned_co_premium_assistance: 0
+
+- name: Case 30, advance payments reported but no credit for the year in 2027.
+  # The household of Case 22. Required contribution = 10.22% * $63,000 =
+  # $6,438.60, above the $6,400 benchmark. Assistance = min(12 * $70, $6,400)
+  # = $840.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 63_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 6_400
+    households:
+      household:
+        members: [person1]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true]
+    aca_ptc: 0
+    co_premium_assistance_eligible: true
+    co_premium_assistance: 840
+    assigned_co_premium_assistance: 840
+
+- name: Case 31, one household's report leaves another household alone.
+  # The households of Cases 23 and 24 in one simulation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income: 62_000
+        is_aca_eshi_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      person2:
+        age: 42
+        employment_income: 62_000
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        slcsp: 6_000
+      tax_unit2:
+        members: [person2]
+        slcsp: 6_000
+    households:
+      household1:
+        members: [person1]
+        state_code: CO
+      household2:
+        members: [person2]
+        state_code: CO
+  output:
+    is_aca_ptc_eligible: [true, true]
+    aca_ptc: [0, 0]
+    co_premium_assistance_eligible: [true, false]
+    co_premium_assistance: [960, 0]
+    assigned_co_premium_assistance: [960, 0]

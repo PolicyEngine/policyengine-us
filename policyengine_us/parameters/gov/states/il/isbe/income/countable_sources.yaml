@@ -11,11 +11,13 @@ values:
     - pension_income
     - retirement_distributions
     - social_security
+    # The PFA manual counts only parents' or guardians' income.
+    - railroad_benefits_excluding_minors
     - ssi
     - veterans_benefits
     - disability_benefits
     - workers_compensation
-    - unemployment_compensation
+    - total_unemployment_compensation
     - strike_benefits
     # Excluded: snap, wic, tanf (welfare benefits)
     # Excluded: Federal education benefits, foster payments

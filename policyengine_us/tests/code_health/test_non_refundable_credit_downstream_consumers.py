@@ -8,18 +8,17 @@ REFORMS_ROOT = REPO / "reforms"
 
 
 REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
-    "de_cdcc": {
-        # Delaware combined separate (FS4) routes the applied CDCC to the
-        # lower-income spouse's column (PIT-RES Line 31); it is re-capped at
-        # that column's tax in de_income_tax_after_non_refundable_credits_indv.
-        "variables/gov/states/de/tax/income/credits/cdcc/de_cdcc_indv.py",
-    },
     "de_non_refundable_eitc": {
         "variables/gov/states/de/tax/income/credits/eitc/de_eitc.py",
         "variables/gov/states/de/tax/income/credits/eitc/refundability_calculation/de_income_tax_if_claiming_non_refundable_eitc.py",
-        # Combined separate (FS4) path applies the EITC to the higher-income
-        # spouse's column (PIT-RES Line 34), capped at that column's tax.
-        "variables/gov/states/de/tax/income/de_income_tax_before_refundable_credits_separate.py",
+    },
+    "az_dependent_tax_credit": {
+        # Arizona refundable dependent credit contrib reform references
+        # "az_dependent_tax_credit" only as the ordering key for
+        # state_non_refundable_credit_limit; it reads the pre-ordering
+        # az_dependent_tax_credit_potential for the value, not the applied
+        # credit.
+        "reforms/states/az/dependent_credit/az_dependent_credit_reform.py",
     },
     "ga_ctc": {
         # Georgia refundable CTC contrib reform references "ga_ctc" only as the
@@ -39,6 +38,10 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
     "ny_household_credit": {
         "reforms/states/ny/wftc/ny_working_families_tax_credit.py",
         "variables/gov/states/ny/tax/income/credits/ny_eitc.py",
+        # ny_itemizes compares the applied credit across its two branches:
+        # ny_eitc subtracts the applied credit, so the New York EITC can
+        # differ between the choices only where the applied credit does.
+        "variables/gov/states/ny/tax/income/taxable_income/deductions/itemized/ny_itemizes.py",
     },
     "oh_eitc": {
         "reforms/states/oh/eitc/oh_refundable_eitc_reform.py",
@@ -58,9 +61,6 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
     "ut_ctc": {
         "reforms/states/ut/ut_refundable_eitc.py",
     },
-    "ut_eitc": {
-        "reforms/states/ut/child_poverty_eitc/ut_fully_refundable_eitc_reform.py",
-    },
     "ut_retirement_credit": {
         "reforms/states/ut/ut_refundable_eitc.py",
     },
@@ -70,7 +70,6 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
     "va_non_refundable_eitc": {
         "variables/gov/states/va/tax/income/credits/eitc/refundability_calculation/va_income_tax_if_claiming_non_refundable_eitc.py",
         "variables/gov/states/va/tax/income/credits/eitc/va_eitc.py",
-        "variables/gov/states/va/tax/income/credits/eitc/va_eitc_person.py",
     },
 }
 

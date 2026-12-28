@@ -7,7 +7,7 @@ class il_pfae_has_highest_priority_factor(Variable):
     label = "Has highest priority selection factor for Illinois PFAE"
     definition_period = YEAR
     reference = (
-        "https://www.isbe.net/pages/preschool-for-all.aspx",
+        "https://idec.illinois.gov/forproviders/preschool-for-all.html",
         "https://www.isbe.net/Documents/pdg-eg-grant-enrollment-form.pdf#page=2",
     )
     defined_for = StateCode.IL
@@ -19,7 +19,9 @@ class il_pfae_has_highest_priority_factor(Variable):
         # 3. Has IEP or referred for special education evaluation
         # 4. Family income at or below 50% FPL and/or receiving TANF
         # Factor 1: Homeless
-        is_homeless = person.household("is_homeless", period)
+        is_homeless = person.household("is_homeless", period) | person(
+            "is_homeless_child", period
+        )
 
         # Factor 2: Child welfare involvement (foster care)
         is_in_foster_care = person("is_in_foster_care", period)

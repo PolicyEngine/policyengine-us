@@ -6,16 +6,18 @@ description: Florida counts these gross family income sources under the School R
 # a person-level income source, is counted. Matches the ME/WV CCAP convention.
 values:
   2025-10-01:
+    # employment_income already includes tips, so tip_income is not listed
+    # separately to avoid counting tips twice.
     - employment_income
     - self_employment_income
     - sstb_self_employment_income
     - farm_income
-    - tip_income
     - social_security_retirement
+    - railroad_benefits_excluding_lump_sums
     - social_security_disability
     - social_security_survivors
     - ssi
-    - unemployment_compensation
+    - total_unemployment_compensation
     - workers_compensation
     - alimony_income
     - child_support_received
@@ -23,7 +25,7 @@ values:
     - interest_income
     - dividend_income
     - rental_income
-    - military_retirement_pay
+    - military_retirement_income
     - veterans_benefits
     # Eligibility and copay use gross family income with no School Readiness
     # disregards (6M-4.400 FAQ Q6: criteria are household income, household size,

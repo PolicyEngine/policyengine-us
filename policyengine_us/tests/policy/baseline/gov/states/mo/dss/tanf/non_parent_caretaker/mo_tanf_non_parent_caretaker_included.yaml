@@ -1,0 +1,131 @@
+# DSS Manual 0210.005.15: "Do not include an optional person if their
+# inclusion causes ineligibility or a reduction in the grant." The two branch
+# grants are supplied as inputs here to pin the comparison itself.
+
+- name: Equal grants with and without the caretaker include the caretaker
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+      grandchild:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [grandparent, grandchild]
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+        mo_tanf_if_non_parent_caretaker_included: 200
+        mo_tanf_if_non_parent_caretaker_excluded: 200
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: MO
+  output:
+    # Inclusion neither causes ineligibility nor reduces the grant.
+    mo_tanf_non_parent_caretaker_needy: true
+    mo_tanf_non_parent_caretaker_included: true
+
+- name: A grant one cent lower with the caretaker excludes the caretaker
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+      grandchild:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [grandparent, grandchild]
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+        mo_tanf_if_non_parent_caretaker_included: 199.99
+        mo_tanf_if_non_parent_caretaker_excluded: 200
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: MO
+  output:
+    mo_tanf_non_parent_caretaker_included: false
+
+- name: No grant either way leaves the caretaker out
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+      grandchild:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [grandparent, grandchild]
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+        mo_tanf_if_non_parent_caretaker_included: 0
+        mo_tanf_if_non_parent_caretaker_excluded: 0
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: MO
+  output:
+    # Including the caretaker would not produce a payable grant.
+    mo_tanf_non_parent_caretaker_included: false
+
+- name: An undocumented non-parent caretaker cannot be included
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+        immigration_status: UNDOCUMENTED
+      grandchild: {age: 6, immigration_status: CITIZEN}
+    households:
+      home: {members: [grandparent, grandchild], state_code: MO}
+  # Zero payable caretakers. One payable child: $136 - $0 = $136.
+  output:
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf: 136
+
+- name: A minor parent who fails the immigration rules still keeps out the caretaker
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 40, mo_tanf_is_non_parent_caretaker: true}
+      mother: {age: 16, person_id: 22, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      infant: {age: 0, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [aunt, mother, infant]}
+    households:
+      home: {members: [aunt, mother, infant], state_code: MO}
+  output:
+    # The mother is in the home and is not a cash-eligible child, so the
+    # aunt cannot be included. The infant alone gets $136.
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf: 136
+
+- name: The eligible spouse is considered when the tax-unit head fails the immigration rules
+  period: 2026-01
+  input:
+    people:
+      grandfather: {age: 62, immigration_status: UNDOCUMENTED, mo_tanf_is_non_parent_caretaker: true}
+      grandmother: {age: 60, mo_tanf_is_non_parent_caretaker: true}
+      grandchild: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [grandfather, grandmother, grandchild]}
+    households:
+      home: {members: [grandfather, grandmother, grandchild], state_code: MO}
+  output:
+    # The grandmother and the child make two members: $234.
+    mo_tanf_non_parent_caretaker: [false, true, false]
+    mo_tanf_non_parent_caretaker_included: true
+    mo_tanf: 234

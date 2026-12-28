@@ -7,15 +7,17 @@ values:
     - alimony_income
     - child_support_received
     - pension_income
-    - unemployment_compensation
+    - military_retirement_income
+    - total_unemployment_compensation
     - social_security
+    - railroad_benefits_excluding_lump_sums
     - ssi 
     - ca_tanf
 
 metadata:
   unit: list
   period: year
-  label: Riverside County SHARE countable income sources
+  label: Riverside SHARE countable income sources
   reference:
     - title: SHARE Program Guidelines
       href: https://riversideca.gov/utilities/residents/assistance-programs/share-english

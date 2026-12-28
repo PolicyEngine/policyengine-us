@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.state_eitc_helpers import has_eitc_qualifying_child
 
 
 class md_qualifies_for_unmarried_childless_eitc(Variable):
@@ -7,11 +8,11 @@ class md_qualifies_for_unmarried_childless_eitc(Variable):
     label = "Qualifies for the MD unmarried childless EITC"
     unit = USD
     definition_period = YEAR
-    reference = "https://casetext.com/statute/code-of-maryland/article-tax-general/title-10-income-tax/subtitle-7-income-tax-credits/section-10-704-effective-until-6302023-for-earned-income"  # (c)(3)
+    reference = "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false"  # (c)(3)
     defined_for = StateCode.MD
 
     def formula(tax_unit, period, parameters):
-        childless = tax_unit("eitc_child_count", period) == 0
+        childless = ~has_eitc_qualifying_child(tax_unit, period)
         # Law says "individual".
         # Tax form instructions clarify that this means single/head/surviving spouse.
         filing_status = tax_unit("filing_status", period)

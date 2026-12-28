@@ -11,7 +11,9 @@ class local_income_tax(Variable):
 
     # This variable is the SALT-deductible local income tax measure: it feeds
     # the federal SALT deduction via state_and_local_sales_or_income_tax, which
-    # adds ["state_withheld_income_tax", "local_income_tax"].
+    # adds it to state_withheld_income_tax, md_employee_famli_contribution and
+    # md_famli_employer_pickup. That sum leaves out dependents' person-level
+    # amounts. It takes this tax-unit amount as is.
     #
     # CONVENTION for cycle-inducing local taxes (a local tax that is itself a
     # function of state tax liability, which in turn depends on the federal SALT
@@ -21,9 +23,11 @@ class local_income_tax(Variable):
     #   (a) Exclude from SALT. Levy the local tax only via
     #       local_income_tax_before_refundable_credits and leave it out of this
     #       list. Exact for non-itemizers; understates SALT (never understates
-    #       federal tax) for itemizers. This is the Yonkers approach: the
-    #       resident surcharge is a fraction of NY State tax, so it is levied in
-    #       the pre-refundable aggregate but omitted here.
+    #       federal tax) for itemizers. This is the Yonkers and Multnomah County
+    #       PFA approach: Yonkers depends on NY State tax, and Multnomah County
+    #       PFA tax depends on OR taxable income (which subtracts federal tax
+    #       liability), so they are levied in the pre-refundable aggregate but
+    #       omitted here to prevent circular dependencies.
     #   (b) Withheld-estimate proxy. Where a state's withholding form combines
     #       state and local withholding (so a state-side withheld-tax estimate
     #       already carries the local component), route the local tax into SALT
@@ -36,6 +40,7 @@ class local_income_tax(Variable):
     # go directly in this list.
     adds = [
         "nyc_income_tax",
+        "in_county_tax",
         "pa_philadelphia_wage_tax",
         "mo_kansas_city_earnings_tax",
         "mo_st_louis_earnings_tax",

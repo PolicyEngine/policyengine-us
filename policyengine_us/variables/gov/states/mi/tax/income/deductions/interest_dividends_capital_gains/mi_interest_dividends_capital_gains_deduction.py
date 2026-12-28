@@ -11,8 +11,8 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
         "Michigan interest, dividends, and capital gains deduction of qualifying age."
     )
     reference = (
-        "http://legislature.mi.gov/doc.aspx?mcl-206-30",  # (1)(p)
-        "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/2022/2022-IIT-Forms/BOOK_MI-1040.pdf#page=16",
+        "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",  # (1)(p)
+        "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2022/BOOK_MI-1040.pdf#page=16",
     )
     defined_for = "mi_interest_dividends_capital_gains_deduction_eligible"
 
@@ -27,6 +27,10 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
 
         # Senior citizens may subtract interest, dividends, and capital gains included in AGI.
         income = add(tax_unit, period, p.income_types)
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # A reform repealed the loss deduction, so federal AGI includes
+            # each person's gains with no loss taken off (irs_gross_income).
+            income = income + tax_unit.sum(max_(0, -person("capital_gains", period)))
         # The maximum amount of the deduction must be reduced by any deduction for
         # Military (including Michigan National Guard) retirement benefits
         # Public and private retirement and pension benefits
@@ -34,7 +38,10 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
         reductions_pay = add(
             person,
             period,
-            ["military_retirement_pay", "taxable_pension_income"],
+            [
+                "mi_military_retirement_subtraction",
+                "taxable_pension_income",
+            ],
         )
         elderly_disabled_credit = tax_unit("elderly_disabled_credit", period)
 

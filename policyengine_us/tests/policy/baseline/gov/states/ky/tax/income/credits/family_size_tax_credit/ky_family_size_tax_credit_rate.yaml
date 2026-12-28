@@ -38,9 +38,8 @@
   output:
     ky_family_size_tax_credit_rate: 0
 
-# 2025 KY Schedule ITC uses whole-dollar "not over" cutoffs. Parameter
-# thresholds are just above the official cutoff because the single-amount
-# bracket lower bound is inclusive.
+# 2025 KY Schedule ITC uses whole-dollar "not over" cutoffs.
+# The 127% and 133% scale thresholds account for whole-dollar reporting.
 - name: Family of 1 at $19,876 cutoff, 2025
   period: 2025
   input:
@@ -193,3 +192,50 @@
     tax_unit_size: 4
   output:
     ky_family_size_tax_credit_rate: 0
+
+# Schedule ITC, Section C: https://revenue.ky.gov/Documents/FSTC%20Table_TY2025.pdf
+- name: Single filer at the inclusive 108 percent limit keeps the 80 percent credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    age: 40
+    employment_income: 16_902
+  output:
+    ky_family_size_tax_credit_rate: 0.8
+    # Form 740: ($16,902 - $3,270) * 4% * (1 - 80%).
+    ky_income_tax: 109.06
+
+- name: Income one cent above the exact 108 percent limit gets 70 percent
+  period: 2025
+  input:
+    state_code: KY
+    tax_unit_size: 1
+    ky_modified_agi: 16_902.01
+  output:
+    ky_family_size_tax_credit_rate: 0.7
+
+- name: Both married filing paths keep the 70 percent credit at the 112 percent limit
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 14_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 9_688
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: KY
+  output:
+    # Family size two: MGI of $23,688 is exactly 112% of $21,150.
+    ky_family_size_tax_credit_rate_if_joint: 0.7
+    ky_family_size_tax_credit_rate_if_separate: 0.7
+    ky_family_size_tax_credit_rate: 0.7

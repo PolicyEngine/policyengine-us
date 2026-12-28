@@ -9,17 +9,18 @@ def create_medicare_and_investment_tax_increase() -> Reform:
         label = "Additional Medicare Tax"
         unit = USD
         documentation = (
-            "Additional Medicare Tax from Form 8959 (included in payrolltax)"
+            "Additional Medicare Tax (included in payrolltax). Like the baseline, "
+            "the reform uses Form 8959 wages and tips (line 4) and self-employment "
+            "income (line 8) for the head and spouse."
         )
 
         def formula(tax_unit, period, parameters):
             amc = parameters(period).gov.irs.payroll.medicare.additional
-            # Wage and self-employment income are taxed the same.
-            ELEMENTS = [
-                "payroll_tax_gross_wages",
-                "taxable_self_employment_income",
-            ]
-            wages_plus_se = add(tax_unit, period, ELEMENTS)
+            wages = tax_unit("additional_medicare_tax_wages", period)
+            net_self_employment = tax_unit_non_dep_sum(
+                "taxable_self_employment_income", tax_unit, period
+            )
+            wages_plus_se = wages + net_self_employment
             exclusion = amc.exclusion[tax_unit("filing_status", period)]
             base = max_(0, wages_plus_se - exclusion)
             base_tax = amc.rate * base
@@ -39,21 +40,21 @@ def create_medicare_and_investment_tax_increase() -> Reform:
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.irs.investment.net_investment_income_tax
             threshold = p.threshold[tax_unit("filing_status", period)]
-            agi = tax_unit("adjusted_gross_income", period)
-            excess_agi = max_(0, agi - threshold)
+            magi = tax_unit("niit_magi", period)
+            excess_magi = max_(0, magi - threshold)
             investment_income = tax_unit("net_investment_income", period)
             capped_investment_income = max_(0, investment_income)
             base = min_(
                 capped_investment_income,
-                excess_agi,
+                excess_magi,
             )
             base_tax = p.rate * base
             p_reform = parameters(
                 period
             ).gov.contrib.biden.budget_2025.net_investment_income
-            add_excess_agi = max_(agi - p_reform.threshold, 0)
+            add_excess_magi = max_(magi - p_reform.threshold, 0)
             lesser_of_excess_and_inv_income = min_(
-                add_excess_agi, capped_investment_income
+                add_excess_magi, capped_investment_income
             )
             add_tax = p_reform.rate * lesser_of_excess_and_inv_income
             return base_tax + add_tax
@@ -69,15 +70,14 @@ def create_medicare_and_investment_tax_increase() -> Reform:
 def create_medicare_and_investment_tax_increase_reform(
     parameters, period, bypass: bool = False
 ):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters,
+        period,
+        "gov.contrib.biden.budget_2025",
+        lambda p: (p.medicare.rate > 0) | (p.net_investment_income.rate > 0),
+    ):
         return create_medicare_and_investment_tax_increase()
-
-    p = parameters(period).gov.contrib.biden.budget_2025
-
-    if (p.medicare.rate > 0) | (p.net_investment_income.rate > 0):
-        return create_medicare_and_investment_tax_increase()
-    else:
-        return None
+    return None
 
 
 medicare_and_investment_tax_increase = (

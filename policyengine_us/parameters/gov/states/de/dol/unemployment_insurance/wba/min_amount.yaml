@@ -1,0 +1,19 @@
+description: Delaware sets the minimum weekly benefit amount at this amount under the Unemployment Insurance program.
+
+values:
+  # 19 Del. C. § 3313(k), (s) and (t) each set a $20 minimum.
+  2004-01-01: 20
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Delaware UI minimum weekly benefit amount
+  reference:
+    - title: 19 Del. C. § 3313(k), (s), (t)
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: 74 Del. Laws c. 143, § 2
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=18713
+    - title: Delaware Division of Unemployment Insurance, Claimant FAQs
+      href: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
+    - title: Delaware Division of Unemployment Insurance, UI Claimant Handbook
+      href: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17

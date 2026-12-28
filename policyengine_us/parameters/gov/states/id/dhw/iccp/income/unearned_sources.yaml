@@ -3,10 +3,11 @@ values:
   2022-03-17:
     # social_security already includes retirement, disability, survivors, and dependents components.
     - social_security
+    - railroad_benefits_excluding_lump_sums
     - ssi
     - pension_income
-    - military_retirement_pay
-    - unemployment_compensation
+    - military_retirement_income
+    - total_unemployment_compensation
     - workers_compensation
     - veterans_benefits
     - child_support_received

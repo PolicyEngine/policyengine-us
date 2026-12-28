@@ -1,6 +1,7 @@
 - name: If no children and one adult, grant standard is $337/mo.
   period: 2023
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 0
@@ -10,6 +11,7 @@
 - name: If not eligible, we don't calculate it.
   period: 2023
   input:
+    state_code: CO
     co_tanf_eligible: false
     spm_unit_count_adults: 1
     co_tanf_count_children: 0
@@ -19,6 +21,7 @@
 - name: If two adults and 12 kids, grant standard is $1,538 + 2 * $82 = $1,702 per month.
   period: 2023
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 2
     co_tanf_count_children: 12
@@ -28,6 +31,7 @@
 - name: If one pregnant adults and one unborn baby, grant standard is $440 + $10 = $450 per month.
   period: 2023
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 1
@@ -41,6 +45,7 @@
   period: 2014
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 0
@@ -51,6 +56,7 @@
   period: 2014
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 0
     co_tanf_count_children: 2
@@ -61,6 +67,7 @@
   period: 2014
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 2
     co_tanf_count_children: 12
@@ -72,6 +79,7 @@
   period: 2014
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 1
@@ -84,6 +92,7 @@
   period: 2014
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 2
@@ -96,6 +105,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 0
@@ -106,6 +116,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 2
     co_tanf_count_children: 2
@@ -116,6 +127,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 2
     co_tanf_count_children: 12
@@ -127,6 +139,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 2
@@ -139,6 +152,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 0
     co_tanf_count_children: 0
@@ -150,6 +164,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 5
     co_tanf_count_children: 2
@@ -161,6 +176,7 @@
   period: 2026
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 0
     co_tanf_count_children: 1
@@ -171,6 +187,7 @@
   period: 2026
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 1
@@ -181,6 +198,7 @@
   period: 2026
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 2
     co_tanf_count_children: 1
@@ -191,9 +209,33 @@
   period: 2026
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 2
     co_tanf_count_children: 12
   output:
     # base(2,10) = $1,707 + 2 * $90 additional_child = $1,887/mo
     co_tanf_grant_standard: 1_887 * 12
+
+- name: A full-time 18-year-old secondary student is a child for the grant.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CO
+  output:
+    # One caretaker and one child with no income get $488 x 12.
+    co_tanf_count_children: 1
+    co_tanf_grant_standard: 5_856
+    co_tanf: 5_856

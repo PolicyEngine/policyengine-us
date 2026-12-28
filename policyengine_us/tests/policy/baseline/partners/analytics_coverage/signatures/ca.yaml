@@ -1,10 +1,8 @@
 # Amplifi (California) partner API signature-replay contract tests.
-# 2026-07-04 fidelity fix: reproduce PRODUCTION values that the API's Python wrapper
-# produces but the raw YAML runner does not. The wrapper backfills the labor-supply-
-# response inputs (employment_income -> employment_income_before_lsr, self_employment_income
-# -> self_employment_income_before_lsr, etc.); the YAML runner does NOT (issue #8802), so
-# those keys are written in *_before_lsr form here. Values are unchanged; only the key names
-# are the wrapper's. Outputs pin CURRENT model results.
+# The API moves the labor-supply-response inputs (employment_income ->
+# employment_income_before_lsr, self_employment_income -> self_employment_income_before_lsr,
+# etc.), so those keys are written in *_before_lsr form here (issue #8802). Values are
+# unchanged; only the key names differ. Outputs pin CURRENT model results.
 # state_code_str: CA is kept exactly as Amplifi sends it (verified in the analytics database).
 # state_code_str does not backfill the state_code enum (issue #8887), but the enum default IS
 # California, so for these CA households production and YAML agree either way.
@@ -125,12 +123,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -144,7 +142,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -170,7 +168,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -199,7 +197,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -209,9 +207,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 487.5
@@ -327,12 +325,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -346,7 +344,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -372,7 +370,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -401,7 +399,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -411,9 +409,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 487.5
@@ -519,12 +517,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
         ca_yctc: 0.0
@@ -538,7 +536,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -560,11 +558,13 @@
         ca_tanf: 0.0
         ca_tanf_eligible: false
         is_lifeline_eligible: true
-        is_snap_eligible: false
+        is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 0.0
+        # FY2026/FY2027 net $2,977/$2,971; contribution $894/$892.
+        # SNAP $100/$131/month; annual 9 x 100 + 3 x 131 = $1,293.
+        snap: 1293.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -593,7 +593,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -603,9 +603,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -715,7 +715,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -745,14 +745,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10443.31
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -761,7 +761,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -771,7 +771,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -781,7 +781,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -791,9 +791,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -895,12 +895,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
         ca_yctc: 0.0
@@ -914,7 +914,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -936,11 +936,13 @@
         ca_tanf: 0.0
         ca_tanf_eligible: false
         is_lifeline_eligible: true
-        is_snap_eligible: false
+        is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 0.0
+        # FY2026/FY2027 net $2,977/$2,971; contribution $894/$892.
+        # SNAP $100/$131/month; annual 9 x 100 + 3 x 131 = $1,293.
+        snap: 1293.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -969,7 +971,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -979,9 +981,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -1087,7 +1089,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -1117,14 +1119,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.31
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1133,7 +1135,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -1143,7 +1145,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -1153,7 +1155,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1163,9 +1165,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -1278,12 +1280,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -1297,7 +1299,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -1323,7 +1325,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1352,7 +1354,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1362,9 +1364,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 487.5
@@ -1472,12 +1474,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -1491,7 +1493,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -1517,7 +1519,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1546,7 +1548,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1556,9 +1558,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 487.5
@@ -1669,7 +1671,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -1699,14 +1701,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.31
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1715,7 +1717,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -1725,7 +1727,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -1735,7 +1737,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1745,9 +1747,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -1862,12 +1864,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -1881,7 +1883,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -1907,7 +1909,10 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        # CDSS ACIN I-40-26 raises the phone allowance from $20 to $21 on October 1, 2026.
+        # FY2026/FY2027 net $2,946/$2,936; contribution $884/$881.
+        # SNAP $110/$142/month; annual 9 x 110 + 3 x 142 = $1,416.
+        snap: 1416.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1936,7 +1941,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -1946,9 +1951,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -2055,7 +2060,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -2085,14 +2090,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.31
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -2101,7 +2106,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -2111,7 +2116,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -2121,7 +2126,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2131,9 +2136,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -2249,12 +2254,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
         ca_yctc: 0.0
@@ -2268,7 +2273,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -2291,11 +2296,13 @@
         ca_tanf_eligible: false
         housing_assistance: 0.0
         is_lifeline_eligible: true
-        is_snap_eligible: false
+        is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 0.0
+        # FY2026/FY2027 net $2,977/$2,971; contribution $894/$892.
+        # SNAP $100/$131/month; annual 9 x 100 + 3 x 131 = $1,293.
+        snap: 1293.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -2324,7 +2331,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2334,9 +2341,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -2449,7 +2456,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -2479,14 +2486,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.31
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -2495,7 +2502,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -2505,7 +2512,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -2515,7 +2522,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2525,9 +2532,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -2633,12 +2640,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -2652,7 +2659,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -2678,7 +2685,10 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        # CDSS ACIN I-40-26 raises the phone allowance from $20 to $21 on October 1, 2026.
+        # FY2026/FY2027 net $2,946/$2,936; contribution $884/$881.
+        # SNAP $110/$142/month; annual 9 x 110 + 3 x 142 = $1,416.
+        snap: 1416.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -2707,7 +2717,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2717,9 +2727,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -2833,12 +2843,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -2852,7 +2862,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -2878,7 +2888,10 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        # CDSS ACIN I-40-26 raises the phone allowance from $20 to $21 on October 1, 2026.
+        # FY2026/FY2027 net $2,946/$2,936; contribution $884/$881.
+        # SNAP $110/$142/month; annual 9 x 110 + 3 x 142 = $1,416.
+        snap: 1416.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -2907,7 +2920,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -2917,9 +2930,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -3029,7 +3042,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -3059,14 +3072,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.31
+        snap: 7944.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3075,7 +3088,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -3085,7 +3098,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -3095,7 +3108,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3105,9 +3118,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 487.5
@@ -3217,12 +3230,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
         ca_yctc: 0.0
@@ -3236,7 +3249,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -3258,11 +3271,13 @@
         ca_tanf: 0.0
         ca_tanf_eligible: false
         is_lifeline_eligible: true
-        is_snap_eligible: false
+        is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 0.0
+        # FY2026/FY2027 net $2,977/$2,971; contribution $894/$892.
+        # SNAP $100/$131/month; annual 9 x 100 + 3 x 131 = $1,293.
+        snap: 1293.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3291,7 +3306,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3301,9 +3316,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -3413,7 +3428,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -3443,14 +3458,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.31
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3459,7 +3474,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -3469,7 +3484,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -3479,7 +3494,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3489,9 +3504,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -3603,7 +3618,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -3633,14 +3648,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10443.31
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3649,7 +3664,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -3659,7 +3674,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -3669,7 +3684,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3679,9 +3694,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -3793,12 +3808,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -3812,7 +3827,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -3838,7 +3853,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3867,7 +3882,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -3877,9 +3892,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 487.5
@@ -3987,12 +4002,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -4006,7 +4021,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -4032,7 +4047,7 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        snap: 3750.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4061,7 +4076,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4071,9 +4086,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -4187,7 +4202,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -4217,14 +4232,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10443.31
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4233,7 +4248,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -4243,7 +4258,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -4253,7 +4268,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4263,9 +4278,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -4378,7 +4393,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -4408,14 +4423,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10443.31
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4424,7 +4439,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -4434,7 +4449,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -4444,7 +4459,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4454,9 +4469,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -4558,12 +4573,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
         ca_yctc: 0.0
@@ -4577,7 +4592,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -4599,11 +4614,13 @@
         ca_tanf: 0.0
         ca_tanf_eligible: false
         is_lifeline_eligible: true
-        is_snap_eligible: false
+        is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 0.0
+        # FY2026/FY2027 net $2,977/$2,971; contribution $894/$892.
+        # SNAP $100/$131/month; annual 9 x 100 + 3 x 131 = $1,293.
+        snap: 1293.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4632,7 +4649,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4642,9 +4659,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -4754,12 +4771,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
         ca_yctc: 0.0
@@ -4773,7 +4790,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -4799,7 +4816,10 @@
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 3750.31
+        # CDSS ACIN I-40-26 raises the phone allowance from $20 to $21 on October 1, 2026.
+        # FY2026/FY2027 net $2,946/$2,936; contribution $884/$881.
+        # SNAP $110/$142/month; annual 9 x 110 + 3 x 142 = $1,416.
+        snap: 1416.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4828,7 +4848,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -4838,9 +4858,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -4952,12 +4972,12 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9862.22
+        aca_ptc: 8_456.82
         ca_cdcc: 0.0
         ca_eitc: 0.0
         ca_eitc_eligible: false
         ca_foster_youth_tax_credit: 0.0
-        ca_income_tax_before_credits: 499.99
+        ca_income_tax_before_credits: 494.88
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
         ca_yctc: 0.0
@@ -4971,7 +4991,7 @@
         income_tax_capped_non_refundable_credits: 1580.0
         income_tax_non_refundable_credits: 1580.0
         income_tax_refundable_credits: 6589.5
-        premium_tax_credit: 9862.22
+        premium_tax_credit: 8_456.82
         refundable_ctc: 2820.0
     spm_units:
       spm_unit:
@@ -4993,11 +5013,13 @@
         ca_tanf: 0.0
         ca_tanf_eligible: false
         is_lifeline_eligible: true
-        is_snap_eligible: false
+        is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 0.0
+        # FY2026/FY2027 net $2,977/$2,971; contribution $894/$892.
+        # SNAP $100/$131/month; annual 9 x 100 + 3 x 131 = $1,293.
+        snap: 1293.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5026,7 +5048,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -5036,9 +5058,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -5150,7 +5172,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -5180,14 +5202,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10443.31
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5196,7 +5218,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -5206,7 +5228,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -5216,7 +5238,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -5226,9 +5248,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 487.5
@@ -5340,7 +5362,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -5370,14 +5392,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10443.31
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5386,7 +5408,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -5396,7 +5418,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -5406,7 +5428,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -5416,9 +5438,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0
@@ -5525,7 +5547,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1215.95
+        ca_yctc: 1_229.16
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -5555,14 +5577,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.31
+        snap: 7944.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5571,7 +5593,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11429.95
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       spouse:
@@ -5581,7 +5603,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 11205.27
+        medicaid: 8134.58
         ssi: 0.0
         wic: 0.0
       child1:
@@ -5591,7 +5613,7 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
         wic: 0.0
       child2:
@@ -5601,9 +5623,9 @@
         is_medicaid_eligible: true
         is_ssi_aged: false
         is_ssi_eligible: false
-        medicaid: 7155.35
+        medicaid: 5657.88
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
     households:
       household:
         ca_care: 0.0

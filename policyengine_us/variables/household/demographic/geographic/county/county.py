@@ -9,6 +9,30 @@ from policyengine_us.tools.geography.county_helpers import (
 )
 
 
+def latest_readable_county(simulation: Simulation):
+    """Read the county from the latest input period this branch can use.
+
+    Consider only periods whose first readable county is an input. Read
+    each with this simulation's branch name, latest start first. Return
+    ``None`` when no county input is readable.
+    """
+    holder = simulation.get_holder("county")
+    known_periods = sorted(
+        set(holder.get_input_periods(simulation.branch_name)),
+        key=lambda known_period: (
+            known_period.start,
+            known_period.stop,
+            str(known_period),
+        ),
+        reverse=True,
+    )
+    for known_period in known_periods:
+        array = holder.get_array(known_period, simulation.branch_name)
+        if array is not None:
+            return array
+    return None
+
+
 class county(Variable):
     value_type = Enum
     possible_values = County
@@ -22,13 +46,10 @@ class county(Variable):
 
         # When running over a dataset, use stored county data if available
         # (geographic variables like county are time-invariant for households)
-        if simulation.is_over_dataset:  # pragma: no cover
-            # Microsimulation-specific path - tested via microsim
-            holder = simulation.get_holder("county")
-            known_periods = holder.get_known_periods()
-            if len(known_periods) > 0:
-                last_known_period = sorted(known_periods)[-1]
-                return holder.get_array(last_known_period)
+        if simulation.is_over_dataset:
+            stored_county = latest_readable_county(simulation)
+            if stored_county is not None:
+                return stored_county
             # No stored county: fall through to the county_fips mapping, so
             # datasets that store county_fips compute counties from it
             # instead of collapsing to first_county_in_state.

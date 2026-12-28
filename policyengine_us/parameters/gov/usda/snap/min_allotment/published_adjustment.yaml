@@ -1,0 +1,43 @@
+description: Difference between the published SNAP minimum allotment and 8 percent of the published one-person maximum rounded to the nearest whole dollar, by SNAP region.
+CONTIGUOUS_US:
+  2015-10-01: 0
+  2022-10-01: 1
+  2023-10-01: 0
+  2026-10-01: 1
+  2027-10-01: 0
+AK_URBAN:
+  2015-10-01: 0
+AK_RURAL_1:
+  2015-10-01: 0
+  2024-10-01: 1
+  2025-10-01: 0
+AK_RURAL_2:
+  2015-10-01: 0
+GU:
+  2015-10-01: 0
+  2024-10-01: 1
+  2025-10-01: 0
+HI:
+  2015-10-01: 0
+  2025-10-01: 1
+  2026-10-01: 0
+VI:
+  2015-10-01: 0
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: SNAP minimum allotment published adjustment
+  breakdown:
+    - snap_region
+  reference:
+    - title: 7 U.S. Code § 2017(a)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title7/pdf/USCODE-2024-title7-chap51-sec2017.pdf#page=1
+    - title: USDA SNAP FY2023 Minimum Allotments
+      href: https://www.fna.usda.gov/sites/default/files/resource-files/FY23-Minimum-Allotments.pdf#page=1
+    - title: USDA SNAP FY2025 Minimum Allotments
+      href: https://www.fna.usda.gov/sites/default/files/media/file/FY2025-Minimum-Allotments.pdf#page=1
+    - title: USDA SNAP FY2026 Minimum Allotments
+      href: https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy26MinimumAllotments.pdf#page=1
+    - title: USDA SNAP FY2027 Minimum Allotments
+      href: https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy27MinimumAllotments.pdf#page=1

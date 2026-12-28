@@ -1,0 +1,2047 @@
+- name: Case 1, Delaware combines married co-owners' interests in their retained home.
+  period: 2026-07
+  input:
+    people:
+      million_first: &million_owner
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_000_000
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 0.5
+        medicaid_ltss_home_occupied_by_spouse: false
+        medicaid_ltss_home_equity_hardship_waiver: false
+      million_second: *million_owner
+      boundary_first: &boundary_owner
+        <<: *million_owner
+        medicaid_ltss_home_market_value: 752_000
+      boundary_second: *boundary_owner
+      third_party_first: &third_party_owner
+        <<: *million_owner
+        medicaid_ltss_home_market_value: 1_500_000
+        medicaid_ltss_home_ownership_share: 0.25
+      third_party_second: *third_party_owner
+    marital_units:
+      million_couple:
+        members: [million_first, million_second]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      boundary_couple:
+        members: [boundary_first, boundary_second]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+      third_party_couple:
+        members: [third_party_first, third_party_second]
+        medicaid_ltss_spouses_requesting_or_receiving_institutional_services_in_same_facility: true
+    households:
+      delaware:
+        members: [million_first, million_second, boundary_first, boundary_second,
+          third_party_first, third_party_second]
+        state_code: {2026: DE}
+  output:
+    # DSSM 20320.7.C treats spouses as one owner, irrespective of budgeting unit.
+    # Combined interests are $1m (fail), $752k (pass), and $750k (pass).
+    medicaid_ltss_home_equity_eligible: [false, false, true, true, true, true]
+
+- name: Case 2, Delaware married ownership remains combined under individual budgets.
+  period: 2026-07
+  input:
+    people:
+      first: &individual_owner
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_000_000
+        medicaid_ltss_home_ownership_share: 0.5
+      second: *individual_owner
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      delaware:
+        members: [first, second]
+        state_code: {2026: DE}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false]
+
+- name: Case 3, Texas home-equity cap includes the exact boundary.
+  period: 2026-07
+  input:
+    people:
+      below:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value: 751_999
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+      at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+      above:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+    tax_units:
+      below_tax_unit:
+        members: [below]
+      at_tax_unit:
+        members: [at]
+      above_tax_unit:
+        members: [above]
+    families:
+      below_family:
+        members: [below]
+      at_family:
+        members: [at]
+      above_family:
+        members: [above]
+    spm_units:
+      below_spm_unit:
+        members: [below]
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    marital_units:
+      below_marital_unit:
+        members: [below]
+      at_marital_unit:
+        members: [at]
+      above_marital_unit:
+        members: [above]
+    households:
+      below_household:
+        members: [below]
+        state_code:
+          2026: TX
+      at_household:
+        members: [at]
+        state_code:
+          2026: TX
+      above_household:
+        members: [above]
+        state_code:
+          2026: TX
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true, false]
+
+- name: Case 4, Washington home-equity cap includes the exact boundary.
+  period: 2026-07
+  input:
+    people:
+      below:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value: 1_129_999
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+      at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+      above:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value: 1_130_001
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+    tax_units:
+      below_tax_unit:
+        members: [below]
+      at_tax_unit:
+        members: [at]
+      above_tax_unit:
+        members: [above]
+    families:
+      below_family:
+        members: [below]
+      at_family:
+        members: [at]
+      above_family:
+        members: [above]
+    spm_units:
+      below_spm_unit:
+        members: [below]
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    marital_units:
+      below_marital_unit:
+        members: [below]
+      at_marital_unit:
+        members: [at]
+      above_marital_unit:
+        members: [above]
+    households:
+      below_household:
+        members: [below]
+        state_code:
+          2026: WA
+      at_household:
+        members: [at]
+        state_code:
+          2026: WA
+      above_household:
+        members: [above]
+        state_code:
+          2026: WA
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true, false]
+
+- name: Case 5, a resident spouse exception applies above the Texas cap.
+  period: 2026-07
+  input:
+    state_code:
+      2026: TX
+    medicaid_ltss_setting: INSTITUTIONAL
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    medicaid_ltss_home_market_value: 752_001
+    medicaid_ltss_home_encumbrances: 0
+    medicaid_ltss_home_ownership_share: 1
+    medicaid_ltss_home_occupied_by_spouse: true
+  output:
+    medicaid_ltss_home_equity_eligible: true
+
+- name: Case 6, a resident child under age 21 exception applies above the Texas cap.
+  period: 2026-07
+  input:
+    state_code:
+      2026: TX
+    medicaid_ltss_setting: INSTITUTIONAL
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    medicaid_ltss_home_market_value: 752_001
+    medicaid_ltss_home_encumbrances: 0
+    medicaid_ltss_home_ownership_share: 1
+    medicaid_ltss_home_occupied_by_child_under_21: true
+  output:
+    medicaid_ltss_home_equity_eligible: true
+
+- name: Case 7, a resident blind or disabled child exception applies above the Texas cap.
+  period: 2026-07
+  input:
+    state_code:
+      2026: TX
+    medicaid_ltss_setting: INSTITUTIONAL
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    medicaid_ltss_home_market_value: 752_001
+    medicaid_ltss_home_encumbrances: 0
+    medicaid_ltss_home_ownership_share: 1
+    medicaid_ltss_home_occupied_by_blind_or_disabled_child: true
+  output:
+    medicaid_ltss_home_equity_eligible: true
+
+- name: Case 8, a granted hardship waiver applies above the Texas cap.
+  period: 2026-07
+  input:
+    state_code:
+      2026: TX
+    medicaid_ltss_setting: INSTITUTIONAL
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    medicaid_ltss_home_market_value: 752_001
+    medicaid_ltss_home_encumbrances: 0
+    medicaid_ltss_home_ownership_share: 1
+    medicaid_ltss_home_equity_hardship_waiver: true
+  output:
+    medicaid_ltss_home_equity_eligible: true
+
+- name: Case 9, Delaware applies the federal-minimum cap at the exact boundary.
+  period: 2026-07
+  input:
+    people:
+      below:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_market_value: 751_999
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+      at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+      above:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+    tax_units:
+      below_tax_unit:
+        members: [below]
+      at_tax_unit:
+        members: [at]
+      above_tax_unit:
+        members: [above]
+    families:
+      below_family:
+        members: [below]
+      at_family:
+        members: [at]
+      above_family:
+        members: [above]
+    spm_units:
+      below_spm_unit:
+        members: [below]
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    marital_units:
+      below_marital_unit:
+        members: [below]
+      at_marital_unit:
+        members: [at]
+      above_marital_unit:
+        members: [above]
+    households:
+      below_household:
+        members: [below]
+        state_code:
+          2026: DE
+      at_household:
+        members: [at]
+        state_code:
+          2026: DE
+      above_household:
+        members: [above]
+        state_code:
+          2026: DE
+  output:
+    medicaid_ltss_financial_pathway:
+      [SPECIAL_INCOME, SPECIAL_INCOME, SPECIAL_INCOME]
+    medicaid_ltss_home_equity_eligible: [true, true, false]
+
+- name: Case 10, a Delaware non-homeowner passes the home-equity screen.
+  period: 2026-07
+  input:
+    state_code:
+      2026: DE
+    medicaid_ltss_setting: INSTITUTIONAL
+    is_ssi_aged_blind_disabled:
+      2026: true
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_home_market_value: 0
+    medicaid_ltss_home_encumbrances: 0
+    medicaid_ltss_home_ownership_share: 1
+  output:
+    medicaid_ltss_financial_pathway: SPECIAL_INCOME
+    medicaid_ltss_home_equity_eligible: true
+
+- name: Case 11, encumbrances land exactly at the Texas cap.
+  period: 2026-07
+  input:
+    people:
+      at:
+        medicaid_ltss_home_market_value: 1_000_000
+        medicaid_ltss_home_encumbrances: 248_000
+        medicaid_ltss_home_ownership_share: 1
+      above:
+        medicaid_ltss_home_market_value: 1_000_001
+        medicaid_ltss_home_encumbrances: 248_000
+        medicaid_ltss_home_ownership_share: 1
+    tax_units:
+      at_tax_unit:
+        members: [at]
+      above_tax_unit:
+        members: [above]
+    families:
+      at_family:
+        members: [at]
+      above_family:
+        members: [above]
+    spm_units:
+      at_spm_unit:
+        members: [at]
+      above_spm_unit:
+        members: [above]
+    marital_units:
+      at_marital_unit:
+        members: [at]
+      above_marital_unit:
+        members: [above]
+    households:
+      at_household:
+        members: [at]
+        state_code:
+          2026: TX
+      above_household:
+        members: [above]
+        state_code:
+          2026: TX
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false]
+
+- name: Case 12, invalid ownership shares fail closed.
+  period: 2026-07
+  input:
+    people:
+      share_above_one:
+        medicaid_ltss_home_market_value: 100_000
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1.5
+      negative_share:
+        medicaid_ltss_home_market_value: 100_000
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: -0.5
+    tax_units:
+      share_above_one_tax_unit:
+        members: [share_above_one]
+      negative_share_tax_unit:
+        members: [negative_share]
+    families:
+      share_above_one_family:
+        members: [share_above_one]
+      negative_share_family:
+        members: [negative_share]
+    spm_units:
+      share_above_one_spm_unit:
+        members: [share_above_one]
+      negative_share_spm_unit:
+        members: [negative_share]
+    marital_units:
+      share_above_one_marital_unit:
+        members: [share_above_one]
+      negative_share_marital_unit:
+        members: [negative_share]
+    households:
+      share_above_one_household:
+        members: [share_above_one]
+        state_code:
+          2026: TX
+      negative_share_household:
+        members: [negative_share]
+        state_code:
+          2026: TX
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false]
+
+- name: Case 13, an unmodeled state passes at the federal minimum and fails closed above it.
+  period: 2026-07
+  input:
+    people:
+      no_home:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value: 0
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+      at_federal_minimum:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+      above_federal_minimum:
+        medicaid_ltss_setting: INSTITUTIONAL
+        is_ssi_aged_blind_disabled:
+          2026: true
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_encumbrances: 0
+        medicaid_ltss_home_ownership_share: 1
+    tax_units:
+      no_home_tax_unit:
+        members: [no_home]
+      at_federal_minimum_tax_unit:
+        members: [at_federal_minimum]
+      above_federal_minimum_tax_unit:
+        members: [above_federal_minimum]
+    families:
+      no_home_family:
+        members: [no_home]
+      at_federal_minimum_family:
+        members: [at_federal_minimum]
+      above_federal_minimum_family:
+        members: [above_federal_minimum]
+    spm_units:
+      no_home_spm_unit:
+        members: [no_home]
+      at_federal_minimum_spm_unit:
+        members: [at_federal_minimum]
+      above_federal_minimum_spm_unit:
+        members: [above_federal_minimum]
+    marital_units:
+      no_home_marital_unit:
+        members: [no_home]
+      at_federal_minimum_marital_unit:
+        members: [at_federal_minimum]
+      above_federal_minimum_marital_unit:
+        members: [above_federal_minimum]
+    households:
+      no_home_household:
+        members: [no_home]
+        state_code:
+          2026: CA
+      at_federal_minimum_household:
+        members: [at_federal_minimum]
+        state_code:
+          2026: CA
+      above_federal_minimum_household:
+        members: [above_federal_minimum]
+        state_code:
+          2026: CA
+  output:
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED, UNMODELED]
+    medicaid_ltss_home_equity_eligible: [true, true, false]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false, false]
+
+- name: Case 14, resident exceptions and hardship waivers pass despite an invalid ownership share.
+  period: 2026-07
+  input:
+    people:
+      spouse_exception:
+        medicaid_ltss_home_market_value: 2_000_000
+        medicaid_ltss_home_ownership_share: 1.5
+        medicaid_ltss_home_occupied_by_spouse: true
+      hardship_waiver:
+        medicaid_ltss_home_market_value: 2_000_000
+        medicaid_ltss_home_ownership_share: -0.5
+        medicaid_ltss_home_equity_hardship_waiver: true
+    marital_units:
+      spouse_exception:
+        members: [spouse_exception]
+      hardship_waiver:
+        members: [hardship_waiver]
+    households:
+      household:
+        members: [spouse_exception, hardship_waiver]
+        state_code:
+          2026: TX
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true]
+
+- name: Case 15, a zero ownership share and negative equity both pass.
+  period: 2026-07
+  input:
+    people:
+      zero_share:
+        medicaid_ltss_home_market_value: 5_000_000
+        medicaid_ltss_home_ownership_share: 0
+      negative_equity:
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_encumbrances: 900_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      zero_share:
+        members: [zero_share]
+      negative_equity:
+        members: [negative_equity]
+    households:
+      household:
+        members: [zero_share, negative_equity]
+        state_code:
+          2026: TX
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true]
+
+- name: Case 16, resident-child exceptions apply above the Delaware and Washington caps.
+  period: 2026-07
+  input:
+    people:
+      delaware_child_under_21:
+        medicaid_ltss_home_market_value: 2_000_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_occupied_by_child_under_21: true
+      washington_disabled_child:
+        medicaid_ltss_home_market_value: 2_000_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_occupied_by_blind_or_disabled_child: true
+      washington_no_exception:
+        medicaid_ltss_home_market_value: 2_000_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      delaware_child_under_21:
+        members: [delaware_child_under_21]
+      washington_disabled_child:
+        members: [washington_disabled_child]
+      washington_no_exception:
+        members: [washington_no_exception]
+    households:
+      delaware:
+        members: [delaware_child_under_21]
+        state_code:
+          2026: DE
+      washington:
+        members: [washington_disabled_child, washington_no_exception]
+        state_code:
+          2026: WA
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true, false]
+
+- name: Case 17, New Jersey and Colorado elect the $1,130,000 federal maximum home-equity cap and Florida elects the $752,000 federal minimum.
+  period: 2026-07
+  input:
+    people:
+      nj_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1
+      nj_over:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_130_001
+        medicaid_ltss_home_ownership_share: 1
+      fl_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      fl_over:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      co_at:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_130_000
+        medicaid_ltss_home_ownership_share: 1
+      co_over:
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_home_market_value: 1_130_001
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [nj_at]}
+      m2: {members: [nj_over]}
+      m3: {members: [fl_at]}
+      m4: {members: [fl_over]}
+      m5: {members: [co_at]}
+      m6: {members: [co_over]}
+    households:
+      h_nj: {members: [nj_at, nj_over], state_code: {2026: NJ}}
+      h_fl: {members: [fl_at, fl_over], state_code: {2026: FL}}
+      h_co: {members: [co_at, co_over], state_code: {2026: CO}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, true, false]
+
+- name: Case 18, Ohio, Oregon, and Alabama federal-minimum ($752,000) home-equity limit and Oregon acute-care-only dependent-relative exemption.
+  period: 2026-01
+  input:
+    people:
+      oh_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      oh_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      or_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      or_nf_dependent_relative_barred:
+        # 42 USC 1396p(f) bars LTSS nursing-facility payment above $752,000 even
+        # when a dependent relative (not a spouse or qualifying child) resides there.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        or_medicaid_ltss_home_occupied_by_dependent_relative: true
+      or_hospital_swing_bed_ltss_barred:
+        # Oregon hospitals can bill Medicaid for NF-level swing-bed LTSS
+        # (SPA OR-23-0040 p. 4), so hospital inpatient status alone does not
+        # bypass the federal 42 USC 1396p(f) LTSS home-equity bar.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        or_medicaid_ltss_home_occupied_by_dependent_relative: true
+      or_acute_care_only_dependent_relative_pass:
+        # OAR 461-145-0220(2)(a)(B)(i) governs explicit acute-care-only determinations.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        or_medicaid_ltss_is_acute_care_only_determination: true
+        or_medicaid_ltss_home_occupied_by_dependent_relative: true
+      al_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      al_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [oh_pass]}
+      m2: {members: [oh_fail]}
+      m3: {members: [or_fail]}
+      m4: {members: [or_nf_dependent_relative_barred]}
+      m5: {members: [or_hospital_swing_bed_ltss_barred]}
+      m6: {members: [or_acute_care_only_dependent_relative_pass]}
+      m7: {members: [al_pass]}
+      m8: {members: [al_fail]}
+    households:
+      h_oh:
+        members: [oh_pass, oh_fail]
+        state_code: {2026: OH}
+      h_or:
+        members:
+          [
+            or_fail,
+            or_nf_dependent_relative_barred,
+            or_hospital_swing_bed_ltss_barred,
+            or_acute_care_only_dependent_relative_pass,
+          ]
+        state_code: {2026: OR}
+      h_al:
+        members: [al_pass, al_fail]
+        state_code: {2026: AL}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      [true, false, false, false, false, true, true, false]
+
+
+- name: Case 19, Georgia, Indiana (federal statute-first $752,000 bar under 42 USC 1396p(f) and CMS Partnership guidance), and Idaho federal-minimum ($752,000) fail-closed floor.
+  period: 2026-01
+  input:
+    people:
+      ga_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ga_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      in_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      in_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      in_above_cap_no_partnership_bypass_fails:
+        # 42 USC 1396p(f), CMS SMDL LTCEnclosure p. 4, and IN SPA IN-10-014 p. 8:
+        # LTC Partnership resource disregards do not waive the section 1396p(f) home-equity bar.
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+      in_cent_subtraction_above_cap_fails:
+        # Exact-rational path: $753,000 - $999.99 = $752,000.01 > $752,000 -> fails.
+        medicaid_ltss_home_market_value: 753_000
+        medicaid_ltss_home_encumbrances: 999.99
+        medicaid_ltss_home_ownership_share_numerator: 1
+        medicaid_ltss_home_ownership_share_denominator: 1
+      in_resident_child_under_21_passes:
+        # 42 USC 1396p(f)(2)(B): any resident child under 21 exempts home equity.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_occupied_by_child_under_21: true
+      in_fractional_share_exact_cap_passes:
+        # Exact-rational path: 4/5 of $940,000 = exact $752,000 -> passes.
+        medicaid_ltss_home_market_value: 940_000
+        medicaid_ltss_home_ownership_share_numerator: 4
+        medicaid_ltss_home_ownership_share_denominator: 5
+      in_exact_share_epsilon_passes:
+        # Exact-rational path: ($4,589,844 - $0.25) * 16384/100000 = exact $752,000 -> passes.
+        medicaid_ltss_home_market_value: 4_589_844
+        medicaid_ltss_home_encumbrances: 0.25
+        medicaid_ltss_home_ownership_share_numerator: 16_384
+        medicaid_ltss_home_ownership_share_denominator: 100_000
+      in_one_third_share_exact_passes:
+        # Exact-rational path: 1/3 of $2,256,000 = exact $752,000 -> passes.
+        medicaid_ltss_home_market_value: 2_256_000
+        medicaid_ltss_home_ownership_share_numerator: 1
+        medicaid_ltss_home_ownership_share_denominator: 3
+      in_ten_elevenths_share_exact_passes:
+        # Exact-rational path: 10/11 of $827,200 = exact $752,000 -> passes.
+        medicaid_ltss_home_market_value: 827_200
+        medicaid_ltss_home_ownership_share_numerator: 10
+        medicaid_ltss_home_ownership_share_denominator: 11
+      id_pass_federal_min:
+        # 42 USC 1396p(f) CPI-indexed federal floor ($752,000 per CMS CIB 12/9/2025)
+        # governs over unindexed $750,000 text in IDAPA 16.03.05.238.02.
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      id_fail_closed_above_federal_floor:
+        # Fail-closed federal-minimum boundary (us-id:medicaid-ltss-home-equity-federal-minimum);
+        # Idaho's current State Plan election between $752,000 and $1,130,000 is unverified online.
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      tx_unique_float32_cent_mortgage_41_44_passes:
+        # Round-9/12/19 regression: $52,975.61 cent-injective mortgage (< $131,072); exact 41/44 rational share;
+        # ($860,000 - $52,975.61) * 41/44 = $751,999.9997727... <= $752,000 -> true.
+        medicaid_ltss_home_market_value: 860_000
+        medicaid_ltss_home_encumbrances: 52_975.61
+        medicaid_ltss_home_ownership_share_numerator: 41
+        medicaid_ltss_home_ownership_share_denominator: 44
+      tx_six_digit_decimal_share_0_703629_passes:
+        # Legacy float32 path preserves Batch 2: $1,068,745 * 0.703629 -> true.
+        medicaid_ltss_home_market_value: 1_068_745
+        medicaid_ltss_home_ownership_share: 0.703629
+      tx_47_65_share_exact_cap_passes:
+        # Exact rational 47/65 interest in $1,040,000 home = exact $752,000 -> true.
+        medicaid_ltss_home_market_value: 1_040_000
+        medicaid_ltss_home_ownership_share_numerator: 47
+        medicaid_ltss_home_ownership_share_denominator: 65
+      tx_seven_digit_decimal_0_9385593_passes:
+        # Legacy float32 path preserves Batch 2: $801,228 * 0.9385593 -> true.
+        medicaid_ltss_home_market_value: 801_228
+        medicaid_ltss_home_ownership_share: 0.9385593
+      de_combined_spouses_above_cap_a_fails:
+        # Exact-rational DE spouses holding 145937/1000000 + 5/9 of $1,072,000 = $752,000.019555... > $752,000 -> false.
+        medicaid_ltss_home_market_value: 1_072_000
+        medicaid_ltss_home_ownership_share_numerator: 145_937
+        medicaid_ltss_home_ownership_share_denominator: 1_000_000
+      de_combined_spouses_above_cap_b_fails:
+        medicaid_ltss_home_market_value: 1_072_000
+        medicaid_ltss_home_ownership_share_numerator: 5
+        medicaid_ltss_home_ownership_share_denominator: 9
+    marital_units:
+      m1: {members: [ga_pass]}
+      m2: {members: [ga_fail]}
+      m3: {members: [in_pass]}
+      m4: {members: [in_fail]}
+      m4b: {members: [in_above_cap_no_partnership_bypass_fails]}
+      m4c: {members: [in_cent_subtraction_above_cap_fails]}
+      m4d: {members: [in_resident_child_under_21_passes]}
+      m4e: {members: [in_fractional_share_exact_cap_passes]}
+      m4f: {members: [in_exact_share_epsilon_passes]}
+      m4g: {members: [in_one_third_share_exact_passes]}
+      m4h: {members: [in_ten_elevenths_share_exact_passes]}
+      m5: {members: [id_pass_federal_min]}
+      m6: {members: [id_fail_closed_above_federal_floor]}
+      m7: {members: [tx_unique_float32_cent_mortgage_41_44_passes]}
+      m8: {members: [tx_six_digit_decimal_share_0_703629_passes]}
+      m9: {members: [tx_47_65_share_exact_cap_passes]}
+      m10: {members: [tx_seven_digit_decimal_0_9385593_passes]}
+      m11: {members: [de_combined_spouses_above_cap_a_fails, de_combined_spouses_above_cap_b_fails]}
+    households:
+      h_ga: {members: [ga_pass, ga_fail], state_code: {2026: GA}}
+      h_in:
+        members:
+          [
+            in_pass,
+            in_fail,
+            in_above_cap_no_partnership_bypass_fails,
+            in_cent_subtraction_above_cap_fails,
+            in_resident_child_under_21_passes,
+            in_fractional_share_exact_cap_passes,
+            in_exact_share_epsilon_passes,
+            in_one_third_share_exact_passes,
+            in_ten_elevenths_share_exact_passes,
+          ]
+        state_code: {2026: IN}
+      h_id: {members: [id_pass_federal_min, id_fail_closed_above_federal_floor], state_code: {2026: ID}}
+      h_tx:
+        members:
+          [
+            tx_unique_float32_cent_mortgage_41_44_passes,
+            tx_six_digit_decimal_share_0_703629_passes,
+            tx_47_65_share_exact_cap_passes,
+            tx_seven_digit_decimal_0_9385593_passes,
+          ]
+        state_code: {2026: TX}
+      h_de:
+        members:
+          [
+            de_combined_spouses_above_cap_a_fails,
+            de_combined_spouses_above_cap_b_fails,
+          ]
+        state_code: {2026: DE}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false, false, false, true, true, true, true, true, true, false, true, true, true, true, false, false]
+
+- name: Case 20, Delaware legacy 100% shares and exact-rational no-rounding threshold
+  period: 2026-07
+  input:
+    people:
+      de_legacy_spouse_a:
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 0.4166667
+      de_legacy_spouse_b:
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 0.5833333
+      tx_exact_just_over:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share_numerator: 7_520_001
+        medicaid_ltss_home_ownership_share_denominator: 7_520_011
+      tx_exact_at_cap:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share_numerator: 7_520_000
+        medicaid_ltss_home_ownership_share_denominator: 7_520_010
+      tx_exact_sub_at_cap:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_encumbrances: 65_536.18
+        medicaid_ltss_home_ownership_share_numerator: 37_600_000
+        medicaid_ltss_home_ownership_share_denominator: 41_723_191
+      tx_exact_sub_over_cap:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_encumbrances: 65_536.07
+        medicaid_ltss_home_ownership_share_numerator: 248_589_257
+        medicaid_ltss_home_ownership_share_denominator: 275_849_426
+      tx_legacy_41_44_float:
+        medicaid_ltss_home_market_value: 950_000
+        medicaid_ltss_home_encumbrances: 142_975.61
+        medicaid_ltss_home_ownership_share: 0.9318182
+      tx_legacy_0_9444444_float:
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_encumbrances: 3_764.70
+        medicaid_ltss_home_ownership_share: 0.9444444
+      tx_legacy_41_52_float:
+        medicaid_ltss_home_market_value: 960_000
+        medicaid_ltss_home_encumbrances: 6_243.91
+        medicaid_ltss_home_ownership_share: 0.78846157
+      tx_exact_binary_debt_at_cap:
+        medicaid_ltss_home_market_value: 940_000
+        medicaid_ltss_home_encumbrances: 1.40140950679779052734375
+        medicaid_ltss_home_ownership_share_numerator: 1_073_741_824
+        medicaid_ltss_home_ownership_share_denominator: 1_342_175_279
+    marital_units:
+      de_legacy:
+        members:
+          - de_legacy_spouse_a
+          - de_legacy_spouse_b
+      tx_over:
+        members: [tx_exact_just_over]
+      tx_cap:
+        members: [tx_exact_at_cap]
+      tx_sub_at:
+        members: [tx_exact_sub_at_cap]
+      tx_sub_over:
+        members: [tx_exact_sub_over_cap]
+      tx_leg_41_44:
+        members: [tx_legacy_41_44_float]
+      tx_leg_944:
+        members: [tx_legacy_0_9444444_float]
+      tx_leg_41_52:
+        members: [tx_legacy_41_52_float]
+      tx_bin_debt:
+        members: [tx_exact_binary_debt_at_cap]
+    households:
+      de_household:
+        members:
+          - de_legacy_spouse_a
+          - de_legacy_spouse_b
+        state_code: {2026: DE}
+      tx_household:
+        members:
+          - tx_exact_just_over
+          - tx_exact_at_cap
+          - tx_exact_sub_at_cap
+          - tx_exact_sub_over_cap
+          - tx_legacy_41_44_float
+          - tx_legacy_0_9444444_float
+          - tx_legacy_41_52_float
+          - tx_exact_binary_debt_at_cap
+        state_code: {2026: TX}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      - true
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+
+- name: Case 21, Delaware mixed-format ownership shares (7/10 exact + 0.3 float) sum to 100%
+  period: 2026-07
+  input:
+    people:
+      de_mixed_a:
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share_numerator: 7
+        medicaid_ltss_home_ownership_share_denominator: 10
+      de_mixed_b:
+        medicaid_ltss_home_market_value: 500_000
+        medicaid_ltss_home_ownership_share: 0.3
+    marital_units:
+      de_mixed:
+        members:
+          - de_mixed_a
+          - de_mixed_b
+    households:
+      h_de:
+        members:
+          - de_mixed_a
+          - de_mixed_b
+        state_code: {2026: DE}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true]
+
+- name: Case 22, Round-21/22 Indiana acute-hospital home-equity exemption (active vs July reset) and exact one-cent over-cap equity on both ordinary 1.0 and rational 1/1 shares.
+  period: 2026-07
+  input:
+    people:
+      in_hosp_june_only:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_is_hospital_inpatient: {2026-06: true}
+        medicaid_ltss_reported_gross_unearned_income: {2026-06: 1_000, 2026-07: 1_000}
+        medicaid_ltss_individual_countable_resources: {2026-06: 500, 2026-07: 500}
+        medicaid_ltss_home_market_value: {2026-06: 900_000, 2026-07: 900_000}
+        medicaid_ltss_home_ownership_share: {2026-06: 1.0, 2026-07: 1.0}
+      in_hosp_july_exempt:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 500
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      in_ordinary_share_one_cent_over_fails:
+        # $753,000 - $999.99 = $752,000.01 > $752,000 fails on ordinary 1.0 share.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 500
+        medicaid_ltss_home_market_value: 753_000
+        medicaid_ltss_home_encumbrances: 999.99
+        medicaid_ltss_home_ownership_share: 1.0
+      in_rational_share_one_cent_over_fails:
+        # $753,000 - $999.99 = $752,000.01 > $752,000 fails identically on rational 1/1 share.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 1_000
+        medicaid_ltss_individual_countable_resources: 500
+        medicaid_ltss_home_market_value: 753_000
+        medicaid_ltss_home_encumbrances: 999.99
+        medicaid_ltss_home_ownership_share_numerator: 1
+        medicaid_ltss_home_ownership_share_denominator: 1
+    marital_units:
+      m_in1: {members: [in_hosp_june_only]}
+      m_in2: {members: [in_hosp_july_exempt]}
+      m_in3: {members: [in_ordinary_share_one_cent_over_fails]}
+      m_in4: {members: [in_rational_share_one_cent_over_fails]}
+    households:
+      h_in:
+        members:
+          [
+            in_hosp_june_only,
+            in_hosp_july_exempt,
+            in_ordinary_share_one_cent_over_fails,
+            in_rational_share_one_cent_over_fails,
+          ]
+        state_code: {2026: IN}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, true, false, false]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true, false, false]
+
+- name: Case 23, Round-25 exact rational home ownership share carries forward when unchanged and yields to a newer ordinary share (isolated carry-forward case).
+  input:
+    people:
+      tx_rational_carries_forward:
+        # $900,000 home with June 1/1 rational share carries forward into July -> fails both months.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_home_market_value: {2026-06: 900_000}
+        medicaid_ltss_home_ownership_share_numerator: {2026-06: 1}
+        medicaid_ltss_home_ownership_share_denominator: {2026-06: 1}
+      tx_ordinary_supersedes_rational:
+        # June 1/2 rational share ($450,000 passes) superseded by July ordinary 1.0 ($900,000 fails).
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_home_market_value: {2026-06: 900_000}
+        medicaid_ltss_home_ownership_share_numerator: {2026-06: 1}
+        medicaid_ltss_home_ownership_share_denominator: {2026-06: 2}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+    marital_units:
+      m1: {members: [tx_rational_carries_forward]}
+      m2: {members: [tx_ordinary_supersedes_rational]}
+    households:
+      h_tx:
+        members: [tx_rational_carries_forward, tx_ordinary_supersedes_rational]
+        state_code: {2026: TX}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      2026-06: [false, true]
+      2026-07: [false, false]
+
+- name: Case 24, Round-25 exact rational home ownership share preserves representable debt above $131k (migrated from Python).
+  period: 2026-07
+  input:
+    people:
+      tx_debt_exact_boundary:
+        # ($900,000 - $131,072.03125) * 24_064_000 / 24_605_695 = exact $752,000 -> passes.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_home_encumbrances: 131_072.03125
+        medicaid_ltss_home_ownership_share_numerator: 24_064_000
+        medicaid_ltss_home_ownership_share_denominator: 24_605_695
+    marital_units:
+      m3: {members: [tx_debt_exact_boundary]}
+    households:
+      h_tx:
+        members: [tx_debt_exact_boundary]
+        state_code: {2026: TX}
+  output:
+    medicaid_ltss_home_equity_eligible: [true]
+
+- name: Case 20, Arizona, Tennessee, and New Mexico enforce the $752,000 federal-minimum home-equity limit.
+  period: 2026-01
+  input:
+    people:
+      az_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      az_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      az_exact_share_epsilon_passes:
+        # ($4,689,844 - $100,000.25) * 0.16384 = exact $752,000 -> passes.
+        medicaid_ltss_home_market_value: 4_689_844
+        medicaid_ltss_home_encumbrances: 100_000.25
+        medicaid_ltss_home_ownership_share_numerator: 512
+        medicaid_ltss_home_ownership_share_denominator: 3_125
+      az_one_eleventh_share_exact_passes:
+        # 1/11 * $8,272,000 = exact $752,000 -> passes via exact rational share inputs.
+        medicaid_ltss_home_market_value: 8_272_000
+        medicaid_ltss_home_ownership_share_numerator: 1
+        medicaid_ltss_home_ownership_share_denominator: 11
+      az_grandfathered_pre_2006_passes:
+        # DRA § 6014(b) (P.L. 109-171) & AHCCCS EPM MA705K.2: continuing beneficiary who applied
+        # before January 1, 2006 is exempt from the $752,000 home-equity limit ($800,000 passes).
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+      tn_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      tn_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      tn_hospital_exempt_passes:
+        # 42 USC 1396p(f)(1)(A) & TennCare Policy 115.015: Institutional Medicaid
+        # Hospital provides no LTSS, so the home-equity bar does not apply.
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      tn_grandfathered_pre_2006_passes:
+        # Federal DRA § 6014(b) (P.L. 109-171): pre-2006 application exemption applies nationally.
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_pre_2006_passes:
+        # Federal DRA § 6014(b) (P.L. 109-171): pre-2006 application exemption applies in NM
+        # even above NM-18-001's $858,000 limit ($900,000 passes).
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_pre_march_2018_passes:
+        # CMS-approved SPA NM-18-0001 (eff. 3/1/2018): continuing beneficiaries eligible
+        # on 2/28/2018 remain grandfathered at the fixed $858,000 prior limit.
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 858_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_over_858k_fails:
+        # SPA NM-18-0001 does not index the grandfathered $858,000 limit ($900,000 fails).
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_acute_hospital_exempt_passes:
+        # 42 USC 1396p(f)(1)(A) & 8.281.400.10 NMAC: acute-care hospital stays provide
+        # no LTSS, so the substantial home-equity bar does not apply.
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [az_pass]}
+      m2: {members: [az_fail]}
+      m2b: {members: [az_exact_share_epsilon_passes]}
+      m2c: {members: [az_one_eleventh_share_exact_passes]}
+      m2d: {members: [az_grandfathered_pre_2006_passes]}
+      m3: {members: [tn_pass]}
+      m4: {members: [tn_fail]}
+      m4b: {members: [tn_hospital_exempt_passes]}
+      m4c: {members: [tn_grandfathered_pre_2006_passes]}
+      m5: {members: [nm_pass]}
+      m6: {members: [nm_fail]}
+      m6a: {members: [nm_grandfathered_pre_2006_passes]}
+      m6b: {members: [nm_grandfathered_pre_march_2018_passes]}
+      m6b2: {members: [nm_grandfathered_over_858k_fails]}
+      m6c: {members: [nm_acute_hospital_exempt_passes]}
+    households:
+      h_az: {members: [az_pass, az_fail, az_exact_share_epsilon_passes, az_one_eleventh_share_exact_passes, az_grandfathered_pre_2006_passes], state_code: {2026: AZ}}
+      h_tn: {members: [tn_pass, tn_fail, tn_hospital_exempt_passes, tn_grandfathered_pre_2006_passes], state_code: {2026: TN}}
+      h_nm: {members: [nm_pass, nm_fail, nm_grandfathered_pre_2006_passes, nm_grandfathered_pre_march_2018_passes, nm_grandfathered_over_858k_fails, nm_acute_hospital_exempt_passes], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, true, true, false, true, true, true, false, true, true, false, true]
+
+- name: Case 21, Round-17 AZ, TN, and NM exact-cent home equity fails one cent over the $752,000 federal floor and NM grandfathered $858,000.01 fails.
+  period: 2026-07
+  input:
+    people:
+      az_one_cent_over_fails:
+        medicaid_ltss_home_market_value: 852_000
+        medicaid_ltss_home_encumbrances: 99_999.99
+        medicaid_ltss_home_ownership_share: 1
+      tn_one_cent_over_fails:
+        medicaid_ltss_home_market_value: 852_000
+        medicaid_ltss_home_encumbrances: 99_999.99
+        medicaid_ltss_home_ownership_share: 1
+      nm_one_cent_over_fails:
+        medicaid_ltss_home_market_value: 852_000
+        medicaid_ltss_home_encumbrances: 99_999.99
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_one_cent_over_fails:
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 958_000
+        medicaid_ltss_home_encumbrances: 99_999.99
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [az_one_cent_over_fails]}
+      m2: {members: [tn_one_cent_over_fails]}
+      m3: {members: [nm_one_cent_over_fails]}
+      m4: {members: [nm_grandfathered_one_cent_over_fails]}
+    households:
+      h_az: {members: [az_one_cent_over_fails], state_code: {2026: AZ}}
+      h_tn: {members: [tn_one_cent_over_fails], state_code: {2026: TN}}
+      h_nm:
+        members: [nm_one_cent_over_fails, nm_grandfathered_one_cent_over_fails]
+        state_code: {2026: NM}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false, false, false]
+
+- name: Case 22, Round-17 New Mexico grandfathered home-equity limit honors the projected federal floor in 2032 ($868,000 > $858,000).
+  period: 2032-07
+  input:
+    people:
+      nm_new_applicant_2032_passes:
+        medicaid_ltss_home_market_value: 860_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_grandfathered_2032_passes:
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 860_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [nm_new_applicant_2032_passes]}
+      m2: {members: [nm_grandfathered_2032_passes]}
+    households:
+      h_nm:
+        members: [nm_new_applicant_2032_passes, nm_grandfathered_2032_passes]
+        state_code: {2032: NM}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true]
+
+- name: Case 23, Round-19 TN/NM temporary NF hospitalization retains home-equity bar and AZ/TN/NM unique-cent lien recovery above $131k ($1,300,000 - $231,368.42) * 19/27 > $752,000 fails.
+  period: 2026-07
+  input:
+    people:
+      tn_temp_hosp_nf_equity_fails:
+        # CHOICES Group 1 NF resident temporarily hospitalized remains subject to $752,000 home-equity bar.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_temp_hosp_nf_equity_fails:
+        # NM 8.312.2.16 NMAC: NF bed-hold / temporary hospitalization remains subject to $752,000 home-equity bar.
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_is_initial_eligibility_determination: false
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_nursing_facility: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+      az_high_lien_cent_over_fails:
+        # ($1,300,000 - $231,368.42) * 19/27 = $752,000 + $0.02/27 -> fails.
+        medicaid_ltss_home_market_value: 1_300_000
+        medicaid_ltss_home_encumbrances: 231_368.42
+        medicaid_ltss_home_ownership_share_numerator: 19
+        medicaid_ltss_home_ownership_share_denominator: 27
+      tn_high_lien_cent_over_fails:
+        medicaid_ltss_home_market_value: 1_300_000
+        medicaid_ltss_home_encumbrances: 231_368.42
+        medicaid_ltss_home_ownership_share_numerator: 19
+        medicaid_ltss_home_ownership_share_denominator: 27
+      nm_high_lien_cent_over_fails:
+        medicaid_ltss_home_market_value: 1_300_000
+        medicaid_ltss_home_encumbrances: 231_368.42
+        medicaid_ltss_home_ownership_share_numerator: 19
+        medicaid_ltss_home_ownership_share_denominator: 27
+    marital_units:
+      m1: {members: [tn_temp_hosp_nf_equity_fails]}
+      m2: {members: [nm_temp_hosp_nf_equity_fails]}
+      m3: {members: [az_high_lien_cent_over_fails]}
+      m4: {members: [tn_high_lien_cent_over_fails]}
+      m5: {members: [nm_high_lien_cent_over_fails]}
+    households:
+      h_tn: {members: [tn_temp_hosp_nf_equity_fails, tn_high_lien_cent_over_fails], state_code: {2026: TN}}
+      h_nm: {members: [nm_temp_hosp_nf_equity_fails, nm_high_lien_cent_over_fails], state_code: {2026: NM}}
+      h_az: {members: [az_high_lien_cent_over_fails], state_code: {2026: AZ}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false, false, false, false]
+
+
+- name: Case 24, Round-20 TN and NM temporary hospitalization from ICF/IID retains $752,000 home-equity bar ($800,000 fails).
+  period: 2026-07
+  input:
+    people:
+      tn_icf_iid_bed_hold_fails:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_icf_iid: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+      nm_icf_iid_bed_hold_fails:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_is_temporary_hospitalization_from_icf_iid: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [tn_icf_iid_bed_hold_fails]}
+      m2: {members: [nm_icf_iid_bed_hold_fails]}
+    households:
+      h_tn: {members: [tn_icf_iid_bed_hold_fails], state_code: {2026: TN}}
+      h_nm: {members: [nm_icf_iid_bed_hold_fails], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false]
+
+- name: Case 25, Round-25 exact one-cent home-equity over-cap fails ($752,000.01 in AZ/TN/NM and $858,000.01 grandfathered NM) while exact caps pass.
+  period: 2026-07
+  input:
+    people:
+      az_at_cap:
+        medicaid_ltss_home_market_value: 752_000.00
+        medicaid_ltss_home_ownership_share: 1
+      az_over_1c:
+        medicaid_ltss_home_market_value: 752_000.01
+        medicaid_ltss_home_ownership_share: 1
+      tn_over_1c:
+        medicaid_ltss_home_market_value: 752_000.01
+        medicaid_ltss_home_ownership_share: 1
+      nm_over_1c:
+        medicaid_ltss_home_market_value: 752_000.01
+        medicaid_ltss_home_ownership_share: 1
+      nm_gf_at_cap:
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 858_000.00
+        medicaid_ltss_home_ownership_share: 1
+      nm_gf_over_1c:
+        medicaid_ltss_is_initial_eligibility_determination: false
+        nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity: true
+        medicaid_ltss_home_market_value: 858_000.01
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [az_at_cap]}
+      m2: {members: [az_over_1c]}
+      m3: {members: [tn_over_1c]}
+      m4: {members: [nm_over_1c]}
+      m5: {members: [nm_gf_at_cap]}
+      m6: {members: [nm_gf_over_1c]}
+    households:
+      h_az: {members: [az_at_cap, az_over_1c], state_code: {2026: AZ}}
+      h_tn: {members: [tn_over_1c], state_code: {2026: TN}}
+      h_nm: {members: [nm_over_1c, nm_gf_at_cap, nm_gf_over_1c], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, false, false, true, false]
+
+- name: Case 29, Round-37 exact float32 home encumbrance ($904,000.11 - $152,000.109375 = $752,000.000625 > $752,000) fails in AZ, TN, and NM.
+  period: 2026-01
+  input:
+    people:
+      az_exact_lien_fail:
+        medicaid_ltss_home_market_value: 904_000.11
+        medicaid_ltss_home_encumbrances: 152_000.109375
+        medicaid_ltss_home_ownership_share: 1
+      tn_exact_lien_fail:
+        medicaid_ltss_home_market_value: 904_000.11
+        medicaid_ltss_home_encumbrances: 152_000.109375
+        medicaid_ltss_home_ownership_share: 1
+      nm_exact_lien_fail:
+        medicaid_ltss_home_market_value: 904_000.11
+        medicaid_ltss_home_encumbrances: 152_000.109375
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [az_exact_lien_fail]}
+      m2: {members: [tn_exact_lien_fail]}
+      m3: {members: [nm_exact_lien_fail]}
+    households:
+      h_az: {members: [az_exact_lien_fail], state_code: {2026: AZ}}
+      h_tn: {members: [tn_exact_lien_fail], state_code: {2026: TN}}
+      h_nm: {members: [nm_exact_lien_fail], state_code: {2026: NM}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false, false]
+
+- name: Case 30, Round-49 Florida DRA 2005 section 6014(b) home-equity grandfathering cutoff (us-fl:medicaid-ltss-home-equity-grandfathering-cutoff — May 2006 FL applicant with $900,000 equity is ineligible under federal pre-Jan 1, 2006 rule vs pre-Jan 1, 2006 grandfathered applicant eligible).
+  period: 2026-07
+  input:
+    people:
+      fl_may_2006_applicant_fail:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_grandfathered_pre_2006_home_equity: false
+      fl_pre_2006_grandfathered_pass:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+    marital_units:
+      m1: {members: [fl_may_2006_applicant_fail]}
+      m2: {members: [fl_pre_2006_grandfathered_pass]}
+    households:
+      h_fl: {members: [fl_may_2006_applicant_fail, fl_pre_2006_grandfathered_pass], state_code: {2026: FL}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, true]
+
+- name: Case 31, 2027 Colorado home-equity maximum boundary ($1,170,000 passes; $1,171,500 fails).
+  period: 2027-01
+  input:
+    people:
+      co_at:
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_market_value: 1_170_000
+      co_over:
+        age: {2027: 75}
+        is_ssi_aged_blind_disabled: {2027: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_home_market_value: 1_171_500
+    marital_units:
+      m1: {members: [co_at]}
+      m2: {members: [co_over]}
+    households:
+      h1: {members: [co_at], state_code: {2027: CO}}
+      h2: {members: [co_over], state_code: {2027: CO}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false]
+- name: Case 23, South Dakota, Alaska (federal $752,000 floor overriding unindexed $500,000), and Mississippi (including long-term hospitalization exemption) home-equity limits.
+  period: 2026-07
+  input:
+    people:
+      sd_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      sd_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      sd_fractional_share_exact_passes:
+        # 4/5 (80%) of $940,000 = exact $752,000 -> passes via exact rational share inputs.
+        medicaid_ltss_home_market_value: 940_000
+        medicaid_ltss_home_ownership_share_numerator: 4
+        medicaid_ltss_home_ownership_share_denominator: 5
+      ak_pass_federal_floor:
+        # 42 USC 1396p(f) $752,000 floor overrides unindexed $500,000 in 7 AAC 100.502(a)(3).
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ak_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      ms_nf_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ms_nf_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      ms_hospital_exempt_pass:
+        # 23 Miss. Admin. Code Pt. 105, R. 6.3(A)(2) & 42 USC 1396p(f): home-equity
+        # bar does not apply to explicitly acute-care-only long-term hospitalization.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_is_hospital_inpatient: true
+        ms_medicaid_ltss_is_acute_care_only_hospital_stay: true
+      ms_swing_bed_hospital_not_exempt_fails:
+        # MS DOM Eligibility Manual Ch. 500 § 500.12 (p. 101) & R. 6.3(A)(2): hospital swing-bed
+        # LTSS stays remain subject to the $752,000 home-equity payment bar.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+        medicaid_ltss_is_hospital_inpatient: true
+    marital_units:
+      m1: {members: [sd_pass]}
+      m2: {members: [sd_fail]}
+      m2b: {members: [sd_fractional_share_exact_passes]}
+      m3: {members: [ak_pass_federal_floor]}
+      m4: {members: [ak_fail]}
+      m5: {members: [ms_nf_pass]}
+      m6: {members: [ms_nf_fail]}
+      m7: {members: [ms_hospital_exempt_pass]}
+      m8: {members: [ms_swing_bed_hospital_not_exempt_fails]}
+    households:
+      h_sd: {members: [sd_pass, sd_fail, sd_fractional_share_exact_passes], state_code: {2026: SD}}
+      h_ak: {members: [ak_pass_federal_floor, ak_fail], state_code: {2026: AK}}
+      h_ms:
+        members:
+          [
+            ms_nf_pass,
+            ms_nf_fail,
+            ms_hospital_exempt_pass,
+            ms_swing_bed_hospital_not_exempt_fails,
+          ]
+        state_code: {2026: MS}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, false, true, false, true, false]
+
+- name: Case 25, South Dakota June 2026 federal $752,000 home-equity floor overrides archived $730,000 rule prior to 52 SDR 125.
+  period: 2026-06
+  input:
+    people:
+      sd_june_752k_passes:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      sd_june_752001_fails:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1
+      sd_acute_hospital_exempt_passes:
+        # 42 USC 1396p(f)(1)(A) & SD State Plan Supplement 17: explicitly acute-only hospital care is exempt from home-equity bar.
+        medicaid_ltss_is_hospital_inpatient: true
+        sd_medicaid_ltss_is_acute_care_only_hospital_stay: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      sd_swing_bed_hospital_not_exempt_fails:
+        # SD Swing Bed Manual p. 2 & Supplement 17: hospital swing-bed LTSS remains subject to $752,000 home-equity bar.
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [sd_june_752k_passes]}
+      m2: {members: [sd_june_752001_fails]}
+      m3: {members: [sd_acute_hospital_exempt_passes]}
+      m4: {members: [sd_swing_bed_hospital_not_exempt_fails]}
+    households:
+      h_sd:
+        members:
+          [
+            sd_june_752k_passes,
+            sd_june_752001_fails,
+            sd_acute_hospital_exempt_passes,
+            sd_swing_bed_hospital_not_exempt_fails,
+          ]
+        state_code: {2026: SD}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false]
+- name: Case 26, Oklahoma, Kentucky (including acute-hospital exemption), and Arkansas ($752,000 federal-minimum home equity, exact-cent boundary, and federal DRA § 6014(b) pre-2006 grandfathering).
+  period: 2026-07
+  input:
+    people:
+      ok_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ok_cents_over_fail:
+        # Exact-cent override catches $752,000.01 without float32 rounding to $752,000.
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1
+      ok_pre_2006_grandfathered_pass:
+        # DRA § 6014(b): filed before Jan. 1, 2006 and continuously eligible -> exempt in OK.
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      ky_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ky_cents_over_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1
+      ky_hospital_exempt_pass:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      ky_pre_2006_grandfathered_pass:
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1
+      ar_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1
+      ar_cents_over_fail:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1
+      ar_pre_2006_grandfathered_pass:
+        # DRA § 6014(b): application filed before Jan. 1, 2006 (even if approved in Jan. 2006) -> exempt.
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 1_500_000
+        medicaid_ltss_home_ownership_share: 1
+    marital_units:
+      m1: {members: [ok_pass]}
+      m2: {members: [ok_cents_over_fail]}
+      m2b: {members: [ok_pre_2006_grandfathered_pass]}
+      m3: {members: [ky_pass]}
+      m4: {members: [ky_cents_over_fail]}
+      m5: {members: [ky_hospital_exempt_pass]}
+      m5b: {members: [ky_pre_2006_grandfathered_pass]}
+      m6: {members: [ar_pass]}
+      m7: {members: [ar_cents_over_fail]}
+      m8: {members: [ar_pre_2006_grandfathered_pass]}
+    households:
+      h_ok: {members: [ok_pass, ok_cents_over_fail, ok_pre_2006_grandfathered_pass], state_code: {2026: OK}}
+      h_ky: {members: [ky_pass, ky_cents_over_fail, ky_hospital_exempt_pass, ky_pre_2006_grandfathered_pass], state_code: {2026: KY}}
+      h_ar: {members: [ar_pass, ar_cents_over_fail, ar_pre_2006_grandfathered_pass], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, false, true, true, true, false, true]
+
+- name: Case 27, multi-month non-carryover for federal DRA § 6014(b) pre-2006 home-equity grandfathering across OK, KY, and AR.
+  input:
+    people:
+      ok_gf:
+        medicaid_ltss_home_market_value: {2026-07: 900_000, 2026-08: 900_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2026-07: true}
+      ky_gf:
+        medicaid_ltss_home_market_value: {2026-07: 900_000, 2026-08: 900_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2026-07: true}
+      ar_gf:
+        medicaid_ltss_home_market_value: {2026-07: 900_000, 2026-08: 900_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1, 2026-08: 1}
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2026-07: true}
+    marital_units:
+      m1: {members: [ok_gf]}
+      m2: {members: [ky_gf]}
+      m3: {members: [ar_gf]}
+    households:
+      h_ok: {members: [ok_gf], state_code: {2026: OK}}
+      h_ky: {members: [ky_gf], state_code: {2026: KY}}
+      h_ar: {members: [ar_gf], state_code: {2026: AR}}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      2026-07: [true, true, true]
+      2026-08: [false, false, false]
+
+- name: Case 28, Round-4 Delaware co-owners receive identical home-equity results when one spouse supplies integer cents and the other supplies dollars ($752,000.01 fails for both).
+  period: 2026-07
+  input:
+    people:
+      de_coowner_cents:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 0.5
+      de_coowner_dollars:
+        medicaid_ltss_home_market_value: 752_000.01
+        medicaid_ltss_home_ownership_share: 0.5
+      de_mixed_cents_value_spouse:
+        # Round-6 P1 #2: shared $800,000 home value (cents on spouse 1) less $50,000 mortgage (dollars on spouse 2) = $750,000 -> both pass.
+        medicaid_ltss_home_market_value_cents: 80_000_000
+        medicaid_ltss_home_ownership_share: 0.5
+      de_mixed_dollar_mortgage_spouse:
+        medicaid_ltss_home_encumbrances: 50_000
+        medicaid_ltss_home_ownership_share: 0.5
+    marital_units:
+      m_de: {members: [de_coowner_cents, de_coowner_dollars]}
+      m_de_mixed: {members: [de_mixed_cents_value_spouse, de_mixed_dollar_mortgage_spouse]}
+    households:
+      h_de:
+        members:
+          [
+            de_coowner_cents,
+            de_coowner_dollars,
+            de_mixed_cents_value_spouse,
+            de_mixed_dollar_mortgage_spouse,
+          ]
+        state_code: {2026: DE}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, false, true, true]
+
+- name: Case 25, Iowa, Nevada ($752,000 federal floor overriding $713,000 manual), and South Carolina home-equity limits and acute-only vs swing-bed hospital exceptions.
+  period: 2026-07
+  input:
+    people:
+      ia_at_limit:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      nv_720k_statute_passes:
+        # Conflict us-nv:medicaid-ltss-unindexed-home-equity-manual:
+        # $720,000 <= $752,000 federal CPI-indexed floor (passes vs $713,000 in NV MAM F-115.4).
+        medicaid_ltss_home_market_value: 720_000
+        medicaid_ltss_home_ownership_share: 1.0
+      nv_one_cent_over_fails:
+        medicaid_ltss_home_market_value_cents: 75_200_001
+        medicaid_ltss_home_ownership_share: 1.0
+      nv_acute_hospital_exempt_passes:
+        # Acute-care-only NV hospital stay is exempt from § 1396p(f).
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1.0
+      nv_swing_bed_nf_not_exempt_fails:
+        # Round-16 P1 #3 (42 U.S.C. § 1396p(f), Approved NV SPA NV-24-0014 p. 10): NV hospital stay including certified NF swing-bed care remains subject to $752,000 cap.
+        medicaid_ltss_is_hospital_inpatient: true
+        nv_medicaid_ltss_receives_nursing_facility_swing_bed_services: true
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1.0
+      sc_hospital_exempt_passes:
+        # Default acute-care-only hospital stay (only medicaid_ltss_is_hospital_inpatient=true) is exempt from § 1396p(f).
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      sc_swing_bed_not_exempt_fails:
+        # 42 USC 1396p(f)(1)(A): SC hospital swing-bed LTSS (acute_care_only=false) remains subject to $752,000 home-equity bar.
+        medicaid_ltss_is_hospital_inpatient: true
+        sc_medicaid_ltss_is_acute_care_only_hospital_stay: false
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      sc_pre_2006_grandfathered_passes:
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [ia_at_limit]}
+      m2: {members: [nv_720k_statute_passes]}
+      m3: {members: [nv_one_cent_over_fails]}
+      m3b: {members: [nv_acute_hospital_exempt_passes]}
+      m3c: {members: [nv_swing_bed_nf_not_exempt_fails]}
+      m4: {members: [sc_hospital_exempt_passes]}
+      m4b: {members: [sc_swing_bed_not_exempt_fails]}
+      m5: {members: [sc_pre_2006_grandfathered_passes]}
+    households:
+      h_ia: {members: [ia_at_limit], state_code: {2026: IA}}
+      h_nv:
+        members:
+          [
+            nv_720k_statute_passes,
+            nv_one_cent_over_fails,
+            nv_acute_hospital_exempt_passes,
+            nv_swing_bed_nf_not_exempt_fails,
+          ]
+        state_code: {2026: NV}
+      h_sc:
+        members:
+          [
+            sc_hospital_exempt_passes,
+            sc_swing_bed_not_exempt_fails,
+            sc_pre_2006_grandfathered_passes,
+          ]
+        state_code: {2026: SC}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      [true, true, false, true, false, true, false, true]
+
+- name: Case 26, Wyoming Jan-Jun 2026 pre-SPA $752,000 home-equity limit and acute hospital exemption.
+  period: 2026-06
+  input:
+    people:
+      wy_752k_jun_passes:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wy_800k_jun_fails:
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wy_hosp_exempt_jun_passes:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [wy_752k_jun_passes]}
+      m2: {members: [wy_800k_jun_fails]}
+      m3: {members: [wy_hosp_exempt_jun_passes]}
+    households:
+      h_wy:
+        members:
+          [wy_752k_jun_passes, wy_800k_jun_fails, wy_hosp_exempt_jun_passes]
+        state_code: {2026: WY}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true]
+
+- name: Case 27, Wyoming SPA WY-26-0004 $1,000,000 home-equity limit (eff. July 1, 2026), Virginia $752,000 limit + hospital/child-under-21/pre-2006 application-date rules, and Pennsylvania $752,000 limit + DRA § 6014(b) Jan. 1, 2006 grandfather cutoff.
+  period: 2026-07
+  input:
+    people:
+      wy_1m_jul_passes:
+        medicaid_ltss_home_market_value: 1_000_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wy_1m_plus_1_jul_fails:
+        medicaid_ltss_home_market_value: 1_000_001
+        medicaid_ltss_home_ownership_share: 1.0
+      va_752k_passes:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_hosp_exempt_passes:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_child_under_21_passes:
+        # Conflict us-va:medicaid-ltss-home-equity-child-dependency: 42 USC 1396p(f)(2)(B) exempts any resident child under 21 without VA M1460.150's dependency restriction.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_home_occupied_by_child_under_21: true
+      va_pre_2006_app_passes:
+        # Conflict us-va:medicaid-ltss-pre-2006-home-equity-approval-vs-application: DRA § 6014(b) grandfathers pre-Jan. 1, 2006 applications even if approved in 2006.
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+      pa_752k_passes:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      pa_post_jan_2006_app_fails:
+        # Conflict us-pa:medicaid-ltss-home-equity-march-2007-grandfather-date: June 2006 application is subject to federal $752,000 cap under DRA § 6014(b).
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: false
+      pa_pre_2006_grandfathered_passes:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_grandfathered_pre_2006_home_equity: true
+    marital_units:
+      m1: {members: [wy_1m_jul_passes]}
+      m2: {members: [wy_1m_plus_1_jul_fails]}
+      m3: {members: [va_752k_passes]}
+      m4: {members: [va_hosp_exempt_passes]}
+      m5: {members: [va_child_under_21_passes]}
+      m6: {members: [va_pre_2006_app_passes]}
+      m7: {members: [pa_752k_passes]}
+      m8: {members: [pa_post_jan_2006_app_fails]}
+      m9: {members: [pa_pre_2006_grandfathered_passes]}
+    households:
+      h_wy:
+        members: [wy_1m_jul_passes, wy_1m_plus_1_jul_fails]
+        state_code: {2026: WY}
+      h_va:
+        members:
+          [
+            va_752k_passes,
+            va_hosp_exempt_passes,
+            va_child_under_21_passes,
+            va_pre_2006_app_passes,
+          ]
+        state_code: {2026: VA}
+      h_pa:
+        members:
+          [
+            pa_752k_passes,
+            pa_post_jan_2006_app_fails,
+            pa_pre_2006_grandfathered_passes,
+          ]
+        state_code: {2026: PA}
+  output:
+    medicaid_ltss_home_equity_eligible:
+      [true, false, true, true, true, true, true, false, true]
+
+
+- name: Case 39, Round-2/3 Virginia home equity uses DMAS M1460.150 tax-assessed value over market value and market-value-cents (including exact cent boundary above $131k).
+  period: 2026-07
+  input:
+    people:
+      va_tax_assessed_pass:
+        va_medicaid_ltss_home_tax_assessed_value: 740_000
+        medicaid_ltss_home_market_value: 760_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_tax_assessed_exact_pass:
+        va_medicaid_ltss_home_tax_assessed_value: 752_000.00
+        medicaid_ltss_home_market_value: 800_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_tax_assessed_cent_over_fail:
+        va_medicaid_ltss_home_tax_assessed_value: 752_000.01
+        medicaid_ltss_home_market_value: 700_000
+        medicaid_ltss_home_ownership_share: 1.0
+      va_tax_overrides_hv_cents_fail:
+        va_medicaid_ltss_home_tax_assessed_value: 752_000.01
+        medicaid_ltss_home_market_value_cents: 70_000_000
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [va_tax_assessed_pass]}
+      m2: {members: [va_tax_assessed_exact_pass]}
+      m3: {members: [va_tax_assessed_cent_over_fail]}
+      m4: {members: [va_tax_overrides_hv_cents_fail]}
+    households:
+      h_va:
+        members:
+          [
+            va_tax_assessed_pass,
+            va_tax_assessed_exact_pass,
+            va_tax_assessed_cent_over_fail,
+            va_tax_overrides_hv_cents_fail,
+          ]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, true, false, false]
+
+- name: Case 40, Round-4 Virginia tax-assessed home equity uses exact Fraction arithmetic ($752,001 - $0.99 = $752,000.01 fails even with ordinary dollar encumbrances).
+  period: 2026-07
+  input:
+    people:
+      va_one_cent_over_fail:
+        va_medicaid_ltss_home_tax_assessed_value: 752_001
+        medicaid_ltss_home_encumbrances: 0.99
+        medicaid_ltss_home_ownership_share: 1.0
+      va_exact_cap_pass:
+        va_medicaid_ltss_home_tax_assessed_value: 752_001
+        medicaid_ltss_home_encumbrances: 1.00
+        medicaid_ltss_home_ownership_share: 1.0
+      va_high_enc_cent_over_fail:
+        # Round-6 P2 #1: $1,052,000 assessment - $299,999.99 ordinary encumbrance = $752,000.01 -> FAIL.
+        va_medicaid_ltss_home_tax_assessed_value: 1_052_000
+        medicaid_ltss_home_encumbrances: 299_999.99
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [va_one_cent_over_fail]}
+      m2: {members: [va_exact_cap_pass]}
+      m3: {members: [va_high_enc_cent_over_fail]}
+    households:
+      h1:
+        members:
+          [
+            va_one_cent_over_fail,
+            va_exact_cap_pass,
+            va_high_enc_cent_over_fail,
+          ]
+        state_code: {2026: VA}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, true, false]
+
+- name: Case 41, Batch 8 VA unrelated household August assessment must not reset applicant A's July tax-assessed home value in August.
+  period: 2026-08
+  input:
+    people:
+      va_a:
+        medicaid_ltss_home_market_value: {2026-07: 700_000}
+        va_medicaid_ltss_home_tax_assessed_value: {2026-07: 752_000.01}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      va_b:
+        medicaid_ltss_home_market_value: {2026-08: 700_000}
+        va_medicaid_ltss_home_tax_assessed_value: {2026-08: 700_000}
+        medicaid_ltss_home_ownership_share: {2026-08: 1.0}
+    marital_units:
+      m1: {members: [va_a]}
+      m2: {members: [va_b]}
+    households:
+      h1: {members: [va_a], state_code: {2026: VA}}
+      h2: {members: [va_b], state_code: {2026: VA}}
+  output:
+    medicaid_ltss_home_equity_eligible: [false, true]
+
+- name: Case 29, Batch 8 Round-34 WY and VA multi-month acute-hospital span home-equity exemption vs nursing-facility controls (42 U.S.C. § 1396p(f)).
+  period: 2026-07
+  input:
+    people:
+      wy_acute_span_exempt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        medicaid_ltss_home_market_value: {2026-07: 1_100_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      wy_nf_control_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_home_market_value: {2026-07: 1_100_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      va_acute_span_exempt_pass:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_is_hospital_inpatient: {"month:2026-06:2": true}
+        medicaid_ltss_home_market_value: {2026-07: 800_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+      va_nf_control_fail:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-07: NONE}
+        medicaid_ltss_home_market_value: {2026-07: 800_000}
+        medicaid_ltss_home_ownership_share: {2026-07: 1.0}
+    marital_units:
+      m1: {members: [wy_acute_span_exempt_pass]}
+      m2: {members: [wy_nf_control_fail]}
+      m3: {members: [va_acute_span_exempt_pass]}
+      m4: {members: [va_nf_control_fail]}
+    households:
+      h_wy: {members: [wy_acute_span_exempt_pass, wy_nf_control_fail], state_code: {2026: WY}}
+      h_va: {members: [va_acute_span_exempt_pass, va_nf_control_fail], state_code: {2026: VA}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, false]
+
+- name: Case 40, Batch 9 Michigan, Wisconsin ($752,000 federal minimum over unamended $750,000 statute), and Rhode Island $752,000 home equity limits, acute-hospital exemptions, and resident-child exemption.
+  period: 2026-07
+  input:
+    people:
+      mi_pass:
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      mi_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1.0
+      wi_752k_pass:
+        # 42 U.S.C. § 1396p(f)(1)(C) & DHS Ops Memo DMS-OPS-2025-24 over Wis. Stat. § 49.47(4)(bc)1 ($750,000).
+        medicaid_ltss_home_market_value: 752_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wi_hosp_exempt:
+        medicaid_ltss_is_hospital_inpatient: true
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      wi_2008_non_grandfathered_fail:
+        # Conflict us-wi:medicaid-ltss-home-equity-grandfathering-cutoff: 2008 applicant (not pre-2006) fails at $900,000 under DRA § 6014(b) over WI MEH § 16.8.1.4.
+        medicaid_ltss_grandfathered_pre_2006_home_equity: false
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+      ri_child_under_21_exempt:
+        medicaid_ltss_home_market_value: 900_000
+        medicaid_ltss_home_ownership_share: 1.0
+        medicaid_ltss_home_occupied_by_child_under_21: true
+      ri_fail:
+        medicaid_ltss_home_market_value: 752_001
+        medicaid_ltss_home_ownership_share: 1.0
+    marital_units:
+      m1: {members: [mi_pass]}
+      m2: {members: [mi_fail]}
+      m2b: {members: [wi_752k_pass]}
+      m3: {members: [wi_hosp_exempt]}
+      m3b: {members: [wi_2008_non_grandfathered_fail]}
+      m4: {members: [ri_child_under_21_exempt]}
+      m5: {members: [ri_fail]}
+    households:
+      h_mi: {members: [mi_pass, mi_fail], state_code: {2026: MI}}
+      h_wi: {members: [wi_752k_pass, wi_hosp_exempt, wi_2008_non_grandfathered_fail], state_code: {2026: WI}}
+      h_ri: {members: [ri_child_under_21_exempt, ri_fail], state_code: {2026: RI}}
+  output:
+    medicaid_ltss_home_equity_eligible: [true, false, true, true, false, true, false]

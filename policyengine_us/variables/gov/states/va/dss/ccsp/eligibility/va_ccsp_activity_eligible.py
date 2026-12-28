@@ -10,13 +10,16 @@ class va_ccsp_activity_eligible(Variable):
     reference = (
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section20/",
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section30/",
-        "https://doe.virginia.gov/home/showpublisheddocument/56270#page=36",
+        "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=30",
     )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.va.dss.ccsp.activity
         person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        member = person("va_ccsp_family_member", period.this_year)
+        is_head_or_spouse = member & person(
+            "is_tax_unit_head_or_spouse", period.this_year
+        )
         hours_worked = person("weekly_hours_worked", period.this_year)
         is_in_school = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)

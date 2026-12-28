@@ -282,14 +282,8 @@
   output:
     is_adult_for_medicaid_fc: [true, true, true, true]
 
-# KNOWN LIMITATION: medicaid_income_level measures Missouri income from the
-# whole dollar just below monthly income (ceil(m) - 1). When the exact
-# threshold is a whole dollar, the household $1 above it measures at exactly
-# the limit ($3,795 x 12 / 33,000 = 1.38), and the strict-less-than test
-# still passes because the float32 level compares below the float64
-# parameter, although Missouri would find $3,796 ineligible. This case pins
-# that behavior so a change to it is deliberate rather than silent.
-- name: MO adult $1 above the whole-dollar maximum ($3,796) still measures at the limit (known limitation)
+# A whole-dollar ceiling does not allow an additional dollar of income.
+- name: MO adult $1 above the whole-dollar maximum ($3,796), ineligible
   period: 2026
   input:
     people:
@@ -310,7 +304,7 @@
         members: [person1, person2, person3, person4]
         state_code: MO
   output:
-    is_adult_for_medicaid_fc: [true, true, true, true]
+    is_adult_for_medicaid_fc: [false, false, false, false]
 
 - name: MO adult $2 above the whole-dollar maximum ($3,797), ineligible
   period: 2026
@@ -334,3 +328,31 @@
         state_code: MO
   output:
     is_adult_for_medicaid_fc: [false, false, false, false]
+
+# A Household API partner reported this household (issue 9562): a New Jersey
+# parent and an 18-year-old child with no relationship or tax-role inputs. The
+# model builds the omitted marital units, so the 18-year-old is the parent's
+# dependent, and the parent files.
+- name: New Jersey parent of an 18-year-old with no role inputs is above the adult group limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 31_000
+      person2:
+        age: 18
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # Household of 2 (medicaid_household_size Case 12). 2026 guideline for 2:
+    # 15,960 + 5,680 = 21,640, and 31,000 / 21,640 = 1.4325. The 138% limit is
+    # 21,640 x 1.38 / 12 = 2,488.60, rounded up to 2,489 a month, a 1.3802
+    # ratio. Before those units were built, the model took the 18-year-old as
+    # the spouse and counted them twice: 3, and 31,000 / 27,320 = 1.1347,
+    # inside the limit. The 18-year-old is under the adult age range.
+    medicaid_income_level: [1.4325, 1.4325]
+    is_adult_for_medicaid: [false, false]

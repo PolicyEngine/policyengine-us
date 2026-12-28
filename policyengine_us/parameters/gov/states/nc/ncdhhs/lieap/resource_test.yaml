@@ -1,0 +1,22 @@
+description: North Carolina uses a resource test under the Low Income Energy Assistance Program if this is true.
+# Section 300.11 waives the test for July 1, 2025 through June 30, 2026.
+# Change 5-2026 extends the waiver from July 1, 2026 through June 30, 2027.
+# Reinstatement from July 1, 2027 is provisional pending further guidance.
+# The first value also applies to earlier years, which are unverified backfill.
+# It follows the state plans, which report no assets test in item 2.3 (FY2025
+# plan page 8, FY2026 plan page 9). The October 1, 2025 edition of the manual
+# printed the limits without a waiver (page 17) until Change Notice 06-2025,
+# effective November 1, 2025, added it.
+values:
+  2025-07-01: false
+  2026-07-01: false
+  2027-07-01: true
+metadata:
+  unit: bool
+  period: year
+  label: North Carolina LIEAP resource test applies
+  reference:
+    - title: North Carolina Energy Programs Manual, Section 300.11, FY2025-2026 waiver
+      href: https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=17
+    - title: North Carolina Energy Programs Manual, Change 5-2026, Section 300.11, FY2026-2027 waiver
+      href: https://policies.ncdhhs.gov/wp-content/uploads/EP-300_12.1.2026.pdf#page=18

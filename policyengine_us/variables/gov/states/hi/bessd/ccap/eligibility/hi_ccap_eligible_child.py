@@ -7,7 +7,10 @@ class hi_ccap_eligible_child(Variable):
     label = "Eligible child for Hawaii CCAP"
     definition_period = MONTH
     defined_for = StateCode.HI
-    reference = "https://humanservices.hawaii.gov/bessd/files/2013/01/HAR-17-798.2-Child-Care-Services-Rules.pdf#page=14"
+    reference = (
+        "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=19",
+        "https://humanservices.hawaii.gov/bessd/files/2013/01/HAR-17-798.2-Child-Care-Services-Rules.pdf#page=14",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.hi.bessd.ccap.age
@@ -21,12 +24,8 @@ class hi_ccap_eligible_child(Variable):
         disabled_eligible = (
             is_disabled & (age >= p.child_limit) & (age <= p.disabled_child_limit)
         )
-        # Receiving court-ordered child protective services qualifies a
-        # child of any age (HAR 17-798.2-9(a)(3)).
-        protective_services = person(
-            "receives_or_needs_protective_services", period.this_year
-        )
-        age_eligible = under_age_limit | disabled_eligible | protective_services
+        protective_care = person("hi_ccap_court_ordered_protective_care", period)
+        age_eligible = under_age_limit | disabled_eligible | protective_care
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )

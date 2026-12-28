@@ -52,3 +52,91 @@
     households: {household: {members: [head, spouse], state_code: CA}}
   output:
     ca_amt: 0
+
+- name: No AMT in 2031 for a single filer with $1 million of taxable income and $1.4 million of AMTI
+  period: 2031
+  absolute_error_margin: 1
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_taxable_income: 1_000_000
+    ca_amti: 1_400_000
+    ca_amt_exemption: 0
+    ca_non_refundable_credits: 0
+  output:
+    # Proposition 3 keeps the rates above 9.3% in 2031, so regular tax is 100,821.55
+    # (see ca_income_tax_before_credits.yaml). Tentative minimum tax .07 x 1,400,000
+    # = 98,000 is lower, so AMT is 0.
+    ca_income_tax_before_credits: 100_821.55
+    ca_amt: 0
+    ca_income_tax_before_refundable_credits: 100_821.55
+
+- name: AMT stacks on the 2031 regular tax for a single filer with $1.6 million of AMTI
+  period: 2031
+  absolute_error_margin: 1
+  input:
+    state_code: CA
+    filing_status: SINGLE
+    ca_taxable_income: 1_000_000
+    ca_amti: 1_600_000
+    ca_amt_exemption: 0
+    ca_non_refundable_credits: 0
+  output:
+    # Tentative minimum tax .07 x 1,600,000 = 112,000; regular tax 100,821.55,
+    # so AMT is 112,000 - 100,821.55 = 11,178.45 and total tax is 112,000.
+    ca_income_tax_before_credits: 100_821.55
+    ca_amt: 11_178.45
+    ca_income_tax_before_refundable_credits: 112_000
+
+
+- name: Excess employee deductions do not create California AMT below the exemption
+  # Schedule P line 15 uses -99,000, not the zero on Form 540 line 19.
+  # https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        unreimbursed_business_employee_expenses: 150_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    ca_amt: 0
+    ca_misc_deduction: 149_000
+    ca_deductions: 149_000
+    ca_taxable_income: 0
+    ca_pre_exemption_amti: 50_000
+    ca_amti: 50_000
+
+- name: California AMT with income exceeding deductions is unchanged
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 200_000
+        unreimbursed_business_employee_expenses: 100_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    ca_amt: 1_396.932
+    ca_misc_deduction: 96_000
+    ca_deductions: 96_000
+    ca_taxable_income: 104_000
+    ca_pre_exemption_amti: 200_000
+    ca_amti: 200_000

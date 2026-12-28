@@ -1,4 +1,8 @@
-description: Colorado accounts for these income sources for the modified adjusted gross income.
+description: >-
+  Colorado accounts for these income sources for the modified adjusted gross income. The
+  refund is attributed to the modeled eligibility tax year, even when the return and
+  payment occur later. This is the residual sales tax refund mechanism, separate from
+  Colorado Cash Back; in_effect controls whether the refund is available.
 values:
   1999-01-01:
     - adjusted_gross_income
@@ -14,7 +18,7 @@ metadata:
   - title: 2021 Colorado Individual Income Tax Filing Guide
     href: https://tax.colorado.gov/sites/tax/files/documents/DR_104_Book_2021.pdf#page=21
   - title: 2022 Colorado Individual Income Tax Filing Guide
-    href: https://tax.colorado.gov/sites/tax/files/documents/DR_0104_Book_2022.pdf#page=23
+    href: https://tax.colorado.gov/sites/tax/files/documents/DR_104_Book_2022.pdf#page=23
   - title: 2024 Colorado State Sales Tax Refund
     href: https://tax.colorado.gov/income-tax-topics-state-sales-tax-refund
   - title: 2025 Colorado Individual Tax Filing Guide 104 Book

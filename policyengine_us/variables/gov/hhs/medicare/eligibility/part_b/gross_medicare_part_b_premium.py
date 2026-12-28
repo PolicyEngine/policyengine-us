@@ -8,31 +8,37 @@ class gross_medicare_part_b_premium(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = "is_medicare_eligible"
-    reference = "https://www.medicare.gov/your-medicare-costs/part-b-costs"
-    documentation = "Annual Medicare Part B premium before Medicare Savings Program coverage, including any income-related monthly adjustment amount. Based on modified adjusted gross income from 2 years prior."
+    reference = "https://www.medicare.gov/basics/costs/medicare-costs#partB"
+    documentation = "Annual Medicare Part B premium before Medicare Savings Program coverage, including any income-related monthly adjustment amount. Based on modified adjusted gross income from 2 years prior, or from the benefit year when gov.simulation.medicare_irmaa_uses_current_year_income is true (medicare_irmaa_magi)."
 
     def formula(person, period, parameters):
         tax_unit = person.tax_unit
         filing_status_holder = tax_unit.simulation.get_holder("filing_status")
         filing_status = tax_unit("filing_status", period)
         status = filing_status_holder.variable.possible_values
-        is_single = filing_status == status.SINGLE
+        is_separate_filer = filing_status == status.SEPARATE
+        # 42 U.S.C. § 1395r(i)(3)(C)(iii): use the individual schedule for
+        # separate filers who lived apart throughout the IRMAA tax year.
+        lived_apart = tax_unit("medicare_irmaa_lived_apart_all_tax_year", period)
+        uses_single_scale = (filing_status == status.SINGLE) | (
+            is_separate_filer & lived_apart
+        )
+        uses_separate_scale = is_separate_filer & ~lived_apart
         is_joint = filing_status == status.JOINT
         is_head_of_household = filing_status == status.HEAD_OF_HOUSEHOLD
         is_surviving_spouse = filing_status == status.SURVIVING_SPOUSE
-        is_separated = filing_status == status.SEPARATE
-        magi = tax_unit("medicare_irmaa_magi_two_years_prior", period)
+        magi = tax_unit("medicare_irmaa_magi", period)
         base = person("base_part_b_premium", period)
 
         p = parameters(period).gov.hhs.medicare.part_b.irmaa
 
         irmaa_amount = select(
             [
-                is_single,
+                uses_single_scale,
                 is_joint,
                 is_head_of_household,
                 is_surviving_spouse,
-                is_separated,
+                uses_separate_scale,
             ],
             [
                 p.single.calc(magi),

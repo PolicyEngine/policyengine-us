@@ -1,0 +1,3051 @@
+# All 96 FY2026 visible workbook values independently reconciled in source research.
+# Ratios fall inside the printed Table 1 rows. The zero-row cases use 1.01,
+# above the limit; Case 125 pins the "1.00 +" row at exactly 1.00.
+# https://liheapch.acf.gov/docs/2026/benefits-matricies/WY_BenefitMatrix_2026.xlsx
+
+- name: Case 1, coal published share 0.8 at ratio 0.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B21:F21
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: COAL
+  output:
+    wy_lieap: 378.0
+
+- name: Case 2, coal published share 0.75 at ratio 0.25.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B22:F22
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 25000
+    heating_type: COAL
+  output:
+    wy_lieap: 354.75
+
+- name: Case 3, coal published share 0.7 at ratio 0.3.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B23:F23
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 30000
+    heating_type: COAL
+  output:
+    wy_lieap: 330.5
+
+- name: Case 4, coal published share 0.65 at ratio 0.35.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B24:F24
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 35000
+    heating_type: COAL
+  output:
+    wy_lieap: 307.25
+
+- name: Case 5, coal published share 0.6 at ratio 0.4.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B25:F25
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 40000
+    heating_type: COAL
+  output:
+    wy_lieap: 283.0
+
+- name: Case 6, coal published share 0.55 at ratio 0.45.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B26:F26
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 45000
+    heating_type: COAL
+  output:
+    wy_lieap: 259.75
+
+- name: Case 7, coal published share 0.5 at ratio 0.5.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B27:F27
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 50000
+    heating_type: COAL
+  output:
+    wy_lieap: 236.5
+
+- name: Case 8, coal published share 0.45 at ratio 0.55.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B28:F28
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 55000
+    heating_type: COAL
+  output:
+    wy_lieap: 212.25
+
+- name: Case 9, coal published share 0.4 at ratio 0.6.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B29:F29
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 60000
+    heating_type: COAL
+  output:
+    wy_lieap: 189.0
+
+- name: Case 10, coal published share 0.35 at ratio 0.65.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B30:F30
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 65000
+    heating_type: COAL
+  output:
+    wy_lieap: 165.75
+
+- name: Case 11, coal published share 0.3 at ratio 0.7.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B31:F31
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 70000
+    heating_type: COAL
+  output:
+    wy_lieap: 141.5
+
+- name: Case 12, coal published share 0.25 at ratio 0.75.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B32:F32
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 75000
+    heating_type: COAL
+  output:
+    wy_lieap: 118.25
+
+- name: Case 13, coal published share 0.2 at ratio 0.8.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B33:F33
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 80000
+    heating_type: COAL
+  output:
+    wy_lieap: 94.0
+
+- name: Case 14, coal published share 0.15 at ratio 0.85.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B34:F34
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 85000
+    heating_type: COAL
+  output:
+    wy_lieap: 70.75
+
+- name: Case 15, coal published share 0.1 at ratio 0.95.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B35:F35
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 95000
+    heating_type: COAL
+  output:
+    wy_lieap: 47.5
+
+- name: Case 16, coal published share 0.0 at ratio 1.01.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Coal 25-26 cells B36:F36
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 101000
+    heating_type: COAL
+  output:
+    wy_lieap: 0.0
+
+- name: Case 17, fuel_oil published share 0.8 at ratio 0.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B22:F22
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1901.0
+
+- name: Case 18, fuel_oil published share 0.75 at ratio 0.25.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B23:F23
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 25000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1782.00
+
+- name: Case 19, fuel_oil published share 0.7 at ratio 0.3.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B24:F24
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 30000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1663.0
+
+- name: Case 20, fuel_oil published share 0.65 at ratio 0.35.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B25:F25
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 35000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1544.00
+
+- name: Case 21, fuel_oil published share 0.6 at ratio 0.4.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B26:F26
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 40000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1426.0
+
+- name: Case 22, fuel_oil published share 0.55 at ratio 0.45.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B27:F27
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 45000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1307.00
+
+- name: Case 23, fuel_oil published share 0.5 at ratio 0.5.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B28:F28
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 50000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1188.0
+
+- name: Case 24, fuel_oil published share 0.45 at ratio 0.55.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B29:F29
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 55000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1069.00
+
+- name: Case 25, fuel_oil published share 0.4 at ratio 0.6.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B30:F30
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 60000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 950.0
+
+- name: Case 26, fuel_oil published share 0.35 at ratio 0.65.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B31:F31
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 65000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 832.00
+
+- name: Case 27, fuel_oil published share 0.3 at ratio 0.7.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B32:F32
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 70000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 713.0
+
+- name: Case 28, fuel_oil published share 0.25 at ratio 0.75.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B33:F33
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 75000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 594.00
+
+- name: Case 29, fuel_oil published share 0.2 at ratio 0.8.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B34:F34
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 80000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 475.0
+
+- name: Case 30, fuel_oil published share 0.15 at ratio 0.85.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B35:F35
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 85000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 356.00
+
+- name: Case 31, fuel_oil published share 0.1 at ratio 0.95.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B36:F36
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 95000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 238.0
+
+- name: Case 32, fuel_oil published share 0.0 at ratio 1.01.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Heating Oil 25-26 cells B37:F37
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 101000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 0.0
+
+- name: Case 33, electricity published share 0.8 at ratio 0.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B21:F21
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 1233.3976
+
+- name: Case 34, electricity published share 0.75 at ratio 0.25.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B22:F22
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 25000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 1156.74775
+
+- name: Case 35, electricity published share 0.7 at ratio 0.3.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B23:F23
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 30000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 1079.0979
+
+- name: Case 36, electricity published share 0.65 at ratio 0.35.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B24:F24
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 35000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 1002.44805
+
+- name: Case 37, electricity published share 0.6 at ratio 0.4.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B25:F25
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 40000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 924.7982
+
+- name: Case 38, electricity published share 0.55 at ratio 0.45.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B26:F26
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 45000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 848.14835
+
+- name: Case 39, electricity published share 0.5 at ratio 0.5.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B27:F27
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 50000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 770.4985
+
+- name: Case 40, electricity published share 0.45 at ratio 0.55.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B28:F28
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 55000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 693.84865
+
+- name: Case 41, electricity published share 0.4 at ratio 0.6.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B29:F29
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 60000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 616.1988
+
+- name: Case 42, electricity published share 0.35 at ratio 0.65.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B30:F30
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 65000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 539.54895
+
+- name: Case 43, electricity published share 0.3 at ratio 0.7.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B31:F31
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 70000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 462.8991
+
+- name: Case 44, electricity published share 0.25 at ratio 0.75.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B32:F32
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 75000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 385.24925
+
+- name: Case 45, electricity published share 0.2 at ratio 0.8.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B33:F33
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 80000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 308.5994
+
+- name: Case 46, electricity published share 0.15 at ratio 0.85.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B34:F34
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 85000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 230.94955
+
+- name: Case 47, electricity published share 0.1 at ratio 0.95.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B35:F35
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 95000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 154.2997
+
+- name: Case 48, electricity published share 0.0 at ratio 1.01.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Electric 25-26 cells B36:F36
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 101000
+    heating_type: ELECTRICITY
+  output:
+    wy_lieap: 0.0000
+
+- name: Case 49, natural_gas published share 0.8 at ratio 0.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B21:F21
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 1116.680
+
+- name: Case 50, natural_gas published share 0.75 at ratio 0.25.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B22:F22
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 25000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 1047.1375
+
+- name: Case 51, natural_gas published share 0.7 at ratio 0.3.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B23:F23
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 30000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 976.595
+
+- name: Case 52, natural_gas published share 0.65 at ratio 0.35.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B24:F24
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 35000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 907.0525
+
+- name: Case 53, natural_gas published share 0.6 at ratio 0.4.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B25:F25
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 40000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 837.510
+
+- name: Case 54, natural_gas published share 0.55 at ratio 0.45.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B26:F26
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 45000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 767.9675
+
+- name: Case 55, natural_gas published share 0.5 at ratio 0.5.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B27:F27
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 50000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 697.425
+
+- name: Case 56, natural_gas published share 0.45 at ratio 0.55.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B28:F28
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 55000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 627.8825
+
+- name: Case 57, natural_gas published share 0.4 at ratio 0.6.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B29:F29
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 60000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 558.340
+
+- name: Case 58, natural_gas published share 0.35 at ratio 0.65.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B30:F30
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 65000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 488.7975
+
+- name: Case 59, natural_gas published share 0.3 at ratio 0.7.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B31:F31
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 70000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 418.255
+
+- name: Case 60, natural_gas published share 0.25 at ratio 0.75.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B32:F32
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 75000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 348.7125
+
+- name: Case 61, natural_gas published share 0.2 at ratio 0.8.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B33:F33
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 80000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 279.170
+
+- name: Case 62, natural_gas published share 0.15 at ratio 0.85.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B34:F34
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 85000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 209.6275
+
+- name: Case 63, natural_gas published share 0.1 at ratio 0.95.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B35:F35
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 95000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 139.085
+
+- name: Case 64, natural_gas published share 0.0 at ratio 1.01.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Natural Gas 25-26 cells B36:F36
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 101000
+    heating_type: NATURAL_GAS
+  output:
+    wy_lieap: 0.000
+
+- name: Case 65, propane published share 0.8 at ratio 0.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B19:F19
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: PROPANE
+  output:
+    wy_lieap: 936.0
+
+- name: Case 66, propane published share 0.75 at ratio 0.25.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B20:F20
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 25000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 877.00
+
+- name: Case 67, propane published share 0.7 at ratio 0.3.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B21:F21
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 30000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 819.0
+
+- name: Case 68, propane published share 0.65 at ratio 0.35.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B22:F22
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 35000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 760.00
+
+- name: Case 69, propane published share 0.6 at ratio 0.4.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B23:F23
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 40000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 702.0
+
+- name: Case 70, propane published share 0.55 at ratio 0.45.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B24:F24
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 45000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 643.00
+
+- name: Case 71, propane published share 0.5 at ratio 0.5.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B25:F25
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 50000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 585.0
+
+- name: Case 72, propane published share 0.45 at ratio 0.55.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B26:F26
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 55000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 526.00
+
+- name: Case 73, propane published share 0.4 at ratio 0.6.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B27:F27
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 60000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 468.0
+
+- name: Case 74, propane published share 0.35 at ratio 0.65.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B28:F28
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 65000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 409.00
+
+- name: Case 75, propane published share 0.3 at ratio 0.7.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B29:F29
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 70000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 351.0
+
+- name: Case 76, propane published share 0.25 at ratio 0.75.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B30:F30
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 75000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 292.00
+
+- name: Case 77, propane published share 0.2 at ratio 0.8.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B31:F31
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 80000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 234.0
+
+- name: Case 78, propane published share 0.15 at ratio 0.85.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B32:F32
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 85000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 175.00
+
+- name: Case 79, propane published share 0.1 at ratio 0.95.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B33:F33
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 95000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 117.0
+
+- name: Case 80, propane published share 0.0 at ratio 1.01.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Propane 25-26 cells B34:F34
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 101000
+    heating_type: PROPANE
+  output:
+    wy_lieap: 0.0
+
+- name: Case 81, wood published share 0.8 at ratio 0.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B20:F20
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: WOOD
+  output:
+    wy_lieap: 882.0
+
+- name: Case 82, wood published share 0.75 at ratio 0.25.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B21:F21
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 25000
+    heating_type: WOOD
+  output:
+    wy_lieap: 826.75
+
+- name: Case 83, wood published share 0.7 at ratio 0.3.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B22:F22
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 30000
+    heating_type: WOOD
+  output:
+    wy_lieap: 771.5
+
+- name: Case 84, wood published share 0.65 at ratio 0.35.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B23:F23
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 35000
+    heating_type: WOOD
+  output:
+    wy_lieap: 716.25
+
+- name: Case 85, wood published share 0.6 at ratio 0.4.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B24:F24
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 40000
+    heating_type: WOOD
+  output:
+    wy_lieap: 661.0
+
+- name: Case 86, wood published share 0.55 at ratio 0.45.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B25:F25
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 45000
+    heating_type: WOOD
+  output:
+    wy_lieap: 606.75
+
+- name: Case 87, wood published share 0.5 at ratio 0.5.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B26:F26
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 50000
+    heating_type: WOOD
+  output:
+    wy_lieap: 551.5
+
+- name: Case 88, wood published share 0.45 at ratio 0.55.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B27:F27
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 55000
+    heating_type: WOOD
+  output:
+    wy_lieap: 496.25
+
+- name: Case 89, wood published share 0.4 at ratio 0.6.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B28:F28
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 60000
+    heating_type: WOOD
+  output:
+    wy_lieap: 441.0
+
+- name: Case 90, wood published share 0.35 at ratio 0.65.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B29:F29
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 65000
+    heating_type: WOOD
+  output:
+    wy_lieap: 385.75
+
+- name: Case 91, wood published share 0.3 at ratio 0.7.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B30:F30
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 70000
+    heating_type: WOOD
+  output:
+    wy_lieap: 330.5
+
+- name: Case 92, wood published share 0.25 at ratio 0.75.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B31:F31
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 75000
+    heating_type: WOOD
+  output:
+    wy_lieap: 275.25
+
+- name: Case 93, wood published share 0.2 at ratio 0.8.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B32:F32
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 80000
+    heating_type: WOOD
+  output:
+    wy_lieap: 220.0
+
+- name: Case 94, wood published share 0.15 at ratio 0.85.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B33:F33
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 85000
+    heating_type: WOOD
+  output:
+    wy_lieap: 165.75
+
+- name: Case 95, wood published share 0.1 at ratio 0.95.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B34:F34
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 95000
+    heating_type: WOOD
+  output:
+    wy_lieap: 110.5
+
+- name: Case 96, wood published share 0.0 at ratio 1.01.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Wood  25-26 cells B35:F35
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 101000
+    heating_type: WOOD
+  output:
+    wy_lieap: 0.0
+
+- name: Case 97, oil exactly at the .21 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .21 pays .75; no ratio rounding.
+  # 2,640 * .75 = 1,980; 1,980 - 198 = 1,782.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 21000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1782.00
+
+- name: Case 98, oil just above the .21 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 21001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1782.00
+
+- name: Case 99, oil exactly at the .26 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .26 pays .70; no ratio rounding.
+  # 2,640 * .70 = 1,848; 1,848 - 185 = 1,663.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 26000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1663.00
+
+- name: Case 100, oil just above the .26 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 26001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1663.00
+
+- name: Case 101, oil exactly at the .31 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .31 pays .65; no ratio rounding.
+  # 2,640 * .65 = 1,716; 1,716 - 172 = 1,544.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 31000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1544.00
+
+- name: Case 102, oil just above the .31 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 31001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1544.00
+
+- name: Case 103, oil exactly at the .36 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .36 pays .60; no ratio rounding.
+  # 2,640 * .60 = 1,584; 1,584 - 158 = 1,426.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 36000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1426.00
+
+- name: Case 104, oil just above the .36 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 36001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1426.00
+
+- name: Case 105, oil exactly at the .41 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .41 pays .55; no ratio rounding.
+  # 2,640 * .55 = 1,452; 1,452 - 145 = 1,307.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 41000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1307.00
+
+- name: Case 106, oil just above the .41 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 41001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1307.00
+
+- name: Case 107, oil exactly at the .46 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .46 pays .50; no ratio rounding.
+  # 2,640 * .50 = 1,320; 1,320 - 132 = 1,188.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 46000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1188.00
+
+- name: Case 108, oil just above the .46 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 46001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1188.00
+
+- name: Case 109, oil exactly at the .51 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .51 pays .45; no ratio rounding.
+  # 2,640 * .45 = 1,188; 1,188 - 119 = 1,069.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 51000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1069.00
+
+- name: Case 110, oil just above the .51 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 51001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1069.00
+
+- name: Case 111, oil exactly at the .56 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .56 pays .40; no ratio rounding.
+  # 2,640 * .40 = 1,056; 1,056 - 106 = 950.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 56000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 950.00
+
+- name: Case 112, oil just above the .56 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 56001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 950.00
+
+- name: Case 113, oil exactly at the .61 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .61 pays .35; no ratio rounding.
+  # 2,640 * .35 = 924; 924 - 92 = 832.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 61000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 832.00
+
+- name: Case 114, oil just above the .61 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 61001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 832.00
+
+- name: Case 115, oil exactly at the .66 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .66 pays .30; no ratio rounding.
+  # 2,640 * .30 = 792; 792 - 79 = 713.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 66000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 713.00
+
+- name: Case 116, oil just above the .66 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 66001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 713.00
+
+- name: Case 117, oil exactly at the .71 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .71 pays .25; no ratio rounding.
+  # 2,640 * .25 = 660; 660 - 66 = 594.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 71000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 594.00
+
+- name: Case 118, oil just above the .71 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 71001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 594.00
+
+- name: Case 119, oil exactly at the .76 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .76 pays .20; no ratio rounding.
+  # 2,640 * .20 = 528; 528 - 53 = 475.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 76000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 475.00
+
+- name: Case 120, oil just above the .76 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 76001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 475.00
+
+- name: Case 121, oil exactly at the .81 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .81 pays .15; no ratio rounding.
+  # 2,640 * .15 = 396; 396 - 40 = 356.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 81000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 356.00
+
+- name: Case 122, oil just above the .81 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 81001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 356.00
+
+- name: Case 123, oil exactly at the .86 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # The printed row starting at .86 pays .10; no ratio rounding.
+  # 2,640 * .10 = 264; 264 - 26 = 238.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 86000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 238.00
+
+- name: Case 124, oil just above the .86 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 86001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 238.00
+
+- name: Case 125, oil exactly at the 1.00 Table 1 row start pays zero.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Income at the limit is eligible, but the printed "1.00 +" row pays 0.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 100000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 0
+
+- name: Case 126, oil just above the 1.00 Table 1 row start.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Table 1 rows start at their printed ratios; no ratio rounding.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 100001
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 0
+
+- name: Case 127, actual expense 0 with zero income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 0
+    wy_lieap_countable_income: 0
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 0
+
+- name: Case 128, actual expense -100 with zero income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: -100
+    wy_lieap_countable_income: 0
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 0
+
+# Rules 10(d) apply the $10 cutoff to the computed benefit, and 13(b)(i)
+# then limit payment to the actual primary fuel cost. The adjusted oil
+# benefit 2,640 * .8 - round_half_up(211.2) = 1,901 passes the cutoff,
+# so a bill below $10 is paid in full.
+- name: Case 129, actual expense 9 with zero income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 9
+    wy_lieap_countable_income: 0
+    heating_type: FUEL_OIL
+  output:
+    # min(1,901, 9) = 9.
+    wy_lieap: 9
+
+- name: Case 130, actual expense 9.99 with zero income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 9.99
+    wy_lieap_countable_income: 0
+    heating_type: FUEL_OIL
+  output:
+    # min(1,901, 9.99) = 9.99.
+    wy_lieap: 9.99
+
+- name: Case 131, actual expense 10 with zero income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 10
+    wy_lieap_countable_income: 0
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 10
+
+- name: Case 132, actual expense 500 with zero income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 500
+    wy_lieap_countable_income: 0
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 500
+
+- name: Case 133, unspecified has no supported FY2026 fuel standard.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Zero for unsupported fuel does not establish legal ineligibility.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: UNSPECIFIED
+  output:
+    wy_lieap: 0
+
+- name: Case 134, none has no supported FY2026 fuel standard.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Zero for unsupported fuel does not establish legal ineligibility.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: NONE
+  output:
+    wy_lieap: 0
+
+- name: Case 135, kerosene uses the heating oil standard.
+  period: 2026
+  absolute_error_margin: 0.001
+  # Rule 3(hh) lists diesel and oil fuel types; the oil worksheet is
+  # "Diesel Heating Oil". Ratio 0 pays .80: 2,640 * .80 = 2,112;
+  # 2,112 - round_half_up(211.2) = 1,901, below the 5,000 cost.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: KEROSENE
+  output:
+    wy_lieap: 1901
+
+- name: Case 136, solar uses the electricity standard.
+  period: 2026
+  absolute_error_margin: 0.001
+  # heating_expense reads a solar home's bill as its grid electricity bill.
+  # Ratio 0 pays .80: 1,712.997 * .80 = 1,370.3976;
+  # 1,370.3976 - round_half_up(137.03976) = 1,233.3976, below the 5,000 cost.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: SOLAR
+  output:
+    wy_lieap: 1233.3976
+
+- name: Case 137, other fuel uses the wood standard as the closest published worksheet.
+  period: 2026
+  absolute_error_margin: 0.001
+  # DFS serves other fuel types but publishes six worksheets; the wood
+  # standard is the closest. Ratio 0 pays .80: 1,225 * .80 = 980;
+  # 980 - round_half_up(98) = 882, below the 5,000 cost.
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: OTHER
+  output:
+    wy_lieap: 882
+
+- name: Case 138, negative countable income does not inflate the maximum.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: -10000
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 1901
+
+- name: Case 139, unsubsidized heat in rent uses its documented heating share.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 500
+    wy_lieap_countable_income: 0
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+  output:
+    wy_lieap: 500
+
+- name: Case 140, subsidized rent with a direct heating bill is not automatically excluded.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 500
+    wy_lieap_countable_income: 0
+    heating_type: NATURAL_GAS
+    receives_housing_assistance: true
+  output:
+    wy_lieap: 500
+
+- name: Case 141, zero qualifying members receive no award.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    wy_lieap_household_size: 0
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 0
+
+- name: Case 142, another state receives no Wyoming award.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: CO
+    wy_lieap_household_size: 1
+    wy_lieap_income_limit: 100000
+    heating_expense: 5000
+    wy_lieap_countable_income: 0
+    heating_type: FUEL_OIL
+  output:
+    wy_lieap: 0
+
+- name: Case 143, adult earnings and support paid determine oil benefit while minor earnings and TANF are excluded.
+  period: 2026
+  input:
+    people:
+      person1: {age: 40, employment_income: 12_000, child_support_expense: 2_400, child_support_received: 3_000, ssi: 0}
+      person2: {age: 17, employment_income: 6_000, is_full_time_student: false, ssi: 0}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+        wy_power: 6_000
+        heating_type: FUEL_OIL
+        fuel_oil_expense: 3_000
+    households:
+      household1: {members: [person1, person2], state_code: WY}
+  output:
+    wy_lieap_household_size: 2
+    wy_lieap_countable_income: 9_600
+    wy_lieap_income_limit: 46_853
+    wy_lieap_eligible: true
+    heating_expense: 3_000
+    # 9,600 / 46,853 < .21; 2,640 * .8 - ROUND(211.2) = 1,901.
+    wy_lieap: 1_901
+
+- name: Case 144, two veterans share one poverty exclusion before calculating gas assistance.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {age: 50, veterans_benefits: 30_000, ssi: 0}
+      person2: {age: 52, veterans_benefits: 30_000, ssi: 0}
+    spm_units:
+      spm_unit1: {members: [person1, person2], heating_type: NATURAL_GAS, gas_expense: 1_000}
+    households:
+      household1: {members: [person1, person2], state_code: WY}
+  output:
+    wy_lieap_household_size: 2
+    wy_lieap_countable_income: 38_850
+    wy_lieap_income_limit: 46_853
+    heating_expense: 1_000
+    # Ratio .829... selects .15; 1,550.85 * .15 - 23 = 209.6275.
+    wy_lieap: 209.6275
+
+- name: Case 145, mixed-status family retains the parents income without a second award proration.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35, immigration_status: UNDOCUMENTED, employment_income: 20_000, ssi: 0}
+      person2: {age: 8, immigration_status: CITIZEN, ssi: 0}
+    spm_units:
+      spm_unit1: {members: [person1, person2], heating_type: COAL, coal_expense: 1_000}
+    households:
+      household1: {members: [person1, person2], state_code: WY}
+  output:
+    wy_lieap_household_size: 1
+    wy_lieap_countable_income: 20_000
+    wy_lieap_income_limit: 35_829
+    wy_lieap_eligible: true
+    # Ratio .558... selects .45; 525 * .45 - 24 = 212.25.
+    wy_lieap: 212.25
+
+- name: Case 146, electricity assistance uses the primary bill and annual investment thresholds.
+  period: 2026
+  input:
+    age: 40
+    state_code: WY
+    ssi: 0
+    interest_income: 372
+    ordinary_dividend_income: 200
+    financial_assistance: 360
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_000
+    gas_expense: 5_000
+  output:
+    wy_lieap_countable_income: 572
+    wy_lieap_income_limit: 35_829
+    heating_expense: 1_000
+    # Scheduled electric benefit 1,233.3976 is capped at the primary bill.
+    wy_lieap: 1_000
+
+- name: Case 147, vectorized awards keep distinct SPM units and state eligibility separate.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {age: 50, veterans_benefits: 30_000, ssi: 0}
+      person2: {age: 52, veterans_benefits: 30_000, ssi: 0}
+      person3: {age: 40, immigration_status: UNDOCUMENTED, ssi: 0}
+      person4: {age: 40, ssi: 0}
+      person5: {age: 40, ssi: 0}
+    spm_units:
+      spm_unit1: {members: [person1, person2], heating_type: NATURAL_GAS, gas_expense: 1_000}
+      spm_unit2: {members: [person3], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      spm_unit3: {members: [person4], heating_type: PROPANE, bottled_gas_expense: 9}
+      spm_unit4: {members: [person5], heating_type: WOOD, wood_expense: 2_000}
+    households:
+      household1: {members: [person1, person2, person3, person4], state_code: WY}
+      household2: {members: [person5], state_code: CO}
+  output:
+    wy_lieap_household_size: [2, 0, 1, 0]
+    wy_lieap_countable_income: [38_850, 0, 0, 0]
+    wy_lieap_income_limit: [46_853, 0, 35_829, 0]
+    # The propane unit's adjusted benefit 1,300 * .8 - round_half_up(104) = 936
+    # passes the $10 cutoff and is then limited to its $9 bill.
+    wy_lieap: [209.6275, 0, 9, 0]
+
+- name: Case 148, real FY2026 incomes a cent below every Table 1 row start stay in the preceding row.
+  period: 2026
+  input:
+    people:
+      person1: {age: 40, immigration_status: CITIZEN, employment_income: 7524.08}
+      person2: {age: 40, immigration_status: CITIZEN, employment_income: 9315.53}
+      person3: {age: 40, immigration_status: CITIZEN, employment_income: 11106.98}
+      person4: {age: 40, immigration_status: CITIZEN, employment_income: 12898.43}
+      person5: {age: 40, immigration_status: CITIZEN, employment_income: 14689.88}
+      person6: {age: 40, immigration_status: CITIZEN, employment_income: 16481.33}
+      person7: {age: 40, immigration_status: CITIZEN, employment_income: 18272.78}
+      person8: {age: 40, immigration_status: CITIZEN, employment_income: 20064.23}
+      person9: {age: 40, immigration_status: CITIZEN, employment_income: 21855.68}
+      person10: {age: 40, immigration_status: CITIZEN, employment_income: 23647.13}
+      person11: {age: 40, immigration_status: CITIZEN, employment_income: 25438.58}
+      person12: {age: 40, immigration_status: CITIZEN, employment_income: 27230.03}
+      person13: {age: 40, immigration_status: CITIZEN, employment_income: 29021.48}
+      person14: {age: 40, immigration_status: CITIZEN, employment_income: 30812.93}
+      person15: {age: 40, immigration_status: CITIZEN, employment_income: 35828.99}
+    spm_units:
+      spm_unit1: {members: [person1], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit2: {members: [person2], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit3: {members: [person3], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit4: {members: [person4], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit5: {members: [person5], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit6: {members: [person6], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit7: {members: [person7], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit8: {members: [person8], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit9: {members: [person9], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit10: {members: [person10], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit11: {members: [person11], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit12: {members: [person12], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit13: {members: [person13], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit14: {members: [person14], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit15: {members: [person15], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+      tax_unit4: {members: [person4]}
+      tax_unit5: {members: [person5]}
+      tax_unit6: {members: [person6]}
+      tax_unit7: {members: [person7]}
+      tax_unit8: {members: [person8]}
+      tax_unit9: {members: [person9]}
+      tax_unit10: {members: [person10]}
+      tax_unit11: {members: [person11]}
+      tax_unit12: {members: [person12]}
+      tax_unit13: {members: [person13]}
+      tax_unit14: {members: [person14]}
+      tax_unit15: {members: [person15]}
+    households:
+      household1: {members: [person1], state_code: WY}
+      household2: {members: [person2], state_code: WY}
+      household3: {members: [person3], state_code: WY}
+      household4: {members: [person4], state_code: WY}
+      household5: {members: [person5], state_code: WY}
+      household6: {members: [person6], state_code: WY}
+      household7: {members: [person7], state_code: WY}
+      household8: {members: [person8], state_code: WY}
+      household9: {members: [person9], state_code: WY}
+      household10: {members: [person10], state_code: WY}
+      household11: {members: [person11], state_code: WY}
+      household12: {members: [person12], state_code: WY}
+      household13: {members: [person13], state_code: WY}
+      household14: {members: [person14], state_code: WY}
+      household15: {members: [person15], state_code: WY}
+  output:
+    # Each one-person limit is $35,829, so the rows start at $35,829 times
+    # .21, .26, ..., .86 and 1.00, in cents. Wages a cent below a start stay
+    # in the preceding row, then the $2,640 oil standard and the workbook's
+    # rounded 10 percent holdback apply (person1: .80, 2,112 - 211 = 1,901).
+    wy_lieap: [1901, 1782, 1663, 1544, 1426, 1307, 1188, 1069, 950, 832, 713, 594, 475, 356, 238]
+
+- name: Case 149, real FY2026 incomes exactly at every Table 1 row start take that row.
+  period: 2026
+  input:
+    people:
+      person1: {age: 40, immigration_status: CITIZEN, employment_income: 7524.09}
+      person2: {age: 40, immigration_status: CITIZEN, employment_income: 9315.54}
+      person3: {age: 40, immigration_status: CITIZEN, employment_income: 11106.99}
+      person4: {age: 40, immigration_status: CITIZEN, employment_income: 12898.44}
+      person5: {age: 40, immigration_status: CITIZEN, employment_income: 14689.89}
+      person6: {age: 40, immigration_status: CITIZEN, employment_income: 16481.34}
+      person7: {age: 40, immigration_status: CITIZEN, employment_income: 18272.79}
+      person8: {age: 40, immigration_status: CITIZEN, employment_income: 20064.24}
+      person9: {age: 40, immigration_status: CITIZEN, employment_income: 21855.69}
+      person10: {age: 40, immigration_status: CITIZEN, employment_income: 23647.14}
+      person11: {age: 40, immigration_status: CITIZEN, employment_income: 25438.59}
+      person12: {age: 40, immigration_status: CITIZEN, employment_income: 27230.04}
+      person13: {age: 40, immigration_status: CITIZEN, employment_income: 29021.49}
+      person14: {age: 40, immigration_status: CITIZEN, employment_income: 30812.94}
+      person15: {age: 40, immigration_status: CITIZEN, employment_income: 35829.00}
+    spm_units:
+      spm_unit1: {members: [person1], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit2: {members: [person2], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit3: {members: [person3], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit4: {members: [person4], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit5: {members: [person5], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit6: {members: [person6], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit7: {members: [person7], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit8: {members: [person8], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit9: {members: [person9], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit10: {members: [person10], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit11: {members: [person11], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit12: {members: [person12], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit13: {members: [person13], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit14: {members: [person14], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit15: {members: [person15], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+      tax_unit4: {members: [person4]}
+      tax_unit5: {members: [person5]}
+      tax_unit6: {members: [person6]}
+      tax_unit7: {members: [person7]}
+      tax_unit8: {members: [person8]}
+      tax_unit9: {members: [person9]}
+      tax_unit10: {members: [person10]}
+      tax_unit11: {members: [person11]}
+      tax_unit12: {members: [person12]}
+      tax_unit13: {members: [person13]}
+      tax_unit14: {members: [person14]}
+      tax_unit15: {members: [person15]}
+    households:
+      household1: {members: [person1], state_code: WY}
+      household2: {members: [person2], state_code: WY}
+      household3: {members: [person3], state_code: WY}
+      household4: {members: [person4], state_code: WY}
+      household5: {members: [person5], state_code: WY}
+      household6: {members: [person6], state_code: WY}
+      household7: {members: [person7], state_code: WY}
+      household8: {members: [person8], state_code: WY}
+      household9: {members: [person9], state_code: WY}
+      household10: {members: [person10], state_code: WY}
+      household11: {members: [person11], state_code: WY}
+      household12: {members: [person12], state_code: WY}
+      household13: {members: [person13], state_code: WY}
+      household14: {members: [person14], state_code: WY}
+      household15: {members: [person15], state_code: WY}
+  output:
+    # Each one-person limit is $35,829, so the rows start at $35,829 times
+    # .21, .26, ..., .86 and 1.00, in cents. Wages exactly at a start take
+    # that row, then the $2,640 oil standard and the workbook's rounded
+    # 10 percent holdback apply (person1: .75, 1,980 - 198 = 1,782;
+    # person14: .10, 264 - 26 = 238). Person15 at the limit is eligible,
+    # but the "1.00 +" row pays 0.
+    wy_lieap: [1782, 1663, 1544, 1426, 1307, 1188, 1069, 950, 832, 713, 594, 475, 356, 238, 0]
+
+- name: Case 150, real FY2026 incomes a cent above every Table 1 row start take that row.
+  period: 2026
+  input:
+    people:
+      person1: {age: 40, immigration_status: CITIZEN, employment_income: 7524.10}
+      person2: {age: 40, immigration_status: CITIZEN, employment_income: 9315.55}
+      person3: {age: 40, immigration_status: CITIZEN, employment_income: 11107.00}
+      person4: {age: 40, immigration_status: CITIZEN, employment_income: 12898.45}
+      person5: {age: 40, immigration_status: CITIZEN, employment_income: 14689.90}
+      person6: {age: 40, immigration_status: CITIZEN, employment_income: 16481.35}
+      person7: {age: 40, immigration_status: CITIZEN, employment_income: 18272.80}
+      person8: {age: 40, immigration_status: CITIZEN, employment_income: 20064.25}
+      person9: {age: 40, immigration_status: CITIZEN, employment_income: 21855.70}
+      person10: {age: 40, immigration_status: CITIZEN, employment_income: 23647.15}
+      person11: {age: 40, immigration_status: CITIZEN, employment_income: 25438.60}
+      person12: {age: 40, immigration_status: CITIZEN, employment_income: 27230.05}
+      person13: {age: 40, immigration_status: CITIZEN, employment_income: 29021.50}
+      person14: {age: 40, immigration_status: CITIZEN, employment_income: 30812.95}
+      person15: {age: 40, immigration_status: CITIZEN, employment_income: 35829.01}
+    spm_units:
+      spm_unit1: {members: [person1], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit2: {members: [person2], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit3: {members: [person3], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit4: {members: [person4], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit5: {members: [person5], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit6: {members: [person6], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit7: {members: [person7], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit8: {members: [person8], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit9: {members: [person9], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit10: {members: [person10], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit11: {members: [person11], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit12: {members: [person12], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit13: {members: [person13], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit14: {members: [person14], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+      spm_unit15: {members: [person15], heating_type: FUEL_OIL, fuel_oil_expense: 3_000}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+      tax_unit4: {members: [person4]}
+      tax_unit5: {members: [person5]}
+      tax_unit6: {members: [person6]}
+      tax_unit7: {members: [person7]}
+      tax_unit8: {members: [person8]}
+      tax_unit9: {members: [person9]}
+      tax_unit10: {members: [person10]}
+      tax_unit11: {members: [person11]}
+      tax_unit12: {members: [person12]}
+      tax_unit13: {members: [person13]}
+      tax_unit14: {members: [person14]}
+      tax_unit15: {members: [person15]}
+    households:
+      household1: {members: [person1], state_code: WY}
+      household2: {members: [person2], state_code: WY}
+      household3: {members: [person3], state_code: WY}
+      household4: {members: [person4], state_code: WY}
+      household5: {members: [person5], state_code: WY}
+      household6: {members: [person6], state_code: WY}
+      household7: {members: [person7], state_code: WY}
+      household8: {members: [person8], state_code: WY}
+      household9: {members: [person9], state_code: WY}
+      household10: {members: [person10], state_code: WY}
+      household11: {members: [person11], state_code: WY}
+      household12: {members: [person12], state_code: WY}
+      household13: {members: [person13], state_code: WY}
+      household14: {members: [person14], state_code: WY}
+      household15: {members: [person15], state_code: WY}
+  output:
+    # Each one-person limit is $35,829, so the rows start at $35,829 times
+    # .21, .26, ..., .86 and 1.00, in cents. Wages a cent above a start stay
+    # in that row, then the $2,640 oil standard and the workbook's rounded
+    # 10 percent holdback apply. Person15 is above the limit and ineligible.
+    wy_lieap: [1782, 1663, 1544, 1426, 1307, 1188, 1069, 950, 832, 713, 594, 475, 356, 238, 0]
+
+# 42 USC 8624(b)(2)(B): income LESS THAN 110% of the 2025 guideline is
+# protected. Each unit enters a 17-member household; the guideline and
+# limit still compute from that size. Native SMI limit 113,688;
+# 110% * (15,650 + 16 * 5,500) = 114,015.
+# Unit 1: 113,900 is above 113,688 but below 114,015, so it qualifies.
+# Its ratio to the effective limit, 113,900 / 114,015 = .999, selects .10:
+# 2,640 * .10 - round_half_up(264 * .10) = 238, below its 3,000 cost.
+# Unit 2: 114,015 equals the floor, so it is not protected.
+- name: Case 151, federal income protection applies only below the 110 percent poverty floor.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WY, WY]
+    wy_lieap_household_size: [17, 17]
+    wy_lieap_countable_income: [113_900, 114_015]
+    heating_type: [FUEL_OIL, FUEL_OIL]
+    heating_expense: [3_000, 3_000]
+  output:
+    wy_lieap_fpg: [103_650, 103_650]
+    wy_lieap_income_limit: [113_688, 113_688]
+    wy_lieap_eligible: [true, false]
+    wy_lieap: [238, 0]
+
+# Rules chapter 1, sections 3(nn) and 8(a)(i): nonexempt ordinary DoD
+# retirement counts separately from pension and VA. 36000 exceeds 35829.
+- name: Case 152, ordinary military retirement is counted separately from the veterans exclusion.
+  period: 2026
+  input:
+    state_code: WY
+    age: 40
+    immigration_status: CITIZEN
+    is_veteran: true
+    years_in_military: 20
+    military_retirement_pay: 36000
+    pension_income: 0
+    veterans_benefits: 0
+    ssi: 0
+    heating_type: FUEL_OIL
+    fuel_oil_expense: 3000
+  output:
+    military_retirement_income: 36000
+    pension_income: 0
+    veterans_benefits: 0
+    wy_lieap_countable_income: 36000
+    wy_lieap_income_limit: 35829
+    wy_lieap_eligible: false
+    wy_lieap: 0
+
+# Rules chapter 1, section 3(nn) counts gross non-exempt money from any
+# source, and no section 8(a)(ii) exemption covers a uniformed-services
+# survivor annuity. military_retirement_income adds the $40,000 Survivor
+# Benefit Plan annuity, which exceeds the $35,829 one-person FY2026 limit
+# and the $17,215 federal floor (110% * 15,650).
+- name: Case 153, a military survivor annuity counts as military retirement income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 70
+    immigration_status: CITIZEN
+    military_retirement_pay_survivors: 40_000
+    ssi: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_500
+  output:
+    military_retirement_income: 40_000
+    wy_lieap_countable_income: 40_000
+    wy_lieap_income_limit: 35_829
+    wy_lieap_eligible: false
+    wy_lieap: 0
+
+# Rules chapter 1, section 8(a)(ii)(U) exempts Medicare deducted from SSA,
+# and FY2026 plan section 1.9 counts Social Security excluding the Medicare
+# deduction. The 2026 Part B premium is 202.90 * 12 = 2,434.80; $37,000 of
+# Social Security is above the Medicare Savings Program limits, so the
+# person pays it: 37,000 - 2,434.80 = 34,565.20, within the $35,829 limit.
+# Ratio 34,565.20 / 35,829 = .965 selects .10:
+# 1,550.85 * .10 = 155.085; round_half_up(15.5085) = 16 withheld;
+# 155.085 - 16 = 139.085, below the $1,500 bill.
+- name: Case 154, Social Security counts net of the Medicare Part B premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 70
+    immigration_status: CITIZEN
+    social_security_retirement: 37_000
+    ssi: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_500
+  output:
+    medicare_part_b_premium: 2_434.8
+    wy_lieap_countable_income: 34_565.2
+    wy_lieap_income_limit: 35_829
+    wy_lieap_eligible: true
+    wy_lieap: 139.085
+
+# Rule 3(hh) lists diesel and oil fuel types, and heating_expense reads a
+# kerosene bill as fuel_oil_expense, so the $2,640 oil standard applies.
+# 20,000 / 35,829 = .558 is below the .56 row start ($20,064.24), so the
+# .51-.55 row pays .45: 2,640 * .45 = 1,188;
+# 1,188 - round_half_up(118.8) = 1,069, below the $1,500 bill.
+- name: Case 155, a kerosene bill uses the heating oil standard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 20_000
+    ssi: 0
+    heating_type: KEROSENE
+    fuel_oil_expense: 1_500
+  output:
+    heating_expense: 1_500
+    wy_lieap_countable_income: 20_000
+    wy_lieap_income_limit: 35_829
+    wy_lieap_eligible: true
+    wy_lieap: 1_069
+
+# Rules 3(kk), 8(b)(i)(B) and 10(e) and plan section 2.3 serve a renter
+# whose heat is included in rent on the standard benefit formula. With no
+# separate gas bill, heating_expense is 0 and no bill caps the award.
+# 20,000 / 35,829 = .558 takes the .45 fraction: 1,550.85 * .45 = 697.8825;
+# 697.8825 - round_half_up(69.78825) = 697.8825 - 70 = 627.8825.
+- name: Case 156, heat included in rent with no separate bill receives the standard gas formula.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 20_000
+    ssi: 0
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+  output:
+    heating_expense: 0
+    wy_lieap_countable_income: 20_000
+    wy_lieap_eligible: true
+    wy_lieap: 627.8825
+
+# FY2027 matrix, 2026-2027 heating season (Cases 157-162). Expected values are the
+# "Adj. Benefit" column that each worksheet prints for the sixteen Table 1 rows. The
+# entitlement fractions and 10% holdback are those of FY2026. The electricity cells are
+# printed to the cent.
+# https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf
+- name: Case 157, FY2027 coal awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $700, PDF page 1
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL, COAL,
+      COAL, COAL, COAL]
+  output:
+    wy_lieap: [504, 472, 441, 409, 378, 346, 315, 283, 252, 220, 189, 157, 126, 94, 63, 0]
+
+- name: Case 158, FY2027 heating oil awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $3,128, PDF page 5
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL,
+      FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL]
+  output:
+    wy_lieap: [2_252.40, 2_111, 1_970.60, 1_830.20, 1_688.80, 1_548.40, 1_408, 1_266.60, 1_126.20,
+      985.80, 844.40, 704, 562.60, 422.20, 281.80, 0]
+
+- name: Case 159, FY2027 electricity awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $1,782.90, PDF page 7
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY]
+  output:
+    wy_lieap: [1_283.32, 1_203.18, 1_123.03, 1_042.89, 962.74, 882.60, 802.45, 722.31, 642.16,
+      562.02, 481.87, 400.73, 320.58, 240.44, 160.29, 0]
+
+- name: Case 160, FY2027 natural gas awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $1,264, PDF page 15
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+  output:
+    wy_lieap: [910.20, 853, 796.80, 739.60, 682.40, 625.20, 569, 511.80, 454.60, 398.40, 341.20,
+      284, 227.80, 170.60, 113.40, 0]
+
+- name: Case 161, FY2027 propane awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $2,043, PDF page 91
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE,
+      PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
+  output:
+    wy_lieap: [1_471.40, 1_379.25, 1_287.10, 1_194.95, 1_102.80, 1_011.65, 919.50, 827.35, 735.20,
+      643.05, 551.90, 459.75, 367.60, 275.45, 184.30, 0]
+
+- name: Case 162, FY2027 wood awards match every printed Table 1 row.
+  period: 2027
+  absolute_error_margin: 0.01
+  # Total fuel cost $1,225, PDF page 148
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000,
+      100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000,
+      5_000, 5_000, 5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 25_000, 30_000, 35_000, 40_000, 45_000, 50_000, 55_000, 60_000,
+      65_000, 70_000, 75_000, 80_000, 85_000, 95_000, 101_000]
+    heating_type: [WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD, WOOD,
+      WOOD, WOOD, WOOD]
+  output:
+    wy_lieap: [882, 826.75, 771.50, 716.25, 661, 606.75, 551.50, 496.25, 441, 385.75, 330.50,
+      275.25, 220, 165.75, 110.50, 0]
+
+# No FY2027 worksheet names these fuels. Kerosene takes the oil row, 3,128 * .80 =
+# 2,502.40 less 250 = 2,252.40; solar the electricity row, 1,782.90 * .80 = 1,426.32 less
+# 143 = 1,283.32; other fuels the wood row, 1,225 * .80 = 980 less 98 = 882.
+- name: Case 163, FY2027 kerosene, solar and other fuels follow the oil, electricity and wood standards.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WY, WY, WY]
+    wy_lieap_household_size: [1, 1, 1]
+    wy_lieap_income_limit: [100_000, 100_000, 100_000]
+    heating_expense: [5_000, 5_000, 5_000]
+    wy_lieap_countable_income: [0, 0, 0]
+    heating_type: [KEROSENE, SOLAR, OTHER]
+  output:
+    wy_lieap: [2_252.40, 1_283.32, 882]
+
+# FY2027 limit for four people: 68,959 (DFS About LIEAP handout, page 1). 40,000 / 68,959
+# = .580 is in the .56-.60 row, which pays .40. The propane worksheet prints 817.20 less 82
+# = 735.20, below the $2,000 bill.
+# https://dfs.wyo.gov/wp-content/uploads/2026/09/2026-0924-LIEAP-About-handout.pdf#page=1
+- name: Case 164, a working family of four heating with propane receives the FY2027 award.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 38, immigration_status: CITIZEN, employment_income: 40_000, ssi: 0}
+      person2: {age: 36, immigration_status: CITIZEN, ssi: 0}
+      person3: {age: 10, immigration_status: CITIZEN, ssi: 0}
+      person4: {age: 7, immigration_status: CITIZEN, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        heating_type: PROPANE
+        bottled_gas_expense: 2_000
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WY
+  output:
+    wy_lieap_household_size: 4
+    wy_lieap_countable_income: 40_000
+    wy_lieap_income_limit: 68_959
+    wy_lieap_eligible: true
+    wy_lieap: 735.20
+
+# FY2027 limit for one person: 35,858 (same handout). 20,000 / 35,858 = .5578 is below the
+# .56 row start (20,080.48), so the .51-.55 row pays .45. The natural gas worksheet prints
+# 568.80 less 57 = 511.80, which is below unit 1's $1,000 bill. Unit 2's $300 bill caps
+# the same award.
+- name: Case 165, a single worker heating with natural gas receives the FY2027 award up to the bill.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WY, WY]
+    age: [40, 40]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income: [20_000, 20_000]
+    ssi: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_000, 300]
+  output:
+    wy_lieap_countable_income: [20_000, 20_000]
+    wy_lieap_income_limit: [35_858, 35_858]
+    wy_lieap_eligible: [true, true]
+    wy_lieap: [511.80, 300]
+
+# FY2027 plan, section 1.9 (page 6), counts strike pay. 15,000 + 6,000 = 21,000;
+# 21,000 / 35,858 = .5856, the .56-.60 row, which pays .40: 817.20 less 82 = 735.20
+# on the propane worksheet. Unit 2 has no strike pay: 15,000 / 35,858 = .4183, the
+# .41-.45 row, which pays .55: 1,123.65 less 112 = 1,011.65.
+# https://liheapch.acf.gov/docs/2027/state-plans/WY_Plan_2027.pdf#page=6
+- name: Case 166, strike pay counts as income from October 2026.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WY, WY]
+    age: [40, 40]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income: [15_000, 15_000]
+    strike_benefits: [6_000, 0]
+    ssi: [0, 0]
+    heating_type: [PROPANE, PROPANE]
+    bottled_gas_expense: [3_000, 3_000]
+  output:
+    wy_lieap_countable_income: [21_000, 15_000]
+    wy_lieap: [735.20, 1_011.65]
+
+# The FY2026 plan did not tick strike pay.
+- name: Case 167, strike pay is not counted before October 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 15_000
+    strike_benefits: 6_000
+    ssi: 0
+    heating_type: PROPANE
+    bottled_gas_expense: 3_000
+  output:
+    wy_lieap_countable_income: 15_000
+
+- name: Case 168, wages and strike pay cross the 21 percent propane row at exactly $7,530.18.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [WY, WY, WY]
+    age: [40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [5_000, 5_000, 5_000]
+    strike_benefits: [2_530.17, 2_530.18, 2_530.19]
+    ssi: [0, 0, 0]
+    heating_type: [PROPANE, PROPANE, PROPANE]
+    bottled_gas_expense: [5_000, 5_000, 5_000]
+  output:
+    wy_lieap: [1_471.40, 1_379.25, 1_379.25]
+
+- name: Case 169, two earners reach exactly 41 percent of the two-person limit.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, immigration_status: CITIZEN, employment_income: 4_000.04, ssi: 0}
+      second: {age: 39, immigration_status: CITIZEN, employment_income: 15_225.68, ssi: 0}
+    spm_units:
+      unit:
+        members: [first, second]
+        heating_type: PROPANE
+        bottled_gas_expense: 5_000
+    households:
+      home:
+        members: [first, second]
+        state_code: WY
+  output:
+    wy_lieap: 1_011.65
+
+# Rule 8(a)(ii)(D) exempts gifts up to $30 in the month of payment. Annual inputs
+# don't give the month, so identified strike gifts of up to $360 a year are exempt. With
+# $360.01 one month is over $30, so at most eleven months, $330, are exempt: $30.01 counts.
+# The penultimate unit retains $200 of ordinary strike pay. The final unit
+# caps the identified gift at $240, leaving no ordinary strike pay.
+- name: Case 170, strike benefits identified as gifts are exempt as far as twelve months allow.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [WY, WY, WY, WY, WY, WY, WY]
+    age: [40, 40, 40, 40, 40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [14_600, 14_600, 14_600, 14_600, 14_600, 14_600, 14_600]
+    strike_benefits: [359.99, 360, 360.01, 240, 240, 440, 240]
+    tax_exempt_strike_benefits: [359.99, 360, 360.01, 240, 240, 240, 500]
+    financial_assistance: [0, 0, 0, 120, 120.01, 0, 0]
+    ssi: [0, 0, 0, 0, 0, 0, 0]
+    heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE]
+    bottled_gas_expense: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000]
+  output:
+    wy_lieap_countable_income: [14_600, 14_600, 14_630.01, 14_600, 14_600, 14_800, 14_600]
+    wy_lieap: [1_102.80, 1_102.80, 1_102.80, 1_102.80, 1_102.80, 1_011.65, 1_102.80]
+
+# Table 1, wood (page 148). The 10% row starts at 86% of $79,992 = $68,793.12.
+- name: Case 171, separate pension amounts reach the 86 percent wood row.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      elder:
+        age: 67
+        immigration_status: CITIZEN
+        employment_income: 1_000.06
+        taxable_pension_income: 66_000.01
+        tax_exempt_pension_income: 1_793.05
+      parent1: {age: 38, immigration_status: CITIZEN}
+      parent2: {age: 36, immigration_status: CITIZEN}
+      child1: {age: 10, immigration_status: CITIZEN}
+      child2: {age: 9, immigration_status: CITIZEN}
+    marital_units:
+      single: {members: [elder]}
+      couple: {members: [parent1, parent2]}
+      first: {members: [child1]}
+      second: {members: [child2]}
+    tax_units:
+      single: {members: [elder]}
+      parents: {members: [parent1, parent2, child1, child2]}
+    families:
+      family: {members: [elder, parent1, parent2, child1, child2]}
+    spm_units:
+      unit:
+        members: [elder, parent1, parent2, child1, child2]
+        heating_type: WOOD
+        heating_expense: 4_000
+    households:
+      home: {members: [elder, parent1, parent2, child1, child2], state_code: WY}
+  output:
+    wy_lieap_countable_income: 68_793.12
+    wy_lieap: 110.50
+
+- name: Case 172, a cent less in taxable pension stays in the preceding row.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      elder:
+        age: 67
+        immigration_status: CITIZEN
+        employment_income: 1_000.06
+        taxable_pension_income: 66_000
+        tax_exempt_pension_income: 1_793.05
+      parent1: {age: 38, immigration_status: CITIZEN}
+      parent2: {age: 36, immigration_status: CITIZEN}
+      child1: {age: 10, immigration_status: CITIZEN}
+      child2: {age: 9, immigration_status: CITIZEN}
+    marital_units:
+      single: {members: [elder]}
+      couple: {members: [parent1, parent2]}
+      first: {members: [child1]}
+      second: {members: [child2]}
+    tax_units:
+      single: {members: [elder]}
+      parents: {members: [parent1, parent2, child1, child2]}
+    families:
+      family: {members: [elder, parent1, parent2, child1, child2]}
+    spm_units:
+      unit:
+        members: [elder, parent1, parent2, child1, child2]
+        heating_type: WOOD
+        heating_expense: 4_000
+    households:
+      home: {members: [elder, parent1, parent2, child1, child2], state_code: WY}
+  output:
+    wy_lieap_countable_income: 68_793.11
+    wy_lieap: 165.75
+
+- name: Case 173, a supplied pension replaces its components for the year.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      elder:
+        age: 67
+        immigration_status: CITIZEN
+        employment_income: 1_000.06
+        pension_income: 67_793.06
+        taxable_pension_income: 66_000
+        tax_exempt_pension_income: 1_793.05
+      parent1: {age: 38, immigration_status: CITIZEN}
+      parent2: {age: 36, immigration_status: CITIZEN}
+      child1: {age: 10, immigration_status: CITIZEN}
+      child2: {age: 9, immigration_status: CITIZEN}
+    marital_units:
+      single: {members: [elder]}
+      couple: {members: [parent1, parent2]}
+      first: {members: [child1]}
+      second: {members: [child2]}
+    tax_units:
+      single: {members: [elder]}
+      parents: {members: [parent1, parent2, child1, child2]}
+    families:
+      family: {members: [elder, parent1, parent2, child1, child2]}
+    spm_units:
+      unit:
+        members: [elder, parent1, parent2, child1, child2]
+        heating_type: WOOD
+        heating_expense: 4_000
+    households:
+      home: {members: [elder, parent1, parent2, child1, child2], state_code: WY}
+  output:
+    wy_lieap_countable_income: 68_793.12
+    wy_lieap: 110.50
+
+- name: Case 174, nested distributions and dividends preserve cents and pension losses offset only pensions.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [WY, WY, WY, WY]
+    age: [47, 47, 47, 47]
+    employment_income: [1_000.06, 1_000.06, 1_000.06, 1_000.06]
+    ssi: [0, 0, 0, 0]
+    taxable_ira_distributions: [66_000.01, 0, 0, 0]
+    taxable_401k_distributions: [1_793.05, 0, 0, 0]
+    qualified_dividend_income: [0, 66_000.01, 0, 0]
+    non_qualified_dividend_income: [0, 1_793.05, 0, 0]
+    taxable_pension_income: [0, 0, 68_000, -100]
+    tax_exempt_pension_income: [0, 0, -206.94, 10]
+  output:
+    wy_lieap_countable_income: [68_793.12, 68_793.12, 68_793.12, 1_000.06]
+
+# Rule 8(a)(ii)(D). The largest effect of leaving out a strike gift: heating oil
+# with income next to the $35,858 limit. Without tax_exempt_strike_benefits the
+# $360 counts as ordinary strike pay, which is over the limit and pays nothing.
+# With it, $35,640 is in the 10% row: $3,128 x 10% - $31.
+- name: Case 175, a strike gift must be entered to stay exempt next to the income limit.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [WY, WY]
+    age: [40, 40]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income: [35_640, 35_640]
+    strike_benefits: [360, 360]
+    tax_exempt_strike_benefits: [0, 360]
+    ssi: [0, 0]
+    heating_type: [FUEL_OIL, FUEL_OIL]
+    heating_expense: [5_000, 5_000]
+  output:
+    wy_lieap_countable_income: [36_000, 35_640]
+    wy_lieap: [0, 281.80]
+
+- name: Case 176, two kinds of Social Security and two kinds of military pay keep their cents.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    state_code: [WY, WY]
+    age: [47, 47]
+    employment_income: [1_000.06, 1_000.06]
+    ssi: [0, 0]
+    social_security_retirement: [66_000.01, 0]
+    social_security_survivors: [1_793.05, 0]
+    social_security_disability: [0, 0]
+    social_security_dependents: [0, 0]
+    military_retirement_pay: [0, 66_000.01]
+    military_retirement_pay_survivors: [0, 1_793.05]
+  output:
+    wy_lieap_countable_income: [68_793.12, 68_793.12]
+
+# $60 a month from January to July counts under rule 8(a)(ii)(D). Strike gifts
+# of $30 a month from August to December don't. $7,420 is under 21% of $35,858.
+- name: Case 177, strike gifts and other gifts in different months.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    age: 37
+    immigration_status: CITIZEN
+    employment_income: 7_000
+    financial_assistance: 420
+    strike_benefits: 150
+    tax_exempt_strike_benefits: 150
+    ssi: 0
+    heating_type: WOOD
+    heating_expense: 3_000
+  output:
+    wy_lieap_countable_income: 7_420
+    wy_lieap: 882
+
+# 21.5% of $35,858 is $7,709.47.
+- name: Case 178, a reform can start a payment row between whole percentages.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    gov.states.wy.dfs.lieap.payment.entitlement_fraction[1].threshold: 0.215
+    state_code: [WY, WY, WY]
+    age: [37, 37, 37]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [7_709.46, 7_709.47, 7_800]
+    ssi: [0, 0, 0]
+    heating_type: [WOOD, WOOD, WOOD]
+    heating_expense: [3_000, 3_000, 3_000]
+  output:
+    wy_lieap: [882, 826.75, 826.75]
+
+# Of more than $360 of strike gifts a year, at most eleven months of $30 are exempt. Of $1,200
+# at least $870 counts: 35,700 + 870 = 36,570, over the $35,858 limit. $487.99 can leave the
+# household a cent under it. Table 1 pays nothing from 1.00 of the limit on.
+- name: Case 179, strike gifts above the most that can be exempt count.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [WY, WY, WY, WY]
+    age: [43, 43, 43, 43]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [35_700, 35_700, 35_700, 35_700]
+    strike_benefits: [360, 487.99, 488, 1_200]
+    tax_exempt_strike_benefits: [360, 487.99, 488, 1_200]
+    ssi: [0, 0, 0, 0]
+    heating_type: [FUEL_OIL, FUEL_OIL, FUEL_OIL, FUEL_OIL]
+    heating_expense: [4_000, 4_000, 4_000, 4_000]
+  output:
+    wy_lieap_countable_income: [35_700, 35_857.99, 35_858, 36_570]
+    wy_lieap: [281.80, 281.80, 0, 0]
+
+# Strike gifts of $480 a year. Eleven of $30 and one of $150 count $150: 35,850 is under the
+# limit, so $281.80 is right. Twelve of $40 count in full: 36,180 is over it, so $0 is right.
+# The annual entries are the same, and the model counts $150 for both. See issue 13299.
+- name: Case 180, yearly strike gifts don't show how many months are exempt.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    age: 43
+    immigration_status: CITIZEN
+    employment_income: 35_700
+    strike_benefits: 480
+    tax_exempt_strike_benefits: 480
+    ssi: 0
+    heating_type: FUEL_OIL
+    heating_expense: 4_000
+  output:
+    wy_lieap_countable_income: 35_850
+    wy_lieap: 281.80
+
+# However the $5,400 of gifts is spread over the year, at least $5,070 counts:
+# 30,800 + 5,070 = 35,870, over the $35,858 limit.
+- name: Case 181, large strike gifts put a household over the limit however they are spread.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: WY
+    age: 43
+    immigration_status: CITIZEN
+    employment_income: 30_800
+    strike_benefits: 5_400
+    tax_exempt_strike_benefits: 5_400
+    ssi: 0
+    heating_type: PROPANE
+    heating_expense: 4_000
+  output:
+    wy_lieap_countable_income: 35_870
+    wy_lieap: 0
+
+# 15,560 + 1,500 of ordinary strike pay + 7,200 - 330 of gifts = 23,930, past the 51% row
+# start of 46,892 x 0.51 = 23,914.92. Table 1 pays 45%: 2,043 x 45% = 919.35, less $92.
+- name: Case 182, a family with ordinary strike pay and large strike gifts.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 31
+        immigration_status: CITIZEN
+        employment_income: 15_560
+        strike_benefits: 8_700
+        tax_exempt_strike_benefits: 7_200
+        ssi: 0
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        heating_type: PROPANE
+        heating_expense: 4_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: WY
+  output:
+    wy_lieap_countable_income: 23_930
+    wy_lieap: 827.35

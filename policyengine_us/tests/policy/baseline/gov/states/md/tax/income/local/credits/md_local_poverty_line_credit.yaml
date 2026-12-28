@@ -6,7 +6,7 @@
     county_str: BALTIMORE_CITY_MD
     is_eligible_md_poverty_line_credit: true
     employment_income: 10_000
-    eitc: 0
+    md_federal_eitc_without_ssn_requirement: 0
     md_local_income_tax_before_credits: 400
   output:
     # 10,000 * 0.032 = 320 < 400 remaining tax
@@ -20,7 +20,7 @@
     county_str: BALTIMORE_CITY_MD
     is_eligible_md_poverty_line_credit: true
     employment_income: 10_000
-    eitc: 50
+    md_federal_eitc_without_ssn_requirement: 50
     md_local_income_tax_before_credits: 200
   output:
     # Local EITC: min(50 * 10 * 0.032, 200) = 16
@@ -35,7 +35,122 @@
     county_str: BALTIMORE_CITY_MD
     is_eligible_md_poverty_line_credit: false
     employment_income: 10_000
-    eitc: 0
+    md_federal_eitc_without_ssn_requirement: 0
     md_local_income_tax_before_credits: 400
   output:
     md_local_poverty_line_credit: 0
+
+# The cases below compute earned income from income inputs. TAXSIM has no
+# county poverty credit, so these expectations are derived: the Baltimore
+# City rate (.0320, Form 502 local tax rate chart) times the § 32(c)(2)
+# earned income implied by TAXSIM's State credit for the same record (builds
+# cdate-20260521 and cd2026090910), per § 10-709(d)(2).
+- name: Self-employment loss gives no local credit instead of a negative one (2024)
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+        self_employment_income: -10_000
+        taxable_interest_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code_str: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # TAXSIM's State credit is 0.00 on this record, so earned income is 0.
+    is_eligible_md_poverty_line_credit: true
+    md_local_poverty_line_credit: 0
+    # 3.2% x 5,000 MD taxable income (TAXSIM v36), with no local credits.
+    md_local_income_tax_before_refundable_credits: 160
+
+- name: Local credit uses self-employment earnings net of the section 164(f) deduction (2024)
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+        self_employment_income: 3_000
+        taxable_interest_income: 11_700
+    tax_units:
+      tax_unit:
+        members: [person]
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code_str: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # TAXSIM's State credit is 139.40 = 5% x 2,788.06; 0.032 x 2,788.06.
+    # Worksheet 19C would use 18B line 2 (3,000) and give 96.00.
+    md_local_poverty_line_credit: 89.22
+
+- name: Montgomery County family, credit at the flat rate (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 200
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # County tax: 15,000 * 0.032 = 480. Local EITC: 200 * 10 * 0.032 = 64.
+    # Credit: min(10,000 * 0.032, 480 - 64) = 320
+    md_local_poverty_line_credit: 320
+    # 480 - 64 - 320 = 96
+    md_local_income_tax_before_refundable_credits: 96
+
+- name: Montgomery County family, credit at the lowest marginal rate (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 200
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # County tax: 15,000 * 0.027 = 405. Local EITC: 200 * 10 * 0.027 = 54.
+    # Credit: min(10,000 * 0.027, 405 - 54) = 270
+    md_local_poverty_line_credit: 270
+    # 405 - 54 - 270 = 81
+    md_local_income_tax_before_refundable_credits: 81

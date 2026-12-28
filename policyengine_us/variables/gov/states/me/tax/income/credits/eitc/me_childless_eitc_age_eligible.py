@@ -1,33 +1,47 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.state_eitc_helpers import has_eitc_qualifying_child
 
 
 class me_childless_eitc_age_eligible(Variable):
     value_type = bool
     entity = TaxUnit
     label = "In the Maine childless EITC age expansion cohort"
+    documentation = (
+        "A filer without a qualifying child whom 36 M.R.S. § 5219-S(6) adds to "
+        "the eligible individuals: the filer or, on a joint return, either "
+        "spouse is 18 to 24, and neither meets the federal EITC age test."
+    )
     definition_period = YEAR
-    reference = "https://legislature.maine.gov/statutes/36/title36sec5219-S.html"
+    reference = (
+        "https://legislature.maine.gov/statutes/36/title36sec5219-S.html",
+        "https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=150",
+    )
     defined_for = StateCode.ME
 
     def formula(tax_unit, period, parameters):
         # 36 M.R.S. Sec. 5219-S(6) extends "eligible individual" to a filer
         # without a qualifying child who is at least 18 and has not attained 25
-        # before the close of the tax year. That cohort is exactly the group
-        # federal Sec. 32 excludes on the minimum-age floor; childless filers
-        # aged 25 to the federal maximum are already federally eligible and do
-        # not need this expansion. This variable flags the added 18-24 cohort.
+        # before the close of the tax year. A filer in that range who meets the
+        # federal age test is already eligible under Sec. 32(c)(1) and needs no
+        # expansion. This variable flags the rest: the added cohort, whose
+        # credit Sec. 5219-S(5) computes as if they were federally eligible.
         p = parameters(period).gov.states.me.tax.income.credits.eitc
 
         person = tax_unit.members
-        no_qualifying_children = tax_unit("eitc_child_count", period) == 0
+        no_qualifying_children = ~has_eitc_qualifying_child(tax_unit, period)
 
         age = person("age", period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        # Maine lowers the age floor to 18; the added cohort ends where federal
-        # childless eligibility begins (the federal minimum childless age).
-        federal_min_age = parameters(period).gov.irs.credits.eitc.eligibility.age.min
-        in_expanded_age_range = (
-            (age >= p.eligibility.age.min) & (age < federal_min_age) & is_head_or_spouse
+        # "Has not attained 25" holds until the 25th birthday, so compare
+        # completed years: a filer aged 24.5 is in the range.
+        in_maine_age_range = (
+            (age >= p.eligibility.age.min)
+            & (np.floor(age) <= p.eligibility.age.max)
+            & is_head_or_spouse
         )
 
-        return no_qualifying_children & tax_unit.any(in_expanded_age_range)
+        return (
+            no_qualifying_children
+            & tax_unit.any(in_maine_age_range)
+            & ~tax_unit("eitc_childless_age_eligible", period)
+        )

@@ -1,0 +1,19 @@
+description: Pennsylvania sets the partial benefit credit at no less than this weekly amount under the Unemployment Insurance program.
+
+values:
+  # Section 4(m.3): the credit is "thirty per centum (30%) of the individual's
+  # weekly benefit rate or six dollars whichever is the greater." With the $68
+  # minimum weekly benefit rate, 30% is at least $20.40 (a $21 credit), so the
+  # $6 floor does not bind in 2026. Section 4(m.3) was last amended by Act 60 of
+  # 2012. January 1, 2026 starts the model's coverage.
+  2026-01-01: 6
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Pennsylvania UI minimum partial benefit credit
+  reference:
+    - title: "Pennsylvania Unemployment Compensation Law § 4(m.3), 43 P.S. § 753(m.3) (L&I 2022 reprint, not an official copy) #page 34-35"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=34
+    - title: PA L&I, Reduced Work Hours FAQs
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/using-the-uc-system/claimant-faqs/reduced-work-hours-faqs.html

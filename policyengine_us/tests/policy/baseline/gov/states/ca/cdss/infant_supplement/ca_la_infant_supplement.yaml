@@ -1,0 +1,697 @@
+- name: Eligible household with one infant, not in group home
+  period: 2024
+  input:
+    people:
+      person1:
+        ca_la_infant_supplement_eligible_person: true
+        own_children_in_household: 1
+        is_in_foster_care_group_home: false
+      person2:
+        is_child: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 10_800  # 12 months * $900 * one child.
+
+- name: Fresno foster parent receives the supplement for two children
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 20
+        own_children_in_household: 2
+        is_in_foster_care: true
+      first_child:
+        age: 0
+      second_child:
+        age: 2
+    households:
+      household:
+        members: [parent, first_child, second_child]
+        state_code: CA
+        county_str: FRESNO_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 21_600  # 12 months * $900 * two children.
+
+- name: San Diego foster parent receives the group home supplement
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 20
+        own_children_in_household: 1
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+      child:
+        age: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: SAN_DIEGO_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 16_548  # 12 months * $1,379 * one child.
+
+- name: Fresno parent outside qualifying foster care receives no supplement
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 20
+        own_children_in_household: 1
+        is_in_foster_care: false
+      child:
+        age: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: FRESNO_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 0  # No eligible foster parent, so $900 * 0.
+
+- name: Nevada household receives no California infant supplement
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 20
+        own_children_in_household: 1
+        is_in_foster_care: true
+      child:
+        age: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+        county_str: CLARK_COUNTY_NV
+  output:
+    ca_la_infant_supplement: 0  # California residence fails, so $900 * 0.
+
+- name: Eligible household with one infant, in group home
+  period: 2024
+  input:
+    people:
+      person1:
+        ca_la_infant_supplement_eligible_person: true
+        own_children_in_household: 1
+        is_in_foster_care_group_home: true
+      person2:
+        is_child: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 16_548  # 12 months * $1,379 * one child.
+
+
+- name: Eligible household with no infant, in group home
+  period: 2024
+  input:
+    people:
+      person1:
+        ca_la_infant_supplement_eligible_person: true
+        own_children_in_household: 0
+        is_in_foster_care_group_home: true
+      person2:
+        is_child: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 0
+
+- name: Ineligible household with one child, in group home
+  period: 2024
+  input:
+    people:
+      person1:
+        ca_la_infant_supplement_eligible_person: false
+        is_in_foster_care_group_home: true
+      person2:
+        is_child: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 0
+
+- name: Foster youth without own children receives no supplement
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 19
+        was_in_foster_care: true
+        employment_income: 11_111
+        other_medical_expenses: 1_332
+        rent: 1_332
+        is_in_foster_care: true
+        own_children_in_household: 0
+        is_tax_unit_head_or_spouse: true
+      person2:
+        is_child: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 0
+
+- name: Foster parent receives the supplement for one own child
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 19
+        was_in_foster_care: true
+        employment_income: 11_111
+        other_medical_expenses: 1_332
+        rent: 1_332
+        is_in_foster_care: true
+        own_children_in_household: 1
+        is_tax_unit_head_or_spouse: true
+      person2:
+        is_child: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 10_800  # 12 months * $900 * one child.
+
+
+- name: Fresno resource family receives no supplement for a foster youth who is not a parent
+  period: 2024
+  input:
+    people:
+      caregiver:
+        age: 40
+      foster_youth:
+        age: 10
+        is_in_foster_care: true
+        own_children_in_household: 0
+      first_child:
+        age: 5
+      second_child:
+        age: 8
+    households:
+      household:
+        members: [caregiver, foster_youth, first_child, second_child]
+        state_code: CA
+        county_str: FRESNO_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 0  # No qualifying parent's own children: $900 * 0 * 12.
+
+- name: Childless minor foster youth receives no infant supplement
+  period: 2024
+  input:
+    age: 17
+    is_in_foster_care: true
+    own_children_in_household: 0
+    state_code: CA
+    county_str: FRESNO_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 0  # $900 * 0 own children * 12 months.
+
+- name: Minor foster parent receives payment for their own child alone
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 17
+        is_in_foster_care: true
+        own_children_in_household: 1
+      child:
+        age: 0
+      unrelated_child:
+        age: 8
+    households:
+      household:
+        members: [parent, child, unrelated_child]
+        state_code: CA
+        county_str: LOS_ANGELES_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 10_800  # $900 * 1 own child * 12 months.
+
+- name: Unrelated group home resident does not change a foster parent's rate
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 20
+        is_in_foster_care: true
+        own_children_in_household: 1
+      child:
+        age: 0
+      unrelated_resident:
+        age: 20
+        is_in_foster_care_group_home: true
+    households:
+      household:
+        members: [parent, child, unrelated_resident]
+        state_code: CA
+        county_str: FRESNO_COUNTY_CA
+  output:
+    ca_la_infant_supplement: 10_800  # Home-based parent: $900 * 1 * 12.
+
+- name: Infant supplement rate in 2026-06 with group home false
+  period: 2026-06
+  input:
+    people:
+      parent:
+        age: {2026: 20}
+        own_children_in_household: {2026: 1}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: false
+      child:
+        age: {2026: 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CA}
+        county_str: {2026: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 900  # $900 * 1 own child * 1 month.
+
+- name: Infant supplement rate in 2026-07 with group home false
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 20}
+        own_children_in_household: {2026: 1}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: false
+      child:
+        age: {2026: 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CA}
+        county_str: {2026: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 932  # $932 * 1 own child * 1 month.
+
+- name: Infant supplement rate in 2026-08 with group home true
+  period: 2026-08
+  input:
+    people:
+      parent:
+        age: {2026: 20}
+        own_children_in_household: {2026: 1}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+      child:
+        age: {2026: 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: CA}
+        county_str: {2026: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 1429  # $1,429 * 1 own child * 1 month.
+
+- name: Foster parents receive rates for their own placements and children
+  period: 2024-01
+  input:
+    people:
+      home_based_parent:
+        age: {2024: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2024: 1}
+      group_home_parent:
+        age: {2024: 20}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+        own_children_in_household: {2024: 2}
+      first_child:
+        age: {2024: 0}
+      second_child:
+        age: {2024: 1}
+      third_child:
+        age: {2024: 2}
+    households:
+      household:
+        members: [home_based_parent, group_home_parent, first_child, second_child, third_child]
+        state_code: {2024: CA}
+        county_str: {2024: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 3_658  # $900 * 1 + $1,379 * 2 for one month.
+
+- name: Foster parent aged 21 receives no infant supplement
+  period: 2024-01
+  input:
+    age: {2024: 21}
+    own_children_in_household: {2024: 1}
+    is_in_foster_care: true
+    state_code: {2024: CA}
+    county_str: {2024: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 0  # Age 21 fails foster eligibility: $900 * 0.
+
+- name: Home-based infant supplement before the July 2016 increase
+  period: 2016-06
+  input:
+    people:
+      parent:
+        age: {2016: 19}
+        own_children_in_household: {2016: 1}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: false
+      child:
+        age: {2016: 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2016: CA}
+        county_str: {2016: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 411  # $411 * 1 own child * 1 month.
+
+- name: Home-based infant supplement after the July 2016 increase
+  period: 2016-07
+  input:
+    people:
+      parent:
+        age: {2016: 19}
+        own_children_in_household: {2016: 1}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: false
+      child:
+        age: {2016: 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2016: CA}
+        county_str: {2016: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 900  # $900 * 1 own child * 1 month.
+
+- name: Group home infant supplement before the July 2016 increase
+  period: 2016-06
+  input:
+    people:
+      parent:
+        age: {2016: 19}
+        own_children_in_household: {2016: 1}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+      child:
+        age: {2016: 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2016: CA}
+        county_str: {2016: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 890  # $890 * 1 own child * 1 month.
+
+- name: Home-based infant supplement in June 2015
+  period: 2015-06
+  input:
+    people:
+      parent:
+        age: {2015: 19}
+        own_children_in_household: {2015: 1}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: false
+      child:
+        age: {2015: 0}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2015: CA}
+        county_str: {2015: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 411  # $411 * 1 own child * 1 month.
+
+- name: Two foster parents receive one supplement for their shared child
+  period: 2026-07
+  input:
+    people:
+      first_parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      second_parent:
+        person_id: {2026: 12}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      child:
+        person_id: {2026: 13}
+        age: {2026: 0}
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+    households:
+      household:
+        members: [first_parent, second_parent, child]
+        state_code: {2026: CA}
+        county_str: {2026: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 932  # One child * $932 for July.
+
+- name: A shared child receives the primary custodian's placement rate
+  period: 2026-07
+  input:
+    people:
+      home_based_parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      residential_parent:
+        person_id: {2026: 12}
+        age: {2026: 19}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+        own_children_in_household: {2026: 1}
+      child:
+        person_id: {2026: 13}
+        age: {2026: 0}
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+        ca_infant_supplement_primary_custody_parent_id: 12
+    households:
+      household:
+        members: [home_based_parent, residential_parent, child]
+        state_code: {2026: CA}
+        county_str: {2026: FRESNO_COUNTY_CA}
+  output:
+    ca_la_infant_supplement: 1_429  # One child * $1,429 for the residential custodian.
+
+- name: A July birth receives six months of infant supplement
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 19
+        is_in_foster_care: true
+        own_children_in_household: 1
+        current_pregnancy_month: {2026-01: 4, 2026-02: 5, 2026-03: 6, 2026-04: 7, 2026-05: 8, 2026-06: 9, 2026-07: 0}
+      child:
+        person_id: 12
+        age: 0
+        parent_1_id: 11
+        social_security_birth_month: 7
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: FRESNO_COUNTY_CA
+  output:
+    ca_la_infant_supplement:
+      2026-06: 0  # No born child * $900.
+      2026-07: 932  # One born child * $932.
+      2026: 5_592  # 6 months * $932.
+
+- name: A July 2021 birth cannot be paid in June
+  period: 2021
+  input:
+    people:
+      parent:
+        person_id: 11
+        age: 19
+        is_in_foster_care: true
+        own_children_in_household: 1
+      child:
+        parent_1_id: 11
+        birth_year: 2021
+        social_security_birth_month: 7
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_la_infant_supplement:
+      2021-06: 0  # (One reported child minus one unborn child) * $900.
+      2021-07: 900  # One born child * $900.
+
+- name: The March 2020 model transition uses one payment at the custodian's rate
+  period: 2020
+  input:
+    people:
+      home_based_parent:
+        person_id: 11
+        age: 19
+        is_in_foster_care: true
+        own_children_in_household: 1
+      residential_parent:
+        person_id: 12
+        age: 19
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+        own_children_in_household: 1
+      child:
+        parent_1_id: 11
+        parent_2_id: 12
+        ca_infant_supplement_primary_custody_parent_id: {2020-02: 12, 2020-03: 12, 2020-04: 11, 2020-05: 99}
+    households:
+      household:
+        members: [home_based_parent, residential_parent, child]
+        state_code: CA
+  output:
+    ca_la_infant_supplement:
+      2020-02: 2_279  # Both parents are paid: $900 + $1,379.
+      2020-03: 1_379  # One child * the residential custodian's $1,379.
+      2020-04: 900  # One child * the home-based custodian's $900.
+      2020-05: 900  # Unresolved custody: one child * the first parent's $900.
+      2020-06: 900  # Missing custody: one child * the first parent's $900.
+
+- name: A future sibling leaves the resident child's payment intact
+  period: 2026-06
+  input:
+    people:
+      parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      resident_child:
+        age: {2026: 1}
+        parent_1_id: {2026: 11}
+      july_child:
+        parent_1_id: {2026: 11}
+        birth_year: {2026: 2026}
+        social_security_birth_month: {2026: 7}
+    households:
+      home:
+        members: [parent, resident_child, july_child]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: 900  # 1 resident child × $900 (ACL 16-57).
+    ca_la_infant_supplement_eligible_person: [true, false, false]
+
+- name: The linked residential custodian can omit a redundant annual count
+  period: 2026-07
+  input:
+    people:
+      home_parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      residential_parent:
+        person_id: {2026: 12}
+        age: {2026: 19}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+      child:
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+        birth_year: {2026: 2026}
+        social_security_birth_month: {2026: 7}
+        ca_infant_supplement_primary_custody_parent_id: 12
+    households:
+      home:
+        members: [home_parent, residential_parent, child]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: 1429  # 1 residential custodian × $1,429 (ACL 26-44).
+    ca_la_infant_supplement_eligible_person: [true, true, false]
+
+- name: A linked newborn and a count-only household qualify independently
+  period: 2026-07
+  input:
+    people:
+      parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+      child:
+        parent_1_id: {2026: 11}
+        birth_year: {2026: 2026}
+        social_security_birth_month: {2026: 7}
+      other_parent:
+        age: {2026: 20}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 2}
+    households:
+      linked:
+        members: [parent, child]
+        state_code: {2026: CA}
+      reported:
+        members: [other_parent]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: [932, 1_864]  # ACL 26-44: 1 × $932 and 2 × $932.
+    ca_la_infant_supplement_eligible_person: [true, false, true]
+
+- name: A future birth year establishes ineligibility with an unknown month
+  period: 2026-07
+  input:
+    people:
+      parent:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        is_in_foster_care: true
+        own_children_in_household: {2026: 1}
+      child:
+        parent_1_id: {2026: 11}
+        birth_year: {2026: 2027}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: 0  # 0 born children × $932 (MPP §45-200.2).
+    ca_la_infant_supplement_eligible_person: [false, false]
+
+- name: Only a supplied monthly age reflects a July twenty-first birthday
+  period: 2026
+  input:
+    people:
+      birthday:
+        age: 20
+        monthly_age: {2026-06: 20, 2026-07: 21}
+        is_in_foster_care: true
+        own_children_in_household: 1
+      annual:
+        age: 20
+        is_in_foster_care: true
+        own_children_in_household: 1
+    households:
+      explicit:
+        members: [birthday]
+        state_code: CA
+      annual_only:
+        members: [annual]
+        state_code: CA
+  output:
+    ca_la_infant_supplement:
+      2026-06: [900, 900]  # Both under 21, each 1 × $900.
+      2026-07: [0, 932]  # 0 × $932 at 21, 1 × $932 at 20.

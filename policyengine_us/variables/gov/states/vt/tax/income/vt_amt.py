@@ -8,7 +8,7 @@ class vt_amt(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://casetext.com/statute/vermont-statutes/title-32-taxation-and-finance/chapter-151-income-taxes/subchapter-002-taxation-of-individuals-trusts-and-estates/section-5822-tax-on-income-of-individuals-estates-and-trusts",  # Vermont §5822. Tax on income of individuals, estates, and trusts (a)
+        "https://legislature.vermont.gov/statutes/section/32/151/05822",  # Vermont §5822. Tax on income of individuals, estates, and trusts (a)
         "https://tax.vermont.gov/sites/tax/files/documents/RateSched-2021.pdf#page=1",  # Vermont 2021 Income Tax Rate Schedules
         "https://tax.vermont.gov/sites/tax/files/documents/RateSched-2022.pdf#page=1",  # Vermont 2022 Income Tax Return Booklet Forms and Instructions
     )
@@ -23,6 +23,9 @@ class vt_amt(Variable):
         # not in the legal code (Vermont §5822 (a)(6)).
         federal_agi = tax_unit("adjusted_gross_income", period)
         us_govt_interest = tax_unit("us_govt_interest", period)
-        amt_rate = p.amt.calc(federal_agi)
+        # The minimum applies only when federal AGI "exceeds $150,000.00"
+        # (Vermont §5822(a)(6)), so AGI of exactly $150,000 stays in the
+        # zero-rate bracket.
+        amt_rate = p.amt.calc(federal_agi, right=True)
         base_amt = amt_rate * federal_agi
         return max_(base_amt - us_govt_interest, 0)

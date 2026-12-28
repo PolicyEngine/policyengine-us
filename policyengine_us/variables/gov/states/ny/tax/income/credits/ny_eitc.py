@@ -1,5 +1,50 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.period_branch import drop_recomputed_values
 from policyengine_us.tools.pinned_tbs import get_pre_arpa_eitc_tbs
+from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_recomputed_federal_agi import (
+    get_ny_recomputed_branch,
+    ny_earned_income_with_addition,
+)
+
+
+def ny_pre_arpa_federal_eitc(tax_unit, period):
+    """The federal credit under pre-ARPA (2020) rules, which New York and New
+    York City use for tax year 2021 (IT-215 line 10)."""
+    simulation = tax_unit.simulation
+    # IT-215 Worksheet A line 3 adds A-022 to earnings. Line 19a
+    # already includes the same addition in recomputed federal AGI.
+    addback = tax_unit("ny_dependent_care_addback", period)
+    overrides = {}
+    if addback.any():
+        overrides["adjusted_gross_income"] = tax_unit(
+            "ny_recomputed_federal_agi", period
+        )
+        # IT-215-I, caution for lines 6 and 8: elected 2019 earnings
+        # (supplied by the caller) bypass all Worksheet A adjustments.
+        overrides["eitc_earned_income"] = ny_earned_income_with_addition(
+            tax_unit, period
+        )
+    branch = get_override_branch(simulation, "ny_pre_arpa_eitc", period, overrides)
+    branch.tax_benefit_system = get_pre_arpa_eitc_tbs(simulation.tax_benefit_system)
+    # ARPA sections 9622 and 9624 changed eligibility, leaving the child
+    # count, identification tests and investment income definition intact.
+    # IT-215-I lines 6-8 also retain elected earnings and waiver exclusions.
+    # Keep supplied facts, then retest eligibility (including the $3,650
+    # investment limit on line 2) and calculate the pre-ARPA credit.
+    drop_recomputed_values(
+        branch,
+        ["eitc"],
+        preserve_inputs=(
+            "is_eitc_qualifying_child",
+            "meets_eitc_identification_requirements",
+            "eitc_child_count",
+            "filer_meets_eitc_identification_requirements",
+            "eitc_relevant_investment_income",
+            "eitc_earned_income",
+            "eitc_excluded_medicaid_waiver_payments",
+        ),
+    )
+    return branch.tax_unit("eitc", period)
 
 
 class ny_eitc(Variable):
@@ -11,6 +56,9 @@ class ny_eitc(Variable):
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/606",  # (d)
         "https://www.tax.ny.gov/pdf/2021/inc/it215i_2021.pdf",
+        # 2020 IT-215 instructions: recompute the federal credit with line
+        # 19a when lines 19 and 19a differ.
+        "https://www.tax.ny.gov/pdf/2020/inc/it215i_2020.pdf#page=2",
     )
     defined_for = StateCode.NY
 
@@ -22,17 +70,15 @@ class ny_eitc(Variable):
             # ARPA (March 11, 2021) expanded the federal EITC but NY
             # does not conform. Recompute the federal EITC with
             # pre-ARPA (2020) parameter values.
-            simulation = tax_unit.simulation
-            branch = simulation.get_branch("ny_pre_arpa_eitc")
-            branch.tax_benefit_system = get_pre_arpa_eitc_tbs(
-                simulation.tax_benefit_system
-            )
-            for variable in branch.tax_benefit_system.variables:
-                if "eitc" in variable:
-                    branch.delete_arrays(variable)
-            federal_eitc = branch.tax_unit("eitc", period)
+            federal_eitc = ny_pre_arpa_federal_eitc(tax_unit, period)
         else:
-            federal_eitc = tax_unit("eitc", period)
+            # IT-215: the federal credit recomputed with recomputed federal
+            # AGI (IT-201 line 19a) when it differs from federal AGI.
+            branch = get_ny_recomputed_branch(tax_unit, period)
+            if branch is None:
+                federal_eitc = tax_unit("eitc", period)
+            else:
+                federal_eitc = branch.calculate("eitc", period)
         tentative_nys_eitc = federal_eitc * p.eitc.match
         income_tax_before_credits = tax_unit("ny_income_tax_before_credits", period)
         household_credit = tax_unit("ny_household_credit", period)

@@ -127,3 +127,472 @@
     is_full_time_student: true
   output:
     eitc_demographic_eligible: false
+
+- name: 2025 childless single filer who can be claimed as a dependent is ineligible
+  period: 2025
+  input:
+    people:
+      head:
+        age: 30
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head]
+  output:
+    # IRC 32(c)(1)(A)(ii)(III).
+    eitc_demographic_eligible: false
+
+- name: 2025 childless joint return where one spouse can be claimed is ineligible (the claimable spouse is the head)
+  period: 2025
+  input:
+    people:
+      person_a:
+        age: 30
+        claimed_as_dependent_on_another_return: true
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: CA
+  output:
+    # Publication 596 (2025, p.18): "neither you nor your spouse can be claimed as a
+    # dependent by another person if you claim the EIC on your joint return."
+    eitc_demographic_eligible: false
+
+- name: 2025 childless joint return where one spouse can be claimed is ineligible (the claimable spouse is the spouse)
+  period: 2025
+  input:
+    people:
+      person_b:
+        age: 30
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_a:
+        age: 30
+        claimed_as_dependent_on_another_return: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_b, person_a]
+        state_code: CA
+  output:
+    # Publication 596 (2025, p.18): "neither you nor your spouse can be claimed as a
+    # dependent by another person if you claim the EIC on your joint return."
+    eitc_demographic_eligible: false
+
+- name: 2025 joint return with a child where one spouse can be claimed (the claimable spouse is the head)
+  period: 2025
+  input:
+    people:
+      person_a:
+        age: 30
+        claimed_as_dependent_on_another_return: true
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child_1:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child_1]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b, child_1]
+        state_code: CA
+  output:
+    # The dependent condition in IRC 32(c)(1)(A)(ii)(III) applies only without a
+    # qualifying child.
+    eitc_demographic_eligible: true
+
+- name: 2025 joint return with a child where one spouse can be claimed (the claimable spouse is the spouse)
+  period: 2025
+  input:
+    people:
+      person_b:
+        age: 30
+        claimed_as_dependent_on_another_return: false
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_a:
+        age: 30
+        claimed_as_dependent_on_another_return: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child_1:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a, child_1]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_b, person_a, child_1]
+        state_code: CA
+  output:
+    # The dependent condition in IRC 32(c)(1)(A)(ii)(III) applies only without a
+    # qualifying child.
+    eitc_demographic_eligible: true
+
+- name: 2025 claimable childless filer qualifies when nonrequired parent files only for a withholding refund
+  period: 2025
+  input:
+    people:
+      head:
+        age: 26
+        employment_income: 2_000
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    # Pub. 596 PDF p.18: nonrequired parent files only for a refund of income tax
+    # withheld. Pub. 501 PDF p.24: claimability still limits the standard deduction.
+    eitc_demographic_eligible: true
+    basic_standard_deduction: 2_450
+
+- name: 2025 claimable childless filer qualifies when nonrequired parent files no return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 26
+        employment_income: 2_000
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    # Pub. 596 PDF p.18 also covers a nonrequired claimant who files no return.
+    # The exception changes EITC, while Pub. 501 PDF p.24 still limits deductions.
+    eitc_demographic_eligible: true
+    basic_standard_deduction: 2_450
+
+- name: 2025 unclaimed childless filer remains ineligible when claimable by a parent required to file
+  period: 2025
+  input:
+    people:
+      head:
+        age: 26
+        employment_income: 2_000
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    # Pub. 596 PDF p.18 Example 2: choosing not to claim the filer is insufficient.
+    eitc_demographic_eligible: false
+    basic_standard_deduction: 2_450
+
+- name: 2025 unclaimed childless filer remains ineligible when parent files for refundable credits
+  period: 2025
+  input:
+    people:
+      head:
+        age: 26
+        employment_income: 2_000
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CA
+  output:
+    # Pub. 596 PDF pp.18-19: filing for a credit is not filing solely for a refund
+    # of withholding or estimated payments, even if no return was required.
+    eitc_demographic_eligible: false
+    basic_standard_deduction: 2_450
+
+- name: 2025 student who is her mother's qualifying child gets no EITC with a child of her own
+  period: 2025
+  input:
+    people:
+      student:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 10_000
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [student, child]
+        state_code: TX
+  output:
+    # IRC 32(c)(1)(B) overrides (A)(i). Without it: 34% x $10,000 = $3,400, below
+    # the $4,328 maximum and the $23,350 phaseout start (Rev. Proc. 2024-40, p. 9).
+    eitc_demographic_eligible: false
+    eitc: 0
+
+- name: 2025 claimed 30-year-old parent keeps the EITC because she fails the qualifying child age test
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 5_000
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Not a student or disabled, so not a qualifying child (IRC 152(c)(3)). The
+    # dependent bar in IRC 32(c)(1)(A)(ii)(III) covers only filers without a
+    # qualifying child. 34% x $5,000 = $1,700.
+    eitc_demographic_eligible: true
+    eitc: 1_700
+
+- name: 2025 Publication 596 Rule 10 example, 22-year-old student who is her mother's qualifying child
+  period: 2025
+  input:
+    people:
+      student:
+        age: 22
+        is_tax_unit_head: true
+        employment_income: 5_700
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [student, child]
+        state_code: TX
+  output:
+    # Pub. 596 (2025) PDF p.16. Without the bar: 34% x $5,700 = $1,938.
+    eitc_demographic_eligible: false
+    eitc: 0
+
+- name: 2025 Publication 596 Rule 10 example, the mother meets the filing exception
+  period: 2025
+  input:
+    people:
+      student:
+        age: 22
+        is_tax_unit_head: true
+        employment_income: 5_700
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [student, child]
+        state_code: TX
+  output:
+    # Pub. 596 (2025) PDF p.16: a mother who needn't file, and files only for a
+    # refund of withheld tax, has no qualifying child here. 34% x $5,700 = $1,938.
+    eitc_demographic_eligible: true
+    eitc: 1_938
+
+- name: 2025 claimed student who does not live with the claimant keeps the EITC
+  period: 2025
+  input:
+    people:
+      student:
+        age: 22
+        is_tax_unit_head: true
+        employment_income: 5_700
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: false
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [student, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [student, child]
+        state_code: TX
+  output:
+    # Fails the residency test in IRC 152(c)(1)(B). 34% x $5,700 = $1,938.
+    eitc_demographic_eligible: true
+    eitc: 1_938
+
+- name: 2025 joint filers with a child keep the EITC when one spouse is claimed and lives with the claimant
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 10_000
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      spouse:
+        age: 20
+        is_tax_unit_spouse: true
+        is_full_time_student: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    # A person who files a joint return is not a qualifying child (IRC
+    # 152(c)(1)(E)). 34% x $10,000 = $3,400.
+    eitc_demographic_eligible: true
+    eitc: 3_400
+
+- name: 2025 disabled childless filer entered as a parent's qualifying child gets no EITC
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 26
+        is_tax_unit_head: true
+        employment_income: 5_000
+        is_permanently_and_totally_disabled: true
+        is_qualifying_child_of_another_taxpayer: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+  output:
+    # Pub. 596 (2025) PDF p.18, Rule 13 example: the filer pays more than half of
+    # their own support, so nobody can claim them, but the support test does not
+    # count here (IRC 32(c)(3)(A)). Without the bar: 7.65% x $5,000 = $382.50.
+    eitc_demographic_eligible: false
+    eitc: 0
+
+- name: 2025 qualifying child bar applies to each tax unit separately
+  period: 2025
+  input:
+    people:
+      student:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 10_000
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      student_child:
+        age: 5
+        is_tax_unit_dependent: true
+      parent:
+        age: 30
+        is_tax_unit_head: true
+        employment_income: 5_000
+        claimed_as_dependent_on_another_return: true
+        lives_with_claiming_taxpayer: true
+      parent_child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      student_unit:
+        members: [student, student_child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+      parent_unit:
+        members: [parent, parent_child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      student_household:
+        members: [student, student_child]
+        state_code: TX
+      parent_household:
+        members: [parent, parent_child]
+        state_code: TX
+  output:
+    # The first and second cases above in one run.
+    eitc_demographic_eligible: [false, true]
+    eitc: [0, 1_700]

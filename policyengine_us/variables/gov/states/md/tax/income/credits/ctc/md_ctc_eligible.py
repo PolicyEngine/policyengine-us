@@ -6,11 +6,10 @@ class md_ctc_eligible(Variable):
     entity = TaxUnit
     label = "Eligible for the Maryland Child Tax Credit"
     definition_period = YEAR
-    reference = [
-        "https://casetext.com/statute/code-of-maryland/article-tax-general/title-10-income-tax/subtitle-7-income-tax-credits/section-10-751-effective-until-712026-tax-credit-for-qualified-child",
-        "https://law.justia.com/codes/maryland/2022/tax-general/title-10/subtitle-7/section-10-751/",
+    reference = (
+        "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-751&enactments=false",
         "https://mgaleg.maryland.gov/2025RS/Chapters_noln/CH_604_hb0352e.pdf#page=169",  # Maryland House Bill 352 - Budget Reconciliation and Financing Act of 2025
-    ]
+    )
     defined_for = StateCode.MD
 
     def formula(tax_unit, period, parameters):
@@ -19,7 +18,15 @@ class md_ctc_eligible(Variable):
 
         # Check for qualifying children (used in both paths)
         person = tax_unit.members
-        dependent = person("is_tax_unit_dependent", period)
+        # § 10-751(a)(2)(i): a qualified child is "a dependent for purposes of
+        # § 152 of the Internal Revenue Code"; under IRC 152(b)(1) a return on
+        # which the filer (or, if joint, either spouse) can be claimed has
+        # none, unless the would-be claimant meets the filing exception
+        # (Publication 501, Dependent Taxpayer Test).
+        filer_is_dependent = person.tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        dependent = person("is_tax_unit_dependent", period) & ~filer_is_dependent
         disabled = person("is_disabled", period)
         age_limit = where(disabled, p.age_threshold.disabled, p.age_threshold.main)
         meets_age_limit = person("age", period) < age_limit

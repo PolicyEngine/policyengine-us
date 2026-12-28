@@ -6,15 +6,16 @@ values:
     - sstb_self_employment_income
     - pension_income
     - social_security
+    - railroad_benefits_excluding_lump_sums
     - alimony_income
     - child_support_received
     - dividend_income
     - interest_income
     - rental_income
-    - unemployment_compensation
+    - total_unemployment_compensation
     - workers_compensation
     - veterans_benefits
-    - military_retirement_pay
+    - military_retirement_income
     # Excluded: SSI, SNAP, Medicaid, Reach Up, EITC, tax refunds,
     # education grants/scholarships, foster care payments,
     # adoption assistance, child support paid out

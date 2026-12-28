@@ -15,8 +15,25 @@ def agi_surtax_reform() -> Reform:
             agi = tax_unit("adjusted_gross_income", period)
             p = parameters(period).gov.contrib.crfb.surtax
             if p.increased_base.in_effect:
-                additional_sources = add(tax_unit, period, p.increased_base.sources)
-                agi += additional_sources
+                # CRFB's Break Glass plan (footnote 2) defines the base as
+                # AGI plus other income. AGI is this return's, so the base
+                # adds the head's and spouse's own amounts; a tax unit
+                # dependent's income and deductions are on the dependent's
+                # own return. The plan does not address dependents, so this
+                # attribution is inferred.
+                # A repealed HSA deduction is already in AGI.
+                hsa = "health_savings_account_ald"
+                repealed = not above_the_line(parameters, period, [hsa])
+                additional_sources = tax_unit_non_dep_add(
+                    tax_unit,
+                    period,
+                    [
+                        source
+                        for source in p.increased_base.sources
+                        if not (repealed and source == hsa)
+                    ],
+                )
+                agi = agi + additional_sources
             filing_status = tax_unit("filing_status", period)
             joint = filing_status == filing_status.possible_values.JOINT
             return where(joint, p.rate.joint.calc(agi), p.rate.single.calc(agi))
@@ -29,9 +46,8 @@ def agi_surtax_reform() -> Reform:
         unit = USD
 
         adds = [
-            "income_tax_main_rates",
-            "capital_gains_tax",
-            "alternative_minimum_tax",
+            "income_tax_before_surtax",
+            "excess_advance_ptc_repayment",
             "agi_surtax",
         ]
 
@@ -57,9 +73,9 @@ def create_agi_surtax_reform(parameters, period, bypass: bool = False):
     current_period = period_(period)
     reform_active = False
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if parameter(current_period).in_effect:
-            # If in any of the next five years, the boolean is true,
+            # If in any year of the lookahead window, the boolean is true,
             # set the boolean reform_active to true, and stop the check,
             # i.e., assume the reform is active in all subsequent years.
             reform_active = True

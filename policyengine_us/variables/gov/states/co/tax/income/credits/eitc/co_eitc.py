@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_like_amount,
+    has_eitc_qualifying_child,
 )
 
 
@@ -14,8 +16,8 @@ class co_eitc(Variable):
         "https://leg.colorado.gov/sites/default/files/te19_colorado_earned_income_tax_credit.pdf",
         # C.R.S. 39-22-123.5 pays a percentage of the federal IRC 32 credit.
         "https://leg.colorado.gov/sites/default/files/images/olls/crs2023-title-39.pdf",
-        # IRC 152(c)(3)(B) waives the qualifying-child age test for permanently and totally disabled individuals.
-        "https://www.law.cornell.edu/uscode/text/26/152#c_3_B",
+        # IRC 32(c)(3)(A) applies the IRC 152(c) qualifying-child definition.
+        "https://www.law.cornell.edu/uscode/text/26/32#c_3_A",
     )
     defined_for = StateCode.CO
 
@@ -23,7 +25,7 @@ class co_eitc(Variable):
         federal_eitc = tax_unit("eitc", period)
         person = tax_unit.members
         age = person("age", period)
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         filer_has_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
         federal_identification = person(
@@ -32,33 +34,32 @@ class co_eitc(Variable):
         filer_has_federal_identification = (
             tax_unit.sum(is_head_or_spouse & ~federal_identification) == 0
         )
-        # IRC 152(c)(3)(B) waives the age test for a permanently and totally
-        # disabled dependent, matching the federal eitc_child_count.
-        is_disabled_dependent = person("is_tax_unit_dependent", period) & person(
-            "is_permanently_and_totally_disabled", period
-        )
-        qualifying_child_with_tin = (
-            person("is_qualifying_child_dependent", period) | is_disabled_dependent
-        ) & has_tin
+        # Same qualifying-child test as the federal eitc_child_count, with an
+        # ITIN accepted in place of a Social Security number.
+        qualifying_child_with_tin = person("is_eitc_qualifying_child", period) & has_tin
         child_count_with_tin = tax_unit.sum(qualifying_child_with_tin)
-        federal_eitc_parameters = parameters(period).gov.irs.credits.eitc
-        student = person("is_full_time_student", period)
-        federal_childless_age_floor = where(
-            student,
-            federal_eitc_parameters.eligibility.age.min_student,
-            federal_eitc_parameters.eligibility.age.min,
+        # The federal demographic test with these children counted. A unit
+        # with none in the count falls back on eitc_demographic_eligible,
+        # which from 2021 passes a filer who has any qualifying child
+        # (IRC 32(c)(1)(A)(i)) and otherwise applies the childless age and
+        # dependency rules.
+        demographic_eligible = (child_count_with_tin > 0) | tax_unit(
+            "eitc_demographic_eligible", period
         )
-        childless_filer_age_eligible = tax_unit.any(
-            is_head_or_spouse
-            & (age >= federal_childless_age_floor)
-            & (age <= federal_eitc_parameters.eligibility.age.max)
-        )
+        # Former IRC 32(c)(1)(F) barred a parent if no qualifying child could
+        # be counted (through 2020).
+        eligibility = parameters(period).gov.irs.credits.eitc.eligibility
+        if eligibility.qualifying_child_without_identification_bar:
+            demographic_eligible &= ~(
+                has_eitc_qualifying_child(tax_unit, period)
+                & (child_count_with_tin == 0)
+            )
         itin_eitc = calculate_eitc_like_amount(
             tax_unit,
             period,
             parameters,
             child_count_with_tin,
-            (child_count_with_tin > 0) | childless_filer_age_eligible,
+            demographic_eligible,
             filer_has_tin,
         )
 

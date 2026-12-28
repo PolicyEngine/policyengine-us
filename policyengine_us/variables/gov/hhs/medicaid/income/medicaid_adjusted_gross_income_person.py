@@ -1,16 +1,12 @@
 from policyengine_us.model_api import *
-
-
-PERSON_LEVEL_MEDICAID_AGI_ALDS = [
-    "self_employment_tax_ald_person",
-    "self_employed_health_insurance_ald_person",
-    "self_employed_pension_contribution_ald_person",
-]
-
-TAX_UNIT_AGI_ALDS_WITH_PERSON_LEVEL_EQUIVALENTS = (
-    "self_employment_tax_ald",
-    "self_employed_health_insurance_ald",
-    "self_employed_pension_contribution_ald",
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
+    magi_dependents,
+)
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_positive_income,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
+    dependent_income_and_deductions,
 )
 
 
@@ -19,31 +15,37 @@ class medicaid_adjusted_gross_income_person(Variable):
     entity = Person
     label = "Federal adjusted gross income for Medicaid MAGI household rules"
     unit = USD
+    documentation = (
+        "Each person's Medicaid gross income less their above-the-line "
+        "deductions, plus taxable basic income. The head and spouse share "
+        "return deductions. Where tax roles agree a dependent deducts "
+        "their own allowable capital and business losses. A loss can "
+        "offset other household income before the household floor."
+    )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/62"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/26/62",
+        "https://www.law.cornell.edu/cfr/text/42/435.603#e",
+    )
 
     def formula(person, period, parameters):
         gross_income = person("medicaid_irs_gross_income", period)
-        ald_sum_person = add(person, period, PERSON_LEVEL_MEDICAID_AGI_ALDS)
-        all_alds = parameters(period).gov.irs.ald.deductions
-        other_alds = [
-            ald
-            for ald in all_alds
-            if ald not in TAX_UNIT_AGI_ALDS_WITH_PERSON_LEVEL_EQUIVALENTS
-        ]
-        ald_sum_taxunit = add(person.tax_unit, period, other_alds)
-        filing_status = person.tax_unit("filing_status", period)
-        frac = where(
-            filing_status == filing_status.possible_values.JOINT,
-            0.5,
-            1.0,
-        )
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        shared_ald = head_or_spouse * ald_sum_taxunit * frac
-        agi = gross_income - ald_sum_person - shared_ald
+        deductions = person("above_the_line_deductions_person", period)
+        agi = gross_income - deductions
 
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            basic_income = person.tax_unit("basic_income", period)
-            agi += head_or_spouse * basic_income * frac
+            agi += person("basic_income_person", period)
 
-        return agi
+        dependent = magi_dependents(person, period)
+        if not dependent.any():
+            return agi
+
+        # Both income measures below omit Social Security and care benefits
+        # and use the same wages and unemployment compensation. The difference
+        # accounts for allowable losses and taxable basic income. Apply it to
+        # Medicaid gross income so supplied amounts and the Medicaid treatment
+        # of taxable benefits and waiver payments survive.
+        positive = dependent_positive_income(person, period, parameters)
+        income, _ = dependent_income_and_deductions(person, period, parameters)
+        dependent_agi = gross_income + (income - positive) - deductions
+        return where(dependent, dependent_agi, agi)

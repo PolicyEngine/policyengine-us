@@ -1,24 +1,19 @@
-description: Michigan limits the homestead property tax credit to filers with property value below this amount.
+description: Michigan limits the homestead property tax credit to homeowners with taxable homestead value at or below this amount.
 metadata:
   unit: currency-USD
   period: year
-  uprating:
-    parameter: gov.irs.uprating
-    rounding:
-      type: downwards
-      interval: 100
   label: Michigan homestead property tax credit property value limit
   reference:
   - title: Michigan Income Tax Act 206.520 - (1)
-    href: http://legislature.mi.gov/doc.aspx?mcl-206-520
+    href: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-520
   - title: 2022 MI-1040 Instructions
-    href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/2022/2022-IIT-Forms/BOOK_MI-1040.pdf#page=26
+    href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2022/BOOK_MI-1040.pdf#page=26
   - title: 2023 MI-1040 Instructions
-    href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/2023/2023-IIT-Forms/BOOK_MI-1040.pdf#page=25
+    href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2023/BOOK_MI-1040.pdf#page=25
   - title: 2022 MI-1040CR Tax Form
-    href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/2022/2022-IIT-Forms/MI-1040CR.pdf#page=1
+    href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2022/MI-1040CR.pdf#page=1
   - title: 2023 MI-1040CR Tax Form
-    href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/2023/2023-IIT-Forms/MI-1040CR.pdf#page=1
+    href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2023/MI-1040CR.pdf#page=1
   - title: 2024 MI-1040CR Tax Form, Line 9
     href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040CR.pdf#page=1
   - title: 2025 MI-1040CR Tax Form, Line 9
@@ -29,3 +24,5 @@ values:
   2023-01-01: 154_400
   2024-01-01: 160_700
   2025-01-01: 165_400
+  # MCL 206.520(1) projections use prior-calendar-year CPI-U and annual
+  # rounding to the nearest $100 in uprating_extensions.py.
