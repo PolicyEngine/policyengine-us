@@ -1,0 +1,222 @@
+# Maryland resident booklet, Instruction 1, Minimum Filing Levels Tables 1 and 2.
+# Each list follows the order of the tables.
+# Table 1, taxpayers under 65: single, joint, married filing separately, head of
+# household, surviving spouse.
+# Table 2, taxpayers 65 or over: single, joint with one spouse 65 or over, joint
+# with both, married filing separately, head of household, surviving spouse.
+#
+# The model matches the tables except for married people filing separately, whose
+# table amount is the single level under 65. Tax-General 10-805 uses "the amount
+# specified in § 6012(a) of the Internal Revenue Code", which gives them only the
+# exemption amount: zero from 2018.
+
+- name: 2021 minimum filing levels match the booklet tables
+  # https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2021.pdf#page=7
+  period: 2021
+  absolute_error_margin: 0
+  input:
+    state_code: [MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD]
+    filing_status:
+      - SINGLE
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+      - SINGLE
+      - JOINT
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+    aged_head: [false, false, false, false, false, true, false, true, true, true, true]
+    aged_spouse: [false, false, false, false, false, false, true, true, false, false, false]
+  output:
+    md_minimum_filing_level:
+      - 12_550
+      - 25_100
+      - 0
+      - 18_800
+      - 25_100
+      - 14_250
+      - 26_450
+      - 27_800
+      - 0
+      - 20_500
+      - 26_450
+
+- name: 2022 minimum filing levels match the booklet tables
+  # https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2022.pdf#page=7
+  period: 2022
+  absolute_error_margin: 0
+  input:
+    state_code: [MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD]
+    filing_status:
+      - SINGLE
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+      - SINGLE
+      - JOINT
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+    aged_head: [false, false, false, false, false, true, false, true, true, true, true]
+    aged_spouse: [false, false, false, false, false, false, true, true, false, false, false]
+  output:
+    md_minimum_filing_level:
+      - 12_950
+      - 25_900
+      - 0
+      - 19_400
+      - 25_900
+      - 14_700
+      - 27_300
+      - 28_700
+      - 0
+      - 21_150
+      - 27_300
+
+- name: 2023 minimum filing levels match the booklet tables
+  # https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2023/Resident-Booklet.pdf#page=8
+  period: 2023
+  absolute_error_margin: 0
+  input:
+    state_code: [MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD]
+    filing_status:
+      - SINGLE
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+      - SINGLE
+      - JOINT
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+    aged_head: [false, false, false, false, false, true, false, true, true, true, true]
+    aged_spouse: [false, false, false, false, false, false, true, true, false, false, false]
+  output:
+    md_minimum_filing_level:
+      - 13_850
+      - 27_700
+      - 0
+      - 20_800
+      - 27_700
+      - 15_700
+      - 29_200
+      - 30_700
+      - 0
+      - 22_650
+      - 29_200
+
+- name: 2024 minimum filing levels match the booklet tables
+  # https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf#page=9
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    state_code: [MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD]
+    filing_status:
+      - SINGLE
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+      - SINGLE
+      - JOINT
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+    aged_head: [false, false, false, false, false, true, false, true, true, true, true]
+    aged_spouse: [false, false, false, false, false, false, true, true, false, false, false]
+  output:
+    md_minimum_filing_level:
+      - 14_600
+      - 29_200
+      - 0
+      - 21_900
+      - 29_200
+      - 16_550
+      - 30_750
+      - 32_300
+      - 0
+      - 23_850
+      - 30_750
+
+- name: 2025 minimum filing levels match the booklet tables
+  # https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=9
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    state_code: [MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD]
+    filing_status:
+      - SINGLE
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+      - SINGLE
+      - JOINT
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+    aged_head: [false, false, false, false, false, true, false, true, true, true, true]
+    aged_spouse: [false, false, false, false, false, false, true, true, false, false, false]
+  output:
+    md_minimum_filing_level:
+      - 15_750
+      - 31_500
+      - 0
+      - 23_625
+      - 31_500
+      - 17_750
+      - 33_100
+      - 34_700
+      - 0
+      - 25_625
+      - 33_100
+
+- name: 2026 minimum filing levels use the federal amounts
+  # Maryland has not published its 2026 booklet. Tax-General 10-805 uses "the
+  # amount specified in § 6012(a) of the Internal Revenue Code": the basic
+  # standard deduction, plus one additional standard deduction for each spouse
+  # aged 65 or over.
+  # Rev. Proc. 2025-32, section 4.14: $16,100 single, $32,200 joint
+  # or surviving spouse, $24,150 head of household. At 65 or over, $2,050 more for
+  # an unmarried person and $1,650 more for a married person or surviving spouse.
+  # https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=18
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [MD, MD, MD, MD, MD, MD, MD, MD, MD, MD, MD]
+    filing_status:
+      - SINGLE
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+      - SINGLE
+      - JOINT
+      - JOINT
+      - SEPARATE
+      - HEAD_OF_HOUSEHOLD
+      - SURVIVING_SPOUSE
+    aged_head: [false, false, false, false, false, true, false, true, true, true, true]
+    aged_spouse: [false, false, false, false, false, false, true, true, false, false, false]
+  output:
+    md_minimum_filing_level:
+      - 16_100
+      - 32_200
+      - 0
+      - 24_150
+      - 32_200
+      - 18_150 # 16,100 + 2,050
+      - 33_850 # 32,200 + 1,650
+      - 35_500 # 32,200 + 2 x 1,650
+      - 0
+      - 26_200 # 24,150 + 2,050
+      - 33_850 # 32,200 + 1,650

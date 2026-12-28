@@ -118,3 +118,27 @@
         state_code: MN
   output:
     mn_cdcc_dependent_count: 0
+
+- name: A child under 13 is not a qualifying person when the filer can be claimed as a dependent
+  # Minn. Stat. 290.067, subd. 1(c)(2) takes "qualifying individual" from IRC
+  # 21(b)(1); under IRC 152(b)(1) a filer who can be claimed as a dependent
+  # has no dependents, so the child is not the filer's qualifying person.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 20
+        claimed_as_dependent_on_another_return: true
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_cdcc_dependent_count: 0

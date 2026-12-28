@@ -176,10 +176,10 @@
   output:
     ct_covered_connecticut: 0
 
-# ---- Ineligible: not in effect (pre-2026) ----
-- name: Case 8, 2025 pre-effective year yields no benefit.
-  # in_effect is false before 2026 -> not eligible -> 0.
-  period: 2025
+# ---- Ineligible: before the program was established ----
+- name: Case 8, 2020 pre-launch year yields no benefit.
+  # P.A. 21-2, Sec. 16(b)(1): No Covered Connecticut program existed in 2020.
+  period: 2020
   absolute_error_margin: 0.01
   input:
     people:
@@ -338,7 +338,7 @@
 
 # ---- T6 [G2]: 2027 amount assertion confirms in_effect carry-forward ----
 - name: Case 14, 2027 later year retains the same residual (standing statute, no sunset).
-  # in_effect stays true from 2026 onward, so a 2027 eligible unit with the same
+  # in_effect stays true from 2023 onward, so a 2027 eligible unit with the same
   # forced inputs as Case 1 keeps the same residual: slcsp 8_000 - aca_ptc 7_500 =
   # 500. Confirms the carry-forward of the in_effect toggle past the launch year.
   period: 2027
@@ -739,3 +739,276 @@
   output:
     aca_ptc: 6_452.678
     ct_covered_connecticut: 1_547.322
+
+- name: Case 23, 2023 adult receives the residual premium assistance.
+  # P.A. 21-2, Sec. 16(b)(1)(B) requires full premium subsidies after APTC.
+  # https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=22
+  # At the 2023 ceiling ($23,782.50), the supplied $8,000 benchmark less
+  # $7,762.18 APTC leaves a $237.82 state premium subsidy.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: CT
+    is_aca_ptc_eligible: true
+    aca_magi: 23_782.50
+    aca_ptc_slcsp: 8_000
+    aca_ptc: 7_762.18
+  output:
+    ct_covered_connecticut_eligible: true
+    ct_covered_connecticut: 237.82
+
+- name: Case 24, 2023 adult's required premium contribution is fully subsidized.
+  # Verify the historical year with ordinary household inputs as well.
+  # Access Health CT's 2023 ceiling for one is $23,782.50 (175% FPL).
+  # IRS 2023 Form 8962 instructions, Table 2, sets the applicable figure
+  # at 0.01 for that income: https://www.irs.gov/pub/irs-prior/i8962--2023.pdf#page=9
+  # P.A. 21-2, Sec. 16(b)(1)(B) covers that remaining contribution:
+  # $23,782.50 * 0.01 = $237.825, approximately $237.83.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: CT
+    employment_income: 23_782.50
+    takes_up_aca_if_eligible: true
+  output:
+    aca_magi: 23_782.50
+    aca_fpg: 13_590
+    is_aca_ptc_eligible: true
+    aca_required_contribution_percentage: 0.01
+    ct_covered_connecticut_eligible: true
+    ct_covered_connecticut: 237.83
+
+# ---- C.G.S. 19a-754c(b)(1), 2023 revision: 2022, and couples with one qualifying member ----
+- name: Case 25, 2022 yields no benefit, though the expanded program began that July.
+  # 175% of the 2021 guideline: 1.75 x $12,880 = $22,540. The federal credit
+  # leaves 1.00% x $22,540 = $225.40, which the model doesn't pay for part of
+  # a year.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 22_540
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    ct_covered_connecticut: 0
+
+- name: Case 26, 2024 couple of 67 and 60 gets only the younger member's share.
+  # 160% of the 2023 guideline for two: 1.6 x $19,720 = $31,552. The federal
+  # credit leaves 0.40% x $31,552 = $126.208 of the $20,000 benchmark. Only the
+  # member of 60 is within 19 to 64: $8,000 / $20,000 x $126.208 = $50.48.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 67
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 12_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      younger:
+        age: 60
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [older, younger]
+        filing_status: JOINT
+        aca_magi: 31_552
+        tax_unit_is_filer: true
+    spm_units:
+      spm_unit:
+        members: [older, younger]
+    households:
+      household:
+        members: [older, younger]
+        state_code: CT
+  output:
+    aca_ptc: 19_873.79
+    ct_covered_connecticut_eligible_person: [false, true]
+    ct_covered_connecticut: 50.48
+
+- name: Case 27, 2024 couple of 64 and 60 gets the whole residual.
+  # Both qualify, so the program pays all of the $126.208 in case 26.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 64
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 12_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      younger:
+        age: 60
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [older, younger]
+        filing_status: JOINT
+        aca_magi: 31_552
+        tax_unit_is_filer: true
+    spm_units:
+      spm_unit:
+        members: [older, younger]
+    households:
+      household:
+        members: [older, younger]
+        state_code: CT
+  output:
+    ct_covered_connecticut: 126.21
+
+- name: Case 28, 2026 couple of 67 and 60 keeps the whole residual.
+  # Temporary Premium Assistance pays nearly all of the older member's share in
+  # 2026 and 2027, but the model gives it only to households without Covered
+  # Connecticut, so the whole residual stays here. 160% of the 2025 guideline
+  # for two: 1.6 x $21,150 = $33,840. 4.19% + 0.2 x (6.60% - 4.19%) = 4.672%,
+  # rounded to 4.67%: 0.0467 x $33,840 = $1,580.33.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 67
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 12_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      younger:
+        age: 60
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [older, younger]
+        filing_status: JOINT
+        aca_magi: 33_840
+        tax_unit_is_filer: true
+    spm_units:
+      spm_unit:
+        members: [older, younger]
+    households:
+      household:
+        members: [older, younger]
+        state_code: CT
+  output:
+    ct_covered_connecticut: 1_580.33
+    ct_temporary_premium_assistance: 0
+
+- name: Case 29, 2028 couple of 67 and 60 gets only the younger member's share.
+  # Temporary Premium Assistance ends after 2027. $20,000 - $18,000 = $2,000 is
+  # left, and $8,000 / $20,000 x $2,000 = $800.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 67
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 12_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      younger:
+        age: 60
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [older, younger]
+        filing_status: JOINT
+        aca_magi: 16_000
+        aca_fpg: 10_000
+        aca_ptc: 18_000
+    spm_units:
+      spm_unit:
+        members: [older, younger]
+    households:
+      household:
+        members: [older, younger]
+        state_code: CT
+  output:
+    ct_covered_connecticut: 800
+
+- name: Case 30, 2026 resident of 67 moves to Temporary Premium Assistance.
+  # 160% of the 2025 guideline: 1.6 x $15,650 = $25,040. The federal credit
+  # leaves 4.67% x $25,040 = $1,169.37. Covered Connecticut stops at 64, so
+  # Temporary Premium Assistance pays the credit lost since 2025:
+  # (4.67% - 0.40%) x $25,040 = $1,069.21.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        taxable_private_pension_income: 25_040
+        medicare_quarters_of_coverage: 0
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 3
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    ct_covered_connecticut: 0
+    ct_temporary_premium_assistance: 1_069.21

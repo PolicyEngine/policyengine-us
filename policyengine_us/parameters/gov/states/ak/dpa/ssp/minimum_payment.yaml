@@ -1,0 +1,14 @@
+description: Alaska pays at least this amount per eligible Adult Public Assistance claim under the separate need and payment standards.
+values:
+  # First modeled historical need standard.
+  2018-01-01: 1
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Alaska APA minimum monthly payment under separate standards
+  reference:
+    - title: 7 AAC 40.370(b) - Amount of assistance
+      href: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=829
+    - title: Alaska DPA Adult Public Assistance Need and Maximum Payment Standards, 2017–2020, p. 1
+      href: https://www.akleg.gov/basis/get_documents.asp?session=31&docid=60171

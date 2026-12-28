@@ -10,9 +10,13 @@ class mn_child_and_working_families_credits_ctc_eligible_child(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.1",
         "https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.4",
         "https://www.revisor.mn.gov/statutes/cite/290.0671",
+        "https://www.law.cornell.edu/uscode/text/26/32#c_3",
         "https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-23.pdf",
+        # Who is a qualifying child for the child tax credit (rows 10-11).
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1dqc-26.pdf#page=3",
     )
     defined_for = StateCode.MN
 
@@ -27,7 +31,11 @@ class mn_child_and_working_families_credits_ctc_eligible_child(Variable):
         # qualifying children lack an SSN "may use an Individual Taxpayer
         # Identification Number (ITIN) to claim these credits." We therefore do
         # not apply meets_eitc_identification_requirements (the 32(m) gate).
+        # The IRC 32(c)(3) qualifying child (the IRC 152(c) age and
+        # relationship tests, before the identification requirement) is
+        # is_eitc_qualifying_child; Minnesota then excludes children who
+        # attained age 18.
         p = parameters(period).gov.states.mn.tax.income.credits.cwfc.ctc
         age_eligible = age < p.age_limit
-        is_dependent = person("is_tax_unit_dependent", period)
-        return age_eligible & is_dependent
+        qualifying_child = person("is_eitc_qualifying_child", period)
+        return age_eligible & qualifying_child

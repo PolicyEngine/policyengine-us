@@ -18,4 +18,13 @@ class mi_ccap_countable_income(Variable):
     # BEM 500/502/503/504: counts gross monthly income of the program group. We
     # don't track each adult's relationship to the child at the moment, so all
     # program group income is counted.
-    adds = "gov.states.mi.mdhhs.ccap.income.countable_income.sources"
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.mi.mdhhs.ccap.income.countable_income
+        person = spm_unit.members
+        loss_limited_sources = p.loss_limited_sources
+        countable_income = 0
+        for source in p.sources:
+            income = person(source, period)
+            countable = where(source in loss_limited_sources, max_(income, 0), income)
+            countable_income = countable_income + spm_unit.sum(countable)
+        return countable_income

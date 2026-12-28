@@ -26,7 +26,7 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/",
         "https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/611_How_to_Calculate_Income_Eligibility_for_SSIMAO/611A.htm",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-05/",
     )
