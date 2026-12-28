@@ -25,7 +25,7 @@ class ne_child_care_subsidy(Variable):
         person = spm_unit.members
         charge = person("ne_child_care_subsidy_covered_charge", period)
         family_fee = spm_unit("ne_child_care_subsidy_family_fee", period)
-        if not p.provider_rate_model_in_effect:
+        if not p.in_home_hourly_rate_in_effect:
             childcare_expenses = spm_unit.sum(charge)
             return max_(childcare_expenses - family_fee, 0)
         state_maximum = person("ne_child_care_subsidy_maximum_provider_rate", period)
