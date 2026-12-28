@@ -1489,9 +1489,9 @@
   output:
     ca_premium_subsidy: 39.90
 
-- name: A supplied zero monthly premium takes precedence over an annual premium
+- name: A free January leaves the annual premium for February alone
   # January's $0 enrollment premium gives no credit or subsidy.
-  # February uses 6,240 / 12 = 520, so min(520, 688 - 140.448) - 507.652 = 12.348.
+  # February gets all $6,240, so min(6240, 688 - 140.448) - 507.652 = 39.90.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -1501,7 +1501,7 @@
     monthly_selected_marketplace_plan_premium_proxy:
       2027-01: 0
   output:
-    ca_premium_subsidy: 12.348
+    ca_premium_subsidy: 39.90
 
 - name: A zero premium in one tax unit does not set another unit's premium
   # A has eleven months at $39.90. B has twelve at $39.90.
@@ -1765,10 +1765,10 @@
     aca_ptc: 507.652
     ca_premium_subsidy: 39.90
 
-- name: A monthly premium replaces one-twelfth of the annual plan quote
+- name: Eleven months share the yearly balance after January costs $300
   # January's $300 cap is fully covered by federal credit.
-  # Other months use 6,240 / 12 = 520. State subsidy is
-  # 11 * (520 - 507.652) = 135.828.
+  # ($6,240 - $300) / 11 = $540 each. State subsidy is
+  # 11 * ($540 - $507.652) = $355.828.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -1778,7 +1778,7 @@
     monthly_selected_marketplace_plan_premium_proxy:
       2027-01: 300
   output:
-    ca_premium_subsidy: 135.828
+    ca_premium_subsidy: 355.828
 
 - name: Household 1 of 2027, a parent and one child with the benchmark plan
   period: 2027

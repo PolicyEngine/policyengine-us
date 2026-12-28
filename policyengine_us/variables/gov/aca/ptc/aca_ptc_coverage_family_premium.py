@@ -162,12 +162,15 @@ def coverage_family_selected_plan_premium(
 
 class aca_ptc_coverage_family_premium(Variable):
     value_type = float
+    default_value = -1.0
     entity = TaxUnit
     label = "Selected Marketplace plan premium allocated to the coverage family"
     unit = USD
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/cfr/text/26/1.36B-3#d_1"
     documentation = (
+        "Zero is a free policy. A missing input (-1) counts as zero in the "
+        "annual cap. California from 2027 estimates missing prices by month. "
         "The enrollment premiums for the premium tax credit's lesser-of test "
         "(26 CFR 1.36B-3(d)(1)(i)). The model prices one policy per tax unit. "
         "When it also covers enrollees outside the coverage family (someone "

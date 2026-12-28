@@ -10,6 +10,113 @@ from policyengine_us.variables.gov.aca.eligibility.is_aca_coverage_family_member
 )
 
 
+def premium_input(tax_unit, name, period):
+    # The selected-plan formulas read enrollment, which reads assigned credit.
+    if has_input_for_period(tax_unit.simulation, name, period):
+        return tax_unit(name, period)
+    return tax_unit.filled_array(-1.0)
+
+
+def priced_month_share(prices, months_outside):
+    return min_(1, months_outside / max_(1, (prices > 0).sum(axis=0)))
+
+
+def distribute_premium(annual, supplied, estimates, months_outside):
+    """Keep entered months fixed and divide the annual balance by relative price."""
+    fixed = supplied >= 0
+    prices = where(fixed, supplied, estimates)
+    if (annual < 0).all():
+        return prices
+    # A reported annual total already excludes months of family Medicaid.
+    paid = priced_month_share(prices, months_outside)
+    balance = max_(0, annual / paid - where(fixed, supplied, 0).sum(axis=0))
+    weights = where(fixed, 0, estimates)
+    weights = where(weights.sum(axis=0) > 0, weights, ~fixed)
+    total = weights.sum(axis=0)
+    allocated = np.divide(
+        weights * balance,
+        total,
+        out=np.zeros_like(prices, dtype=float),
+        where=total > 0,
+    )
+    return where(fixed | (annual < 0), prices, allocated)
+
+
+def marketplace_prices(tax_unit, year, parameters, months):
+    """Return whole-policy and family prices before the Medicaid adjustment."""
+    person = tax_unit.members
+    pays = tax_unit.any(person("pays_aca_premium", year))
+    category = tax_unit("selected_marketplace_plan_category", year)
+    free_silver = (category == category.possible_values.SILVER) & (
+        tax_unit("selected_marketplace_plan_benchmark_ratio", year) == 0
+    )
+    benchmarks = np.stack([tax_unit("aca_ptc_slcsp", month) for month in months])
+    modeled = np.stack(
+        [
+            unconditional_monthly_selected_marketplace_plan_premium(tax_unit, month)
+            for month in months
+        ]
+    )
+    estimates = where(pays & ((modeled > 0) | free_silver), modeled, benchmarks)
+    annual_plan = premium_input(
+        tax_unit, "selected_marketplace_plan_premium_proxy", year
+    )
+    monthly_plan = np.stack(
+        [
+            premium_input(
+                tax_unit, "monthly_selected_marketplace_plan_premium_proxy", month
+            )
+            for month in months
+        ]
+    )
+    months_outside = max_(
+        1,
+        MONTHS_IN_YEAR
+        * tax_unit("marketplace_share_of_year_outside_family_medicaid", year),
+    )
+    plan = distribute_premium(
+        annual_plan, monthly_plan, where(benchmarks > 0, estimates, 0), months_outside
+    )
+    member = in_ptc_coverage_family(person, year)
+    shared = tax_unit.filled_array(False)
+    family_prices = plan
+    if not member.all():
+        enrolled = person("is_aca_marketplace_enrollee", year)
+        shared = tax_unit.any(enrolled & ~member)
+        if shared.any():
+            shares = np.stack(
+                [
+                    coverage_family_share(
+                        tax_unit,
+                        month,
+                        parameters,
+                        member,
+                        enrolled,
+                        monthly_quote=True,
+                    )
+                    for month in months
+                ]
+            )
+            family_prices = plan * where(shared, shares, 1)
+    annual_family = premium_input(tax_unit, "aca_ptc_coverage_family_premium", year)
+    monthly_family = np.stack(
+        [
+            premium_input(tax_unit, "monthly_enrolled_coverage_family_premium", month)
+            for month in months
+        ]
+    )
+    family = distribute_premium(
+        annual_family, monthly_family, family_prices, months_outside
+    )
+    return (
+        plan,
+        family,
+        shared,
+        (annual_plan >= 0) | (monthly_plan >= 0),
+        months_outside,
+    )
+
+
 class aca_ptc_coverage_family_premium_by_month(Variable):
     value_type = float
     entity = TaxUnit
@@ -20,69 +127,22 @@ class aca_ptc_coverage_family_premium_by_month(Variable):
         "https://www.ecfr.gov/current/title-26/section-1.36B-3#p-1.36B-3(d)(1)(i)"
     )
     documentation = (
-        "The enrolled premium for the coverage family. Supply the family's "
-        "premium directly when policies are priced separately. A monthly "
-        "selected-plan premium overrides the monthly part of an annual plan "
-        "quote. An annual premium pays for the months outside reported family "
-        "Medicaid. A supplied aca_ptc_coverage_family_premium above zero is "
-        "the family's premium for the year. "
-        "Allocate a modeled shared policy using the families' benchmarks. "
-        "When the model has no plan price, use the coverage-family benchmark."
+        "Entered monthly family premiums, including zero, take precedence. "
+        "A negative price means missing. Spread each annual balance over "
+        "unquoted months by plan price, using benchmark shares for a shared "
+        "policy. The annual total excludes reported family Medicaid months."
     )
 
     def formula(tax_unit, period, parameters):
-        family_premium = "monthly_enrolled_coverage_family_premium"
-        simulation = tax_unit.simulation
-        supplied = tax_unit.filled_array(-1.0)
-        if has_input_for_period(simulation, family_premium, period):
-            supplied = tax_unit(family_premium, period)
-            if (supplied >= 0).all():
-                return supplied
-
         year = period.this_year
-        share = tax_unit("marketplace_share_of_year_outside_family_medicaid", year)
-        marketplace_months = max_(1, MONTHS_IN_YEAR * share)
-        annual_family_premium = "aca_ptc_coverage_family_premium"
-        if has_input_for_period(simulation, annual_family_premium, year):
-            # Zero can also be a tax unit that left the premium out.
-            annual = tax_unit(annual_family_premium, year)
-            supplied = where(
-                (supplied < 0) & (annual > 0), annual / marketplace_months, supplied
+        # Only annual inputs need prices from other months.
+        annual = any(
+            has_input_for_period(tax_unit.simulation, name, year)
+            for name in (
+                "selected_marketplace_plan_premium_proxy",
+                "aca_ptc_coverage_family_premium",
             )
-        monthly_name = "monthly_selected_marketplace_plan_premium_proxy"
-        annual_name = "selected_marketplace_plan_premium_proxy"
-        monthly = tax_unit.filled_array(-1.0)
-        if has_input_for_period(simulation, monthly_name, period):
-            monthly = tax_unit(monthly_name, period)
-        has_monthly = monthly >= 0
-        if has_input_for_period(simulation, annual_name, year):
-            annual = tax_unit(annual_name, year)
-            has_annual = annual >= 0
-            use_annual = has_annual & ~has_monthly
-            monthly = where(use_annual, annual / marketplace_months, monthly)
-            has_quote = has_monthly | has_annual
-        else:
-            has_quote = has_monthly
-
-        # Pricing feeds effective take-up, so do not ask for enrollment here.
-        person = tax_unit.members
-        if not has_quote.all():
-            pays = tax_unit.any(person("pays_aca_premium", year))
-            modeled = unconditional_monthly_selected_marketplace_plan_premium(
-                tax_unit, period
-            )
-            monthly = where(has_quote, monthly, where(pays, modeled, 0))
-
-        member = in_ptc_coverage_family(person, year)
-        if not member.all():
-            enrolled = person("is_aca_marketplace_enrollee", year)
-            shared = tax_unit.any(enrolled & ~member)
-            if shared.any():
-                share = coverage_family_share(
-                    tax_unit, period, parameters, member, enrolled, monthly_quote=True
-                )
-                monthly = monthly * where(shared, share, 1)
-
-        benchmark = tax_unit("aca_ptc_slcsp", period)
-        proxy = where(has_quote | (monthly > 0), max_(0, monthly), benchmark)
-        return where(supplied >= 0, supplied, proxy)
+        )
+        months = year.get_subperiods(MONTH) if annual else [period]
+        _, family, _, _, _ = marketplace_prices(tax_unit, year, parameters, months)
+        return family[months.index(period)]
