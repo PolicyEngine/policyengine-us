@@ -1,1 +1,0 @@
-Missouri Child Care Subsidy now keeps a September 2025 rate that is higher than the new one for children whose provider is marked as participating continuously since then. This covers the base rate, before any special-needs enhancement, and the protective-services rate.

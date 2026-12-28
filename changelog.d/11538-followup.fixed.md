@@ -1,1 +1,0 @@
-Correct Missouri Supplemental Nursing Care personal needs allowances for 2011–2014 and resource limits from July 2018 through June 2024. Count unemployment pay in the months indicated by a household’s start month and weeks unemployed when a complete receipt schedule is unavailable. Clarify when spouses living apart share the resource limit.

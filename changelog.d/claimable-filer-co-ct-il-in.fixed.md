@@ -1,1 +1,0 @@
-Corrected filer dependency and eligibility rules in Colorado, Connecticut, Illinois, and Indiana, including Colorado’s EITC expansion dates, Illinois’s actual-claim exemption test, and Indiana’s separate-filer spouse exemption. A listed spouse cannot generate a child exemption or school deduction. Indiana keeps the $1,000 spouse allowance for zero, missing or matching AGI.
