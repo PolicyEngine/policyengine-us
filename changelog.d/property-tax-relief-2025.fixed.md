@@ -1,0 +1,3 @@
+Correct Minnesota's 2025 homeowner refund table and one-time increase, add the special homeowner refund with its regular-refund interaction and use the claimant’s and joint spouse’s property values for New York’s real property tax credit. Minnesota uses paid property taxes when the qualified bill is missing.
+
+Round Minnesota's homeowner refund worksheet products to the nearest dollar with half dollars rounded up. Rates use the shortest decimal representing the stored value, exact for published two- and three-decimal rates. Round exact half-percent improvement shares up in its special refund and list the special refund in the program registry.
