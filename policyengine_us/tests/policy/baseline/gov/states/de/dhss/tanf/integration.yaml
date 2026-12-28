@@ -1021,10 +1021,11 @@
         state_code: DE
   output:
     # The child is 17 on January 1. January excludes $500 and pays $270.
-    # On February 1 the student is 18. February counts $500 and pays $0.
+    # On February 1 the student is 18 and no longer a child of the unit (DSSM
+    # 3028.1). The $500 don't count, and without a child February pays $0.
     de_tanf_gross_income:
       2026-01: 0
-      2026-02: 500
+      2026-02: 0
     de_tanf:
       2026-01: 270
       2026-02: 0

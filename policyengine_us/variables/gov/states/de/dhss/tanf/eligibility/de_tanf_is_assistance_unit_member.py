@@ -203,8 +203,9 @@ def calculated_member(person, period, parameters):
     # away than when everybody counts. So everybody counts until an entry
     # settles the open place.
     has_income = has_tanf_income(person, period) & (left_out | may_mislead)
-    # The months of the disregard don't start again in this family either.
-    has_month = person("de_tanf_earned_income_disregard_month", period) > 0
+    # The months of the disregard don't start again in this family either. Month 1
+    # says no more than a blank: everybody with recorded receipt has at least that.
+    has_month = person("de_tanf_earned_income_disregard_month", period) > 1
     everybody_counts = (unit.any(may_mislead) & unit.any(has_income)) | (
         unit.any(is_open) & unit.any(has_month | (grown_child & has_income))
     )
