@@ -229,28 +229,37 @@
   output:
     oh_owf: 2_952
 
-- name: An April applicant gets half a month while an enrolled family keeps the whole month
+- name: An April applicant gets half a month
   period: 2026-04
   input:
     people:
       parent: {age: 35}
       child: {age: 7}
-      other: {age: 32}
-      infant: {age: 1}
     spm_units:
       new:
         members: [parent, child]
         oh_owf_application_date: "2026-04-16"
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    spm_units:
+      new:
+        oh_owf: 260.5
+
+- name: An enrolled family keeps the whole month despite an April 16 application
+  period: 2026-04
+  input:
+    people:
+      other: {age: 32}
+      infant: {age: 1}
+    spm_units:
       ongoing:
         members: [other, infant]
         oh_owf_application_date: "2026-04-16"
         is_tanf_enrolled: true
     households:
-      home: {members: [parent, child], state_code: OH}
       separate: {members: [other, infant], state_code: OH}
   output:
     spm_units:
-      new:
-        oh_owf: 260.5
       ongoing:
         oh_owf: 521
