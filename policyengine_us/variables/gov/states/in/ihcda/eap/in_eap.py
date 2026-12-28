@@ -95,7 +95,7 @@ class in_eap(Variable):
             ),
         )
         income_points = select(
-            [heat_in_rent, low, middle],
+            [heat_in_rent & (not p.benefit.income_in_rent_by_band), low, middle],
             [
                 p.benefit.income.higher_points,
                 p.benefit.income.lower_points,
@@ -111,7 +111,9 @@ class in_eap(Variable):
         dwelling_points = where(separate, reported_points, residence_points)
         # Section 8.4 awards zero dwelling points whenever heat is included in rent.
         dwelling_points = where(heat_in_rent, 0, dwelling_points)
-        fuel_points = where(heat_in_rent, 0, fuel_points)
+        fuel_points = where(
+            heat_in_rent & (not p.benefit.fuel_points_in_rent), 0, fuel_points
+        )
         age = person("age", period)
         # Reuse available benefit-receipt evidence. Doctor certification with a pending
         # SSA claim, vocational rehabilitation and black-lung receipt lack exact inputs.
