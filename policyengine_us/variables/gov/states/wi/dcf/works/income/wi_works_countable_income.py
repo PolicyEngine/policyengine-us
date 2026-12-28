@@ -1,11 +1,6 @@
 from policyengine_us.model_api import *
 
 
-def _reported_income(person, name, period):
-    amount = person.simulation.get_array(name, period)
-    return person.filled_array(0.0) if amount is None else amount
-
-
 class wi_works_countable_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -25,13 +20,19 @@ class wi_works_countable_income(Variable):
     defined_for = StateCode.WI
 
     def formula(spm_unit, period, parameters):
-        # The federal TANF income-source lists start in July 2010.
+        # The federal TANF income-source lists start in July 2010. Before that,
+        # count only entered amounts.
         person = spm_unit.members
-        earnings = _reported_income(person, "tanf_gross_earned_income", period)
-        unearned = _reported_income(person, "tanf_gross_unearned_income", period)
-        return spm_unit.sum(
-            earnings + unearned - person("child_support_received", period)
-        )
+        income = person.filled_array(0.0)
+        if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
+            income = income + person("tanf_gross_earned_income", period)
+        if has_input_for_period(
+            person.simulation, "tanf_gross_unearned_income", period
+        ):
+            # The unearned total includes child support, which doesn't count.
+            unearned = person("tanf_gross_unearned_income", period)
+            income = income + unearned - person("child_support_received", period)
+        return spm_unit.sum(income)
 
     def formula_2010_07_01(spm_unit, period, parameters):
         person = spm_unit.members
