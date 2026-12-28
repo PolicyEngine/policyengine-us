@@ -62,13 +62,16 @@ Alaska tests the status a person holds during the qualifying year and on the
 application date (15 AAC 23.154(e)), and under 15 AAC 23.154(c) an alien's
 qualifying year starts on January 1 after the person gains the status.
 For dividends before 2026, PolicyEngine reads the dividend-year status.
-Beginning in 2026, the qualifying year is the previous calendar year. Supply
-that year's `state_code_str`, `state_code`, `state_name`, or `state_fips` for
+From the 2026 dividend on, the model reads the year before the dividend, the qualifying year.
+Supply that year's `state_code_str`, `state_code`, `state_name`, or `state_fips` for
 each household and `immigration_status` or `immigration_status_str` for each
 person. If a row omits a history input, its dividend-year check applies.
-For example, supplying Washington residence in 2025 denies both 2026 payments
-even if the applicant lives in Alaska in 2026. Annual immigration status cannot
-establish the exact grant date. Use the take-up input when the grant date makes
+Enter the state of residence for that year. Washington residence in 2025
+means no 2026 payment, even for someone who now lives in Alaska. An Alaskan
+away only for an allowable absence under AS 43.23.008, such as military
+service or full-time study, enters Alaska for 2025. An otherwise eligible
+applicant then receives \$1,000 plus \$200, or \$1,200 instead of \$0.
+Annual immigration status cannot establish the exact grant date. Use the take-up input when the grant date makes
 the applicant ineligible.
 
 `takes_up_ak_permanent_fund_dividend_if_eligible` covers the statute's other
@@ -91,13 +94,25 @@ that dividend. Beginning in 2026, supply `birth_year` to apply the cutoff.
 For a 2026 dividend, a birth year of 2026 denies both payments.
 
 Supply `parent_1_id` or `parent_2_id` and matching `person_id` values to link a
-child to parents in the household. If a child was born in the qualifying year
-and has supplied parent links, either linked parent can satisfy the parent
-eligibility check. For a minor adopted by an eligible linked parent in either
-of the two years before the dividend year, supply `adopted_this_year` for the
-year of adoption. The model uses the adoption and status inputs to apply the
-immigration timing exception for foreign-born adoptees and still checks the
-child's dividend-year status. [15 AAC 23.154(f), printed p. 56](https://pfd.alaska.gov/docs/permanentfunddividendlibraries/statutes-and-regulations/2023-statutes-and-regulations.pdf?sfvrsn=70043cac_1#page=62)
+child to parents in the household. Count each distinct nonzero ID once.
+For a child born in the qualifying year, no ID or an ID that matches nobody
+in the home leaves the child's own result unchanged. This includes a parent
+living elsewhere, even if that parent appears in another household in the
+same calculation. With two linked parents, one must qualify. One linked
+parent who fails the tests rules out the baby only if nobody else aged 18
+or older in the home qualifies independently. Another qualifying adult
+could be the parent whose ID was omitted.
+
+### Foreign-born adoptees
+
+Enter `adopted_this_year` as true for the year of adoption. The immigration
+timing exception has no two-year limit. The model checks the dividend year
+and the preceding 18 years, regardless of current age. It applies the same
+parent rules as for a qualifying-year birth. When the exception applies,
+the prior year's status cannot disqualify the adoptee, who must still have
+an eligible status in the dividend year. [15 AAC 23.154(f), printed p. 56](https://pfd.alaska.gov/docs/permanentfunddividendlibraries/statutes-and-regulations/2023-statutes-and-regulations.pdf?sfvrsn=70043cac_1#page=62)
+
+### Birth years in survey data
 
 PolicyEngine cannot identify a child born during the dividend year from `age`,
 because a child aged 0 may have a birth date in either calendar year. Populace
