@@ -1,0 +1,1 @@
+Apply DART's local fare increase and veterans discount from March 1, 2025. Count positive CEAP benefits and honor entered eligibility before the veterans discount. A veteran who qualifies through CEAP saves $576 in 2024 and $726 in 2025. Preserve the prior fare estimates before August 2018.
