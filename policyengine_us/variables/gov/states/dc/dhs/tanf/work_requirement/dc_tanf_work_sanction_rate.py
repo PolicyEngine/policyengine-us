@@ -28,16 +28,26 @@ class dc_tanf_work_sanction_rate(Variable):
         # the model once had from October 2026 hid a part of it. So a home keeps that
         # date if the entries leave this open and everybody is in the unit, among them
         # somebody on SSI. The same goes for a grown child who is too young to be a
-        # parent of the youngest child.
+        # parent of the youngest child. Countable income of that adult already takes off
+        # what the model adds for them, so with such income the later date stays.
         person = spm_unit.members
         member = person("dc_tanf_is_assistance_unit_member", period)
         gac_child = person("dc_gac_eligible_child", period)
         everybody_in = ~spm_unit.any(~member & ~gac_child)
         receives_ssi = dc_tanf_receives_ssi(person, period)
         child = person("dc_pap_eligible_child", period)
+        income = add(
+            person,
+            period,
+            [
+                "dc_tanf_earned_income_after_disregard_person",
+                "dc_tanf_gross_unearned_income",
+            ],
+        )
         other_adult = (
             person("dc_tanf_is_possible_relative", period)
             & ~receives_ssi
+            & (income <= 0)
             & person("is_tax_unit_head_or_spouse", period)
             & ~person.tax_unit.any(child)
         )

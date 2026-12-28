@@ -1792,3 +1792,98 @@
     # limit is $4,750 from October 2026: 1,970 + 2,780 meets it, and one cent more doesn't. In
     # the last home $4,960 is entered for all, and the parent lists 1,970 of it.
     dc_tanf: [754.82, 737.25, 754.82, 737.25, 754.82, 754.82]
+
+- name: Case 47, a grown child with an own tax return, with and without countable income in October 2026.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2026: 40}}
+      other_parent_1: {age: {2026: 41}}
+      child_1: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      grown_child_1: {age: {2026: 20}, veterans_benefits: {2026: 2_160}}
+      parent_2: {age: {2026: 40}}
+      other_parent_2: {age: {2026: 41}}
+      child_2: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      grown_child_2: {age: {2026: 20}}
+      parent_3: {age: {2026: 40}}
+      other_parent_3: {age: {2026: 41}}
+      child_3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      grown_child_3: {age: {2026: 20}, employment_income: {2026: 1_920}}
+      parent_4: {age: {2026: 40}}
+      other_parent_4: {age: {2026: 41}}
+      child_4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      grown_child_4: {age: {2026: 20}, employment_income: {2026: 4_800}}
+      parent_5: {age: {2026: 40}}
+      parent_on_ssi_5: {age: {2026: 41}, ssi: {2026: 9_600}}
+      child_5: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      grown_child_5: {age: {2026: 20}, veterans_benefits: {2026: 2_160}}
+      parent_6: {age: {2026: 40}}
+      parent_on_ssi_6: {age: {2026: 41}, ssi: {2026: 9_600}}
+      child_6: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      grown_child_6: {age: {2026: 20}}
+    spm_units:
+      unit: {members: [parent_1, other_parent_1, child_1, grown_child_1], is_tanf_enrolled: {2026-10: true}}
+      unit_2: {members: [parent_2, other_parent_2, child_2, grown_child_2], is_tanf_enrolled: {2026-10: true}}
+      unit_3: {members: [parent_3, other_parent_3, child_3, grown_child_3], is_tanf_enrolled: {2026-10: true}}
+      unit_4: {members: [parent_4, other_parent_4, child_4, grown_child_4], is_tanf_enrolled: {2026-10: true}}
+      unit_5: {members: [parent_5, parent_on_ssi_5, child_5, grown_child_5], is_tanf_enrolled: {2026-10: true}}
+      unit_6: {members: [parent_6, parent_on_ssi_6, child_6, grown_child_6], is_tanf_enrolled: {2026-10: true}}
+    tax_units:
+      tax_unit: {members: [parent_1, other_parent_1, child_1]}
+      tax_unit_2: {members: [grown_child_1]}
+      tax_unit_3: {members: [parent_2, other_parent_2, child_2]}
+      tax_unit_4: {members: [grown_child_2]}
+      tax_unit_5: {members: [parent_3, other_parent_3, child_3]}
+      tax_unit_6: {members: [grown_child_3]}
+      tax_unit_7: {members: [parent_4, other_parent_4, child_4]}
+      tax_unit_8: {members: [grown_child_4]}
+      tax_unit_9: {members: [parent_5, parent_on_ssi_5, child_5]}
+      tax_unit_10: {members: [grown_child_5]}
+      tax_unit_11: {members: [parent_6, parent_on_ssi_6, child_6]}
+      tax_unit_12: {members: [grown_child_6]}
+    households:
+      home: {members: [parent_1, other_parent_1, child_1, grown_child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, other_parent_2, child_2, grown_child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, other_parent_3, child_3, grown_child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, other_parent_4, child_4, grown_child_4], state_code: {2026: DC}}
+      home_5: {members: [parent_5, parent_on_ssi_5, child_5, grown_child_5], state_code: {2026: DC}}
+      home_6: {members: [parent_6, parent_on_ssi_6, child_6, grown_child_6], state_code: {2026: DC}}
+  output:
+    # By law a grown child is not in the unit, and nobody works: 803 * 0.94 = $754.82. The model counts
+    # that child. $180 of benefits a month take off what it adds, (983 - 180) * 0.94, so the cut stays at
+    # 6%. Without countable income the model keeps its earlier date for the 25%: 983 * 0.75 = $737.25.
+    # Wages of $160 a month do not count. Of $400 a month (400 - 160) / 3 = $80 count: (983 - 80) * 0.94
+    # = $848.82, which is $94 too much. In the last two homes the parent on SSI stays in the unit, and by
+    # law it is 629 * 0.94 = $591.26. With $180 of benefits the cut stays at 6% too: (983 - 180) * 0.94 =
+    # $754.82. Without income it is 983 * 0.75 = $737.25.
+    dc_tanf: [754.82, 737.25, 737.25, 848.82, 754.82, 737.25]
+
+- name: Case 48, the same couple for the whole of 2027, with and without benefits of the grown child.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2027: 40}}
+      other_parent_1: {age: {2027: 41}}
+      child_1: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      grown_child_1: {age: {2027: 20}, veterans_benefits: {2027: 2_160}}
+      parent_2: {age: {2027: 40}}
+      other_parent_2: {age: {2027: 41}}
+      child_2: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      grown_child_2: {age: {2027: 20}}
+    spm_units:
+      unit: {members: [parent_1, other_parent_1, child_1, grown_child_1], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+      unit_2: {members: [parent_2, other_parent_2, child_2, grown_child_2], is_tanf_enrolled: {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true, 2027-10: true, 2027-11: true, 2027-12: true}}
+    tax_units:
+      tax_unit: {members: [parent_1, other_parent_1, child_1]}
+      tax_unit_2: {members: [grown_child_1]}
+      tax_unit_3: {members: [parent_2, other_parent_2, child_2]}
+      tax_unit_4: {members: [grown_child_2]}
+    households:
+      home: {members: [parent_1, other_parent_1, child_1, grown_child_1], state_code: {2027: DC}}
+      home_2: {members: [parent_2, other_parent_2, child_2, grown_child_2], state_code: {2027: DC}}
+  output:
+    # With the benefits it is the lawful amount: 803 * 0.94 * 9 + 803 * 0.75 * 3 = $8,600.13.
+    # Without them 983 * 0.75 * 12 = $8,847, which is $246.87 too much.
+    dc_tanf: [8_600.13, 8_847]
