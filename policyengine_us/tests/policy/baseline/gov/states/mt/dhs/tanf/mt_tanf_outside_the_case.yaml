@@ -1322,3 +1322,184 @@
   output:
     # $986.02 / 2 = $493.01. Above $493, so no grant.
     mt_tanf: 0
+
+- name: Care of 199.99 entered for the child with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2399.88}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1,100 - $200) x 75% = $675. $575 - ($675 - $199.99) = $99.99 after the cap.
+    mt_tanf: 99.99
+
+- name: Care of 200 entered for the child with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1,100 - $200) x 75% = $675. $575 - ($675 - $200) = $100 after the cap.
+    mt_tanf: 100
+
+- name: Care of 200.01 entered for the child with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400.12}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1,100 - $200) x 75% = $675. $575 - ($675 - $200) = $100 after the cap.
+    mt_tanf: 100
+
+- name: Wages of 1123.99 with child care and the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13487.88, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1123.99 - $200) x 75% - $200 = $492.9925. $575 - $492.9925 = $82.0075.
+    mt_tanf: 82.0075
+
+- name: Wages of 1124 with child care and the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13488, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1124 - $200) x 75% - $200 = $493. $575 - $493 = $82.
+    mt_tanf: 82
+
+- name: Wages of 1124.01 with child care and the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13488.12, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1124.01 - $200) x 75% - $200 = $493.0075. Above $493, so no grant.
+    mt_tanf: 0
+
+- name: Care of 200 recorded for mother with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15, care_expenses: 2400}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # No eligible bill. ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Care of 200 recorded for brother with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true, care_expenses: 2400}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # No eligible bill. ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Care of 200 recorded for foster with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+      foster: {age: 7, is_tax_unit_dependent: true, parent_1_id: 902, parent_2_id: 903, is_in_foster_care: true, care_expenses: 2400}
+    tax_units:
+      family: {members: [mother, child, brother, foster]}
+    spm_units:
+      home: {members: [mother, child, brother, foster]}
+    households:
+      home: {members: [mother, child, brother, foster], state_code: MT}
+  output:
+    # No eligible bill. ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Two care entries share one child limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother], childcare_expenses: 2400}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # $200 + $200 capped at $200. $575 - ($675 - $200) = $100.
+    mt_tanf: 100

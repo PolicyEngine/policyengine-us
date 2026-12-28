@@ -215,15 +215,15 @@ def dependent_care(spm_unit, period, parameters, outside):
     if excluded.any():
         placed, _ = _placed_elsewhere(person, period)
         excluded = excluded & placed
-    adult_cost = spm_unit.sum(~excluded * person("care_expenses", period))
+    foster = child & person("is_in_foster_care", period)
     # A bill on the payer cannot be for an included adult if all are outside.
     all_out = spm_unit.any(excluded) & ~spm_unit.any(adult & ~excluded)
-    adult_cost = where(all_out, 0, adult_cost)
+    recipient = where(spm_unit.project(all_out), child & ~foster, ~excluded)
+    adult_cost = spm_unit.sum(recipient * person("care_expenses", period))
     child_cost = spm_unit("childcare_expenses", period)
     # Candidate: us-mt:tanf-care-costs-of-a-child-outside-the-case
     # A household total can be split evenly by the model. Only individual
     # bills identify a foster child's share of what the family actually paid.
-    foster = child & person("is_in_foster_care", period)
     if foster.any() and not has_input_for_period(
         spm_unit.simulation, "childcare_expenses", year
     ):
