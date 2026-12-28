@@ -323,3 +323,76 @@
     # The model's $344 is the amount for the child. $344 - $209 = $135. $80 - $67.50 = $12.50.
     # $135 - $12.50 = $122.50; $298 - $37 = $261.
     snap: 261
+
+- name: Nebraska counts two thirds of the rent of a parent with Temporary Protected Status, because the model's TANF leaves this parent out.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 15_600
+      person2:
+        age: 34
+        employment_income: 12_000
+        employment_income_before_lsr: 12_000
+        immigration_status: CITIZEN
+      person3:
+        age: 5
+    # The TANF isn't entered, so the model calculates it.
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NE
+  output:
+    # $1,300 x 2/3.
+    snap_counted_housing_cost: 866.67
+    # The TANF for the other two is $897 less half of the wages, $397.
+    # $1,000 - $200 + $397 - $209 = $988. $866.67 - $494 = $372.67.
+    # $988 - $372.67 = $615.33, rounded to $615; $546 - $185 = $361. An even split of the
+    # rent would give $448.
+    snap: 361
+
+- name: South Dakota counts two thirds of the rent of a parent with Temporary Protected Status, because the model's TANF leaves this parent out.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        person_id: 1
+        rent: 6_000
+      person2:
+        age: 34
+        employment_income: 6_000
+        employment_income_before_lsr: 6_000
+        immigration_status: CITIZEN
+        person_id: 2
+      # Without both ids, the model's TANF counts everybody.
+      person3:
+        age: 5
+        parent_1_id: 1
+        parent_2_id: 2
+        person_id: 3
+    # The TANF isn't entered, so the model calculates it.
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: SD
+  output:
+    # $500 x 2/3.
+    snap_counted_housing_cost: 333.33
+    # $328 of the wages count for TANF, ($500 - $90) x 80%. The standard for the other
+    # two is $389 until June and $414 from July, so their TANF is $73.50 a month on
+    # average in 2026. $500 - $100 + $73.50 - $209 = $264.50. $333.33 - $132.25 = $201.08.
+    # $264.50 - $201.08 = $63.42, rounded to $63; $546 - $19 = $527. An even split of the
+    # rent would give $546.
+    snap: 527
