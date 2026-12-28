@@ -1,3 +1,21 @@
+## [2.288.1] - 2026-12-28
+
+### Fixed
+
+- Illinois TANF now uses parent links to leave grown siblings out of the filing unit and count an excluded spouse’s own ineligible minor children in the initial employment deduction.
+- Wisconsin Works now tests co-resident spouses and co-parents across SPM units for a single grant, recognizes children with missing parent links, and uses the reported participant’s hours. Reported state SSI payments and marriage now affect eligibility, and weekly hours can be calculated before September 1997.
+- Nebraska families can keep the refundable child tax credit when the Child Care Subsidy covers the full bill. The subsidy now combines annual income before applying monthly limits and includes a minor parent’s spouse and the parents’ other children. A verified pregnancy in the minor parent’s family no longer raises the limit when only the other family has a covered bill.
+- Lower Delaware combined separate income tax for one-child couples when sharing property tax within each spouse’s limit reduces tax after credits.
+- New York now counts pension payments received before age 59½ only in the year entered. With $20,000 in annual pension income and $10,000 of early payments entered only for 2024, the 2025 exclusion rises from $8,163.11 to $20,000. Early payments now reduce only the recipient’s own income when a beneficiary share is entered. For a survivor with a full share, $16,000 inherited and $11,000 entered as early payments, the 2025 exclusion rises from $5,000 to $16,000 and state income tax falls from $75 to $0.
+- Use individual child care charges to limit qualifying expenses, allocate unsubsidized bills between tax returns, and calculate New York State and City care credits when the charges account for the bill.
+  A charge entered on a parent who pays still counts as the family's bill.
+- Apply New York’s 250% poverty guideline limit for annual Basic Health eligibility in 2024. Count dependents only with the family that claims them, preserve cents in their income, and limit deductible business losses.
+- Florida Temporary Cash Assistance now divides annual net rent left after monthly tenant reports among the unreported months, avoiding double counting and preserving explicit zero reports.
+- Counted the oldest child for the teen parent factor of Illinois's early childhood programs when the child's parent ids name only the absent parent, if the entries allow it. An adult entered as not a parent, and a child less than 12 years younger, no longer lead to an estimated first birth.
+- Added an optional input for the trade of a tipped worker's employer, so that the federal deduction for tips leaves out tips from a specified service employer and still counts those from the worker's own business.
+- Add the 2027 Social Security Substantial Gainful Activity (SGA) monthly limits of $1,770 for non-blind individuals and $2,950 for blind individuals effective January 1, 2027.
+
+
 ## [2.288.0] - 2026-12-28
 
 ### Added
