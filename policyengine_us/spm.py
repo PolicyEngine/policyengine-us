@@ -786,13 +786,26 @@ class SharedParameterPolicy:
         return self.__dict__.get("detaching_shared_parameters", False)
 
     def detach_parameters(self):
-        """Take a private copy of the shared tree; report whether one was made."""
+        """Take a private copy of the shared tree; report whether one was made.
+
+        While a reform is applied, also count what is written in this system's
+        own tree from now on as a reform's (core's ``record_reform_writes``).
+        Core marks the tree in the ``parameters`` attribute of a system, and
+        this class keeps its tree elsewhere. Core has started to apply the
+        reform by the time the reform reads the tree, and nothing is written
+        yet. So a tree that other systems read is never marked, and a reform
+        that changes only variables copies and marks nothing.
+        """
         tree = self.__dict__["shared_parameters"]
-        if tree is None or not tree_is_shared(tree):
+        applying_a_reform = self.detaching_shared_parameters
+        if tree is None:
+            return False
+        if not tree_is_shared(tree):
+            if applying_a_reform:
+                self.record_reform_writes(tree)
             return False
         # Clear the barrier first: cloning reads the tree through core, and
         # that read must not re-enter this method.
-        applying_a_reform = self.detaching_shared_parameters
         self.__dict__["detaching_shared_parameters"] = False
         private = unmark_tree_shared(tree.clone())
         self.__dict__["shared_parameters"] = private
@@ -804,30 +817,13 @@ class SharedParameterPolicy:
         self._parameters_at_instant_cache = {}
         return True
 
-    def _record_reform_writes_in_own_tree(self):
-        """Count what is written in this system's own tree from now on as a
-        reform's (core's ``record_reform_writes``).
-
-        Core marks the tree in the ``parameters`` attribute of a system, and
-        this class keeps its tree elsewhere. A tree that other systems read too
-        is left as it is: the reform writes to a private copy, which
-        ``detach_parameters`` marks when it makes one. So a reform that changes
-        only variables copies nothing here.
-        """
-        tree = self.__dict__.get("shared_parameters")
-        if tree is not None and not tree_is_shared(tree):
-            self.record_reform_writes(tree)
-
     @contextmanager
     def detaching_parameters(self):
         """Arm the copy-on-write barrier for the duration of a reform."""
         previous = self.__dict__.get("detaching_shared_parameters", False)
         self.__dict__["detaching_shared_parameters"] = True
         try:
-            self._record_reform_writes_in_own_tree()
             yield
-            # A reform can put another tree in place.
-            self._record_reform_writes_in_own_tree()
         finally:
             self.__dict__["detaching_shared_parameters"] = previous
 
