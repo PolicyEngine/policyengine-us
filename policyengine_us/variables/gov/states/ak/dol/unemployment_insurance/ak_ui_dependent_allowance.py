@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_dependent_allowance import parent_id_links
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
     reads_2026_amounts,
 )
@@ -6,13 +10,24 @@ from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_we
 
 def dependent_count(person, period, p):
     tax_unit = person.tax_unit
-    ages = tax_unit.members("age", period.this_year)
-    dependents = tax_unit.members("is_tax_unit_dependent", period) & (
-        ages < p.child_age_limit
+    child = person("age", period.this_year) < p.child_age_limit
+    filer = person("is_tax_unit_head_or_spouse", period)
+    first, second = co_resident_parent_indices(person, period)
+    at_home = (first >= 0) | (second >= 0)
+    _, other_parents = parent_id_links(person, period, count_open_links=True)
+    on_return = (
+        child & person("is_tax_unit_dependent", period) & ~(at_home & other_parents)
     )
-    count = tax_unit.sum(dependents)
-    # Each parent the children live with may claim them on their own claim.
-    claimant_count = where(person("is_tax_unit_head_or_spouse", period), count, 0)
+    claimant_count = where(filer, tax_unit.sum(on_return), 0)
+
+    # Add each linked child only to parents who did not count them above.
+    unit = tax_unit.reference_entity.members_entity_id
+    for parent in (first, second):
+        counted = on_return & filer[parent] & (unit == unit[parent])
+        extra = child & (parent >= 0) & ~counted
+        claimant_count = claimant_count + np.bincount(
+            parent[extra], minlength=person.count
+        )
     return min_(claimant_count, p.max_dependents)
 
 
