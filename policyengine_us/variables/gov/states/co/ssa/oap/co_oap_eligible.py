@@ -29,9 +29,7 @@ class co_oap_eligible(Variable):
         p = parameters(period).gov.states.co.ssa.oap
         asset_limit = where(married, p.resources.couple, p.resources.single)
         # Section 3.520.71(A)(1) requires resources below the limit.
-        below_asset_limit = where(
-            married | couple_separated, assets < asset_limit, assets <= asset_limit
-        )
+        below_asset_limit = assets < asset_limit
         age = person("age", period)
         in_age_range = p.age_range.calc(age)
         return below_asset_limit & in_age_range

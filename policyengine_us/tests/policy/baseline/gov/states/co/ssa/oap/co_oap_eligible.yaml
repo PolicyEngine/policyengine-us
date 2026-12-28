@@ -28,7 +28,7 @@
   output:
     co_oap_eligible: false
 
-- name: Eligible single
+- name: A single client at the $2,000 limit fails
   period: 2023
   input:
     age: 60
@@ -36,7 +36,7 @@
     ssi_claim_is_joint: false
     state_code: CO
   output:
-    co_oap_eligible: true
+    co_oap_eligible: false
 
 - name: A couple at the $3,000 limit fails
   period: 2023
@@ -49,7 +49,7 @@
     co_oap_eligible: false
 
 # 1,157.81 + 285.17 + 557.02 = 2,000.00, at the single limit.
-- name: Three accounts that total exactly the resource limit pass
+- name: Three accounts that total exactly the resource limit fail
   period: 2025
   input:
     age: 70
@@ -60,7 +60,7 @@
     bond_assets: 557.02
     state_code: CO
   output:
-    co_oap_eligible: true
+    co_oap_eligible: false
 
 # 1,157.81 + 285.17 + 557.03 = 2,000.01, a cent over the limit.
 - name: Three accounts a cent over the resource limit fail
@@ -244,3 +244,13 @@
   output:
     co_oap_eligible: [false, false]
     co_oap: [0, 0]
+
+- name: A single client a cent below the $2,000 limit passes
+  period: 2023
+  input:
+    age: 60
+    ssi_countable_resources: 1_999.99
+    ssi_claim_is_joint: false
+    state_code: CO
+  output:
+    co_oap_eligible: true

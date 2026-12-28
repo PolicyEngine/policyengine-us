@@ -4,7 +4,7 @@
 # Benefit = 1,032/month grant standard (§3.530(A)) minus OAP countable income,
 # annualized. From 2026, positive grants below $189/month are raised to that
 # floor (§3.530(C)).
-- name: co_oap_age_60_resources_at_2000_limit_full_grant (co)
+- name: co_oap_age_60_resources_at_2000_limit_no_grant (co)
   period: 2026
   absolute_error_margin: 0.1
   input:
@@ -21,7 +21,8 @@
         rent: 0
         was_in_foster_care: false
         is_full_time_student: false
-        # Exactly at the single resource limit (<= 2,000 passes).
+        # Exactly at the single resource limit. Section 3.520.71(A)(1) requires
+        # resources below it.
         ssi_countable_resources: 2_000
         co_care_worker_credit_eligible_care_worker: false
     households:
@@ -56,9 +57,9 @@
       head:
         co_family_affordability_credit: 0.0
         co_state_supplement: 0.0
-        # Age 60 (below SSI aged threshold 65, not disabled -> no SSI) and no
-        # income -> full grant standard: 1,032 x 12 = 12,384.
-        co_oap: 12_384.0
+        # Resources at the limit -> no grant. A cent less would give the full
+        # grant standard: 1,032 x 12 = 12,384.
+        co_oap: 0.0
 # OAP counts earnings under 9 CCR 2503-5 §3.533 even for non-SSI-eligible
 # people (e.g. ages 60-64, non-disabled). From 2026, positive grants below
 # $189/month are raised to that floor (§3.530(C)).
