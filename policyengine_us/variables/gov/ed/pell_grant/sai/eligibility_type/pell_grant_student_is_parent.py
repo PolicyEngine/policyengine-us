@@ -1,8 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
-from policyengine_us.variables.gov.ed.pell_grant.sai.eligibility_type._external_claim import (
-    children_claimed_elsewhere,
-)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
     tax_unit_parent_indices,
@@ -42,13 +38,8 @@ class pell_grant_student_is_parent(Variable):
     documentation = """
     A filer counts as a parent through is_parent, a parent link on the
     return, or a younger dependent whose relationship permits parenthood.
-    A head of household without dependents in either year can also qualify
-    through a younger child at home claimed from another home, unless the
-    records show siblings or rule out the filer as a parent.
     If your child lives elsewhere on someone else's return, enter is_parent
     as true. At $45,000 in 2026 this can give the $740 minimum instead of $0.
-    In a run with several homes enter is_parent for everyone, since once
-    entered a blank counts as false.
     """
     reference = (
         "https://uscode.house.gov/us/usc/t20/s1070a/#a-2-D",
@@ -78,34 +69,4 @@ class pell_grant_student_is_parent(Variable):
         older_filer_age = person.tax_unit.max(where(dependent, -np.inf, age))
         presumed_child = unresolved & (age < older_filer_age)
 
-        def parent_by_status(year):
-            # IRC 2(b)(1)(A)(i) disregards section 152(e). With no dependent
-            # on either return, a child claimed elsewhere can explain the status.
-            status = person.tax_unit("filing_status", year)
-            head = status == status.possible_values.HEAD_OF_HOUSEHOLD
-            eligible = (
-                head
-                & ~person.tax_unit.any(dependent)
-                & ~person.tax_unit.any(person("is_tax_unit_dependent", year))
-            )
-            if not np.any(eligible):
-                return eligible
-            _, candidates, _ = children_claimed_elsewhere(
-                person, period, year, parameters
-            )
-            first = person("parent_1_id", period)
-            second = person("parent_2_id", period)
-            match = np.zeros(person.count, dtype=bool)
-            for member in group_member_indices(person.household):
-                parent = where(first[member] != 0, first[member], second[member])
-                sibling = (parent != 0) & ((parent == first) | (parent == second))
-                match |= (
-                    (member >= 0) & candidates[member] & (age[member] < age) & ~sibling
-                )
-            return eligible & match
-
-        return ~dependent & (
-            recorded_parent
-            | person.tax_unit.any(presumed_child)
-            | from_income_year(person, period, parent_by_status)
-        )
+        return ~dependent & (recorded_parent | person.tax_unit.any(presumed_child))
