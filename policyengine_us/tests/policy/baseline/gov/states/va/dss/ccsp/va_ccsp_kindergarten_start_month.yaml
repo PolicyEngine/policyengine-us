@@ -147,3 +147,49 @@
     va_ccsp_income_eligible:
       2022-06: true
       2022-07: false
+
+- name: Ages, wages, county and bill alone give the same result as explicit defaults.
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income: 46_000
+      child:
+        age: 5
+      other_adult:
+        age: 35
+        employment_income: 46_000
+        va_ccsp_family_role: NOT_STATED
+        va_ccsp_kindergarten_start_month: 0
+        is_grandparent_raising_grandchild: false
+      other_child:
+        age: 5
+        va_ccsp_family_role: NOT_STATED
+        va_ccsp_kindergarten_start_month: 0
+        is_grandparent_raising_grandchild: false
+    tax_units:
+      first:
+        members: [adult, child]
+      second:
+        members: [other_adult, other_child]
+    spm_units:
+      first:
+        members: [adult, child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      second:
+        members: [other_adult, other_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+    households:
+      first:
+        members: [adult, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      second:
+        members: [other_adult, other_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    va_ccsp_income_eligible:
+      2024-01: [false, false]
+    va_ccsp: [0, 0]
