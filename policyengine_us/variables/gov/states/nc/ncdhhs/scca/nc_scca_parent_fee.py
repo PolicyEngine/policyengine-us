@@ -24,5 +24,6 @@ class nc_scca_parent_fee(Variable):
             spm_unit("nc_scca_countable_income", period),
         )
         fee = np.round(max_(monthly_income, 0) * p.parent_fee_rate.value)
+        # The waiver covers the referred child's care. A sibling's care bears the fee.
         waive_fee = spm_unit.any(fee_waived) & ~spm_unit.any(covered & ~fee_waived)
         return where(waive_fee, 0, fee).astype(int)
