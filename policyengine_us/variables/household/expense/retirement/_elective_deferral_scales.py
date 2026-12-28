@@ -1,13 +1,22 @@
+import numpy as np
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
     supplied_amount,
 )
 
 
+def reaches_regular_limit(traditional, roth, regular_limit):
+    """Whether 403(b) deferrals, each in whole cents, reach the regular limit."""
+    cents = np.rint(traditional.astype(np.float64) * 100)
+    cents = cents + np.rint(roth.astype(np.float64) * 100)
+    return cents >= np.rint(regular_limit * 100)
+
+
 def elective_deferral_scales(
     person, period, parameters, allowance, *, use_actual=False
 ):
-    """Calculate the shared, pretax and Roth scales and resulting 403(b) deferrals."""
+    """Calculate the shared, pretax and Roth scales."""
     t401 = max_(person("traditional_401k_contributions_desired", period), 0)
     t403 = max_(person("traditional_403b_contributions_desired", period), 0)
     r401 = max_(person("roth_401k_contributions_desired", period), 0)
@@ -35,7 +44,7 @@ def elective_deferral_scales(
         ),
     )
 
-    # The trial must calculate pretax amounts locally to avoid a cycle.
+    # The shared and pretax scales can't read the final amounts, which depend on them.
     # The final Roth calculation respects supplied actual contributions.
     if use_actual:
         pretax = person("traditional_elective_deferral_contribution_scale", period)
@@ -52,4 +61,4 @@ def elective_deferral_scales(
     roth_401_scale = where(r401 > 0, room_401 / where(r401 > 0, r401, 1), 1)
     restored = min_(min_(roth_scale, roth_401_scale), 1)
     roth = where(pretax < shared, restored, shared)
-    return shared, pretax, roth, traditional_403 + r403 * roth
+    return shared, pretax, roth
