@@ -514,6 +514,12 @@ NO_RAILROAD_INCOME = {
     _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
     _STATES + "ia/dhs/fip/income/unearned.yaml": IA_FIP,
+    _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
+        "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
+        "only the Social Security-equivalent share of tier 1, which has no input "
+        "on main. The formula divides medicaid_magi_person's Social Security "
+        "between spouses, so it has that variable's gap in FEDERAL_GAPS."
+    ),
     _STATES + "in/fssa/ccdf/income/sources.yaml": UNRESOLVED,
     _STATES + "ma/dta/tcap/gross_income/unearned.yaml": SSI_RECEIPT,
     _STATES + "me/dhhs/tanf/income/sources/unearned.yaml": ME_TANF,
@@ -583,6 +589,7 @@ NO_RAILROAD_INCOME = {
     # Reads the disability benefit only to infer retirement due to disability.
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
     "wa_pte_reported_tier.py": SIGNAL,
+    _STATE_CODE + "wi/dcf/works/wi_works_receives_ssdi.py": SIGNAL,
     _STATE_CODE + "wi/dhs/ssp/wi_ssp_countable_for_hud.py": SIGNAL,
     # WHEAP Manual 3.2.2.4 counts a non-citizen who receives FoodShare or "any
     # form of monthly Social Security income" as an eligible household member.
@@ -825,6 +832,7 @@ FEDERAL_GAPS = {
     "filer_tax_exempt_social_security": "Filer tax-exempt Social Security: IL SCRETD",
     "adjusted_gross_income": "AGI: CA CVRP normal rebate, IL SCRETD, WA exemption income",
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
+    "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
     # Under IRC 36B(d)(2)(B)(iii), taxpayers add their untaxed Social Security
@@ -833,10 +841,16 @@ FEDERAL_GAPS = {
     # PolicyEngine/policyengine-us#10696 adds the taxable amounts to AGI and the
     # untaxed Social Security-equivalent amount to the MAGI additions list.
     "medicaid_magi": "MAGI: Colorado CHP+, Healthy Michigan, Montana HELP",
+    "medicaid_magi_person": "Person MAGI: IL FPP",
+    "dependent_tax_exempt_social_security": "Dependent's untaxed benefits: IL FPP",
+    # IL FPP reads the list to see which additions medicaid_magi_person divides.
+    "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",
     # CA CCHIP and RI postpartum coverage also reach medicaid_income_level
     # through medicaid_income_eligible, a helper in its module.
     "medicaid_income_level": "MAGI ratio: AR, CO, IL, OR and WA programs",
+    # The amount that medicaid_income_level divides by the poverty guideline.
+    "medicaid_household_income": "MAGI amount: Covered Connecticut",
     # 42 CFR 457.315(a) gives CHIP the same household income, over the poverty
     # guideline for CHIP's household size.
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
