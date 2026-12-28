@@ -1,0 +1,72 @@
+# N.J.S.A. 54A:2-1(a) gives joint, head of household and surviving spouse
+# filers one schedule. For taxable years beginning on or after January 1, 2020,
+# (a)(7) sets tax at:
+#   over $50,000 but not over $70,000: $805.00 plus 2.450% of the excess over $50,000
+#   over $70,000 but not over $80,000: $1,295.50 plus 3.500% of the excess over $70,000
+#   over $80,000 but not over $150,000: $1,645.00 plus 5.525% of the excess over $80,000
+# https://pub.njleg.state.nj.us/Bills/2020/PL20/94_.HTM
+# nj_main_income_tax.yaml tests both edges of the $70,000 to $80,000 bracket for
+# joint filers. These cases test one edge for each of the other two statuses.
+
+- name: Head of household filers at exactly $70,000 stay in the $50,000-$70,000 bracket.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_000
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    # $805 + .0245 * (70,000 - 50,000) = 805 + 490 = 1,295.
+    nj_main_income_tax: 1_295
+
+- name: Head of household filers one dollar over $70,000 use the $1,295.50 statutory base.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_001
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    # $1,295.50 + .035 * (70,001 - 70,000) = 1,295.535.
+    nj_main_income_tax: 1_295.535
+
+- name: Surviving spouse filers at exactly $80,000 stay in the $70,000-$80,000 bracket.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 80_000
+    filing_status: SURVIVING_SPOUSE
+    state_code: NJ
+  output:
+    # $1,295.50 + .035 * (80,000 - 70,000) = 1,295.50 + 350 = 1,645.50.
+    nj_main_income_tax: 1_645.50
+
+- name: Surviving spouse filers one dollar over $80,000 use the $1,645 statutory base.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 80_001
+    filing_status: SURVIVING_SPOUSE
+    state_code: NJ
+  output:
+    # $1,645 + .05525 * (80,001 - 80,000) = 1,645.05525.
+    nj_main_income_tax: 1_645.05525
+
+- name: Head of household filer whose deduction lands on exactly $70,000 takes it and pays $1,295.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    nj_property_tax_deduction_eligible: true
+    nj_potential_property_tax_deduction: 1_420
+    nj_taxable_income_before_property_tax_deduction: 71_420
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    # Worksheet H compares the tax saved with the $50 credit (N.J.S.A. 54A:3A-20).
+    # Tax before = 1,295.50 + .035 * 1,420 = 1,295.50 + 49.70 = 1,345.20.
+    # Taxable income after = 71,420 - 1,420 = 70,000, taxed at 1,295.
+    # Saving = 1,345.20 - 1,295 = 50.20 > 50, so the filer takes the deduction.
+    # A 1,295 base over $70,000 would save only 49.70 and give the credit instead.
+    nj_taking_property_tax_deduction: true
+    nj_taxable_income: 70_000
+    nj_main_income_tax: 1_295

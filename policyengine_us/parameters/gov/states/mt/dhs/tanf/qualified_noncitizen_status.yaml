@@ -1,4 +1,6 @@
-description: Montana uses these statuses as qualified noncitizen statuses under the Temporary Assistance for Needy Families program.  
+description: Montana recognizes these noncitizen statuses subject to the five-year wait or seven-year limit under the Temporary Assistance for Needy Families program.
+# The person screen checks COFA residence separately because eligibility
+# began mid-month and depends on the individual's assessment date.
 values:
   2009-07-01:
     - REFUGEE
@@ -8,7 +10,7 @@ values:
     - CONDITIONAL_ENTRANT
     - LEGAL_PERMANENT_RESIDENT
     - CUBAN_HAITIAN_ENTRANT
-
+    - QUALIFIED_BATTERED_NONCITIZEN
 
 metadata:
   label: Montana TANF qualified noncitizen statuses
@@ -17,3 +19,5 @@ metadata:
   reference:
     - title: Mont. Admin. r. 37.78.220 - TANF Eligibility, Citizenship Requirements
       href: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.220
+    - title: "Montana TANF 301-2 - Alien Status #page 8-10"
+      href: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF301.2.pdf#page=8

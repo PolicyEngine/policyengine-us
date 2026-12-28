@@ -1,0 +1,140 @@
+# P.L. 119-21 § 71119 starts in January 2027 (ID) and sets the 80-hour threshold.
+# Under SMD 26-006, Health First Colorado starts denials in July, Louisiana
+# IB 26-19 first affects September renewals, and Illinois release 33201 says October.
+- name: 2027 Medicaid work requirements depend on state, review month and hours worked
+  period: 2027
+  input:
+    people:
+      id_none: &adult
+        age: 40
+        immigration_status: CITIZEN
+        medicaid_category: ADULT
+        employment_income: 0
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+      co_none: *adult
+      la_none: *adult
+      il_none: *adult
+      co_apply_jun:
+        <<: *adult
+        medicaid_community_engagement_review: {2027-06: APPLICATION}
+      co_apply_jul:
+        <<: *adult
+        medicaid_community_engagement_review: {2027-07: APPLICATION}
+      co_renew_jun:
+        <<: *adult
+        medicaid_community_engagement_review: {2027-06: RENEWAL}
+      co_renew_jul:
+        <<: *adult
+        medicaid_community_engagement_review: {2027-07: RENEWAL}
+      la_renew_aug:
+        <<: *adult
+        medicaid_community_engagement_review: {2027-08: RENEWAL}
+      la_renew_sep:
+        <<: *adult
+        medicaid_community_engagement_review: {2027-09: RENEWAL}
+      il_apply_sep:
+        <<: *adult
+        medicaid_community_engagement_review: {2027-09: APPLICATION}
+      il_apply_oct:
+        <<: *adult
+        medicaid_community_engagement_review: {2027-10: APPLICATION}
+      co_worker_jul:
+        <<: *adult
+        monthly_hours_worked: 80
+        medicaid_community_engagement_review: {2027-07: APPLICATION}
+    households:
+      household1: {members: [id_none], state_code: ID}
+      household2: {members: [co_none], state_code: CO}
+      household3: {members: [la_none], state_code: LA}
+      household4: {members: [il_none], state_code: IL}
+      household5: {members: [co_apply_jun], state_code: CO}
+      household6: {members: [co_apply_jul], state_code: CO}
+      household7: {members: [co_renew_jun], state_code: CO}
+      household8: {members: [co_renew_jul], state_code: CO}
+      household9: {members: [la_renew_aug], state_code: LA}
+      household10: {members: [la_renew_sep], state_code: LA}
+      household11: {members: [il_apply_sep], state_code: IL}
+      household12: {members: [il_apply_oct], state_code: IL}
+      household13: {members: [co_worker_jul], state_code: CO}
+  output:
+    is_medicaid_work_requirement_in_effect: [true, false, false, false, false, true, false, true, false, true, false, true, true]
+    is_medicaid_ineligible_due_to_work_requirement: [true, false, false, false, false, true, false, true, false, true, false, true, false]
+    is_medicaid_eligible: [false, true, true, true, true, false, true, false, true, false, true, false, true]
+
+# Health First Colorado ends or denies no coverage for this reason from January
+# through June 2027. An application is a one-month event. This adult is alone in
+# the simulation, so no one else's entry fills July.
+- name: A June 2027 application in Colorado does not carry into July
+  period: 2027
+  input:
+    state_code: CO
+    age: 40
+    monthly_hours_worked: 0
+    employment_income: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-06: APPLICATION}
+  output:
+    is_medicaid_eligible: true
+
+# CMS's letter of December 22, 2026 exempts Arizona through March 31, 2027, and
+# the state plans to start on April 1. Without a review the year shows the
+# protected part.
+- name: Arizona's 2027 reviews count from April
+  period: 2027
+  input:
+    people:
+      az_none: &az_adult
+        age: 40
+        immigration_status: CITIZEN
+        medicaid_category: ADULT
+        employment_income: 0
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+      az_apply_mar:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-03: APPLICATION}
+      az_apply_apr:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-04: APPLICATION}
+      az_renew_mar:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-03: RENEWAL}
+      az_renew_apr:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-04: RENEWAL}
+      co_apply_apr:
+        <<: *az_adult
+        medicaid_community_engagement_review: {2027-04: APPLICATION}
+    households:
+      household1: {members: [az_none], state_code: AZ}
+      household2: {members: [az_apply_mar], state_code: AZ}
+      household3: {members: [az_apply_apr], state_code: AZ}
+      household4: {members: [az_renew_mar], state_code: AZ}
+      household5: {members: [az_renew_apr], state_code: AZ}
+      household6: {members: [co_apply_apr], state_code: CO}
+  output:
+    is_medicaid_work_requirement_in_effect: [false, false, true, false, true, false]
+    is_medicaid_eligible: [true, true, false, true, false, true]
+
+# By January 2028 Colorado's SMD 26-006 delay has expired and P.L. 119-21
+# § 71119 applies all year in both Colorado and Idaho.
+- name: Colorado and Idaho enforce Medicaid work requirements throughout 2028
+  period: 2028
+  input:
+    people:
+      co_adult: &adult_2028
+        age: 40
+        immigration_status: CITIZEN
+        medicaid_category: ADULT
+        employment_income: 0
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+      id_adult: *adult_2028
+    households:
+      household1: {members: [co_adult], state_code: CO}
+      household2: {members: [id_adult], state_code: ID}
+  output:
+    is_medicaid_work_requirement_in_effect: [true, true]
+    is_medicaid_ineligible_due_to_work_requirement: [true, true]
+    is_medicaid_eligible: [false, false]

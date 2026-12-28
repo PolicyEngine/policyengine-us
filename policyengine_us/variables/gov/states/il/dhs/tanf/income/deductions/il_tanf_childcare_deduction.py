@@ -8,6 +8,7 @@ class il_tanf_childcare_deduction(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.143",
         "https://www.dhs.state.il.us/page.aspx?item=15234",  # PM 08-01-02-d
         "https://www.dhs.state.il.us/page.aspx?item=15235",  # WAG 08-01-02-d
     )
@@ -16,13 +17,37 @@ class il_tanf_childcare_deduction(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.il.dhs.tanf.income.child_care_deduction
         person = spm_unit.members
+        dependent = person("is_tax_unit_dependent", period)
+        # Per 89 Ill. Adm. Code 112.143(b)(1)(C), care of an incapacitated
+        # adult is an exception to direct payment and flows through the
+        # care deduction at the age-two-or-older tier.
         incapacitated_adult = person("is_adult", period.this_year) & person(
             "is_incapable_of_self_care", period.this_year
         )
-        care_expenses = where(
-            incapacitated_adult,
-            person("care_expenses", period, options=[DIVIDE]),
-            person("il_tanf_qualifying_childcare_expenses", period),
+        age = person("age_in_month", period)
+        childcare_expenses = spm_unit("childcare_expenses", period)
+        adult_care_expenses = add(spm_unit, period, ["care_expenses"])
+        care_recipient = dependent | incapacitated_adult
+        limit = p.calc(age)
+        total_care_deduction = spm_unit.sum(limit * care_recipient)
+        applicant_deduction = min_(
+            childcare_expenses + adult_care_expenses, total_care_deduction
         )
-        age = person("monthly_age", period)
-        return spm_unit.sum(min_(max_(care_expenses, 0), p.calc(age)))
+
+        # PM 08-01-02-d. The state usually pays the provider directly.
+        # Active cases deduct care for incapacitated adults, older dependents
+        # and people with a qualifying expense entered separately.
+        older_dependent = dependent & (age >= 13)
+        own_care = max_(person("care_expenses", period, options=[DIVIDE]), 0) * (
+            incapacitated_adult | older_dependent
+        )
+        qualifying = max_(person("il_tanf_qualifying_childcare_expenses", period), 0)
+        person_deduction = min_(own_care + qualifying, limit)
+        # A zero entry leaves family costs available to older dependents.
+        room = spm_unit.sum(older_dependent * (limit - person_deduction))
+        no_entry = spm_unit.sum(qualifying) == 0
+        family_care = no_entry * min_(max_(childcare_expenses, 0), room)
+        enrolled_deduction = spm_unit.sum(person_deduction) + family_care
+
+        enrolled = spm_unit("is_tanf_enrolled", period)
+        return where(enrolled, enrolled_deduction, applicant_deduction)

@@ -1,0 +1,164 @@
+- name: Mississippi single filer reports a loss as one total
+  period: 2026
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 245_000
+    taxable_interest_income: 20_000
+    capital_gains: -10_000
+  output:
+    # 245,000 + 20,000 - 3,000 allowed loss in both returns.
+    adjusted_gross_income: 262_000
+    ms_agi: 262_000
+    # 20,000 - 3,000 = 17,000. 3.8% x 17,000 = 646.
+    net_investment_income: 17_000
+    net_investment_income_tax: 646
+
+- name: Mississippi single filer reports a loss as long-term
+  period: 2026
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 245_000
+    taxable_interest_income: 20_000
+    long_term_capital_gains: -10_000
+  output:
+    # 245,000 + 20,000 - 3,000 allowed loss in both returns.
+    adjusted_gross_income: 262_000
+    ms_agi: 262_000
+    # 20,000 - 3,000 = 17,000. 3.8% x 17,000 = 646.
+    net_investment_income: 17_000
+    net_investment_income_tax: 646
+
+- name: Mississippi single filer reports a gain as one total
+  period: 2026
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 245_000
+    taxable_interest_income: 20_000
+    capital_gains: 10_000
+  output:
+    # Interest plus the full gain. A total alone has no holding period.
+    net_investment_income: 30_000
+    net_capital_gain: 0
+
+- name: Mississippi single filer reports a gain as long-term
+  period: 2026
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 245_000
+    taxable_interest_income: 20_000
+    long_term_capital_gains: 10_000
+  output:
+    # Interest plus the full gain. A total alone has no holding period.
+    net_investment_income: 30_000
+    net_capital_gain: 10_000
+
+- name: An entered total matching its parts counts once
+  period: 2026
+  input:
+    short_term_capital_gains: -2_000
+    long_term_capital_gains: 7_000
+    capital_gains: 5_000
+  output:
+    # 7,000 - 2,000 = 5,000.
+    net_investment_income: 5_000
+
+- name: A different total replaces the parts and keeps distributions
+  period: 2026
+  input:
+    short_term_capital_gains: -2_000
+    long_term_capital_gains: 7_000
+    capital_gains: 4_000
+    non_sch_d_capital_gains: 500
+  output:
+    # Line 16 uses 4,000 + 500. Lines 7 and 15 still give 7,500 - 2,000.
+    net_investment_income: 4_500
+    net_capital_gain: 5_500
+
+- name: A tax unit override still takes precedence over a personal total
+  period: 2026
+  input:
+    capital_gains: 4_000
+    net_capital_gains: 6_000
+    taxable_interest_income: 1_000
+  output:
+    # 6,000 + 1,000.
+    net_investment_income: 7_000
+
+- name: Spouses net their totals before limiting the loss
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        taxable_interest_income: 20_000
+        capital_gains: -10_000
+      spouse:
+        age: 40
+        capital_gains: 8_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    # 20,000 - (10,000 - 8,000) = 18,000.
+    net_investment_income: 18_000
+
+- name: A dependent's total stays off the parent's return
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        taxable_interest_income: 20_000
+      child:
+        age: 10
+        capital_gains: 1_000
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+  output:
+    # Only the parent's interest counts.
+    is_tax_unit_dependent: [false, true]
+    net_investment_income: 20_000
+
+- name: A total in one household preserves another household's long-term loss
+  period: 2026
+  input:
+    people:
+      total:
+        age: 40
+        employment_income: 245_000
+        taxable_interest_income: 20_000
+        capital_gains: -10_000
+      parts:
+        age: 40
+        employment_income: 245_000
+        taxable_interest_income: 20_000
+        long_term_capital_gains: -10_000
+    tax_units:
+      first:
+        members: [total]
+      second:
+        members: [parts]
+    households:
+      first:
+        members: [total]
+        state_code: MS
+      second:
+        members: [parts]
+        state_code: MS
+  output:
+    # Each filer deducts 3,000 from 20,000 of interest and 265,000 of income.
+    filer_loss_limited_net_capital_gains_person: [-3_000, -3_000]
+    ms_agi: [262_000, 262_000]
+    net_investment_income: [17_000, 17_000]
+    net_investment_income_tax: [646, 646]

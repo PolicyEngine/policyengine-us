@@ -1,0 +1,10 @@
+description: Colorado presumes this share of rent paid covers heat or fuel expenses when heat is included in rent under the Property Tax/Rent/Heat Rebate program.
+values:
+  2023-01-01: 0.1
+metadata:
+  unit: /1
+  period: year
+  label: Colorado PTC rebate heat share of rent
+  reference:
+    - title: C.R.S. 39-31-101(4)(c), as amended by HB24-1268
+      href: https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=3

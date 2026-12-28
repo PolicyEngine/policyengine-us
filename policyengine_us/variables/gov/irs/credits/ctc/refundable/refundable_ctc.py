@@ -9,9 +9,9 @@ class refundable_ctc(Variable):
     documentation = "The portion of the Child Tax Credit that is refundable."
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#d",
+        "https://uscode.house.gov/us/usc/t26/s24/#d",
         # No refundable CTC for filers electing a section 911 exclusion.
-        "https://www.law.cornell.edu/uscode/text/26/24#d_3",
+        "https://uscode.house.gov/us/usc/t26/s24/#d-3",
         # 2021 section 24(h)(4), (i)(1)(B) and (i)(4)(C)-(D), PDF pages 57-58.
         "https://www.govinfo.gov/content/pkg/USCODE-2021-title26/pdf/USCODE-2021-title26-subtitleA.pdf#page=57",
         "https://www.irs.gov/pub/irs-prior/f1040s8--2021.pdf#page=1",

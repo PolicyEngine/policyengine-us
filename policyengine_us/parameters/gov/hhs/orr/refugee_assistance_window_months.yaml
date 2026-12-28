@@ -1,0 +1,30 @@
+description: The Office of Refugee Resettlement limits Refugee Cash Assistance to this many months from the person's ORR eligibility date.
+
+# Dates are the first ORR eligibility dates in each cohort. The initial
+# 36-month limit approximates the period before FY 1992. The notices
+# describe intervening 18- and 12-month limits without dating both changes.
+values:
+  1980-01-01: 36
+  1991-10-01: 8
+  2021-10-01: 12
+  2025-05-05: 4
+  # 91 FR 62534 corrects the duration in 91 FR 43107 for this entire cohort.
+  2026-01-01: 12
+
+metadata:
+  unit: month
+  period: year
+  label: ORR refugee assistance window
+  reference:
+    - title: 45 CFR 400.211 - Methodology to be used to determine time-eligibility of refugees
+      href: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-IV/part-400/subpart-J/section-400.211
+    - title: 8 U.S.C. 1522(e)(1) - Cash assistance and medical assistance to refugees
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/html/USCODE-2024-title8-chap12-subchapIV-sec1522.htm
+    - title: 87 FR 17312 - Extending Refugee Cash Assistance and Refugee Medical Assistance From 8 Months to 12 Months
+      href: https://www.govinfo.gov/content/pkg/FR-2022-03-28/html/2022-06356.htm
+    - title: 90 FR 13370 - ORR Notice of Change of Eligibility
+      href: https://www.govinfo.gov/content/pkg/FR-2025-03-21/html/2025-04839.htm
+    - title: 91 FR 43107 - ORR Change in Eligibility Period
+      href: https://www.govinfo.gov/content/pkg/FR-2026-07-14/html/2026-14095.htm
+    - title: 91 FR 62534 - ORR Eligibility Period Correction
+      href: https://www.govinfo.gov/content/pkg/FR-2026-10-01/html/2026-20111.htm
