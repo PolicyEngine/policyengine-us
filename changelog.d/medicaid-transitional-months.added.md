@@ -1,1 +1,1 @@
-Count reported Medicaid months before and during a family’s extension when a parent’s or caretaker’s earnings or hours rise.
+Count reported family Medicaid coverage for the months before and during a family’s extension when a parent’s or caretaker’s earnings or hours rise. Pay the premium tax credit, CHIP and the Basic Health Program only for the other months when enrollee counts agree.
