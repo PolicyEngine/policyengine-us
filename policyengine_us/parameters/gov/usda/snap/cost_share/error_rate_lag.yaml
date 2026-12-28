@@ -1,0 +1,12 @@
+description: The federal government sets a state's share of SNAP benefit costs from its payment error rate this many fiscal years earlier.
+values:
+  0000-01-01: 3
+metadata:
+  unit: year
+  period: year
+  label: SNAP cost share error rate lag
+  reference:
+    - title: Farm, Food, and National Security Act of 2026 (H.R. 11270, enrolled), section 4102(2), third fiscal year preceding
+      href: https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/pdf/BILLS-119hr11270enr.pdf#page=123
+    - title: 7 U.S.C. 2013(a)(2)(B)(ii), Determination
+      href: https://uscode.house.gov/us/usc/t7/s2013/

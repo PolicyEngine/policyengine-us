@@ -1,6 +1,8 @@
 description: Vermont provides this amount as the Essential Person increment for an eligible couple under the Aid to the Aged, Blind or Disabled program.
 values:
-  2025-01-01: 183.84
+  2015-01-01: 171.81
+  2024-01-01: 175.45
+  2026-01-01: 183.84
 
 metadata:
   unit: currency-USD
@@ -9,5 +11,17 @@ metadata:
   reference:
     - title: "AABD rule 2784(C) #page 44-45"
       href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2700-AABD.pdf#page=44
-    - title: Bulletin 25-26, P2740B, AABD-EP payment maximums
+    - title: "Vermont DCF Bulletin 16-36, P-2740A and P-2740B (2015–2017) #page 13-14"
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules-Adopted/B16-36.pdf#page=13
+    - title: "Vermont DCF Bulletin 17-26, P-2740A and P-2740B (2017–2018) #page 11-12"
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules-Adopted/B17-26.pdf#page=11
+    - title: "Vermont DCF Bulletin 19-16, P-2740A and P-2740B (2019–2020) #page 2-3"
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules-Adopted/B19-16.pdf#page=2
+    - title: "Vermont DCF Bulletin 21-16, P-2740A and P-2740B (2021–2022) #page 2-3"
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules-Adopted/B21-16.pdf#page=2
+    - title: "Vermont DCF Bulletin 23-38, P-2740A and P-2740B (2023–2024) #page 10-11"
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B23-38-Final.pdf#page=10
+    - title: "Vermont DCF Bulletin 25-04, P-2740A and P-2740B (2024–2025) #page 2-3"
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-04.pdf#page=2
+    - title: "Vermont DCF Bulletin 25-26, P-2740B (2026) #page 12-13"
       href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-26.pdf#page=12

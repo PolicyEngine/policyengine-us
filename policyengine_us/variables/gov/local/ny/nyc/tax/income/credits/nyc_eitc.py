@@ -18,6 +18,9 @@ class nyc_eitc(Variable):
         # Worksheet C: 5% of IT-215 line 10, the federal credit New York
         # recomputes under pre-ARPA rules for 2021.
         "https://www.tax.ny.gov/pdf/2021/inc/it215i_2021.pdf#page=4",
+        # NYC EIC rate table: the first row, under $5,000 of NYAGI, has no
+        # lower bound.
+        "https://www.tax.ny.gov/pdf/2025/inc/it215i_2025.pdf#page=3",
     )
 
     def formula(tax_unit, period, parameters):
@@ -38,8 +41,11 @@ class nyc_eitc(Variable):
         # Then get the EITC part of the parameter tree.
         p = parameters(period).gov.local.ny.nyc.tax.income.credits.eitc
 
-        # Calculate the EITC before the reduction.
-        percentage_pre_reduction = p.percent.calc(ny_agi)
+        # Calculate the EITC before the reduction. The rate table's first
+        # row covers all NYAGI under $5,000, including negative NYAGI, and
+        # the scale returns 0 below its first threshold of 0, so NYAGI is
+        # floored at 0 for the lookup.
+        percentage_pre_reduction = p.percent.calc(max_(ny_agi, 0))
 
         # Calculate the reduction (if applicable).
         threshold = p.reduction_threshold.calc(ny_agi)

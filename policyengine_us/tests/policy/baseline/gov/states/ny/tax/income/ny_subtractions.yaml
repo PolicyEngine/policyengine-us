@@ -79,3 +79,14 @@
     adjusted_gross_income: 80_000
     ny_subtractions: 30_000
     ny_agi: 50_000
+
+- name: New York caps a single filer's 529 subtraction in state AGI
+  period: 2025
+  input:
+    state_code: NY
+    filing_status: SINGLE
+    employment_income: 100_000
+    investment_in_529_plan: 20_000
+  output:
+    ny_subtractions: 5_000
+    ny_agi: 95_000

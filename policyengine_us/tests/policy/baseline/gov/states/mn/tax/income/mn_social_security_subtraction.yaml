@@ -212,3 +212,31 @@
     # Minn. Stat. 290.0132, subd. 26(c) reduces the subtraction by 10%
     # for any part of the first $4,000 above $89,210.
     mn_social_security_subtraction: 18_000
+
+- name: Case 15, only the student loan interest that was deducted comes off the federal deductions.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 80_000
+        social_security_retirement: 20_000
+        traditional_ira_contributions: 5_000
+        student_loan_interest: 4_000
+      person2:
+        age: 67
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_joint: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # The federal deductions are 5,000 for the IRA and 2,500 of the 4,000 of
+    # interest (IRC 221(b)(1)). Worksheet for line 12: 80,000 + 10,000 - 5,000
+    # = 85,000, which is 2,230 above 82,770, so 5,450 - 20% * 2,230.
+    above_the_line_deductions: 7_500
+    mn_social_security_subtraction: 5_004
