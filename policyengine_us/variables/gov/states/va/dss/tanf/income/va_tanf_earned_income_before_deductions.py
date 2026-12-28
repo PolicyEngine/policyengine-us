@@ -49,4 +49,6 @@ class va_tanf_earned_income_before_deductions(Variable):
 
     def formula_2010_07(spm_unit, period, parameters):
         earnings = spm_unit.members("tanf_gross_earned_income", period)
+        member = spm_unit.members("va_tanf_is_assistance_unit_member", period)
+        earnings = where(member, earnings, 0)
         return _sum_after_student_disregard(spm_unit, period, parameters, earnings)
