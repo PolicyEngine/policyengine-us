@@ -17,11 +17,13 @@ class tx_dart_reduced_fare_benefit(Variable):
         # 2025, so value each month at that month's rules.
         annual_savings = 0
         annual_veteran_savings = 0
+        annual_ceap_savings = 0
         for month in period.get_subperiods(MONTH):
             p = parameters(month).gov.states.tx.dart
             savings = p.monthly_pass_cost.full_fare - p.monthly_pass_cost.reduced_fare
             annual_savings += savings
             annual_veteran_savings += savings * p.reduced_fare.veteran_eligible
+            annual_ceap_savings += savings * p.reduced_fare.count_ceap
 
         # With no veterans discount, eligibility established by defined_for
         # (including an explicit input) applies to the entire year.
@@ -32,4 +34,18 @@ class tx_dart_reduced_fare_benefit(Variable):
         veteran_only = person("is_veteran", period) & ~person(
             "tx_dart_reduced_fare_non_veteran_eligible", period
         )
-        return where(veteran_only, annual_veteran_savings, annual_savings)
+        benefit = where(veteran_only, annual_veteran_savings, annual_savings)
+
+        # In the first documented fare year, preserve the prior result for
+        # earlier months. Only riders relying solely on CEAP gain eligibility.
+        if 0 < annual_ceap_savings < annual_savings:
+            other_ground = (
+                person("is_veteran", period)
+                | person("tx_dart_reduced_fare_age_eligible", period)
+                | person("is_disabled", period)
+                | person("is_full_time_student", period)
+                | person("tx_dart_reduced_fare_program_eligible", period)
+            )
+            ceap_only = (person.spm_unit("tx_ceap", period) > 0) & ~other_ground
+            benefit = where(ceap_only, annual_ceap_savings, benefit)
+        return benefit

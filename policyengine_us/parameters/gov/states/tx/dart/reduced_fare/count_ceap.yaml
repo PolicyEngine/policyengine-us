@@ -1,12 +1,12 @@
 description: Dallas Area Rapid Transit (DART) counts Comprehensive Energy Assistance Program receipt for Discount GoPass eligibility.
 values:
-  # Preserve the prior model in years without documented fares. The first
-  # supported fare year is not a claim about when DART began accepting CEAP.
+  # Preserve the prior model in months without documented fares. This is
+  # the fare history boundary, not a date for DART's adoption of CEAP.
   2015-01-01: false
-  2018-01-01: true
+  2018-08-01: true
 metadata:
   unit: bool
-  period: year
+  period: month
   label: DART Discount GoPass recognition of CEAP receipt
   reference:
     - title: Dallas Area Rapid Transit (DART) Discount GoPass Tap Card

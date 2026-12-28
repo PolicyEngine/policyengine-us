@@ -25,7 +25,10 @@ class tx_dart_reduced_fare_non_veteran_eligible(Variable):
         # 2. Discount GoPass program (for assistance program recipients)
         # We combine them here since they provide identical benefits
         enrolled_eligible = person("tx_dart_reduced_fare_program_eligible", period)
-        if parameters(period).gov.states.tx.dart.reduced_fare.count_ceap:
+        if any(
+            parameters(month).gov.states.tx.dart.reduced_fare.count_ceap
+            for month in period.get_subperiods(MONTH)
+        ):
             enrolled_eligible = enrolled_eligible | (
                 person.spm_unit("tx_ceap", period) > 0
             )

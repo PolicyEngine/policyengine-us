@@ -307,3 +307,25 @@
   output:
     # 12 x ($96 - $48).
     tx_dart_reduced_fare_benefit: 576
+
+- name: CEAP alone adds only the months with documented fares in 2018
+  period: 2018
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: false
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    receives_snap: false
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    receives_tanf: false
+    wic: 0
+    receives_wic: false
+    is_medicare_eligible: false
+    tx_ceap: 300
+  output:
+    # Preserve $0 through July, then 5 x ($96 - $48).
+    tx_dart_reduced_fare_benefit: 240
