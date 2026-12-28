@@ -434,7 +434,7 @@ FORMULA_READS = {
     "in_ssp_sapn": OFFSET,
     "ks_tanf": INCOME_TEST,
     "la_oss": OFFSET,
-    "ma_state_supplement": SPLITS,
+    "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
     "md_paa": OFFSET,
     "me_ssp": COUNTS,
     "mn_mfip": INCOME_TEST,
@@ -578,7 +578,10 @@ RULED_READS = {
 # check whether the simulation holds the two variables it sets there,
 # md_famli_employer_pickup and employment_income, and which Social Security
 # sources are inputs. wa_rca, wa_sfa and wa_tanf loop over TANF's earned and
-# unearned income sources to add up the income that lowers the grant. The scan
+# unearned income sources to add up the income that lowers the grant.
+# ma_state_supplement reads a couple's SSI earned and unearned income, the
+# support they pay, their student exclusions and the deemed amounts through
+# SSI's helpers, to test whether income uses up the payment standard. The scan
 # cannot see which variables these reads reach, so a formula that starts to
 # read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
@@ -586,6 +589,7 @@ READS_BY_COMPUTED_NAME = {
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
+    "ma_state_supplement",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",
