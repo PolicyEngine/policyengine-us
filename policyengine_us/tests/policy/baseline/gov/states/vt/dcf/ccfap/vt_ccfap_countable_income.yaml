@@ -273,3 +273,30 @@
     vt_ccfap_countable_income: 13_090.92
     vt_ccfap_income_eligible: false
     vt_ccfap_family_share: 1_841.67
+
+- name: Payments and a history total entered for the whole year aren't split by month.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 60_000}
+        vt_ccfap_child_support_paid_weekly: {2026: 100}
+        vt_ccfap_child_support_paid_biweekly: {2026: 100}
+        vt_ccfap_child_support_paid_semimonthly: {2026: 50}
+      guardian:
+        age: {2026: 32}
+        vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER
+        vt_ccfap_child_support_history_total: {2026: 1_800}
+        vt_ccfap_child_support_history_months: {2026: 3}
+      child: {age: {2026: 1}}
+    spm_units:
+      family: {members: [parent, guardian, child]}
+    households:
+      home: {members: [parent, guardian, child], state_code: {2026: VT}}
+  output:
+    # The parent pays $100 * 4.3 + $100 * 2.15 + $50 * 2 = $745 a month and the
+    # guardian $1,800 / 3 = $600. $60,000 / 12 - $745 - $600 = $3,655.
+    vt_ccfap_countable_income: 3_655

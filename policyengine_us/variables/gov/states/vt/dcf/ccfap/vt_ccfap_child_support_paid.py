@@ -67,6 +67,7 @@ class vt_ccfap_child_support_paid_weekly(Variable):
     entity = Person
     definition_period = MONTH
     unit = USD
+    quantity_type = STOCK
     label = "Weekly scheduled Vermont CCFAP child support payment"
     documentation = "Total amount per week of regular support paid to other households."
 
@@ -76,6 +77,7 @@ class vt_ccfap_child_support_paid_biweekly(Variable):
     entity = Person
     definition_period = MONTH
     unit = USD
+    quantity_type = STOCK
     label = "Biweekly scheduled Vermont CCFAP child support payment"
     documentation = (
         "Total amount per two weeks of regular support paid to other households."
@@ -87,6 +89,7 @@ class vt_ccfap_child_support_paid_semimonthly(Variable):
     entity = Person
     definition_period = MONTH
     unit = USD
+    quantity_type = STOCK
     label = "Semimonthly scheduled Vermont CCFAP child support payment"
     documentation = (
         "Total amount per half month of regular support paid to other households."
@@ -109,6 +112,7 @@ class vt_ccfap_child_support_history_total(Variable):
     entity = Person
     definition_period = MONTH
     unit = USD
+    quantity_type = STOCK
     label = "Vermont CCFAP child support payment history total"
     documentation = (
         "Total regular support paid to other households over the history period."

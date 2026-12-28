@@ -1089,3 +1089,31 @@
   output:
     vt_ccfap_countable_income: [8_166.67, 3_000]
     vt_ccfap: [1_495, 2_145]
+
+- name: Weekly support entered for the whole year counts in full from February 2026.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 28
+        own_children_in_household: 2
+        employment_income: 51_000
+        vt_ccfap_child_support_paid_weekly: 100
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 25_740
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, infant, sibling]}
+    households:
+      home: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $51,000 / 12 - $100 * 4.3 = $3,820, below $27,320 * 1.75 / 12 = $3,984.17,
+    # so the payment is $495 * 52 / 12 = $2,145 in February to December.
+    # January has no scheduled payments and a $50 weekly share: $1,928.33.
+    vt_child_care_subsidies: 25_523.33
