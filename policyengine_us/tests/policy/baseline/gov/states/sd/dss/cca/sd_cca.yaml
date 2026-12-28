@@ -2433,3 +2433,22 @@
     sd_cca_copay:
       2026-09: [106, 46]
       2026-10: [114, 46]
+
+- name: Before March 2024 the poverty guideline of the calendar year applies.
+  period: 2024-02
+  input:
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 0.5
+    spm_units:
+      family:
+        members: [parent, infant]
+    households:
+      household:
+        members: [parent, infant]
+        state_code: SD
+  output:
+    # The 2024 guideline for two people: $15,060 + $5,380 = $20,440.
+    sd_cca_fpg: 20_440
