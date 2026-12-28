@@ -1,3 +1,38 @@
+## [2.288.0] - 2026-12-28
+
+### Added
+
+- Added inputs for the federal Schedule A tax election and Virginia conformity additions and subtractions.
+
+### Fixed
+
+- Phased out California's earned income tax credit at the percentages of R&TC 17052(o) instead of along a line to the income limit, with the start amounts behind the Franchise Tax Board's tables, and set its 2019, 2020 and 2026 amounts and limits from the Board's instructions. The Foster Youth Tax Credit is $0 before 2022, when California introduced it.
+- Keep Maine Child Care Affordability Program income eligibility inclusive at 85% of state median income through June 2024 and 125% from July. For a parent and child with $75,000 in wages and $15,000 in full-time preschool costs in Cumberland County, modeled 2024 assistance falls from $7,704 to $4,218. Calculate parent fees from combined annual income. As on main, a single wage above $131,072 can pass one cent over the limit when both amounts share a stored value.
+- - Count Oregon coverage once in health totals: a person whose Oregon Health Plan coverage is already in the Medicaid amount no longer gets the Healthier Oregon amount on top.
+  - Use the published 2016 poverty guidelines for SNAP's categorical income limits in Guam, the Virgin Islands and the states, which were up to $20 a month too high for households of two or more.
+  - Compare the income of Oregon households of more than eight people with the SNAP categorical limit that Oregon prints, which adds a rounded amount for each person above eight.
+- Corrected Virginia Schedule A deductions, including charitable and casualty limits recomputed with conformity income, and floored negative elected Schedule A payments in federal and Utah calculations.
+  Applied federal sales tax elections and reported Schedule A line 5a amounts to income tax adjustments in Colorado, Iowa, Maryland, Missouri, and Montana, and federal sales tax elections in Nebraska.
+  Skipped the Colorado and Missouri income tax adjustments when federal Schedule A line 5a holds the sales tax, whether reported or selected by the federal calculation.
+  Counted personal property taxes in the itemized deductions of Maryland and Oregon, of Virginia from 2024 and of Iowa before 2023.
+  Kept the sales tax on federal Schedule A line 5a in Iowa itemized deductions for 2018 through 2022, for filers who itemize federally.
+  Applied Iowa's 10% medical expense floor for 2017 through 2019.
+  Floored Montana's income tax addback at zero and applied Oregon filers' sales tax election when income and sales taxes tie.
+- Corrected annual D.C. itemized deductions when an entered federal amount already excludes disallowed investment interest or the qualified business income deduction affects the federal limit.
+
+  - An entered $30,000 total with $41,000 of interest paid and $20,000 allowed now gives $20,000 instead of $12,400 in 2020 or $15,000 in 2025.
+  - A 2026 itemizer above the top federal threshold with a $60,000 net total now gets $46,756.76 instead of $48,702.70.
+  - A 2025 itemizer entering only $25,000 of mortgage interest after excluding $30,000 of investment interest now gets $25,000 instead of $0, including spouses filing separately on one return.
+  - A 2026 S corporation shareholder with $10,000 of allowable interest now gets $9,351.35 instead of $9,109.39 with $32,381.35 paid or $9,110.27 with $32,300 paid.
+- Idaho child care assistance now counts an undocumented parent's income while excluding them from family size. A partner or grown child keeps the same treatment until `id_iccp_outside_family` or parent IDs establish who is outside the family. For October through December 2025, the updated income limit raises annual aid from $0 to $2,775 for an enrolled parent earning $60,000 with one child in Ada County. A parent earning $65,000 with a $6,000 unrelated partner also moves from $0 to $2,775 unless the partner is marked outside, which restores $0.
+- Virginia child care subsidy now accepts `va_ccsp_kindergarten_start_month` and `va_ccsp_family_role`. In Accomack County, an August 2025 kindergarten start gives $2,448.33 for the year, and excluding an adult child outside the family gives $5,040 in 2024. The 250% poverty guideline limit for nonparent caretakers, capped at 85% of state median income, gives an aunt raising a child $4,320 in 2024. Each example previously paid $0.
+- Require a dependent child under 19 to be eligible for Medicaid in Montana and enrolled in Medicaid in Hawaii through model year 2016 for a caretaker to qualify in the Medicaid parent group. The child can be on another tax return in the home, such as the other parent's. The condition applies from 2015, the first year for which the model works out a child's Medicaid.
+- Round California's monthly poverty guideline up before applying the 322% limit of the Medi-Cal Access Program and the County Children's Health Initiative Program, as the state's charts have done since 2022. The limits rise by up to $3 a month for families of up to 12.
+- Correct Montana TANF grants when relatives pay or receive child support, when care costs belong to someone outside the case, and when all qualifying children were in paid foster care before 2015.
+- Apply income limits of 175% of the poverty guideline for maximum Pell Grants and 275% for minimum Pell Grants to independent students who are not parents. A child of any age on the student's return makes the student a parent, unless the child has two recorded parents who are both somebody else or shares a recorded parent with a filer. A child who lives with the student but is on somebody else's return counts when a parent ID names the student, or when the student's own_children_in_household is entered. Only parents who are heads of household or surviving spouses, or who receive the earned income tax credit without filing jointly, get the single-parent limits of 225% and 400%. Without an entered filing status, that includes an unmarried parent whose qualifying child lives with them while someone in another home claims the child. Other unmarried parents get 175% and 350%, and the limits of a dependent student follow the parent in the same way. A dependent recorded as the student's parent or grandparent, or as unrelated, no longer makes the student a parent. A younger sibling, niece or nephew still does when parent IDs don't settle it, because the model then cannot tell them from a child.
+- Mississippi TANF counts the wages of a mother under 18 who goes to school and whose husband isn't the father of her child: with one baby, $400 a month of her own wages and $100 of his, the family gets $90 a month in 2026, the lawful amount, instead of $260. With twins, one of them on SSI, and $275 of his wages, it gets $90 instead of $237. A mother of 17 on SSI who earns $650, is entered as the payee and has a husband with $300 gets $150 instead of the lawful $200, as before version 2.286.46, until `ms_tanf_is_assistance_unit_member` is entered for everybody, with false for the husband and people on SSI.
+
+
 ## [2.287.3] - 2026-12-28
 
 ### Changed

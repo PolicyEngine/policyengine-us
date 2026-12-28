@@ -1,1 +1,0 @@
-Require a dependent child under 19 to be eligible for Medicaid in Montana and enrolled in Medicaid in Hawaii through model year 2016 for a caretaker to qualify in the Medicaid parent group. The child can be on another tax return in the home, such as the other parent's. The condition applies from 2015, the first year for which the model works out a child's Medicaid.

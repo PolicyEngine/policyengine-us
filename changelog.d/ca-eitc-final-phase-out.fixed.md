@@ -1,1 +1,0 @@
-Phased out California's earned income tax credit at the percentages of R&TC 17052(o) instead of along a line to the income limit, with the start amounts behind the Franchise Tax Board's tables, and set its 2019, 2020 and 2026 amounts and limits from the Board's instructions. The Foster Youth Tax Credit is $0 before 2022, when California introduced it.

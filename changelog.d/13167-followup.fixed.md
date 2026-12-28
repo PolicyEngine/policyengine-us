@@ -1,1 +1,0 @@
-Round California's monthly poverty guideline up before applying the 322% limit of the Medi-Cal Access Program and the County Children's Health Initiative Program, as the state's charts have done since 2022. The limits rise by up to $3 a month for families of up to 12.
