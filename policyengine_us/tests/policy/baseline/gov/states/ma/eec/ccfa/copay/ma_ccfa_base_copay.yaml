@@ -370,3 +370,28 @@
     ma_ccfa_copay_level: {2026-04: 2, 2026-10: 1}
     # April: ($1,800 - $1,763) * 4% = $1.48.
     ma_ccfa_base_copay: {2026-04: 1.48, 2026-10: 0}
+
+- name: A roommate changes neither the chart's guideline nor the fee.
+  # 606 CMR 10.02. The family is one parent and one child.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 1}
+      child: {age: 3}
+      roommate: {age: 40, own_children_in_household: 0}
+    tax_units:
+      applicant: {members: [parent, child]}
+      other: {members: [roommate]}
+    spm_units:
+      home:
+        members: [parent, child, roommate]
+        ma_ccfa_countable_income: {2026-10: 3_502}
+    households:
+      home: {members: [parent, child, roommate], state_code: MA}
+  output:
+    ma_ccfa_family_size: 2
+    ma_ccfa_copay_chart_fpg: {2026-10: 1_803}
+    # EEC's worked example: level 9, ($3,502 - $1,803) * 7.15% = $121.48.
+    ma_ccfa_copay_level: {2026-10: 9}
+    ma_ccfa_base_copay: {2026-10: 121.4785}

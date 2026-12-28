@@ -1,11 +1,9 @@
-# Annual wages of $36,000 give a monthly family fee limit of $3,000 * 0.07 = $210.
 - name: Case 1, youngest short day and full day siblings.
   period: 2026-01
   input:
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         ma_ccfa_maximum_reimbursement: 1000
@@ -42,7 +40,6 @@
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         ma_ccfa_maximum_reimbursement: 1000
@@ -74,7 +71,6 @@
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         ma_ccfa_maximum_reimbursement: 1000
@@ -104,7 +100,6 @@
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         ma_ccfa_maximum_reimbursement: 50
@@ -130,7 +125,6 @@
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         ma_ccfa_maximum_reimbursement: 1000
@@ -156,7 +150,6 @@
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         ma_ccfa_maximum_reimbursement: 1000
@@ -182,7 +175,6 @@
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         ma_ccfa_maximum_reimbursement: 1000
@@ -208,7 +200,6 @@
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         ma_ccfa_maximum_reimbursement: 1000
@@ -233,7 +224,6 @@
     people:
       person1:
         age: 35
-        employment_income_before_lsr: 36_000
       person2:
         age: 1
         ma_ccfa_maximum_reimbursement: 1000

@@ -112,7 +112,6 @@
       person1:
         age: 35
         weekly_hours_worked_before_lsr: 30
-        employment_income_before_lsr: 36_000
       person2:
         age: 3
         childcare_attending_days_per_month: 20
@@ -146,7 +145,6 @@
       person1:
         age: 35
         weekly_hours_worked_before_lsr: 30
-        employment_income_before_lsr: 36_000
       person2:
         age: 8
         childcare_attending_days_per_month: 20
@@ -249,7 +247,6 @@
       person1:
         age: 35
         weekly_hours_worked_before_lsr: 30
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         childcare_attending_days_per_month: 0
@@ -291,7 +288,6 @@
       person1:
         age: 35
         weekly_hours_worked_before_lsr: 30
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         childcare_hours_per_day: 5
@@ -305,7 +301,6 @@
       person4:
         age: 30
         weekly_hours_worked_before_lsr: 30
-        employment_income_before_lsr: 36_000
       person5:
         age: 6
         childcare_hours_per_day: 8
@@ -347,7 +342,6 @@
       person1:
         age: 35
         weekly_hours_worked_before_lsr: 30
-        employment_income_before_lsr: 36_000
       person2:
         age: 2
         childcare_attending_days_per_month: 0
