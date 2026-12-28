@@ -4,19 +4,19 @@
   period: 2026-02
   input:
     people:
-      high_a: {age: 32, person_id: 1}
-      high_b: {age: 33, person_id: 2, employment_income: {2026: 96000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: 40}
-      high_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      middle_a: {age: 32, person_id: 1}
-      middle_b: {age: 33, person_id: 2, employment_income: {2026: 25000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: 40}
-      middle_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      low_a: {age: 32, person_id: 1}
-      low_b: {age: 33, person_id: 2, employment_income: {2026: 12000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: 40}
-      low_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      grandparent_a: {age: 32, person_id: 1}
-      grandparent_b: {age: 33, person_id: 2, employment_income: {2026: 12000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: 40, parent_1_id: 3}
-      grandparent_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      grandparent_g: {age: 58, person_id: 3, employment_income: {2026: 60000}}
+      high_a: {age: {2026: 32}, person_id: {2026: 1}}
+      high_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 96000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      high_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      middle_a: {age: {2026: 32}, person_id: {2026: 1}}
+      middle_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 25000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      middle_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      low_a: {age: {2026: 32}, person_id: {2026: 1}}
+      low_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 12000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      low_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      grandparent_a: {age: {2026: 32}, person_id: {2026: 1}}
+      grandparent_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 12000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}, parent_1_id: {2026: 3}}
+      grandparent_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      grandparent_g: {age: {2026: 58}, person_id: {2026: 3}, employment_income: {2026: 60000}}
     marital_units:
       high_a: {members: [high_a]}
       high_b: {members: [high_b]}
@@ -50,10 +50,10 @@
       grandparent_ac: {members: [grandparent_a, grandparent_c]}
       grandparent_bg: {members: [grandparent_b, grandparent_g]}
     households:
-      high: {members: [high_a, high_b, high_c], state_code: WI}
-      middle: {members: [middle_a, middle_b, middle_c], state_code: WI}
-      low: {members: [low_a, low_b, low_c], state_code: WI}
-      grandparent: {members: [grandparent_a, grandparent_b, grandparent_c, grandparent_g], state_code: WI}
+      high: {members: [high_a, high_b, high_c], state_code: {2026: WI}}
+      middle: {members: [middle_a, middle_b, middle_c], state_code: {2026: WI}}
+      low: {members: [low_a, low_b, low_c], state_code: {2026: WI}}
+      grandparent: {members: [grandparent_a, grandparent_b, grandparent_c, grandparent_g], state_code: {2026: WI}}
   output:
     wi_works: [0, 0, 653, 0, 653, 0, 653, 0]
 
@@ -61,12 +61,12 @@
   period: 2026-02
   input:
     people:
-      over_a: {age: 32, person_id: 1}
-      over_b: {age: 33, person_id: 2, employment_income: {2026: 15600}, bank_account_assets: {2026: 9000}, weekly_hours_worked_before_lsr: 40}
-      over_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      under_a: {age: 32, person_id: 1}
-      under_b: {age: 33, person_id: 2, employment_income: {2026: 15600}, bank_account_assets: {2026: 2000}, weekly_hours_worked_before_lsr: 40}
-      under_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      over_a: {age: {2026: 32}, person_id: {2026: 1}}
+      over_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 15600}, bank_account_assets: {2026: 9000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      over_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      under_a: {age: {2026: 32}, person_id: {2026: 1}}
+      under_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 15600}, bank_account_assets: {2026: 2000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      under_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
     marital_units:
       over_a: {members: [over_a]}
       over_b: {members: [over_b]}
@@ -85,8 +85,8 @@
       under_ac: {members: [under_a, under_c]}
       under_b: {members: [under_b]}
     households:
-      over: {members: [over_a, over_b, over_c], state_code: WI}
-      under: {members: [under_a, under_b, under_c], state_code: WI}
+      over: {members: [over_a, over_b, over_c], state_code: {2026: WI}}
+      under: {members: [under_a, under_b, under_c], state_code: {2026: WI}}
   output:
     wi_works: [0, 0, 653, 0]
 
@@ -94,14 +94,14 @@
   period: 2026-02
   input:
     people:
-      apart_a: {age: 31, person_id: 1}
-      apart_b: {age: 32, person_id: 2}
-      apart_c: {age: 6, parent_1_id: 1}
-      apart_d: {age: 8, parent_1_id: 2}
-      together_a: {age: 31, person_id: 1}
-      together_b: {age: 32, person_id: 2}
-      together_c: {age: 6, parent_1_id: 1}
-      together_d: {age: 8, parent_1_id: 2}
+      apart_a: {age: {2026: 31}, person_id: {2026: 1}}
+      apart_b: {age: {2026: 32}, person_id: {2026: 2}}
+      apart_c: {age: {2026: 6}, parent_1_id: {2026: 1}}
+      apart_d: {age: {2026: 8}, parent_1_id: {2026: 2}}
+      together_a: {age: {2026: 31}, person_id: {2026: 1}}
+      together_b: {age: {2026: 32}, person_id: {2026: 2}}
+      together_c: {age: {2026: 6}, parent_1_id: {2026: 1}}
+      together_d: {age: {2026: 8}, parent_1_id: {2026: 2}}
     marital_units:
       apart_ab: {members: [apart_a, apart_b]}
       apart_c: {members: [apart_c]}
@@ -118,8 +118,8 @@
       apart_bd: {members: [apart_b, apart_d]}
       together_abcd: {members: [together_a, together_b, together_c, together_d]}
     households:
-      apart: {members: [apart_a, apart_b, apart_c, apart_d], state_code: WI}
-      together: {members: [together_a, together_b, together_c, together_d], state_code: WI}
+      apart: {members: [apart_a, apart_b, apart_c, apart_d], state_code: {2026: WI}}
+      together: {members: [together_a, together_b, together_c, together_d], state_code: {2026: WI}}
   output:
     wi_works: [653, 0, 653]
 
@@ -127,20 +127,20 @@
   period: 2026-02
   input:
     people:
-      infant_a: {age: 41, person_id: 1, own_children_in_household: 2}
-      infant_b: {age: 20, parent_1_id: 1}
-      infant_c: {age: 0}
-      adult_a: {age: 41, person_id: 1}
-      adult_b: {age: 20, parent_1_id: 1}
-      adult_c: {age: 0}
-      young_a: {age: 45, person_id: 1, own_children_in_household: 1, parent_1_id: 2}
-      young_b: {age: 68, person_id: 2}
-      young_c: {age: 3}
-      older_a: {age: 45, person_id: 1, parent_1_id: 2}
-      older_b: {age: 68, person_id: 2}
-      older_c: {age: 3}
-      elsewhere_a: {age: 32, person_id: 1, own_children_in_household: 1}
-      elsewhere_c: {age: 3, parent_1_id: 9}
+      infant_a: {age: {2026: 41}, person_id: {2026: 1}, own_children_in_household: {2026: 2}}
+      infant_b: {age: {2026: 20}, parent_1_id: {2026: 1}}
+      infant_c: {age: {2026: 0}}
+      adult_a: {age: {2026: 41}, person_id: {2026: 1}}
+      adult_b: {age: {2026: 20}, parent_1_id: {2026: 1}}
+      adult_c: {age: {2026: 0}}
+      young_a: {age: {2026: 45}, person_id: {2026: 1}, own_children_in_household: {2026: 1}, parent_1_id: {2026: 2}}
+      young_b: {age: {2026: 68}, person_id: {2026: 2}}
+      young_c: {age: {2026: 3}}
+      older_a: {age: {2026: 45}, person_id: {2026: 1}, parent_1_id: {2026: 2}}
+      older_b: {age: {2026: 68}, person_id: {2026: 2}}
+      older_c: {age: {2026: 3}}
+      elsewhere_a: {age: {2026: 32}, person_id: {2026: 1}, own_children_in_household: {2026: 1}}
+      elsewhere_c: {age: {2026: 3}, parent_1_id: {2026: 9}}
     marital_units:
       infant_a: {members: [infant_a]}
       infant_b: {members: [infant_b]}
@@ -169,11 +169,11 @@
       older_abc: {members: [older_a, older_b, older_c]}
       elsewhere_ac: {members: [elsewhere_a, elsewhere_c]}
     households:
-      infant: {members: [infant_a, infant_b, infant_c], state_code: WI}
-      adult: {members: [adult_a, adult_b, adult_c], state_code: WI}
-      young: {members: [young_a, young_b, young_c], state_code: WI}
-      older: {members: [older_a, older_b, older_c], state_code: WI}
-      elsewhere: {members: [elsewhere_a, elsewhere_c], state_code: WI}
+      infant: {members: [infant_a, infant_b, infant_c], state_code: {2026: WI}}
+      adult: {members: [adult_a, adult_b, adult_c], state_code: {2026: WI}}
+      young: {members: [young_a, young_b, young_c], state_code: {2026: WI}}
+      older: {members: [older_a, older_b, older_c], state_code: {2026: WI}}
+      elsewhere: {members: [elsewhere_a, elsewhere_c], state_code: {2026: WI}}
   output:
     wi_works: [653, 0, 653, 0, 0]
 
@@ -181,18 +181,18 @@
   period: 2026-02
   input:
     people:
-      working_a: {age: 32, weekly_hours_worked_before_lsr: 20, person_id: 1, wi_works_in_employment_position: true}
-      working_b: {age: 33, person_id: 2}
-      working_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      idle_a: {age: 32, weekly_hours_worked_before_lsr: 20, person_id: 1}
-      idle_b: {age: 33, person_id: 2, wi_works_in_employment_position: true}
-      idle_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      missing_a: {age: 32, weekly_hours_worked_before_lsr: 20, person_id: 1}
-      missing_b: {age: 33, person_id: 2}
-      missing_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      child_a: {age: 32, weekly_hours_worked_before_lsr: 20, person_id: 1}
-      child_b: {age: 33, person_id: 2}
-      child_c: {age: 5, parent_1_id: 1, parent_2_id: 2, wi_works_in_employment_position: true}
+      working_a: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}, person_id: {2026: 1}, wi_works_in_employment_position: true}
+      working_b: {age: {2026: 33}, person_id: {2026: 2}}
+      working_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      idle_a: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}, person_id: {2026: 1}}
+      idle_b: {age: {2026: 33}, person_id: {2026: 2}, wi_works_in_employment_position: true}
+      idle_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      missing_a: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}, person_id: {2026: 1}}
+      missing_b: {age: {2026: 33}, person_id: {2026: 2}}
+      missing_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      child_a: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}, person_id: {2026: 1}}
+      child_b: {age: {2026: 33}, person_id: {2026: 2}}
+      child_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, wi_works_in_employment_position: true}
     marital_units:
       working_ab: {members: [working_a, working_b]}
       working_c: {members: [working_c]}
@@ -213,10 +213,10 @@
       missing_abc: {members: [missing_a, missing_b, missing_c]}
       child_abc: {members: [child_a, child_b, child_c]}
     households:
-      working: {members: [working_a, working_b, working_c], state_code: WI}
-      idle: {members: [idle_a, idle_b, idle_c], state_code: WI}
-      missing: {members: [missing_a, missing_b, missing_c], state_code: WI}
-      child: {members: [child_a, child_b, child_c], state_code: WI}
+      working: {members: [working_a, working_b, working_c], state_code: {2026: WI}}
+      idle: {members: [idle_a, idle_b, idle_c], state_code: {2026: WI}}
+      missing: {members: [missing_a, missing_b, missing_c], state_code: {2026: WI}}
+      child: {members: [child_a, child_b, child_c], state_code: {2026: WI}}
   output:
     wi_works: [218, 653, 653, 653]
 
@@ -224,14 +224,14 @@
   period: 2026-02
   input:
     people:
-      regular_a: {age: 32, wi_ssp_regular: 50}
-      regular_c: {age: 5}
-      exceptional_a: {age: 32, wi_ssi_e: 50}
-      exceptional_c: {age: 5}
-      caretaker_a: {age: 32, wi_cts: 50}
-      caretaker_c: {age: 5}
-      missing_a: {age: 32}
-      missing_c: {age: 5}
+      regular_a: {age: {2026: 32}, wi_ssp_regular: 50}
+      regular_c: {age: {2026: 5}}
+      exceptional_a: {age: {2026: 32}, wi_ssi_e: 50}
+      exceptional_c: {age: {2026: 5}}
+      caretaker_a: {age: {2026: 32}, wi_cts: 50}
+      caretaker_c: {age: {2026: 5}}
+      missing_a: {age: {2026: 32}}
+      missing_c: {age: {2026: 5}}
     marital_units:
       regular_a: {members: [regular_a]}
       regular_c: {members: [regular_c]}
@@ -252,10 +252,10 @@
       caretaker_ac: {members: [caretaker_a, caretaker_c]}
       missing_ac: {members: [missing_a, missing_c]}
     households:
-      regular: {members: [regular_a, regular_c], state_code: WI}
-      exceptional: {members: [exceptional_a, exceptional_c], state_code: WI}
-      caretaker: {members: [caretaker_a, caretaker_c], state_code: WI}
-      missing: {members: [missing_a, missing_c], state_code: WI}
+      regular: {members: [regular_a, regular_c], state_code: {2026: WI}}
+      exceptional: {members: [exceptional_a, exceptional_c], state_code: {2026: WI}}
+      caretaker: {members: [caretaker_a, caretaker_c], state_code: {2026: WI}}
+      missing: {members: [missing_a, missing_c], state_code: {2026: WI}}
   output:
     wi_works: [0, 0, 653, 653]
 
@@ -263,8 +263,8 @@
   period: 2026-02
   input:
     people:
-      calculated_a: {age: 32, wi_ssp_eligible: true}
-      calculated_c: {age: 5}
+      calculated_a: {age: {2026: 32}, wi_ssp_eligible: true}
+      calculated_c: {age: {2026: 5}}
     marital_units:
       calculated_a: {members: [calculated_a]}
       calculated_c: {members: [calculated_c]}
@@ -273,7 +273,7 @@
     spm_units:
       calculated_ac: {members: [calculated_a, calculated_c]}
     households:
-      calculated: {members: [calculated_a, calculated_c], state_code: WI}
+      calculated: {members: [calculated_a, calculated_c], state_code: {2026: WI}}
   output:
     wi_ssp_regular: [83.78, 0]
     wi_works: 653
@@ -282,8 +282,8 @@
   period: 2026-02
   input:
     people:
-      married_a: {age: 30, is_pregnant: {2026: true}, current_pregnancy_month: 8, wi_works_verified_at_risk_pregnancy: true}
-      unmarried_a: {age: 30, is_pregnant: {2026: true}, current_pregnancy_month: 8, wi_works_verified_at_risk_pregnancy: true}
+      married_a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 8, wi_works_verified_at_risk_pregnancy: true}
+      unmarried_a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 8, wi_works_verified_at_risk_pregnancy: true}
     marital_units:
       married_a: {members: [married_a]}
       unmarried_a: {members: [unmarried_a]}
@@ -294,8 +294,8 @@
       married_a: {members: [married_a]}
       unmarried_a: {members: [unmarried_a]}
     households:
-      married: {members: [married_a], state_code: WI}
-      unmarried: {members: [unmarried_a], state_code: WI}
+      married: {members: [married_a], state_code: {2026: WI}}
+      unmarried: {members: [unmarried_a], state_code: {2026: WI}}
   output:
     wi_works: [0, 673]
 
@@ -303,16 +303,16 @@
   period: 2026-02
   input:
     people:
-      single_a: {age: 32, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: 0}
-      single_c: {age: 5}
-      couple_a: {age: 32, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: 0}
-      couple_c: {age: 5}
-      couple_b: {age: 33, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: 0}
-      one_a: {age: 32, employment_income: {2026: 10400}, weekly_hours_worked_before_lsr: 20}
-      one_c: {age: 5}
-      both_a: {age: 32, employment_income: {2026: 10400}, weekly_hours_worked_before_lsr: 20}
-      both_c: {age: 5}
-      both_b: {age: 33, employment_income: {2026: 10400}, weekly_hours_worked_before_lsr: 20}
+      single_a: {age: {2026: 32}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}}
+      single_c: {age: {2026: 5}}
+      couple_a: {age: {2026: 32}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}}
+      couple_c: {age: {2026: 5}}
+      couple_b: {age: {2026: 33}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}}
+      one_a: {age: {2026: 32}, employment_income: {2026: 10400}, weekly_hours_worked_before_lsr: {2026: 20}}
+      one_c: {age: {2026: 5}}
+      both_a: {age: {2026: 32}, employment_income: {2026: 10400}, weekly_hours_worked_before_lsr: {2026: 20}}
+      both_c: {age: {2026: 5}}
+      both_b: {age: {2026: 33}, employment_income: {2026: 10400}, weekly_hours_worked_before_lsr: {2026: 20}}
     marital_units:
       single_a: {members: [single_a]}
       single_c: {members: [single_c]}
@@ -333,10 +333,10 @@
       one_ac: {members: [one_a, one_c]}
       both_abc: {members: [both_a, both_b, both_c]}
     households:
-      single: {members: [single_a, single_c], state_code: WI}
-      couple: {members: [couple_a, couple_c, couple_b], state_code: WI}
-      one: {members: [one_a, one_c], state_code: WI}
-      both: {members: [both_a, both_c, both_b], state_code: WI}
+      single: {members: [single_a, single_c], state_code: {2026: WI}}
+      couple: {members: [couple_a, couple_c, couple_b], state_code: {2026: WI}}
+      one: {members: [one_a, one_c], state_code: {2026: WI}}
+      both: {members: [both_a, both_c, both_b], state_code: {2026: WI}}
   output:
     wi_works: [653, 653, 218, 218]
 
@@ -344,8 +344,8 @@
   period: 1996-01
   input:
     people:
-      early_a: {age: 32, weekly_hours_worked_before_lsr: 5}
-      early_c: {age: 5}
+      early_a: {age: {1996: 32}, weekly_hours_worked_before_lsr: {1996: 5}, wi_works_immigration_status_eligible: {1996: true}}
+      early_c: {age: {1996: 5}}
     marital_units:
       early_a: {members: [early_a]}
       early_c: {members: [early_c]}
@@ -354,7 +354,7 @@
     spm_units:
       early_ac: {members: [early_a, early_c]}
     households:
-      early: {members: [early_a, early_c], state_code: WI}
+      early: {members: [early_a, early_c], state_code: {1996: WI}}
   output:
     wi_works_unsubsidized_hours: 5
 
@@ -362,9 +362,9 @@
   period: 2026-02
   input:
     people:
-      denied_a: {age: 41, person_id: 1, own_children_in_household: 2, is_parent: false}
-      denied_b: {age: 20, parent_1_id: 1}
-      denied_c: {age: 0}
+      denied_a: {age: {2026: 41}, person_id: {2026: 1}, own_children_in_household: {2026: 2}, is_parent: {2026: false}}
+      denied_b: {age: {2026: 20}, parent_1_id: {2026: 1}}
+      denied_c: {age: {2026: 0}}
     marital_units:
       denied_a: {members: [denied_a]}
       denied_b: {members: [denied_b]}
@@ -374,7 +374,7 @@
     spm_units:
       denied_abc: {members: [denied_a, denied_b, denied_c]}
     households:
-      denied: {members: [denied_a, denied_b, denied_c], state_code: WI}
+      denied: {members: [denied_a, denied_b, denied_c], state_code: {2026: WI}}
   output:
     wi_works: 0
 
@@ -382,12 +382,12 @@
   period: 2026-02
   input:
     people:
-      exact_a: {age: 32, person_id: 1}
-      exact_b: {age: 33, person_id: 2, employment_income: {2026: 31418}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: 40}
-      exact_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      above_a: {age: 32, person_id: 1}
-      above_b: {age: 33, person_id: 2, employment_income: {2026: 31419}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: 40}
-      above_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      exact_a: {age: {2026: 32}, person_id: {2026: 1}}
+      exact_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 31418}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      exact_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      above_a: {age: {2026: 32}, person_id: {2026: 1}}
+      above_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 31419}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      above_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
     marital_units:
       exact_a: {members: [exact_a]}
       exact_b: {members: [exact_b]}
@@ -406,8 +406,8 @@
       above_ac: {members: [above_a, above_c]}
       above_b: {members: [above_b]}
     households:
-      exact: {members: [exact_a, exact_b, exact_c], state_code: WI}
-      above: {members: [above_a, above_b, above_c], state_code: WI}
+      exact: {members: [exact_a, exact_b, exact_c], state_code: {2026: WI}}
+      above: {members: [above_a, above_b, above_c], state_code: {2026: WI}}
   output:
     wi_works: [653, 0, 0, 0]
 
@@ -415,12 +415,12 @@
   period: 2026-02
   input:
     people:
-      exact_a: {age: 32, person_id: 1}
-      exact_b: {age: 33, person_id: 2, employment_income: {2026: 12000}, bank_account_assets: {2026: 2500}, weekly_hours_worked_before_lsr: 40}
-      exact_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
-      above_a: {age: 32, person_id: 1}
-      above_b: {age: 33, person_id: 2, employment_income: {2026: 12000}, bank_account_assets: {2026: 2501}, weekly_hours_worked_before_lsr: 40}
-      above_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      exact_a: {age: {2026: 32}, person_id: {2026: 1}}
+      exact_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 12000}, bank_account_assets: {2026: 2500}, weekly_hours_worked_before_lsr: {2026: 40}}
+      exact_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      above_a: {age: {2026: 32}, person_id: {2026: 1}}
+      above_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 12000}, bank_account_assets: {2026: 2501}, weekly_hours_worked_before_lsr: {2026: 40}}
+      above_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
     marital_units:
       exact_a: {members: [exact_a]}
       exact_b: {members: [exact_b]}
@@ -439,7 +439,7 @@
       above_ac: {members: [above_a, above_c]}
       above_b: {members: [above_b]}
     households:
-      exact: {members: [exact_a, exact_b, exact_c], state_code: WI}
-      above: {members: [above_a, above_b, above_c], state_code: WI}
+      exact: {members: [exact_a, exact_b, exact_c], state_code: {2026: WI}}
+      above: {members: [above_a, above_b, above_c], state_code: {2026: WI}}
   output:
     wi_works: [653, 0, 0, 0]
