@@ -44,10 +44,10 @@ def monthly_income(spm_unit, period, parameters, annual_amount):
     if not varies.any():
         return average
 
-    # Annualize just this month's earnings. The same yearly disregards and
-    # one twelfth of unearned income then apply before dropping cents.
+    # Annualize this month's earnings and apply this month's disregard
+    # before dropping cents from the monthly share.
     earned = earnings[period.start.month - 1] * MONTHS_IN_YEAR / 100
-    p = parameters(year).gov.states.ca.cdss.tanf.cash.income
+    p = parameters(period).gov.states.ca.cdss.tanf.cash.income
     amount = recipient_income(spm_unit, year, p, earned)
     return where(varies, drop_cents(amount), average)
 

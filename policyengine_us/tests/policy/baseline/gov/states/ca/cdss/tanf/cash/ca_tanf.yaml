@@ -979,3 +979,34 @@
     ca_tanf_other_unearned_income: 0
     ca_tanf_countable_income_recipient: 0
     ca_tanf: 14_100
+
+- name: July earnings use the disregard in force since June 2020.
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        ca_tanf_earned_income_person:
+          2020-01: 0
+          2020-02: 0
+          2020-03: 0
+          2020-04: 0
+          2020-05: 0
+          2020-06: 0
+          2020-07: 500
+          2020-08: 500
+          2020-09: 500
+          2020-10: 500
+          2020-11: 500
+          2020-12: 500
+      child: {age: 7}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 44-315.316 and SB 80. The $500 disregard covers all six
+    # paid months, leaving the full $696 x 12.
+    ca_tanf: 8_352
