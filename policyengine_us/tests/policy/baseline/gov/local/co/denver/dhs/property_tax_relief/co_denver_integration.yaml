@@ -1016,3 +1016,27 @@
   output:
     # 372 + 628 * (29,450 - 12,060) / 29,450.
     co_denver_property_tax_relief: 742.83
+
+- name: Case 33, turning 62 in July does not meet the full-year age test.
+  period: 2025
+  input:
+    age: 62
+    monthly_age:
+      2025-01: 61
+      2025-02: 61
+      2025-03: 61
+      2025-04: 61
+      2025-05: 61
+      2025-06: 61
+      2025-07: 62
+      2025-08: 62
+      2025-09: 62
+      2025-10: 62
+      2025-11: 62
+      2025-12: 62
+    employment_income: 29_450
+    rent: 6_000
+    state_code: CO
+    in_denver: true
+  output:
+    co_denver_property_tax_relief: 0

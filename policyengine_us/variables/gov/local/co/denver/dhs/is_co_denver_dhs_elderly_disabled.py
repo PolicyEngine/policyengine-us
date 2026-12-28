@@ -11,7 +11,7 @@ class is_co_denver_dhs_elderly_disabled(Variable):
     entity = Person
     definition_period = YEAR
     label = "Meets the Denver property tax relief age or disability test"
-    documentation = "Annual age and disability stand in for full-year status."
+    documentation = "January age and annual disability stand in for full-year status."
     reference = "https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=2"
 
     def formula(person, period, parameters):
