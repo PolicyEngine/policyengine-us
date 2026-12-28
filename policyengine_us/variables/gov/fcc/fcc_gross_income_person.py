@@ -47,9 +47,16 @@ class fcc_gross_income_person(Variable):
         try:
             return gross_income_with_dependents(person, period, parameters)
         except (KeyError, ParameterNotFoundError):
-            if has_input_for_period(person.simulation, "irs_gross_income", period):
-                return person("irs_gross_income", period)
-            raise
+            if not has_input_for_period(person.simulation, "irs_gross_income", period):
+                raise
+            gross = person("irs_gross_income", period)
+            if not has_input_for_period(
+                person.simulation, "employment_income_before_lsr", period
+            ):
+                return gross
+            wages = max_(0, person("employment_income_before_lsr", period))
+            dependent = person("is_tax_unit_dependent", period)
+            return where(dependent, max_(gross, wages), gross)
 
     def formula_2015(person, period, parameters):
         return gross_income_with_dependents(person, period, parameters)
