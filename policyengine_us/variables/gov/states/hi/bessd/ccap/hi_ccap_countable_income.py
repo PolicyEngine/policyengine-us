@@ -61,6 +61,8 @@ def annual_income_cents(spm_unit, period, parameters):
     person = spm_unit.members
     year = period.this_year
     p = parameters(period).gov.states.hi.bessd.ccap
+    # HAR 17-798.3-10(a) counts the income of the people in the family size.
+    family_member = person("hi_ccap_is_family_unit_member", year)
     minor_student = (person("age", year) < p.age.minor_age_limit) & person(
         "is_full_time_student", year
     )
@@ -81,5 +83,5 @@ def annual_income_cents(spm_unit, period, parameters):
         # HAR 17-798.3-11(8) excludes minor students' earnings.
         if source in ("employment_income", "self_employment_income"):
             cents = where(minor_student, 0, cents)
-        income += spm_unit.sum(cents)
+        income += spm_unit.sum(where(family_member, cents, 0))
     return income

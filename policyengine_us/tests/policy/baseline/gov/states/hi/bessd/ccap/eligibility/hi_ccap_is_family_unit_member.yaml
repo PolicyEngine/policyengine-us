@@ -1,0 +1,165 @@
+# Who belongs to the family unit of the Hawaii Child Care Subsidy.
+# HAR 17-798.3-2: "the caretakers and their minor children". HAR 17-798.3-10(a)
+# counts the income of "each individual counted in the family unit".
+# Each family pays $600 a month for registered care of a child of 4, which is
+# the Exhibit I rate for full-time care.
+
+- name: A dependent grandparent's Social Security doesn't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 42_000
+        weekly_hours_worked_before_lsr: 40
+      grandparent:
+        age: 70
+        tax_unit_role_input: DEPENDENT
+        social_security_retirement: 18_000
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      return1: {members: [parent, grandparent, child]}
+    spm_units:
+      family1:
+        members: [parent, grandparent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [parent, grandparent, child], state_code: HI}
+  output:
+    # Parent and child: $42,000 / 12 = $3,500. Exhibit II, row 2:
+    # $3,323 < $3,500 <= $3,728 gives 8%, a fee of $280.
+    # 12 x ($600 - $280) = $3,840.
+    hi_ccap_is_family_unit_member: [true, false, true]
+    hi_ccap_family_size: 2
+    hi_ccap_countable_income: {2026-01: 3_500}
+    hi_child_care_subsidies: 3_840
+
+- name: A dependent student of 19 with a job doesn't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 54_000
+        weekly_hours_worked_before_lsr: 40
+      student:
+        age: 19
+        tax_unit_role_input: DEPENDENT
+        employment_income_before_lsr: 3_600
+        weekly_hours_worked_before_lsr: 10
+        is_full_time_student: true
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      return1: {members: [parent, student, child]}
+    spm_units:
+      family1:
+        members: [parent, student, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [parent, student, child], state_code: HI}
+  output:
+    # Parent and child: $54,000 / 12 = $4,500, within the $4,749 limit.
+    # The student's $300 a month would lift it to $4,800.
+    # $3,728 < $4,500 <= $4,749 gives 9%, a fee of $405.
+    # 12 x ($600 - $405) = $2,340.
+    hi_ccap_is_family_unit_member: [true, false, true]
+    hi_ccap_family_size: 2
+    hi_ccap_countable_income: {2026-01: 4_500}
+    hi_child_care_subsidies: 2_340
+
+- name: Both parents on one return count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+      second_parent:
+        age: 34
+        tax_unit_role_input: SPOUSE
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      return1: {members: [parent, second_parent, child]}
+    spm_units:
+      family1:
+        members: [parent, second_parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [parent, second_parent, child], state_code: HI}
+  output:
+    # $48,000 / 12 = $4,000. Exhibit II, row 3:
+    # $3,885 < $4,000 <= $4,192 gives 7%, a fee of $280.
+    # 12 x ($600 - $280) = $3,840.
+    hi_ccap_is_family_unit_member: [true, true, true]
+    hi_ccap_family_size: 3
+    hi_ccap_countable_income: {2026-01: 4_000}
+    hi_child_care_subsidies: 3_840
+
+- name: One earner with two children.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 54_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      older_child:
+        age: 8
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    tax_units:
+      return1: {members: [parent, child, older_child]}
+    spm_units:
+      family1:
+        members: [parent, child, older_child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [parent, child, older_child], state_code: HI}
+  output:
+    # $54,000 / 12 = $4,500. Exhibit II, row 3:
+    # $4,192 < $4,500 <= $4,703 gives 8%, a fee of $360.
+    # 12 x ($600 - $360) = $2,880.
+    hi_ccap_is_family_unit_member: [true, true, true]
+    hi_ccap_family_size: 3
+    hi_ccap_countable_income: {2026-01: 4_500}
+    hi_child_care_subsidies: 2_880
