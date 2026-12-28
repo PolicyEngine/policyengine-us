@@ -1,0 +1,1 @@
+In Utah's child care assistance, a child in free care (an own charge entered as 0) no longer receives a brother's or sister's bill, up to $14,400 a year in 2026, and the child's hours no longer hide a covered brother or sister whose hours are left out. A family with a bill but no hours keeps its result when another family in the same simulation enters a charge.

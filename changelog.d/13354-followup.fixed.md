@@ -1,0 +1,1 @@
+Add `monthly_wages_outside_work_study`, so that SNAP counts a Federal Work-Study participant's wages from another job in the months in which they are paid. A Kansas student with $12,000 of such wages, all paid from January to March, gets $2,706 instead of $1,473 in 2026. Without an entry, results stay as they were.
