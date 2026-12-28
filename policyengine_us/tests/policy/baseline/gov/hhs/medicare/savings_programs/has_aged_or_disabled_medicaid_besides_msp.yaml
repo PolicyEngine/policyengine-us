@@ -335,6 +335,7 @@
     medicare_part_b_premium: 0
 
 - name: CT with $20400 pension and $17000 expenses
+  # QMB reaches 211 percent of the guideline here, and QMB goes together with other Medicaid.
   # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
   period: 2026
   absolute_error_margin: 0.01
@@ -349,13 +350,14 @@
     medicaid_category: MEDICALLY_NEEDY
     is_medicaid_eligible: true
     medicaid_medically_needy_medical_expenses: 17000.00
-    msp_category: {2026-01: NONE}
-    msp: {2026-01: 0}
+    msp_category: {2026-01: QMB}
+    msp: {2026-01: 202.9}
     msp_part_b_premium_coverage: 2_434.80
     medicaid_part_b_buy_in_premium_coverage: 0
     medicare_part_b_premium: 0
 
 - name: ME with $20400 pension and $17000 expenses
+  # QMB reaches 185 percent of the guideline here, and QMB goes together with other Medicaid.
   # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
   period: 2026
   absolute_error_margin: 0.01
@@ -370,13 +372,14 @@
     medicaid_category: MEDICALLY_NEEDY
     is_medicaid_eligible: true
     medicaid_medically_needy_medical_expenses: 17000.00
-    msp_category: {2026-01: NONE}
-    msp: {2026-01: 0}
+    msp_category: {2026-01: QMB}
+    msp: {2026-01: 202.9}
     msp_part_b_premium_coverage: 2_434.80
     medicaid_part_b_buy_in_premium_coverage: 0
     medicare_part_b_premium: 0
 
 - name: MA with $20400 pension and $17000 expenses
+  # QMB reaches 190 percent of the guideline here, and QMB goes together with other Medicaid.
   # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
   period: 2026
   absolute_error_margin: 0.01
@@ -391,13 +394,14 @@
     medicaid_category: MEDICALLY_NEEDY
     is_medicaid_eligible: true
     medicaid_medically_needy_medical_expenses: 17000.00
-    msp_category: {2026-01: NONE}
-    msp: {2026-01: 0}
+    msp_category: {2026-01: QMB}
+    msp: {2026-01: 202.9}
     msp_part_b_premium_coverage: 2_434.80
     medicaid_part_b_buy_in_premium_coverage: 0
     medicare_part_b_premium: 0
 
 - name: NY with $20400 pension and $17000 expenses
+  # QMB reaches 138 percent of the guideline here, and QMB goes together with other Medicaid.
   # 20400 / 12 - 20 = 1680.00 monthly. 20160 - 17000 = 3160.00 after spenddown.
   period: 2026
   absolute_error_margin: 0.01
@@ -412,8 +416,8 @@
     medicaid_category: MEDICALLY_NEEDY
     is_medicaid_eligible: true
     medicaid_medically_needy_medical_expenses: 17000.00
-    msp_category: {2026-01: NONE}
-    msp: {2026-01: 0}
+    msp_category: {2026-01: QMB}
+    msp: {2026-01: 202.9}
     msp_part_b_premium_coverage: 2_434.80
     medicaid_part_b_buy_in_premium_coverage: 0
     medicare_part_b_premium: 0

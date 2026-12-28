@@ -26,10 +26,11 @@ def test_buy_in_start():
 
 def test_msp_category_matches_standard_premium_coverage():
     # One batch exercises state indexing, including the AK and HI guidelines.
-    # Omit the five states that retain coverage in the QI band.
+    # Omit Illinois, which keeps coverage in the whole QI band, and Rhode Island,
+    # whose higher limits start in February, so that January shows less than the year.
     states = (
-        "AL AK AZ AR CA CO DE DC FL GA HI ID IN IA KS KY LA MD MI MN MS MO "
-        "MT NE NV NH NJ NM NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY"
+        "AL AK AZ AR CA CO CT DE DC FL GA HI ID IN IA KS KY LA ME MD MA MI MN MS "
+        "MO MT NE NV NH NJ NM NY NC ND OH OK OR PA SC SD TN TX UT VT VA WA WV WI WY"
     ).split()
     year = "2026"
     people = {}
