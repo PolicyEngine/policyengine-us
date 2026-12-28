@@ -1,1 +1,1 @@
-Correct DC General Assistance for Children income screening, student earnings, workers’ compensation, and grant amounts. Keep TANF dependent-care deductions from reducing unearned income.
+Correct DC General Assistance for Children income screening, student earnings, workers’ compensation, and grant amounts. Use work hours when a student's job status is missing and count recurring railroad pensions. Deduct care only from TANF members’ earnings and exclude GAC income once.

@@ -202,3 +202,245 @@
     dc_gac_countable_resources: [3_000, 3_001]
     dc_gac_resources_eligible: [true, false]
     dc_gac: [504, 0]
+
+- name: Part-time pupils with missing and reported job status in separate homes
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_below: {age: 40}
+      child_below:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 129
+      adult_at_limit: {age: 40}
+      child_at_limit:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 130
+      adult_above: {age: 40}
+      child_above:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 131
+      adult_inferred: {age: 40}
+      child_inferred:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 160
+      adult_reported: {age: 40}
+      child_reported:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 160
+        dc_gac_is_full_time_employed: false
+      adult_unknown: {age: 40}
+      child_unknown:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 3600
+    spm_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+      inferred: {members: [adult_inferred, child_inferred]}
+      reported: {members: [adult_reported, child_reported]}
+      unknown: {members: [adult_unknown, child_unknown]}
+    tax_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+      inferred: {members: [adult_inferred, child_inferred]}
+      reported: {members: [adult_reported, child_reported]}
+      unknown: {members: [adult_unknown, child_unknown]}
+    households:
+      below: {members: [adult_below, child_below], state_code: DC}
+      at_limit: {members: [adult_at_limit, child_at_limit], state_code: DC}
+      above: {members: [adult_above, child_above], state_code: DC}
+      inferred: {members: [adult_inferred, child_inferred], state_code: DC}
+      reported: {members: [adult_reported, child_reported], state_code: DC}
+      unknown: {members: [adult_unknown, child_unknown], state_code: DC}
+  output:
+    # 30 × 52 / 12 = 130 hours. Floor($437 - ($300 - $7.50 - $22.95)) = $167.
+    dc_gac_need_standard: [450, 450, 450, 450, 450, 450]
+    dc_gac_standard_payment: [437, 437, 437, 437, 437, 437]
+    dc_gac_countable_income: [0, 269.55, 269.55, 269.55, 0, 0]
+    dc_gac: [437, 167, 167, 167, 437, 437]
+
+- name: The gross screen precedes the part-time pupil deduction
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_below: {age: 40}
+      child_below:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 6047.88
+        monthly_hours_worked: 160
+      adult_at_limit: {age: 40}
+      child_at_limit:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 6048
+        monthly_hours_worked: 160
+      adult_above: {age: 40}
+      child_above:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 6048.12
+        monthly_hours_worked: 160
+      adult_over: {age: 40}
+      child_over:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 6060
+        monthly_hours_worked: 160
+    spm_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+      over: {members: [adult_over, child_over]}
+    tax_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+      over: {members: [adult_over, child_over]}
+    households:
+      below: {members: [adult_below, child_below], state_code: DC}
+      at_limit: {members: [adult_at_limit, child_at_limit], state_code: DC}
+      above: {members: [adult_above, child_above], state_code: DC}
+      over: {members: [adult_over, child_over], state_code: DC}
+  output:
+    # $503.99 and $504 pass and leave $46 after rounding. $504.01 and $505 fail.
+    dc_gac_income_eligible: [true, true, false, false]
+    dc_gac: [46, 46, 0, 0]
+
+- name: Recurring compensation and railroad pensions count despite rental losses
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_recurring: {age: 40}
+      child_recurring:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        workers_compensation: 1200
+      adult_settlement: {age: 40}
+      child_settlement:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        workers_compensation: 12000
+        dc_gac_workers_compensation_lump_sum: 12000
+      adult_loss: {age: 40}
+      child_loss:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        workers_compensation: 1200
+        rental_income: -1200
+      adult_rail: {age: 40}
+      child_rail:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        railroad_benefits: 1200
+    spm_units:
+      recurring: {members: [adult_recurring, child_recurring]}
+      settlement: {members: [adult_settlement, child_settlement]}
+      loss: {members: [adult_loss, child_loss]}
+      rail: {members: [adult_rail, child_rail]}
+    tax_units:
+      recurring: {members: [adult_recurring, child_recurring]}
+      settlement: {members: [adult_settlement, child_settlement]}
+      loss: {members: [adult_loss, child_loss]}
+      rail: {members: [adult_rail, child_rail]}
+    households:
+      recurring: {members: [adult_recurring, child_recurring], state_code: DC}
+      settlement: {members: [adult_settlement, child_settlement], state_code: DC}
+      loss: {members: [adult_loss, child_loss], state_code: DC}
+      rail: {members: [adult_rail, child_rail], state_code: DC}
+  output:
+    # $504 - $1,200 / 12 = $404. A spent one-time settlement contributes no income.
+    dc_gac_countable_income: [100, 0, 100, 100]
+    dc_gac: [404, 504, 404, 404]
+
+- name: Full-time students face the January 2024 need standard before disregard
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_below: {age: 40}
+      child_below:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        employment_income: 5399.88
+        is_full_time_student: true
+      adult_at_limit: {age: 40}
+      child_at_limit:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        employment_income: 5400
+        is_full_time_student: true
+      adult_above: {age: 40}
+      child_above:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        employment_income: 5400.12
+        is_full_time_student: true
+    spm_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+    tax_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+    households:
+      below: {members: [adult_below, child_below], state_code: DC}
+      at_limit: {members: [adult_at_limit, child_at_limit], state_code: DC}
+      above: {members: [adult_above, child_above], state_code: DC}
+  output:
+    # $449.99 and $450 pass the $450 screen and pay $437. $450.01 fails.
+    dc_gac_income_eligible: [true, true, false]
+    dc_gac: [437, 437, 0]
