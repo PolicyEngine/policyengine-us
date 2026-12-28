@@ -323,3 +323,221 @@
   output:
     ak_permanent_fund_dividend: 0
     ak_energy_relief: 0
+
+- name: Grandmother and baby with a parent outside the home
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, person_id: 2}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 99}
+    households:
+      home_0: {members: [grandmother, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: Parent ID without any person IDs
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: A parent ID in a different household leaves eligibility unknown
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      guardian: {age: 37, person_id: 3}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent], state_code: {2025: AK, 2026: AK}}
+      home_1: {members: [guardian, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000]
+    ak_energy_relief: [200, 200, 200]
+
+- name: Only the parent on parole is linked beside a citizen parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, second, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: Both parents linked and one qualifies
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home_0: {members: [parent, second, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: A qualifying cousin aged 17 beside the linked parent on parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      cousin: {age: 17}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, cousin, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 0]
+    ak_energy_relief: [0, 200, 0]
+
+- name: A qualifying cousin aged 18 beside the linked parent on parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      cousin: {age: 18}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, cousin, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: A qualifying cousin aged 19 beside the linked parent on parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      cousin: {age: 19}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, cousin, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: One linked parent on parole living alone with a baby
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0]
+    ak_energy_relief: [0, 0]
+
+- name: An adult in another household cannot qualify the baby
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+      adult: {age: 37, person_id: 3}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+      home_1: {members: [adult], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1_000]
+    ak_energy_relief: [0, 0, 200]
+
+- name: The second parent lives elsewhere
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 99}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]
+
+- name: Both linked parents on parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home_0: {members: [parent, second, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 0]
+    ak_energy_relief: [0, 0, 0]
+
+- name: An undocumented mother with two citizen children
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+      older: {age: 5, birth_year: 2021, parent_1_id: 1}
+    households:
+      home_0: {members: [mother, baby, older], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1_000]
+    ak_energy_relief: [0, 0, 200]
+
+- name: A repeated ID cannot stand for an absent second parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 1}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0]
+    ak_energy_relief: [0, 0]
+
+- name: A repeated ID still leaves room for another qualifying adult
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 1}
+    households:
+      home_0: {members: [parent, second, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: A qualifying third adult cannot replace two known parents
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2, immigration_status: PAROLED_ONE_YEAR}
+      adult: {age: 37, person_id: 3}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home_0: {members: [parent, second, adult, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1_000, 0]
+    ak_energy_relief: [0, 0, 200, 0]
+
+- name: No parent ID leaves the otherwise eligible baby eligible
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]

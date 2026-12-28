@@ -45,6 +45,19 @@ def _with_eligible_parent(person, period, eligible, eligible_through_parent):
         return eligible
 
     first, second = co_resident_parent_indices(person, period)
+    first_id = person("parent_1_id", period)
+    second_id = person("parent_2_id", period)
+    # A repeated ID resolves only in the first slot. An unmatched distinct
+    # ID leaves that parent's eligibility unknown.
+    unmatched = ((first_id != 0) & (first < 0)) | (
+        (second_id != 0) & (second_id != first_id) & (second < 0)
+    )
+    one_parent = (first >= 0) ^ (second >= 0)
+    eligible_adult = eligible & (person("age", period) >= 18)
+    another_adult = person.household.sum(eligible_adult) > eligible_adult
+    unknown = unmatched | (one_parent & another_adult)
+    eligible = eligible | (eligible_through_parent & unknown)
+
     # Follow linked parents until no more children qualify. A chain of links
     # must start with a person who is independently eligible.
     while True:
@@ -66,8 +79,11 @@ class ak_permanent_fund_dividend_eligible(Variable):
         "dividend year. From 2026, supplied annual residence and immigration "
         "history also apply to each applicant. When a row omits that history, "
         "the dividend-year tests apply. A supplied birth year after the "
-        "qualifying year disqualifies a child. With supplied parent IDs, "
-        "a child born in the qualifying year needs an eligible linked parent. "
+        "qualifying year disqualifies a child. For a qualifying-year birth, "
+        "count distinct nonzero parent IDs within the household. No ID or a "
+        "parent living elsewhere leaves the child's result unchanged. One "
+        "linked ineligible parent rules out the child only if no other adult "
+        "qualifies. With two linked parents, at least one must qualify. "
         "For a child adopted by an eligible linked parent in either prior "
         "year, the qualifying-year immigration timing restriction is waived. "
         "Use takes_up_ak_permanent_fund_dividend_if_eligible for requirements "
