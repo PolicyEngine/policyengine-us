@@ -78,6 +78,18 @@ class az_tanf_unallocated_care(Variable):
         return conflict
 
 
+def support_payees(person, period, children):
+    """Adults who could receive support for a qualifying applicant."""
+    adult = ~(
+        person("is_child", period.this_year) | person("az_tanf_dependent_child", period)
+    )
+    linked = adult & person.tax_unit.any(children)
+    couple = person.marital_unit.nb_persons() == 2
+    # If any applicant files without an adult, the payee is unknown.
+    unknown = person.spm_unit.any(children & ~person.tax_unit.any(adult))
+    return adult & (linked | (couple & person.marital_unit.any(linked)) | unknown)
+
+
 class az_tanf_child_only_application(Variable):
     value_type = bool
     entity = SPMUnit
@@ -99,8 +111,11 @@ class az_tanf_child_only_application(Variable):
         )
         support = person("child_support_received", period.this_year)
         # An adult payee does not identify which child the support belongs to.
-        ambiguous = spm_unit.any(~minor & (support > 0)) & spm_unit.any(
-            minor & ~children
+        payees = support_payees(person, period, children)
+        ambiguous = (
+            spm_unit.any(children)
+            & spm_unit.any(payees & (support > 0))
+            & spm_unit.any(minor & ~children)
         )
         return (
             applies
@@ -148,20 +163,19 @@ class az_tanf_countable_income(Variable):
                 100 * MONTHS_IN_YEAR
             )
             unearned = where(spm_unit.project(floor_grant), precise, unearned)
+        earned = spm_unit("az_tanf_countable_earned_income", period)
+        if not np.any(children):
+            return earned + spm_unit.sum(unearned)
+
         support = annual_cents(person, "child_support_received", period.this_year) / (
             100 * MONTHS_IN_YEAR
         )
         # Support entered on a different child stays with that child.
-        support = where(
-            person("is_child", period.this_year)
-            | person("az_tanf_dependent_child", period),
-            0,
-            support,
-        )
+        support = where(support_payees(person, period, children), support, 0)
         counted = where(
             spm_unit.any(children),
             # Support paid to the relative belongs to the applicant children.
             spm_unit.sum(where(children, unearned, support)),
             spm_unit.sum(unearned),
         )
-        return spm_unit("az_tanf_countable_earned_income", period) + counted
+        return earned + counted
