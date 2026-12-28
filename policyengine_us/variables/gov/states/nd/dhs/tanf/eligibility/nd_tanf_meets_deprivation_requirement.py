@@ -28,11 +28,11 @@ def entered_left_out_child(person, period):
     return person.filled_array(False)
 
 
-def names_entered_stepparent(person, period, first, second):
-    """Children whose ids name both a parent and an entered stepparent."""
+def names_entered_stepparent(person, period, first, second, able):
+    """Stepchildren and the children identified as shared by the two counts."""
     step = entered_stepparent(person, period)
     if not np.any(step):
-        return person.filled_array(False)
+        return step, step
     child = person("is_person_demographic_tanf_eligible", period) & ~person(
         "nd_tanf_is_caretaker", period
     )
@@ -63,7 +63,50 @@ def names_entered_stepparent(person, period, first, second):
             & (a != spouse)
             & (b != spouse)
         )
-    return matches
+    year = period.this_year
+    own = person("own_children_in_household", year)
+    linked = linked_child_count(person, year)
+    use_counts = (
+        matches
+        & (own[spouse] > 0)
+        & (own[spouse] < own[parent])
+        & (own[parent] == linked[parent])
+        & ~person.household.any(left_out)
+        & able[parent]
+        & able[spouse]
+    )
+    if not np.any(use_counts):
+        return matches, person.filled_array(False)
+
+    # Count grown children too. A possible unlinked child or a child of
+    # the spouse alone could account for the spouse's count instead.
+    age = person("age", year)
+    ids = person("person_id", year)
+    missing = ~has_parent_ids(person, year)
+    supported = person("nd_tanf_child_support_received", period) > 0
+    available = np.zeros(person.count, dtype=int)
+    younger = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        a, b = first[member], second[member]
+        names_spouse = (member >= 0) & ((a == spouse) | (b == spouse))
+        names_parent = (a == parent) | (b == parent)
+        possible_child = (
+            (member >= 0)
+            & (member != parent)
+            & missing[member]
+            & (age[spouse] - age[member] >= MIN_YEARS_BETWEEN_PARENT_AND_CHILD)
+        )
+        use_counts &= ~(possible_child | (names_spouse & ~names_parent))
+        candidate = names_spouse & names_parent & ~supported[member]
+        available += candidate
+        # Break ties by person id so that input order doesn't matter.
+        younger += candidate & (
+            (age[member] < age) | ((age[member] == age) & (ids[member] < ids))
+        )
+    shared = (
+        use_counts & ~supported & (available >= own[spouse]) & (younger < own[spouse])
+    )
+    return matches & ~shared, shared
 
 
 def entered_outside_household(person, period):
@@ -136,7 +179,8 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         "(own_children_in_household). If both counts are positive and add up to "
         "the children without ids on the return, those children meet the requirement. "
         "An id naming a stepparent counts them as a parent unless entered as "
-        "nd_tanf_is_stepparent that month, subject to the exceptions there. "
+        "nd_tanf_is_stepparent that month, subject to the exceptions there, "
+        "including the counts that identify children of both spouses. "
         "Enter is_disabled for an incapacitated parent without SSI or Social "
         "Security disability benefits. A pregnant woman without a child at home "
         "meets it unless she lives with her husband and both are able. An entry "
@@ -164,7 +208,8 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         # An id that names nobody at home names a parent who lives elsewhere.
         first, second = co_resident_parent_indices(person, year)
         linked_able_parents = (first >= 0) & (second >= 0) & able[first] & able[second]
-        linked_able_parents &= ~names_entered_stepparent(person, period, first, second)
+        stepchild, _ = names_entered_stepparent(person, period, first, second, able)
+        linked_able_parents &= ~stepchild
 
         # Without ids, two caretakers in this unit who share the child's return.
         unit = person.spm_unit.reference_entity.members_entity_id
