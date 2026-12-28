@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_pa_ssp_only_for_medicaid import (
+    pa_ssp_only_gross_income_eligible,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.is_pa_spouse_within_medically_needy_limits import (
+    pa_spouse_within_medically_needy_limits,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     couple_budget_total,
     spouses_split_by_facility,
@@ -15,6 +21,9 @@ from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_pa
     va_deeming_child_count,
     va_deeming_parent_rows,
     va_parent_total,
+)
+from policyengine_us.variables.gov.states.pa.dhs.ssp._pa_ssp_spouse_is_individual_all_year import (
+    pa_ssp_spouse_is_individual_all_year,
 )
 
 
@@ -35,8 +44,10 @@ class is_medically_needy_for_medicaid(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-D",
         "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(i)",
+        "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(iii)",
         "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
         "https://www.ecfr.gov/current/title-42/section-435.845#p-435.845(a)",
+        "http://services.dpw.state.pa.us/oimpolicymanuals/ma/361_MNO_Deductions/361_5_Medical_Expense_Deductions.htm",
         "https://www.ecfr.gov/current/title-20/section-416.1202#p-416.1202(b)",
         # Virginia M0530.300-301, PDF pages 83-85.
         "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
@@ -120,7 +131,37 @@ class is_medically_needy_for_medicaid(Variable):
             mn.limit.assets.couple[state],
             mn.limit.assets.individual[state],
         )
-        under_limits = (income <= income_limit) & (assets <= asset_limit)
+        # From the month after a Pennsylvania couple stops living together
+        # because of a care home, each spouse is tested as one person (42 CFR
+        # 435.602(a)(2)(iii)). The couple test stays for the months before. It
+        # also stays where only the other spouse's medical costs decide. A
+        # spouse who is "held legally responsible" for them may deduct them
+        # (MA Handbook 361.51), and no entry says who is, unless each spouse's
+        # deductible costs are entered in
+        # medicaid_medically_needy_medical_expenses. For that spouse a pass on
+        # the couple's income in the supplement group or Healthy Horizons
+        # stays too: those groups don't deduct costs, so only this one can say
+        # yes by law.
+        spouse_costs_decide = np.logical_or.reduce(
+            [
+                pa_spouse_within_medically_needy_limits(
+                    person, month, parameters, spouse_costs=True
+                )
+                for month in period.get_subperiods(MONTH)
+            ]
+        )
+        couple_test_counts = spouse_costs_decide | (
+            ~pa_ssp_spouse_is_individual_all_year(person, period)
+        )
+        couple_passes = (income <= income_limit) & (assets <= asset_limit)
+        if np.any(spouse_costs_decide):
+            couple_passes = couple_passes | (
+                spouse_costs_decide
+                & _pa_couple_passes_in_other_groups(person, period, parameters)
+            )
+        under_limits = (couple_passes & couple_test_counts) | any_month(
+            person, period, ["is_pa_spouse_within_medically_needy_limits"]
+        )
         other_categories = [
             category
             for category in ma.eligibility.categories.covered
@@ -133,6 +174,25 @@ class is_medically_needy_for_medicaid(Variable):
             & not_in_other_pathway
             & under_limits
         )
+
+
+def _pa_couple_passes_in_other_groups(person, period, parameters):
+    """Whether Pennsylvania's supplement-only group or Healthy Horizons takes a
+    spouse on the couple's combined income and resources."""
+    # A float32 residual at the combined standard is not a payment.
+    supplement_payable = np.logical_or.reduce(
+        [
+            np.round(person("pa_ssp", month), 2) > 0
+            for month in period.get_subperiods(MONTH)
+        ]
+    )
+    supplement = supplement_payable & pa_ssp_only_gross_income_eligible(
+        person, period, parameters
+    )
+    healthy_horizons = person(
+        "is_optional_senior_or_disabled_income_eligible", period
+    ) & person("is_optional_senior_or_disabled_asset_eligible", period)
+    return supplement | healthy_horizons
 
 
 def _va_parental_resources(person, period, parameters, state, own_resources):

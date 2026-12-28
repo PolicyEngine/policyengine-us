@@ -1,0 +1,1 @@
+Tested each spouse's own income and resources for Pennsylvania Medicaid from the month after a move into a personal care or domiciliary care home splits a couple, instead of the couple's combined income. Where only the other spouse's medical costs decide, the couple's result stays unless `medicaid_medically_needy_medical_expenses` is entered.

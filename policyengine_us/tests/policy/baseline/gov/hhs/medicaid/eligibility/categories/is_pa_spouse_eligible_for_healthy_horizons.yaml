@@ -1,0 +1,55 @@
+# MA Handbook 319, Appendix A: the limit for one person is $1,305 a month and
+# $15,650 a year from January 12, 2025, and $1,330 and $15,960 from January 13,
+# 2026. The monthly limit is the yearly one divided by 12, rounded up to a dollar.
+- name: PA spouse at home meets the Healthy Horizons limit in whole dollars in 2025
+  period: 2025
+  input:
+    people:
+      # 1,304.50 is between a twelfth of 15,650 and 1,305.
+      resident_1: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_1: {age: 70, taxable_private_pension_income: 15_894}
+      # 12 * (1,305 + 20) = 15,900. Income equal to the limit qualifies.
+      resident_2: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_2: {age: 70, taxable_private_pension_income: 15_900.00}
+      resident_3: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_3: {age: 70, taxable_private_pension_income: 15_900.01}
+    marital_units:
+      m1: {members: [resident_1, at_home_1]}
+      m2: {members: [resident_2, at_home_2]}
+      m3: {members: [resident_3, at_home_3]}
+    tax_units:
+      t1: {members: [resident_1, at_home_1]}
+      t2: {members: [resident_2, at_home_2]}
+      t3: {members: [resident_3, at_home_3]}
+    households:
+      h1: {members: [resident_1, at_home_1], state_code: PA}
+      h2: {members: [resident_2, at_home_2], state_code: PA}
+      h3: {members: [resident_3, at_home_3], state_code: PA}
+  output:
+    is_pa_spouse_eligible_for_healthy_horizons:
+      2025-01: [true, true, true, true, true, false]
+      2025-12: [true, true, true, true, true, false]
+    medicaid_category: [SSI_RECIPIENT, SENIOR_OR_DISABLED, SSI_RECIPIENT, SENIOR_OR_DISABLED, SSI_RECIPIENT, NONE]
+
+- name: PA spouse at home meets the Healthy Horizons limit in 2026
+  period: 2026
+  input:
+    people:
+      # 12 * (1,330 + 20) = 16,200.
+      resident_1: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_1: {age: 70, taxable_private_pension_income: 16_200.00}
+      resident_2: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_2: {age: 70, taxable_private_pension_income: 16_200.01}
+    marital_units:
+      m1: {members: [resident_1, at_home_1]}
+      m2: {members: [resident_2, at_home_2]}
+    tax_units:
+      t1: {members: [resident_1, at_home_1]}
+      t2: {members: [resident_2, at_home_2]}
+    households:
+      h1: {members: [resident_1, at_home_1], state_code: PA}
+      h2: {members: [resident_2, at_home_2], state_code: PA}
+  output:
+    is_pa_spouse_eligible_for_healthy_horizons:
+      2026-01: [true, true, true, false]
+    medicaid_category: [SSI_RECIPIENT, SENIOR_OR_DISABLED, SSI_RECIPIENT, NONE]
