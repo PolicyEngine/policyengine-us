@@ -277,6 +277,10 @@ class ks_ui(Variable):
       it describes no claim either, because the zero can be a blank. A benefit
       entered in ks_ui for that year counts without weeks if the year has no weekly
       earnings. ks_ui_weeks_already_paid says how the model counts the weeks.
+    - If some of those weeks had earnings, enter last year's
+      ks_ui_gross_weekly_earnings too. Left blank, every week counts as paid in full.
+      Then the model takes off too much money if it works out last year's benefit
+      itself, and too few weeks if only the amount paid is entered.
     - The waiting week counts as served by January 1 only if something shows it:
       a payment before then, or last year's inputs with a week out of work in
       which the claimant was eligible. If nothing does, the model takes the week

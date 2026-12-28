@@ -72,8 +72,8 @@
   output:
     # 40,000 / 12 = 3,333.33 a month.
     il_aabd_gross_unearned_income: 3_333.33
-    # 3,333.33 - 25 = 3,308.33, above the 851.33 need standard
-    # (788.90 grant + 62.43 personal allowance), so no AABD.
+    # 3,333.33 - 25 = 3,308.33, above the 879.33 need standard
+    # (816.90 grant + 62.43 personal allowance), so no AABD.
     il_aabd_countable_unearned_income: 3_308.33
     il_aabd: 0
 
@@ -89,7 +89,7 @@
   output:
     # 40,000 / 12 = 3,333.33 a month.
     il_aabd_gross_unearned_income: 3_333.33
-    # 3,333.33 - 25 = 3,308.33 > 851.33 need standard, so no AABD.
+    # 3,333.33 - 25 = 3,308.33 > 879.33 need standard, so no AABD.
     il_aabd_countable_unearned_income: 3_308.33
     il_aabd: 0
 

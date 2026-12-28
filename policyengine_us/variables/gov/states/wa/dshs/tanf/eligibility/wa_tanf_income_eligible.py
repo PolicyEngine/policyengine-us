@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
     get_wa_income_left_out,
     get_wa_left_out_for_school,
     get_wa_left_out_for_ssi,
+    get_wa_left_out_for_status,
     get_wa_on_ssi,
     get_wa_parent_on_ssi_is_open,
     get_wa_payment_standard,
@@ -443,8 +444,9 @@ def get_wa_student_makes_up_for_status(spm_unit, period, parameters):
 
     Somebody without a status for TANF or SFA isn't in the unit, and the
     difference between the payment standards with and without that person comes
-    off the adults' income (WAC 388-450-0106(3)). The model counts everybody and
-    takes nothing off. So its grant is too high while the adults' income is below
+    off the adults' income (WAC 388-450-0106(3)). This now happens for people
+    entered as undocumented. For others, such as people with DACA, the model
+    still counts them and the grant can be too high while adults' income is below
     the difference. The wages of a student of 19 or 20 don't count by the rules.
     Where they count, they make up for this and can bring out the right grant. So
     they go on counting as long as somebody without a status counts in the unit.
@@ -460,7 +462,9 @@ def get_wa_student_makes_up_for_status(spm_unit, period, parameters):
         & ~_is_unit_caretaker(person, period)
         & (person("tanf_gross_earned_income", period) > 0)
     )
-    left_out = get_wa_left_out_for_ssi(person, period, parameters)
+    left_out = get_wa_left_out_for_ssi(
+        person, period, parameters
+    ) | get_wa_left_out_for_status(person, period, parameters)
     without_status = spm_unit.sum(
         ~person("wa_tanf_immigration_status_eligible", period)
         & ~person("wa_sfa_immigration_status_eligible", period)
@@ -498,7 +502,7 @@ def get_wa_student_makes_up_for_status(spm_unit, period, parameters):
 def get_wa_ssi_deduction_from_adults(
     spm_unit, period, parameters, student_earnings_exempt, countable_income
 ):
-    """What the family's countable income is reduced by for its members on SSI.
+    """Reduce countable income for people outside the unit for SSI or status.
 
     The difference between the payment standards comes off the income of those
     who are financially responsible for the unit (WAC 388-450-0095(1),
@@ -513,21 +517,19 @@ def get_wa_ssi_deduction_from_adults(
     for a new applicant. For other families the deduction comes off it as well.
     """
     deduction = get_wa_ssi_income_deduction(spm_unit, period, parameters)
-    # The two standards are the same for every family: nobody is on SSI, or only
-    # in families above the largest size, or the month is before the standards.
+    # Skip the income split when the two standards are the same.
     if not np.any(deduction):
         return deduction
     person = spm_unit.members
-    is_child = _is_child_in_unit(person, period, parameters)
+    left_out = get_wa_income_left_out(person, period, parameters)
+    is_child = _is_child_in_unit(person, period, parameters) & ~left_out
     # From 18 on, somebody is in the unit as a child only as a student, and a
     # student's wages don't count. If they still count because an entry is
     # missing, the deduction comes off them like off an adult's wages.
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     is_minor = person("age", period.this_year) < p.non_student
 
-    exempt = student_earnings_exempt | get_wa_income_left_out(
-        person, period, parameters
-    )
+    exempt = student_earnings_exempt | left_out
     earnings = where(
         exempt, 0, max_(_person_gross_earned_f64(person, period, parameters), 0)
     )
@@ -536,7 +538,9 @@ def get_wa_ssi_deduction_from_adults(
         spm_unit.sum(earnings), period, parameters
     )
     adults_earned = _after_earned_income_disregards(
-        spm_unit.sum(where(is_child & is_minor, 0, earnings)), period, parameters
+        spm_unit.sum(where(is_child & is_minor, 0, earnings)),
+        period,
+        parameters,
     )
 
     unearned = _person_unearned_f64(person, period, parameters)

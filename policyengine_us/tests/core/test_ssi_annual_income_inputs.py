@@ -67,11 +67,14 @@ def make_small_system(parameters):
         "child_support_expense",
         "alimony_expense",
         "ssi_spousal_deeming_child_allocations",
+        "pa_ssp_personal_care_separation",
         *ANNUAL_INPUT_VARIABLES,
         *(f"{name}_monthly" for name in ANNUAL_INPUT_VARIABLES),
     )
     result.add_variables(*(type(country_system.variables[name]) for name in names))
     result.parameters = parameters
+    # No state here, so nobody is in Pennsylvania's personal care.
+    result.neutralize_variable("pa_ssp_personal_care_separation")
     return result
 
 

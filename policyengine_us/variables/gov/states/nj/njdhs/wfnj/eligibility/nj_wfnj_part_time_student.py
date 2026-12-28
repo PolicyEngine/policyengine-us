@@ -22,6 +22,10 @@ class nj_wfnj_part_time_student(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
+        limits = parameters.gov.hhs.tanf.cash.eligibility.age_limit
+        if limits.non_student(period) is None:
+            # No adult counts as a child before July 2010 in the model.
+            return person.filled_array(False)
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         return (
             person("nj_wfnj_dependent_child", period)
