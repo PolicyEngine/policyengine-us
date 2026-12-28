@@ -30,7 +30,7 @@ class sd_tanf_countable_earned_income_person(Variable):
         return earned_income_after_disregard(person, period, parameters)
 
     def formula_2009_12_21(person, period, parameters):
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         attendance = person("sd_tanf_school_attendance", period)
         full_time_secondary = attendance == SDTANFSchoolAttendance.FULL_TIME_SECONDARY
         at_least_half_time = attendance != SDTANFSchoolAttendance.BELOW_HALF_TIME
