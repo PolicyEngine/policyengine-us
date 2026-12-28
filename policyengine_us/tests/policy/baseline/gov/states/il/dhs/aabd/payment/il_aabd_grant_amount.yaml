@@ -1,6 +1,7 @@
 # The Illinois Department of Human Services lists a grant adjustment of
-# $788.90 a month for 2025 and $816.90 from January 1, 2026
-# (WAG 25-06-01, MR #26.02).
+# $788.90 a month for 2025, $816.90 from January 1, 2026
+# (WAG 25-06-01, MR #26.02) and $851.90 from January 1, 2027
+# (PM 11-01-07, WAG 11-01-07).
 - name: A renter with only SSI gets $27.58 in December 2025
   period: 2025
   absolute_error_margin: 0.001
@@ -100,3 +101,29 @@
     il_aabd_need_standard_person: [970.58, 968.58]
     # Countable SSI is 994 - 25 = 969: 970.58 - 969 = 1.58, and 968.58 < 969.
     il_aabd: [1.58, 0]
+
+- name: The same renter still gets $28.58 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {age: 70, rent: 7_200}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        electricity_expense: 1_200
+        gas_expense: 900
+        water_expense: 480
+    tax_units:
+      tax_unit: {members: [person1]}
+    households:
+      household: {members: [person1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_aabd_grant_amount: 851.90
+    # 851.90 + 62.43 + 97 + 21.25 = 1,032.58.
+    il_aabd_need_standard_person: 1_032.58
+    ssi: 1_029
+    # SSI and the adjustment both rose by 35, so the aid stays the same.
+    # With 816.90 the needs would be 997.58, below 1,004, and the aid 0.
+    il_aabd_countable_income: 1_004 # 1,029 - 25
+    il_aabd: 28.58 # 1,032.58 - 1,004

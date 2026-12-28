@@ -40959,18 +40959,49 @@ candidates:
     type: calendar
   question: Which monthly grant adjustment applies to Illinois AABD community budgets from January 2026?
   sources:
+  - kind: statute
+    citation: 305 ILCS 5/3-5, Amount of aid
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-5.html
+  - kind: statute
+    citation: 305 ILCS 5/3-1.2(a), Need
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-1.2.html
+  - kind: statute
+    citation: 305 ILCS 5/3-13(b), state supplement to SSI
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-13.html
   - kind: regulation
     citation: 89 Ill. Adm. Code 113.253(a) and (b), August 2025 source note
     url: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) with $735.90, copy archived July 17, 2024
+    url: https://web.archive.org/web/20240717234742/https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) with $764.90, copy archived March 1, 2025
+    url: https://web.archive.org/web/20250301130704/https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253, dates of the amendments of 2013 to 2024
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.253
   - kind: guidance
     citation: "IDHS MR #26.02, Grant Adjustment Increase"
     url: https://www.dhs.state.il.us/page.aspx?item=174668
   - kind: manual
     citation: IDHS WAG 25-06-01, AABD Grant Adjustment Changes, line for 01/01/2026-12/31/2026
     url: https://www.dhs.state.il.us/page.aspx?item=19812
+  - kind: manual
+    citation: IDHS PM 11-01-07, Grant Adjustment, $851.90 for January 2027 and after
+    url: https://www.dhs.state.il.us/page.aspx?item=15948
+  - kind: manual
+    citation: IDHS WAG 11-01-07, Grant Adjustment, $851.90 effective January 1, 2027
+    url: https://www.dhs.state.il.us/page.aspx?item=15949
+  - kind: manual
+    citation: IDHS PM 11-01-07, $764.90 for January 2024 and after, copy archived February 29, 2024
+    url: https://web.archive.org/web/20240229162022/https://www.dhs.state.il.us/page.aspx?item=15948
+  - kind: manual
+    citation: IDHS PM 11-01-07, $788.90 for January 2025 and after, copy archived January 25, 2025
+    url: https://web.archive.org/web/20250125002716/https://www.dhs.state.il.us/page.aspx?item=15948
   readings:
-    regulation: The text in force, last amended effective August 29, 2025, lists $788.90, the amount that IDHS lists from January 1, 2025.
-    other: IDHS raised the amount by $28 to $816.90 on January 1, 2026, and its table of past amounts lists $816.90 for all of 2026.
+    statute: The statute names no dollar amount and no yearly increase. Section 3-5 promises "a grant in the amount established by Department regulation", and section 3-1.2(a) measures need by "the grant amount established by Department regulation". Both point to the printed figure. Section 3-13(b) says that the amounts of the state supplement "shall be established by the Director of the Illinois Department", which points to the department's figure, but "in a manner consistent with the other provisions of this Article III".
+    regulation: The text in force, last amended effective August 29, 2025, lists $788.90, the amount that IDHS lists from January 1, 2025. It says that the adjustment "ensures that the amount of the SSI increase from July 1977 and later will be available to clients", and gives no formula for later years.
+    other: IDHS raised the amount by $28 to $816.90 on January 1, 2026, and its table of past amounts lists $816.90 for all of 2026. Its manual gives $851.90 from January 1, 2027. The manual says that the adjustment "is adjusted whenever there is an SSI benefit increase".
   example: With a $57.25 personal allowance and no shelter or utility costs, monthly need is $846.15 or $874.15. For spouses with $902.15 and $800 of countable income, diversion leaves $0 or $46.15 of cash.
   pe_us:
     follows: gap-fill
@@ -40980,7 +41011,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11458
     - https://github.com/PolicyEngine/policyengine-us/pull/10086
   state: ruled
-  note: Settled in December 2026 for $816.90. Section 113.253(a) says that the adjustment makes the SSI increases since July 1977 available to clients. Its dollar figure is read as the amount of the year before, because the state's site showed no 2026 amendment on December 27, 2026. The model's amounts for 2018 to 2025 follow the same IDHS table. No statute is supplied.
+  note: Settled in December 2026 for the department's amounts, $816.90 for 2026 and $851.90 from January 2027. A strict reading of sections 3-5 and 3-1.2(a) would keep the printed $788.90. It is not taken, because $788.90 is the department's amount for 2025 and cannot pass on the SSI increases of 2026 and 2027, which section 113.253(a) gives as the purpose of the adjustment. The state's site showed no 2026 amendment on December 27, 2026. The rule has followed the department late in every year since 2018. The IDHS table starts each amount on January 1, and the amendments of 2018 to 2025 took effect between April 26 and August 29. The manual already showed $764.90 on February 29, 2024, and the rule printed $735.90 until its amendment of July 3, 2024. The manual showed $788.90 on January 25, 2025, and the rule printed $764.90 until its amendment of August 29, 2025. The model's amounts for 2018 to 2025 start in January, as in the IDHS table. The 2026 step of $28 is one dollar more than the SSI step of $27 ($967 to $994), so the purpose of the rule alone would give $815.90, and the exact figure is the department's. The steps of 2019 to 2025 and the 2027 step of $35 equal the SSI steps.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
