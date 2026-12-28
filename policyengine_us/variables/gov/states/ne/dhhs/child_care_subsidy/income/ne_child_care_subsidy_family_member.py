@@ -34,7 +34,24 @@ def minor_parent_family(person, period, p):
     parents = np.concatenate(
         (first[children & first_local], second[children & second_local])
     )
-    family = children | (np.bincount(parents, minlength=person.count) > 0)
+    family_parents = np.bincount(parents, minlength=person.count) > 0
+    # A minor parent's spouse need not be listed as the child's parent.
+    # Exclude age-inferred couples and parent-child pairs.
+    own = np.arange(person.count)
+    couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
+        "is_couple_inferred_from_ages", year
+    )
+    other = np.where(couple, person.marital_unit.sum(own) - own, own).astype(int)
+    spouse = couple & minor_parent[other] & (unit == unit[other])
+    for parent in (first, second):
+        spouse &= (parent != other) & (parent[other] != own)
+    family_parents |= spouse
+
+    # Include the parents' other children under 392 NAC 2-006.01.
+    other_child = (person("age_in_month", period) < p.adult_age) & (
+        (first_local & family_parents[first]) | (second_local & family_parents[second])
+    )
+    family = children | family_parents | other_child
     # One award covers all payable bills in this unit. Keep a common
     # income test and fee if a child outside this family also has a bill.
     charge = person("ne_child_care_subsidy_covered_charge", period)
