@@ -1131,3 +1131,193 @@
     nc_scca_need_eligible: [true, true, false]
     # $1,000 without income, $1,000 - $125, and no need.
     nc_scca: [1_000, 875, 0]
+
+- name: A need entered for the family's caretakers covers its eligible children
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 3}
+      teen: {age: 15}
+    spm_units:
+      family: {members: [parent, child, teen], nc_scca_caretaker_need_eligible: true, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child, teen], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Nobody's own entries show a need, so the family's entry decides.
+    nc_scca_child_caretaker_need_eligible: [false, false, false]
+    nc_scca_child_care_covered: [false, true, false]
+    # min($1,000, $1,256), with no income and no fee.
+    nc_scca: 1_000
+
+- name: An idle spouse of the child's only linked parent prevents entry
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1, employment_income: 30_000}
+      spouse: {age: 30, person_id: 2}
+      child: {age: 3, parent_1_id: 1}
+    spm_units:
+      family: {members: [mother, spouse, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [mother, spouse, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # The spouse claims the child with the mother and has no need.
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: Stored defaults count as blank for a parent with a business
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        self_employment_income: {"2026": 15_000}
+        nc_scca_adult_incapacity: {"2026": false}
+        nc_scca_has_work_first_referral: {"2026": false}
+        nc_scca_in_seasonal_work_break: {"2026": false}
+        nc_scca_in_self_employment_seasonal_variation: {"2026": false}
+        nc_scca_in_self_employment_startup: {"2026": false}
+        nc_scca_is_graduate_student: {"2026": false}
+        nc_scca_is_responsible_adult: {"2026": false}
+        nc_scca_has_cps_referral: {"2026": false}
+        nc_scca_has_documented_developmental_need: {"2026": false}
+        nc_scca_cps_certification_continues: {"2026": false}
+        nc_scca_postsecondary_months_at_determination: {"2026": 0}
+        nc_scca_activity_continuation_days_elapsed: {"2026": -1}
+        nc_scca_self_employment_gross_receipts: {"2026": -1}
+        nc_scca_cps_fee_income: {"2026": -1}
+      child:
+        age: {"2026": 3}
+        nc_scca_adult_incapacity: {"2026": false}
+        nc_scca_has_work_first_referral: {"2026": false}
+        nc_scca_in_seasonal_work_break: {"2026": false}
+        nc_scca_in_self_employment_seasonal_variation: {"2026": false}
+        nc_scca_in_self_employment_startup: {"2026": false}
+        nc_scca_is_graduate_student: {"2026": false}
+        nc_scca_is_responsible_adult: {"2026": false}
+        nc_scca_has_cps_referral: {"2026": false}
+        nc_scca_has_documented_developmental_need: {"2026": false}
+        nc_scca_cps_certification_continues: {"2026": false}
+        nc_scca_postsecondary_months_at_determination: {"2026": 0}
+        nc_scca_activity_continuation_days_elapsed: {"2026": -1}
+        nc_scca_self_employment_gross_receipts: {"2026": -1}
+        nc_scca_cps_fee_income: {"2026": -1}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        meets_ccdf_activity_test: {"2026": false}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": NC}
+        county_str: {"2026": WAKE_COUNTY_NC}
+  output:
+    # A yearly -1 is -1 / 12 a month for the two amounts and stays -1 for the days.
+    nc_scca_need_eligible: true
+    # $1,000 - ($15,000 / 12 x 10%) = $875, as without the entries.
+    nc_scca: 875
+
+- name: Stored defaults count as blank for a parent without an activity
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        nc_scca_adult_incapacity: {"2026": false}
+        nc_scca_has_work_first_referral: {"2026": false}
+        nc_scca_in_seasonal_work_break: {"2026": false}
+        nc_scca_in_self_employment_seasonal_variation: {"2026": false}
+        nc_scca_in_self_employment_startup: {"2026": false}
+        nc_scca_is_graduate_student: {"2026": false}
+        nc_scca_is_responsible_adult: {"2026": false}
+        nc_scca_has_cps_referral: {"2026": false}
+        nc_scca_has_documented_developmental_need: {"2026": false}
+        nc_scca_cps_certification_continues: {"2026": false}
+        nc_scca_postsecondary_months_at_determination: {"2026": 0}
+        nc_scca_activity_continuation_days_elapsed: {"2026": -1}
+        nc_scca_self_employment_gross_receipts: {"2026": -1}
+        nc_scca_cps_fee_income: {"2026": -1}
+      child:
+        age: {"2026": 3}
+        nc_scca_adult_incapacity: {"2026": false}
+        nc_scca_has_work_first_referral: {"2026": false}
+        nc_scca_in_seasonal_work_break: {"2026": false}
+        nc_scca_in_self_employment_seasonal_variation: {"2026": false}
+        nc_scca_in_self_employment_startup: {"2026": false}
+        nc_scca_is_graduate_student: {"2026": false}
+        nc_scca_is_responsible_adult: {"2026": false}
+        nc_scca_has_cps_referral: {"2026": false}
+        nc_scca_has_documented_developmental_need: {"2026": false}
+        nc_scca_cps_certification_continues: {"2026": false}
+        nc_scca_postsecondary_months_at_determination: {"2026": 0}
+        nc_scca_activity_continuation_days_elapsed: {"2026": -1}
+        nc_scca_self_employment_gross_receipts: {"2026": -1}
+        nc_scca_cps_fee_income: {"2026": -1}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        meets_ccdf_activity_test: {"2026": false}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": NC}
+        county_str: {"2026": WAKE_COUNTY_NC}
+  output:
+    # Days elapsed stay at -1. A 0 would start a 90-day continuation.
+    nc_scca_need_eligible: false
+    nc_scca: 0
+
+- name: A stored default for the fee income means that no income was collected
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        pension_income: {"2026": 60_000}
+        nc_scca_adult_incapacity: {"2026": false}
+        nc_scca_has_work_first_referral: {"2026": false}
+        nc_scca_in_seasonal_work_break: {"2026": false}
+        nc_scca_in_self_employment_seasonal_variation: {"2026": false}
+        nc_scca_in_self_employment_startup: {"2026": false}
+        nc_scca_is_graduate_student: {"2026": false}
+        nc_scca_is_responsible_adult: {"2026": false}
+        nc_scca_has_cps_referral: {"2026": false}
+        nc_scca_has_documented_developmental_need: {"2026": false}
+        nc_scca_cps_certification_continues: {"2026": false}
+        nc_scca_postsecondary_months_at_determination: {"2026": 0}
+        nc_scca_activity_continuation_days_elapsed: {"2026": -1}
+        nc_scca_self_employment_gross_receipts: {"2026": -1}
+        nc_scca_cps_fee_income: {"2026": -1}
+      child:
+        age: {"2026": 3}
+        nc_scca_cps_certification_continues: {"2026": true}
+        nc_scca_adult_incapacity: {"2026": false}
+        nc_scca_has_work_first_referral: {"2026": false}
+        nc_scca_in_seasonal_work_break: {"2026": false}
+        nc_scca_in_self_employment_seasonal_variation: {"2026": false}
+        nc_scca_in_self_employment_startup: {"2026": false}
+        nc_scca_is_graduate_student: {"2026": false}
+        nc_scca_is_responsible_adult: {"2026": false}
+        nc_scca_has_cps_referral: {"2026": false}
+        nc_scca_has_documented_developmental_need: {"2026": false}
+        nc_scca_postsecondary_months_at_determination: {"2026": 0}
+        nc_scca_activity_continuation_days_elapsed: {"2026": -1}
+        nc_scca_self_employment_gross_receipts: {"2026": -1}
+        nc_scca_cps_fee_income: {"2026": -1}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12_000}
+        meets_ccdf_activity_test: {"2026": false}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2026": NC}
+        county_str: {"2026": WAKE_COUNTY_NC}
+  output:
+    nc_scca_child_fee_waived: [false, true]
+    nc_scca_parent_fee: 0
+    nc_scca: 1_000
