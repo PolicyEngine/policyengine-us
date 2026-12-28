@@ -12,9 +12,10 @@ class la_general_relief_spouse_case(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
+        # An SSI recipient cannot be the second GR recipient under GR 44-203.
         eligible = person(
             "la_general_relief_immigration_status_eligible_person", period
-        )
+        ) & (person("ssi", period) <= 0)
         spm_unit_id = spm_unit.members_entity_id
         tax_unit_id = person.tax_unit.reference_entity.members_entity_id
 

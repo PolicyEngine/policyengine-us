@@ -582,3 +582,133 @@
     la_general_relief_eligible: true
     la_general_relief_base_amount: 95
     la_general_relief: 95
+
+- name: One spouse receives $100 of monthly SSI on a joint return
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        ssi: {2026: 1_200}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      couple: {members: [head, spouse]}
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 1_200}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. $100 is below $201 and does not reduce the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
+
+- name: Separate returns in one marital unit with one spouse on SSI
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        ssi: {2026: 1_200}
+    marital_units:
+      couple:
+        members: [head, spouse]
+    families:
+      family:
+        members: [head, spouse]
+    tax_units:
+      first: {members: [head]}
+      second: {members: [spouse]}
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 1_200}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. $100 is below $201 and does not reduce the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
+
+- name: A separate-filing adult child cannot replace a spouse on SSI
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        ssi: {2026: 1_200}
+      child:
+        age: {2026: 25}
+    families:
+      family:
+        members: [head, spouse, child]
+        is_married: {2026: true}
+    tax_units:
+      first: {members: [head]}
+      second: {members: [spouse]}
+      separate: {members: [child]}
+    spm_units:
+      home:
+        members: [head, spouse, child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 1_200}
+    households:
+      household:
+        members: [head, spouse, child]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. $100 is below $201 and does not reduce the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
+
+- name: A joint filer on SSI lives with a spouse and an adult child
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        ssi: {2026: 1_200}
+      child:
+        age: {2026: 25}
+    families:
+      family:
+        members: [head, spouse, child]
+        is_married: {2026: true}
+    tax_units:
+      couple: {members: [head, spouse]}
+      separate: {members: [child]}
+    spm_units:
+      home:
+        members: [head, spouse, child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 1_200}
+    households:
+      household:
+        members: [head, spouse, child]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. $100 is below $201 and does not reduce the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
