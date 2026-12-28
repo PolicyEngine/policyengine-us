@@ -1,0 +1,1 @@
+Add New York filer home shares, using assessments for missing values. A couple reporting the same $50,000 home twice gets $0 instead of $375 in 2025 until they enter the $50,000 total. Use the largest reported home value as a floor for an explicit total.
