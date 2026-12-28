@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class ne_claimable_for_federal_child_or_dependent_credit(Variable):
@@ -18,4 +19,4 @@ class ne_claimable_for_federal_child_or_dependent_credit(Variable):
 
     def formula(person, period, parameters):
         claimable = person("claimable_as_dependent_on_another_return", period)
-        return claimable & person("has_tin", period)
+        return claimable & has_taxpayer_number(person, period)
