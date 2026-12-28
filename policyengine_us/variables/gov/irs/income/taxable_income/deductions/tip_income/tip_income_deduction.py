@@ -127,8 +127,8 @@ def qualified_tips(person, period, parameters):
 
     26 U.S.C. 224(d)(2)(B) looks at the business in which a person receives the
     tips. Profit from the person's own specified service business therefore
-    does not identify the employer. Use the occupation group only for the
-    employee portion when the requirement has not been entered.
+    does not identify the employer. Use the occupation group for job tips
+    only when the employer and occupation requirement are unknown.
     tipped_employer_is_sstb takes that portion out.
     """
     tips = tips_outside_excluded_employer(person, period)
@@ -140,7 +140,18 @@ def qualified_tips(person, period, parameters):
     # Notice 2025-69 offers broader relief. An explicit true selects it.
     code = person("treasury_tipped_occupation_code", period)
     groups = parameters(period).gov.irs.deductions.tip_income.employee_occupation_groups
-    employee_tips = employee_tips * np.isin(code, groups)
+    # On a joint return, one filer's exclusion identifies the other job
+    # as allowed. A dependent's entry cannot identify either employer.
+    filer = ~person("is_tax_unit_dependent", period)
+    excluded = person("tipped_employer_is_sstb", period)
+    status = person.tax_unit("filing_status", period)
+    spouse_confirms = (
+        (status == status.possible_values.JOINT)
+        & filer
+        & ~excluded
+        & person.tax_unit.any(filer & excluded)
+    )
+    employee_tips = employee_tips * (spouse_confirms | np.isin(code, groups))
     only_own_business_is_sstb = (
         (code > 0)
         & (person("sstb_self_employment_income", period) > 0)
