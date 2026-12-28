@@ -426,3 +426,329 @@
     # Uncapped benefit = max(3,000 - 0, 0) = 3,000
     # Annual benefit = min(3,000, 1,560) = 1,560
     sc_ccap: 1_560
+
+# DSS October 2026 guidelines, page 1. The monthly bill is $500.
+# Weekly fees of $11 and $20 convert to $47.67 and $86.67 per month.
+# In September the $14 fee converts to $60.67. Foster care waives the fee.
+
+- name: Case 8, new family above entrance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tanf: 0
+        sc_ccap_is_new_applicant:
+          2026-10: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_eligible:
+      2026-10: false
+    sc_ccap:
+      2026-10: 0
+
+- name: Case 9, continuing family between limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_eligible:
+      2026-10: true
+    sc_ccap_copay:
+      2026-10: 47.67
+    sc_ccap:
+      2026-10: 452.33
+
+- name: Case 10, new family at entrance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 39820
+        weekly_hours_worked: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tanf: 0
+        sc_ccap_is_new_applicant:
+          2026-10: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_eligible:
+      2026-10: true
+    sc_ccap_copay:
+      2026-10: 47.67
+    sc_ccap:
+      2026-10: 452.33
+
+- name: Case 11, new family one dollar over entrance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 39821
+        weekly_hours_worked: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tanf: 0
+        sc_ccap_is_new_applicant:
+          2026-10: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_eligible:
+      2026-10: false
+    sc_ccap:
+      2026-10: 0
+
+- name: Case 12, continuing family at exit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 61540
+        weekly_hours_worked: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_eligible:
+      2026-10: true
+    sc_ccap_copay:
+      2026-10: 86.67
+    sc_ccap:
+      2026-10: 413.33
+
+- name: Case 13, continuing family one dollar over exit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 61541
+        weekly_hours_worked: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_eligible:
+      2026-10: false
+    sc_ccap:
+      2026-10: 0
+
+- name: Case 14, September applicant under the single limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tanf: 0
+        sc_ccap_is_new_applicant:
+          2026-09: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_eligible:
+      2026-09: true
+    sc_ccap_copay:
+      2026-09: 60.67
+    sc_ccap:
+      2026-09: 439.33
+
+- name: Case 15, new family with a foster child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        is_in_foster_care:
+          2026-10: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tanf: 0
+        sc_ccap_is_new_applicant:
+          2026-10: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_eligible:
+      2026-10: true
+    sc_ccap_copay:
+      2026-10: 0
+    sc_ccap:
+      2026-10: 500
+
+- name: Case 16, new homeless family above entrance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked: 40
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tanf: 0
+        sc_ccap_is_new_applicant:
+          2026-10: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+        is_homeless: true
+  output:
+    sc_ccap_eligible:
+      2026-10: false
+    sc_ccap:
+      2026-10: 0

@@ -10,6 +10,8 @@ class ar_itemized_deductions_indiv(Variable):
     reference = (
         "https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR3_ItemizedDeduction.pdf",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2021_AR1000F_and_AR1000NR_Instructions.pdf#page=20",
+        # 2025 Form AR3, lines 31-35
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR3_ItemizedDeduction.pdf#page=1",
     )
     defined_for = StateCode.AR
 
@@ -31,8 +33,14 @@ class ar_itemized_deductions_indiv(Variable):
         mask = total_agi > 0
         prorate[mask] = person_agi[mask] / total_agi[mask]
 
-        # Round prorate to the nearest percent and then divide by 100
-        prorate = np.round(prorate * 100) / 100
+        # Form AR3 line 33 rounds the primary filer's share to the nearest
+        # percent. Line 35 gives the spouse the rest, so the shares always add
+        # to 100%.
+        is_head = person("is_tax_unit_head", period)
+        is_spouse = person("is_tax_unit_spouse", period)
+        head_percent = person.tax_unit.sum(is_head * np.round(prorate * 100))
+        spouse_percent = where(mask, 100 - head_percent, 0)
+        prorate = (is_head * head_percent + is_spouse * spouse_percent) / 100
 
         # Dependents should always return 0 as ar_agi_indiv puts their
         # income on a spouse's column

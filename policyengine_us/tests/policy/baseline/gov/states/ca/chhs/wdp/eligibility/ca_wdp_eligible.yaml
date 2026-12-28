@@ -187,3 +187,87 @@
       recipient:
         is_ssi_spousal_deeming_applies: true
         ca_wdp_ssi_ssp_income_eligible: true
+
+- name: Case 11, worker who meets the SSI disability criteria qualifies with earnings above the SGA amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        meets_ssi_disability_criteria: true
+        employment_income: 50_000
+        ssi_countable_resources: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # $50,000 / 12 = $4,166.67 a month, above the 2026 SGA amount of $1,690.
+    is_ssi_disabled: false
+    ca_wdp_disability_eligible: true
+    # ($4,166.67 - $20 - $65) / 2 = $2,040.83 a month, $24,490 a year.
+    ca_wdp_countable_income: 24_490
+    # 2.5 x $15,960 = $39,900.
+    ca_wdp_income_eligible: true
+    ca_wdp_eligible: true
+    is_working_disabled_buy_in_for_medicaid: true
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    is_medicaid_eligible: true
+
+- name: Case 12, worker with no disability input is ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 50_000
+        ssi_countable_resources: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_wdp_disability_eligible: false
+    ca_wdp_eligible: false
+
+- name: Case 13, the SSI disability criteria count for each person separately.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        meets_ssi_disability_criteria: true
+        employment_income: 50_000
+        ssi_countable_resources: 10_000
+      person2:
+        age: 45
+        meets_ssi_disability_criteria: false
+        employment_income: 50_000
+        ssi_countable_resources: 10_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: CA
+      household2:
+        members: [person2]
+        state_code: CA
+  output:
+    # Cases 11 and 12 in one run.
+    ca_wdp_disability_eligible: [true, false]
+    ca_wdp_eligible: [true, false]

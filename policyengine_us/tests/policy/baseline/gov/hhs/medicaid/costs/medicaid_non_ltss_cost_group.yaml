@@ -1,0 +1,105 @@
+- name: Long-term care receipt sets medicaid_cost_group and never medicaid_non_ltss_cost_group.
+  period: 2026
+  input:
+    people:
+      senior_in_facility:
+        age: 75
+        is_in_medicaid_facility: true
+      disabled_with_hcbs:
+        age: 45
+        meets_ssi_disability_criteria: true
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2026-01: HCBS
+      child_in_facility:
+        age: 12
+        is_in_medicaid_facility: true
+      pregnant_with_hcbs:
+        age: 26
+        is_pregnant: true
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2026-01: HCBS
+      adult_in_facility:
+        age: 40
+        is_in_medicaid_facility: true
+    tax_units:
+      tu1:
+        members: [senior_in_facility]
+      tu2:
+        members: [disabled_with_hcbs]
+      tu3:
+        members: [child_in_facility]
+      tu4:
+        members: [pregnant_with_hcbs]
+      tu5:
+        members: [adult_in_facility]
+    households:
+      household:
+        members:
+          - senior_in_facility
+          - disabled_with_hcbs
+          - child_in_facility
+          - pregnant_with_hcbs
+          - adult_in_facility
+        state_code: WA
+  output:
+    medicaid_cost_group:
+      - LTSS
+      - HCBS_LTSS
+      - LTSS
+      - HCBS_LTSS
+      - LTSS
+    medicaid_non_ltss_cost_group:
+      - AGED
+      - DISABLED
+      - CHILD
+      - ADULT_PARENT_OR_PREGNANT
+      - ADULT_OTHER
+
+- name: The two groups are the same for people without long-term care.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 68
+      disabled_teen:
+        age: 17
+        meets_ssi_disability_criteria: true
+      caretaker_parent:
+        age: 35
+      dependent_child:
+        age: 8
+      childless_adult:
+        age: 40
+    tax_units:
+      tu1:
+        members: [senior]
+      tu2:
+        members: [disabled_teen]
+      tu3:
+        members: [caretaker_parent, dependent_child]
+      tu4:
+        members: [childless_adult]
+    households:
+      household:
+        members:
+          - senior
+          - disabled_teen
+          - caretaker_parent
+          - dependent_child
+          - childless_adult
+        state_code: WA
+  output:
+    medicaid_cost_group:
+      - AGED
+      - DISABLED
+      - ADULT_PARENT_OR_PREGNANT
+      - CHILD
+      - ADULT_OTHER
+    medicaid_non_ltss_cost_group:
+      - AGED
+      - DISABLED
+      - ADULT_PARENT_OR_PREGNANT
+      - CHILD
+      - ADULT_OTHER

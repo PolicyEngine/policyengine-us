@@ -1,0 +1,26 @@
+description: Iowa limits the weekly benefit amount to this amount for claimants in the four-dependent category under Unemployment Insurance.
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Iowa UI four-dependent maximum weekly benefit
+  reference:
+    - title: Iowa Code §96.3(4)(a)-(b)
+      href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+    - title: Iowa Workforce Development Claimant Handbook - Monetary Eligibility
+      href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/monetary-eligibility
+    - title: Iowa Workforce Development Unemployment Insurance Claimant Handbook 2023-2024
+      href: https://workforce.iowa.gov/media/1908/download#page=11
+    - title: Iowa Workforce Development - Iowans' Unemployment Benefits To Increase Starting July 7 (2024)
+      href: https://workforce.iowa.gov/announcement/2024-07-05/iowans-unemployment-benefits-increase-starting-july-7
+    - title: Iowa Workforce Development - Iowans' Unemployment Benefits to Increase Starting July 6 (2025)
+      href: https://workforce.iowa.gov/press-release/2025-06-30/iowans-unemployment-benefits-increase-starting-july-6
+    - title: Iowa Workforce Development - Iowans' Unemployment Benefits to Increase Starting July 5 (2026)
+      href: https://workforce.iowa.gov/announcement/2026-06-30/iowans-unemployment-benefits-increase-starting-july-5
+
+values:
+  # 2023-07-02: the 7-2-2023 column of IWD's 2024 announcement.
+  2023-07-02: 714
+  2024-07-07: 739
+  2025-07-06: 763
+  2026-07-05: 790

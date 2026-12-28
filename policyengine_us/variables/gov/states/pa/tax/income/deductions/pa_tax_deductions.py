@@ -1,8 +1,5 @@
 from policyengine_us.model_api import *
 
-# PA law does not allow standard deductions, deductions for personal exemptions, itemized deductions or deductions for personal expenses.
-# However, PA does allow deductions for 529 plan contributions.
-
 
 class pa_tax_deductions(Variable):
     value_type = float
@@ -20,7 +17,18 @@ class pa_tax_deductions(Variable):
         deductions = add(
             tax_unit, period, ["pa_529_plan_deduction", "pa_other_subtractions"]
         )
-        # PA-40 line 10 cannot exceed line 9, total PA taxable income.
-        # The separate per-spouse limit on joint returns is not modeled.
         total_taxable_income = tax_unit("pa_total_taxable_income", period)
-        return min_(deductions, total_taxable_income)
+        if not deductions.any():
+            return deductions
+        separate = tax_unit("pa_separate_incomes_available", period)
+        if not separate.any():
+            return min_(deductions, total_taxable_income)
+        # Limit each spouse's identifiable 529 deduction to their own line 9.
+        # Other subtractions and return-level 529 amounts stay pooled.
+        person = tax_unit.members
+        filer = ~person("is_tax_unit_dependent", period)
+        payments = person("pa_529_plan_deduction_person", period)
+        income = person("pa_separate_taxable_income", period)
+        excess = tax_unit.sum(max_(0, payments - income) * filer)
+        allowed = deductions - where(separate, excess, 0)
+        return min_(allowed, total_taxable_income)
