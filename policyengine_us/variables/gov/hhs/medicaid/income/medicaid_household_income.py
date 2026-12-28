@@ -135,13 +135,11 @@ class medicaid_household_income(Variable):
             claimant_tax_household_income,
             tax_household_income,
         )
-        # With parent links in the household, add a tax dependent's
-        # co-resident spouse, whom medicaid_household_size adds.
-        tax_route_income = where(
-            has_parent_ids,
-            tax_route_income
-            + medicaid_tax_dependent_spouse_sum(person, period, member_income),
-            tax_route_income,
+        # Without parent links the added spouse is a listed dependent.
+        # Count their income only if required to file (42 CFR 435.603(d)(2)).
+        spouse_values = where(has_parent_ids, member_income, tax_member_income)
+        tax_route_income = tax_route_income + medicaid_tax_dependent_spouse_sum(
+            person, period, spouse_values
         )
         household_income = where(
             non_filer_rules, non_filer_household_income, tax_route_income

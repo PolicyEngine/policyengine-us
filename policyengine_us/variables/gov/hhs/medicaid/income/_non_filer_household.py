@@ -273,8 +273,10 @@ def medicaid_non_filer_member_sum(person, period, values):
 def medicaid_tax_dependent_spouse_sum(person, period, values):
     """Sum ``values`` over a tax dependent's spouse missing from their tax household.
 
-    Callers add this to the tax-household branch in households with parent
-    links and keep their original expressions elsewhere. Under 42 CFR
+    Without parent links, add only a pair of listed dependents on different
+    returns. A dependent_lives_with_spouse input anywhere defaults everyone
+    else's entry to false (policyengine-core #810), as in the filing test.
+    With links, retain the broader spouse rule below. Under 42 CFR
     435.603(f)(2) a tax dependent's household is the household of the
     taxpayer claiming them, and under (f)(4) each spouse of a married couple
     living together is in the other's household even when one is claimed as
@@ -290,9 +292,20 @@ def medicaid_tax_dependent_spouse_sum(person, period, values):
     """
     values = np.asarray(values, dtype=np.float64)
     total = np.zeros(person.count, dtype=np.float64)
-    parent_1 = person("parent_1_id", period)
-    parent_2 = person("parent_2_id", period)
-    if not np.any((parent_1 != 0) | (parent_2 != 0)):
+    linked = household_has_parent_ids(person, period)
+    pair = ~linked & married_dependents_in_different_tax_units(person, period)
+    if np.any(pair):
+        couple = person.marital_unit
+        home = person.household.reference_entity.members_entity_id
+        together = (
+            pair
+            & (couple.sum(home) == 2 * home)
+            & ~couple.any(person("is_separated", period))
+            & couple.any(person("dependent_lives_with_spouse", period))
+            & ~person("medicaid_uses_non_filer_rules", period)
+        )
+        total = np.where(together, couple.sum(values) - values, 0.0)
+    if not np.any(linked):
         return total
 
     tax_unit = person.tax_unit.reference_entity.members_entity_id
@@ -307,7 +320,7 @@ def medicaid_tax_dependent_spouse_sum(person, period, values):
     dependent = person("medicaid_is_tax_dependent", period) & (
         claimed_elsewhere | ~person("is_tax_unit_head_or_spouse", period)
     )
-    applies = dependent & ~person("medicaid_uses_non_filer_rules", period)
+    applies = linked & dependent & ~person("medicaid_uses_non_filer_rules", period)
     if not np.any(applies):
         return total
 
