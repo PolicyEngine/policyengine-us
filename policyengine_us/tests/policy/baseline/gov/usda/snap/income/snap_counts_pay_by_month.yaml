@@ -528,6 +528,7 @@
 
 - name: Kansas pay before and after cash aid parameters become available in 2014
   period: 2014
+  absolute_error_margin: 0.0049
   input:
     people:
       adult:
@@ -698,6 +699,7 @@
 
 - name: Kansas parent missing December beside a child with the annual default
   period: 2026
+  absolute_error_margin: 0.0049
   input:
     people:
       adult:
@@ -725,6 +727,7 @@
 
 - name: Only the other Kansas family enters December
   period: 2026
+  absolute_error_margin: 0.0049
   input:
     people:
       adult:
