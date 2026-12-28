@@ -26857,10 +26857,11 @@ candidates:
     owes when the state's payment exceeds tuition, and the test of that case follows section IV A. The August memo
     replaces the January 2026 guidance. Page 2 also directs programs to apply the family share and payment to tuition
     for all enrolled children at the same program when the family includes a preschooler enrolled in UPK. From 2026,
-    when a household itemizes charges after UPK payments, the model combines bills and payments for children marked
-    vt_ccfap_shares_upk_program in the same SPM unit. Other children keep separate balances. When the household
-    enters one bill for the unit, the model takes the payments off that bill
-    together, apart from a payment for a child in reported free care.
+    the model combines itemized charges after UPK and payments separately for children marked
+    vt_ccfap_shares_upk_program and those marked vt_ccfap_shares_second_upk_program in each SPM unit. The second
+    entry takes precedence. Without a mark each child's payment offsets only that child's itemized bill, including
+    for poverty expenses. On a single unit bill a payment for reported free care stays separate unless the child's
+    marked program includes a preschooler and everyone with a positive share of that bill.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:
