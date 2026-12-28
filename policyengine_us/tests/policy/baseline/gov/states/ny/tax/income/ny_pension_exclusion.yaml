@@ -1416,3 +1416,63 @@
       second: {members: [prior], state_code: NY}
   output:
     ny_pension_exclusion: [18_000, 20_000]
+
+- name: The survivor’s age does not reduce fully inherited income
+  period: 2025
+  input:
+    state_code: NY
+    age: 59.8
+    taxable_pension_income: 16_000
+    ny_inherited_pension_income: 16_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_pension_income_before_exclusion_age: 11_000
+  output:
+    ny_pension_exclusion: 16_000
+    ny_income_tax: 0
+
+- name: A younger beneficiary keeps the full inherited exclusion
+  period: 2025
+  input:
+    state_code: NY
+    age: 35
+    taxable_pension_income: 12_000
+    ny_inherited_pension_income: 12_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_pension_income_before_exclusion_age: 8_000
+  output:
+    ny_pension_exclusion: 12_000
+
+- name: Own payments cover the entire early amount
+  period: 2025
+  input:
+    state_code: NY
+    age: 59.75
+    taxable_pension_income: 24_000
+    ny_inherited_pension_income: 12_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_pension_income_before_exclusion_age: 8_000
+  output:
+    ny_pension_exclusion: 16_000
+
+- name: Early payments cannot exceed the survivor’s own portion
+  period: 2025
+  input:
+    state_code: NY
+    age: 60
+    taxable_pension_income: 18_000
+    ny_inherited_pension_income: 13_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_pension_income_before_exclusion_age: 9_000
+  output:
+    ny_pension_exclusion: 13_000
+
+- name: Without a share the ordinary age rule applies to all receipts
+  period: 2025
+  input:
+    state_code: NY
+    age: 59.8
+    taxable_pension_income: 16_000
+    ny_inherited_pension_income: 16_000
+    ny_pension_income_before_exclusion_age: 11_000
+  output:
+    ny_pension_exclusion: 5_000

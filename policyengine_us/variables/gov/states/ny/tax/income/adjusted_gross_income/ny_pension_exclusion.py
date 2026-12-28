@@ -52,6 +52,7 @@ class ny_pension_exclusion(Variable):
         nonqualifying = max_(
             person("ny_pension_exclusion_nonqualifying_income", period), 0
         )
+        pension_income = pension_income - min_(nonqualifying, max_(pension_income, 0))
         # A person reaches 59½ only once. Use only payments entered for
         # this year, even if Core carries a previous year's input forward.
         early_payments = 0
@@ -63,8 +64,6 @@ class ny_pension_exclusion(Variable):
             )
         age = person("age", period)
         transition_year = age < p.min_age + 1
-        ineligible = nonqualifying + transition_year * early_payments
-        pension_income = pension_income - min_(ineligible, max_(pension_income, 0))
         # Without a share we do not know the remaining allowance or which
         # payments followed the decedent's qualifying birthday. Keep the
         # ordinary age test on all income for that person.
@@ -84,10 +83,13 @@ class ny_pension_exclusion(Variable):
         inherited_income = where(
             share >= 0, min_(inherited, max_(pension_income, 0)), 0
         )
-        of_age = age >= p.min_age
-        exclusion = of_age * (pension_income - inherited_income) + min_(
-            inherited_income, max_(share, 0) * p.cap
+        # The deceased worker's age governs inherited payments (IT-201 line 29).
+        own_income = pension_income - inherited_income
+        own_income = own_income - min_(
+            transition_year * early_payments, max_(own_income, 0)
         )
+        of_age = age >= p.min_age
+        exclusion = of_age * own_income + min_(inherited_income, max_(share, 0) * p.cap)
         # The exclusion applies only to pensions included in federal AGI.
         # Dependents' pensions are not; they report them on their own return.
         non_dependent = ~person("is_tax_unit_dependent", period)
