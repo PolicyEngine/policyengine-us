@@ -5,7 +5,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def entered_tea_membership(person, period):
+def entered_by_person(person, name, period):
     # Core fills missing boolean entries with False. In a situation, check
     # each person's own entry before applying the stored answer. Direct
     # array inputs supply one answer for every person.
@@ -17,12 +17,17 @@ def entered_tea_membership(person, period):
     year = str(period.this_year)
 
     def entered(row):
-        value = row.get("ar_tea_unit_member")
+        value = row.get(name)
         if isinstance(value, dict):
-            return value.get(month) is not None or value.get(year) is not None
+            # The periods can be entered as text or as numbers.
+            stored = {str(when): answer for when, answer in value.items()}
+            return stored.get(month) is not None or stored.get(year) is not None
         return value is not None
 
-    return np.array([entered(people.get(key, {})) for key in person.ids])
+    # A chart repeats the home and adds the copy's number to each name, so go by
+    # the order of the people instead of their names.
+    copies = person.count // len(people)
+    return np.array([entered(row) for row in people.values()] * copies)
 
 
 class meets_snap_non_parent_student_exception(Variable):
@@ -131,7 +136,7 @@ class meets_snap_non_parent_student_exception(Variable):
             )
             if has_input_for_period(person.simulation, "ar_tea_unit_member", period):
                 excluded = where(
-                    in_ar & entered_tea_membership(person, period),
+                    in_ar & entered_by_person(person, "ar_tea_unit_member", period),
                     ~person("ar_tea_unit_member", period),
                     excluded,
                 )
