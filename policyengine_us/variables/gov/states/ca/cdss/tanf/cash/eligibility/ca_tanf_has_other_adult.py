@@ -48,11 +48,16 @@ def parent_or_spouse(person, period, parameters):
     spouse = person("ssi_co_resident_spouse_index", period)
     # Two adults far apart in age can be a parent and a grown child instead.
     years_apart = np.abs(age - age[spouse])
-    can_be_parent_and_child = person.marital_unit(
-        "is_couple_inferred_from_ages", period
-    ) & (years_apart >= PARENT_AGE_GAP)
+    # A shared parent can be in either slot and need not live here.
+    first = person("parent_1_id", period)
+    second = person("parent_2_id", period)
+    siblings = ((first != 0) & ((first == first[spouse]) | (first == second[spouse]))) | (
+        (second != 0) & ((second == first[spouse]) | (second == second[spouse]))
+    )
+    inferred = person.marital_unit("is_couple_inferred_from_ages", period)
+    relatives = inferred & ((years_apart >= PARENT_AGE_GAP) | siblings)
     married_to_parent = (
-        (spouse >= 0) & parent[spouse] & ~not_parent & ~can_be_parent_and_child
+        (spouse >= 0) & parent[spouse] & ~not_parent & ~relatives
     )
     return parent | married_to_parent
 
@@ -70,7 +75,7 @@ class ca_tanf_has_other_adult(Variable):
         "name the parents. Without ids, the only adult or married couple in the "
         "child's tax unit counts as the parents. Two unmarried parents need ids. If "
         "only their ages suggest a couple and the two are at least 15 years apart, one "
-        "can be the other's parent, so that unit counts another adult too."
+        "can be the other's parent. A shared parent id also rules out an inferred couple."
     )
     definition_period = YEAR
     defined_for = StateCode.CA
@@ -90,4 +95,4 @@ class ca_tanf_has_other_adult(Variable):
             person("is_pregnant", period),
         )
         is_member = person("ca_tanf_is_assistance_unit_member", period)
-        return spm_unit.any(adult & (is_member | possible_parent) & ~belongs)
+        return spm_unit.any(~child & (is_member | possible_parent) & ~belongs)
