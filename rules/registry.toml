@@ -1329,8 +1329,9 @@ invocation = "policyengine-core check-usage"
 
 # Each method of core's that a class in this package replaces, and each function
 # of core's that this package swaps for its own when it is imported. The two
-# lists only get shorter: a row doesn't accept a new replacement. Delete a row
-# together with its replacement: a row that matches nothing fails the check.
+# lists only get shorter: a pull request with more replacements than the base
+# branch fails, also when it adds a row. Delete a row together with its
+# replacement: a row that matches nothing fails the check.
 # The private names of core's that this package already uses have no rows. A pull
 # request that uses more of them needs a row for each new use.
 
@@ -1572,7 +1573,7 @@ rule = "core.usage.swapped-functions"
 path = "policyengine_us/tools/ltss_inputs.py"
 function = "install_ltss_input_sync"
 finding = "Holder.set_input"
-reason = "It stores the cents that single precision loses in a second variable, and records for whom an age was supplied."
+reason = "It stores the cents that single precision loses in a second variable, and records for whom an age, and that a first eligibility determination or an input with 1989 in its name, was supplied. It drops the results that depend on those two, or on a couple's resources when the spouse entered an institution."
 until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
 
 [[include.exception]]
@@ -1580,7 +1581,7 @@ rule = "core.usage.swapped-functions"
 path = "policyengine_us/tools/ltss_inputs.py"
 function = "install_ltss_input_sync"
 finding = "SimulationBuilder.build_from_entities"
-reason = "It writes the periods of monthly ages, and of inputs with 1989 in their name, in one form. It also records who supplied them, and for which periods."
+reason = "It divides a monthly age that was supplied for a longer period over the months without one, and writes the periods of inputs with 1989 in their name in one form. It also records who supplied them, and for which periods."
 until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
 
 [[include.exception]]
@@ -1846,7 +1847,7 @@ rule = "core.usage.swapped-functions"
 path = "policyengine_us/tools/part_d_lis_payment_inputs.py"
 function = "install_part_d_lis_payment_allocation_tracking"
 finding = "Holder.delete_arrays"
-reason = "It also deletes the record of the months for which a Supplemental Security Income (SSI) or Medicare Savings Program payment was given."
+reason = "It also deletes the record of the months whose Supplemental Security Income (SSI) payment came from a yearly amount, or of what was entered for a Medicare Savings Program payment."
 until = "Core records the period for which an input was given (https://github.com/PolicyEngine/policyengine-us/issues/13391)."
 
 [[include.exception]]
@@ -2024,7 +2025,7 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_us/spm.py"
 function = "SPMSimulationMixin.__init__"
 finding = "Simulation.__init__"
-reason = "After core builds the simulation, it checks place names among the inputs and connects the stored values to the reformed system."
+reason = "After core builds the simulation, it checks place names and geographic codes among the inputs, restores the codes' leading zeros, and connects the stored values to the reformed system."
 until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
 
 [[include.exception]]
@@ -2089,7 +2090,7 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_us/spm.py"
 function = "SPMSimulationMixin.set_input"
 finding = "Simulation.set_input"
-reason = "It checks place names, refuses a dataset's calculated poverty measure amounts, and lists the input so that a branch keeps it."
+reason = "It checks place names and geographic codes, restores the codes' leading zeros, refuses a dataset's calculated poverty measure amounts, and lists the input so that a branch keeps it."
 until = "This package declares how inputs move and which values are accepted, and core records which values were supplied (https://github.com/PolicyEngine/policyengine-us/issues/13394)."
 
 [[include.exception]]
