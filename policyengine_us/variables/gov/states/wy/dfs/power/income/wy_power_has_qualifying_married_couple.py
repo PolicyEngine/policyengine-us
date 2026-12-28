@@ -9,7 +9,9 @@ class wy_power_has_qualifying_married_couple(Variable):
     reference = "https://wyoleg.gov/statutes/compress/title42.pdf#page=10"
     documentation = (
         "W.S. 42-2-103(e)(iv) allows spouses in the same assistance unit "
-        "to pool the disregard. Supply this flag if spouse links are missing."
+        "to pool the disregard. Spouses on separate tax returns count as "
+        "unmarried unless they share a two-person marital unit or "
+        "wy_power_has_qualifying_married_couple is set to true."
     )
     defined_for = StateCode.WY
 
