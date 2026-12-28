@@ -359,6 +359,8 @@ FORMULA_PARTS = {
     "census_retirement_distributions": ("retirement_distributions",),
     # The federally administered payment plus the amount the state pays.
     "ia_ssa": ("ia_ssa_federal",),
+    # SSI, unless Safety Net Assistance takes its place.
+    "ssi": ("ssi_if_takes_up",),
     # The head's or spouse's share of the tax unit's gain or loss.
     "other_net_gain_person": ("other_net_gain",),
 }
@@ -452,6 +454,7 @@ FORMULA_READS = {
     "nh_ssp": SPLITS,
     "nj_ssp": SPLITS,
     "nv_oss": SPLITS,
+    "ny_safety_net_assistance_for_benefits": RECEIPT,
     "ny_ssp": RECEIPT,
     "oh_rss": INCOME_TEST,
     "ok_ssp": COUNTS,
@@ -543,6 +546,7 @@ RULED_READS = {
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
     "mo_ssp": {"social_security", "ssi", "total_unemployment_compensation"},
+    "ny_safety_net_assistance_for_benefits": {"ny_ssp", "ssi"},
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
     "pa_ssp": {"ssi"},

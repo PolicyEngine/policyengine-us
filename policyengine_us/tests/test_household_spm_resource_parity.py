@@ -158,6 +158,7 @@ CASH_PAYMENTS = [
     ("ca_la_infant_supplement", "household", "CA", 2026),
     ("co_denver_property_tax_relief", "spm_unit", "CO", 2026),
     ("ma_eaedc", "spm_unit", "MA", 2026),
+    ("ny_safety_net_assistance", "spm_unit", "NY", 2026),
     ("nj_property_tax_relief", "tax_unit", "NJ", 2026),
     ("ny_drive_clean_rebate", "household", "NY", 2026),
     # Property tax and rent refunds paid outside the income tax.
