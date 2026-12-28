@@ -94,7 +94,8 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
             earners = {
                 name
                 for index, (name, person) in enumerate(people.items())
-                if index in swept or _has_pay(person, year, default_period)
+                if index in swept
+                or _has_pay(person, year, default_period, minor=adults[name] is False)
             }
             # Homes of a couple whose head and spouse are both entered.
             couple_homes = {
@@ -242,15 +243,15 @@ def _adult(person, row, supplied, year, default_period):
     return age >= _ADULT_AGE
 
 
-def _has_pay(person, year, default_period):
-    """Whether pay is entered for the year or carries into it."""
+def _has_pay(person, year, default_period, *, minor):
+    """Only for minors can a later zero end earlier pay for role completion."""
     for variable in _PAY:
         latest = None
         for start, value in reversed(_dated_values(person, variable, default_period)):
             entered = start.year if start else year
             if entered > year:
                 continue
-            if latest is not None and entered != latest:
+            if minor and latest is not None and entered != latest:
                 break
             latest = entered
             if _to_age_number(value) != 0:
