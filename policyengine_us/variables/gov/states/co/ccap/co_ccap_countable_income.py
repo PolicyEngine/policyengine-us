@@ -13,7 +13,7 @@ class co_ccap_countable_income(Variable):
     )
     unit = USD
 
-    def formula(spm_unit, period, parameters):
+    def formula_2015(spm_unit, period, parameters):
         p = parameters(period).gov.states.co.ccap.income.countable_income
         income = add(spm_unit, period, p.sources)
         paid = spm_unit.members("co_ccap_qualifying_child_support_paid", period)

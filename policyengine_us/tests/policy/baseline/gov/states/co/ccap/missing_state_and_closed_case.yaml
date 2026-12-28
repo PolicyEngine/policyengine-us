@@ -105,3 +105,18 @@
     households: *homes
   output:
     co_child_care_subsidies: [590, 7_080]
+
+- name: A Denver family with no review entries receives a full year of care on its own.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *worker
+      child_1: *child
+    spm_units:
+      family: {members: [parent_1, child_1]}
+    households:
+      home_1: *denver
+  output:
+    # $7,200 of care less 12 monthly fees of 1% of $1,000.
+    co_child_care_subsidies: 7_080
