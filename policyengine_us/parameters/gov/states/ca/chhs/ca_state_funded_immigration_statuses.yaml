@@ -16,9 +16,10 @@ values:
     - UNDOCUMENTED
     - DACA
     - TPS
-    # Only without lawful presence, on the undocumented schedule
-    # (is_asylum_applicant_without_lawful_presence).
+    # Applicants without lawful presence follow the undocumented schedule.
+    # Other applicants and visa holders use it only if already enrolled.
     - ASYLUM_APPLICANT
+    - NONIMMIGRANT
 
 metadata:
   unit: list

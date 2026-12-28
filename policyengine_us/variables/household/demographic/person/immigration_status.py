@@ -46,7 +46,9 @@ class immigration_status(Variable):
         "For Medicaid and CHIP, the model assumes a NONIMMIGRANT child or "
         "pregnant person meets state residency requirements. State programs "
         "that cover undocumented residents also cover an ASYLUM_APPLICANT "
-        "without lawful presence."
+        "without lawful presence. California also applies its age and pregnancy "
+        "rules to already enrolled visa holders and asylum applicants with "
+        "work permits, who can keep Medi-Cal during the 2026 enrollment freeze."
     )
 
     def formula(person, period, parameters):

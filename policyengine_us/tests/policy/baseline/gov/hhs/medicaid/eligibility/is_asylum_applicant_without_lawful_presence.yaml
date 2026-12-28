@@ -17,9 +17,13 @@
     is_asylum_applicant_without_lawful_presence: [true, false, true, false, true, false, false, false]
 
 # Welfare and Institutions Code 14007.8. Each home stands beside the same home
-# with an undocumented member.
+# with an undocumented member. The freeze limits new applications. DHCS
+# allows renewal regardless of status. Both enrolled adults age 40 keep
+# the same full year of coverage as an undocumented adult of that age,
+# valued at $9,548.575195 per person, rounded to $9,548.58.
 - name: Case 2, California in 2026 covers applicant children and people who already have Medi-Cal, as it does undocumented residents.
   period: 2026
+  absolute_error_margin: 0.005
   input:
     people:
       child: {age: 15, immigration_status: ASYLUM_APPLICANT}
@@ -40,8 +44,9 @@
       home_7: {members: [adult_with_permit], state_code: CA}
       home_8: {members: [visa_holder], state_code: CA}
   output:
-    is_ca_medicaid_immigration_status_eligible: [true, true, true, true, false, false, false, false]
-    is_medicaid_eligible: [true, true, true, true, false, false, false, false]
+    is_ca_medicaid_immigration_status_eligible: [true, true, true, true, false, false, true, true]
+    is_medicaid_eligible: [true, true, true, true, false, false, true, true]
+    medicaid: [5_657.88, 5_657.88, 11_667.64, 11_667.64, 0, 0, 9_548.58, 9_548.58]
 
 - name: Case 3, California in 2025 covers applicants without a work permit at every age.
   period: 2025
@@ -296,3 +301,63 @@
       home_5: {members: [pa_undocumented], state_code: PA}
   output:
     is_medicaid_immigration_status_eligible: [true, true, true, false, false]
+
+- name: Case 18, California adults without existing coverage face the 2026 freeze.
+  period: 2026
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    medicaid: [0, 0]
+
+- name: Case 19, California's age schedule for enrolled adults in 2023.
+  period: 2023
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT, receives_medicaid: true}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    is_medicaid_eligible: [false, false]
+
+- name: Case 20, California's age schedule for enrolled adults in 2024.
+  period: 2024
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT, receives_medicaid: true}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    is_medicaid_eligible: [true, true]
+
+- name: Case 21, California's age schedule for enrolled adults in 2025.
+  period: 2025
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT, receives_medicaid: true}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    is_medicaid_eligible: [true, true]
+
+- name: Case 22, California's age schedule for enrolled adults in 2026.
+  period: 2026
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT, has_medicaid_health_coverage_at_interview: true}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    is_medicaid_eligible: [true, true]

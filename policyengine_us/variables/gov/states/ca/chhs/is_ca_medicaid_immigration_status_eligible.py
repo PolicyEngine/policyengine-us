@@ -19,7 +19,9 @@ class is_ca_medicaid_immigration_status_eligible(Variable):
     status based on age brackets. The formula applies the schedule in
     eligible_regardless_of_immigration_status to undocumented residents
     and to people with an ASYLUM_APPLICANT status who are not lawfully
-    present, the one in eligible_with_daca to DACA recipients and the one
+    present. Already enrolled visa holders and asylum applicants also
+    follow the age schedule and pregnancy route, with continued coverage
+    from 2026. The model applies the schedule in eligible_with_daca to DACA recipients and the one
     in eligible_with_tps to TPS holders. The model applies the historical
     eligibility route for permanent residence under color of law (PRUCOL)
     to DACA recipients at every age from 2015, its first year. It applies
@@ -40,7 +42,7 @@ class is_ca_medicaid_immigration_status_eligible(Variable):
     December 2022.
 
     Starting January 1, 2026, new enrollments for adults 19+ are frozen
-    for certain statuses (undocumented and asylum applicants), but:
+    for certain statuses (undocumented residents, visa holders and asylum applicants), but:
     - Existing enrollees retain coverage (continuous coverage)
     - DACA/TPS holders are NOT affected by the freeze
     - Refugees and asylees who lose federal eligibility after October 2026
@@ -79,14 +81,23 @@ def _meets_immigration_test(person, period, parameters, pregnancy_eligible):
     # ca_state_funded_immigration_statuses gets false until this formula
     # names it and gives it a schedule.
     statuses = immigration_status.possible_values
-    undocumented = (immigration_status == statuses.UNDOCUMENTED) | person(
-        "is_asylum_applicant_without_lawful_presence", period
+    current_medicaid_coverage = person("receives_medicaid", period) | person(
+        "has_medicaid_health_coverage_at_interview", period
+    )
+    continuing = current_medicaid_coverage & (
+        (immigration_status == statuses.NONIMMIGRANT)
+        | (immigration_status == statuses.ASYLUM_APPLICANT)
+    )
+    section_14007_8 = (
+        (immigration_status == statuses.UNDOCUMENTED)
+        | person("is_asylum_applicant_without_lawful_presence", period)
+        | continuing
     )
     daca = immigration_status == statuses.DACA
     tps = immigration_status == statuses.TPS
-    status_eligible = is_ca_state_funded_status & (undocumented | daca | tps)
+    status_eligible = is_ca_state_funded_status & (section_14007_8 | daca | tps)
     age_eligible = select(
-        [undocumented, daca, tps],
+        [section_14007_8, daca, tps],
         [
             p.eligible_regardless_of_immigration_status.calc(age),
             p.eligible_with_daca.calc(age),
@@ -104,12 +115,8 @@ def _meets_immigration_test(person, period, parameters, pregnancy_eligible):
             immigration_status_str,
             p.medi_cal_enrollment_freeze.affected_statuses,
         )
-        current_medicaid_coverage = person("receives_medicaid", period) | person(
-            "has_medicaid_health_coverage_at_interview", period
-        )
-
-        # Freeze-affected (UNDOCUMENTED and ASYLUM_APPLICANT): age or
-        #   pregnancy group OR continuous coverage (already enrolled)
+        # Freeze-affected statuses qualify through age or
+        # pregnancy or continuous coverage (already enrolled).
         # Not freeze-affected (DACA, TPS): always eligible. The freeze
         #   names neither status.
         return status_eligible & where(
