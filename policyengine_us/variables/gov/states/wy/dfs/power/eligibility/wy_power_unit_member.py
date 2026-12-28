@@ -23,6 +23,38 @@ class wy_power_unit_member(Variable):
     defined_for = StateCode.WY
     reference = "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/"
 
+    documentation = (
+        "Section 507 excludes SSI recipients and grown children who are no "
+        "longer dependent and live with another adult caretaker. Use "
+        "parent_1_id or parent_2_id to identify a grown child at least 13 "
+        "years older than the youngest dependent child. A positive "
+        "own_children_in_household keeps a young second parent in the unit. "
+        "Enter this count for each person because supplying it for one "
+        "sets missing entries to zero (false)."
+    )
+
     def formula(person, period, parameters):
-        # Section 507 excludes SSI recipients and their income.
-        return ~_receives_ssi(person, period)
+        year = period.this_year
+        age = person("age", year)
+        adult = age >= 18
+        child = _dependent_child(person, period, parameters)
+        youngest = person.spm_unit.min(where(child, age, np.inf))
+        first, second = co_resident_parent_indices(person, year)
+        unit = person.spm_unit.reference_entity.members_entity_id
+        with_parent = ((first >= 0) & (unit[first] == unit)) | (
+            (second >= 0) & (unit[second] == unit)
+        )
+        # Sections 506 and 507 keep both parents, even on separate returns.
+        filer = person("is_tax_unit_head_or_spouse", year)
+        grown_child = (
+            adult
+            & ~child
+            & ~person("is_parent", year)
+            & (person("ssi_co_resident_spouse_index", year) < 0)
+            & ~(filer & person.tax_unit.any(child))
+            & person.spm_unit.any(child)
+            & (with_parent | (age - youngest < 13))
+        )
+        # Keep a sole adult sibling. A caretaker on SSI still counts here.
+        other_adult = person.spm_unit.any(adult & ~grown_child)
+        return ~_receives_ssi(person, period) & ~(grown_child & other_adult)
