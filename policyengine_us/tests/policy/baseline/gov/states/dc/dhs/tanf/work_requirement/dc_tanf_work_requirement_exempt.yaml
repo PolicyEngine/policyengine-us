@@ -79,3 +79,33 @@
         state_code: DC
   output:
     dc_tanf_work_requirement_exempt: [false, true, true]
+
+- name: Case 4, two parents and an infant, and one parent gets SSI.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      parent_on_ssi: {age: {2026: 35}, ssi: {2026: 9_600}}
+      infant: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 35}}
+      parent_on_ssi_2: {age: {2026: 30}, ssi: {2026: 9_600}}
+      infant_2: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 30}}
+      other_parent_3: {age: {2026: 35}}
+      infant_3: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, parent_on_ssi, infant]}
+      unit_2: {members: [parent_2, parent_on_ssi_2, infant_2]}
+      unit_3: {members: [parent_3, other_parent_3, infant_3]}
+    tax_units:
+      tax_unit: {members: [parent, parent_on_ssi, infant]}
+      tax_unit_2: {members: [parent_2, parent_on_ssi_2, infant_2]}
+      tax_unit_3: {members: [parent_3, other_parent_3, infant_3]}
+    households:
+      home: {members: [parent, parent_on_ssi, infant], state_code: {2026: DC}}
+      home_2: {members: [parent_2, parent_on_ssi_2, infant_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, other_parent_3, infant_3], state_code: {2026: DC}}
+  output:
+    # The parent who is alone in the TANF unit is a single custodial parent.
+    dc_tanf_work_requirement_exempt: [true, false, true, true, false, true, false, false, true]

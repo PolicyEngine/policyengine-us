@@ -3,6 +3,7 @@ from policyengine_us.tools.period_branch import drop_recomputed_values
 from policyengine_us.tools.pinned_tbs import get_pre_arpa_eitc_tbs
 from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_recomputed_federal_agi import (
     get_ny_recomputed_branch,
+    ny_earned_income_with_addition,
 )
 
 
@@ -10,7 +11,20 @@ def ny_pre_arpa_federal_eitc(tax_unit, period):
     """The federal credit under pre-ARPA (2020) rules, which New York and New
     York City use for tax year 2021 (IT-215 line 10)."""
     simulation = tax_unit.simulation
-    branch = get_branch_for_period(simulation, "ny_pre_arpa_eitc", period)
+    # IT-215 Worksheet A line 3 adds A-022 to earnings. Line 19a
+    # already includes the same addition in recomputed federal AGI.
+    addback = tax_unit("ny_dependent_care_addback", period)
+    overrides = {}
+    if addback.any():
+        overrides["adjusted_gross_income"] = tax_unit(
+            "ny_recomputed_federal_agi", period
+        )
+        # IT-215-I, caution for lines 6 and 8: elected 2019 earnings
+        # (supplied by the caller) bypass all Worksheet A adjustments.
+        overrides["eitc_earned_income"] = ny_earned_income_with_addition(
+            tax_unit, period
+        )
+    branch = get_override_branch(simulation, "ny_pre_arpa_eitc", period, overrides)
     branch.tax_benefit_system = get_pre_arpa_eitc_tbs(simulation.tax_benefit_system)
     # ARPA sections 9622 and 9624 changed eligibility, leaving the child
     # count, identification tests and investment income definition intact.

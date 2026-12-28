@@ -7,6 +7,9 @@ values:
   # after January 1: 20 x $15.13 = $302.60 -> $303 (2025);
   # 20 x $15.49 = $309.80 -> $310 (2026); and
   # 20 x $15.92 = $318.40 -> $319 (2027).
+  # Preserve the previous fallback for unverified years before 2024.
+  0000-01-01: 303
+  2024-01-01: 283
   2025-01-01: 303
   2026-01-01: 310
   2027-01-01: 319
@@ -18,6 +21,8 @@ metadata:
   reference:
     - title: N.J.S.A. 43:21-19(t)(3)
       href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm
+    - title: NJDOL, Unemployment Compensation Law, N.J.S.A. 43:21-4(e)(4)(A)
+      href: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
     - title: NJDOL rate information, contributions, and due dates
       href: https://www.nj.gov/labor/ea/employer-services/rate-info/
     - title: NJDOL Division of Unemployment Insurance, Who is eligible for benefits
