@@ -21,8 +21,8 @@ class mi_ccap_child_income_waived(Variable):
         year = period.this_year
         # The foster care category follows the child with the active case.
         foster_care = person("is_in_foster_care", period)
-        # Open protective services cases and FIP receipt use unit inputs.
-        # Homelessness uses a household input.
+        # An open protective services case and FIP receipt cover every child in
+        # the unit, and homelessness covers everyone in the household.
         protective_services = spm_unit.any(
             person("receives_or_needs_protective_services", year)
         )
