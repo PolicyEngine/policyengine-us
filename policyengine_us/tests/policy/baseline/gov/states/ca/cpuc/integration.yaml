@@ -177,8 +177,7 @@
       person1:
         age: 40
         employment_income: 30_000
-        # Establish the worker exemption independently of the YAML runner's
-        # treatment of employment_income versus employment_income_before_lsr.
+        # 30 hours a week meets SNAP's worker exemption without regard to wages.
         weekly_hours_worked_before_lsr: 30
     spm_units:
       unit:

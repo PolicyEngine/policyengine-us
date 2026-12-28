@@ -146,16 +146,16 @@
   output:
     nj_ccap: 0
 
-- name: A sibling outside care cannot increase the family's weekly reimbursement ceiling.
+- name: A sibling outside care cannot increase the family's reimbursement ceiling.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
       receiving_care:
         childcare_attending_days_per_month: 20
-        nj_ccap_maximum_weekly_benefit: 100
+        nj_ccap_maximum_monthly_benefit: 433.33
       outside_care:
-        nj_ccap_maximum_weekly_benefit: 1000
+        nj_ccap_maximum_monthly_benefit: 4_333.33
     spm_units:
       family:
         members: [receiving_care, outside_care]
@@ -167,5 +167,5 @@
         members: [receiving_care, outside_care]
         state_code: NJ
   output:
-    # Only the participating child's $100/week ceiling applies: 100 * 52 / 12.
+    # Only the participating child's $433.33 monthly ceiling applies.
     nj_ccap: 433.33

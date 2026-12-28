@@ -272,7 +272,6 @@ def test_premiums_move_to_line_31_without_the_line_30_deduction(michigan_only):
         situation=situation,
         reform=without_self_employed_health_insurance_ald(michigan_only),
     )
-    # The deduction is still computed under either list reform.
     deduction = baseline.calculate("self_employed_health_insurance_ald", YEAR)
     # Form 7206 lines 7-8 limit the second case to 3,000 - 211.94 = 2,788.06.
     # Michigan line 30 is then 3,000 and line 31 is 2,211.94, totaling
@@ -283,9 +282,11 @@ def test_premiums_move_to_line_31_without_the_line_30_deduction(michigan_only):
     )
     expected_agi_change = np.zeros_like(deduction) if michigan_only else deduction
     assert agi_change == pytest.approx(expected_agi_change, abs=TOLERANCE)
+    # Dropping the deduction from the federal list ends it. Dropping it from
+    # Michigan's list leaves it on the federal return.
     assert reformed.calculate(
         "self_employed_health_insurance_ald", YEAR
-    ) == pytest.approx(deduction, abs=TOLERANCE)
+    ) == pytest.approx(deduction * michigan_only, abs=TOLERANCE)
     expected = baseline.calculate("mi_household_resources", YEAR)
     result = reformed.calculate("mi_household_resources", YEAR)
     assert result == pytest.approx(expected, abs=TOLERANCE)

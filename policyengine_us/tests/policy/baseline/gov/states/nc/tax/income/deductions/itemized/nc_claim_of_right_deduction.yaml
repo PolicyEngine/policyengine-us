@@ -518,3 +518,25 @@
     claim_of_right_section_1341_eligible: false
     # No other miscellaneous expenses absorb the 2% floor: 2,500 - 1,000.
     nc_claim_of_right_deduction: 1_500
+
+- name: Before 2018 other limited expenses absorb the floor too.
+  period: 2017
+  input:
+    people:
+      head:
+        age: 40
+        claim_of_right_repayment: 2_500
+        unreimbursed_business_employee_expenses: 200
+        other_limited_miscellaneous_deductions: 400
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 50_000
+    households:
+      household:
+        members: [head]
+        state_code: NC
+  output:
+    # The 2% floor is 1,000. The other expenses, 200 + 400, absorb 600 of it,
+    # so 400 comes off the repayment: 2,500 - 400.
+    nc_claim_of_right_deduction: 2_100

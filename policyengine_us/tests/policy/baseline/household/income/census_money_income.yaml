@@ -396,6 +396,126 @@
     census_family_money_income: [1_200, 0]
     census_household_money_income: 1_200
 
+- name: An older unrelated partner does not receive the parent's DC POWER
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 3, ssi: 0}
+      partner: {age: 45, ssi: 0}
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 0, dc_power: 9_636}
+    families:
+      parent_family: {members: [parent, child]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [parent, child, partner], state_code: DC}
+  output:
+    # No one is entered as qualifying, so the payment goes to the oldest adult
+    # in the child's family. $9,636 + $0 + $0.
+    census_money_income: [9_636, 0, 0]
+    census_family_money_income: [9_636, 0]
+    census_household_money_income: 9_636
+
+- name: DC POWER goes to the parent who qualifies, not to an older adult with another child
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, is_parent: true, is_incapable_of_self_care: true, ssi: 0}
+      child: {age: 3, ssi: 0}
+      other_adult: {age: 50, is_parent: false, ssi: 0}
+      other_child: {age: 8, ssi: 0}
+    tax_units:
+      parent_tax_unit: {members: [parent, child]}
+      other_tax_unit: {members: [other_adult, other_child]}
+    spm_units:
+      spm_unit:
+        members: [parent, child, other_adult, other_child]
+        is_tanf_enrolled: false
+    families:
+      parent_family: {members: [parent, child]}
+      other_family: {members: [other_adult, other_child]}
+    households:
+      household:
+        members: [parent, child, other_adult, other_child]
+        state_code: DC
+  output:
+    # Only the parent meets the conditions in D.C. Code § 4-205.72(b).
+    # POWER pays the four-person level: $983 x 12 = $11,796.
+    dc_power: 11_796
+    dc_gac: 0
+    census_money_income: [11_796, 0, 0, 0]
+    census_family_money_income: [11_796, 0]
+
+- name: DC POWER goes to the unmarried parent who cannot work, older or younger
+  period: 2026
+  input:
+    people:
+      mother_30: {age: 30, is_parent: true, ssi: 0}
+      child_a: {age: 3, ssi: 0}
+      father_50: {age: 50, is_parent: true, is_incapable_of_self_care: true, ssi: 0}
+      mother_50: {age: 50, is_parent: true, ssi: 0}
+      child_b: {age: 3, ssi: 0}
+      father_30: {age: 30, is_parent: true, is_incapable_of_self_care: true, ssi: 0}
+    tax_units:
+      mother_30: {members: [mother_30, child_a]}
+      father_50: {members: [father_50]}
+      mother_50: {members: [mother_50, child_b]}
+      father_30: {members: [father_30]}
+    spm_units:
+      older_father:
+        members: [mother_30, child_a, father_50]
+        is_tanf_enrolled: false
+      younger_father:
+        members: [mother_50, child_b, father_30]
+        is_tanf_enrolled: false
+    families:
+      mother_30: {members: [mother_30, child_a]}
+      father_50: {members: [father_50]}
+      mother_50: {members: [mother_50, child_b]}
+      father_30: {members: [father_30]}
+    households:
+      older_father: {members: [mother_30, child_a, father_50], state_code: DC}
+      younger_father: {members: [mother_50, child_b, father_30], state_code: DC}
+  output:
+    # The incapacitated parent is the one D.C. Code § 4-205.72(b)(2) names.
+    # POWER pays the three-person level: $803 x 12 = $9,636.
+    dc_power: [9_636, 9_636]
+    census_money_income: [0, 0, 9_636, 0, 0, 9_636]
+    census_family_money_income: [0, 9_636, 0, 9_636]
+
+- name: A parent who qualifies for DC POWER in January only still receives it
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        ssi: 0
+        dc_power_head_or_spouse_eligible: {2026-01: true, 2026-12: false}
+      child: {age: 3, ssi: 0}
+      other_adult: {age: 50, ssi: 0}
+      other_child: {age: 8, ssi: 0}
+    tax_units:
+      parent_tax_unit: {members: [parent, child]}
+      other_tax_unit: {members: [other_adult, other_child]}
+    spm_units:
+      spm_unit:
+        members: [parent, child, other_adult, other_child]
+        tanf: 0
+        dc_gac: 0
+        dc_power: {2026-01: 983}
+    families:
+      parent_family: {members: [parent, child]}
+      other_family: {members: [other_adult, other_child]}
+    households:
+      household:
+        members: [parent, child, other_adult, other_child]
+        state_code: DC
+  output:
+    # One month at the four-person level, $983.
+    census_money_income: [983, 0, 0, 0]
+    census_family_money_income: [983, 0]
+
 - name: Reported payees override the default recipient of each payment
   period: 2026
   input:

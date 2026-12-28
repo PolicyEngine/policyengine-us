@@ -17,19 +17,47 @@ metadata:
       href: https://gitlab.com/gadhs/pamms-sources/dfcs-snap/-/blob/8c1157d6a8e34e8c211f528184d1c3cc646e1733/modules/snap/pages/3245.adoc#L85
     - title: Missouri DSS SNAP Manual § 1135.025.00 - Students
       href: https://dssmanuals.mo.gov/food-stamps/1135-000-00/1135-025-00/
+    - title: Arkansas SNAP Policy Manual, July 2026, § 1622.2, Criteria 3 (section dated February 1, 2020)
+      href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Manual-07.01.2026.pdf#page=76
+    - title: Arkansas SNAP Policy Manual, February 2020, § 1622.2, Criteria 3
+      href: https://humanservices.arkansas.gov/wp-content/uploads/Complete_SNAP_Manual.pdf#page=382
+    - title: Illinois DHS Policy Manual, PM 03-04-03-b, Eligible Students of Higher Education
+      href: https://www.dhs.state.il.us/page.aspx?item=13275
+    - title: Illinois DHS Manual Release 18.06, March 30, 2018
+      href: https://www.dhs.state.il.us/page.aspx?item=84317
+    - title: Indiana SNAP and TANF Policy Manual Transmittal 11 (2026), section 3210.15.35.05
+      href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2026.pdf#page=5
+    - title: Indiana SNAP and TANF Policy Manual, chapter 3200, section 3210.15.35.05 (November 2026)
+      href: https://www.in.gov/fssa/dfr/files/3200.pdf#page=15
+    - title: Indiana SNAP and TANF Policy Manual, chapter 3200, February 2020 edition
+      href: https://web.archive.org/web/20200929070105/https://www.in.gov/fssa/dfr/files/3200.pdf
+    - title: Kentucky Operation Manual, Volume II, MS 2300, Students (July 1, 2026)
+      href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=37
     - title: 7 CFR 273.5(b)(8) - Students, care of a dependent household member under the age of 6
       href: https://www.law.cornell.edu/cfr/text/7/273.5
-# Federal rule 7 CFR 273.5(b)(8) is silent on shared care. Only Georgia's
-# and Missouri's caps are modeled; false entries keep the uncapped federal
-# reading and do not assert that a state allows unlimited claims. Missouri's
-# cap is modeled from 2025: the manual gives no effective date, so the start
-# is a modeling choice, not a finding that the policy differed before 2025.
+# Federal rule 7 CFR 273.5(b)(8) is silent on shared care. This file has the
+# states that allow one claim per household: Arkansas, Georgia, Illinois,
+# Indiana (until September 2026), Kentucky and Missouri. States that allow one
+# claim per child are in per_child.yaml. No state is true in both files on
+# the same date. A state that is false in both keeps the uncapped federal
+# reading, which does not assert that the state allows unlimited claims.
+# A start date is the date of the oldest state text found, so the limit can
+# be older. The model reads the value on the first day of each month, so a
+# mid-month date counts from the next month. Missouri's cap is modeled from
+# 2025: the manual gives no effective date, so the start is a modeling
+# choice, not a finding that the policy differed before 2025.
 AK:
   2005-01-01: false
 AL:
   2005-01-01: false
 AR:
   2005-01-01: false
+  # § 1622.2: with two parents enrolled in school, "the eligible student" is
+  # the one who gives most of the child's care, then the one who gives most of
+  # the financial support, then the household's choice. The text names one
+  # student and does not cover two children under six with different carers.
+  # The section is dated February 1, 2020.
+  2020-02-01: true
 AZ:
   2005-01-01: false
 CA:
@@ -64,12 +92,25 @@ ID:
   2005-01-01: false
 IL:
   2005-01-01: false
+  # PM 03-04-03-b: "only one adult may claim this exemption". The same words
+  # are in Manual Release 18.06, dated March 30, 2018.
+  2018-03-30: true
 IN:
   2005-01-01: false
+  # § 3210.15.35.05: "Only one parent/stepparent per household can be
+  # responsible for the care of dependent household members under age 6." The
+  # oldest edition found is a file dated February 6, 2020. Transmittal 11
+  # removed the sentence in September 2026 and gives no day.
+  2020-02-06: true
+  2026-09-01: false
 KS:
   2005-01-01: false
 KY:
   2005-01-01: false
+  # MS 2300: "Only one parent/stepparent per household can be responsible for
+  # the care of dependent household members under age six." The section is
+  # dated July 1, 2026, and no older text was found.
+  2026-07-01: true
 LA:
   2005-01-01: false
 MA:

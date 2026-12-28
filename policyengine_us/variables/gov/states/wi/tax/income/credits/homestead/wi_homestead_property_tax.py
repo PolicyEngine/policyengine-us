@@ -25,7 +25,17 @@ class wi_homestead_property_tax(Variable):
         # 71.53(2)(d). This tax-unit model does not represent that separate
         # claim, so their taxes and rent are not credited to anyone here.
         ptax_owner = tax_unit_non_dep_add(tax_unit, period, ["real_estate_taxes"])
-        rent = tax_unit_non_dep_add(tax_unit, period, ["rent"])
-        p = parameters(period).gov.states.wi.tax.income.credits
-        ptax_renter = rent * p.homestead.property_tax.rent_ratio
-        return ptax_owner + ptax_renter
+        p = parameters(period).gov.states.wi.tax.income.credits.homestead.property_tax
+        person = tax_unit.members
+        with_heat = person("wi_property_tax_credit_rent_with_heat", period)
+        without_heat = person("wi_property_tax_credit_rent_without_heat", period)
+        # Schedule H lines 14a-14d. An unknown amount (-1) means we
+        # estimate from total rent for that person alone.
+        complete = (with_heat >= 0) & (without_heat >= 0)
+        rent_tax = where(
+            complete,
+            with_heat * p.rent_ratio + without_heat * p.rent_ratio_without_heat,
+            person("rent", period) * p.rent_ratio,
+        )
+        dependent = person("is_tax_unit_dependent", period)
+        return ptax_owner + tax_unit.sum(where(dependent, 0, rent_tax))
