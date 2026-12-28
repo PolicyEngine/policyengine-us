@@ -163,54 +163,87 @@ class meets_snap_parent_exception(Variable):
             is_claimant = is_in_unit(parent) & can_claim[parent]
             return where(is_young_child & is_claimant, parent, -1)
 
-        # The entries don't show who gives the care, and the parents may choose
-        # (for example Utah's section 257). The model takes the choice that leaves
-        # the higher income out of the unit (7 CFR 273.11(d)): the student with
-        # the lower income claims. SNAP deducts 20% of earnings (7 CFR 273.9(d)(2)),
-        # and self-employment earnings exclude the costs of doing business (7 CFR
-        # 273.9(b)(1)(ii)), so the comparison takes both off.
+        # An excluded student takes both income and bills out of the unit
+        # (7 CFR 273.11(d)). Compare the two choices using each student's
+        # income after business costs and the earned income deduction
+        # (7 CFR 273.9(b)(1)(ii) and (d)(2)).
         self_employment = person("snap_gross_self_employment_income_person", period)
         unit_self_employment = spm_unit.sum(self_employment)
         share_after_costs = spm_unit(
             "snap_self_employment_income_after_expense_deduction", period
         ) / where(unit_self_employment > 0, unit_self_employment, 1)
         earned_income = (
-            person("snap_earned_income_person", period)
+            person("snap_earned_income_person", period).astype(np.float64)
             + self_employment * share_after_costs
         )
-        earned_rate = parameters(period).gov.usda.snap.income.deductions.earned_income
+        deductions = parameters(period).gov.usda.snap.income.deductions
         own_income = np.round(
             100
             * (
-                earned_income * (1 - earned_rate)
+                earned_income * (1 - deductions.earned_income)
                 + person("snap_unearned_income_person", period)
             )
         )
-        # If a child under six has no parent id, unmarried students can be single
-        # parents or a couple. Then the member order decides between them, and only
-        # two spouses change places by income. A parent whom another child's ids name
-        # still comes first for that child. The member order also decides between
-        # equal incomes.
+        # Estimate size with the other student out. The actual SNAP unit
+        # depends on this exception. A bill entered for the whole family
+        # names no payer and doesn't enter the comparison (7 CFR 273.9(d)(6)).
+        size = clip(spm_unit.nb_persons() - 1, 1, 6)
+        group = person.household("state_group_str", period)
+        standard = deductions.standard[group][size]
+        before_shelter = max_(own_income - 100 * standard, 0)
+        paid = (
+            person("rent", year).astype(np.float64) + person("real_estate_taxes", year)
+        ) / 12
+        shelter = deductions.excess_shelter_expense
+        excess = max_(
+            np.round(100 * paid) - shelter.income_share_disregard * before_shelter, 0
+        )
+        region = person.household("snap_region_str", period)
+        uncapped = spm_unit.any(
+            person("is_usda_elderly", year) | person("is_usda_disabled", year)
+        )
+        allowed = where(uncapped, excess, min_(excess, 100 * shelter.cap[region]))
+        net_income = np.round(max_(before_shelter - allowed, 0))
+
+        # A blank hours field is stored as zero. Earnings then mean hours
+        # are unknown, so compare net income for both parents instead.
+        hours = person("weekly_hours_worked_before_lsr", year)
+        has_job = (
+            (person("employment_income_before_lsr", year) != 0)
+            | (person("self_employment_income_before_lsr", year) != 0)
+            | (person("sstb_self_employment_income_before_lsr", year) != 0)
+        )
+        unknown = can_claim & (hours == 0) & has_job
+        first = parent_who_can_claim(parent_1, parent_2)
+        second = parent_who_can_claim(parent_2, parent_1)
+        shared = (first >= 0) & (second >= 0)
+        unknown_partner = (
+            (is_in_unit(spouse) & unknown[spouse])
+            | is_parent_of(shared & unknown[first], second)
+            | is_parent_of(shared & unknown[second], first)
+        )
+        use_hours = cap.main_caregiver[state].astype(bool) & ~(
+            unknown | unknown_partner
+        )
+        priority = np.lexsort(
+            (row, own_income, net_income, where(use_hours, hours, 0))
+        ).argsort()
+        # Without parent ids unmarried students can be single parents or a
+        # couple. Only spouses exchange places in the member order then.
         lacks_ids = spm_unit.any(
             is_young_child & (parent_1_id == 0) & (parent_2_id == 0)
         )
         has_claiming_spouse = can_claim & is_in_unit(spouse) & can_claim[spouse]
-        comes_after_spouse = (own_income > own_income[spouse]) | (
-            (own_income == own_income[spouse]) & (row > spouse)
-        )
+        comes_after_spouse = priority > priority[spouse]
         place = where(
             has_claiming_spouse,
             where(comes_after_spouse, max_(row, spouse), min_(row, spouse)),
             row,
         )
         claim_order = person.get_rank(
-            spm_unit, where(lacks_ids, place, own_income), can_claim
+            spm_unit, where(lacks_ids, place, priority), can_claim
         )
-        claims_own = claims_own_child(
-            parent_who_can_claim(parent_1, parent_2),
-            parent_who_can_claim(parent_2, parent_1),
-            claim_order,
-        )
+        claims_own = claims_own_child(first, second, claim_order)
         # Georgia asks that the student is the child's parent, or has parental
         # control "when no parent is present" (section 3245). If both ids of every
         # child under six are known and name a parent in the unit, nobody else can

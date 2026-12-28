@@ -3195,14 +3195,13 @@
     snap:
       2025-06: 441
 
-# Income means the student's own income as SNAP counts it: 80% of wages and of
-# self-employment income after costs, and all other income. The first parent has
-# 12,000 a year, 1,000 a month: alimony in the first household, self-employment
-# income in the second, of which Kansas takes off 25% as costs (KEESM 7122.1).
-# That leaves 1,000 and 750 x 0.8 = 600. The second parent earns 650 a month, of
-# which 650 x 0.8 = 520 count, and claims.
-# SNAP = 536 two-person maximum - 95 = 441, as in Case 120.
-- name: Case 122, In June 2025 a Kansas student parent with wages claims beside one with more alimony or self-employment income.
+# KEESM 2531 gives priority to the main caregiver. With alimony alone
+# the first parent works zero hours against ten. Net = 1,000 - 204 = 796.
+# SNAP = 536 - ceil(796 x 0.3) = 297. Self-employment without hours
+# leaves care unknown. After Kansas's 25% costs (KEESM 7122.1), 1,000
+# x 0.75 x 0.8 = 600 exceeds 650 x 0.8 = 520, so the wage earner claims.
+# SNAP = 536 - ceil((520 - 204) x 0.3) = 441.
+- name: Case 122, In June 2025 Kansas distinguishes no job from self-employment with unknown hours.
   period: 2025
   input:
     people:
@@ -3235,13 +3234,13 @@
       household2: {members: [person4, person5, person6], state_code: KS}
   output:
     meets_snap_parent_exception:
-      2025-06: [false, true, false, false, true, false]
+      2025-06: [true, false, false, false, true, false]
     is_snap_ineligible_student:
-      2025-06: [true, false, false, true, false, false]
+      2025-06: [false, true, false, true, false, false]
     snap_unit_size:
       2025-06: [2, 2]
     snap:
-      2025-06: [441, 441]
+      2025-06: [297, 441]
 
 # One parent has an eight-year-old whose other parent lives elsewhere and is exempt
 # as a single parent, which uses up no claim. The other parent has Georgia's one
@@ -3536,15 +3535,12 @@
     snap:
       2025-06: [768, 768]
 
-# SNAP takes 20% off wages and nothing off alimony. The first parent's wages are
-# 34,320 / 12 = 2,860, and 2,860 x 0.8 = 2,288 of them count. The second parent's
-# alimony is 34,200 / 12 = 2,850. So the first parent has the lower income and
-# claims. The second household has the same parents, listed the other way round.
-# Standard deduction (four people) 217. Net = 2,288 - 217 = 2,071; contribution =
-# 0.3 x 2,071 = 621.30, rounded up to 622.
-# SNAP = 975 four-person maximum - 622 = 353. With the alimony instead, net income
-# is 2,850 - 217 = 2,633. That is over the limit of 2,600, and SNAP would be 0.
-- name: Case 130, In June 2025 a Kansas student parent with wages claims beside one with slightly less alimony, in either list order.
+# Under KEESM 2531 the parent with only alimony is the assumed main
+# caregiver (zero hours against 19), in both orders. The four-person
+# unit has net income of 34,200 / 12 - 217 = 2,633, above 2,600, so
+# SNAP is zero. The wage earner would give 975 - ceil(0.3 x
+# (34,320 / 12 x 0.8 - 217)) = 353.
+- name: Case 130, In June 2025 Kansas gives the claim to the parent with only alimony in either list order.
   period: 2025
   input:
     people:
@@ -3585,13 +3581,13 @@
       household2: {members: [person6, person7, person8, person9, person10], state_code: KS}
   output:
     meets_snap_parent_exception:
-      2025-06: [true, false, false, false, false, false, true, false, false, false]
-    is_snap_ineligible_student:
       2025-06: [false, true, false, false, false, true, false, false, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, false, false, false, true, false, false, false]
     snap_unit_size:
       2025-06: [4, 4]
     snap:
-      2025-06: [353, 353]
+      2025-06: [0, 0]
 
 # Case 128's household, and the first student's own parents have ids. These don't
 # show who the three-year-old's parents are, so the list order still decides.
@@ -4023,3 +4019,108 @@
       2025-06: [3, 3]
     snap:
       2025-06: [768, 768]
+
+# January 2026, two eligible people. After the 20% earnings deduction and
+# $209 standard deduction, the parents have $975 x 0.8 - $209 = $571 and
+# $780 x 0.8 - $209 = $415. The payer's $1,000 rent gives excess shelter
+# of $714.50 or $792.50 (capped at $744), enough to leave zero in either
+# case. SNAP is then $546. With the second parent claiming without rent,
+# SNAP is $546 - ceil(0.30 x $415) = $421.
+# Texas in both orders, Illinois with either payer and equal hours,
+# Kansas with unknown hours ($15,600 x 75% after costs = $11,700),
+# Illinois one hour below and above the tie, and Texas with the second payer.
+- name: Case 141, Rent decides between spouses unless the state gives priority to the parent working fewer known hours.
+  period: 2026
+  input:
+    people:
+      person1: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15, rent: 12_000}
+      person2: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person3: {age: 3}
+      person4: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person5: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15, rent: 12_000}
+      person6: {age: 3}
+      person7: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15, rent: 12_000}
+      person8: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person9: {age: 3}
+      person10: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15}
+      person11: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12, rent: 12_000}
+      person12: {age: 3}
+      person13: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 12, rent: 12_000}
+      person14: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person15: {age: 3}
+      person16: {age: 29, is_full_time_college_student: true, self_employment_income_before_lsr: 15_600, rent: 12_000}
+      person17: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person18: {age: 3}
+      person19: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 11, rent: 12_000}
+      person20: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person21: {age: 3}
+      person22: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 13, rent: 12_000}
+      person23: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person24: {age: 3}
+      person25: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15}
+      person26: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12, rent: 12_000}
+      person27: {age: 3}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4, person5]}
+      marital_unit4: {members: [person6]}
+      marital_unit5: {members: [person7, person8]}
+      marital_unit6: {members: [person9]}
+      marital_unit7: {members: [person10, person11]}
+      marital_unit8: {members: [person12]}
+      marital_unit9: {members: [person13, person14]}
+      marital_unit10: {members: [person15]}
+      marital_unit11: {members: [person16, person17]}
+      marital_unit12: {members: [person18]}
+      marital_unit13: {members: [person19, person20]}
+      marital_unit14: {members: [person21]}
+      marital_unit15: {members: [person22, person23]}
+      marital_unit16: {members: [person24]}
+      marital_unit17: {members: [person25, person26]}
+      marital_unit18: {members: [person27]}
+    families:
+      familie1: {members: [person1, person2, person3]}
+      familie2: {members: [person4, person5, person6]}
+      familie3: {members: [person7, person8, person9]}
+      familie4: {members: [person10, person11, person12]}
+      familie5: {members: [person13, person14, person15]}
+      familie6: {members: [person16, person17, person18]}
+      familie7: {members: [person19, person20, person21]}
+      familie8: {members: [person22, person23, person24]}
+      familie9: {members: [person25, person26, person27]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6]}
+      tax_unit3: {members: [person7, person8, person9]}
+      tax_unit4: {members: [person10, person11, person12]}
+      tax_unit5: {members: [person13, person14, person15]}
+      tax_unit6: {members: [person16, person17, person18]}
+      tax_unit7: {members: [person19, person20, person21]}
+      tax_unit8: {members: [person22, person23, person24]}
+      tax_unit9: {members: [person25, person26, person27]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6], tanf: 0}
+      spm_unit3: {members: [person7, person8, person9], tanf: 0}
+      spm_unit4: {members: [person10, person11, person12], tanf: 0}
+      spm_unit5: {members: [person13, person14, person15], tanf: 0}
+      spm_unit6: {members: [person16, person17, person18], tanf: 0}
+      spm_unit7: {members: [person19, person20, person21], tanf: 0}
+      spm_unit8: {members: [person22, person23, person24], tanf: 0}
+      spm_unit9: {members: [person25, person26, person27], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: TX}
+      household2: {members: [person4, person5, person6], state_code: TX}
+      household3: {members: [person7, person8, person9], state_code: IL}
+      household4: {members: [person10, person11, person12], state_code: IL}
+      household5: {members: [person13, person14, person15], state_code: IL}
+      household6: {members: [person16, person17, person18], state_code: KS}
+      household7: {members: [person19, person20, person21], state_code: IL}
+      household8: {members: [person22, person23, person24], state_code: IL}
+      household9: {members: [person25, person26, person27], state_code: TX}
+  output:
+    meets_snap_parent_exception:
+      2026-01: [true, false, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, false, false, true, false, false, true, false]
+    snap:
+      2026-01: [546, 546, 421, 546, 546, 546, 546, 421, 546]

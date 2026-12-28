@@ -48,7 +48,10 @@ GA:
   2005-01-01: false
   # Section 3245 decides who is responsible for a child's care by these
   # criteria: "the student is the parent of the minor child; when no parent is
-  # present, the student has parental control of the minor child". The guide
+  # present, the student has parental control of the minor child". The third
+  # criterion, "the student is responsible for the physical care of the child",
+  # also applies to either caregiver. Reading it as an alternative would
+  # make the restriction "when no parent is present" ineffective. The guide
   # revised September 10, 2010 and the editions of July 2022 and May 2024 have
   # the same criteria. The start is the date of that guide, as in
   # per_household.yaml.

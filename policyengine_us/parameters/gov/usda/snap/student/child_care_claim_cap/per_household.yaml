@@ -82,9 +82,11 @@ GA:
   # established, so the start is the earliest dated source, not a finding
   # that Georgia allowed two claims before it. "One parent in the AU" is read
   # as one claim per assistance unit however many children under six live
-  # there; when two parents need it, the one with the lower income takes it. A
-  # full-time student whom parent ids show as a child's only parent in the home
-  # doesn't use it, because 7 CFR 273.5(b)(10) exempts that parent.
+  # there. Between spouses or parents whom the ids name, the lower estimated
+  # net income after shelter costs wins, then lower counted income, then
+  # list order. A full-time student whom parent ids show as a child's only
+  # parent in the home does not use it, because 7 CFR 273.5(b)(10) exempts
+  # that parent.
   2010-09-01: true
 HI:
   2005-01-01: false

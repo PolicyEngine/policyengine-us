@@ -31637,11 +31637,14 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13072
   state: unreviewed
   note: PE-US has no input for who gives the care. Where a state limits the claims, the parents whom the ids name come
-    first for their child, the one with the lower income before the other. A student who heads a tax unit can have a claim
+    first for their child, with fewer work hours first in California, Illinois, Kansas and Washington when known.
+    Otherwise and for ties, the lower estimated net income after shelter comes first, then lower counted income and list order. A student who heads a tax unit can have a claim
     without being a parent, for a child whom no such parent needs. If a child under six has no parent id, students who
     aren't married to each other take the claims in list order, after the parents whom an id names. A full-time student
     whom parent ids show as the child's only parent in the home is exempt outside that order, which uses up one of that
-    parent's children. Georgia's manual (section 3245) asks that the student be the child's parent, or have parental control if no parent is present. PE-US
+    parent's children. Georgia's manual (section 3245) asks that the student be the child's parent, or have parental control if no parent is present.
+    It also says "the student is responsible for the physical care of the child". This is a further condition because
+    treating physical care alone as sufficient would undo the restriction on parental control when a parent is present. PE-US
     follows it there. If both ids of every child under six are known and name a parent in the home, no other student has
     a claim, except a full-time student whose own child under 12 has an unknown parent id. Verify older editions of
     Utah's page.
