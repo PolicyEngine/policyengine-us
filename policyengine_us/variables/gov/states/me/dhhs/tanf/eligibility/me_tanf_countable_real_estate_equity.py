@@ -6,10 +6,10 @@ class me_tanf_countable_real_estate_equity(Variable):
     entity = SPMUnit
     label = "Maine TANF countable real estate equity"
     documentation = (
-        "The family's share of equity in accessible, nonexempt real estate. "
-        "Supply a nonnegative amount for each family in a shared household. If omitted "
-        "for a single-family household, reported non-homestead household "
-        "equity estimates the family's countable amount."
+        "The family's share of equity in real estate that it could sell, such as an "
+        "idle lot. Leave out the home and property that is rented out, up for sale "
+        "or out of the family's reach. Without an entry, no real estate counts, "
+        "because household_other_real_estate_equity doesn't say which kind it is."
     )
     unit = USD
     quantity_type = STOCK

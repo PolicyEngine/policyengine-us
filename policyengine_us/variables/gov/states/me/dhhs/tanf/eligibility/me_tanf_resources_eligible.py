@@ -17,12 +17,9 @@ class me_tanf_resources_eligible(Variable):
         p = parameters(period).gov.states.me.dhhs.tanf
         year = period.this_year
         cash = spm_unit("spm_unit_cash_assets", year).astype(float)
-        reported_equity = spm_unit("me_tanf_countable_real_estate_equity", year)
-        household_equity = spm_unit.household(
-            "household_other_real_estate_equity", year
-        )
-        is_only_unit = spm_unit.nb_persons() == spm_unit.household.nb_persons()
-        fallback_equity = where(is_only_unit, household_equity, 0)
-        equity = where(reported_equity == -1, fallback_equity, reported_equity)
+        # Property that is rented out, for sale or out of reach doesn't count.
+        # household_other_real_estate_equity can't tell, so without an entry for
+        # the family (-1) no real estate counts.
+        equity = spm_unit("me_tanf_countable_real_estate_equity", year)
         countable_resources = round_(cash + max_(equity, 0), 2)
         return countable_resources <= p.resource_limit
