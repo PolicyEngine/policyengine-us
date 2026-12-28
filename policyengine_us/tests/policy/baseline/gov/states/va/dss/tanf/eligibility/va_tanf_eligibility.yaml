@@ -3657,3 +3657,91 @@
     # where the service member lives. Service waives the remaining 5 - 2 = 3 years,
     # and Group III pays two people $489 - $0 = $489.
     va_tanf: [489, 0, 489, 0]
+
+- name: Veteran aunt or older sister entered as no parent with zero own children exempts nobody, a veteran mother entered as a parent does
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 45, is_veteran: true, is_parent: false, own_children_in_household: 0}
+      niece: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_parent: false, own_children_in_household: 0}
+      older_sister: {age: 26, is_veteran: true, is_parent: false, own_children_in_household: 0}
+      young_sister: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_parent: false, own_children_in_household: 0}
+      second_aunt: {age: 45, is_veteran: true, is_parent: false, own_children_in_household: 0}
+      second_niece: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_parent: false, own_children_in_household: 0}
+      child_of_3: {age: 3, immigration_status: UNDOCUMENTED, is_parent: false, own_children_in_household: 0}
+      child_of_4: {age: 4, immigration_status: UNDOCUMENTED, is_parent: false, own_children_in_household: 0}
+      child_of_5: {age: 5, immigration_status: UNDOCUMENTED, is_parent: false, own_children_in_household: 0}
+      child_of_6: {age: 6, immigration_status: UNDOCUMENTED, is_parent: false, own_children_in_household: 0}
+      mother: {age: 45, is_veteran: true, is_parent: true, own_children_in_household: 1}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_parent: false, own_children_in_household: 0}
+    tax_units:
+      home_1: {members: [aunt, niece]}
+      home_2: {members: [older_sister, young_sister]}
+      home_3: {members: [second_aunt, second_niece, child_of_3, child_of_4, child_of_5, child_of_6]}
+      home_4: {members: [mother, child]}
+    families:
+      home_1: {members: [aunt, niece]}
+      home_2: {members: [older_sister, young_sister]}
+      home_3: {members: [second_aunt, second_niece, child_of_3, child_of_4, child_of_5, child_of_6]}
+      home_4: {members: [mother, child]}
+    spm_units:
+      home_1: {members: [aunt, niece]}
+      home_2: {members: [older_sister, young_sister]}
+      home_3: {members: [second_aunt, second_niece, child_of_3, child_of_4, child_of_5, child_of_6]}
+      home_4: {members: [mother, child]}
+    marital_units:
+      person_1: {members: [aunt]}
+      person_2: {members: [niece]}
+      person_3: {members: [older_sister]}
+      person_4: {members: [young_sister]}
+      person_5: {members: [second_aunt]}
+      person_6: {members: [second_niece]}
+      person_7: {members: [child_of_3]}
+      person_8: {members: [child_of_4]}
+      person_9: {members: [child_of_5]}
+      person_10: {members: [child_of_6]}
+      person_11: {members: [mother]}
+      person_12: {members: [child]}
+    households:
+      home_1: {members: [aunt, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [older_sister, young_sister], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_3: {members: [second_aunt, second_niece, child_of_3, child_of_4, child_of_5, child_of_6], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_4: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Service counts for the veteran's own child only (8 USC 1613(b)(2)(C)). Homes 1
+    # to 3 have no such child: 2 < 5 pays $0, where a counted claim would pay $489,
+    # $489 and min($887, $861) = $861. Home 4: $489 - $0 = $489.
+    va_tanf: [0, 0, 0, 489]
+
+- name: Veteran aunt whose one own child has a link exempts no niece without links
+  period: 2026-01
+  input:
+    people:
+      aunt: {person_id: 11, age: 45, is_veteran: true, own_children_in_household: 1}
+      cousin: {person_id: 12, parent_1_id: 11, age: 6, immigration_status: UNDOCUMENTED}
+      niece: {person_id: 13, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      mother: {person_id: 21, age: 45, is_veteran: true, own_children_in_household: 1}
+      child: {person_id: 22, parent_1_id: 21, age: 10, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      home_1: {members: [aunt, cousin, niece]}
+      home_2: {members: [mother, child]}
+    families:
+      home_1: {members: [aunt, cousin, niece]}
+      home_2: {members: [mother, child]}
+    spm_units:
+      home_1: {members: [aunt, cousin, niece]}
+      home_2: {members: [mother, child]}
+    marital_units:
+      person_1: {members: [aunt]}
+      person_2: {members: [cousin]}
+      person_3: {members: [niece]}
+      person_4: {members: [mother]}
+      person_5: {members: [child]}
+    households:
+      home_1: {members: [aunt, cousin, niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The link shows that the cousin is the aunt's one child, so the niece isn't:
+    # 2 < 5 pays $0, where a counted claim would pay three people $587. In home 2
+    # the child names the veteran: $489 - $0 = $489.
+    va_tanf: [0, 489]
