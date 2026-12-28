@@ -17,7 +17,13 @@ class is_tax_unit_dependent(Variable):
         "alone and is claimed by somebody else isn't one: enter "
         "claimed_as_dependent_on_another_return for them. If every adult in a "
         "tax unit is entered as a dependent, the oldest is still taken as the "
-        "head, but the return leaves out their income and deductions."
+        "head, but the return leaves out their income and deductions. "
+        "When somebody in a situation has a value for this variable, a person "
+        "under 18 without one is still a dependent if their tax unit has "
+        "somebody else who can file, unless the minor has pay or a spouse; "
+        "enter false for a minor who files alone. An adult or a minor with "
+        "pay without a value isn't a dependent then, so enter true for each "
+        "of them who is one."
     )
 
     def formula(person, period, parameters):
