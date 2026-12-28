@@ -1,6 +1,6 @@
 # ND TANF Manual 400-19-45-05 and 400-19-45-70-05 govern the family.
 # 400-19-110-05 sets the standards, 400-19-105-25 the earnings disregards.
-# 400-19-55-30-05 excludes support paid by a minor parent's parents.
+# 400-19-55-30-20 deducts support that a minor parent's parents pay.
 
 - name: A married couple with one child each and supplied tax roles.
   period: 2026
@@ -343,7 +343,7 @@
     # The two ids identify the shared child. Only the mother and stepchild get 12 x $739.
     nd_tanf: 8868
 
-- name: Support paid by a minor mother’s parent does not reduce countable income.
+- name: Support paid by a minor mother’s parent reduces countable income.
   period: 2026
   input:
     people:
@@ -370,9 +370,10 @@
       alimony: {members: [parent_alimony, daughter_alimony, baby_alimony], state_code: ND}
       son_too: {members: [parent_son_too, daughter_son_too, baby_son_too, son_son_too], state_code: ND}
   output:
-    # From $962 subtract $584 times 50%, 65%, then 75%. Floor each grant.
-    # 6 x $670 + 3 x $582 + 3 x $524. The son adds 12 x ($1,175 - $962).
-    nd_tanf: [7338, 7338, 9894]
+    # From $962 subtract $584 times 50%, 65%, then 75%, less $100 of support.
+    # Floor each grant: 6 x $770 + 3 x $682 + 3 x $624.
+    # The son adds 12 x ($1,175 - $962).
+    nd_tanf: [8538, 8538, 11094]
 
 - name: Parents of children without babies can still deduct ordered support.
   period: 2026
