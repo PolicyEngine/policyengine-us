@@ -30,4 +30,8 @@ class az_tanf(Variable):
             spm_unit.members("az_tanf_child_only_payment_member", period)
         )
         benefit = np.round(benefit, 6)
-        return where(mixed_status | child_only, np.floor(benefit), benefit)
+        award = where(mixed_status | child_only, np.floor(benefit), benefit)
+        # R6-12-705(C) withholds payment without changing eligibility.
+        minimum = parameters(period).gov.states.az.hhs.tanf.minimum_payment
+        cents = np.rint(award.astype(np.float64) * 100)
+        return where(cents >= minimum * 100, award, 0)
