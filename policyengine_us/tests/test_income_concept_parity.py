@@ -430,6 +430,10 @@ FORMULA_READS = {
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "ia_ssa_federal": INCOME_TEST,
+    "id_aabd": (
+        f"{OFFSET}, after its own business income rules, which it applies on a "
+        "branch that keeps the Social Security inputs"
+    ),
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": INCOME_TEST,
@@ -520,8 +524,24 @@ RULED_READS = {
     },
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
+    # Idaho restores a farm loss that SSI takes off other income. Idaho and
+    # Indiana budget their own business income on a branch, which keeps the
+    # Social Security inputs when it drops inherited values (period_branch.py).
+    "id_aabd": {
+        "farm_operations_income",
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
+    },
     "in_ssp_rcap": {"ssi"},
-    "in_ssp_sapn": {"ssi"},
+    "in_ssp_sapn": {
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
+        "ssi",
+    },
     "ks_tanf": {"child_support_received"},
     "la_oss": {"ssi"},
     "mn_mfip": {"child_support_received"},

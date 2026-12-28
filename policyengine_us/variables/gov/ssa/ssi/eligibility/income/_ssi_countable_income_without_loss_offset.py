@@ -5,7 +5,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_income import (
     ssi_countable_income,
 )
-from policyengine_us.tools.period_branch import get_override_branch
+from policyengine_us.tools.period_branch import temporary_override_branch
 
 
 def ssi_countable_income_without_loss_offset(
@@ -45,17 +45,15 @@ def ssi_countable_income_without_loss_offset(
         return base
 
     simulation = person.simulation
-    branch_name = f"{simulation.branch_name}_ssi_state_budget"
-    try:
-        branch = get_override_branch(
-            simulation,
-            branch_name,
-            year,
-            {
-                "ssi_earned_income": person("ssi_earned_income", year) + adjustment,
-                "ssi_engaged_in_sga": person("ssi_engaged_in_sga", year),
-            },
-        )
+    with temporary_override_branch(
+        simulation,
+        f"{simulation.branch_name}_ssi_state_budget",
+        year,
+        {
+            "ssi_earned_income": person("ssi_earned_income", year) + adjustment,
+            "ssi_engaged_in_sga": person("ssi_engaged_in_sga", year),
+        },
+    ) as branch:
         state_person = branch.populations["person"]
         adjusted = state_person("ssi_countable_income_monthly", period)
         if np.any(separate_spouse):
@@ -67,8 +65,5 @@ def ssi_countable_income_without_loss_offset(
                 spousal_deemed=0,
             )
             adjusted = where(separate_spouse, own_budget, adjusted)
-    finally:
-        # Release the copied calculation arrays after reading the state budget.
-        simulation.branches.pop(branch_name, None)
 
     return where(affected | separate_spouse, adjusted, base)
