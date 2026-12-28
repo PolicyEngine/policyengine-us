@@ -2439,16 +2439,19 @@
   input:
     people:
       parent:
-        age: 30
+        age:
+          2024: 30
       infant:
-        age: 0.5
+        age:
+          2024: 0.5
     spm_units:
       family:
         members: [parent, infant]
     households:
       household:
         members: [parent, infant]
-        state_code: SD
+        state_code:
+          2024: SD
   output:
     # The 2024 guideline for two people: $15,060 + $5,380 = $20,440.
     sd_cca_fpg: 20_440
