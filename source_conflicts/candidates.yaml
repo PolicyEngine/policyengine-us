@@ -40638,7 +40638,7 @@ candidates:
     citation: Indiana CCDF Policy Manual, effective October 4, 2026, pages 36, 37 and 44
     url: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36
   - kind: manual
-    citation: Indiana CCDF Provider Manual, October 2026, page 13
+    citation: Indiana CCDF Provider Manual, October 2026, pages 13 and 14
     url: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=13
   - kind: guidance
     citation: Indiana OECOSL, Pay by Enrollment Reminders and Voucher Updates, October 2025, page 3
@@ -40654,7 +40654,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13312
   state: unreviewed
-  note: No statute sets the amount. The model follows the policy manual, which defines the subsidy. The manual doesn't say which child's rate a family's copay comes off, so the model splits it in proportion to the rates.
+  note: No statute sets the amount. The model follows the policy manual, which defines the subsidy. A family's copay comes off the youngest child's rate first, then the next youngest's (Provider Manual, page 14).
 - id: us-in:ccdf-fewer-than-two-days-of-care
   program: child-care-assistance
   years:
@@ -40681,3 +40681,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13312
   state: unreviewed
   note: The model doesn't read days of care. It assumes a full-time voucher unless a part-time one is entered.
+- id: us-in:ccdf-kindergarten-group-at-six
+  program: child-care-assistance
+  years:
+    from: 2024
+    to: 2026
+    type: calendar
+    note: From January 29, 2024 through October 3, 2026. Both manuals effective in October 2026 use the narrower group.
+  question: Did a child of six who was in school have the kindergarten or the school-age reimbursement rate?
+  sources:
+  - kind: manual
+    citation: Indiana CCDF Policy Manual, effective October 14, 2024, page 38
+    url: https://web.archive.org/web/20260119175332/https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=38
+  - kind: manual
+    citation: Indiana CCDF Provider Manual, February 2025, page 12
+    url: https://web.archive.org/web/20250527224734/https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=12
+  readings:
+    policy-manual: The kindergarten group holds a child enrolled in half-day kindergarten and every child of six, regardless of whether they are attending kindergarten.
+    provider-manual: The kindergarten group holds a child of six who has not started school. A child in all-day kindergarten is in the school-age group.
+  example: A child of six in school at a Marion County licensed center in January 2026 has a ceiling of $745.33 a month at the kindergarten rate and $234 at the school-age rate.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ccdf/rates/in_ccdf_age_group.py
+    - policyengine_us/parameters/gov/states/in/fssa/ccdf/age_group/kindergarten_ends_at_school_start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: The Policy Manual tells the eligibility offices which age group to select.

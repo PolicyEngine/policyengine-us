@@ -18,25 +18,45 @@ class in_ccdf_age_group(Variable):
     definition_period = MONTH
     defined_for = StateCode.IN
     label = "Indiana CCDF age group"
+    documentation = (
+        "June and July stand for the summer break, when school-age children take "
+        "the School Age Other rate. Enter the group for a shorter school break, "
+        "for evening or weekend care, or for half-day kindergarten."
+    )
     reference = (
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=11"
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=15",
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=41",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states["in"].fssa.ccdf.age_group
         age_months = person("age", period.this_year) * MONTHS_IN_YEAR
-        # Kindergarten is "half-day kindergarten or a child six years of age,
-        # but has not started school", and school age splits into before/after
-        # and all other by care schedule, not age. We don't track half-day
-        # vs full-day kindergarten enrollment or care schedule at the moment,
-        # so we map age 6 to kindergarten, age 7+ to school age before/after,
-        # and never derive school age all other.
+        school_status = person("in_ccdf_school_status", period)
+        statuses = school_status.possible_values
+        month = period.start.month
+        # A child of five in all-day kindergarten is a school-age child.
+        in_school_at_five = (age_months >= p.school_entry_min_months) & (
+            school_status == statuses.IN_SCHOOL
+        )
+        three_to_five = (age_months < p.preschool_max_months) & ~in_school_at_five
+        kindergarten = (age_months >= p.preschool_max_months) & (
+            age_months < p.kindergarten_max_months
+        )
+        if p.kindergarten_ends_at_school_start:
+            # From October 4, 2026, only a child who hasn't started school, and
+            # only until August. Without an entry, a child of six is in school.
+            kindergarten = (
+                kindergarten
+                & (school_status == statuses.NOT_STARTED)
+                & (month < p.school_start_month)
+            )
+        on_break = p.school_break.start_month <= month <= p.school_break.end_month
         return select(
             [
                 age_months < p.infant_max_months,
                 age_months < p.toddler_max_months,
-                age_months < p.preschool_max_months,
-                age_months < p.kindergarten_max_months,
+                three_to_five,
+                kindergarten,
             ],
             [
                 INCCDFAgeGroup.INFANT,
@@ -44,5 +64,9 @@ class in_ccdf_age_group(Variable):
                 INCCDFAgeGroup.THREE_TO_FIVE,
                 INCCDFAgeGroup.KINDERGARTEN,
             ],
-            default=INCCDFAgeGroup.SCHOOL_AGE_BEFORE_AFTER,
+            default=(
+                INCCDFAgeGroup.SCHOOL_AGE_OTHER
+                if on_break
+                else INCCDFAgeGroup.SCHOOL_AGE_BEFORE_AFTER
+            ),
         )

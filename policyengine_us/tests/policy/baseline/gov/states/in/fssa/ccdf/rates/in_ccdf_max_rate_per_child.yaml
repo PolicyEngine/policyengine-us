@@ -566,3 +566,145 @@
   output:
     # Urban 411/week * 52/12. in_ccdf halves the subsidy after the copay.
     in_ccdf_max_rate_per_child: [1_781.00, 1_781.00, 1_781.00]
+
+# School breaks take the School Age Other rate. June and July stand for the summer
+# break. Weekly, licensed center: urban before and after 54, other 144, level 4
+# other 162; Marion 2023 before and after 110, other 218; Adams other 203; Benton
+# other 194.
+- name: School-age ceilings in July 2026.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      marion:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      marion_level_4:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: PTQ_4
+    households:
+      household1:
+        members: [marion]
+        state_code: IN
+        county: {2026: MARION_COUNTY_IN}
+      household2:
+        members: [marion_level_4]
+        state_code: IN
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # marion: 144 * 52 / 12
+    # marion_level_4: 162 * 52 / 12
+    in_ccdf_max_rate_per_child: [624.00, 702.00]
+
+- name: School-age ceilings in July 2025 follow each county's sheet.
+  period: 2025-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      marion:
+        age: {2025: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      adams:
+        age: {2025: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      benton:
+        age: {2025: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household1:
+        members: [marion]
+        state_code: IN
+        county: {2025: MARION_COUNTY_IN}
+      household2:
+        members: [adams]
+        state_code: IN
+        county: {2025: ADAMS_COUNTY_IN}
+      household3:
+        members: [benton]
+        state_code: IN
+        county: {2025: BENTON_COUNTY_IN}
+  output:
+    # marion: 218 * 52 / 12
+    # adams: 203 * 52 / 12
+    # benton: 194 * 52 / 12
+    in_ccdf_max_rate_per_child: [944.67, 879.67, 840.67]
+
+- name: An entered age group outranks the summer break.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      before_and_after:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: SCHOOL_AGE_BEFORE_AFTER
+    households:
+      household1:
+        members: [before_and_after]
+        state_code: IN
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # before_and_after: 54 * 52 / 12
+    in_ccdf_max_rate_per_child: [234.00]
+
+- name: One family's school entry doesn't change another family's child of six.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      no_entry:
+        age: {2026: 6}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      five_in_school:
+        age: {2026: 5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_school_status: IN_SCHOOL
+      five_no_entry:
+        age: {2026: 5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household1:
+        members: [no_entry]
+        state_code: IN
+        county: {2026: MARION_COUNTY_IN}
+      household2:
+        members: [five_in_school]
+        state_code: IN
+        county: {2026: MARION_COUNTY_IN}
+      household3:
+        members: [five_no_entry]
+        state_code: IN
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # no_entry: school age, 54 * 52 / 12
+    # five_in_school: school age, 54 * 52 / 12
+    # five_no_entry: ages three to five, 203 * 52 / 12
+    in_ccdf_max_rate_per_child: [234.00, 234.00, 879.67]
+
+- name: A school-age child's ceilings over all of 2026.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      child:
+        age: 8
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [child]
+        state_code: IN
+        county: MARION_COUNTY_IN
+  output:
+    # Ten months at 54 a week and two at 144: (10 * 54 + 2 * 144) * 52 / 12
+    in_ccdf_max_rate_per_child: 3_588

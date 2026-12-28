@@ -621,33 +621,70 @@
     # The last bill, 600 a month, leaves 500 after the copay.
     in_ccdf: [1_681, 1_681, 840.50, 500]
 
-- name: One child's part-time voucher leaves a sibling's full-time voucher alone.
+# The copay comes off the youngest child's rate first, then the next youngest's
+# (Provider Manual, page 14).
+- name: The youngest child's voucher bears the copay when one sibling's voucher is part-time.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
-      part_time:
+      part_time_infant:
         age: 0.5
         in_ccdf_eligible_child: true
         in_ccdf_has_part_time_voucher: true
-      full_time:
+      full_time_brother:
+        age: 4
+        in_ccdf_eligible_child: true
+      part_time_sister:
+        age: 4
+        in_ccdf_eligible_child: true
+        in_ccdf_has_part_time_voucher: true
+      full_time_infant:
         age: 0.5
         in_ccdf_eligible_child: true
+      infant_below_copay:
+        age: 0.5
+        in_ccdf_eligible_child: true
+        in_ccdf_has_part_time_voucher: true
+      brother_with_rest_of_copay:
+        age: 4
+        in_ccdf_eligible_child: true
+        in_ccdf_has_part_time_voucher: true
     spm_units:
-      family:
-        members: [part_time, full_time]
+      infant_part_time:
+        members: [part_time_infant, full_time_brother]
         in_ccdf_eligible: true
         in_ccdf_copay: 100
         spm_unit_pre_subsidy_childcare_expenses: 60_000
+      older_part_time:
+        members: [part_time_sister, full_time_infant]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 100
+        spm_unit_pre_subsidy_childcare_expenses: 60_000
+      copay_above_first_rate:
+        members: [infant_below_copay, brother_with_rest_of_copay]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 2_000
+        spm_unit_pre_subsidy_childcare_expenses: 60_000
     households:
-      home:
-        members: [part_time, full_time]
+      first:
+        members: [part_time_infant, full_time_brother]
+        state_code: IN
+        county: MARION_COUNTY_IN
+      second:
+        members: [part_time_sister, full_time_infant]
+        state_code: IN
+        county: MARION_COUNTY_IN
+      third:
+        members: [infant_below_copay, brother_with_rest_of_copay]
         state_code: IN
         county: MARION_COUNTY_IN
   output:
-    # Each child bears 50 of the copay: 1,781 - 50 = 1,731 for the full-time
-    # voucher and 1,731 / 2 = 865.50 for the part-time one.
-    in_ccdf: 2_596.50
+    # Urban infant 411 * 52 / 12 = 1,781 and age four 203 * 52 / 12 = 879.67.
+    # (1,781 - 100) / 2 + 879.67 = 1,720.17.
+    # 1,781 - 100 + 879.67 / 2 = 2,120.83.
+    # Nothing is left for the infant: (879.67 - (2,000 - 1,781)) / 2 = 330.33.
+    in_ccdf: [1_720.17, 2_120.83, 330.33]
 
 - name: A part-time voucher entered before Indiana issued them changes nothing.
   period: 2025-10

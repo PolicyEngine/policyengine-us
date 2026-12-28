@@ -1,0 +1,11 @@
+description: Indiana admits children to kindergarten from this age in months, which the model uses for the school-age reimbursement rate under the Child Care and Development Fund program.
+values:
+  2023-07-30: 60
+
+metadata:
+  unit: month
+  period: year
+  label: Indiana CCDF school entry minimum age in months
+  reference:
+    - title: Indiana Department of Education, Kindergarten Entrance and Average Daily Membership (ADM) Funding (July 31, 2026)
+      href: https://www.in.gov/doe/students/files/Memo-Kindergarten-Entrance-and-ADM-Funding-Updated-7.27.26.pdf#page=1

@@ -4,9 +4,10 @@
 #   INFANT: 0-11 months (< 12)
 #   TODDLER: 12-35 months (< 36)
 #   THREE_TO_FIVE: 36-71 months (< 72)
-#   KINDERGARTEN: 72-83 months / age 6 (< 84)
-#   SCHOOL_AGE_BEFORE_AFTER: age 7+ (>= 84 months)
-# SCHOOL_AGE_OTHER is care-schedule-driven and never derived from age alone.
+#   KINDERGARTEN: 72-83 months / age 6 (< 84); from October 4, 2026 only before
+#     the child starts school, and no later than July
+#   SCHOOL_AGE_BEFORE_AFTER: age 7+ (>= 84 months), and earlier once in school
+#   SCHOOL_AGE_OTHER: the same children in June and July
 
 - name: Case 1, age 0, infant.
   period: 2026-01
@@ -230,3 +231,307 @@
         state_code: IN
   output:
     in_ccdf_age_group: SCHOOL_AGE_BEFORE_AFTER
+
+# --- School breaks: June and July, in every year ---
+
+- name: School-age children in 2026-05.
+  period: 2026-05
+  input:
+    people:
+      age_seven:
+        age: {2026: 7}
+      age_twelve:
+        age: {2026: 12}
+    households:
+      household1:
+        members: [age_seven]
+        state_code: IN
+      household2:
+        members: [age_twelve]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
+
+- name: School-age children in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      age_seven:
+        age: {2026: 7}
+      age_twelve:
+        age: {2026: 12}
+    households:
+      household1:
+        members: [age_seven]
+        state_code: IN
+      household2:
+        members: [age_twelve]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]
+
+- name: School-age children in 2026-07.
+  period: 2026-07
+  input:
+    people:
+      age_seven:
+        age: {2026: 7}
+      age_twelve:
+        age: {2026: 12}
+    households:
+      household1:
+        members: [age_seven]
+        state_code: IN
+      household2:
+        members: [age_twelve]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]
+
+- name: School-age children in 2026-08.
+  period: 2026-08
+  input:
+    people:
+      age_seven:
+        age: {2026: 7}
+      age_twelve:
+        age: {2026: 12}
+    households:
+      household1:
+        members: [age_seven]
+        state_code: IN
+      household2:
+        members: [age_twelve]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
+
+- name: School-age children in 2024-07.
+  period: 2024-07
+  input:
+    people:
+      age_seven:
+        age: {2024: 7}
+      age_twelve:
+        age: {2024: 12}
+    households:
+      household1:
+        members: [age_seven]
+        state_code: IN
+      household2:
+        members: [age_twelve]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]
+
+# --- School status at five and six ---
+# Through October 3, 2026 the Policy Manual put every child of six in the
+# kindergarten group. The model reads a month's rule on its first day.
+
+- name: Every child of six has the kindergarten rate in July 2026.
+  period: 2026-07
+  input:
+    people:
+      unknown:
+        age: {2026: 6}
+      in_school:
+        age: {2026: 6}
+        in_ccdf_school_status: IN_SCHOOL
+      not_started:
+        age: {2026: 6}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household1:
+        members: [unknown]
+        state_code: IN
+      household2:
+        members: [in_school]
+        state_code: IN
+      household3:
+        members: [not_started]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [KINDERGARTEN, KINDERGARTEN, KINDERGARTEN]
+
+- name: October 2026 still has the earlier rule for a child of six.
+  period: 2026-10
+  input:
+    people:
+      unknown:
+        age: {2026: 6}
+      in_school:
+        age: {2026: 6}
+        in_ccdf_school_status: IN_SCHOOL
+    households:
+      household1:
+        members: [unknown]
+        state_code: IN
+      household2:
+        members: [in_school]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [KINDERGARTEN, KINDERGARTEN]
+
+- name: A child of six is school-age from August on, from November 2026.
+  period: 2026-11
+  input:
+    people:
+      unknown:
+        age: {2026: 6}
+      in_school:
+        age: {2026: 6}
+        in_ccdf_school_status: IN_SCHOOL
+      not_started:
+        age: {2026: 6}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household1:
+        members: [unknown]
+        state_code: IN
+      household2:
+        members: [in_school]
+        state_code: IN
+      household3:
+        members: [not_started]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
+
+- name: Only a child of six who hasn't started school keeps the kindergarten rate in March 2027.
+  period: 2027-03
+  input:
+    people:
+      unknown:
+        age: {2027: 6}
+      in_school:
+        age: {2027: 6}
+        in_ccdf_school_status: IN_SCHOOL
+      not_started:
+        age: {2027: 6}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household1:
+        members: [unknown]
+        state_code: IN
+      household2:
+        members: [in_school]
+        state_code: IN
+      household3:
+        members: [not_started]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER, KINDERGARTEN]
+
+- name: Children of six in July 2027.
+  period: 2027-07
+  input:
+    people:
+      unknown:
+        age: {2027: 6}
+      not_started:
+        age: {2027: 6}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household1:
+        members: [unknown]
+        state_code: IN
+      household2:
+        members: [not_started]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_OTHER, KINDERGARTEN]
+
+- name: The kindergarten rate ends in August 2027.
+  period: 2027-08
+  input:
+    people:
+      unknown:
+        age: {2027: 6}
+      not_started:
+        age: {2027: 6}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household1:
+        members: [unknown]
+        state_code: IN
+      household2:
+        members: [not_started]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
+
+- name: A child of five in all-day kindergarten is school-age.
+  period: 2026-01
+  input:
+    people:
+      unknown:
+        age: {2026: 5}
+      in_school:
+        age: {2026: 5}
+        in_ccdf_school_status: IN_SCHOOL
+      not_started:
+        age: {2026: 5}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household1:
+        members: [unknown]
+        state_code: IN
+      household2:
+        members: [in_school]
+        state_code: IN
+      household3:
+        members: [not_started]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [THREE_TO_FIVE, SCHOOL_AGE_BEFORE_AFTER, THREE_TO_FIVE]
+
+- name: A child of five in the summer break.
+  period: 2026-06
+  input:
+    people:
+      unknown:
+        age: {2026: 5}
+      in_school:
+        age: {2026: 5}
+        in_ccdf_school_status: IN_SCHOOL
+    households:
+      household1:
+        members: [unknown]
+        state_code: IN
+      household2:
+        members: [in_school]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [THREE_TO_FIVE, SCHOOL_AGE_OTHER]
+
+- name: School status changes nothing before age five or from age seven.
+  period: 2027-03
+  input:
+    people:
+      infant:
+        age: {2027: 0.5}
+        in_ccdf_school_status: IN_SCHOOL
+      toddler:
+        age: {2027: 2}
+        in_ccdf_school_status: IN_SCHOOL
+      age_four:
+        age: {2027: 4}
+        in_ccdf_school_status: IN_SCHOOL
+      age_seven:
+        age: {2027: 7}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household1:
+        members: [infant]
+        state_code: IN
+      household2:
+        members: [toddler]
+        state_code: IN
+      household3:
+        members: [age_four]
+        state_code: IN
+      household4:
+        members: [age_seven]
+        state_code: IN
+  output:
+    in_ccdf_age_group: [INFANT, TODDLER, THREE_TO_FIVE, SCHOOL_AGE_BEFORE_AFTER]

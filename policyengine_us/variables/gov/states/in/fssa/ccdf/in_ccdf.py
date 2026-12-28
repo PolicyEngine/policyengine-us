@@ -11,7 +11,7 @@ class in_ccdf(Variable):
     reference = (
         "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36",
         "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=44",
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=13",
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=14",
     )
 
     def formula(spm_unit, period, parameters):
@@ -25,22 +25,27 @@ class in_ccdf(Variable):
         person = spm_unit.members
         rate = person("in_ccdf_max_rate_per_child", period)
         maximum_monthly_rate = spm_unit.sum(rate)
-        # A part-time voucher pays half of the full-time subsidy, which is the
-        # rate less the copay. The manual doesn't say which child's rate a
-        # family's copay comes off, so each child bears it in proportion.
-        p = parameters(period).gov.states["in"].fssa.ccdf.rates
-        part_time = person("in_ccdf_has_part_time_voucher", period)
-        voucher_rate = spm_unit.sum(
-            rate * where(part_time, p.part_time_voucher_share, 1)
-        )
-        voucher_share = np.divide(
-            voucher_rate,
-            maximum_monthly_rate,
-            out=np.ones_like(maximum_monthly_rate),
-            where=maximum_monthly_rate > 0,
-        )
         monthly_copay = spm_unit("in_ccdf_copay", period)
-        voucher_subsidy = (maximum_monthly_rate - monthly_copay) * voucher_share
+        # The copay comes off the youngest child's rate first, then the next
+        # youngest's. What is left of a rate is that child's full-time subsidy,
+        # and a part-time voucher pays half of it.
+        p = parameters(period).gov.states["in"].fssa.ccdf.rates
+        unpaid_share = person("in_ccdf_has_part_time_voucher", period) * (
+            1 - p.part_time_voucher_share
+        )
+        youngest_first = person.get_rank(
+            spm_unit, person("age", period.this_year), condition=rate > 0
+        )
+        copay_left = monthly_copay
+        part_time_reduction = 0
+        for rank in range(int(youngest_first.max()) + 1):
+            is_ranked = youngest_first == rank
+            child_rate = spm_unit.sum(rate * is_ranked)
+            child_copay = min_(copay_left, child_rate)
+            child_unpaid_share = spm_unit.sum(unpaid_share * is_ranked)
+            part_time_reduction += (child_rate - child_copay) * child_unpaid_share
+            copay_left = copay_left - child_copay
+        voucher_subsidy = maximum_monthly_rate - monthly_copay - part_time_reduction
         # Subsidy, copay and any overage add up to the provider's charge.
         pre_subsidy_childcare_expenses = spm_unit(
             "spm_unit_pre_subsidy_childcare_expenses", period
