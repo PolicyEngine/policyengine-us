@@ -1053,3 +1053,272 @@
   output:
     # $300 + $200 exceeds $493.
     mt_tanf: 0
+
+- name: One grandchild on SSI with 300 support
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes the full $300 share. One relative gets $425 - $0.
+    mt_tanf: 425
+
+- name: One grandchild on SSI with 400 support
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 4800}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes the full $400 share. One relative gets $425 - $0.
+    mt_tanf: 425
+
+- name: One grandchild on SSI with 300 support disabled
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, is_disabled: true, ssi: 0, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true, is_disabled: true, ssi: 0}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes the full $300 share. One relative gets $425 - $0.
+    mt_tanf: 425
+
+- name: One grandchild on SSI with 300 support working
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, weekly_hours_worked: 35, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true, weekly_hours_worked: 35}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes the full $300 share. One relative gets $425 - $0.
+    mt_tanf: 425
+
+- name: Two grandchildren with one excluded for SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 6000}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # Only one share counts. $575 - $500 / 2 = $325.
+    mt_tanf: 325
+
+- name: Two grandchildren with one excluded for foster
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 6000}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, is_in_foster_care: true}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # Only one share counts. $575 - $500 / 2 = $325.
+    mt_tanf: 325
+
+- name: Support with no named recipient and one grandchild on SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # $575 - $300 / 2 = $425. All for the child on SSI gives $575,
+    # all for the other gives $275. Each differs by $1,800 a year.
+    mt_tanf: 425
+
+- name: Support entered for the sibling without SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, child_support_received: 3600}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # The named child keeps the full amount. $575 - $300 = $275.
+    mt_tanf: 275
+
+- name: Two grandchildren without exclusions
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 6000}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # Both shares count. $725 - 2 x $250 = $225.
+    mt_tanf: 225
+
+- name: Support of 985.98 split with a grandchild on SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 11831.76}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # $985.98 / 2 = $492.99. $575 - $492.99 = $82.01.
+    mt_tanf: 82.01
+
+- name: Support of 986 split with a grandchild on SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 11832}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # $986 / 2 = $493. $575 - $493 = $82.
+    mt_tanf: 82
+
+- name: Support of 986.02 split with a grandchild on SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 11832.24}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # $986.02 / 2 = $493.01. Above $493, so no grant.
+    mt_tanf: 0

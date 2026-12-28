@@ -178,7 +178,9 @@ def case_unearned_income(person, period, sources, couple=None):
     child = person("mt_tanf_eligible_child", period) & person.tax_unit.any(couple)
     support = couple * received
     share = person.spm_unit.sum(support) / max_(person.spm_unit.sum(child), 1)
-    return income - support + child * share
+    # ARM 37.78.208(5) excludes these shares without redistributing them.
+    included = child & ~_on_ssi(person, period) & ~person("is_in_foster_care", period)
+    return income - support + included * share
 
 
 def _amounts(person, period, parameters, outside, deemed):
