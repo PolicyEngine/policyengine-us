@@ -485,8 +485,9 @@
       unit379: {members: [parent379, child379], state_code: {2026: AZ}}
       unit389: {members: [parent389, child389], state_code: {2026: AZ}}
   output:
-    # $204.30 − ($99 − $90) × 70% = $198. Each $10 more costs $7, down to zero.
-    az_tanf: [198, 191, 184, 177, 170, 163, 156, 149, 142, 135, 128, 121, 114, 107, 100, 93, 86, 79, 72, 65, 58, 51, 44, 37, 30, 23, 16, 9, 2, 0]
+    # $204.30 − ($99 − $90) × 70% = $198. Each $10 more costs $7.
+    # R6-12-705(C) withholds the $9 and $2 awards below $10.
+    az_tanf: [198, 191, 184, 177, 170, 163, 156, 149, 142, 135, 128, 121, 114, 107, 100, 93, 86, 79, 72, 65, 58, 51, 44, 37, 30, 23, 16, 0, 0, 0]
 
 - name: A four-person family without shelter costs retains the half cent
   period: 2026-07

@@ -9,7 +9,16 @@ class az_tanf_child_only_applicant(Variable):
     value_type = bool
     entity = Person
     label = "Arizona TANF child applying through a nonapplying relative"
-    documentation = "Mark each child for whom a nonparent relative seeks assistance only for the child."
+    documentation = (
+        "Mark each child for whom a nonparent relative seeks aid only for the "
+        "child. Qualifying children get the full standard regardless of rent "
+        "from July 2010. Only their income sets the grant. Support received "
+        "by adults on their tax returns or those adults' spouses in two-person "
+        "marital units counts for them. If any qualifying child has no adult "
+        "on their return, all adults' support counts. Enter support for another "
+        "child at home on that child. Otherwise support on a possible payee "
+        "with an unmarked minor at home disables the child-only rules."
+    )
     definition_period = MONTH
     reference = "https://www.azleg.gov/ars/46/00292.htm"
 
@@ -78,6 +87,18 @@ class az_tanf_unallocated_care(Variable):
         return conflict
 
 
+def support_payees(person, period, children):
+    """Adults who could receive support for a qualifying applicant."""
+    adult = ~(
+        person("is_child", period.this_year) | person("az_tanf_dependent_child", period)
+    )
+    linked = adult & person.tax_unit.any(children)
+    couple = person.marital_unit.nb_persons() == 2
+    # If any applicant files without an adult, the payee is unknown.
+    unknown = person.spm_unit.any(children & ~person.tax_unit.any(adult))
+    return adult & (linked | (couple & person.marital_unit.any(linked)) | unknown)
+
+
 class az_tanf_child_only_application(Variable):
     value_type = bool
     entity = SPMUnit
@@ -99,8 +120,11 @@ class az_tanf_child_only_application(Variable):
         )
         support = person("child_support_received", period.this_year)
         # An adult payee does not identify which child the support belongs to.
-        ambiguous = spm_unit.any(~minor & (support > 0)) & spm_unit.any(
-            minor & ~children
+        payees = support_payees(person, period, children)
+        ambiguous = (
+            spm_unit.any(children)
+            & spm_unit.any(payees & (support > 0))
+            & spm_unit.any(minor & ~children)
         )
         return (
             applies
@@ -120,6 +144,32 @@ class az_tanf_child_only_payment_member(Variable):
         return person("az_tanf_qualifying_applicant", period) & person.spm_unit(
             "az_tanf_child_only_application", period
         )
+
+
+def monthly_support(person, period, parameters, support, unearned):
+    """Use an adult's own monthly report when it identifies or caps support."""
+    name = "tanf_gross_unearned_income"
+    reports = person.get_holder(name).get_input_periods(person.simulation.branch_name)
+    if period not in reports or not np.any(support > 0):
+        return support
+
+    # Core fills the other people with zeros when one person reports.
+    reported = person.filled_array(False, dtype=bool)
+    for month in period.this_year.get_subperiods(MONTH):
+        if month in reports:
+            reported |= person(name, month) > 0
+
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources
+    names = getattr(sources, "unearned", ())
+    only_support = support > 0
+    for source in names:
+        if source != "child_support_received":
+            only_support &= person(source, period.this_year) == 0
+
+    # Before the source list starts, only the upper bound is known.
+    capped = min_(support, max_(unearned, 0))
+    amount = where(only_support, max_(unearned, 0), capped) if names else capped
+    return where(reported & (support > 0), amount, support)
 
 
 class az_tanf_countable_income(Variable):
@@ -148,20 +198,20 @@ class az_tanf_countable_income(Variable):
                 100 * MONTHS_IN_YEAR
             )
             unearned = where(spm_unit.project(floor_grant), precise, unearned)
+        earned = spm_unit("az_tanf_countable_earned_income", period)
+        if not np.any(children):
+            return earned + spm_unit.sum(unearned)
+
         support = annual_cents(person, "child_support_received", period.this_year) / (
             100 * MONTHS_IN_YEAR
         )
         # Support entered on a different child stays with that child.
-        support = where(
-            person("is_child", period.this_year)
-            | person("az_tanf_dependent_child", period),
-            0,
-            support,
-        )
+        support = where(support_payees(person, period, children), support, 0)
+        support = monthly_support(person, period, parameters, support, unearned)
         counted = where(
             spm_unit.any(children),
             # Support paid to the relative belongs to the applicant children.
             spm_unit.sum(where(children, unearned, support)),
             spm_unit.sum(unearned),
         )
-        return spm_unit("az_tanf_countable_earned_income", period) + counted
+        return earned + counted
