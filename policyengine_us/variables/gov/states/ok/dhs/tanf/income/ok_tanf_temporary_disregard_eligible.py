@@ -4,25 +4,40 @@ from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_e
     ordinary_countable_earned_income,
 )
 
+# When one family enters a variable read by these helpers, Core reads a blank of
+# another family as zero or false. So they judge each family by its own entries.
+
 
 def _entered_enrollment(spm_unit, month):
-    # A family that leaves the entry blank reads as false, so true is its own.
+    # False can be a blank, so true in either entry counts.
+    enrolled = spm_unit.filled_array(False)
     for name in ("is_tanf_enrolled", "receives_tanf"):
         if has_input_for_period(spm_unit.simulation, name, month):
-            return spm_unit(name, month)
-    return spm_unit.filled_array(False)
+            enrolled = enrolled | spm_unit(name, month)
+    return enrolled
 
 
 def _entered_earnings(person, month, parameters):
     # Blank earnings count as zero, whether or not another family enters some.
     simulation = person.simulation
-    if has_input_for_period(simulation, "tanf_gross_earned_income", month):
-        return person("tanf_gross_earned_income", month)
-    earnings = person.filled_array(0.0)
+    year = month.this_year
+    annual = person.filled_array(0.0)
     for source in parameters(month).gov.hhs.tanf.cash.income.sources.earned:
-        if has_input_for_period(simulation, source, month.this_year):
-            earnings = earnings + person(source, month.this_year)
-    return earnings
+        if has_input_for_period(simulation, source, year):
+            annual = annual + person(source, year)
+
+    entered = person.filled_array(0.0)
+    entered_in_year = person.filled_array(0.0)
+    for each in year.get_subperiods(MONTH):
+        if has_input_for_period(simulation, "tanf_gross_earned_income", each):
+            amount = person("tanf_gross_earned_income", each)
+            entered_in_year = entered_in_year + amount
+            if each == month:
+                entered = amount
+    # A zero month is a blank if the person's annual earnings exceed what the
+    # person enters by month, to a dollar a month. The annual earnings then count.
+    blank = (entered == 0) & (annual - entered_in_year >= MONTHS_IN_YEAR)
+    return where(blank, annual, entered)
 
 
 def _months_with_earnings_history(spm_unit, period, parameters):
