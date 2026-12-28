@@ -1,0 +1,1 @@
+Indiana TANF now sizes grants and income limits using participating family members, excludes SSI recipients' income, and counts only the income left after an ineligible parent's work expense and family allowance.

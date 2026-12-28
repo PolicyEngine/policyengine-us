@@ -1,0 +1,61 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+    possible_parent,
+)
+
+
+class in_tanf_unearned_income(Variable):
+    value_type = float
+    entity = SPMUnit
+    definition_period = MONTH
+    label = "Indiana TANF unearned income including deemed parental income"
+    unit = USD
+    defined_for = StateCode.IN
+    reference = (
+        # FSSA 3450.45.10.05 and 2885
+        "https://www.in.gov/fssa/dfr/files/3400.pdf#page=44",
+        "https://www.in.gov/fssa/dfr/files/2800.pdf#page=38",
+    )
+
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        year = period.this_year
+        participating = person("in_tanf_is_participating_member", period)
+        unearned = person("tanf_gross_unearned_income", period)
+        own = spm_unit.sum(where(participating, unearned, 0))
+
+        # SSI recipients neither contribute income nor increase an allowance.
+        on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+        outside = ~participating & ~on_ssi
+        if not outside.any():
+            return own
+
+        gov = parameters(period).gov
+        p = gov.states["in"].fssa.tanf
+        earned = person("tanf_gross_earned_income", period)
+        after_expense = max_(earned - p.income.deductions.work_expense.amount, 0)
+        minor = (
+            person("age", year) < gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        )
+        # Use each child's links first. Without links, use the parent's
+        # reported child count within the unit.
+        child = minor & outside
+        linked = linked_child_count(person, year)
+        parent = (linked > 0) | possible_parent(person, year)
+        children = linked_child_count(person, year, child)
+        unlinked = child & ~has_parent_ids(person, year)
+        remaining = max_(person("own_children_in_household", year) - linked, 0)
+        children = children + min_(remaining, person.spm_unit.sum(unlinked)).astype(int)
+
+        # Count only a nonparticipating spouse with no income, never oneself.
+        dependent = outside & (earned <= 0) & (unearned <= 0)
+        spouse = person.marital_unit.sum(dependent) > dependent
+        size = 1 + children + spouse
+        grant = p.amount_of_assistance
+        allowance = grant.amount[min_(size, grant.max_table_size)]
+        extra = max_(size - grant.max_table_size, 0)
+        allowance = allowance + extra * grant.additional_member_amount
+        deemed = max_(after_expense + unearned - allowance, 0)
+        return own + spm_unit.sum(where(outside & parent, deemed, 0))

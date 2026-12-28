@@ -14,11 +14,12 @@ class in_tanf_eligible(Variable):
         # Per IC 12-14-1-0.5 and 470 IAC 10.3-3
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
 
-        # Immigration eligibility - must have at least one citizen or qualified noncitizen
-        # Per IC 12-14-1-1
+        # In a mixed unit, the person meeting the demographic requirement
+        # must be among the participants (FSSA 3215.05.15-20).
         person = spm_unit.members
-        immigration_eligible = spm_unit.any(
-            person("is_citizen_or_legal_immigrant", period.this_year)
+        participating = person("in_tanf_is_participating_member", period)
+        qualifying_member = ~spm_unit.any(~participating) | spm_unit.any(
+            participating & person("is_person_demographic_tanf_eligible", period)
         )
 
         # Income eligibility - state-specific
@@ -30,7 +31,7 @@ class in_tanf_eligible(Variable):
 
         return (
             demographic_eligible
-            & immigration_eligible
+            & qualifying_member
             & income_eligible
             & resources_eligible
         )
