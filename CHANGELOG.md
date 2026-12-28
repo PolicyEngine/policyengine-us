@@ -1,3 +1,10 @@
+## [2.286.36] - 2026-12-27
+
+### Fixed
+
+- New Jersey's choice between the property tax deduction and credit now counts the child and dependent care credit only up to the tax owed in 2018–2020 and excludes it before 2018. A single parent with two children, $34,500 in wages, $10,000 in rent and $6,000 in care expenses previously paid $36.25 too much each year from 2018 through 2020 and $18.50 too much in 2017.
+
+
 ## [2.286.35] - 2026-12-27
 
 ### Fixed
