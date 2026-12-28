@@ -57,6 +57,17 @@ class medicaid_medically_needy_income_limit(Variable):
             michigan_limit = max_(michigan_limit, fip_standard.calc(unit_size))
             dollar_limit = where(in_michigan, michigan_limit, dollar_limit)
         state_group = person.household("state_group_str", period)
+        in_ct = state == "CT"
+        tfa_rate = p.ct.temporary_family_assistance_rate
+        if in_ct.any() and tfa_rate > 0:
+            # January 1 still uses the standard set the previous March.
+            tfa = parameters(period).gov.states.ct.dss.tfa.payment
+            prior_fpg = fpg(unit_size, state_group, period, parameters, year_lag=1)
+            monthly_fpg = prior_fpg / MONTHS_IN_YEAR
+            need = np.ceil(np.round(tfa.need_standard_rate * monthly_fpg, 4))
+            payment = np.ceil(np.round(tfa.payment_standard_rate * need, 4))
+            ct_limit = np.ceil(np.round(tfa_rate * payment, 4))
+            dollar_limit = where(in_ct, ct_limit, dollar_limit)
         unit_fpg = fpg(unit_size, state_group, period, parameters)
         ssi = parameters(period).gov.ssa.ssi.amount
         fbr = where(uses_couple_limit, ssi.couple, ssi.individual)
