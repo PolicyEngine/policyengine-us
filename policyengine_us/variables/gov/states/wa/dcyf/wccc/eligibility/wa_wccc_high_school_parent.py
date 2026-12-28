@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class wa_wccc_high_school_parent(Variable):
@@ -26,5 +27,8 @@ class wa_wccc_high_school_parent(Variable):
         k12 = person("is_in_k12_school", year)
         secondary = person("is_in_secondary_school", year)
         high_school = k12 & ((age >= typical_ninth_grade_age) | secondary)
+        if period.start.year < FIRST_MODELED_YEAR:
+            # The age limit for equivalency training has no value before then.
+            return caregiver & high_school
         equivalency = ~k12 & secondary & (age <= p.equivalency_age_limit)
         return caregiver & (high_school | equivalency)

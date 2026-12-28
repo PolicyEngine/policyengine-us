@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._qi_band import (
-    reaches_qi_band,
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
+    msp_tier_limits,
 )
 
 
@@ -20,9 +20,6 @@ class is_slmb_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        # SLMB requires income above 100% FPL but below 120% FPL
-        p = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
-
         # 42 CFR 435.124(b) applies the Part A test of 42 CFR 435.123(b)(1):
         # the person must be entitled to Part A. Premium-free Part A costs the
         # person nothing to hold (42 CFR 406.5(a)). Premium Part A follows
@@ -41,13 +38,7 @@ class is_slmb_eligible(Variable):
         )
         asset_eligible = person("msp_asset_eligible", period)
 
-        fpg = person("msp_fpg", period)
-        countable_income = person("msp_countable_income", period)
-
-        qmb_income_limit = fpg * p.qmb.fpl_limit
-
-        income_above_qmb = countable_income > qmb_income_limit
-        income_below_slmb = ~reaches_qi_band(countable_income, fpg, p.slmb.fpl_limit)
-        income_eligible = income_above_qmb & income_below_slmb
+        qmb, slmb, _ = msp_tier_limits(person, period, parameters)
+        income_eligible = slmb & ~qmb
 
         return part_a_entitled & immigration_eligible & income_eligible & asset_eligible
