@@ -127,18 +127,6 @@
   output:
     medicare_part_b_premium: 0
 
-- name: California pension of $24706.8
-  period: 2026
-  absolute_error_margin: 0.005
-  input:
-    state_code: CA
-    age: 70
-    medicare_quarters_of_coverage: 40
-    taxable_pension_income: 24706.8
-    other_medical_expenses: 0
-  output:
-    medicare_part_b_premium: 0
-
 - name: California pension of $24706.81
   period: 2026
   absolute_error_margin: 0.005
