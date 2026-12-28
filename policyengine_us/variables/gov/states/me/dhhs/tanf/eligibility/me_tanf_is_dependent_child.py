@@ -7,12 +7,14 @@ class me_tanf_is_dependent_child(Variable):
     label = "Child in the Maine TANF assistance unit"
     documentation = (
         "Use the SPM unit as the assistance unit. The oldest member is treated "
-        "as a caretaker if they are a parent."
+        "as a caretaker if they are a parent. So are the head and spouse of a "
+        "tax unit with a dependent, if the oldest member is one of them."
     )
     definition_period = MONTH
     defined_for = StateCode.ME
     reference = (
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=55",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=85",
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=86",
     )
 
@@ -20,7 +22,13 @@ class me_tanf_is_dependent_child(Variable):
         year = period.this_year
         age = person("age", year)
         oldest = age == person.spm_unit.max(age)
-        caretaker = oldest & person("is_parent", year)
+        # Chapter II, E(3)(b): a minor parent who is married, or who doesn't live
+        # with an adult relative, maintains the home.
+        filer = person("is_tax_unit_head_or_spouse", year)
+        files_for_child = (
+            filer & person.tax_unit.any(filer & oldest) & person.tax_unit.any(~filer)
+        )
+        caretaker = (oldest & person("is_parent", year)) | files_for_child
         full_time_secondary = person("me_tanf_is_full_time_student", year) & person(
             "is_in_secondary_school", year
         )

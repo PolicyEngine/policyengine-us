@@ -209,3 +209,99 @@
   output:
     # Discard the -$100 wage component. ($6,000 / 12 - $108) * 0.5 = $196.
     me_tanf_earned_income_after_disregard_person: 196
+
+- name: A parent of 17 who files for a baby and lives with no adult isn't a dependent child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 17
+        is_tax_unit_head: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 7_200
+        immigration_status: CITIZEN
+      baby: {age: 0, immigration_status: CITIZEN}
+    spm_units:
+      assistance: {members: [parent, baby]}
+    tax_units:
+      return: {members: [parent, baby]}
+    households:
+      home: {members: [parent, baby], state_code: ME}
+  output:
+    # The parent is the caretaker, so the wages count: ($7,200 / 12 - $108) * 0.5 = $246.
+    me_tanf_earned_income_after_disregard_person: [246, 0]
+    # Two-person grant: min($686, $786 - $246) = $540.
+    me_tanf: 540
+
+- name: A parent of 18 at school full time who lives alone with a baby isn't a dependent child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 7_200
+      baby: {age: 0}
+    spm_units:
+      assistance: {members: [parent, baby]}
+    tax_units:
+      return: {members: [parent, baby]}
+    households:
+      home: {members: [parent, baby], state_code: ME}
+  output:
+    # ($7,200 / 12 - $108) * 0.5 = $246.
+    me_tanf_earned_income_after_disregard_person: [246, 0]
+
+- name: The spouse of 17 of somebody who files for their baby isn't a dependent child.
+  period: 2026-01
+  input:
+    people:
+      head: {age: 18, is_tax_unit_head: true}
+      spouse:
+        age: 17
+        is_tax_unit_spouse: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 7_200
+      baby: {age: 0}
+    spm_units:
+      assistance: {members: [head, spouse, baby]}
+    tax_units:
+      return: {members: [head, spouse, baby]}
+    households:
+      home: {members: [head, spouse, baby], state_code: ME}
+  output:
+    # ($7,200 / 12 - $108) * 0.5 = $246.
+    me_tanf_earned_income_after_disregard_person: [0, 246, 0]
+
+- name: Pupils who live with their mother stay dependent children, with or without a baby on a return of their own.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 38, is_tax_unit_head: true}
+      parent:
+        age: 17
+        is_tax_unit_head: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 7_200
+      baby: {age: 0}
+      mother: {age: 38, is_tax_unit_head: true}
+      pupil:
+        age: 17
+        is_in_secondary_school: true
+        employment_income_before_lsr: 7_200
+      brother: {age: 8}
+    spm_units:
+      three_generations: {members: [grandmother, parent, baby]}
+      two_generations: {members: [mother, pupil, brother]}
+    tax_units:
+      grandmother: {members: [grandmother]}
+      parent: {members: [parent, baby]}
+      mother: {members: [mother, pupil, brother]}
+    households:
+      first: {members: [grandmother, parent, baby], state_code: ME}
+      second: {members: [mother, pupil, brother], state_code: ME}
+  output:
+    # Chapter II, E(3)(b): the grandmother maintains the home, so the parent's wages
+    # are a dependent child's and are left out, as are the pupil's.
+    me_tanf_earned_income_after_disregard_person: [0, 0, 0, 0, 0, 0]
