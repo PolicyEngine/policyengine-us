@@ -471,3 +471,141 @@
     snap_unearned_income_person:
       2026-01: [0, 0, 500, 0]
       2026-09: [1500, 0, 500, 0]
+
+- name: Kansas pay before and after cash aid parameters become available in 2010
+  period: 2010
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 22400
+        unemployment_compensation: 6000
+        monthly_employment_income: {2010-01: 2800, 2010-02: 2800, 2010-03: 2800, 2010-04: 2800, 2010-05: 2800, 2010-06: 2800, 2010-07: 2800, 2010-08: 2800, 2010-09: 0, 2010-10: 0, 2010-11: 0, 2010-12: 0}
+        monthly_unemployment_compensation: {2010-01: 0, 2010-02: 0, 2010-03: 0, 2010-04: 0, 2010-05: 0, 2010-06: 0, 2010-07: 0, 2010-08: 0, 2010-09: 1500, 2010-10: 1500, 2010-11: 1500, 2010-12: 1500}
+      child:
+        age: 10
+    tax_units:
+      family:
+        members: [adult, child]
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      family:
+        members: [adult, child]
+        state_code: KS
+  output:
+    # Before 2015 use 22400 / 12 and 6000 / 12. The pupil exclusion starts in 2014.
+    snap_counts_pay_by_month: false
+    snap_unearned_income_person: {2010-01: [500, 0], 2010-02: [500, 0], 2010-03: [500, 0], 2010-04: [500, 0], 2010-05: [500, 0], 2010-06: [500, 0], 2010-07: [500, 0], 2010-08: [500, 0], 2010-09: [500, 0], 2010-10: [500, 0], 2010-11: [500, 0], 2010-12: [500, 0]}
+
+- name: Kansas pay before and after cash aid parameters become available in 2013
+  period: 2013
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 22400
+        unemployment_compensation: 6000
+        monthly_employment_income: {2013-01: 2800, 2013-02: 2800, 2013-03: 2800, 2013-04: 2800, 2013-05: 2800, 2013-06: 2800, 2013-07: 2800, 2013-08: 2800, 2013-09: 0, 2013-10: 0, 2013-11: 0, 2013-12: 0}
+        monthly_unemployment_compensation: {2013-01: 0, 2013-02: 0, 2013-03: 0, 2013-04: 0, 2013-05: 0, 2013-06: 0, 2013-07: 0, 2013-08: 0, 2013-09: 1500, 2013-10: 1500, 2013-11: 1500, 2013-12: 1500}
+      child:
+        age: 10
+    tax_units:
+      family:
+        members: [adult, child]
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      family:
+        members: [adult, child]
+        state_code: KS
+  output:
+    # Before 2015 use 22400 / 12 and 6000 / 12. The pupil exclusion starts in 2014.
+    snap_counts_pay_by_month: false
+    snap_unearned_income_person: {2013-01: [500, 0], 2013-02: [500, 0], 2013-03: [500, 0], 2013-04: [500, 0], 2013-05: [500, 0], 2013-06: [500, 0], 2013-07: [500, 0], 2013-08: [500, 0], 2013-09: [500, 0], 2013-10: [500, 0], 2013-11: [500, 0], 2013-12: [500, 0]}
+
+- name: Kansas pay before and after cash aid parameters become available in 2014
+  period: 2014
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 22400
+        unemployment_compensation: 6000
+        monthly_employment_income: {2014-01: 2800, 2014-02: 2800, 2014-03: 2800, 2014-04: 2800, 2014-05: 2800, 2014-06: 2800, 2014-07: 2800, 2014-08: 2800, 2014-09: 0, 2014-10: 0, 2014-11: 0, 2014-12: 0}
+        monthly_unemployment_compensation: {2014-01: 0, 2014-02: 0, 2014-03: 0, 2014-04: 0, 2014-05: 0, 2014-06: 0, 2014-07: 0, 2014-08: 0, 2014-09: 1500, 2014-10: 1500, 2014-11: 1500, 2014-12: 1500}
+      child:
+        age: 10
+    tax_units:
+      family:
+        members: [adult, child]
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      family:
+        members: [adult, child]
+        state_code: KS
+  output:
+    # Before 2015 use 22400 / 12 and 6000 / 12. The pupil exclusion starts in 2014.
+    snap_counts_pay_by_month: false
+    snap_earned_income_person: {2014-01: [1866.67, 0], 2014-02: [1866.67, 0], 2014-03: [1866.67, 0], 2014-04: [1866.67, 0], 2014-05: [1866.67, 0], 2014-06: [1866.67, 0], 2014-07: [1866.67, 0], 2014-08: [1866.67, 0], 2014-09: [1866.67, 0], 2014-10: [1866.67, 0], 2014-11: [1866.67, 0], 2014-12: [1866.67, 0]}
+    snap_unearned_income_person: {2014-01: [500, 0], 2014-02: [500, 0], 2014-03: [500, 0], 2014-04: [500, 0], 2014-05: [500, 0], 2014-06: [500, 0], 2014-07: [500, 0], 2014-08: [500, 0], 2014-09: [500, 0], 2014-10: [500, 0], 2014-11: [500, 0], 2014-12: [500, 0]}
+
+- name: Kansas pay before and after cash aid parameters become available in 2015
+  period: 2015
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 22400
+        unemployment_compensation: 6000
+        monthly_employment_income: {2015-01: 2800, 2015-02: 2800, 2015-03: 2800, 2015-04: 2800, 2015-05: 2800, 2015-06: 2800, 2015-07: 2800, 2015-08: 2800, 2015-09: 0, 2015-10: 0, 2015-11: 0, 2015-12: 0}
+        monthly_unemployment_compensation: {2015-01: 0, 2015-02: 0, 2015-03: 0, 2015-04: 0, 2015-05: 0, 2015-06: 0, 2015-07: 0, 2015-08: 0, 2015-09: 1500, 2015-10: 1500, 2015-11: 1500, 2015-12: 1500}
+      child:
+        age: 10
+    tax_units:
+      family:
+        members: [adult, child]
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      family:
+        members: [adult, child]
+        state_code: KS
+  output:
+    # Before 2015 use 22400 / 12 and 6000 / 12. The pupil exclusion starts in 2014.
+    snap_counts_pay_by_month: true
+    snap_earned_income_person: {2015-01: [2800, 0], 2015-02: [2800, 0], 2015-03: [2800, 0], 2015-04: [2800, 0], 2015-05: [2800, 0], 2015-06: [2800, 0], 2015-07: [2800, 0], 2015-08: [2800, 0], 2015-09: [0, 0], 2015-10: [0, 0], 2015-11: [0, 0], 2015-12: [0, 0]}
+    snap_unearned_income_person: {2015-01: [0, 0], 2015-02: [0, 0], 2015-03: [0, 0], 2015-04: [0, 0], 2015-05: [0, 0], 2015-06: [0, 0], 2015-07: [0, 0], 2015-08: [0, 0], 2015-09: [1500, 0], 2015-10: [1500, 0], 2015-11: [1500, 0], 2015-12: [1500, 0]}
+
+- name: Kansas pay before and after cash aid parameters become available in 2016
+  period: 2016
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 22400
+        unemployment_compensation: 6000
+        monthly_employment_income: {2016-01: 2800, 2016-02: 2800, 2016-03: 2800, 2016-04: 2800, 2016-05: 2800, 2016-06: 2800, 2016-07: 2800, 2016-08: 2800, 2016-09: 0, 2016-10: 0, 2016-11: 0, 2016-12: 0}
+        monthly_unemployment_compensation: {2016-01: 0, 2016-02: 0, 2016-03: 0, 2016-04: 0, 2016-05: 0, 2016-06: 0, 2016-07: 0, 2016-08: 0, 2016-09: 1500, 2016-10: 1500, 2016-11: 1500, 2016-12: 1500}
+      child:
+        age: 10
+    tax_units:
+      family:
+        members: [adult, child]
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      family:
+        members: [adult, child]
+        state_code: KS
+  output:
+    # Before 2015 use 22400 / 12 and 6000 / 12. The pupil exclusion starts in 2014.
+    snap_counts_pay_by_month: true
+    snap_earned_income_person: {2016-01: [2800, 0], 2016-02: [2800, 0], 2016-03: [2800, 0], 2016-04: [2800, 0], 2016-05: [2800, 0], 2016-06: [2800, 0], 2016-07: [2800, 0], 2016-08: [2800, 0], 2016-09: [0, 0], 2016-10: [0, 0], 2016-11: [0, 0], 2016-12: [0, 0]}
+    snap_unearned_income_person: {2016-01: [0, 0], 2016-02: [0, 0], 2016-03: [0, 0], 2016-04: [0, 0], 2016-05: [0, 0], 2016-06: [0, 0], 2016-07: [0, 0], 2016-08: [0, 0], 2016-09: [1500, 0], 2016-10: [1500, 0], 2016-11: [1500, 0], 2016-12: [1500, 0]}

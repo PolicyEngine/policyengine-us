@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 def entered_pay(person, year, variable):
@@ -27,6 +28,11 @@ class snap_counts_pay_by_month(Variable):
     reference = "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(c)(2)(i)"
 
     def formula(spm_unit, period, parameters):
+        # The cash aid check reaches child_care_subsidy_programs, whose
+        # first value is backdated only to the first modeled year.
+        if period.start.year < FIRST_MODELED_YEAR:
+            return False
+
         person = spm_unit.members
         wages = entered_pay(person, period, "monthly_employment_income")
         benefits = entered_pay(person, period, "monthly_unemployment_compensation")
