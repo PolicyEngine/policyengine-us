@@ -10,7 +10,8 @@ class sd_tanf_child_support_received(Variable):
     documentation = (
         "Report child support available to the assistance unit in the month "
         "received, including payments passed through by the Office of Child "
-        "Support Enforcement."
+        "Support Enforcement. Enter it on the child it is for or on someone "
+        "in the same SPM unit. Only that unit counts the payment."
     )
     defined_for = StateCode.SD
     reference = "https://sdlegislature.gov/api/Rules/67%3A10%3A03%3A02.html"
