@@ -724,6 +724,8 @@
       child:
         age: 12
         is_tax_unit_dependent: true
+        # Part-time attendance leaves the $100 monthly wages countable.
+        is_full_time_student: false
         employment_income: 1_200
     marital_units:
       couple:
