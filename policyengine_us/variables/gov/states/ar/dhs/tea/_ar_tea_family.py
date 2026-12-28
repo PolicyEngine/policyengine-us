@@ -401,17 +401,18 @@ def match_other_parents(person, period, p):
     them. First come everybody whose id names the person or the person's spouse and,
     among younger people, the ones whose ids name nobody in the home, the adults with
     one id, and the minors with one id who can't be in the case because of SSI or their
-    immigration status. A stepchild can be only a little younger, so no age difference
-    rules them out. Next come the other minors with one id on the person's return. Only
+    immigration status. An adult named as a parent who has no parent ids of their
+    own must be at least p.parent_child_age_difference years younger to count
+    here. Next come the other minors with one id on the person's return. Only
     an own child left over after those is such a minor elsewhere in the home. A child of
     the person's own in this step or the last is at least
     p.parent_child_age_difference years younger.
 
     That keeps out a grandparent or a stepparent whose own child is the child's parent,
-    and a grown sister whose own child gets SSI. It also keeps out a second parent who
-    is older than the child's linked parent, because the entries are the same: a
-    stepchild's two ids can name parents who live elsewhere. The child's second id
-    settles it.
+    and a grown sister whose own child gets SSI. A second parent less
+    than p.parent_child_age_difference years older than the linked parent can
+    still join if the linked parent has no parent ids. A stepparent of that
+    adult can look the same. The child's second id settles it.
 
     Nobody joins this way whom only a return pairs with another adult, or whose child
     is on such a return. The model would count that adult as the spouse. Nor does
@@ -450,6 +451,7 @@ def match_other_parents(person, period, p):
         | (has_one_parent_id(person, year) & ~minor)
     )
     linked = linked_child_count(person, year)
+    linked_adult = ~minor & ~has_parent_ids(person, year) & (linked > 0)
     any_age = elsewhere & (linked > 0)
 
     def is_named_by(member, other):
@@ -466,12 +468,16 @@ def match_other_parents(person, period, p):
         return of_spouse & ~is_named_by(member, row)
 
     def can_be_own_child(member):
+        gap = age - age[member]
+        younger = np.where(
+            linked_adult[member], gap >= p.parent_child_age_difference, gap > 0
+        )
         return (
             (member >= 0)
             & ~is_named_by(member, row)
             & ~shown_by_spouse(member)
             & (co_parent != member)
-            & ((age > age[member]) | (any_age[member] & (member != row)))
+            & (younger | (any_age[member] & (member != row)))
             & ~shares_parent_id(person, year, member)
         )
 
