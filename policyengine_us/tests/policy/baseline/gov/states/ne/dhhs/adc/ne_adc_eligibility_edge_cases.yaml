@@ -184,3 +184,219 @@
     # Parent plus child = two members. Resources pass in May and fail in June.
     ne_adc_grant_unit_size: 2
     ne_adc_eligible: {2015-05: true, 2015-06: false}
+
+# 2026 annual grants with $3,600 wages. Count $300 x 50% = $150 monthly.
+# $897 - $150 = $747 exceeds $897 x 55% = $493.35. Pay 12 x $493.35.
+- name: Only the child with earlier refugee status clears the wait
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 3_600, immigration_status: CITIZEN}
+      child:
+        age: 8
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        snap_alien_qualifying_quarters: 0
+        ne_adc_lpr_former_refugee_or_asylee: false
+        is_snap_lpr_in_waiting_period_exempt_category: true
+      other_parent: {age: 35, employment_income_before_lsr: 3_600, immigration_status: CITIZEN}
+      other_child:
+        age: 8
+        immigration_status: {2025: REFUGEE, 2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: 2
+        snap_alien_qualifying_quarters: 0
+        ne_adc_lpr_former_refugee_or_asylee: false
+    spm_units:
+      ordinary: {members: [parent, child]}
+      exempt: {members: [other_parent, other_child]}
+    households:
+      ordinary_home: {members: [parent, child], state_code: NE}
+      exempt_home: {members: [other_parent, other_child], state_code: NE}
+  output:
+    ne_adc_immigration_status_eligible: [true, false, true, true]
+    ne_adc: [0, 5_920.20]
+
+- name: Confirmation of refugee admission substitutes for missing history
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 3_600, immigration_status: CITIZEN}
+      child:
+        age: 8
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ne_adc_lpr_former_refugee_or_asylee: true
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc: 5_920.20
+
+- name: A former refugee parent counts with either a citizen or former refugee child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 3_600
+        immigration_status: {2025: REFUGEE, 2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: 2
+      child: {age: 8, immigration_status: CITIZEN}
+      other_parent:
+        age: 35
+        employment_income_before_lsr: 3_600
+        immigration_status: {2025: REFUGEE, 2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: 2
+      other_child:
+        age: 8
+        immigration_status: {2025: REFUGEE, 2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: 2
+    spm_units:
+      one: {members: [parent, child]}
+      both: {members: [other_parent, other_child]}
+    households:
+      first: {members: [parent, child], state_code: NE}
+      second: {members: [other_parent, other_child], state_code: NE}
+  output:
+    # Including the parent replaces 12 x $727 x 55% = $4,798.20.
+    ne_adc: [5_920.20, 5_920.20]
+
+- name: The linked dependent child and spouse of a veteran clear the wait
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      veteran: {age: 38, person_id: 1, is_veteran: true, employment_income_before_lsr: 3_600}
+      child: {age: 8, parent_1_id: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      other_veteran: {age: 38, person_id: 3, is_veteran: true, employment_income_before_lsr: 3_600}
+      spouse: {age: 36, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      other_child: {age: 8, parent_1_id: 3, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+    marital_units:
+      single: {members: [veteran]}
+      minor: {members: [child]}
+      couple: {members: [other_veteran, spouse]}
+      other_minor: {members: [other_child]}
+    tax_units:
+      first: {members: [veteran, child]}
+      second: {members: [other_veteran, spouse, other_child]}
+    spm_units:
+      two: {members: [veteran, child]}
+      three: {members: [other_veteran, spouse, other_child]}
+    households:
+      first_home: {members: [veteran, child], state_code: NE}
+      second_home: {members: [other_veteran, spouse, other_child], state_code: NE}
+  output:
+    # $1,067 - $150 = $917 exceeds $1,067 x 55% = $586.85. Pay 12 x $586.85.
+    ne_adc: [5_920.20, 7_042.20]
+
+- name: A veteran claiming someone else's child cannot waive the wait
+  period: 2026
+  input:
+    people:
+      veteran: {age: 45, person_id: 1, is_veteran: true}
+      parent: {age: 35, person_id: 2, employment_income_before_lsr: 3_600}
+      child: {age: 8, parent_1_id: 2, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+    tax_units:
+      return: {members: [veteran, child]}
+      separate: {members: [parent]}
+    spm_units:
+      outside: {members: [veteran]}
+      family: {members: [parent, child]}
+    households:
+      home: {members: [veteran, parent, child], state_code: NE}
+  output:
+    ne_adc_immigration_status_eligible: [true, true, false]
+    ne_adc: [0, 0]
+
+- name: Direct service decisions apply to the named person only
+  period: 2026
+  input:
+    people:
+      confirmed: {age: 8, years_since_us_entry: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, is_snap_alien_military_connected: true}
+      veteran: {age: 38, person_id: 1, is_veteran: true}
+      denied: {age: 8, parent_1_id: 1, years_since_us_entry: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, is_snap_alien_military_connected: false}
+      serving: {age: 38, person_id: 2, is_military: true}
+      inferred: {age: 8, parent_1_id: 2, years_since_us_entry: 1, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      unqualified: {age: 8, immigration_status: UNDOCUMENTED, is_snap_alien_military_connected: true}
+    tax_units:
+      first: {members: [confirmed]}
+      second: {members: [veteran, denied]}
+      third: {members: [serving, inferred, unqualified]}
+    households:
+      one: {members: [confirmed], state_code: NE}
+      two: {members: [veteran, denied], state_code: NE}
+      three: {members: [serving, inferred, unqualified], state_code: NE}
+  output:
+    ne_adc_immigration_status_eligible: [true, true, false, true, true, false]
+
+- name: Prior asylum counts from the first monthly ADC immigration screen
+  period: 2015-07
+  input:
+    people:
+      parent: {age: {2015: 35}}
+      child:
+        age: {2015: 8}
+        immigration_status: {2014: ASYLEE, 2015: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2015: 1}
+    households:
+      home: {members: [parent, child], state_code: {2015: NE}}
+  output:
+    ne_adc_grant_unit_size: {2015-06: 2, 2015-07: 2}
+
+- name: Ordinary residents still need five years or forty SNAP qualifying quarters
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_4: {age: 35, employment_income_before_lsr: 3_600}
+      child_4: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4, snap_alien_qualifying_quarters: 0}
+      parent_5: {age: 35, employment_income_before_lsr: 3_600}
+      child_5: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5, snap_alien_qualifying_quarters: 0}
+      parent_6: {age: 35, employment_income_before_lsr: 3_600}
+      child_6: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 6, snap_alien_qualifying_quarters: 0}
+      parent_39: {age: 35, employment_income_before_lsr: 3_600}
+      child_39: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, snap_alien_qualifying_quarters: 39}
+      parent_40: {age: 35, employment_income_before_lsr: 3_600}
+      child_40: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, snap_alien_qualifying_quarters: 40}
+      parent_41: {age: 35, employment_income_before_lsr: 3_600}
+      child_41: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, snap_alien_qualifying_quarters: 41}
+    tax_units:
+      return_4: {members: [parent_4, child_4]}
+      return_5: {members: [parent_5, child_5]}
+      return_6: {members: [parent_6, child_6]}
+      return_39: {members: [parent_39, child_39]}
+      return_40: {members: [parent_40, child_40]}
+      return_41: {members: [parent_41, child_41]}
+    spm_units:
+      unit_4: {members: [parent_4, child_4]}
+      unit_5: {members: [parent_5, child_5]}
+      unit_6: {members: [parent_6, child_6]}
+      unit_39: {members: [parent_39, child_39]}
+      unit_40: {members: [parent_40, child_40]}
+      unit_41: {members: [parent_41, child_41]}
+    households:
+      home_4: {members: [parent_4, child_4], state_code: NE}
+      home_5: {members: [parent_5, child_5], state_code: NE}
+      home_6: {members: [parent_6, child_6], state_code: NE}
+      home_39: {members: [parent_39, child_39], state_code: NE}
+      home_40: {members: [parent_40, child_40], state_code: NE}
+      home_41: {members: [parent_41, child_41], state_code: NE}
+  output:
+    # Four years and 39 quarters fall short. Each passing pair gets 12 x $493.35.
+    ne_adc: [0, 5_920.20, 5_920.20, 0, 5_920.20, 5_920.20]
+
+- name: A default marital unit cannot make an unrelated veteran a spouse
+  period: 2026
+  input:
+    people:
+      veteran: {age: 38, is_veteran: true}
+      resident: {age: 36, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+    tax_units:
+      one: {members: [veteran]}
+      two: {members: [resident]}
+    households:
+      home: {members: [veteran, resident], state_code: NE}
+  output:
+    ne_adc_immigration_status_eligible: [true, false]
