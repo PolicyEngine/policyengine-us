@@ -899,3 +899,212 @@
   output:
     individual_shared_responsibility_payment: 2085
     household_net_income: 77915
+
+- name: Joint filers with $20000 of wages and $5000 of exempt interest
+  # Only wages count toward the $24,000 gross income threshold.
+  period: 2018
+  input:
+    people:
+      head:
+        age: 43
+        employment_income_before_lsr: 20000
+        tax_exempt_interest_income: 5000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 39
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Joint filers with $23999.99 of wages and $5000 of exempt interest
+  # Only wages count toward the $24,000 gross income threshold.
+  period: 2018
+  input:
+    people:
+      head:
+        age: 43
+        employment_income_before_lsr: 23999.99
+        tax_exempt_interest_income: 5000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 39
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Joint filers with $24000 of wages and $5000 of exempt interest
+  # Only wages count toward the $24,000 gross income threshold.
+  period: 2018
+  input:
+    people:
+      head:
+        age: 43
+        employment_income_before_lsr: 24000
+        tax_exempt_interest_income: 5000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 39
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    individual_shared_responsibility_payment: 1390
+
+- name: Joint filers with $24000.01 of wages and $5000 of exempt interest
+  # Only wages count toward the $24,000 gross income threshold.
+  period: 2018
+  input:
+    people:
+      head:
+        age: 43
+        employment_income_before_lsr: 24000.01
+        tax_exempt_interest_income: 5000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 39
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    individual_shared_responsibility_payment: 1390
+
+- name: Joint filers with $23064.14 of wages and $1007 of business profit
+  # After half the self-employment tax, household income rounds to $24,000.
+  period: 2018
+  input:
+    people:
+      head:
+        age: 43
+        employment_income_before_lsr: 23064.14
+        self_employment_income_before_lsr: 1007
+        lacks_required_health_coverage: true
+      spouse:
+        age: 39
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    individual_shared_responsibility_payment: 1390
+
+- name: Joint filers with $20000 of wages and a dependent required to file
+  # The child's $13,000 counts only toward household income.
+  period: 2018
+  input:
+    people:
+      head:
+        age: 43
+        employment_income_before_lsr: 20000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 39
+        lacks_required_health_coverage: true
+      child:
+        age: 16
+        employment_income_before_lsr: 13000
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse, child]
+    households:
+      home:
+        members: [head, spouse, child]
+  output:
+    individual_shared_responsibility_payment: 0
+    individual_shared_responsibility_household_income: 33000
+
+- name: Separate filer with only tax-exempt interest
+  period: 2018
+  input:
+    age: 40
+    filing_status: SEPARATE
+    tax_exempt_interest_income: 52000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Separate filer with positive gross income and tax-exempt interest
+  # 2.5% of $52,100, including the exempt interest.
+  period: 2018
+  input:
+    age: 40
+    filing_status: SEPARATE
+    employment_income_before_lsr: 100
+    tax_exempt_interest_income: 52000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 1302.5
+
+- name: Separate filer whose IRA deduction leaves zero household income
+  period: 2018
+  input:
+    age: 40
+    filing_status: SEPARATE
+    employment_income_before_lsr: 3000
+    traditional_ira_contributions: 3000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_household_income: 0
+    individual_shared_responsibility_payment: 0
+
+- name: Single filer below the 2015 gross income threshold of $10,300
+  period: 2015
+  input:
+    age: 40
+    employment_income_before_lsr: 10000
+    tax_exempt_interest_income: 2000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: The joint filers' gross income exemption leaves an unrelated worker liable
+  period: 2018
+  input:
+    people:
+      head:
+        age: 43
+        employment_income_before_lsr: 20000
+        tax_exempt_interest_income: 5000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 39
+        lacks_required_health_coverage: true
+      worker:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: true
+    tax_units:
+      joint:
+        members: [head, spouse]
+      single:
+        members: [worker]
+    households:
+      home:
+        members: [head, spouse]
+      other:
+        members: [worker]
+  output:
+    individual_shared_responsibility_payment: [0, 950]

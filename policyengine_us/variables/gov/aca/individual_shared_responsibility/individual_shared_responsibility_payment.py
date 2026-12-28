@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.section_911 import section_911_gross_exclusion
 
 
 class individual_shared_responsibility_payment(Variable):
@@ -12,7 +13,9 @@ class individual_shared_responsibility_payment(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleD-chap48-sec5000A.htm",
         "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleD-chap48-sec5000A.htm",
         "https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleF-chap61-subchapA-partII-subpartB-sec6012.htm",
+        "https://www.irs.gov/pub/irs-prior/i8965--2018.pdf#page=7",
         "https://www.irs.gov/pub/irs-prior/i8965--2018.pdf#page=16",
+        "https://www.irs.gov/pub/irs-drop/n-14-76.pdf#page=3",
     )
 
     def formula_2015_01_01(tax_unit, period, parameters):
@@ -52,9 +55,15 @@ class individual_shared_responsibility_payment(Variable):
             total = total + where(count > 0, max_(flat, percentage), 0)
             cap = cap + p.bronze_premium * min_(count, p.bronze_family_size_limit)
 
-        # Section 5000A(e)(2) exempts income strictly below the threshold.
-        # Section 6012(f) also requires income when the threshold is zero.
-        # Allow a few float32 storage steps without erasing a cent.
-        tolerance = min_(4 * np.spacing(threshold), 0.005)
-        exempt = (threshold - income > tolerance) | (income == 0)
+        # Section 5000A(e)(2) tests household income. Notice 2014-76
+        # also exempts the household based on the filers' gross income.
+        gross_income = add(tax_unit, period, ["irs_gross_income"]) + (
+            section_911_gross_exclusion(tax_unit, period)
+        )
+        exempt = (
+            (np.round(income.astype(np.float64) - threshold, 2) < 0)
+            | (np.round(gross_income.astype(np.float64) - threshold, 2) < 0)
+            | (income == 0)
+            | (gross_income == 0)
+        )
         return where(exempt, 0, min_(total / len(months), cap))
