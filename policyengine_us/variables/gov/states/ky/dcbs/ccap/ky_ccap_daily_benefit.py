@@ -20,13 +20,15 @@ class ky_ccap_daily_benefit(Variable):
         "Kentucky pays each covered child's daily rate, up to what the "
         "provider charges for that child. If a family enters one bill for all "
         "care, each person's shares_childcare_bill entry takes priority. "
-        "Otherwise children with care days share it equally. An 18-year-old "
+        "Otherwise children with care days share it equally. Blank care days "
+        "mean no care, so the other children in care carry the whole bill. "
+        "Enter a charge of $0 for free care. If prices differ, enter each "
+        "child's own charge (pre_subsidy_childcare_expenses). An 18-year-old "
         "must also meet the shared bill's caretaker rules, and then shares it "
         "even if a younger child lives there. If a child in care is "
         "outside the program, for example too old, each child of the family "
         "keeps an equal share instead, because the entries don't say how much "
-        "of the bill is for the covered child. An entered charge for each "
-        "child (pre_subsidy_childcare_expenses) settles it."
+        "of the bill is for the covered child."
     )
     reference = (
         # PDF pages 10-11.
