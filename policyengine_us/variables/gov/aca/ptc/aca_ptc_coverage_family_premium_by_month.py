@@ -59,7 +59,19 @@ def marketplace_prices(tax_unit, year, parameters, months):
             for month in months
         ]
     )
-    estimates = where(pays & ((modeled > 0) | free_silver), modeled, benchmarks)
+    # A supplied bronze quote, like a zero silver ratio, can be free.
+    bronze = category == category.possible_values.BRONZE
+    quoted_bronze = (
+        bronze
+        & np.array(
+            [
+                has_input_for_period(tax_unit.simulation, "lcbp", month)
+                for month in months
+            ]
+        )[:, None]
+    )
+    known = (modeled > 0) | free_silver | (quoted_bronze & (modeled == 0))
+    estimates = where(pays & known, modeled, benchmarks)
     annual_plan = premium_input(
         tax_unit, "selected_marketplace_plan_premium_proxy", year
     )

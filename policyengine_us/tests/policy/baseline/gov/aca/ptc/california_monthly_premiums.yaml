@@ -641,3 +641,15 @@
     used_aca_ptc: 2700
     marketplace_gross_premium: 2700
     marketplace_net_premium: 0
+
+- name: A supplied free bronze price leaves no room for either credit
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_category: BRONZE
+    lcbp: 0
+  output:
+    used_aca_ptc: 0
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
