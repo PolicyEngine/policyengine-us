@@ -20,4 +20,6 @@ class ssi_in_public_institution_full_month(Variable):
     community-residence, emergency-shelter, or medical-continuation exception.
     For a month split between a public institution and qualifying inpatient
     care, report the medical facility and its coverage for the medical rate.
+    For a jail or prison, also supply is_incarcerated, which state programs
+    read.
     """
