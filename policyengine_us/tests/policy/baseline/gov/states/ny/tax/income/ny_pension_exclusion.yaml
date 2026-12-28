@@ -1365,3 +1365,54 @@
   output:
     ny_pension_exclusion: [0, 20_000]
     ny_agi: [36_000, 20_000]
+
+- name: Early payments entered only at age 59 expire the following year
+  period: 2025
+  input:
+    state_code: NY
+    age: {2024: 59, 2025: 60}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_income_before_exclusion_age: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Early payments at exact age 59.75 expire the following year
+  period: 2025
+  input:
+    state_code: NY
+    age: {2024: 59.75, 2025: 60}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_income_before_exclusion_age: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: An explicit zero also clears last year’s early payments
+  period: 2025
+  input:
+    state_code: NY
+    age: {2024: 59.75, 2025: 60}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_income_before_exclusion_age: {2024: 10_000, 2025: 0}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Only the household with a current-year entry subtracts early payments
+  period: 2025
+  input:
+    people:
+      current:
+        age: 60
+        taxable_pension_income: 24_000
+        ny_pension_income_before_exclusion_age: 6_000
+      prior:
+        age: {2024: 59, 2025: 60}
+        taxable_pension_income: {2024: 20_000, 2025: 20_000}
+        ny_pension_income_before_exclusion_age: {2024: 10_000}
+    tax_units:
+      first: {members: [current]}
+      second: {members: [prior]}
+    households:
+      first: {members: [current], state_code: NY}
+      second: {members: [prior], state_code: NY}
+  output:
+    ny_pension_exclusion: [18_000, 20_000]

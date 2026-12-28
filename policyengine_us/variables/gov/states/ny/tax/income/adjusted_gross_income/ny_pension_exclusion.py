@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_inherited_pension_income import (
     infer_inherited_pension,
 )
@@ -48,14 +49,18 @@ class ny_pension_exclusion(Variable):
                 person("taxable_in_state_and_federal_public_pension_income", period), 0
             )
             pension_income = pension_income + max_(total_pension - public_pension, 0)
-        # IT-201 line 29 only allows qualifying payments received after reaching
-        # the minimum age. Ignore carried-over early payments after that year.
         nonqualifying = max_(
             person("ny_pension_exclusion_nonqualifying_income", period), 0
         )
-        early_payments = max_(
-            person("ny_pension_income_before_exclusion_age", period), 0
-        )
+        # A person reaches 59½ only once. Use only payments entered for
+        # this year, even if Core carries a previous year's input forward.
+        early_payments = 0
+        if has_input_for_period(
+            person.simulation, "ny_pension_income_before_exclusion_age", period
+        ):
+            early_payments = max_(
+                person("ny_pension_income_before_exclusion_age", period), 0
+            )
         age = person("age", period)
         transition_year = age < p.min_age + 1
         ineligible = nonqualifying + transition_year * early_payments
