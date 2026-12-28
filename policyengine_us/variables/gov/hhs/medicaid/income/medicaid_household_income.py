@@ -39,7 +39,11 @@ class medicaid_household_income(Variable):
         "filing separately) are added signed and excluded from the relatives' "
         "groups. In a child-age applicant's household, a parent who is also "
         "child-age is counted only as a parent. Unmarried co-resident parents "
-        "are each counted only when positive."
+        "are each counted only when positive. Without parent links, two "
+        "listed dependents on different returns in a two-person marital unit "
+        "share a household if they live together and are not separated. "
+        "Entering dependent_lives_with_spouse anywhere defaults missing "
+        "entries to false for the whole run (policyengine-core #810)."
     )
     definition_period = YEAR
     reference = (

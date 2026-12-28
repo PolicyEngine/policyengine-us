@@ -7,8 +7,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     has_parent_ids,
     unlinked_parent,
 )
-
-
 from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
     married_dependents_in_different_tax_units,
 )
