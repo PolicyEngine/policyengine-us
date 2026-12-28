@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+)
 
 
 class CTTFARole(Enum):
@@ -50,9 +54,21 @@ class ct_tfa_member(Variable):
         linked = (person("co_resident_parent_1_index", year) >= 0) | (
             person("co_resident_parent_2_index", year) >= 0
         )
-        grown_child = linked & ~person("ct_tfa_child", period)
+        # A blank for school doesn't show whether somebody of 18 has left it,
+        # so they stay in until 19 unless the role says otherwise.
+        limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        grown_child = linked & (person("age_in_month", period) >= limits.student)
+        # A child whose parent nobody entered can be the filer's own.
+        unlinked_child = person("ct_tfa_child", period) & ~has_parent_ids(person, year)
+        filer = person("is_tax_unit_head_or_spouse", year)
+        # One family's is_parent entry reads as false for all others, so
+        # look at the links and the child count, too.
         protected = (
             person("is_parent", year)
+            | (linked_child_count(person, year) > 0)
+            | (person("own_children_in_household", year) > 0)
+            | (filer & person.tax_unit.any(unlinked_child))
+            | person("is_pregnant", year)
             | person("is_tax_unit_spouse", year)
             | (person.marital_unit.nb_persons() > 1)
         )

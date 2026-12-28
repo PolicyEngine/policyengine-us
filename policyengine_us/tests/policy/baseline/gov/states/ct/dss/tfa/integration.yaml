@@ -827,3 +827,70 @@
       second: {members: [adult, child, grown], state_code: {2026: CT}}
   output:
     ct_tfa: {2026-01: [709, 893], 2026-02: [0, 709]}
+
+- name: Linked 18-year-old without a school entry stays as before
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      younger: {age: 7, parent_1_id: 101}
+      older: {age: 18, parent_1_id: 101}
+    tax_units:
+      family: {members: [parent, younger]}
+      separate: {members: [older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: CT}
+  output:
+    # The blank doesn't show whether the 18-year-old still goes to school.
+    # EXCLUDED_GROWN_CHILD takes one who has left school out: $8,668.
+    ct_tfa: 10936
+
+- name: A linked pregnant daughter of 20 stays in the family
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 101}
+      daughter: {age: 20, parent_1_id: 101, is_pregnant: true}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [daughter]}
+    spm_units:
+      family: {members: [parent, daughter]}
+    households:
+      home: {members: [parent, daughter], state_code: CT}
+  output:
+    # Alone she would get the grant for one. ct_tfa_role for both says so.
+    ct_tfa_member: {2026-01: [true, true]}
+    ct_tfa: 8668
+
+- name: Three generations with a missing link or beside a family that enters is_parent
+  period: 2026
+  input:
+    people:
+      grandmother1: {age: 62, person_id: 101}
+      mother1: {age: 30, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30_000}
+      child1: {age: 7, person_id: 103}
+      grandmother2: {age: 62, person_id: 201}
+      mother2: {age: 30, person_id: 202, parent_1_id: 201, employment_income_before_lsr: 30_000}
+      child2: {age: 7, person_id: 203, parent_1_id: 202}
+      father3: {age: 40, person_id: 301, is_parent: true}
+      child3: {age: 7, person_id: 303}
+    tax_units:
+      old1: {members: [grandmother1]}
+      young1: {members: [mother1, child1]}
+      old2: {members: [grandmother2]}
+      young2: {members: [mother2, child2]}
+      third: {members: [father3, child3]}
+    spm_units:
+      one: {members: [grandmother1, mother1, child1]}
+      two: {members: [grandmother2, mother2, child2]}
+      three: {members: [father3, child3]}
+    households:
+      one: {members: [grandmother1, mother1, child1], state_code: CT}
+      two: {members: [grandmother2, mother2, child2], state_code: CT}
+      three: {members: [father3, child3], state_code: CT}
+  output:
+    # Both mothers stay in, and $2,500 a month is above the need standard for three.
+    ct_tfa: [0, 0, 8668]
