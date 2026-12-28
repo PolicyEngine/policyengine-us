@@ -61,12 +61,14 @@ class meets_snap_non_parent_student_exception(Variable):
         # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs
         # family whose grant is withheld under $10 is "a recipient of aid for
         # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)). An entered
-        # tanf_person amount decides on its own.
-        receives_tanf = person("tanf_person", year) > 0
-        if not has_input_for_period(person.simulation, "tanf_person", year):
-            receives_tanf = receives_tanf | person.spm_unit(
-                "ca_calworks_receives_aid_with_take_up", year
-            )
+        # zero rules out a paid share, but not withheld aid or reported receipt.
+        paid = person("tanf_person", year) > 0
+        entered = has_input_for_period(person.simulation, "tanf_person", year)
+        withheld = person.spm_unit("ca_calworks_receives_aid_with_take_up", year) & (
+            person.spm_unit("tanf", year) == 0
+        )
+        receives_tanf = paid
+        if not entered or np.any(withheld):
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
             annual_age = person("age", year)
             child = annual_age < where(
@@ -103,7 +105,9 @@ class meets_snap_non_parent_student_exception(Variable):
                 & ~person("is_pregnant", year)
                 & ~could_be_parent
             )
-            receives_tanf = receives_tanf & ~excluded
+            receives_tanf = (paid | withheld) & ~excluded
+            if entered:
+                receives_tanf = paid | receives_tanf
         reported_tanf = add(person.spm_unit, year, ["receives_tanf"]) > 0
 
         return (

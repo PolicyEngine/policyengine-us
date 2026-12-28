@@ -1115,3 +1115,27 @@
       2027-01: [false, false, false, false]
     # The $204 grant is below the deduction for three.
     snap: 808 * 9 + 828 * 3
+
+- name: A zero paid share does not undo a withheld CalWORKs grant
+  period: 2025
+  input:
+    people:
+      parent: {age: 37, is_full_time_college_student: true, rent: 7_560, tanf_person: 0}
+      child: {age: 13, social_security_survivors: 11_148, tanf_person: 0}
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    spm_units:
+      family: {members: [parent, child], heating_cooling_expense: 600}
+    households:
+      home: {members: [parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    tanf: 0
+    ca_calworks_receives_aid_with_take_up: true
+    meets_snap_non_parent_student_exception:
+      2025-01: [true, false]
+    # MPP 44-315.5 keeps both members. Net income of $13 then $0
+    # gives a rounded-up contribution of $4 then $0.
+    snap: (536 - 4) * 9 + 546 * 3
