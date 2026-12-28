@@ -420,6 +420,7 @@
         me_ui_base_period_wages: 33800
         weeks_unemployed: 2
         unemployment_insurance_benefit_year_start_day: -292
+        me_ui_benefits_already_paid_reported: 6_230
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
       spouse:
@@ -442,6 +443,7 @@
   output:
     # Head gets the 623 of March 15, 2026 plus 3 x 25.
     # Spouse gets 1298 regular + 1 x 75.
+    # The head was paid 10 x 623 = 6,230 in 2026, so the money lasts for this week.
     me_ui_paid_weeks: [1, 2, 0, 0, 0]
     me_ui: [698, 1373, 0, 0, 0]
 
@@ -495,6 +497,7 @@
         me_ui_base_period_wages: 33800
         weeks_unemployed: 2
         unemployment_insurance_benefit_year_start_day: -292
+        me_ui_benefits_already_paid_reported: 6_230
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
       spouse:
@@ -515,6 +518,7 @@
   output:
     # Head gets the 623 of March 15, 2026 plus 25.
     # Spouse gets 1298 regular + 1 x 25.
+    # The head was paid 10 x 623 = 6,230 in 2026, so the money lasts for this week.
     me_ui_paid_weeks: [1, 2, 0]
     me_ui: [648, 1323, 0]
 
@@ -600,6 +604,7 @@
         me_ui_base_period_wages: 33800
         weeks_unemployed: 2
         unemployment_insurance_benefit_year_start_day: -292
+        me_ui_benefits_already_paid_reported: 6_230
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5100
       spouse:
@@ -625,6 +630,7 @@
     # Head gets the 623 of March 15, 2026 plus 4 x 25.
     # Spouse rate 2530 / 22 = 115. After earnings, floor(114.75) = 114.
     # Later payment is floor(114.75 + 0.75 x 115) = 201.
+    # The head was paid 10 x 623 = 6,230 in 2026, so the money lasts for this week.
     me_ui_paid_weeks: [1, 2, 0, 0, 0, 0]
     me_ui: [723, 315, 0, 0, 0, 0]
 
@@ -1032,6 +1038,7 @@
         me_ui_base_period_wages: 45249
         weeks_unemployed: 24
         unemployment_insurance_benefit_year_start_day: -319
+        me_ui_benefits_already_paid_reported: 1_190
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 5192
       child1:
@@ -1051,6 +1058,7 @@
     # Head: floor(3,232.50 / 22) = 146, and 13 x (146 + 25) = 2,223.
     # Spouse: the claim began on February 16, 2025, under the maximum of 595.
     # 23 x 595 + 10 x 25 = 13,935.
+    # It was paid 2 x 595 = 1,190 in 2025. 45,249 / 3 = 15,083, so 23 full weeks are left.
     me_ui_weekly_benefit_amount: [146, 595, 108]
     me_ui: [2_223, 13_935, 0]
 

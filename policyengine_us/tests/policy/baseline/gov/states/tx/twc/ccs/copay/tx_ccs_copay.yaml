@@ -352,3 +352,56 @@
     tx_ccs_countable_income: -1_000
     # The fee uses $0 when countable income is negative: 0% * $0 = $0.
     tx_ccs_copay: 0
+
+# TWC's contract year runs October to September (WD Letter 15-26, p. 2). The
+# four-person state median income (SMI) is $103,213 through September 2025,
+# $108,284 from October 2025 and $112,239 from October 2026. Size factors are
+# 0.68, 1.16 and 1.59 for sizes 2, 5 and 15. The first-child rate is
+# 0.02 + (income / SMI - 0.01) * 0.0493 / 0.74.
+- name: A Dallas family's copayment moves to the new median each October
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 30}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+        employment_income: {2025: 34_344, 2026: 34_344}  # $2,862/month.
+      child: {age: {2025: 4, 2026: 4}}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: TX, 2026: TX}
+        county_str: {2025: DALLAS_COUNTY_TX, 2026: DALLAS_COUNTY_TX}
+  output:
+    # Monthly SMI: $5,848.74, then $6,136.09, then $6,360.21.
+    # Shares: 48.934%, 46.642%, 44.999%. Rates: 5.1934%, 5.0407%, 4.9313%.
+    # TWC's BCY 2027 chart prints $141 for October 2026.
+    tx_ccs_copay:
+      2025-09: 148.64
+      2025-10: 144.27
+      2026-09: 144.27
+      2026-10: 141.13
+
+- name: Copayments for families of two, five and fifteen use the contract year's median
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: [TX, TX, TX], 2026: [TX, TX, TX]}
+    tx_ccs_eligible: {2025-09: [true, true, true], 2025-10: [true, true, true], 2026-09: [true, true, true], 2026-10: [true, true, true]}
+    tx_ccs_family_size: {2025-09: [2, 5, 15], 2025-10: [2, 5, 15], 2026-09: [2, 5, 15], 2026-10: [2, 5, 15]}
+    tx_ccs_countable_income:
+      2025-09: [2_862, 5_000, 6_000]
+      2025-10: [2_862, 5_000, 6_000]
+      2026-09: [2_862, 5_000, 6_000]
+      2026-10: [2_862, 5_000, 6_000]
+  output:
+    # Size 5, $5,000: SMI $9,977.26, $10,467.45, $10,849.77.
+    # Rates: 5.2721%, 5.1157%, 5.0036%.
+    # Size 15, $6,000: SMI $13,675.72, $14,347.63, $14,871.67.
+    # Rates: 4.8563%, 4.7194%, 4.6212%.
+    tx_ccs_copay:
+      2025-09: [148.64, 263.60, 291.38]
+      2025-10: [144.27, 255.79, 283.16]
+      2026-09: [144.27, 255.79, 283.16]
+      2026-10: [141.13, 250.18, 277.27]
