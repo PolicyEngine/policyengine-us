@@ -1,0 +1,59 @@
+Source: https://web.archive.org/web/20250211111544/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=236
+Pages 236-236, fetched 2026-12-08, text extracted with pdftotext (poppler), reading order.
+
+Volume II
+Supplemental Nutrition Assistance Program
+MS 5810
+
+OMTL-655
+R. 10/1/24
+
+SPECIAL PROCEDURES FOR CALCULATION
+
+(1)
+
+Special procedures are used to calculate the allotments of the households with
+the following types of members:
+A.
+
+Elderly or disabled household members have their special deductions allowed
+as follows:
+1. Follow procedures outlined in MS 5800, items A through C.
+2. Subtract the standard deduction.
+3. If the household is entitled to an excess medical deduction, subtract any
+portion of the total medical expenses which exceeds $35.
+4. Subtract monthly dependent care expenses, if any, paid for each child or
+other dependent.
+5. Subtract legal child support payments that are paid to individuals outside
+the household.
+6. [If the homeless household elects to use the homeless standard allowance
+in lieu of shelter deductions, subtract the $190 deduction. DO NOT
+compute additional shelter expenses for the homeless household when the
+standard allowance is used.]
+7. Total the allowable shelter expenses to determine shelter costs. Subtract
+50% of the household's monthly income, after all the above deductions,
+from total shelter costs. The remaining amount, if any, is the excess
+shelter cost. If there is no excess shelter cost, determine the net monthly
+income.
+8. Subtract the excess shelter costs from the household's monthly income
+after all other appropriate deductions. Determine the household's net
+monthly income.
+9. Follow procedures outlined in MS 5800, items K through N.
+
+B.
+
+If the only elderly or disabled individual in a household is an ineligible
+immigrant or an individual disqualified for failure to meet enumeration
+requirements:
+1. The household MUST meet the Gross Income Standards;
+2. Do NOT allow the medical deduction or the uncapped excess shelter costs;
+and
+3. Do NOT include this individual in household size.
+
+C.
+
+If the individual who is elderly and disabled and their spouse are being
+certified as a separate household, compute the gross income of the
+individual(s) with whom the household lives as follows:
+
+

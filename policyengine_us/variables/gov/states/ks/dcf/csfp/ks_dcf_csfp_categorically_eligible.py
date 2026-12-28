@@ -10,6 +10,6 @@ class ks_dcf_csfp_categorically_eligible(Variable):
     reference = (
         "https://www.dcf.ks.gov/services/ees/Documents/Food_Distribution_Programs/CSFPStatePlan.pdf#page=4",
         # 7 CFR 247.9(b)(1) and (b)(3)
-        "https://www.law.cornell.edu/cfr/text/7/247.9#b",
+        "https://www.ecfr.gov/current/title-7/section-247.9#p-247.9(b)",
     )
     adds = "gov.states.ks.dcf.csfp.categorical_eligibility"

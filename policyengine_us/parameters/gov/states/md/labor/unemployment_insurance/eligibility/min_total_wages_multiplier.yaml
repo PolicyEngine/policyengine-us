@@ -1,0 +1,16 @@
+description: Maryland uses this multiple of the schedule line's upper high quarter wage limit to set minimum qualifying wages under the Unemployment Insurance program.
+
+values:
+  2012-03-04: 1.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Maryland UI minimum total wages multiplier
+  reference:
+    - title: Md. Code, Labor and Employment § 8-802(2)
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-802.pdf#page=1
+    - title: "Md. Code, Labor and Employment § 8-803(b) #page 1-18"
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=1
+    - title: Maryland Department of Labor, Do I Qualify for Unemployment Insurance Benefits?
+      href: https://labor.maryland.gov/unemployment-insurance/claimants/do-i-qualify.shtml

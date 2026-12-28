@@ -1,6 +1,7 @@
 - name: NY CDCC qualifying expenses with zero childcare expenses
   period: 2023
   input:
+    state_code: NY
     nyc_cdcc_age_restricted_expenses: 0
     tax_unit_childcare_expenses: 0
     in_nyc: true

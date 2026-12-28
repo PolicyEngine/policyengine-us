@@ -1,0 +1,9 @@
+Source: https://www.hud.gov/sites/dfiles/hudclips/documents/PIH-2026-15.pdf#page=5
+Extraction: Excerpts from the official PDF text on PDF pages 5 and 6.
+
+Appendix A, provision and deadline excerpts for most PHAs:
+All other provisions of sections 102 and 104
+January 1, 2027
+
+Appendix B, legacy HUD-50058 validation message 4362:
+Medical/Disability Threshold must be the product of 7i and 0.03.

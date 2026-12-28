@@ -1,0 +1,143 @@
+- name: A half sibling needs their own specified relative in the home
+  # Manual 4-C, page 154. The half sibling's only known parent (99) is absent.
+  # The mother and her own child make two. $361 - $0 = $361.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      half_sibling: {age: 7, person_id: 3, parent_2_id: 99}
+    spm_units:
+      family: {members: [parent, child, half_sibling]}
+    households:
+      home: {members: [parent, child, half_sibling], state_code: IA}
+  output:
+    ia_fip_child_has_caretaker: [false, true, false]
+    ia_fip_eligible_group_size: 2
+    ia_fip: 361
+
+- name: A grandparent cares for a child whose parents are absent
+  # The ids name parents who live elsewhere. In the first home the grandparent's
+  # role is reported. In the second the child is related to the tax unit head,
+  # who is a specified relative under Iowa Code 239B.1(13). In the third the child
+  # isn't related to the head. A relative outside the grant leaves the one-person
+  # standard: $183 - $0 = $183, whatever the relative earns.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 60, person_id: 1, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE}
+      child: {age: 5, person_id: 2, parent_1_id: 99}
+      adult: {age: 60, person_id: 3, employment_income_before_lsr: 60_000}
+      child2: {age: 5, person_id: 4, parent_1_id: 98}
+      adult3: {age: 60, person_id: 5}
+      child3: {age: 5, person_id: 6, parent_1_id: 97, is_related_to_head_or_spouse: false}
+    tax_units:
+      one: {members: [grandparent, child]}
+      two: {members: [adult, child2]}
+      three: {members: [adult3, child3]}
+    spm_units:
+      one: {members: [grandparent, child]}
+      two: {members: [adult, child2]}
+      three: {members: [adult3, child3]}
+    households:
+      one: {members: [grandparent, child], state_code: IA}
+      two: {members: [adult, child2], state_code: IA}
+      three: {members: [adult3, child3], state_code: IA}
+  output:
+    ia_fip_child_has_caretaker: [false, true, false, true, false, false]
+    ia_fip: [183, 183, 0]
+
+- name: Parenthood is presumed only for a child who lives with the adult
+  # The adult claims a child in another SPM unit, who isn't presumed to live with
+  # the adult. The child at home is claimed elsewhere, and no adult of that tax
+  # unit lives there, so the adult is presumed to be the parent: $361 for two.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 30}
+      child_elsewhere: {age: 5}
+      housemate_child: {age: 5}
+    tax_units:
+      one: {members: [adult, child_elsewhere]}
+      two: {members: [housemate_child]}
+    spm_units:
+      home: {members: [adult, housemate_child]}
+      away: {members: [child_elsewhere]}
+    households:
+      home: {members: [adult, child_elsewhere, housemate_child], state_code: IA}
+  output:
+    ia_fip_child_has_caretaker: [false, false, true]
+    ia_fip: [361, 0]
+
+- name: A child whose own adult lives in the home is not presumed to be another adult's
+  # The older adult is in another tax unit. The child has a parent at home, so the
+  # group is the parent and the child: $361. The older adult's wages don't count.
+  period: 2026-01
+  input:
+    people:
+      older: {age: 60, employment_income_before_lsr: 60_000}
+      parent: {age: 25}
+      child: {age: 5}
+    tax_units:
+      one: {members: [older]}
+      two: {members: [parent, child]}
+    spm_units:
+      home: {members: [older, parent, child]}
+    households:
+      home: {members: [older, parent, child], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [NONE, PARENT, NONE]
+    ia_fip: 361
+
+- name: A minor parent is not their own caretaker
+  # The citizen parent is 17 and lives alone with a baby who entered two years
+  # ago, so no eligible child lives with a relative. The grant is $0.
+  period: 2026-01
+  input:
+    people:
+      minor: {age: 17, is_tax_unit_head: true}
+      baby: {age: 2, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      minor2: {age: 17, is_tax_unit_head: true, ia_fip_reported_caretaker_role: PARENT}
+      baby2: {age: 2, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    tax_units:
+      one: {members: [minor, baby]}
+      two: {members: [minor2, baby2]}
+    spm_units:
+      one: {members: [minor, baby]}
+      two: {members: [minor2, baby2]}
+    households:
+      one: {members: [minor, baby], state_code: IA}
+      two: {members: [minor2, baby2], state_code: IA}
+  output:
+    ia_fip_child_has_caretaker: [false, false, false, true]
+    ia_fip_eligible: [false, false]
+    ia_fip: [0, 0]
+
+- name: A reported stepparent doesn't bring in a child of someone else
+  # Manual 4-C, page 154. The child's ids name the mother and the stepfather, so
+  # his role is reported. The other child's only known parent is absent. The
+  # mother and her child make two: $361 - $0 = $361.
+  # In the second home the mother has left, and the child lives with the
+  # stepfather, a specified relative outside the grant: $183 - $0 = $183.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1, is_tax_unit_head: true}
+      stepfather: {age: 31, person_id: 2, is_tax_unit_spouse: true, ia_fip_reported_caretaker_role: STEPPARENT}
+      child: {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      other: {age: 7, person_id: 4, parent_1_id: 99}
+      stepfather2: {age: 31, person_id: 5, is_tax_unit_head: true, employment_income_before_lsr: 24_000, ia_fip_reported_caretaker_role: STEPPARENT}
+      child2: {age: 5, person_id: 6, parent_1_id: 98, parent_2_id: 5}
+    tax_units:
+      one: {members: [mother, stepfather, child, other]}
+      two: {members: [stepfather2, child2]}
+    spm_units:
+      one: {members: [mother, stepfather, child, other]}
+      two: {members: [stepfather2, child2]}
+    households:
+      one: {members: [mother, stepfather, child, other], state_code: IA}
+      two: {members: [stepfather2, child2], state_code: IA}
+  output:
+    ia_fip_child_has_caretaker: [false, false, true, false, false, true]
+    ia_fip_eligible_group_size: [2, 1]
+    ia_fip: [361, 183]

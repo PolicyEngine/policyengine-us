@@ -14,42 +14,21 @@ class msp_asset_eligible(Variable):
         "cost-saving-programs/medicare-savings-programs-qmb-slmb-qi/"
         "medicare-savings-program-income-and-asset-limits",
         "https://www.law.cornell.edu/uscode/text/42/1396a#r_2",
+        "https://www.law.cornell.edu/cfr/text/20/416.1205",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.medicare.savings_programs.eligibility
         state_code = person.household("state_code_str", period)
         # Check if asset test applies (some states have eliminated it)
-        asset_test_applies = p.asset.applies[state_code].astype(bool)
+        asset_test_applies = p.asset.applies[state_code]
         # If asset test doesn't apply, everyone is asset-eligible
-        year = period.this_year
-        personal_resources = person("ssi_countable_resources", year)
-        california = state_code == "CA"
-        if np.any(california & asset_test_applies):
-            simulation = person.simulation
-            resources = simulation.tax_benefit_system.variables[
-                "ssi_countable_resources"
-            ]
-            if (
-                resources.adds == "gov.ssa.ssi.eligibility.resources.countable"
-                and resources.get_formula(year) is None
-                and resources.subtracts is None
-                and not resources.is_neutralized
-                and not has_input_for_period(
-                    simulation, "ssi_countable_resources", year
-                )
-            ):
-                # California's higher limits can expose a full cent of
-                # drift in the stored sum. Recover cents before summing.
-                precise_resources = np.zeros(person.count)
-                for source in parameters(
-                    year
-                ).gov.ssa.ssi.eligibility.resources.countable:
-                    precise_resources += round_to_cents(person(source, year))
-                personal_resources = where(
-                    california, precise_resources, personal_resources
-                )
-        married = person.spm_unit("spm_unit_is_married", year)
+        personal_resources = person("ssi_countable_resources", period.this_year)
+        # SSI's resource rules (42 U.S.C. 1396d(p)(1)(C), 1382b) count a
+        # spouse's resources and the couple limit only for a person's own
+        # spouse (20 CFR 416.1202, 416.1205), not for anyone who shares an SPM
+        # unit with a married couple.
+        married = person.marital_unit.nb_persons() == 2
         # Compare whole cents after combining both spouses' resources.
         countable_resources = round_to_cents(
             where(

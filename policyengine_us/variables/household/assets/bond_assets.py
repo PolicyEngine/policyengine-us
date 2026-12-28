@@ -19,5 +19,5 @@ class bond_assets(Variable):
 
     def __init__(self, baseline_variable=None):
         super().__init__(baseline_variable)
-        # Higher resource limits can distinguish cents lost in float32.
+        # Preserve cents in asset balances around million-dollar limits.
         self.dtype = np.dtype(np.float64)

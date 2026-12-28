@@ -12,6 +12,8 @@ class ri_ccap_maximum_weekly_benefit(Variable):
     definition_period = MONTH
     defined_for = "ri_ccap_eligible_child"
     reference = (
+        "https://webserver.rilegislature.gov/PublicLaws/law26/law26084-10.htm",
+        "https://dhs.ri.gov/media/11741/download?language=en#page=1",
         "https://dhs.ri.gov/media/9356/download?language=en",
         "https://dhs.ri.gov/media/7481/download?language=en",
         "https://dhs.ri.gov/media/3556/download?language=en",

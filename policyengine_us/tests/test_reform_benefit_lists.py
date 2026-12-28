@@ -25,7 +25,8 @@ for every input:
    Parameter.update, so the parent node returns the new lists. Every call
    marks the parameter and its parent modified, even a call that adds nothing.
 2. Under each reform, every list parameter in the model holds, on every day,
-   the baseline list followed by the reform's own additions and nothing else.
+   the baseline list, less any members in REMOVALS, followed by the reform's own
+   additions and nothing else.
    That covers the household and SPM benefit lists, the lists their members
    sum (household_state_benefits, state_property_tax_refunds,
    child_care_subsidy_programs and the rest) and every other list. A reformed
@@ -42,8 +43,9 @@ for every input:
 5. For any household, spm_unit_benefits and household_benefits equal the sum
    of the baseline list's programs and the reform's own additions, each as the
    simulation computes it; spm_unit_benefits also adds the SPM's capped housing
-   subsidy. A program that a copy drops, or that it counts twice, breaks the
-   sum.
+   subsidy. Beginning in 2024 it excludes the three child care subsidies
+   accounted for in the child care expense. A program that a copy drops, or
+   that it counts twice, breaks the sum.
 6. A dollar of ACP or EBB adds a dollar to spm_unit_net_income, under current
    law and under each reform.
 """
@@ -71,7 +73,10 @@ from policyengine_us.reforms.congress.tlaib.end_child_poverty_act import (
 )
 from policyengine_us.reforms.states.tx.rebate.tx_rebate import tx_rebate
 from policyengine_us.system import CountryTaxBenefitSystem, system
-from policyengine_us.tools.parameters import add_to_list_parameter
+from policyengine_us.tools.parameters import (
+    add_to_list_parameter,
+    remove_from_list_parameter,
+)
 
 STATES = (
     "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS "
@@ -102,6 +107,19 @@ OWN_BENEFITS = sorted({benefit for _, benefit in REFORMS.values() if benefit})
 # law. The housing subsidy stays out of the parameter so that no other
 # aggregate reads an SPM valuation cap.
 SPM_FORMULA_BENEFITS = ["spm_unit_capped_housing_subsidy"]
+CHILD_CARE_SUBSIDIES = {
+    "co_ccap_subsidy": 1_000,
+    "wa_child_care_subsidies": 2_000,
+    "wv_child_care_subsidies": 4_000,
+}
+
+
+REFUNDABLE = "gov.irs.credits.refundable"
+# The End Child Poverty Act in the Economic Dignity for All Agenda replaces two
+# refundable credits with two of its own.
+REMOVALS = {
+    ("edaa_end_child_poverty_act", REFUNDABLE): {"eitc", "refundable_ctc"},
+}
 
 
 # additions() changes only on January 1 of these years.
@@ -119,12 +137,21 @@ def additions(name, parameter, year):
         if parameter == SPM or (parameter == STATE and year == 2027):
             return [own]
         return []
+    if name == "edaa_end_child_poverty_act" and parameter == REFUNDABLE:
+        return ["ecpa_filer_credit", "ecpa_adult_dependent_credit"]
     return [own] if parameter in (SPM, HOUSEHOLD) else []
 
 
+def removals(name, parameter):
+    """The variables a reform takes out of every value of a list parameter."""
+    return REMOVALS.get((name, parameter), set())
+
+
 def changes(name, parameter):
-    """True when a reform adds to a list parameter in any year."""
-    return any(additions(name, parameter, year) for year in ADDITION_YEARS)
+    """True when a reform adds to or takes from a list parameter in any year."""
+    return bool(removals(name, parameter)) or any(
+        additions(name, parameter, year) for year in ADDITION_YEARS
+    )
 
 
 def benefit_list(tax_benefit_system, parameter, year):
@@ -158,7 +185,7 @@ def members_on(parameter, day):
 
 
 def breakpoints(*parameters):
-    """The days on which these lists, or a reform's additions, can change.
+    """The days on which these lists, or a reform's own changes, can change.
 
     Lists that agree on each of these days agree on every day from the year
     1000 on: a list changes only on the first day of one of its values, and
@@ -400,6 +427,20 @@ def test_add_to_list_parameter_preserves_dated_metadata():
     ]
 
 
+def test_remove_from_list_parameter_keeps_every_other_member_in_order():
+    parameter = list_parameter(
+        {"2020-01-01": ["a", "b", "c"], "2025-01-01": None, "2026-01-01": ["c", "d"]}
+    )
+    for _ in range(2):
+        remove_from_list_parameter(parameter, ["b", "c", "z"])
+        assert dated(parameter) == [
+            ("2026-01-01", ["d"]),
+            ("2025-01-01", None),
+            ("2020-01-01", ["a"]),
+        ]
+        assert parameter.modified
+
+
 # --- 2 to 5. The reforms ---------------------------------------------------
 
 
@@ -417,7 +458,7 @@ def policy(request):
     gc.collect()
 
 
-def test_reform_lists_are_baseline_lists_plus_own_additions(policy):
+def test_reform_lists_are_baseline_lists_plus_own_changes(policy):
     name, reformed = policy
     lists = list_parameters(reformed)
     assert lists.keys() == BASELINE_LISTS.keys()
@@ -429,6 +470,8 @@ def test_reform_lists_are_baseline_lists_plus_own_additions(policy):
         for day in breakpoints(baseline, changed):
             expected = members_on(baseline, day)
             if expected is not None:
+                removed = removals(name, parameter_name)
+                expected = [member for member in expected if member not in removed]
                 expected += additions(name, parameter_name, int(day[:4]))
             assert members_on(changed, day) == expected, (parameter_name, day)
 
@@ -532,6 +575,8 @@ ROUNDING = 0.5
 @example(household=("WY", 2027, {"wy_ssp": 240, "tx_rebate": 1_500}))
 @example(household=("WA", 2026, {"wa_sfa": 1_000, "wa_rca": 500, "wa_ssp": 300}))
 @example(household=("NY", 2024, {"ny_ssp": 1_052, "acp": 360, "ebb": 120}))
+@example(household=("WV", 2023, CHILD_CARE_SUBSIDIES))
+@example(household=("WV", 2024, CHILD_CARE_SUBSIDIES))
 @example(household=("CA", 2026, {"ca_state_supplement": 2_000, "ssi": 4_000}))
 def test_benefit_totals_sum_the_baseline_lists_and_own_additions(policy, household):
     name, reformed = policy

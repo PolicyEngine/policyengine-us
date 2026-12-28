@@ -1,0 +1,296 @@
+# N.Y. Labor Law § 527(6): a claimant with an earlier valid original claim needs
+# pay for covered work since that claim began of at least 10 x "the claimant's
+# weekly benefit rate", which the model reads as the earlier claim's. In most
+# cases base-period pay is $7,900 in a quarter before the earlier claim and
+# $4,000 in a later one, a new weekly benefit rate of $228. Part of the $4,000
+# in Case 5, and all of it in Case 11, came before the earlier claim.
+
+- name: Case 1, wages exactly 10 x the prior weekly benefit rate, with nothing paid on the earlier claim.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 4_000
+        ny_ui_base_period_wages: 11_900
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # 10 x 400 = 4,000. The defaults leave the claimant unmarked as paid.
+    ny_ui_meets_requalifying_test: true
+
+- name: Case 2, wages one cent below 10 x the prior weekly benefit rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 3_999.99
+        ny_ui_base_period_wages: 11_899.99
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_999.99
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # 3,999.99 < 10 x 400 = 4,000. The test applies though nothing was paid.
+    ny_ui_meets_requalifying_test: false
+
+- name: Case 3, a claimant marked only as paid in the prior benefit year is tested.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 3_999.99
+        ny_ui_base_period_wages: 11_899.99
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_999.99
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # A claimant paid in a benefit year had one. 3,999.99 < 4,000.
+    ny_ui_meets_requalifying_test: false
+
+- name: Case 4, a claimant marked only as paid in the prior benefit year who has requalified.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 4_000
+        ny_ui_base_period_wages: 11_900
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # 10 x 400 = 4,000.
+    ny_ui_meets_requalifying_test: true
+
+- name: Case 5, a new weekly benefit rate below the prior one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 4_000
+        ny_ui_base_period_wages: 11_900
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_280
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # The new rate is (7,900 + 4,000) / 2 / 26 = 228.85, down to 228. 10 x 228 =
+    # 2,280 would pass; 10 x 400 = 4,000 does not.
+    ny_ui_meets_requalifying_test: false
+
+- name: Case 6, a new weekly benefit rate above the prior one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 13_000
+        ny_ui_second_high_quarter_wages: 13_000
+        ny_ui_base_period_wages: 27_500
+        ny_ui_quarters_with_wages: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # Two quarters of 13,000 came before the earlier claim and 1,500 after it. The
+    # new rate is (13,000 + 13,000) / 2 / 26 = 500. 10 x 150 = 1,500, below
+    # 10 x 500 = 5,000.
+    ny_ui_meets_requalifying_test: true
+
+- name: Case 7, the prior rate is the one recalculated in October 2025.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 5_040
+        ny_ui_base_period_wages: 12_940
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 869
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_040
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # 10 x the earlier 504 = 5,040 would pass; 10 x 869 = 8,690 does not.
+    ny_ui_meets_requalifying_test: false
+
+- name: Case 8, the same pay with a prior rate of 504, for a claimant whose own pay set it.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 5_040
+        ny_ui_base_period_wages: 12_940
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 504
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_040
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # 10 x 504 = 5,040.
+    ny_ui_meets_requalifying_test: true
+
+- name: Case 9, wages exactly 10 x the highest rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 9_000
+        ny_ui_second_high_quarter_wages: 8_690
+        ny_ui_base_period_wages: 17_690
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 869
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_690
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # 10 x 869 = 8,690.
+    ny_ui_meets_requalifying_test: true
+
+- name: Case 10, an earlier claim with no prior rate entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 4_000
+        ny_ui_base_period_wages: 11_900
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # A valid claim has a weekly benefit rate. 10 x 0 = 0 must not pass every
+    # claimant.
+    ny_ui_meets_requalifying_test: false
+
+- name: Case 11, no wages since the earlier claim.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 4_000
+        ny_ui_base_period_wages: 11_900
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # 0 < 10 x 400 = 4,000.
+    ny_ui_meets_requalifying_test: false
+
+- name: Case 12, a prior rate entered without an earlier claim.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 4_000
+        ny_ui_base_period_wages: 11_900
+        ny_ui_quarters_with_wages: 2
+        unemployment_insurance_prior_weekly_benefit_amount: 400
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # Section 527(6) tests only an individual who "has filed a previous valid
+    # original claim".
+    ny_ui_meets_requalifying_test: true
+
+- name: Case 13, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: 7_900
+        ny_ui_second_high_quarter_wages: 4_000
+        ny_ui_base_period_wages: 11_900
+        ny_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # The defaults describe a first claim.
+    ny_ui_meets_requalifying_test: true
+
+- name: Case 14, claim history entered for 2026 stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        ny_ui_high_quarter_wages: {2026: 7_900}
+        ny_ui_second_high_quarter_wages: {2026: 3_999.99}
+        ny_ui_base_period_wages: {2026: 11_899.99}
+        ny_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_999.99}
+      person2:
+        ny_ui_high_quarter_wages: {2026: 7_900}
+        ny_ui_second_high_quarter_wages: {2026: 4_000}
+        ny_ui_base_period_wages: {2026: 11_900}
+        ny_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 400}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 4_000}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: NY, 2028: NY}
+  output:
+    # Neither amount grows with incomes as other dollar inputs do.
+    # 10 x 400 = 4,000, as in Cases 1 and 2.
+    unemployment_insurance_has_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [400, 400]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [3_999.99, 4_000]
+    ny_ui_meets_requalifying_test: [false, true]
