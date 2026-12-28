@@ -1,0 +1,1 @@
+Use the federal poverty guidelines that HHS published for 1993 to 2010 and for 2012. Until now the model used those of 1992 and 2011. For 2009, a family of two with $18,994 is at 130.4 percent of the guideline, not 206.7 percent.
