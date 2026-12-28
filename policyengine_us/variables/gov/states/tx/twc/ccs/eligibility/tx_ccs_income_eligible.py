@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_countable_income import (
+    ccs_counted_members,
+)
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_family_size import (
     ccs_monthly_smi,
 )
@@ -68,7 +72,68 @@ class tx_ccs_income_eligible(Variable):
         state = spm_unit.household("state_code_str", period)
         monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
         published_limit = p.published_monthly_income_limit.calc(size)
-        income_limit = where(
-            published_limit > 0, published_limit, monthly_smi * p.smi_rate
+        formula_result = monthly_income <= monthly_smi * p.smi_rate
+        if not np.any(published_limit > 0):
+            return formula_result
+        annual_cents = _annual_income_cents(spm_unit, period, p, monthly_income)
+        return where(
+            published_limit > 0,
+            annual_cents <= published_limit * MONTHS_IN_YEAR * 100,
+            formula_result,
         )
-        return monthly_income <= income_limit
+
+
+def _cents(amount):
+    # Recover a cent amount only if it round-trips to the stored value.
+    # Keep genuine fractions of a cent, including any positive excess.
+    cents = amount.astype(np.float64) * 100
+    nearest = np.rint(cents)
+    return where((nearest / 100).astype(amount.dtype) == amount, nearest, cents)
+
+
+def _monthly_input_rows(entity, name, period, plural):
+    simulation = entity.simulation
+    if not has_input_for_period(simulation, name, period):
+        return entity.filled_array(False)
+    # Core fills omitted rows with zero when another unit supplies a value.
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    rows = situation.get(plural, {})
+    if rows and entity.count % len(rows) == 0:
+        supplied = []
+        for row in rows.values():
+            value = row.get(name)
+            if isinstance(value, dict):
+                value = value.get(str(period), value.get(period))
+            supplied.append(value is not None)
+        if any(supplied):
+            return np.tile(supplied, entity.count // len(rows))
+    # A directly supplied array specifies every row.
+    return entity.filled_array(True)
+
+
+def _annual_income_cents(spm_unit, period, p, monthly_income):
+    entered = _monthly_input_rows(
+        spm_unit, "tx_ccs_countable_income", period, "spm_units"
+    )
+    direct = _cents(monthly_income) * MONTHS_IN_YEAR
+    if np.all(entered):
+        return direct
+    person = spm_unit.members
+    total = np.zeros(person.count, dtype=np.float64)
+    for source in p.sources:
+        if source == "tx_ccs_recurring_workers_compensation":
+            total += _cents(person(source, period)) * MONTHS_IN_YEAR
+        else:
+            annual = _cents(person(source, period.this_year))
+            monthly = _monthly_input_rows(person, source, period, "people")
+            if np.any(monthly):
+                annual = where(
+                    monthly, _cents(person(source, period)) * MONTHS_IN_YEAR, annual
+                )
+            total += annual
+    counted = ccs_counted_members(person, period, p)
+    return where(entered, direct, spm_unit.sum(where(counted, total, 0)))
