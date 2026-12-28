@@ -211,3 +211,13 @@
     itemized_deductions_less_salt: 14_000
     # 9,000 + 3,000; the 5,000 claim of right deduction is not one of the four.
     ks_itemized_deductions: 12_000
+
+- name: 2026 KS itemized deductions include personal property taxes
+  period: 2026
+  input:
+    real_estate_taxes: 3_000
+    ks_personal_property_taxes: 500
+    state_code: KS
+  output:
+    # Schedule A lines 5 and 6 (2026 booklet p.14): 3,000 + 500.
+    ks_itemized_deductions: 3_500

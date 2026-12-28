@@ -1,0 +1,12 @@
+description: Colorado limits benefit year compensation and quarterly wage credits using this multiple of the applicable weekly benefit amount under the Unemployment Insurance program.
+values:
+  1990-04-03: 26
+metadata:
+  unit: week
+  period: year
+  label: Colorado UI maximum full-benefit-equivalent weeks
+  reference:
+    - title: C.R.S. § 8-73-104(1)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1325
+    - title: CDLE Unemployment Insurance Benefits Estimator
+      href: https://uibestimator.coworkforce.com/

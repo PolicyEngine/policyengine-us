@@ -18,7 +18,7 @@ class standard_deduction_worksheet_earned_income_person(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/63#c_5",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-5",
         # Form 1040 instructions. Line 1a is the total of Form(s) W-2, box 1
         # (PDF page 23). An elective deferral "isn't included as income in
         # box 1 of your Form W-2" (page 25). Worksheet footnote: "Generally,

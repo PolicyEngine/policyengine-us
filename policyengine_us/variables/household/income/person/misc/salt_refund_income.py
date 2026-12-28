@@ -8,4 +8,4 @@ class salt_refund_income(Variable):
     unit = USD
     definition_period = YEAR
     documentation = "Taxable state and local income tax refunds, credits, or offsets reported on Form 1040, Schedule 1, line 1."
-    reference = "https://www.law.cornell.edu/uscode/text/26/111"
+    reference = "https://uscode.house.gov/us/usc/t26/s111/"

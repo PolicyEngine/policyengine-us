@@ -29,7 +29,9 @@ class md_paa_countable_income(Variable):
             "ssi_blind_or_disabled_working_student_exclusion", period
         )
         adjusted_earned = max_(earned - student_exclusion, 0)
-        unearned = person("ssi_unearned_income", period) + person(
+        # COMAR 07.03.07.07 B(10) counts "dividends, interest", which SSI
+        # excludes (20 CFR 416.1124(c)(22)).
+        unearned = person("ssi_gross_unearned_income", period) + person(
             "ssi_in_kind_support_and_maintenance_monthly", period
         )
         return _apply_ssi_exclusions_monthly(

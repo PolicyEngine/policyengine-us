@@ -16,7 +16,10 @@ class ssi_unearned_income_deemed_from_ineligible_spouse_monthly(Variable):
     )
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/cfr/text/20/416.1163"
+    reference = (
+        "https://www.law.cornell.edu/cfr/text/20/416.1163",
+        "https://www.law.cornell.edu/cfr/text/20/416.1161#a_10",
+    )
 
     def formula(person, period, parameters):
         supplied = annual_input(

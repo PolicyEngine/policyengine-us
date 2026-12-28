@@ -40,11 +40,14 @@ class mn_msa_gross_income(Variable):
             if supplied_earned is None
             else supplied_earned
         )
+        # Minn. Stat. 256P.06 subd. 3(2)(i) and Combined Manual 0017.15.42
+        # count interest and dividends for MSA; SSI excludes them (20 CFR
+        # 416.1124(c)(22)).
         income = gross_earned / MONTHS_IN_YEAR + add(
             person,
             period,
             [
-                "ssi_unearned_income",
+                "ssi_gross_unearned_income",
                 "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",

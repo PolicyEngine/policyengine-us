@@ -1,0 +1,86 @@
+# RCW 50.04.030
+# https://app.leg.wa.gov/rcw/default.aspx?cite=50.04.030
+
+# 679 hours < 680 hours.
+- name: Covered hours just below the minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_base_period_hours: 679
+        wa_ui_base_period_wages: 28_100
+        wa_ui_high_quarter_wages: 15_100
+        wa_ui_second_high_quarter_wages: 13_000
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: false
+
+# 680 hours meets the minimum. With no pre-claim wages, the 6× test does not apply.
+- name: Covered hours at the minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_base_period_hours: 680
+        wa_ui_base_period_wages: 28_100
+        wa_ui_high_quarter_wages: 15_100
+        wa_ui_second_high_quarter_wages: 13_000
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+
+# 680 hours meets the minimum. The weekly benefit under RCW 50.20.120 is
+# floor((15,100 + 13,000) / 2 × 0.0385) = floor(540.925) = $540.
+# $3,239.99 < 6 × $540 = $3,240.
+- name: Earnings since prior claim separation just below six times the new weekly benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_base_period_hours: 680
+        wa_ui_base_period_wages: 28_100
+        wa_ui_high_quarter_wages: 15_100
+        wa_ui_second_high_quarter_wages: 13_000
+        wa_ui_base_period_includes_pre_claim_wages: true
+        wa_ui_wages_since_prior_claim_separation: 3_239.99
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: false
+
+# 680 hours meets the minimum. The weekly benefit under RCW 50.20.120 is
+# floor((15,100 + 13,000) / 2 × 0.0385) = floor(540.925) = $540.
+# $3,240 = 6 × $540.
+- name: Earnings since prior claim separation at six times the new weekly benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_base_period_hours: 680
+        wa_ui_base_period_wages: 28_100
+        wa_ui_high_quarter_wages: 15_100
+        wa_ui_second_high_quarter_wages: 13_000
+        wa_ui_base_period_includes_pre_claim_wages: true
+        wa_ui_wages_since_prior_claim_separation: 3_240
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true

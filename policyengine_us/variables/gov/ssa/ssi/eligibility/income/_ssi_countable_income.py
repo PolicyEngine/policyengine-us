@@ -5,32 +5,38 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
     _apply_ssi_exclusions,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
+    _ssi_couple_income,
 )
 
 
 def ssi_countable_income(
-    person, period, parameters, parent_deemed=None, *, earned=None, spousal_deemed=None
+    person,
+    period,
+    parameters,
+    parent_deemed=None,
+    unearned_income=None,
+    *,
+    earned_income=None,
+    spousal_deemed=None,
 ):
-    """Apply SSI exclusions to the budget, with optional state-program inputs."""
-    if earned is None:
-        earned = person("ssi_marital_earned_income", period)
-    both_eligible = person("ssi_couple_computation_applies", period)
-    student_exclusion = person(
-        "ssi_blind_or_disabled_working_student_exclusion_monthly", period
-    )
-    if np.any(both_eligible & (student_exclusion > 0)):
-        couple_exclusion = _ssi_couple_total(
-            person, period.this_year, student_exclusion
-        )
-        student_exclusion = where(both_eligible, couple_exclusion, student_exclusion)
-    earned_income = max_(
-        earned - student_exclusion,
-        0,
-    )
+    """Apply SSI exclusions, using supplied income components when available.
 
+    ``unearned_income`` replaces the person's own (or eligible couple's
+    combined) unearned income for a program that counts sources SSI excludes.
+    ``earned_income`` replaces their earnings before the student exclusion.
+    """
+    # SI 00820.510 E.2 applies one student exclusion to the same spouses
+    # whose wages enter the budget.
+    exclusion = _ssi_couple_income(
+        person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
+    )
     # SSI's marital income variables already combine eligible spouses' income.
-    unearned_income = person("ssi_marital_unearned_income", period)
+    if earned_income is None:
+        earned_income = person("ssi_marital_earned_income", period)
+    earned_income = max_(0, earned_income - exclusion)
+
+    if unearned_income is None:
+        unearned_income = person("ssi_marital_unearned_income", period)
     if parent_deemed is None:
         parent_deemed = person(
             "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
@@ -48,6 +54,9 @@ def ssi_countable_income(
         period,
         monthly=True,
     )
+
+    # Each eligible spouse takes half the couple's countable income.
+    both_eligible = person("ssi_couple_computation_applies", period)
 
     # Add deemed spouse income after excluding the individual's own income.
     if spousal_deemed is None:
