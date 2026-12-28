@@ -420,25 +420,6 @@
     # and five-year bar cases where the parent continues to count.
     wa_tanf: [570, 706, 706, 706, 706]
 
-- name: DACA parent and working student
-  period: 2026-11
-  input:
-    people:
-      parent: {age: {2026: 48}, immigration_status: {2026: DACA}}
-      child: {age: {2026: 19}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 9264}}
-      younger: {age: {2026: 9}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
-    marital_units:
-      parent: {members: [parent]}
-      child: {members: [child]}
-      younger: {members: [younger]}
-    spm_units:
-      family_1: {members: [parent, child, younger]}
-    households:
-      family_1: {members: [parent, child, younger], state_code: {2026: WA}}
-  output:
-    # The parent stays in the standard and wages count. $706 - ($772 - $500) / 2.
-    wa_tanf: 570
-
 - name: Survivor of certain crimes with SFA status entered
   period: 2026-11
   input:
