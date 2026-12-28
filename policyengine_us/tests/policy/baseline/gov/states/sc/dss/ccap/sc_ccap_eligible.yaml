@@ -484,9 +484,12 @@
         is_tax_unit_dependent: {2025: true}
         childcare_hours_per_day: {2025: 3}
         childcare_attending_days_per_month: {2025: 20}
-  # 20 * 12 / 52 = 4.6, or 5 whole days. 3 * 5 = 15 hours meet the minimum.
-  # Without weekly hours, the time category stays full time.
-  output: *unknown_hours_award
+  output:
+    # A five-day week takes 20 days of a four-week month. 3 * 5 = 15 hours meet
+    # the minimum and are half time: $140 * 52 / 12 = $606.67.
+    sc_ccap_eligible: true
+    sc_ccap_maximum_weekly_benefit: [0, 140]
+    sc_ccap: 606.67
 
 - name: A sibling without a schedule does not carry a 10-hour child.
   period: 2025-11

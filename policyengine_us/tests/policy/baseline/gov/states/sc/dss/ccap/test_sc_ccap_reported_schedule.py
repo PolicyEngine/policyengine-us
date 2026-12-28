@@ -67,6 +67,24 @@ def simulate_family(schedule, enter_defaults):
         ),
         # 2 * 5 = 10 hours are below the minimum.
         ({"childcare_hours_per_day": 2, "childcare_days_per_week": 5}, False, 0),
+        # 7 * 10 * 12 / 52 = 16.2 hours are half time.
+        (
+            {"childcare_hours_per_day": 7, "childcare_attending_days_per_month": 10},
+            True,
+            606.67,
+        ),
+        # 8 * 2 * 12 / 52 = 3.7 hours are below the minimum.
+        (
+            {"childcare_hours_per_day": 8, "childcare_attending_days_per_month": 2},
+            False,
+            0,
+        ),
+        # 20 days a month are 5 days a week: 5 * 5 = 25 hours are full time.
+        (
+            {"childcare_hours_per_day": 5, "childcare_attending_days_per_month": 20},
+            True,
+            923,
+        ),
     ],
 )
 def test_entered_defaults_do_not_change_the_award(

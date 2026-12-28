@@ -241,6 +241,78 @@
         is_tax_unit_dependent: {2025: true}
         childcare_hours_per_week: {2025: 10}
   output:
-    # Split $7,200 / 12 across two children with reported care.
-    # The covered child's $300 share is below the $195 * 52 / 12 cap.
-    sc_ccap: 300
+    # One child is below 15 hours, so $7,200 / 12 is split by hours, 30 to 10.
+    # The covered child's $600 * 30 / 40 = $450 is below $195 * 52 / 12 = $845.
+    sc_ccap: 450
+
+- name: One family bill is split by hours only if a child is below the minimum and all hours are known.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &parent_of_two
+        age: {2026: 34}
+        employment_income: {2026: 21_000}
+        weekly_hours_worked: {2026: 30}
+      partner_a: *parent_of_two
+      all_day_a: &child_all_day
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 40}
+      after_school_a: &child_after_school
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 10}
+      parent_b: *parent_of_two
+      partner_b: *parent_of_two
+      all_day_b: *child_all_day
+      after_school_b: *child_after_school
+      hours_unknown_b:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_days_per_week: {2026: 5}
+      parent_c: *parent_of_two
+      partner_c: *parent_of_two
+      all_day_c: *child_all_day
+      too_old_c:
+        age: {2026: 14}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 20}
+    tax_units:
+      a: {members: &home_a [parent_a, partner_a, all_day_a, after_school_a]}
+      b: {members: &home_b [parent_b, partner_b, all_day_b, after_school_b, hours_unknown_b]}
+      c: {members: &home_c [parent_c, partner_c, all_day_c, too_old_c]}
+    spm_units:
+      a:
+        members: *home_a
+        tanf: {2026: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 11_400}
+      b:
+        members: *home_b
+        tanf: {2026: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+      c:
+        members: *home_c
+        tanf: {2026: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 11_400}
+    households:
+      a:
+        members: *home_a
+        state_code: {2026: SC}
+        sc_ccap_geography: {2026: URBAN}
+      b:
+        members: *home_b
+        state_code: {2026: SC}
+        sc_ccap_geography: {2026: URBAN}
+      c:
+        members: *home_c
+        state_code: {2026: SC}
+        sc_ccap_geography: {2026: URBAN}
+  output:
+    # $42,000 / 12 = $3,500 is in the $0 fee band for four or five people.
+    # a: 10 hours < 15, all hours known: $11,400 / 12 * 40 / 50 = $760, below
+    #    the 4-year-old's $191 * 52 / 12 = $827.67.
+    # b: one child's hours are unknown: $14,400 / 12 * 2 / 3 = $800.
+    # c: nobody is below 15 hours, and only the 4-year-old is young enough:
+    #    $11,400 / 12 / 2 = $475.
+    sc_ccap: [760, 800, 475]

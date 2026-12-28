@@ -37,8 +37,17 @@ class sc_ccap(Variable):
         unitemized = max_(family_expenses - spm_unit.sum(child_expenses), 0)
         covered = monthly_cap > 0
         share_of_bill = ~reported & (person("sc_ccap_in_care", period) | covered)
-        covered_share = spm_unit.sum(share_of_bill & covered) / max_(
-            spm_unit.sum(share_of_bill), 1
+        # If a child is below the minimum hours, split the bill by weekly hours,
+        # as long as they are known for everyone who shares it. Else split evenly.
+        hours = person("sc_ccap_weekly_care_hours", period)
+        below_minimum = ~person("sc_ccap_meets_minimum_care_hours", period)
+        split_by_hours = spm_unit.any(share_of_bill & below_minimum) & ~spm_unit.any(
+            share_of_bill & (hours <= 0)
+        )
+        weight = share_of_bill * where(spm_unit.project(split_by_hours), hours, 1)
+        total_weight = spm_unit.sum(weight)
+        covered_share = spm_unit.sum(weight * covered) / where(
+            total_weight > 0, total_weight, 1
         )
         covered_unitemized = min_(
             unitemized * covered_share,

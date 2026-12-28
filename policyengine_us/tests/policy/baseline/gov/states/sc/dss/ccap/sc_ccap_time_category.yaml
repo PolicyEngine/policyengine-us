@@ -100,3 +100,23 @@
     # Weekly hours are a level, so the year's 30 is not divided by 12.
     sc_ccap_protected_care_hours: 30
     sc_ccap_time_category: FULL_TIME
+
+- name: Another home's weekly hours do not hide a schedule by day.
+  period: 2025-11
+  input:
+    people:
+      by_week:
+        childcare_hours_per_week: {2025: 40}
+      by_day:
+        childcare_hours_per_day: {2025: 3}
+        childcare_days_per_week: {2025: 5}
+    households:
+      first:
+        members: [by_week]
+        state_code: {2025: SC}
+      second:
+        members: [by_day]
+        state_code: {2025: SC}
+  output:
+    # 3 * 5 = 15 hours are half time, whatever the first home enters.
+    sc_ccap_time_category: [FULL_TIME, HALF_TIME]
