@@ -58,6 +58,7 @@ class dc_ccsp_caregiver(Variable):
         # Manual §§2.4 and 2.5.5 include co-resident parents and stepparents
         # even on separate returns. Count younger people across the whole home.
         marital = person.marital_unit.reference_entity.members_entity_id
+        tax_unit = person.tax_unit.reference_entity.members_entity_id
         age = person("age", period.this_year)
         younger = np.zeros(person.count, dtype=int)
         partner = np.zeros(person.count, dtype=bool)
@@ -68,6 +69,7 @@ class dc_ccsp_caregiver(Variable):
                 here
                 & linked[member]
                 & (unit == unit[member])
+                & (tax_unit != tax_unit[member])
                 & (marital == marital[member])
             )
         own = person("own_children_in_household", period.this_year)
