@@ -40,7 +40,7 @@ def any_month(entity, period, programs):
 def round_to_cents(amount):
     """Round a dollar amount to whole cents, as a float64 array.
 
-    Inputs are stored as float32, which holds most cent amounts only
+    Most amounts are stored as float32, which holds most cents only
     approximately. A sum of several of them can land a fraction of a cent
     above or below the whole-cent total they represent: three balances
     entered as 178.57, 1,547.79 and 273.64 add to 2,000.0001 in float32.

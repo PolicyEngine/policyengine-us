@@ -112,7 +112,7 @@ class is_medically_needy_for_medicaid(Variable):
                 person, period, parameters, state, own_resources
             )
             deemed = where(state == "VA", va_deemed, deemed)
-        # Balances are float32 inputs, so round their sum to cents. The SSI
+        # Totals are stored as float32, so round their sum to cents. The SSI
         # parental share is an equal division with no rounding rule (SI
         # 01330.200 B, 416.1202(b)(1)), so compare it with the remaining limit.
         own_assets = round_to_cents(marital_unit.sum(own_resources))

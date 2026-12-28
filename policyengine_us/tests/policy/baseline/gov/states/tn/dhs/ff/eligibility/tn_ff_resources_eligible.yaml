@@ -115,27 +115,23 @@
     # Countable: $3,000 liquid assets + ($6,600 - $4,600 vehicle exclusion) = $5,000
     tn_ff_resources_eligible: false
 
-# 1,157.81 + 285.17 + 557.02 = 2,000.00, at the limit.
-# The float32 balances add to a fraction of a cent above 2,000 unless rounded to cents.
-- name: Three accounts that total exactly the resource limit pass
+# 1,215.01 + (5,384.99 - 4,600.00) = 2,000.00, at the limit. The stored amounts
+# add to a fraction of a cent more unless rounded to cents.
+- name: Cash and a vehicle that total exactly the resource limit pass
   period: 2025-01
   input:
-    age: 30
-    bank_account_assets: 1_157.81
-    stock_assets: 285.17
-    bond_assets: 557.02
+    bank_account_assets: 1_215.01
+    household_vehicles_value: 5_384.99
     state_code: TN
   output:
     tn_ff_resources_eligible: true
 
-# 1,157.81 + 285.17 + 557.03 = 2,000.01, a cent over the limit.
-- name: Three accounts a cent over the resource limit fail
+# 1,215.01 + (5,385.00 - 4,600.00) = 2,000.01, a cent over the limit.
+- name: Cash and a vehicle a cent over the resource limit fail
   period: 2025-01
   input:
-    age: 30
-    bank_account_assets: 1_157.81
-    stock_assets: 285.17
-    bond_assets: 557.03
+    bank_account_assets: 1_215.01
+    household_vehicles_value: 5_385.00
     state_code: TN
   output:
     tn_ff_resources_eligible: false

@@ -37,27 +37,23 @@
   output:
     wi_works_resources_eligible: false
 
-# 2,105.87 + 384.60 + 9.53 = 2,500.00, at the limit.
-# The float32 balances add to a fraction of a cent above 2,500 unless rounded to cents.
-- name: Three accounts that total exactly the resource limit pass
+# 840.97 + (11,659.03 - 10,000.00) = 2,500.00, at the limit. The stored amounts
+# add to a fraction of a cent more unless rounded to cents.
+- name: Cash and a vehicle that total exactly the resource limit pass
   period: 2025
   input:
-    age: 30
-    bank_account_assets: 2_105.87
-    stock_assets: 384.60
-    bond_assets: 9.53
+    bank_account_assets: 840.97
+    household_vehicles_value: 11_659.03
     state_code: WI
   output:
     wi_works_resources_eligible: true
 
-# 2,105.87 + 384.60 + 9.54 = 2,500.01, a cent over the limit.
-- name: Three accounts a cent over the resource limit fail
+# 840.97 + (11,659.04 - 10,000.00) = 2,500.01, a cent over the limit.
+- name: Cash and a vehicle a cent over the resource limit fail
   period: 2025
   input:
-    age: 30
-    bank_account_assets: 2_105.87
-    stock_assets: 384.60
-    bond_assets: 9.54
+    bank_account_assets: 840.97
+    household_vehicles_value: 11_659.04
     state_code: WI
   output:
     wi_works_resources_eligible: false

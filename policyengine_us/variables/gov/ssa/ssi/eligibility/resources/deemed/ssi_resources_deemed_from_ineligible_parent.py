@@ -125,7 +125,7 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
         # 'only to the extent that those resources exceed the resource limits
         # described in § 416.1205': use the reformable individual/couple limits.
         allowance = where(parent_count > 1, p.couple, p.individual)
-        # Balances are float32 inputs. Each deemor's are added together, then
+        # Totals are stored as float32. Each deemor's are added together, then
         # the deemors' totals, so the sum can land a fraction of a cent off
         # the total it represents: round it to cents before the limit comes off.
         parental_resources = round_to_cents(parental_resources)
@@ -149,7 +149,7 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
         # Do not discard ABD parents. SI 01330.310 B-C says zero if parent(s)
         # meets resource eligibility, usual deeming if not. The Ryder example
         # (.340) has an ABD mother failing the couple limit: 3100-3000=100.
-        # The child's own float32 balances are added together: round to cents.
+        # The child's own total is stored as float32: round to cents.
         own_resources = round_to_cents(person("ssi_countable_resources", period))
         active = person("is_ssi_resource_deeming_child", period) & (
             own_resources <= p.individual

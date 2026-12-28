@@ -13,7 +13,7 @@ class wi_works_resources_eligible(Variable):
     defined_for = StateCode.WI
 
     def formula(spm_unit, period, parameters):
-        # Inputs are stored as float32, so compare whole cents with the limit.
+        # Totals are stored as float32, so compare whole cents with the limit.
         countable = round_to_cents(spm_unit("wi_works_countable_resources", period))
         p = parameters(period).gov.states.wi.dcf.works.asset
         return countable <= p.limit

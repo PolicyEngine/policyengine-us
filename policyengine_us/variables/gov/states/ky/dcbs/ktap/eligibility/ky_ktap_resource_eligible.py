@@ -11,6 +11,5 @@ class ky_ktap_resource_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ky.dcbs.ktap.eligibility
-        # Inputs are stored as float32, so compare whole cents with the limit.
-        resources = round_to_cents(spm_unit("spm_unit_cash_assets", period.this_year))
+        resources = spm_unit("spm_unit_cash_assets", period.this_year)
         return resources <= p.resource_limit

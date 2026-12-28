@@ -2314,3 +2314,86 @@
         state_code: NY
   output:
     is_medically_needy_for_medicaid: [false, false, false, false, false]
+
+# 709.44 + 2,290.56 = 3,000.00, at the couple limit. The two stored balances
+# add to a fraction of a cent more unless rounded to cents.
+- name: Two balances that total exactly the couple limit pass
+  period: 2026
+  input:
+    people:
+      first:
+        age: 50
+        is_tax_unit_head: true
+        bank_account_assets: 709.44
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_medically_needy_category: true
+        is_adult_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_income: 0
+      second:
+        age: 48
+        is_tax_unit_spouse: true
+        bank_account_assets: 2_290.56
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_medically_needy_category: true
+        is_adult_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_income: 0
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: HI
+  output:
+    is_medically_needy_for_medicaid: [true, true]
+
+# 709.44 + 2,290.57 = 3,000.01, a cent over the limit.
+- name: Two balances a cent over the couple limit fail
+  period: 2026
+  input:
+    people:
+      first:
+        age: 50
+        is_tax_unit_head: true
+        bank_account_assets: 709.44
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_medically_needy_category: true
+        is_adult_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_income: 0
+      second:
+        age: 48
+        is_tax_unit_spouse: true
+        bank_account_assets: 2_290.57
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_medically_needy_category: true
+        is_adult_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_income: 0
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: HI
+  output:
+    is_medically_needy_for_medicaid: [false, false]

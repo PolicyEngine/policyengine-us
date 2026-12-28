@@ -177,9 +177,9 @@
     ca_oc_general_relief_resources_eligible: true
     ca_oc_general_relief_countable_property: 900
 
-# Reported zero equity leaves 1,000 of countable cash in the first household.
-# Without net equity or debt, the other household has 5,000 + 1,000 = 6,000.
-- name: Reported zero net equity is distinct from omitted equity
+# 5,000 - 5,000 of debt leaves 1,000 of countable cash in the first household.
+# Without debt, the other household has 5,000 + 1,000 = 6,000.
+- name: A fully financed vehicle does not count and a paid-off one counts in full
   period: 2026
   input:
     people:
@@ -191,7 +191,7 @@
         in_oc: true
         household_vehicles_owned: 1
         household_vehicles_value: 5_000
-        household_vehicles_equity: 0
+        household_vehicles_debt: 5_000
       second:
         members: [second]
         in_oc: true

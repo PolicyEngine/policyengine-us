@@ -13,7 +13,7 @@ class tx_tanf_resources_eligible(Variable):
     defined_for = StateCode.TX
 
     def formula(spm_unit, period, parameters):
-        # Inputs are stored as float32, so compare whole cents with the limit.
+        # Totals are stored as float32, so compare whole cents with the limit.
         countable_resources = round_to_cents(
             spm_unit("tx_tanf_countable_resources", period)
         )

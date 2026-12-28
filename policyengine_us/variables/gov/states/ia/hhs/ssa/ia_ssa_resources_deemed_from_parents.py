@@ -53,7 +53,7 @@ class ia_ssa_resources_deemed_from_parents(Variable):
             person, period, resources
         )
         allowance = where(parent_count > 1, limit.couple, limit.individual)
-        # Balances are float32 inputs, so round the deemors' total and the
+        # Totals are stored as float32, so round the deemors' total and the
         # child's own balances to cents, as SSI's deeming does. The share
         # stays exact, so own + share is tested in whole cents.
         excess = max_(round_to_cents(parental_resources) - allowance, 0)

@@ -22,4 +22,6 @@ def co_oap_is_married(person, year):
 def co_oap_has_separation_decree(person, year):
     """Recognize a decree reported by either spouse (9 CCR 2503-5 3.520.63)."""
     separated = person("is_separated_under_decree", year)
+    if not np.any(separated):
+        return separated
     return co_oap_couple_total(person, year, separated) > 0

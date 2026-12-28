@@ -1,35 +1,74 @@
-# An applicant who doesn't receive SSI is tested against the SSI resource
-# limits. 178.57 + 1,547.79 + 273.64 = 2,000.00, at the $2,000 individual
-# limit. The three float32 balances add to 2,000.0001 unless rounded to cents.
-- name: Three accounts that total exactly the individual resource limit are eligible
+# 835.90 + 2,164.10 = 3,000.00, at the couple limit. The two stored balances
+# add to a fraction of a cent more unless rounded to cents.
+- name: Two balances that total exactly the couple limit pass
   period: 2026-01
   input:
-    state_code: VA
-    age: 70
-    is_disabled: true
-    is_ssi_aged_blind_disabled: true
-    va_ag_certified: true
-    ssi: 0
-    social_security: 30_000
-    bank_account_assets: 178.57
-    stock_assets: 1_547.79
-    bond_assets: 273.64
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 835.90
+        va_ag_certified: true
+        va_ag_is_joint_initial_month: true
+        ssi: 0
+        social_security: 30_000
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 2_164.10
+        va_ag_certified: true
+        va_ag_is_joint_initial_month: true
+        ssi: 0
+        social_security: 30_000
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: VA
   output:
-    va_ag_eligible: true
+    va_ag_eligible: [true, true]
 
-# 178.57 + 1,547.79 + 273.65 = 2,000.01, a cent over the limit.
-- name: Three accounts a cent over the individual resource limit are ineligible
+# 835.90 + 2,164.11 = 3,000.01, a cent over the limit.
+- name: Two balances a cent over the couple limit fail
   period: 2026-01
   input:
-    state_code: VA
-    age: 70
-    is_disabled: true
-    is_ssi_aged_blind_disabled: true
-    va_ag_certified: true
-    ssi: 0
-    social_security: 30_000
-    bank_account_assets: 178.57
-    stock_assets: 1_547.79
-    bond_assets: 273.65
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 835.90
+        va_ag_certified: true
+        va_ag_is_joint_initial_month: true
+        ssi: 0
+        social_security: 30_000
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 2_164.11
+        va_ag_certified: true
+        va_ag_is_joint_initial_month: true
+        ssi: 0
+        social_security: 30_000
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: VA
   output:
-    va_ag_eligible: false
+    va_ag_eligible: [false, false]

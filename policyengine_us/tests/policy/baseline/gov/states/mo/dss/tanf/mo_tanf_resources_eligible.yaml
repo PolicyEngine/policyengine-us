@@ -22,27 +22,47 @@
   output:
     mo_tanf_resources_eligible: false
 
-# 650.46 + 299.64 + 49.90 = 1,000.00, at the limit.
-# The float32 balances add to a fraction of a cent above 1,000 unless rounded to cents.
-- name: Three accounts that total exactly the resource limit pass
+# 51,000.37 - 50,000.37 = 1,000.00, at the limit. The stored total less the
+# left-out balance is a fraction of a cent more unless rounded to cents.
+- name: The counted balance is exactly the limit beside a large one that is left out
   period: 2025-01
   input:
-    age: 30
-    bank_account_assets: 650.46
-    stock_assets: 299.64
-    bond_assets: 49.90
-    state_code: MO
+    people:
+      counted:
+        age: 30
+        bank_account_assets: 1_000.00
+      left_out:
+        age: 30
+        bank_account_assets: 50_000.37
+        mo_tanf_receives_excluding_benefit: true
+    spm_units:
+      family:
+        members: [counted, left_out]
+    households:
+      home:
+        members: [counted, left_out]
+        state_code: MO
   output:
     mo_tanf_resources_eligible: true
 
-# 650.46 + 299.64 + 49.91 = 1,000.01, a cent over the limit.
-- name: Three accounts a cent over the resource limit fail
+# 51,000.38 - 50,000.37 = 1,000.01, a cent over the limit.
+- name: The counted balance is a cent over the limit beside a large one that is left out
   period: 2025-01
   input:
-    age: 30
-    bank_account_assets: 650.46
-    stock_assets: 299.64
-    bond_assets: 49.91
-    state_code: MO
+    people:
+      counted:
+        age: 30
+        bank_account_assets: 1_000.01
+      left_out:
+        age: 30
+        bank_account_assets: 50_000.37
+        mo_tanf_receives_excluding_benefit: true
+    spm_units:
+      family:
+        members: [counted, left_out]
+    households:
+      home:
+        members: [counted, left_out]
+        state_code: MO
   output:
     mo_tanf_resources_eligible: false

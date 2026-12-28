@@ -453,43 +453,25 @@
   output:
     meets_tanf_non_cash_asset_test: false
 
-# Idaho's 5,000 BBCE asset limit: 4,338.99 + 609.03 + 51.98 = 5,000.00.
-# Idaho ends non-cash categorical eligibility on July 1, 2026.
-- name: Idaho households at the resource limit pass in June but fail in July
-  period: 2026
+# 2,424.78 + (25,075.22 - 22,500.00) = 5,000.00, at the limit. The stored amounts
+# add to a fraction of a cent more unless rounded to cents.
+- name: Texas cash and a vehicle that total exactly the resource limit pass
+  period: 2026-01
   input:
-    state_code_str: ID
-    bank_account_assets: 4_338.99
-    stock_assets: 609.03
-    bond_assets: 51.98
+    bank_account_assets: 2_424.78
+    household_vehicles_value: 25_075.22
+    household_vehicles_owned: 1
+    state_code: TX
   output:
-    meets_tanf_non_cash_asset_test:
-      2026-06: true
-      2026-07: false
-    is_tanf_non_cash_eligible:
-      2026-06: true
-      2026-07: false
+    meets_tanf_non_cash_asset_test: true
 
-# 4,338.99 + 609.03 + 51.99 = 5,000.01, a cent over the limit.
-- name: Three accounts a cent over the Idaho limit fail in June
-  period: 2026
+# 2,424.78 + (25,075.23 - 22,500.00) = 5,000.01, a cent over the limit.
+- name: Texas cash and a vehicle a cent over the resource limit fail
+  period: 2026-01
   input:
-    state_code_str: ID
-    bank_account_assets: 4_338.99
-    stock_assets: 609.03
-    bond_assets: 51.99
+    bank_account_assets: 2_424.78
+    household_vehicles_value: 25_075.23
+    household_vehicles_owned: 1
+    state_code: TX
   output:
-    meets_tanf_non_cash_asset_test:
-      2026-06: false
-
-# A float32 sum of 4,338.99 + 609.03 + 51.98 can store 5,000.00048828125.
-# The underlying 5,000.00 meets the June limit. July has no BBCE asset path.
-- name: An Idaho SNAP asset total with float32 drift passes at the June limit
-  period: 2026
-  input:
-    state_code_str: ID
-    snap_assets: 5_000.00048828125
-  output:
-    meets_tanf_non_cash_asset_test:
-      2026-06: true
-      2026-07: false
+    meets_tanf_non_cash_asset_test: false

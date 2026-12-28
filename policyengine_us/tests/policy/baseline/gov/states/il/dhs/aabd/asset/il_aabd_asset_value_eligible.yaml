@@ -34,31 +34,27 @@
   output:
     il_aabd_asset_value_eligible: true
 
-# 1,157.81 + 285.17 + 557.02 = 2,000.00, at the limit.
-# The float32 balances add to a fraction of a cent above 2,000 unless rounded to cents.
-- name: Three accounts that total exactly the resource limit pass
+# 624.28 + (5,875.72 - 4,500.00) = 2,000.00, at the limit. The stored amounts
+# add to a fraction of a cent more unless rounded to cents.
+- name: Cash and a vehicle that total exactly the resource limit pass
   period: 2025-01
   input:
+    bank_account_assets: 624.28
+    household_vehicles_value: 5_875.72
+    household_vehicles_owned: 1
     age: 70
-    is_ssi_aged_blind_disabled: true
-    is_ssi_disabled: true
-    bank_account_assets: 1_157.81
-    stock_assets: 285.17
-    bond_assets: 557.02
     state_code: IL
   output:
     il_aabd_asset_value_eligible: true
 
-# 1,157.81 + 285.17 + 557.03 = 2,000.01, a cent over the limit.
-- name: Three accounts a cent over the resource limit fail
+# 624.28 + (5,875.73 - 4,500.00) = 2,000.01, a cent over the limit.
+- name: Cash and a vehicle a cent over the resource limit fail
   period: 2025-01
   input:
+    bank_account_assets: 624.28
+    household_vehicles_value: 5_875.73
+    household_vehicles_owned: 1
     age: 70
-    is_ssi_aged_blind_disabled: true
-    is_ssi_disabled: true
-    bank_account_assets: 1_157.81
-    stock_assets: 285.17
-    bond_assets: 557.03
     state_code: IL
   output:
     il_aabd_asset_value_eligible: false

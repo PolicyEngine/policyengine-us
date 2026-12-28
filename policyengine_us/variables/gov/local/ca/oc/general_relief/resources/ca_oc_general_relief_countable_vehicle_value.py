@@ -16,20 +16,16 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
         household = spm_unit.household
         gross = round_to_cents(household("household_vehicles_value", period))
         debt = round_to_cents(household("household_vehicles_debt", period))
-        reported_equity = household("household_vehicles_equity", period)
-        equity = max_(
-            0,
-            where(
-                np.isneginf(reported_equity),
-                gross - debt,
-                round_to_cents(reported_equity),
-            ),
-        )
+        reported_equity = round_to_cents(household("household_vehicles_equity", period))
+        # Section 60.4.c tests the net value. Use the equity where somebody
+        # entered it, and the value less the debt otherwise.
+        equity = where(reported_equity > 0, reported_equity, max_(gross - debt, 0))
         exempt_equity = round_to_cents(
             spm_unit("ca_oc_general_relief_exempt_vehicle_equity", period)
         )
-        # Use the aggregate as a proxy for one vehicle when individual
-        # vehicle values are unavailable.
+        # One vehicle worth no more than the limit is excluded, and one worth
+        # more counts in full. Use the aggregate as a proxy for one vehicle
+        # when individual vehicle values are unavailable.
         exempt_equity = where(exempt_equity >= 0, exempt_equity, equity)
         exemption = where(
             exempt_equity <= p.vehicle_exclusion, min_(exempt_equity, equity), 0

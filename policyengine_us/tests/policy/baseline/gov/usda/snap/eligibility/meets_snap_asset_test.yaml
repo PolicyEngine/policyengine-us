@@ -206,25 +206,47 @@
       2026-11: [true, true]
       2026-12: [true, false]
 
-# 7 U.S.C. 2014(g)(1): 2,607.87 + 29.87 + 362.26 = 3,000.00, at the FY2025
-# standard limit. The float32 balances add to 3,000.0002 unless rounded.
-- name: Three accounts that total exactly the standard limit pass
+# 53,000.37 - 50,000.37 = 3,000.00, at the limit. The stored total less the
+# left-out balance is a fraction of a cent more unless rounded to cents.
+- name: The counted balance is exactly the limit beside a large one that is left out
   period: 2025-01
   input:
-    age: 30
-    bank_account_assets: 2_607.87
-    stock_assets: 29.87
-    bond_assets: 362.26
+    people:
+      counted:
+        age: 30
+        bank_account_assets: 3_000.00
+      left_out:
+        age: 30
+        bank_account_assets: 50_000.37
+        is_snap_resource_excluded_person: true
+    spm_units:
+      family:
+        members: [counted, left_out]
+    households:
+      home:
+        members: [counted, left_out]
+        state_code: TX
   output:
     meets_snap_asset_test: true
 
-# 2,607.87 + 29.87 + 362.27 = 3,000.01, a cent over the limit.
-- name: Three accounts a cent over the standard limit fail
+# 53,000.38 - 50,000.37 = 3,000.01, a cent over the limit.
+- name: The counted balance is a cent over the limit beside a large one that is left out
   period: 2025-01
   input:
-    age: 30
-    bank_account_assets: 2_607.87
-    stock_assets: 29.87
-    bond_assets: 362.27
+    people:
+      counted:
+        age: 30
+        bank_account_assets: 3_000.01
+      left_out:
+        age: 30
+        bank_account_assets: 50_000.37
+        is_snap_resource_excluded_person: true
+    spm_units:
+      family:
+        members: [counted, left_out]
+    households:
+      home:
+        members: [counted, left_out]
+        state_code: TX
   output:
     meets_snap_asset_test: false

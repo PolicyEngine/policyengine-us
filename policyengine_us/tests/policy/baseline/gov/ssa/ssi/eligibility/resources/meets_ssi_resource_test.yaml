@@ -638,7 +638,8 @@
 
 # The float32 sum of 575.52 + 570.57 + 353.91 can store 1,500.0001220703125.
 # The two underlying 1,500.00 balances add to the 3,000.00 joint limit.
-- name: Joint claim totals with float32 drift pass at the couple limit
+# 2,119.61 + 880.39 = 3,000.00. The two stored totals add to a fraction of a cent more.
+- name: Joint claim totals that add to exactly the couple limit pass
   period: 2026-01
   input:
     people:
@@ -646,12 +647,12 @@
         age: 40
         is_ssi_aged_blind_disabled: true
         is_tax_unit_head: true
-        ssi_countable_resources: 1_500.0001220703125
+        ssi_countable_resources: 2_119.61
       spouse:
         age: 40
         is_ssi_aged_blind_disabled: true
         is_tax_unit_spouse: true
-        ssi_countable_resources: 1_500.0001220703125
+        ssi_countable_resources: 880.39
     tax_units:
       family:
         members: [claimant, spouse]

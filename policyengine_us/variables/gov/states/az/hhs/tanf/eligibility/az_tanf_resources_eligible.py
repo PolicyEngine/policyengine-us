@@ -79,8 +79,7 @@ class az_tanf_resources_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.az.hhs.tanf.resources
-        # Inputs are stored as float32, so compare whole cents with the limit.
-        resources = round_to_cents(spm_unit("spm_unit_cash_assets", period.this_year))
+        resources = spm_unit("spm_unit_cash_assets", period.this_year)
         return resources <= p.limit
 
     def formula_1997_08_01(spm_unit, period, parameters):

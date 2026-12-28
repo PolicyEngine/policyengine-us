@@ -11,7 +11,7 @@ class wa_tanf_resources_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wa.dshs.tanf
-        # Inputs are stored as float32, so compare whole cents with the limit.
+        # Totals are stored as float32, so compare whole cents with the limit.
         countable_resources = round_to_cents(
             spm_unit("wa_tanf_countable_resources", period)
         )

@@ -34,6 +34,5 @@ class ny_tanf_resources_eligible(Variable):
             p.resource_limit.higher.amount,
             p.resource_limit.lower.amount,
         )
-        # Inputs are stored as float32, so compare whole cents with the limit.
-        resources = round_to_cents(spm_unit("spm_unit_cash_assets", period.this_year))
+        resources = spm_unit("spm_unit_cash_assets", period.this_year)
         return resources <= resource_limit

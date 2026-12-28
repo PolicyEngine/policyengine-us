@@ -96,8 +96,8 @@ class is_optional_senior_or_disabled_asset_eligible(Variable):
             ),
         )
         # Inputs are stored as float32, so compare whole cents with the limit.
-        assets = round_to_cents(
-            _ssi_couple_total(person, period, personal_assets) + deemed_resources
+        assets = np.round(
+            _ssi_couple_total(person, period, personal_assets) + deemed_resources, 2
         )
 
         # Maine excludes savings up to a set amount (22 M.R.S. § 3174-AA(2)).
