@@ -1,0 +1,137 @@
+# Minnesota regular Unemployment Insurance end-to-end cases.
+# Minn. Stat. §§ 268.034, 268.07, and 268.085.
+
+# $3,900 meets the threshold even when all wages are in one quarter.
+# WBA = max(floor($3,900 / 104), $3,900 / 26) = max($37, $150).
+# MBA = min($3,900 / 3, 26 × $150) = $1,300.
+# Claims pay $150 for eight weeks and $100 for the ninth after the waiting week.
+- name: Minnesota claimant paid through the last partial week of the account
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 34
+        mn_ui_base_period_wages: 3_900
+        mn_ui_high_quarter_wages: 3_900
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    people:
+      claimant:
+        mn_ui_monetarily_eligible: true
+        mn_ui_weekly_benefit_amount: 150
+        mn_ui_weekly_payable: 150
+        mn_ui_maximum_benefit_amount: 1_300
+        mn_ui: 1_300
+
+# An October 25 account meets the $4,000 threshold. The base-period result
+# is $104,000 / 104 = $1,000, capped at $983, above the capped $634 high-quarter result.
+# MBA = min(floor($104,000 / 3), 26 × $983) = $25,558.
+# Annual benefit = min(7 × $983, $25,558) = $6,881.
+- name: Minnesota claimant reaches the new October weekly cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 52
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_base_period_wages: 104_000
+        mn_ui_high_quarter_wages: 26_000
+        weeks_unemployed: 8
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    people:
+      claimant:
+        mn_ui_monetarily_eligible: true
+        mn_ui_weekly_benefit_amount: 983
+        mn_ui_weekly_payable: 983
+        mn_ui_maximum_benefit_amount: 25_558
+        mn_ui: 6_881
+
+# $3,999 clears $3,900 for the October 18 account, but falls short of $4,000
+# for the October 25 account. The earlier account's WBA is
+# floor(max($3,999 / 104, $1,000 / 26)) = $38. Weekly payable is
+# floor($38 - 0.50 × $1) = $37 and MBA is min($1,333, 26 × $38) = $988.
+# The earlier account pays min(5 × $37, $988) = $185. The later account pays $0.
+- name: Minnesota household with accounts on opposite sides of the October update
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      early_claimant:
+        age: 32
+        mn_ui_benefit_account_effective_date: 20261018
+        mn_ui_base_period_wages: 3_999
+        mn_ui_high_quarter_wages: 1_000
+        mn_ui_gross_weekly_earnings: 1
+        weeks_unemployed: 6
+      late_claimant:
+        age: 29
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_base_period_wages: 3_999
+        mn_ui_high_quarter_wages: 1_000
+        weeks_unemployed: 6
+    households:
+      household:
+        members: [early_claimant, late_claimant]
+        state_code: MN
+  output:
+    people:
+      early_claimant:
+        mn_ui_monetarily_eligible: true
+        mn_ui_weekly_benefit_amount: 38
+        mn_ui_weekly_payable: 37
+        mn_ui_maximum_benefit_amount: 988
+        mn_ui: 185
+      late_claimant:
+        mn_ui_monetarily_eligible: false
+        mn_ui: 0
+
+# Both accounts have $3,800 of base-period wages and $1,300 in the high
+# quarter. The Oct. 19, 2025 account meets the $3,700 threshold in force
+# from Oct. 27, 2024. Its WBA is floor(max(min($3,800 / 104, $914),
+# min($1,300 / 26, $589))) = floor(max($36.54, $50)) = $50 and its MBA is
+# floor(min($3,800 / 3, 26 × $50)) = floor(min($1,266.67, $1,300)) = $1,266.
+# After the waiting week, 29 × $50 = $1,450 exceeds the MBA, so it pays
+# $1,266. The Oct. 26, 2025 account falls short of $3,900 and pays $0.
+- name: Minnesota household with accounts on either side of the October 2025 wage minimum change
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earlier_account:
+        age: 41
+        mn_ui_benefit_account_effective_date: 20251019
+        mn_ui_base_period_wages: 3_800
+        mn_ui_high_quarter_wages: 1_300
+        weeks_unemployed: 30
+      later_account:
+        age: 38
+        mn_ui_benefit_account_effective_date: 20251026
+        mn_ui_base_period_wages: 3_800
+        mn_ui_high_quarter_wages: 1_300
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [earlier_account, later_account]
+        state_code: MN
+  output:
+    people:
+      earlier_account:
+        mn_ui_monetarily_eligible: true
+        mn_ui_weekly_benefit_amount: 50
+        mn_ui_weekly_payable: 50
+        mn_ui_maximum_benefit_amount: 1_266
+        mn_ui: 1_266
+      later_account:
+        mn_ui_monetarily_eligible: false
+        mn_ui_weekly_benefit_amount: 0
+        mn_ui: 0

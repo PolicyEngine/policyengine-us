@@ -26,8 +26,10 @@ class me_itemized_deductions_pre_phaseout(Variable):
         # Get medical (and dental) expenses.
         medical_expenses = tax_unit("medical_expense_deduction", period)
 
-        # Get real estate (and property) taxes.
-        real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
+        # Get real and personal property taxes, Code section 164(a)(1) and (2).
+        property_taxes = add(
+            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        )
 
         p_limitation = parameters(period).gov.irs.deductions.itemized.limitation
         if p_limitation.obbb.applies:
@@ -51,16 +53,14 @@ class me_itemized_deductions_pre_phaseout(Variable):
             deducted_property_taxes = np.zeros_like(salt)
             salt_mask = salt > 0
             deducted_property_taxes[salt_mask] = (
-                salt_deduction[salt_mask]
-                * real_estate_taxes[salt_mask]
-                / salt[salt_mask]
+                salt_deduction[salt_mask] * property_taxes[salt_mask] / salt[salt_mask]
             )
-            real_estate_taxes = (
-                real_estate_taxes - (1 - allowed_share) * deducted_property_taxes
+            property_taxes = (
+                property_taxes - (1 - allowed_share) * deducted_property_taxes
             )
 
         # Calculate uncapped (potential) itemized deductions.
-        deduction_no_med = deduction - medical_expenses + real_estate_taxes
+        deduction_no_med = deduction - medical_expenses + property_taxes
 
         # Calculate capped itemized deductions.
         capped_deduction_no_med = min_(deduction_no_med, p.cap)

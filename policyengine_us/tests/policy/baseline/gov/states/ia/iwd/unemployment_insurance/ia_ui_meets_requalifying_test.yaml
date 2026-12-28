@@ -1,0 +1,189 @@
+# Iowa Code § 96.4(4)(c) and rule 871-24.23: a claimant paid in the prior
+# benefit year needs insured wages, earned since that year began, of at least
+# 8 x its weekly benefit amount. A high quarter of $4,600 gives a new weekly
+# benefit amount of 4,600 / 23 = 200 with no dependents. The base period is
+# $4,600 in one quarter and $1,200 in the next, earned before the claimant
+# filed for the prior benefit year partway through that second quarter.
+
+- name: Case 1, wages exactly 8 x the prior weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_600
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 8 x 450 = 3,600, the example in Iowa's claimant handbook.
+    ia_ui_meets_requalifying_test: true
+
+- name: Case 2, wages one cent below 8 x the prior weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.99
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 3,599.99 < 8 x 450 = 3,600.
+    ia_ui_meets_requalifying_test: false
+
+- name: Case 3, a new weekly benefit amount below the prior one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 8 x the new 200 = 1,600 would pass; 8 x 450 = 3,600 does not.
+    ia_ui_meets_requalifying_test: false
+
+- name: Case 4, a new weekly benefit amount above the prior one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 8 x 150 = 1,200, below 8 x the new 200 = 1,600.
+    ia_ui_meets_requalifying_test: true
+
+- name: Case 5, a prior benefit year without benefits paid needs no new wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # Rule 871-24.23(1): "The claimant must have been paid benefits on a
+    # previous claim."
+    ia_ui_meets_requalifying_test: true
+
+- name: Case 6, benefits paid in the prior benefit year, with no prior amount entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100_000
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # A paid benefit year has a weekly benefit amount. 8 x 0 = 0 must not pass
+    # every claimant.
+    ia_ui_meets_requalifying_test: false
+
+- name: Case 7, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # The defaults describe a first claim.
+    ia_ui_meets_requalifying_test: true
+
+- name: Case 8, new dependents raise the new weekly benefit amount and not the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+        ia_ui_dependents: 4
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # The new amount with four dependents is 4,600 / 19 = 242.1, so 242, and
+    # 8 x 242 = 1,936 would fail. The test is 8 x the prior 200 = 1,600.
+    ia_ui_weekly_benefit_amount: 242
+    ia_ui_meets_requalifying_test: true
+
+- name: Case 9, claim history entered for 2026 stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: {2026: 4_600}
+        ia_ui_second_high_quarter_wages: {2026: 1_200}
+        ia_ui_base_period_wages: {2026: 5_800}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 450}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_599.99}
+      person2:
+        ia_ui_high_quarter_wages: {2026: 4_600}
+        ia_ui_second_high_quarter_wages: {2026: 1_200}
+        ia_ui_base_period_wages: {2026: 5_800}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 450}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 3_600}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: IA, 2028: IA}
+  output:
+    # Neither amount grows with incomes as other dollar inputs do.
+    # 8 x 450 = 3,600, as in Cases 1 and 2.
+    unemployment_insurance_prior_weekly_benefit_amount: [450, 450]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [3_599.99, 3_600]
+    ia_ui_meets_requalifying_test: [false, true]
+    ia_ui_monetarily_eligible: [false, true]

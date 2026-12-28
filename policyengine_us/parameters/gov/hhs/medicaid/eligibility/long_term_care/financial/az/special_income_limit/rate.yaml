@@ -1,0 +1,11 @@
+description: Arizona ALTCS institutional special income limit as a share of the individual SSI federal benefit rate.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  label: Arizona Medicaid LTSS special income limit rate
+  reference:
+    - title: Arizona Revised Statutes § 36-2934(A)(4)
+      href: https://www.azleg.gov/ars/36/02934.htm
+    - title: Ariz. Admin. Code § R9-28-408(D)
+      href: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-408

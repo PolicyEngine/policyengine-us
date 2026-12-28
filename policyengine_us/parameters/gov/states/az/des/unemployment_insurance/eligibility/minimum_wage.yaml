@@ -1,0 +1,19 @@
+description: Arizona uses this hourly minimum wage to determine the minimum highest-quarter wages under the high-quarter eligibility test for Unemployment Insurance.
+
+values:
+  2026-01-01: 15.15
+  2027-01-01: 15.65
+
+metadata:
+  unit: currency-USD
+  period: hour
+  label: Arizona UI hourly minimum wage for monetary eligibility
+  reference:
+    - title: A.R.S. § 23-771(A)(6)(a)
+      href: https://www.azleg.gov/ars/23/00771.htm
+    - title: A.R.S. § 23-363(B)
+      href: https://www.azleg.gov/ars/23/00363.htm
+    - title: Arizona DES Information Bulletin 25-020, 2026 Minimum Wage
+      href: https://des.az.gov/sites/default/files/media/IB-25-020-Increase-in-Arizonas-Minimum-Wage-for-2026.pdf#page=1
+    - title: Arizona DES Information Bulletin 26-017, 2027 Minimum Wage
+      href: https://des.az.gov/sites/default/files/dl/IB-26-017-Increase-in-Arizonas-Minimum-Wage-for-2027.pdf#page=1

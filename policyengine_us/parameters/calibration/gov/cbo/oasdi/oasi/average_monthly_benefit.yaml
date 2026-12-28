@@ -1,0 +1,143 @@
+description: CBO's February 2026 baseline projection of the average monthly Old-Age and Survivors Insurance benefit on December 31 by beneficiary type; the value keyed YYYY-01-01 is the average on December 31 of year YYYY.
+# Source capture: cbo.gov returns 403 to scripts, so values were read from the
+# Internet Archive capture of the same PDF, retrieved 2026-12-07:
+# https://web.archive.org/web/20260213232255/https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf
+# sha256 f68bd503646b6199c6c3c284843b4879e8dc1d3e9bbf9b233a8fd96d6a5001f8
+metadata:
+  propagate_metadata_to_children: true
+  # Counts and averages, not national totals: never an uprating path, and
+  # never divided by population (see README.md).
+  national_total: false
+  unit: currency-USD
+  period: month
+  reference:
+    - title: CBO, Social Security Old-Age and Survivors Insurance, February 2026 baseline projections
+      href: https://www.cbo.gov/system/files/2026-02/51308-2026-02-socialsecurity.pdf#page=3
+retired_workers:
+  metadata:
+    label: Average monthly OASI benefit, retired workers
+  values:
+    2025-01-01: 2_072
+    2026-01-01: 2_161
+    2027-01-01: 2_238
+    2028-01-01: 2_313
+    2029-01-01: 2_392
+    2030-01-01: 2_475
+    2031-01-01: 2_563
+    2032-01-01: 2_652
+    2033-01-01: 2_745
+    2034-01-01: 2_842
+    2035-01-01: 2_943
+    2036-01-01: 3_047
+retired_worker_spouses:
+  metadata:
+    label: Average monthly OASI benefit, wives and husbands of retired workers
+  values:
+    2025-01-01: 967
+    2026-01-01: 1_005
+    2027-01-01: 1_037
+    2028-01-01: 1_068
+    2029-01-01: 1_101
+    2030-01-01: 1_135
+    2031-01-01: 1_171
+    2032-01-01: 1_207
+    2033-01-01: 1_244
+    2034-01-01: 1_283
+    2035-01-01: 1_323
+    2036-01-01: 1_364
+retired_worker_children:
+  metadata:
+    label: Average monthly OASI benefit, children of retired workers
+  values:
+    2025-01-01: 953
+    2026-01-01: 989
+    2027-01-01: 1_019
+    2028-01-01: 1_048
+    2029-01-01: 1_078
+    2030-01-01: 1_111
+    2031-01-01: 1_145
+    2032-01-01: 1_179
+    2033-01-01: 1_215
+    2034-01-01: 1_253
+    2035-01-01: 1_291
+    2036-01-01: 1_330
+survivor_children:
+  metadata:
+    label: Average monthly OASI benefit, children of deceased workers
+  values:
+    2025-01-01: 1_174
+    2026-01-01: 1_216
+    2027-01-01: 1_250
+    2028-01-01: 1_282
+    2029-01-01: 1_316
+    2030-01-01: 1_351
+    2031-01-01: 1_387
+    2032-01-01: 1_423
+    2033-01-01: 1_460
+    2034-01-01: 1_497
+    2035-01-01: 1_535
+    2036-01-01: 1_574
+survivor_mothers_and_fathers:
+  metadata:
+    label: Average monthly OASI benefit, mothers and fathers of surviving children
+  values:
+    2025-01-01: 1_375
+    2026-01-01: 1_429
+    2027-01-01: 1_474
+    2028-01-01: 1_518
+    2029-01-01: 1_565
+    2030-01-01: 1_615
+    2031-01-01: 1_665
+    2032-01-01: 1_715
+    2033-01-01: 1_766
+    2034-01-01: 1_820
+    2035-01-01: 1_874
+    2036-01-01: 1_930
+aged_widows_and_widowers:
+  metadata:
+    label: Average monthly OASI benefit, aged widows and widowers
+  values:
+    2025-01-01: 1_920
+    2026-01-01: 1_995
+    2027-01-01: 2_058
+    2028-01-01: 2_120
+    2029-01-01: 2_184
+    2030-01-01: 2_252
+    2031-01-01: 2_322
+    2032-01-01: 2_393
+    2033-01-01: 2_467
+    2034-01-01: 2_544
+    2035-01-01: 2_623
+    2036-01-01: 2_704
+disabled_widows_and_widowers:
+  metadata:
+    label: Average monthly OASI benefit, disabled widows and widowers
+  values:
+    2025-01-01: 984
+    2026-01-01: 1_019
+    2027-01-01: 1_046
+    2028-01-01: 1_074
+    2029-01-01: 1_102
+    2030-01-01: 1_131
+    2031-01-01: 1_160
+    2032-01-01: 1_190
+    2033-01-01: 1_220
+    2034-01-01: 1_251
+    2035-01-01: 1_283
+    2036-01-01: 1_315
+survivor_parents:
+  metadata:
+    label: Average monthly OASI benefit, parents of deceased workers
+  values:
+    2025-01-01: 1_730
+    2026-01-01: 1_808
+    2027-01-01: 1_875
+    2028-01-01: 1_941
+    2029-01-01: 2_009
+    2030-01-01: 2_080
+    2031-01-01: 2_154
+    2032-01-01: 2_229
+    2033-01-01: 2_307
+    2034-01-01: 2_386
+    2035-01-01: 2_468
+    2036-01-01: 2_553
