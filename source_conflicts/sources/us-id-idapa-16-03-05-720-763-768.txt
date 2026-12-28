@@ -1,0 +1,207 @@
+Source: https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160305.pdf#page=47
+Extracted: pdftotext from official Idaho Administrative Code PDF pages 46-58 on 2026-12-03
+
+720.
+LONG-TERM CARE RESIDENT AND MEDICAID.
+A resident of a long-term care facility must meet the AABD eligibility criteria to be eligible for Medicaid. A longterm care facility is a nursing facility or an ICF/IID. The need for long-term care is determined using IDAPA
+16.03.26, “Medicaid Plan Benefits.”
+(7-1-24)
+01.
+Resources of Resident. The resident’s resource limit is two thousand dollars ($2,000). Resources
+of a married person in long-term care are computed using Federal Spousal Impoverishment rules. Under the SSI
+method, spouses can use the three thousand dollar ($3,000) couple resource limit if more advantageous. The couple
+must have lived in the nursing home, in the same room, for six (6) months.
+(7-1-24)
+02.
+Medicaid Income Limit of Long-Term Care Resident Thirty Days or More. The monthly
+income limit for a long-term care facility resident is three (3) times the federal SSI benefit for a single person. To
+qualify for this income limit, the participant must be, or be likely to remain, in long-term care at least thirty (30)
+consecutive days.
+(7-1-24)
+03.
+Medicaid Income Limit of Long-Term Care Resident Less Than Thirty Days. The monthly
+income limit, for the resident of a long-term care facility for less than thirty (30) consecutive days, is the AABD
+income limit for the participant’s living situation before long-term care. Living situations before long-term care do
+not include hospital stays.
+(7-1-24)
+04.
+Income Not Counted. The income listed in Subsections 720.04.a. through 720.04.e. of this rule is
+not counted to compute Medicaid eligibility for a long-term care facility resident. This income is counted in
+determining participation in the cost of long-term care.
+(7-1-24)
+a.
+
+Income excluded or disregarded in determining eligibility for AABD cash is not counted. (7-1-24)
+
+b.
+
+The September 1972 RSDI increase is not counted.
+
+(7-1-24)
+
+c.
+Any VA Aid and Attendance allowance, including any increment that is the result of a VA Unusual
+Medical Expense allowance, is not counted. These allowances are not counted for patient liability, unless the veteran
+lives in a state-operated veterans' home.
+(7-1-24)
+d.
+RSDI benefit increases from cost-of-living adjustments (COLA) after April 1977 are not counted if
+they made the participant lose SSI or AABD cash. The COLA increases after SSI or AABD cash stopped are not
+counted.
+(7-1-24)
+Section 708
+
+Page 47
+
+
+IDAHO ADMINISTRATIVE CODE
+Department of Health and Welfare
+
+IDAPA 16.03.05 – Eligibility for Aid to
+the Aged, Blind, & Disabled (AABD)
+
+e.
+Income paid into an income trust exempt from counting for Medicaid eligibility under Subsection
+872.02 of these rules is used for patient liability. Income paid to the trust and not used for patient liability is subject to
+the asset transfer penalty.
+(7-1-24)
+05.
+Medicaid Participant Residing in a Skilled Nursing Facility. When a Medicaid participant who
+is a resident of a skilled nursing facility and meets that level of care as evidenced by the PAARR defined in IDAPA
+16.03.26, “Medicaid Plan Benefits,” the resident is determined to be disabled for the duration of their residency in the
+skilled nursing facility.
+(7-1-24)
+
+
+---
+
+=== IDAPA 16.03.05.735.03 (Continuous Period of Long-Term Care, p. 53) ===
+735.
+FEDERAL SPOUSAL IMPOVERISHMENT (FSI) METHOD OF COUNTING INCOME AND
+RESOURCES OF A COUPLE.
+...
+03.
+Continuous Period of Long-Term Care. A period of residence either in a medical institution with
+nursing facility services, or at home with HCBS. A continuous period of long-term care is also a combination of
+institution and personal care services likely to last at least thirty (30) consecutive days. Absence from the institution,
+or a lapse in HCBS eligibility of thirty (30) consecutive days breaks continuity. The thirty (30) consecutive days of
+long-term care must not begin on a day the participant is hospitalized. If the participant is hospitalized after the first
+day of the thirty (30) consecutive days, the hospital stay does not interrupt the thirty (30) consecutive days. (7-1-24)
+
+
+---
+
+763.
+COMMUNITY PROPERTY (CP) METHOD OF COUNTING INCOME AND RESOURCES OF A
+COUPLE.
+A married participant in long-term care, whose spouse is not in the community, can use the CP method. A married
+participant using the FSI method, but not income-eligible using FSI, may choose the CP method for income
+eligibility. The CP method must not be used for the FSI participant’s resource eligibility or patient liability. (7-1-24)
+764.
+CP METHOD.
+The CP method gives each spouse an equal one-half (1/2) share of the couple’s community income and resources.
+Each spouse also has their own separate income and resources. Whether the spouses live together or, if not living
+together, the length of time they have lived apart, does not change the way income and resources are counted. A
+spouse’s property includes income, personal property, and real property. The income and resources of a married
+couple acquired during the marriage are presumed to be community property of the couple. The couple can give
+evidence to rebut the presumption that property acquired during the marriage is community property.
+(7-1-24)
+765.
+TRANSFER OF RIGHTS TO FUTURE INCOME NOT VALID.
+An agreement between spouses, transferring or assigning rights to future income from one (1) spouse to the other, is
+not valid for eligibility for Medicaid.
+(7-1-24)
+766.
+CP METHOD NEED STANDARD.
+The participant is budgeted as a single person if their spouse is not a Medicaid applicant, is not living with them, or
+was not living with them on the first day of the month. The participant and spouse are budgeted as a couple if they
+both apply and live together, or if they were living together on the first day of the month.
+(7-1-24)
+767.
+CP METHOD RESOURCE LIMIT.
+The participant’s resource limit is two thousand dollars ($2,000) if their spouse is not a Medicaid applicant, is not
+living with them, or was not living with them on the first day of the month. The participant and spouse have a
+resource limit of three thousand dollars ($3,000) if they both apply and live together, or if they were living together
+on the first day of the month.
+(7-1-24)
+768.
+CP METHOD INCOME DISREGARDS.
+The participant gets the twenty dollar ($20) standard disregard if their spouse is not a Medicaid applicant, is not living
+with them, or was not living with them on the first day of the month. If the participant has earned income, they get the
+sixty-five dollar plus one-half ($65 + 1/2) of the remainder earned income disregard. The participant and spouse get
+the standard disregard on their combined unearned income if they both apply, and live together, or if they were living
+together on the first day of the month. If either spouse has earned income, they get the earned income disregard from
+their combined earned income.
+(7-1-24)
+
+=== IDAPA 16.03.05.872 (Exempt Trusts — Income Trust / Miller Trust) ===
+872. EXEMPT TRUSTS.
+A trust, created or funded on or after A ugu st 11, 1993, is exempt from trust treatment and not subject to the asset
+transfer penalty if it meets a condition below. (7-1-24)
+01. Trust for Disabled Person . To be exempt, a trust for a disabled person must meet all the
+conditions below. (7-1-24)
+a. The trust contains the assets of a person under age sixty-five (65). (7-1-24)
+b. The person is blind or totally disabled under the Social Security and SSI rules in 20 CFR Part 416.
+(7-1-24)
+c. The trust is established for the person’s benefit by their parent, grandparent, legal guardian, or a
+court. (7-1-24)
+d. The trust is irrevocable. (7-1-24)
+e. The trust is exempt until the person reaches age sixty-five (65). After the person reaches age sixty-
+five (65), additions or augmentations are not exempt from trust treatment. (7-1-24)
+f. Upon the person’s death, the amount not distributed by the trust must first be paid to the State of
+Idaho, up to the amount Medicaid has paid on the person’s behalf. (7-1-24)
+02. Income Trust . To be exempt, an income trust must meet all the conditions below. (7-1-24)
+a. The trust is established for the sole benefit of a person who would be eligible for Medicaid in long-
+term care, or eligible for HCBS except for excess income. (7-1-24)
+b. Any income, placed directly into an income trust in the same  calendar month in which received by
+the recipient, is not considered income to the individual for determining long-term care Medicaid eligibility. Money
+paid into the trust is income for patient liability or participant participation. (7-1-24)
+c. The trust is irrevocable. The trust document may include a clause allowing the trust to be revoked if
+the participant leaves the nursing facil ity or HCBS for a reason other than death, and is no longer eligible for
+Medicaid because of excess income, if Medicaid is reimburs ed up to the amount Medicaid has paid on the person's
+behalf. (7-1-24)
+d. Income transferred to the trust must be used to pa y patient liability or participant participation. If
+income is not used to pay allowable expenses, it is subject to the asset transfer penalty, unless one (1) of the following
+exceptions applies. (7-1-24)
+i. Benefit of the spouse in Subsection 841.05 of these rules; (7-1-24)
+ii. Transfer from the spouse in Subsec tion 841.06 of these rules; or (7-1-24)
+iii. Undue hardship in Subsection 841.11 of these rules. (7-1-24)
+e. Upon the person’s death, the amount not distributed by the trust must first be paid to the State of
+Idaho, up to the amount Medicaid has paid on the person’s behalf. (7-1-24)
+IDAHO ADMINISTRATIVE CODE IDAPA 16.03.05 – Eligibility for Aid to
+Department of Health and Welfare the Aged, Blind, & Disabled (AABD)
+Section 873 Page 72
+03. Trust Managed by Non-Profit Association for Disabled Person . To be exempt, a trust managed
+by non-profit association for a disabled person must meet all the conditions below. (7-1-24)
+a. The trust is established and managed by a nonprofit association. The nonprofit association must not
+be the participant, their parent, or grandparent. (7-1-24)
+b. The trust contains the assets of a disabled person. The person must be blind or totally disabled
+under Social Security and SSI rules in 20 CFR Part 416. (7-1-24)
+c. Accounts in the trust are established only for the benefit of disabled persons. An account can be
+established by the disabled person, their parent, grandparent, lega l guardian, or a court. A separate account must be
+maintained for each beneficiary of the trust. For purposes of investment an d management, the trust may pool the
+funds in the accounts. (7-1-24)
+d. The trust is irrevocable. (7-1-24)
+e. Upon the person’s death, the amount not distributed by the trust must first be paid to the State of
+Idaho, up to the amount Medicaid has paid on the person’s behalf. (7-1-24)
+
+=== CMS MACPro Implementation Guide: Individuals in Institutions Eligible under a Special Income Level, p. 2 (https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-individuals-in-institutions-eligible-under-a-special-income-level.pdf#page=2) ===
+Institutionalization
+To qualify for the special income level group, an individual must be continuously
+institutionalized for 30 days. It is not necessary that the individual be in the same institution for
+the consecutive 30 day period. For example, an individual who is in a hospital for seven
+consecutive days and then transferred to a skilled nursing facility for the next 23 days would
+meet the 30 day requirement. However, if the same individual left the hospital and returned
+home for two days before moving to the skilled nursing facility, the 30 day clock would start
+over on the first day in the skilled nursing facility.
+
+=== IDAPA 16.03.05.401.04 (Computing Self-Employment Income — 7.65% Deduction, PDF p. 34, https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160305.pdf#page=34) ===
+401. COMPUTING SELF-EMPLOYMENT INCOME.
+Countable self-employment income is the difference between the gross receipts and the allowable costs of producing
+the income, if the amount is expected to continue. Self-employment income is computed using one (1) of the methods
+listed in Subsections 401.01 through 401.03 of this rule. Subsection 401.04 of this rule can be used as an income
+deduction, if applicable. (7-1-24)
+04. Net Self-Employment Income Seven and Sixty-Five Hundredths Percent Deduction. If net
+self-employment income is over four hundred dollars ($400) per year, seven and sixty-five hundredths percent
+(7.65%) is deducted. This deduction compensates for Social Security taxes paid. If self-employment Social Security
+tax is not paid, this deduction is not allowed. (7-1-24)

@@ -15,6 +15,10 @@ metadata:
       href: https://rules.sos.ri.gov/Regulations/part/218-20-00-4?reg_id=13099
     - title: RI DHS CCAP Licensed Center Child Care Weekly Rates, Effective July 1, 2025
       href: https://dhs.ri.gov/media/9356/download?language=en
+    - title: 2026 Rhode Island Public Laws Chapter 84, Article 10, Section 7 (R.I. Gen. Laws 40-6.2-1.1(m))
+      href: https://webserver.rilegislature.gov/PublicLaws/law26/law26084-10.htm
+    - title: RI DHS CCAP Licensed Center Child Care Weekly Rates, Effective July 1, 2026
+      href: https://dhs.ri.gov/media/11741/download?language=en#page=1
 
 FULL_TIME:
   STAR_1:
@@ -23,6 +27,7 @@ FULL_TIME:
       2024-07-01: 278
     INFANT:
       2025-07-01: 334
+      2026-07-01: 351
     TODDLER:
       2025-07-01: 278
     PRESCHOOL:
@@ -39,6 +44,7 @@ FULL_TIME:
       2024-07-01: 284
     INFANT:
       2025-07-01: 341
+      2026-07-01: 358
     TODDLER:
       2025-07-01: 284
     PRESCHOOL:
@@ -55,6 +61,7 @@ FULL_TIME:
       2024-07-01: 296
     INFANT:
       2025-07-01: 355
+      2026-07-01: 373
     TODDLER:
       2025-07-01: 296
     PRESCHOOL:
@@ -71,6 +78,7 @@ FULL_TIME:
       2024-07-01: 303
     INFANT:
       2025-07-01: 364
+      2026-07-01: 382
     TODDLER:
       2025-07-01: 303
     PRESCHOOL:
@@ -87,6 +95,7 @@ FULL_TIME:
       2024-07-01: 315
     INFANT:
       2025-07-01: 378
+      2026-07-01: 397
     TODDLER:
       2025-07-01: 315
     PRESCHOOL:
@@ -105,6 +114,7 @@ THREE_QUARTER_TIME:
       2024-07-01: 208.5
     INFANT:
       2025-07-01: 250.5
+      2026-07-01: 263.25
     TODDLER:
       2025-07-01: 208.5
     PRESCHOOL:
@@ -121,6 +131,7 @@ THREE_QUARTER_TIME:
       2024-07-01: 213
     INFANT:
       2025-07-01: 255.75
+      2026-07-01: 268.5
     TODDLER:
       2025-07-01: 213
     PRESCHOOL:
@@ -137,6 +148,7 @@ THREE_QUARTER_TIME:
       2024-07-01: 222
     INFANT:
       2025-07-01: 266.25
+      2026-07-01: 279.75
     TODDLER:
       2025-07-01: 222
     PRESCHOOL:
@@ -153,6 +165,7 @@ THREE_QUARTER_TIME:
       2024-07-01: 227.25
     INFANT:
       2025-07-01: 273
+      2026-07-01: 286.5
     TODDLER:
       2025-07-01: 227.25
     PRESCHOOL:
@@ -169,6 +182,7 @@ THREE_QUARTER_TIME:
       2024-07-01: 236.25
     INFANT:
       2025-07-01: 283.5
+      2026-07-01: 297.75
     TODDLER:
       2025-07-01: 236.25
     PRESCHOOL:
@@ -187,6 +201,7 @@ HALF_TIME:
       2024-07-01: 139
     INFANT:
       2025-07-01: 167
+      2026-07-01: 175.5
     TODDLER:
       2025-07-01: 139
     PRESCHOOL:
@@ -203,6 +218,7 @@ HALF_TIME:
       2024-07-01: 142
     INFANT:
       2025-07-01: 170.5
+      2026-07-01: 179
     TODDLER:
       2025-07-01: 142
     PRESCHOOL:
@@ -219,6 +235,7 @@ HALF_TIME:
       2024-07-01: 148
     INFANT:
       2025-07-01: 177.5
+      2026-07-01: 186.5
     TODDLER:
       2025-07-01: 148
     PRESCHOOL:
@@ -235,6 +252,7 @@ HALF_TIME:
       2024-07-01: 151.5
     INFANT:
       2025-07-01: 182
+      2026-07-01: 191
     TODDLER:
       2025-07-01: 151.5
     PRESCHOOL:
@@ -251,6 +269,7 @@ HALF_TIME:
       2024-07-01: 157.5
     INFANT:
       2025-07-01: 189
+      2026-07-01: 198.5
     TODDLER:
       2025-07-01: 157.5
     PRESCHOOL:
@@ -269,6 +288,7 @@ QUARTER_TIME:
       2024-07-01: 69.5
     INFANT:
       2025-07-01: 83.5
+      2026-07-01: 87.75
     TODDLER:
       2025-07-01: 69.5
     PRESCHOOL:
@@ -285,6 +305,7 @@ QUARTER_TIME:
       2024-07-01: 71
     INFANT:
       2025-07-01: 85.25
+      2026-07-01: 89.5
     TODDLER:
       2025-07-01: 71
     PRESCHOOL:
@@ -301,6 +322,7 @@ QUARTER_TIME:
       2024-07-01: 74
     INFANT:
       2025-07-01: 88.75
+      2026-07-01: 93.25
     TODDLER:
       2025-07-01: 74
     PRESCHOOL:
@@ -317,6 +339,7 @@ QUARTER_TIME:
       2024-07-01: 75.75
     INFANT:
       2025-07-01: 91
+      2026-07-01: 95.5
     TODDLER:
       2025-07-01: 75.75
     PRESCHOOL:
@@ -333,6 +356,7 @@ QUARTER_TIME:
       2024-07-01: 78.75
     INFANT:
       2025-07-01: 94.5
+      2026-07-01: 99.25
     TODDLER:
       2025-07-01: 78.75
     PRESCHOOL:

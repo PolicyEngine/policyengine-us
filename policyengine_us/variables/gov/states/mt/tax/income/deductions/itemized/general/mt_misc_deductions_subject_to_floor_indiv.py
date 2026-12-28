@@ -21,6 +21,7 @@ class mt_misc_deductions_subject_to_floor_indiv(Variable):
                 "mt_misc_claim_of_right_repayment",
                 "unreimbursed_business_employee_expenses",
                 "tax_preparation_fees",
+                "other_limited_miscellaneous_deductions",
             ],
         )
         agi = person("mt_agi_indiv", period)

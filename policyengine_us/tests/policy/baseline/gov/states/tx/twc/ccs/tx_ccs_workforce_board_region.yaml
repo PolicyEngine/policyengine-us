@@ -46,6 +46,22 @@
   output:
     tx_ccs_workforce_board_region: ALAMO
 
+- name: Alamo - McMullen County
+  period: 2024
+  input:
+    county: MCMULLEN_COUNTY_TX
+    state_code: TX
+  output:
+    tx_ccs_workforce_board_region: ALAMO
+
+- name: Coastal Bend - Nueces County
+  period: 2024
+  input:
+    county: NUECES_COUNTY_TX
+    state_code: TX
+  output:
+    tx_ccs_workforce_board_region: COASTAL_BEND
+
 - name: Panhandle - Potter County (Amarillo)
   period: 2024
   input:

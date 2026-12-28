@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 class filer_loss_limited_net_capital_gains_person(Variable):
@@ -21,7 +24,7 @@ class filer_loss_limited_net_capital_gains_person(Variable):
     def formula(person, period, parameters):
         head_or_spouse = ~person("is_tax_unit_dependent", period)
         own_gains = head_or_spouse * (
-            person("capital_gains", period)
+            person_schedule_d_gains(person, period)
             + max_(0, person("non_sch_d_capital_gains", period))
         )
         tax_unit = person.tax_unit

@@ -1,5 +1,7 @@
 """Combined response measurements must work from a cold cache in either order."""
 
+from contextlib import contextmanager
+
 import numpy as np
 import pytest
 from policyengine_core.periods import period as make_period
@@ -91,10 +93,14 @@ def test_combined_measurements_keep_inputs_set_on_baseline_and_reform(monkeypatc
         for current in (simulation, simulation.baseline)
     ]
     observed = {}
-    create_branch = marginal_rate_helpers.create_perturbed_branch
+    open_raised_branch = marginal_rate_helpers.perturbed_branch
 
+    @contextmanager
     def observe_raised_branch(parent, period, branch_name, increments):
-        branch = create_branch(parent, period, branch_name, increments)
+        with open_raised_branch(parent, period, branch_name, increments) as branch:
+            yield observe(branch, parent, branch_name, increments)
+
+    def observe(branch, parent, branch_name, increments):
         assert branch.parent_branch is parent
         assert branch.branch_name == branch_name
         np.testing.assert_array_equal(
@@ -112,14 +118,14 @@ def test_combined_measurements_keep_inputs_set_on_baseline_and_reform(monkeypatc
     # Earnings imports the helper module; Core dynamically loads the capital
     # gains formula, whose helper binding lives in its actual globals.
     monkeypatch.setattr(
-        marginal_rate_helpers, "create_perturbed_branch", observe_raised_branch
+        marginal_rate_helpers, "perturbed_branch", observe_raised_branch
     )
     for current in (simulation, simulation.baseline):
         formula = current.tax_benefit_system.variables[
             "marginal_tax_rate_on_capital_gains"
         ].get_formula(make_period(YEAR))
         monkeypatch.setitem(
-            formula.__globals__, "create_perturbed_branch", observe_raised_branch
+            formula.__globals__, "perturbed_branch", observe_raised_branch
         )
     measurements = get_behavioral_response_measurements(
         simulation.person, make_period(YEAR)

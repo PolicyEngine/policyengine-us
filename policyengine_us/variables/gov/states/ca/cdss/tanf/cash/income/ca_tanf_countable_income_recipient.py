@@ -1,4 +1,28 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
+    is_set_directly,
+)
+
+
+def yearly_income(spm_unit, period, sources, total, *parts):
+    """The assistance unit's income for the year, to the cent.
+
+    One cent can decide a whole dollar of the grant, and adding in single
+    precision can lose it. So each member's amounts are rounded to the cent and
+    added in double precision. ``total`` is the variable that holds the family's
+    total, and ``parts`` are the variables that it adds. If someone entered one of
+    them, or a reform changed one, the total counts as it is.
+    """
+    if any(is_set_directly(spm_unit, period, name) for name in (total, *parts)):
+        return np.round(spm_unit(total, period).astype(float), 2)
+    person = spm_unit.members
+    # Per MPP 44-133.21, the income of an SSI/SSP recipient, who is excluded
+    # from the AU (MPP 82-832.1(d)), is not counted.
+    is_member = person("ca_tanf_is_assistance_unit_member", period)
+    amounts = sum(
+        np.round(add(person, period, [source]).astype(float), 2) for source in sources
+    )
+    return np.round(spm_unit.sum(amounts * is_member), 2)
 
 
 class ca_tanf_countable_income_recipient(Variable):
@@ -11,20 +35,28 @@ class ca_tanf_countable_income_recipient(Variable):
     reference = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/calworks/income/earned-income-disregards.html"
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ca.cdss.tanf.cash.income.disregards.recipient
-        earned = spm_unit("ca_tanf_earned_income", period) / MONTHS_IN_YEAR
-        db_unearned = (spm_unit("ca_tanf_db_unearned_income", period)) / MONTHS_IN_YEAR
-        other_unearned = (
-            spm_unit("ca_tanf_other_unearned_income", period)
-        ) / MONTHS_IN_YEAR
-
-        # Flat exclusion only applies to disability-based unearned income and earned income.
-        countable_db_unearned = max_(db_unearned - p.flat, 0)
-        remaining_flat_exclusion = max_(p.flat - db_unearned, 0)
-        countable_earned = max_(earned - remaining_flat_exclusion, 0) * (
-            1 - p.percentage
+        p = parameters(period).gov.states.ca.cdss.tanf.cash.income
+        earned = yearly_income(
+            spm_unit,
+            period,
+            p.sources.earned,
+            "ca_tanf_earned_income",
+            "ca_tanf_earned_income_person",
+        )
+        db_unearned = yearly_income(
+            spm_unit, period, p.sources.db_unearned, "ca_tanf_db_unearned_income"
+        )
+        other_unearned = yearly_income(
+            spm_unit, period, p.sources.other_unearned, "ca_tanf_other_unearned_income"
         )
 
-        return (
-            countable_earned + countable_db_unearned + other_unearned
-        ) * MONTHS_IN_YEAR
+        # Flat exclusion only applies to disability-based unearned income and earned income.
+        disregards = p.disregards.recipient
+        flat = disregards.flat * MONTHS_IN_YEAR
+        countable_db_unearned = max_(db_unearned - flat, 0)
+        remaining_flat_exclusion = max_(flat - db_unearned, 0)
+        countable_earned = max_(earned - remaining_flat_exclusion, 0) * (
+            1 - disregards.percentage
+        )
+
+        return countable_earned + countable_db_unearned + other_unearned

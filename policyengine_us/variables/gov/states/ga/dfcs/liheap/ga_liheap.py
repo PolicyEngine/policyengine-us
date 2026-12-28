@@ -13,5 +13,6 @@ class ga_liheap(Variable):
         "https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=4",
     )
     # The ordinary grant is a fixed schedule amount with no bill cap. Unpriced
-    # fuels and the matrix's size-above-16 approximation remain unverified.
+    # fuels (coal, solar, other) and the matrix's size-above-16 approximation
+    # remain unverified; kerosene takes the step 2 oil amount.
     adds = ["ga_liheap_matrix_amount"]

@@ -1,48 +1,51 @@
-# Tests for Utah UI maximum benefit amount.
-# Formula (§ 35A-4-401(4)(a)): MBA = WBA * duration_weeks.
+# Utah Code § 35A-4-401(4)(a): maximum benefit amount (MBA) = WBA x potential
+# duration.
 
-- name: Case 1, standard MBA equals WBA times duration weeks.
-  period: 2025
-  absolute_error_margin: 0.01
+- name: Maximum benefit is WBA times potential duration
+  period: 2026
   input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 25_000
-        ut_ui_high_quarter_wages: 10_400
-        ut_ui_quarters_with_wages: 4
-    households:
-      household:
-        members: [person1]
-        state_code: UT
+    state_code: UT
+    ut_ui_high_quarter_wages: 5_200
+    ut_ui_base_period_wages: 12_000
+    ut_ui_quarters_with_wages: 3
   output:
-    people:
-      person1:
-        # WBA = $395; duration = 17 weeks (see ut_ui_duration_weeks Case 3).
-        # MBA = $395 * 17 = $6,715.
-        ut_ui_weekly_benefit_amount: 395
-        ut_ui_duration_weeks: 17
-        ut_ui_maximum_benefit_amount: 6_715
+    # BPW $12,000 <= 3 x HQW $5,200 = $15,600. WBA = 200 - 5 = 195;
+    # duration = floor(3,240 / 195) = 16; MBA = 3,120.
+    ut_ui_maximum_benefit_amount: 3_120
 
-- name: Case 2, MBA equals zero when WBA equals zero.
-  period: 2025
-  absolute_error_margin: 0.01
+- name: Largest maximum benefit matches the 2026 benefit schedule
+  period: 2026
   input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 5_000
-        ut_ui_high_quarter_wages: 2_000
-        ut_ui_quarters_with_wages: 4
-    households:
-      household:
-        members: [person1]
-        state_code: UT
+    state_code: UT
+    ut_ui_high_quarter_wages: 30_000
+    ut_ui_base_period_wages: 80_000
+    ut_ui_quarters_with_wages: 4
   output:
-    people:
-      person1:
-        # Not monetarily eligible -> WBA = 0 -> duration = 0.
-        # MBA = 0 * 0 = $0.
-        ut_ui_weekly_benefit_amount: 0
-        ut_ui_duration_weeks: 0
-        ut_ui_maximum_benefit_amount: 0
+    # WBA = min(floor(30,000 / 26) - 5 = 1,148, 806) = 806;
+    # floor(.27 x 80,000) = 21,600 / 806 = 26.8 -> 26; MBA = 806 x 26 = 20,956,
+    # the schedule's "Maximum benefit amount (MBA) $20,956" (form 04-13-0126, page 1).
+    ut_ui_maximum_benefit_amount: 20_956
+
+- name: Misprinted schedule row example follows the statute
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 20_340
+    ut_ui_base_period_wages: 80_000
+    ut_ui_quarters_with_wages: 4
+  output:
+    # Candidate us-ut:ui-2026-benefit-schedule-misprint. WBA = floor(20,340 / 26)
+    # = 782, - 5 = 777; 21,600 / 777 = 27.8 -> 27, capped at 26;
+    # MBA = 777 x 26 = 20,202 (the schedule's $778 would give 20,228).
+    ut_ui_maximum_benefit_amount: 20_202
+
+- name: Ineligible claimant has no maximum benefit
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 5_200
+    ut_ui_base_period_wages: 12_000
+    ut_ui_quarters_with_wages: 1
+  output:
+    # One quarter with wages fails the two-quarter test.
+    ut_ui_maximum_benefit_amount: 0

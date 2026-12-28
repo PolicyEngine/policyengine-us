@@ -40,17 +40,10 @@ values:
   #   noncontiguous-State criterion (unemployment at least 1.5 times the
   #   national rate; FNS response, October 23, 2025).
   # - FNS approved Alaska's good-faith exemption under 7 U.S.C. 2015(o)(7),
-  #   which per the Alaska Division of Public Assistance "exempts all Alaska
-  #   census areas and boroughs from the ABAWD time-limit criteria, except
-  #   the Municipality of Anchorage". It covers the nine areas marked below.
-  # Limitation: FNS has posted no approval document for Alaska's good-faith
-  # exemption, so the geographic scope rests on the Alaska Division of
-  # Public Assistance FAQ; the nine marked entries follow it (all areas
-  # except Anchorage). FNS Q&A #1
-  # (June 11, 2026, question 17) describes (o)(7) exemptions as applying to
-  # individuals rather than to areas. If FNS terminates the exemption early
-  # (7 U.S.C. 2015(o)(7)(D)(ii)), remove the nine marked entries from that
-  # date.
+  #   which the Alaska Division of Public Assistance FAQ says covers all
+  #   boroughs and census areas except the Municipality of Anchorage through
+  #   2027-10-31. The marked areas qualify through this exemption alone during
+  #   the overlap. From 2026-11-01, it is the basis for all 29 listed areas.
   2025-11-01:
     - ALEUTIANS_EAST_BOROUGH_AK # FIPS 02013; good-faith exemption only
     - ALEUTIANS_WEST_CENSUS_AREA_AK # FIPS 02016; good-faith exemption only
@@ -81,8 +74,7 @@ values:
     - WRANGELL_CITY_AND_BOROUGH_AK # FIPS 02275; good-faith exemption only
     - YAKUTAT_CITY_AND_BOROUGH_AK # FIPS 02282
     - YUKON_KOYUKUK_CENSUS_AREA_AK # FIPS 02290
-  # Both approvals end 2026-10-31.
-  2026-11-01: []
+  2027-11-01: []
 
 metadata:
   unit: list
@@ -99,7 +91,7 @@ metadata:
       href: https://www.fns.usda.gov/sites/default/files/resource-files/ak-abawd-response-fy2026.pdf#page=2
     - title: USDA FNS Alaska ABAWD Waiver Response, October 23, 2025 - area list (continued), implementation date (2025-11-01), and expiration date (2026-10-31)
       href: https://www.fns.usda.gov/sites/default/files/resource-files/ak-abawd-response-fy2026.pdf#page=3
-    - title: Alaska Division of Public Assistance, SNAP - Frequently Asked Questions (Good Faith Exemption waiver, November 1, 2025 through October 31, 2026, all census areas and boroughs except the Municipality of Anchorage)
+    - title: Alaska Division of Public Assistance, SNAP - Frequently Asked Questions (Good Faith Exemption waiver, November 1, 2025 through October 31, 2027, all census areas and boroughs except the Municipality of Anchorage)
       href: https://health.alaska.gov/en/services/division-of-public-assistance-dpa-services/snap-nutrition-assistance/#faqs
     - title: Public Law 119-21, Section 10102(c) - Exemption for noncontiguous States (7 U.S.C. 2015(o)(7)(A) and (B))
       href: https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=12

@@ -13,4 +13,5 @@ class ma_part_a_taxable_income(Variable):
     adds = [
         "ma_part_a_taxable_dividend_income",
         "ma_part_a_taxable_capital_gains_income",
+        "ma_part_a_taxable_collectible_gains",
     ]

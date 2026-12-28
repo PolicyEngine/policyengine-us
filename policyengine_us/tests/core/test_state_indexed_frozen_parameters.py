@@ -4,10 +4,8 @@
 These parameters previously stopped at their last hand-entered year because the
 ``uprating:`` block sat beside ``values:`` (not under ``metadata:``) and was
 silently discarded by the loader (see policyengine-us #8905). The fix adds
-explicit dated entries from each state's official annual release. Several of the
-parameters are not (currently) reachable through a household calculation -- e.g.
-New York's itemized-deduction ``phase_out.start`` is not referenced by any
-formula -- so they are pinned here rather than in a YAML household test.
+explicit dated entries from each state's official annual release. These tests
+pin those dated parameter values directly.
 
 Sources (one per state; see the parameter YAML ``reference`` blocks for the rest):
   * NE -- 2026 Nebraska Estimated Income Tax Rate Schedule (Form 1040N-ES,
@@ -18,7 +16,8 @@ Sources (one per state; see the parameter YAML ``reference`` blocks for the rest
   * RI -- RI Division of Taxation Advisory ADV 2025-22 (Nov. 3, 2025).
   * ND -- 2026 North Dakota Form ND-1ES tax rate schedules (SFN 28709,
     Dec. 2025), page 2.
-  * NY -- Form IT-196-I "Table 1" applicable amounts, tax years 2024 and 2025.
+  * NY -- Form IT-196-I "Table 1" applicable amounts, tax years 2024 and 2025,
+    and former 26 U.S.C. 68(b)(1)(D) for married filing separately (half of adjusted joint).
 """
 
 import pytest
@@ -150,22 +149,21 @@ def test_nd_2026_income_tax_brackets(status, thresholds):
 
 
 # --- New York: 2024 and 2025 itemized-deduction phase-out applicable amount ----
-# NY Tax Law 615 conforms to the pre-TCJA federal 26 U.S.C. 68 applicable amount,
-# which NY continues to inflation-adjust. This parameter is not currently consumed
-# by any formula, so it is pinned here rather than in a household test.
+# NY Tax Law 615 conforms to the pre-TCJA federal 26 U.S.C. 68 applicable amount.
 NY_ITEMIZED_START = {
     "2024-01-01": {
         "SINGLE": 330_200,
         "JOINT": 396_250,
         "SURVIVING_SPOUSE": 396_250,
-        "SEPARATE": 198_100,
+        "SEPARATE": 198_125,
         "HEAD_OF_HOUSEHOLD": 363_250,
     },
     "2025-01-01": {
         "SINGLE": 340_700,
         "JOINT": 408_850,
         "SURVIVING_SPOUSE": 408_850,
-        "SEPARATE": 204_400,
+        # Former IRC § 68(b)(1)(D) takes half of the adjusted joint amount.
+        "SEPARATE": 204_425,
         "HEAD_OF_HOUSEHOLD": 374_800,
     },
 }
@@ -176,3 +174,38 @@ def test_ny_itemized_phase_out_start(date):
     node = _p(date).gov.states.ny.tax.income.deductions.itemized.phase_out.start
     for status, value in NY_ITEMIZED_START[date].items():
         assert node[status] == value, f"{status} @ {date}"
+
+
+def test_ny_itemized_phase_out_cpi_and_projected_uprating():
+    import math
+    from policyengine_us.system import system
+
+    cpi = system.parameters.gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+    assert cpi("2013-01-01") == pytest.approx(228.14941666666667, rel=1e-9)
+    assert cpi("2025-01-01") == pytest.approx(310.955, abs=0.05)
+    assert cpi("2026-01-01") == pytest.approx(319.205, abs=0.05)
+
+    start = (
+        system.parameters.gov.states.ny.tax.income.deductions.itemized.phase_out.start
+    )
+    base_cpi = cpi("2013-01-01")
+    bases = {
+        "SINGLE": 250_000,
+        "JOINT": 300_000,
+        "SURVIVING_SPOUSE": 300_000,
+        "HEAD_OF_HOUSEHOLD": 275_000,
+    }
+    saw_odd_fifty_joint = False
+    for year in range(2027, 2035):
+        date = f"{year}-01-01"
+        ratio = cpi(date) / base_cpi
+        for status, base_amt in bases.items():
+            expected = max(base_amt, math.floor(base_amt * ratio / 50) * 50)
+            assert getattr(start, status)(date) == expected
+        joint = start.JOINT(date)
+        separate = start.SEPARATE(date)
+        assert separate == joint / 2
+        if joint % 100 == 50:
+            saw_odd_fifty_joint = True
+            assert separate % 50 == 25
+    assert saw_odd_fifty_joint

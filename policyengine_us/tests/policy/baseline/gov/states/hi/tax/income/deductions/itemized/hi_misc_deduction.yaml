@@ -133,3 +133,16 @@
   output:
     # 5,500 - 2% * 50,000 = 4,500.
     hi_misc_deduction: 4_500
+
+- name: Case 11, other limited expenses count in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    unreimbursed_business_employee_expenses: 500
+    tax_preparation_fees: 200
+    other_limited_miscellaneous_deductions: 1_300
+    hi_agi: 50_000
+  output:
+    # Worksheet A-6 lines 23 to 29: 500 + 200 + 1,300 - 2% * 50,000.
+    hi_misc_deduction: 1_000

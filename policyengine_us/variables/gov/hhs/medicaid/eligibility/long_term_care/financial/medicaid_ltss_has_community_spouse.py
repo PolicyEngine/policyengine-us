@@ -12,4 +12,4 @@ class medicaid_ltss_has_community_spouse(Variable):
         "for spousal-impoverishment protections. It is not inferred from a "
         "tax, household, or marital unit."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/"

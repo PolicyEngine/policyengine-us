@@ -1,0 +1,39 @@
+- name: Only the child with a known North Carolina county gets a market rate.
+  period: 2024
+  input:
+    state_code: [NC, PA, NC]
+    county: [WAKE_COUNTY_NC, ADAMS_COUNTY_PA, UNKNOWN]
+    age: [2, 2, 2]
+    nc_scca_child_income_eligible: [true, true, true]
+  output:
+    nc_scca_market_rate: [1_343, 0, 0]
+
+- name: Alamance County market rates for all four age groups.
+  period: 2024
+  input:
+    state_code: [NC, NC, NC, NC]
+    county: [ALAMANCE_COUNTY_NC, ALAMANCE_COUNTY_NC, ALAMANCE_COUNTY_NC, ALAMANCE_COUNTY_NC]
+    age: [1, 2, 3, 6]
+    nc_scca_child_eligible: [true, true, true, true]
+  output:
+    nc_scca_market_rate: [956, 942, 844, 323]
+
+- name: Dare County market rates for all four age groups.
+  period: 2024
+  input:
+    state_code: [NC, NC, NC, NC]
+    county: [DARE_COUNTY_NC, DARE_COUNTY_NC, DARE_COUNTY_NC, DARE_COUNTY_NC]
+    age: [1, 2, 3, 6]
+    nc_scca_child_eligible: [true, true, true, true]
+  output:
+    nc_scca_market_rate: [1_045, 1_062, 995, 318]
+
+- name: Wake County market rates for all four age groups.
+  period: 2024
+  input:
+    state_code: [NC, NC, NC, NC]
+    county: [WAKE_COUNTY_NC, WAKE_COUNTY_NC, WAKE_COUNTY_NC, WAKE_COUNTY_NC]
+    age: [1, 2, 3, 6]
+    nc_scca_child_eligible: [true, true, true, true]
+  output:
+    nc_scca_market_rate: [1_525, 1_343, 1_256, 455]

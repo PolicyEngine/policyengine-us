@@ -1,8 +1,7 @@
 # Guards that in_supplemental_homestead_credit flows through the
 # state_property_tax_credits umbrella (taxsim_state_property_tax_credit) from
 # 2026, stacking with the over-65 credit, and is excluded in 2025 by the
-# year-keyed list (the standalone variable has no in_effect gate, so only the
-# list protects earlier years).
+# year-keyed list.
 
 - name: 2026 umbrella stacks the supplemental homestead credit with the over-65 credit
   period: 2026
@@ -53,6 +52,5 @@
         members: [person1]
         state_code: IN
   output:
-    # The credit is only in the 2026 list block, so the umbrella is 0 in 2025
-    # even though the standalone variable would extrapolate a nonzero value.
+    # The credit first appears in the 2026 list block.
     taxsim_state_property_tax_credit: 0

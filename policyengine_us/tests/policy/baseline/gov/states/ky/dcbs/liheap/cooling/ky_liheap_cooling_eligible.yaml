@@ -154,10 +154,10 @@
     # The fact sheet covers utility costs paid "as an undesignated portion of
     # rent", and 921 KAR 4:116 Section 4(3)(a) pays the landlord.
     ky_liheap_cooling_eligible: [true, true]
-    # 628.33 a month is in the 0-75% band. Unsubsidized: 1 + 4 + 6 = 11
-    # points = 184. Subsidized: 1 + 1 + 6 = 8 points = 134;
-    # ceil(134 * 0.3 = 40.2) = 41.
-    ky_liheap_cooling: [184, 41]
+    # Both renters earn 7_540 / 12 = 628.33 a month, in the lowest band.
+    # 1 (size) + 4 (income) + 6 (electric) = 11 points. ceil(11 * 16.66) = 184.
+    # The second renter gets ceil(184 * 0.30) = ceil(55.20) = 56.
+    ky_liheap_cooling: [184, 56]
 
 - name: Case 5, a renter who pays utilities apart from the rent needs an electric bill.
   period: 2026

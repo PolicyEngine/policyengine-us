@@ -146,3 +146,23 @@
     # The 2019 list is backdated to 2015, so no rebate is added.
     # 300 in_eitc + 200 in_unified_elderly_tax_credit = 500
     in_refundable_credits: 500
+
+- name: Lake County residential income tax credit counts as refundable in 2026
+  period: 2026
+  input:
+    state_code: IN
+    in_eitc: 0
+    in_unified_elderly_tax_credit: 0
+    in_lake_county_residential_income_tax_credit: 300
+  output:
+    in_refundable_credits: 300
+
+- name: Lake County residential income tax credit counts as refundable before 2020
+  period: 2019
+  input:
+    state_code: IN
+    in_eitc: 100
+    in_unified_elderly_tax_credit: 0
+    in_lake_county_residential_income_tax_credit: 300
+  output:
+    in_refundable_credits: 400

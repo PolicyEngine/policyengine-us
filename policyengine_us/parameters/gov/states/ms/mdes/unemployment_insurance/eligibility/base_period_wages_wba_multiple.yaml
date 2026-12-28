@@ -1,0 +1,20 @@
+description: Mississippi requires base period wages of at least this multiple of the weekly benefit amount for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # Miss. Code Ann. § 71-5-511(e) applies 40 times the weekly benefit amount
+  # "For benefit years beginning after July 1, 1982".
+  1982-07-02: 40
+
+metadata:
+  unit: /1
+  period: year
+  label: Mississippi UI base period wages multiple of weekly benefit amount
+  reference:
+    - title: Miss. Code Ann. § 71-5-511(e), Mississippi Employment Security Law (MDES compilation)
+      href: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=88
+    - title: MDES Benefit Eligibility Requirements
+      href: https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/
+    - title: MDES Table of Weekly Benefit Amounts and Maximum Amounts, form UI-505.A (R-7/2009)
+      href: https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf#page=1
+    - title: MDES UI Claimant Handbook
+      href: https://mdes.ms.gov/unemployment-claims/benefit-information/ui-claimant-handbook/

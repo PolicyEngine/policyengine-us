@@ -1,14 +1,14 @@
 - name: Income below threshold
   period: 2023
   input:
-    eitc_earned_income: 1_000
+    actc_earned_income: 1_000
   output:
     ctc_phase_in_relevant_earnings: 0
 
 - name: Income above threshold
   period: 2023
   input:
-    eitc_earned_income: 5_000
+    actc_earned_income: 5_000
   output:
     ctc_phase_in_relevant_earnings: 375
 
@@ -57,3 +57,15 @@
     # No SE income, so eitc_earned_income = 20000
     # Phase-in = (20000 - 2500) * 0.15 = 2625
     ctc_phase_in_relevant_earnings: 2625
+
+- name: Supplied EITC earned income carries to the ACTC when no Medicaid waiver pay is excluded
+  period: 2023
+  input:
+    eitc_earned_income: 5_000
+  output:
+    # IRC 24(d)(1)(B)(i) uses earned income "within the meaning of section
+    # 32", so with nothing removed on either worksheet the Schedule 8812
+    # amount equals EITC earned income.
+    actc_earned_income: 5_000
+    # 15% x ($5,000 - $2,500) = $375.
+    ctc_phase_in_relevant_earnings: 375

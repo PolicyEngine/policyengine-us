@@ -1,0 +1,7 @@
+Source: https://www.tax.ny.gov/pdf/2025/inc/it196i_2025.pdf#page=18
+Extracted from the Line 40 instructions on PDF page 18. Line wraps normalized.
+
+• $408,850 if married filing jointly or qualifying surviving spouse;
+• $374,800 if head of household;
+• $340,700 if single; or
+• $204,400 if married filing separately.

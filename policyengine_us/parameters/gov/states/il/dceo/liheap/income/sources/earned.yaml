@@ -1,0 +1,25 @@
+description: Illinois counts these earned income sources under the Low Income Home Energy Assistance Program.
+# 47 Ill. Adm. Code 100.30 defines household income as "Gross income received
+# by all members of the household", so wages count before deductions. Plan
+# section 1.9 ticks wages, self-employment income and contract income. The
+# net business inputs stand for self-employment income, and the formula
+# floors each source at zero.
+values:
+  2025-10-01:
+    - employment_income
+    - self_employment_income
+    - sstb_self_employment_income
+    - partnership_s_corp_income
+    - farm_operations_income
+
+metadata:
+  unit: list
+  period: year
+  label: Illinois LIHEAP earned income sources
+  reference:
+    - title: 47 Ill. Adm. Code 100.30, "Household Income"
+      href: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+    - title: Illinois FY2026 LIHEAP State Plan, sections 1.8-1.9
+      href: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+    - title: Illinois FY2027 LIHEAP State Plan, sections 1.8-1.9
+      href: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6

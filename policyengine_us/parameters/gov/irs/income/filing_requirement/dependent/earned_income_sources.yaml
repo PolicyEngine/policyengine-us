@@ -35,9 +35,9 @@ metadata:
   label: IRS earned income sources for filers who can be claimed as dependents
   reference:
     - title: 26 U.S. Code § 6012(a)(1)(C)(i)(I) and (f)(2)(D) - income other than earned income
-      href: https://www.law.cornell.edu/uscode/text/26/6012
+      href: https://uscode.house.gov/us/usc/t26/s6012/
     - title: 26 U.S. Code § 63(c)(5) - limitation on basic standard deduction in the case of certain dependents
-      href: https://www.law.cornell.edu/uscode/text/26/63#c_5
+      href: https://uscode.house.gov/us/usc/t26/s63/#c-5
     # Line 1a is the total of Form(s) W-2, box 1 (page 23); line 1h includes
     # "Strike or lockout benefits (other than bona fide gifts)" (page 24); an
     # elective deferral "isn't included as income in box 1 of your Form W-2"

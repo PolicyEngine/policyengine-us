@@ -43,9 +43,12 @@
     ca_non_refundable_credits: 0
     ca_amt: 0
   output:
-    # Regular tax is 3,705.77 + .093 x (2,000,000 - 84,166) = 181,878.33.
-    # Behavioral Health Services Tax adds .01 x (2,000,000 - 1,000,000).
-    ca_income_tax_before_refundable_credits: 191_878.33
+    # Regular tax is 3,705.77 + .093 x (2,000,000 - 84,166) = 181,878.332, plus the
+    # rates above 9.3% that Proposition 3 keeps in 2031: .01 x (2,000,000 - 429,926)
+    # + .01 x (2,000,000 - 515,906) + .01 x (2,000,000 - 859,846) = 41,943.22, for
+    # 223,821.55. Behavioral Health Services Tax adds .01 x (2,000,000 - 1,000,000).
+    ca_income_tax_before_credits: 223_821.55
+    ca_income_tax_before_refundable_credits: 233_821.55
 
 # PolicyBench scenario_099, snapshot 20260501, tax year 2026. Exact inputs
 # copied from scenario_json via the PolicyBench household converter.

@@ -15,8 +15,6 @@ class mn_charity_subtraction(Variable):
     defined_for = StateCode.MN
 
     def formula(tax_unit, period, parameters):
-        charity = tax_unit("mn_charitable_deduction", period)
         itemizing = tax_unit("mn_itemizing", period)
-        p = parameters(period).gov.states.mn.tax.income.subtractions.charity
-        subtraction_amount = p.fraction * max_(0, charity - p.threshold)
+        subtraction_amount = tax_unit("mn_charity_subtraction_if_not_itemizing", period)
         return where(itemizing, 0, subtraction_amount)

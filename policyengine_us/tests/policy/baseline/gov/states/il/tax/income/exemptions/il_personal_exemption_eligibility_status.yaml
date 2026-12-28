@@ -1,167 +1,167 @@
-- name: 2024 Joint household, neither claimable elsewhere, base income less than $5,600
+- name: 2024 Joint household, neither claimable elsewhere, base income less than $5,550
   period: 2024
   input:
     filing_status: JOINT
     head_is_dependent_elsewhere: false
     spouse_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,800 personal exemption.
+    il_base_income: 2_000 # Less than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
 
-- name: 2024 Joint household, neither claimable elsewhere, base income greater than $5,600
+- name: 2024 Joint household, neither claimable elsewhere, base income greater than $5,550
   period: 2024
   input:
     filing_status: JOINT
     head_is_dependent_elsewhere: false
     spouse_is_dependent_elsewhere: false
-    il_base_income: 6_000 # More than $2,800 personal exemption.
+    il_base_income: 6_000 # More than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
 
-- name: 2024 Single household, claimable elsewhere, base income less than $2,800
+- name: 2024 Single household, claimable elsewhere, base income less than $2,775
   period: 2024
   input:
     filing_status: SINGLE
     head_is_dependent_elsewhere: true
-    il_base_income: 2_000 # Less than $2,800 personal exemption.
+    il_base_income: 2_000 # Less than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: 2024 Single household, claimable elsewhere, base income greater than $2,800
+- name: 2024 Single household, claimable elsewhere, base income greater than $2,775
   period: 2024
   input:
     filing_status: SINGLE
     head_is_dependent_elsewhere: true
-    il_base_income: 6_000 # More than $2,800 personal exemption.
+    il_base_income: 6_000 # More than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: NOT_ELIGIBLE
 
-- name: 2024 Single household, not claimable elsewhere, base income less than $2,800
+- name: 2024 Single household, not claimable elsewhere, base income less than $2,775
   period: 2024
   input:
     filing_status: SINGLE
     head_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,800 personal exemption.
+    il_base_income: 2_000 # Less than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: 2024 Single household, not claimable elsewhere, base income greater than $2,800
+- name: 2024 Single household, not claimable elsewhere, base income greater than $2,775
   period: 2024
   input:
     filing_status: SINGLE
     head_is_dependent_elsewhere: false
-    il_base_income: 6_000  # More than $2,800 personal exemption.
+    il_base_income: 6_000  # More than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: 2024 Joint household, both claimable elsewhere, base income less than $5,600
+- name: 2024 Joint household, both claimable elsewhere, base income less than $5,550
   period: 2024
   input:
     filing_status: JOINT
     head_is_dependent_elsewhere: true
     spouse_is_dependent_elsewhere: true
-    il_base_income: 2_000 # Less than $2,800 personal exemption.
+    il_base_income: 2_000 # Less than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
 
-- name: 2024 Joint household, both claimable elsewhere, base income greater than $5,600
+- name: 2024 Joint household, both claimable elsewhere, base income greater than $5,550
   period: 2024
   input:
     filing_status: JOINT
     head_is_dependent_elsewhere: true
     spouse_is_dependent_elsewhere: true
-    il_base_income: 6_000 # More than $2,800 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
-
-- name: 2024 Joint household, one claimable elsewhere, base income less than $2,800
-  period: 2024
-  input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,800 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
-
-- name: 2024 Joint household, one claimable elsewhere, base income greater than $2,800
-  period: 2024
-  input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 6_000 # More than $2,800 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
-
-- name: 2024 Joint household, neither claimable elsewhere, base income less than $5,600
-  period: 2024
-  input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,800 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
-
-- name: 2024 Joint household, neither claimable elsewhere, base income greater than $5,600
-  period: 2024
-  input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 6_000 # More than $2,800 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
-
-- name: 2024 Single household, claimable elsewhere, base income less than $2,800
-  period: 2024
-  input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 2_000 # Less than $2,800 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
-
-- name: 2024 Single household, claimable elsewhere, base income greater than $2,800
-  period: 2024
-  input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 6_000 # More than $2,800 personal exemption.
+    il_base_income: 6_000 # More than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: NOT_ELIGIBLE
 
-- name: 2024 Single household, not claimable elsewhere, base income less than $2,800
+- name: 2024 Joint household, one claimable elsewhere, base income less than $2,775
   period: 2024
   input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,800 personal exemption.
+    filing_status: JOINT
+    head_is_dependent_elsewhere: true
+    spouse_is_dependent_elsewhere: false
+    il_base_income: 2_000 # Less than $2,775 personal exemption.
+    state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: 2024 Joint household, one claimable elsewhere, base income greater than $2,775
+  period: 2024
+  input:
+    filing_status: JOINT
+    head_is_dependent_elsewhere: true
+    spouse_is_dependent_elsewhere: false
+    il_base_income: 6_000 # More than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: Single household, not claimable elsewhere, base income greater than $2,800
+- name: 2024 Joint household, neither claimable elsewhere, base income less than $5,550
+  period: 2024
+  input:
+    filing_status: JOINT
+    head_is_dependent_elsewhere: false
+    spouse_is_dependent_elsewhere: false
+    il_base_income: 2_000 # Less than $2,775 personal exemption.
+    state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: 2024 Joint household, neither claimable elsewhere, base income greater than $5,550
+  period: 2024
+  input:
+    filing_status: JOINT
+    head_is_dependent_elsewhere: false
+    spouse_is_dependent_elsewhere: false
+    il_base_income: 6_000 # More than $2,775 personal exemption.
+    state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: 2024 Single household, claimable elsewhere, base income less than $2,775
+  period: 2024
+  input:
+    filing_status: SINGLE
+    head_is_dependent_elsewhere: true
+    il_base_income: 2_000 # Less than $2,775 personal exemption.
+    state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: 2024 Single household, claimable elsewhere, base income greater than $2,775
+  period: 2024
+  input:
+    filing_status: SINGLE
+    head_is_dependent_elsewhere: true
+    il_base_income: 6_000 # More than $2,775 personal exemption.
+    state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
+
+- name: 2024 Single household, not claimable elsewhere, base income less than $2,775
   period: 2024
   input:
     filing_status: SINGLE
     head_is_dependent_elsewhere: false
-    il_base_income: 6_000  # More than $2,800 personal exemption.
+    il_base_income: 2_000 # Less than $2,775 personal exemption.
+    state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: Single household, not claimable elsewhere, base income greater than $2,775
+  period: 2024
+  input:
+    filing_status: SINGLE
+    head_is_dependent_elsewhere: false
+    il_base_income: 6_000  # More than $2,775 personal exemption.
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
@@ -248,7 +248,7 @@
     il_base_income: 5_000 # More than $2,375 personal exemption.
     state_code: IL
   output:
-    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
 
 - name: Joint household, one claimable elsewhere, base income less than $2,375
   period: 2021
@@ -333,3 +333,83 @@
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+# Every claimable row of the 2024 chart for Line 10a:
+# https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/2024/individual/il-1040-instr.pdf#page=8
+- name: 2024 Single filer claimable elsewhere at exactly one exemption
+  period: 2024
+  input:
+    filing_status: SINGLE
+    head_is_dependent_elsewhere: true
+    spouse_is_dependent_elsewhere: false
+    il_base_income: 2_775
+    state_code: IL
+  output:
+    # $2,775 or below: $2,775.
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2_775
+
+- name: 2024 Single filer claimable elsewhere one dollar above one exemption
+  period: 2024
+  input:
+    filing_status: SINGLE
+    head_is_dependent_elsewhere: true
+    spouse_is_dependent_elsewhere: false
+    il_base_income: 2_776
+    state_code: IL
+  output:
+    # $2,776 or greater: $0.
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
+    il_personal_exemption: 0
+
+- name: 2024 Joint filers, one claimable elsewhere, at exactly one exemption
+  period: 2024
+  input:
+    filing_status: JOINT
+    head_is_dependent_elsewhere: true
+    spouse_is_dependent_elsewhere: false
+    il_base_income: 2_775
+    state_code: IL
+  output:
+    # $2,775 or below: $5,550.
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5_550
+
+- name: 2024 Joint filers, one claimable elsewhere, one dollar above one exemption
+  period: 2024
+  input:
+    filing_status: JOINT
+    head_is_dependent_elsewhere: false
+    spouse_is_dependent_elsewhere: true
+    il_base_income: 2_776
+    state_code: IL
+  output:
+    # $2,776 or greater: $2,775.
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2_775
+
+- name: 2024 Joint filers, both claimable elsewhere, at exactly two exemptions
+  period: 2024
+  input:
+    filing_status: JOINT
+    head_is_dependent_elsewhere: true
+    spouse_is_dependent_elsewhere: true
+    il_base_income: 5_550
+    state_code: IL
+  output:
+    # $5,550 or below: $5,550.
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5_550
+
+- name: 2024 Joint filers, both claimable elsewhere, one dollar above two exemptions
+  period: 2024
+  input:
+    filing_status: JOINT
+    head_is_dependent_elsewhere: true
+    spouse_is_dependent_elsewhere: true
+    il_base_income: 5_551
+    state_code: IL
+  output:
+    # $5,551 or greater: $0.
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
+    il_personal_exemption: 0

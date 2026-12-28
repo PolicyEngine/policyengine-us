@@ -26,9 +26,9 @@ class estate_royalty_income(Variable):
     definition_period = YEAR
     default_value = 0
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#i_2_C",
-        "https://www.law.cornell.edu/uscode/text/26/652#b",
-        "https://www.law.cornell.edu/uscode/text/26/662#b",
+        "https://uscode.house.gov/us/usc/t26/s32/#i-2-C",
+        "https://uscode.house.gov/us/usc/t26/s652/#b",
+        "https://uscode.house.gov/us/usc/t26/s662/#b",
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=7",
         "https://www.irs.gov/pub/irs-prior/f1041sk1--2025.pdf#page=2",
         "https://www.irs.gov/pub/irs-prior/i1041sk1--2025.pdf#page=2",

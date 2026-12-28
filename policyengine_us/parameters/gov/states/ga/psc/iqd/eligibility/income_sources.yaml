@@ -1,0 +1,61 @@
+description: PolicyEngine counts these income sources as combined household income under the Georgia Power Income-Qualified Discount program.
+# Rider IQD-1 says only that the household's "combined income" must be less
+# than or equal to 200% of the federal poverty level. The Public Service
+# Commission's order approving the expansion uses the same two words, and
+# Georgia Power publishes no income definition.
+#
+# The list therefore follows the sources Georgia counts for the Low Income
+# Home Energy Assistance Program: that program's person and household lists,
+# plus Social Security and interest, which its formula counts separately.
+# As in that program, the formula floors each person's amount of each source
+# at zero, so a loss in one source cannot offset another. Rules specific to
+# that program are not applied here: the exclusion of children's income and
+# the Medicare premium and interest disregards.
+#
+# Georgia Power's portal lists Social Security, unemployment insurance,
+# pension funds, disability, a pay stub and employment income as documents
+# that show household income, which are gross amounts by source. It also
+# lists a food stamp award letter; SNAP benefits are not on the list.
+values:
+  2024-05-01:
+    - employment_income
+    - self_employment_income
+    - sstb_self_employment_income
+    - farm_operations_income
+    - partnership_s_corp_income
+    - total_unemployment_compensation
+    - social_security
+    - ssi
+    - tanf
+    - pension_income
+    - military_retirement_income
+    - railroad_benefits
+    - survivor_benefits
+    - veterans_benefits
+    - disability_benefits
+    - workers_compensation
+    - strike_benefits
+    - general_assistance
+    - rental_income
+    - farm_rent_income
+    - interest_income
+    - ordinary_dividend_income
+    - capital_gains
+    - gambling_winnings
+    - financial_assistance
+    - alimony_income
+    - child_support_received
+
+metadata:
+  unit: list
+  period: year
+  label: Georgia Power IQD income sources
+  reference:
+    - title: 'Georgia Power Electric Service Tariff, Income Qualified Discount Service Rider Schedule "IQD-1", Applicability, qualification (a)'
+      href: https://www.georgiapower.com/content/dam/georgia-power/pdfs/tariffs/iqd.pdf
+    - title: Georgia Public Service Commission, Docket No. 29849, Order Adopting Stipulation, decided December 19, 2023 and filed January 31, 2024, item 16
+      href: https://psc.ga.gov/search/facts-document/?documentId=217284
+    - title: "Georgia LIHEAP Policy Manual, January 2022, sections 1200.1-1200.7 #page 62-69"
+      href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=62
+    - title: Georgia Power, Financial Support for Georgia Power Customers, How do I prove my household income?
+      href: https://www.georgiapower.com/iqportal

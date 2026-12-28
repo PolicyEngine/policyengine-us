@@ -1,0 +1,13 @@
+description: Massachusetts divides wages in the two highest-paid quarters by this number of weeks to determine average weekly wages for claimants with wages in more than two base-period quarters under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 26
+
+metadata:
+  unit: week
+  label: Massachusetts UI two-quarter wage divisor
+  reference:
+    - title: "M.G.L. c. 151A, § 1(w)"
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151a/Section1
+    - title: "Massachusetts DUA Employer's Guide to Unemployment Insurance"
+      href: https://www.mass.gov/doc/the-employers-guide-to-unemployment-insurance/download#page=32

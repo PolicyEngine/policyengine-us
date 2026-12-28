@@ -305,10 +305,14 @@
         state_fips: 36  # NY state code
         slcsp_rating_area: 2
         slcsp_age_0: 560
+        lcbp_age_0: 850
   output:
     slcsp_family_tier_category: CHILD_ONLY
     slcsp_family_tier_multiplier: 0.412
     slcsp: 230.72  # 560 * 0.412
+    lcbp_family_tier_category: CHILD_ONLY
+    lcbp_family_tier_multiplier: 0.412
+    lcbp: 350.20  # 850 * 0.412
 
 - name: VT high-income family still has gross family-tier SLCSP in 2026
   period: 2026-01
@@ -387,3 +391,476 @@
     slcsp_family_tier_category: INDIVIDUAL_AGE_RATED
     slcsp_family_tier_multiplier: 0
     slcsp: 773.14  # sum of individual premiums
+
+- name: Vermont one child pays the single silver rate from 2014
+  period: 2014-01
+  input:
+    state_code: VT
+    age: 15
+    monthly_age: 15
+    pays_aca_premium: true
+    slcsp_age_0: 500
+  output:
+    slcsp_family_tier_category: CHILD_ONLY
+    slcsp_family_tier_multiplier: 1
+    slcsp: 500
+
+- name: Vermont silver and bronze charge one single rate per covered child
+  period: 2027-01
+  input:
+    people:
+      parent:
+        age: 40
+        monthly_age: 40
+        pays_aca_premium: false
+        is_aca_marketplace_enrollee: false
+        is_aca_tax_family_member: true
+      child_1:
+        age: 15
+        monthly_age: 15
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      child_2:
+        age: 17
+        monthly_age: 17
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        # Outside the premium tax credit family, for example claimed on
+        # another return.
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [parent, child_1, child_2]
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code: VT
+        slcsp_age_0: 1313.33
+        lcbp_age_0: 850
+  output:
+    slcsp_family_tier_category: CHILD_ONLY
+    slcsp_family_tier_multiplier: 2
+    slcsp: 2626.66
+    # The premium tax credit benchmark prices only child_1: 1,313.33 * 1.
+    aca_ptc_slcsp_family_tier_category: CHILD_ONLY
+    aca_ptc_slcsp_family_tier_multiplier: 1
+    aca_ptc_slcsp: 1313.33
+    lcbp_family_tier_category: CHILD_ONLY
+    lcbp_family_tier_multiplier: 2
+    lcbp: 1700
+
+- name: Vermont child-only family rates include a fourth Marketplace enrollee
+  period: 2027-01
+  input:
+    people:
+      child_1:
+        age: 17
+        monthly_age: 17
+        is_aca_marketplace_enrollee: true
+      child_2:
+        age: 15
+        monthly_age: 15
+        is_aca_marketplace_enrollee: true
+      child_3:
+        age: 13
+        monthly_age: 13
+        is_aca_marketplace_enrollee: true
+      child_4:
+        age: 11
+        monthly_age: 11
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      tax_unit:
+        members: [child_1, child_2, child_3, child_4]
+    households:
+      household:
+        members: [child_1, child_2, child_3, child_4]
+        state_code: VT
+        slcsp_age_0: 1313.33
+        lcbp_age_0: 850
+  output:
+    pays_aca_premium: [true, true, true, false]
+    slcsp_family_tier_multiplier: 4
+    slcsp: 5253.32
+    lcbp_family_tier_multiplier: 4
+    lcbp: 3400
+
+- name: Vermont child-only reference premiums use the single rate per enrollee
+  period: 2027-01
+  input:
+    people:
+      child_1:
+        age: 15
+        monthly_age: 15
+        basic_health_program_enrolled: true
+        medicaid_enrolled: true
+      child_2:
+        age: 17
+        monthly_age: 17
+        basic_health_program_enrolled: true
+        medicaid_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [child_1, child_2]
+    households:
+      household:
+        members: [child_1, child_2]
+        state_code: VT
+        slcsp_age_0: 1313.33
+  output:
+    basic_health_program_family_tier_category: CHILD_ONLY
+    basic_health_program_family_tier_multiplier: 2
+    basic_health_program_family_tier_amount: 2626.66
+    medicaid_slcsp_family_tier_category:
+      2027: CHILD_ONLY
+    medicaid_slcsp_family_tier_multiplier:
+      2027: 2
+    medicaid_slcsp_family_tier_person_share:
+      2027: 1313.33
+    basic_health_program_reference_premium: 2626.66
+    medicaid_slcsp_cost_index:
+      2027: [1313.33, 1313.33]
+
+- name: Vermont bronze and reference premiums price a child alone from January 2014
+  period: 2014-01
+  input:
+    state_code: VT
+    age: 15
+    monthly_age: 15
+    pays_aca_premium: true
+    basic_health_program_enrolled: true
+    medicaid_enrolled: true
+    slcsp_age_0: 500
+    lcbp_age_0: 850
+  output:
+    # New York's Age 29 factor has no 2014 value, and no 2014 tier reads it.
+    slcsp: 500
+    lcbp_family_tier_multiplier: 1
+    lcbp: 850
+    basic_health_program_family_tier_multiplier: 1
+    basic_health_program_family_tier_amount: 500
+    medicaid_slcsp_family_tier_multiplier:
+      2014: 1
+    medicaid_slcsp_family_tier_person_share:
+      2014: 500
+    basic_health_program_reference_premium: 500
+    medicaid_slcsp_cost_index:
+      2014: 500
+
+- name: Vermont bronze counts an enrollee who turns 21 as the adult silver counts
+  period: 2027-07
+  absolute_error_margin: 0.01
+  input:
+    # Yearly inputs name 2027, since a July test period would store an
+    # unkeyed yearly input for a year that starts in July.
+    people:
+      a:
+        age:
+          2027: 20
+        monthly_age: 20
+        is_aca_marketplace_enrollee:
+          2027: true
+      b:
+        age:
+          2027: 20
+        monthly_age: 20
+        is_aca_marketplace_enrollee:
+          2027: true
+      c:
+        age:
+          2027: 20
+        monthly_age: 20
+        is_aca_marketplace_enrollee:
+          2027: true
+      d:
+        age:
+          2027: 20
+        monthly_age: 21
+        is_aca_marketplace_enrollee:
+          2027: true
+        is_tax_unit_dependent:
+          2027: false
+    tax_units:
+      tax_unit:
+        members: [a, b, c, d]
+    households:
+      household:
+        members: [a, b, c, d]
+        state_code:
+          2027: VT
+        slcsp_age_0: 1313.33
+        lcbp_age_0: 850
+  output:
+    # The annual age ranks d fourth among four children, so d adds no
+    # age-rated premium; in July d is a 21-year-old adult who is not a
+    # dependent. One adult with children: 1,313.33 * 1.93 and 850 * 1.93.
+    pays_aca_premium: [true, true, true, false]
+    slcsp_family_tier_category: ONE_ADULT_AND_ONE_OR_MORE_CHILDREN
+    slcsp: 2534.73
+    lcbp_family_tier_category: ONE_ADULT_AND_ONE_OR_MORE_CHILDREN
+    lcbp_family_tier_multiplier: 1.93
+    lcbp: 1640.50
+
+- name: Vermont keeps the one-adult tier when a supplied child flag is false for a nonpayer
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_family_tier_dependent_child: false
+      child_1:
+        age: 17
+        is_aca_marketplace_enrollee: true
+        is_aca_family_tier_dependent_child: true
+      child_2:
+        age: 15
+        is_aca_marketplace_enrollee: true
+        is_aca_family_tier_dependent_child: true
+      child_3:
+        age: 13
+        is_aca_marketplace_enrollee: true
+        is_aca_family_tier_dependent_child: true
+      child_4:
+        age: 11
+        is_aca_marketplace_enrollee: true
+        # The flag includes premium payment, and child_4 pays none.
+        is_aca_family_tier_dependent_child: false
+    tax_units:
+      tax_unit:
+        members: [adult, child_1, child_2, child_3, child_4]
+    households:
+      household:
+        members: [adult, child_1, child_2, child_3, child_4]
+        state_code: VT
+        slcsp_age_0: 1313.33
+        lcbp_age_0: 850
+  output:
+    # One adult with children: 1,313.33 * 1.93 and 850 * 1.93.
+    pays_aca_premium: [true, true, true, true, false]
+    slcsp_family_tier_category: ONE_ADULT_AND_ONE_OR_MORE_CHILDREN
+    slcsp_family_tier_multiplier: 1.93
+    slcsp: 2534.73
+    lcbp_family_tier_category: ONE_ADULT_AND_ONE_OR_MORE_CHILDREN
+    lcbp: 1640.50
+
+- name: Vermont premium tax credit benchmark counts the supplied premium payers
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child_1:
+        age: 17
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      child_2:
+        age: 15
+        pays_aca_premium: false
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      child_3:
+        age: 13
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [child_1, child_2, child_3]
+    households:
+      household:
+        members: [child_1, child_2, child_3]
+        state_code: VT
+        slcsp_age_0: 1313.33
+  output:
+    # slcsp counts the two supplied payers: 1,313.33 * 2. The coverage
+    # family's payer is child_1 alone: 1,313.33 * 1.
+    slcsp_family_tier_multiplier: 2
+    slcsp: 2626.66
+    aca_ptc_slcsp_family_tier_category: CHILD_ONLY
+    aca_ptc_slcsp_family_tier_multiplier: 1
+    aca_ptc_slcsp: 1313.33
+
+- name: Vermont premium tax credit for a child-only coverage family
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 15
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        is_aca_ptc_eligible: true
+      other:
+        age: 17
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+        is_aca_ptc_eligible: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        aca_magi: 25_000
+        aca_required_contribution_percentage: 0.04
+        files_return_for_aca_ptc: true
+    households:
+      household:
+        members: [covered, other]
+        state_code: VT
+        # 1,313.33 a month.
+        slcsp_age_0: 15_759.96
+  output:
+    # slcsp: 1,313.33 * 2 * 12. Benchmark: 1,313.33 * 12 for the covered
+    # child. Credit: 15,759.96 - 25,000 * 0.04.
+    slcsp: 31_519.92
+    aca_ptc_slcsp: 15_759.96
+    aca_ptc: 14_759.96
+
+- name: Vermont PTC split uses supplied payers before reusing gross silver
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 15
+        monthly_age: 15
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 17
+        monthly_age: 17
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: false
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+    households:
+      household:
+        members: [covered, other]
+        state_code: VT
+        slcsp_age_0: 1313.33
+        lcbp_age_0: 850
+  output:
+    # Both supplied payers count toward the whole policy's tier, so gross
+    # silver is 2 * 1,313.33; only the payer in the tax family counts toward
+    # the benchmark.
+    slcsp: 2626.66
+    lcbp: 1700
+    aca_ptc_slcsp_family_tier_multiplier: 1
+    aca_ptc_slcsp: 1313.33
+
+- name: Vermont shared policy allocates premium to an enrolled adult outside the tax family
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 41
+        pays_aca_premium: false
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, other]
+        state_code: VT
+        slcsp_age_0: 15_759.96
+  output:
+    # Each adult's benchmark is one Single premium, 1,313.33 a month, so the
+    # covered adult's family gets half of the 12,000 premium (26 CFR
+    # 1.36B-3(h)(1)) and uses 6,000 of the 9,000 credit.
+    aca_ptc_slcsp: 15_759.96
+    aca_ptc_coverage_family_premium: 6_000
+    used_aca_ptc: 6_000
+
+- name: Vermont benchmark reprices an enrolled nonpayer's policy despite a supplied two-adult slcsp
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 41
+        pays_aca_premium: false
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        # The Couple premium for both enrolled adults: 1,313.33 * 2 * 12.
+        slcsp: 31_519.92
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, other]
+        state_code: VT
+        slcsp_age_0: 15_759.96
+  output:
+    # The enrolled adult outside the tax family is not a supplied payer, but
+    # the supplied slcsp covers both adults, so the benchmark is repriced for
+    # the covered adult: one Single premium, 1,313.33 * 12. Each family's
+    # benchmark is one Single premium, so the tax family gets half of the
+    # 12,000 premium (26 CFR 1.36B-3(h)(1)) and uses 6,000 of the 9,000 credit.
+    aca_ptc_slcsp: 15_759.96
+    aca_ptc_coverage_family_premium: 6_000
+    used_aca_ptc: 6_000
+
+- name: Vermont shared policy splits by enrollment when a tax family member is not a supplied payer
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      covered_nonpayer:
+        age: 41
+        pays_aca_premium: false
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 42
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, covered_nonpayer, other]
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, covered_nonpayer, other]
+        state_code: VT
+        slcsp_age_0: 15_759.96
+  output:
+    # The benchmark counts the one supplied payer in the tax family: one
+    # Single premium, 1,313.33 * 12. The premium splits over enrollment: two
+    # enrolled adults in the tax family (Couple, 2.00) and one outside
+    # (Single, 1.00), so the tax family gets 12,000 * 2 / 3 = 8,000 and uses
+    # 8,000 of the 9,000 credit.
+    aca_ptc_slcsp: 15_759.96
+    aca_ptc_coverage_family_premium: 8_000
+    used_aca_ptc: 8_000

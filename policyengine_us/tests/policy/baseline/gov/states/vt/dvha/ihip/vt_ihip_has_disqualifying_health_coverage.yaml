@@ -1,0 +1,97 @@
+# Vermont's Immigrant Health Insurance Plan covers residents "who are otherwise
+# uninsured" (33 V.S.A. 2092(b)). Its rule defines uninsured as lacking
+# "minimum essential coverage including under government sponsored programs
+# (e.g., Medicaid, Medicare), employer sponsored plans, individual health
+# plans, and other health benefits coverage" (section 2.00).
+
+- name: Case 1, Vermont child with no other health coverage.
+  period: 2023
+  input:
+    age: 8
+    state_code: VT
+  output:
+    vt_ihip_has_disqualifying_health_coverage: false
+
+- name: Case 2, Vermont child with employer-sponsored insurance.
+  period: 2023
+  input:
+    age: 8
+    state_code: VT
+    has_esi: true
+  output:
+    vt_ihip_has_disqualifying_health_coverage: true
+
+- name: Case 3, Vermont child with Marketplace coverage.
+  period: 2023
+  input:
+    age: 8
+    state_code: VT
+    has_marketplace_health_coverage_at_interview: true
+  output:
+    vt_ihip_has_disqualifying_health_coverage: true
+
+- name: Case 4, Vermont child with an individual plan bought outside the Marketplace.
+  period: 2023
+  input:
+    age: 8
+    state_code: VT
+    has_non_marketplace_direct_purchase_health_coverage_at_interview: true
+  output:
+    vt_ihip_has_disqualifying_health_coverage: true
+
+- name: Case 5, Vermont resident enrolled in Medicare.
+  period: 2023
+  input:
+    age: 30
+    state_code: VT
+    medicare_enrolled: true
+  output:
+    vt_ihip_has_disqualifying_health_coverage: true
+
+- name: Case 6, Vermont child with TRICARE coverage.
+  period: 2023
+  input:
+    age: 8
+    state_code: VT
+    has_tricare_health_coverage_at_interview: true
+  output:
+    vt_ihip_has_disqualifying_health_coverage: true
+
+- name: Case 7, Vermont child with CHAMPVA coverage.
+  period: 2023
+  input:
+    age: 8
+    state_code: VT
+    has_champva_health_coverage_at_interview: true
+  output:
+    vt_ihip_has_disqualifying_health_coverage: true
+
+- name: Case 8, Vermont resident with VA health coverage.
+  period: 2023
+  input:
+    age: 30
+    state_code: VT
+    has_va_health_coverage_at_interview: true
+  output:
+    vt_ihip_has_disqualifying_health_coverage: true
+
+- name: Case 9, reported Medicaid coverage alone does not count.
+  period: 2023
+  input:
+    age: 8
+    state_code: VT
+    has_medicaid_health_coverage_at_interview: true
+  output:
+    # The plan's own coverage is equivalent to Medicaid, so the list leaves
+    # reported Medicaid out.
+    vt_ihip_has_disqualifying_health_coverage: false
+
+- name: Case 10, employer-sponsored insurance outside Vermont.
+  period: 2023
+  input:
+    age: 8
+    state_code: NH
+    has_esi: true
+  output:
+    # The variable is defined for Vermont only.
+    vt_ihip_has_disqualifying_health_coverage: false

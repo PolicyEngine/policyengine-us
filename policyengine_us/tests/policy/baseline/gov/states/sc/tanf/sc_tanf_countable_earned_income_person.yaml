@@ -39,3 +39,124 @@
     # Jan-Apr (4 months): 50 * 0.5 = 25/month → 100
     # May-Dec (8 months): max(50 - 100, 0) = 0/month → 0
     # Annual total: 100 + 0 = 100
+
+- name: The first budgeted earnings month can be in November.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income_before_lsr:
+          2026: 7_200
+        sc_tanf_budgeted_earnings_months:
+          2026-11: 1
+      child:
+        age:
+          2026: 10
+        is_tax_unit_dependent:
+          2026: true
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: SC
+  output:
+    # Monthly wages are 7,200 / 12 = 600. Half counts in month one.
+    sc_tanf_countable_earned_income_person: [300, 0]
+    sc_tanf_countable_income: 300
+    # Need standard for two is 901. floor((901 - 300) x 0.4046) = 243.
+    sc_tanf: 243
+
+- name: The fourth budgeted earnings month still gets the percentage disregard in November.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income_before_lsr:
+          2026: 7_200
+        sc_tanf_budgeted_earnings_months:
+          2026-11: 4
+      child:
+        age:
+          2026: 10
+        is_tax_unit_dependent:
+          2026: true
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: SC
+  output:
+    # Month four counts (7,200 / 12) x 0.5 = 300.
+    sc_tanf_countable_earned_income_person: [300, 0]
+    sc_tanf_countable_income: 300
+    # floor((901 - 300) x 0.4046) = 243.
+    sc_tanf: 243
+
+- name: The disregard switches after the fourth budgeted earnings month.
+  period: 2026
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income_before_lsr:
+          2026: 7_200
+        sc_tanf_budgeted_earnings_months:
+          2026-10: 4
+          2026-11: 5
+      child:
+        age:
+          2026: 10
+        is_tax_unit_dependent:
+          2026: true
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: SC
+  output:
+    # Monthly wages are 600. Month four counts 600 x 0.5 = 300.
+    # Month five counts 600 - 100 = 500.
+    sc_tanf_countable_earned_income_person:
+      2026-10: [300, 0]
+      2026-11: [500, 0]
+    sc_tanf_countable_income:
+      2026-10: 300
+      2026-11: 500
+    # floor((901 - 300) x 0.4046) = 243.
+    # floor((901 - 500) x 0.4046) = 162.
+    sc_tanf:
+      2026-10: 243
+      2026-11: 162
+
+- name: January can be the fifth budgeted earnings month.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income_before_lsr:
+          2026: 7_200
+        sc_tanf_budgeted_earnings_months:
+          2026-01: 5
+      child:
+        age:
+          2026: 10
+        is_tax_unit_dependent:
+          2026: true
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: SC
+  output:
+    # The first four months were in 2025. Month five counts 7,200 / 12 - 100 = 500.
+    sc_tanf_countable_earned_income_person: [500, 0]
+    sc_tanf_countable_income: 500
+    # Need standard for two is 881. floor((881 - 500) x 0.4046) = 154.
+    sc_tanf: 154

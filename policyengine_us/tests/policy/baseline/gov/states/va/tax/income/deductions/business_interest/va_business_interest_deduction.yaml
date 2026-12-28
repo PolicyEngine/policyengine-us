@@ -1,0 +1,43 @@
+# Va. Code § 58.1-322.03(15): a share of the business interest disallowed under
+# IRC § 163(j): 20% for 2018-2021, 30% for 2022-2023, 50% for 2024, 20% from 2025.
+- name: 2026, 20% of $10,000 disallowed interest
+  period: 2026
+  input:
+    state_code: VA
+    va_disallowed_business_interest: 10_000
+  output:
+    va_business_interest_deduction: 2_000
+
+- name: 2024, 50% of $10,000 disallowed interest
+  period: 2024
+  input:
+    state_code: VA
+    va_disallowed_business_interest: 10_000
+  output:
+    va_business_interest_deduction: 5_000
+
+- name: 2022, 30% of $10,000 disallowed interest
+  period: 2022
+  input:
+    state_code: VA
+    va_disallowed_business_interest: 10_000
+  output:
+    va_business_interest_deduction: 3_000
+
+- name: 2026, the code 117 recovery reduces the deduction
+  period: 2026
+  input:
+    state_code: VA
+    va_disallowed_business_interest: 10_000
+    va_business_interest_deduction_recovery: 1_500
+  output:
+    # 0.2 * 10,000 - 1,500 = 500
+    va_business_interest_deduction: 500
+
+- name: 2026, a recovery with no new disallowed interest is negative
+  period: 2026
+  input:
+    state_code: VA
+    va_business_interest_deduction_recovery: 1_000
+  output:
+    va_business_interest_deduction: -1_000

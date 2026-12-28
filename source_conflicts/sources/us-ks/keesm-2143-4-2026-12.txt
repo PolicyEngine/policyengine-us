@@ -1,0 +1,8 @@
+Source: https://content.dcf.ks.gov/EES/KEESM/Current/keesm2143.htm
+Page date (12-26) and item 2143.4, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 4a3f7c3416d2f8b28f15366a317a7aac1678e7e899badf658312c26167e163df
+
+12-26
+
+2143.4 Non-citizens Unable or Unwilling to Provide Immigrant Documentation - Non-citizens that are unable or unwilling to provide immigrant documentation are considered household members, but they are not included in the household size or considered in any of the non-financial tests. Persons “unable” include non-citizens who may have lost their immigrant papers and do not want to go through the process to obtain them again, or persons who are not in the country legally. Persons “unwilling” to provide immigrant documentation include those who do not want to participate in the Food Assistance Program as well as those who have failed to respond to a request for information regarding immigrant status or documentation. Their income, expenses, and resources are counted in full in determining the eligibility of the remaining household members. See KEESM 4212.3.
+Note: If a secondary verification is required in SAVE, and the agency does not have a reply to the request for secondary verification, the provisions of this section do not apply. The person would be considered ineligible and prorated income and deductions would be counted instead of full income and deductions.  See the KEES User Manual for further information on system processing.

@@ -2,6 +2,7 @@
   # 9 CCR 2503-5 3.533(B): 952 - 100 = 852/month, or 10,224/year.
   period: 2023
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 1_200
     ssi: 0
@@ -13,6 +14,7 @@
   # or 9,024/year.
   period: 2023
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 0
     ssi: 2_400
@@ -22,6 +24,7 @@
 - name: Case 3, total countable income above the grant standard.
   period: 2023
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 6_000
     ssi: 6_000
@@ -31,6 +34,7 @@
 - name: Case 4, 2026 grant standard.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 0
     ssi: 0
@@ -43,6 +47,7 @@
   # 189 x 12 = 2,268.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 0
     ssi: 11_928
@@ -53,6 +58,7 @@
   # 1,032 - 843 = 189/month.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 10_116
     ssi: 0
@@ -63,6 +69,7 @@
   # 1,032 - 800 = 232/month, or 2,784/year.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 9_600
     ssi: 0
@@ -73,6 +80,7 @@
   # 1,032 - 1,031.50 = 0.50/month, raised to 189.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_378
     ssi: 0
@@ -85,6 +93,7 @@
   # grant to raise.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 6_000
     ssi: 6_384
@@ -94,6 +103,7 @@
 - name: Case 10, income above the grant standard gets no floor.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 13_200
     ssi: 0
@@ -105,6 +115,7 @@
   # requirement by total expenditures until the 2026 rule.
   period: 2025
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_000
     ssi: 0
@@ -116,6 +127,7 @@
   # 1,100 exceeds the standard, so nothing is paid. 6 x 189 = 1,134.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     ssi: 0
     co_oap_countable_income:
@@ -137,6 +149,7 @@
 - name: Case 13, an ineligible person gets nothing.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: false
     co_oap_countable_income: 0
     ssi: 0
@@ -519,6 +532,7 @@
   # 12,383.9988 / 12 = 1,031.9999, the residue of an income of 1,032.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_383.9988
     ssi: 0
@@ -529,6 +543,7 @@
   # 12,383.94 / 12 = 1,031.995 leaves a grant of 0.005, raised to 189.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_383.94
     ssi: 0
@@ -612,3 +627,186 @@
     co_oap_own_countable_income: [3_480, 2_280, 4_560]
     co_oap_deemed_income: [0, 0, 0]
     co_oap: [2_838, 4_038, 2_268]
+
+- name: Colorado Old Age Pension pays the grant for each month
+  period: 2026
+  input:
+    people:
+      changing_income:
+        age: 62
+        # Set OAP income directly to isolate the grant in SNAP income.
+        co_oap_unearned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 2_020
+          2026-08: 2_020
+          2026-09: 2_020
+          2026-10: 2_020
+          2026-11: 2_020
+          2026-12: 2_020
+      no_income:
+        age:
+          2025: 62
+          2026: 62
+      wages:
+        age: 62
+        employment_income: 25_788
+    households:
+      changing_income_household:
+        members: [changing_income]
+        state_code: CO
+      no_income_household:
+        members: [no_income]
+        state_code:
+          2025: CO
+          2026: CO
+      wages_household:
+        members: [wages]
+        state_code: CO
+  output:
+    people:
+      changing_income:
+        # 3.533(A)(2): $2,020 - $20 disregard = $2,000 in July-December.
+        co_oap_countable_income:
+          2026-01: 0
+          2026-10: 2_000
+        # 9 CCR 2503-5 3.530(A), 3.533(B): six months at $1,032 and
+        # six at $0 because $2,000 exceeds the standard. 6 x $1,032 = $6,192.
+        co_oap:
+          2026: 6_192
+          2026-01: 1_032
+          2026-10: 0
+        # 7 CFR 273.9(b)(2)(i), 273.10(c)(2)(i): SNAP counts the month's grant.
+        snap_unearned_income_person:
+          2026-01: 1_032
+          2026-10: 0
+      no_income:
+        # 9 CCR 2503-5 3.530(A): 12 x $1,005 in 2025 and 12 x $1,032 in 2026.
+        co_oap:
+          2025: 12_060
+          2025-12: 1_005
+          2026: 12_384
+          2026-01: 1_032
+        co_oap_unearned_income:
+          2025-12: 0
+          2026-01: 0
+      wages:
+        # 3.533(A): ($25,788 / 12 - $65 - $20) / 2 = $1,032, so the
+        # countable income equals the grant standard and the grant is $0.
+        co_oap_countable_income:
+          2026-01: 1_032
+        co_oap: 0
+
+- name: Colorado continues the existing OAP award until a reduction takes effect
+  period: 2026
+  # 3.553(C)(2), 3.554(B)(1). The ongoing award is $1,032. July 10
+  # notice of a July 1 pension leaves the reduction effective August 1.
+  # $2,020 - $20 > $1,032. Seven payments of $1,032 total $7,224.
+  # Enter the pension only for OAP to isolate its contribution to SNAP.
+  input:
+    age: 62
+    state_code: CO
+    ssi: 0
+    co_oap_grant_under_notice: {2026-07: 1_032, 2026-08: 0}
+    co_oap_unearned_income:
+      2026-07: 2_020
+      2026-08: 2_020
+      2026-09: 2_020
+      2026-10: 2_020
+      2026-11: 2_020
+      2026-12: 2_020
+  output:
+    co_oap: {2026-06: 1_032, 2026-07: 1_032, 2026-08: 0, 2026: 7_224}
+    snap_unearned_income_person: {2026-07: 1_032, 2026-08: 0}
+
+- name: A pending Colorado OAP reduction protects only the affected award
+  period: 2026-07
+  # $1,032 - $500 = $532. Keep a protected $700.25, allow a
+  # higher $532 award, and count each person's payment once for SNAP.
+  input:
+    people:
+      protected: {age: {2026: 62}, ssi: {2026: 0}, co_oap_countable_income: 500, co_oap_grant_under_notice: 700.25}
+      increase: {age: {2026: 62}, ssi: {2026: 0}, co_oap_countable_income: 500, co_oap_grant_under_notice: 400}
+      immediate: {age: {2026: 62}, ssi: {2026: 0}, co_oap_countable_income: 500}
+    households:
+      first: {members: [protected], state_code: {2026: CO}}
+      second: {members: [increase, immediate], state_code: {2026: CO}}
+  output:
+    co_oap: [700.25, 532, 532]
+    snap_unearned_income_person: [700.25, 532, 532]
+
+- name: Colorado prorates the first OAP payment for 15 eligible days
+  period: 2026-01
+  # 3.532(B)(2), 3.581(D)-(E). Drop cents from $1,032 x 0.49315 = $508.9308.
+  input:
+    age: 62
+    state_code: CO
+    co_oap_eligible: true
+    co_oap_first_month_fraction: 0.49315
+    ssi: 0
+  output:
+    co_oap: 508
+    snap_unearned_income_person: 508
+
+- name: Colorado prorates the OAP payment floor before dropping cents
+  period: 2026
+  # 3.581(D)(4). One eligible day gives $189 x 0.03288 = $6.21432.
+  # February is a full month at the $189 floor ($1,032 - $1,010 = $22).
+  input:
+    age: 62
+    state_code: CO
+    ssi: 0
+    co_oap_countable_income: {2026-01: 1_010, 2026-02: 1_010}
+    co_oap_first_month_fraction: {2026-01: 0.03288, 2026-02: 1}
+  output:
+    co_oap: {2026-01: 6, 2026-02: 189}
+
+- name: Colorado prorates only the first of twelve OAP payments
+  period: 2026
+  # 3.581(D)-(E). January drops cents from $1,032 x 0.49315 = $508.9308. The
+  # entry for February ends the partial month: $508 + 11 x $1,032 = $11,860.
+  input:
+    age: 62
+    state_code: CO
+    ssi: 0
+    co_oap_first_month_fraction: {2026-01: 0.49315, 2026-02: 1}
+  output:
+    co_oap: {2026: 11_860, 2026-01: 508, 2026-02: 1_032, 2026-12: 1_032}
+
+- name: SNAP counts an annual Colorado OAP input in equal monthly shares
+  period: 2026
+  # $1,200 / 12 = $100 per month.
+  input: {age: 62, state_code: CO, ssi: 0, co_oap: 1_200}
+  output:
+    co_oap: {2026: 1_200, 2026-01: 100, 2026-10: 100}
+    snap_unearned_income_person: {2026-01: 100, 2026-10: 100}
+
+- name: SNAP sums individual Colorado OAP awards within each unit
+  period: 2026-01
+  # 3.532, 3.533. The first unit gets $1,032 + max($22, $189).
+  # In the second, $1,032 - $843 = $189. One cent either side
+  # gives $189 after flooring or dropping cents. At $1,032 the
+  # last positive cent ($189 minimum) disappears. 4 x $189 = $756.
+  input:
+    people:
+      a: {age: 62, ssi: 0, co_oap_countable_income: 0, snap_income_counted_share: 1}
+      b: {age: 62, ssi: 0, co_oap_countable_income: 1010, snap_income_counted_share: 1}
+      c: {age: 62, ssi: 0, co_oap_countable_income: 842.99, snap_income_counted_share: 1}
+      d: {age: 62, ssi: 0, co_oap_countable_income: 843, snap_income_counted_share: 1}
+      e: {age: 62, ssi: 0, co_oap_countable_income: 843.01, snap_income_counted_share: 1}
+      f: {age: 62, ssi: 0, co_oap_countable_income: 1031.99, snap_income_counted_share: 1}
+      g: {age: 62, ssi: 0, co_oap_countable_income: 1032, snap_income_counted_share: 1}
+      h: {age: 62, ssi: 0, co_oap_countable_income: 1032.01, snap_income_counted_share: 1}
+    households:
+      home: {members: [a, b], state_code: CO}
+      other: {members: [c, d, e, f, g, h], state_code: CO}
+    spm_units:
+      shared: {members: [a, b]}
+      other_unit: {members: [c, d, e, f, g, h]}
+  output:
+    co_oap: [1_032, 189, 189, 189, 189, 189, 0, 0]
+    snap_unearned_income: [1_221, 756]

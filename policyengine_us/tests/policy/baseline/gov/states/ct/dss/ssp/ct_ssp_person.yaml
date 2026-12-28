@@ -67,7 +67,7 @@
     # $649.50 > $598.55 -> benefit = $0 (ineligible)
     ct_ssp_person: 0
 
-- name: Case 3, zero income Medicaid facility resident.
+- name: Case 3, Medicaid facility resident with federal SSI only.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -98,9 +98,8 @@
         members: [person1]
         state_code: CT
   output:
-    # Need = $75, Countable = max(0, 30 - 562) = $0
-    # Benefit = max(0, 75 - 0) = $75
-    ct_ssp_person: 75
+    # Conn. Gen. Stat. § 17b-106(b): $75 allowance - $30 federal SSI = $45 state supplement.
+    ct_ssp_person: 45
 
 - name: Case 4, ineligible person gets zero.
   period: 2026-01

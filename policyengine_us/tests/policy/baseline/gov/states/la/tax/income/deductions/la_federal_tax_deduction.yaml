@@ -24,3 +24,28 @@
     form_4972_lumpsum_distributions: 600
   output:
     la_federal_tax_deduction: 0
+
+# R.S. 47:293(4), in force through 2021: "the total amount of tax due to the
+# United States" on the individual return. Its exceptions do not name the
+# repayment of excess advance premium tax credit, so the repayment stays in,
+# though worksheet line 4b subtracts it.
+- name: The excess advance premium tax credit repayment stays in the deduction
+  period: 2021
+  input:
+    state_code: LA
+    # Includes the 100 repayment.
+    income_tax_before_refundable_credits: 1_200
+    form_4972_lumpsum_distributions: 600
+    excess_advance_ptc_repayment: 100
+  output:
+    # 1,200 - 600. The worksheet would give 500.
+    la_federal_tax_deduction: 600
+
+- name: A repayment that is the only federal tax is deducted
+  period: 2021
+  input:
+    state_code: LA
+    income_tax_before_refundable_credits: 400
+    excess_advance_ptc_repayment: 400
+  output:
+    la_federal_tax_deduction: 400
