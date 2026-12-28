@@ -37,7 +37,7 @@ class ssi_medical_facility_rate_applies(Variable):
         return person("ssi_lives_in_medical_treatment_facility", period) & (
             person("ssi_medicaid_pays_majority_of_care", period)
             | (
-                (person("monthly_age", period) < 18)
+                (person("age_in_month", period) < 18)
                 & person("ssi_private_insurance_helps_pay_majority_of_care", period)
             )
         )
