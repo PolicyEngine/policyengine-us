@@ -60,6 +60,7 @@ from policyengine_us.system import (
     refresh_stale_per_capita_series,
     system,
 )
+from policyengine_us.tests.core.parameter_trees import with_metadata_passed_on
 from policyengine_us.tests.microsimulation.data.fixtures.test_extend_single_year_dataset import (  # noqa: E501
     MockSystem,
     MockVariable,
@@ -567,10 +568,7 @@ def _oasdi_tree(uprating=None):
     ``uprating``, one parameter that uprates by it."""
     from pathlib import Path
 
-    from policyengine_core.parameters import (
-        ParameterNode,
-        propagate_parameter_metadata,
-    )
+    from policyengine_core.parameters import ParameterNode
 
     directory = (
         Path(__file__).resolve().parents[2] / "parameters" / OASDI.replace(".", "/")
@@ -586,7 +584,7 @@ def _oasdi_tree(uprating=None):
     cbo = ParameterNode("calibration.gov.cbo", data={})
     cbo.add_child("oasdi", ParameterNode(OASDI, directory_path=str(directory)))
     tree.calibration.gov.add_child("cbo", cbo)
-    return propagate_parameter_metadata(tree)
+    return with_metadata_passed_on(tree)
 
 
 def test_cbo_oasdi_counts_averages_and_flows_are_not_national_totals():
@@ -1345,15 +1343,12 @@ def test_long_term_care_insurance_input_raises_before_it_is_written():
 def test_dataset_extension_checks_the_per_capita_series_it_uses():
     """A column uprated by an unmarked national total grows by the total's
     per-capita sibling, so a marked sibling must raise too."""
-    from policyengine_core.parameters import (
-        ParameterNode,
-        propagate_parameter_metadata,
-    )
+    from policyengine_core.parameters import ParameterNode
 
     values = {"values": {f"{BASE_YEAR}-01-01": 100.0, f"{BASE_YEAR + 1}-01-01": 110.0}}
     marked = {**values, "metadata": {"national_total": False}}
     soi = {"employment_income": values, "employment_income_per_capita": marked}
-    tree = propagate_parameter_metadata(
+    tree = with_metadata_passed_on(
         ParameterNode("", data={"calibration": {"gov": {"irs": {"soi": soi}}}})
     )
     assert is_national_total_path(SOI_EMPLOYMENT, tree)

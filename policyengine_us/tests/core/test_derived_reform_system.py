@@ -1,10 +1,10 @@
 """Reform simulations derive their policy from the built default system.
 
 ``CountryTaxBenefitSystem(reform=...)`` loads every parameter and variable
-file and runs the whole parameter pipeline again, although only the steps that
-follow the pipeline depend on the reform. A reform simulation instead copies
-the default system's processed parameters and variables and runs only those
-steps (``CountryTaxBenefitSystem.derive_reform_system``). The system it gets
+file and builds the law's parameters again, although only what follows depends
+on the reform. A reform simulation instead copies the default system's built
+parameters and variables, applies the reform to them and runs the steps that
+follow (``CountryTaxBenefitSystem.derive_reform_system``). The system it gets
 must be the one a full rebuild produces, and deriving it must leave the default
 system unchanged.
 """
@@ -56,7 +56,6 @@ AGI_TOTAL = "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 # restores the earlier version.
 AGI_PER_CAPITA = f"{AGI_TOTAL}_per_capita"
 POPULATION = "calibration.gov.census.populations.total"
-# Fixed values, not scaled ones: the constructor applies a reform twice.
 REFORMED_AGI_TOTAL = 3e13
 REFORMED_POPULATION = 4e8
 # The only variables that uprate by this national total are rental_income,
@@ -131,9 +130,8 @@ def set_population_from_2031(parameters):
 class VariableAndModifierReform(Reform):
     """Reform steps a parameter dictionary does not exercise.
 
-    ``update_variable`` rather than ``add_variable``, because the constructor
-    applies a reform twice. The modifier changes the population series, so
-    every per-capita series has to be rebuilt from the reformed values.
+    The modifier changes the population series, so every per-capita series has
+    to be rebuilt from the reformed values.
     """
 
     def apply(self):
@@ -157,7 +155,7 @@ PARAMETER_REFORM = {
     AGI_TOTAL: {"2030-01-01": REFORMED_AGI_TOTAL},
     RENTAL_INCOME_TOTAL: {"2030-01-01": REFORMED_RENTAL_INCOME_TOTAL},
     # Detected within five years of the start instant; the structural reform
-    # it selects edits parameters, inside ``_apply_reforms``.
+    # it selects edits parameters, inside ``_finish_build``.
     SENIOR_DEDUCTION_EXTENSION_SWITCH: {"2025-01-01.2100-12-31": True},
 }
 COMBINED_REFORM = (PARAMETER_REFORM, VariableAndModifierReform)
@@ -184,10 +182,9 @@ def parameter_state(policy):
 
     Values are compared by ``repr``, which is exact for floats and equal for
     NaN. Metadata is serialized, so a later in-place edit of a metadata
-    dictionary shows up against a state recorded earlier. A node that was
-    never marked has no ``modified`` flag until ``_apply_reforms`` sets every
-    flag to False, and nothing reads the flag before then, so a missing flag
-    counts as False.
+    dictionary shows up against a state recorded earlier. A node added after the
+    law's parameters were built can have no ``modified`` flag, which counts as
+    False.
     """
     state = {}
     root = policy.parameters
@@ -207,13 +204,6 @@ def parameter_state(policy):
 
 
 MODIFIED_FLAG = 3
-
-
-def without_modified_flags(state):
-    return {
-        name: node[:MODIFIED_FLAG] + node[MODIFIED_FLAG + 1 :]
-        for name, node in state.items()
-    }
 
 
 def root_attributes(policy):
@@ -340,8 +330,7 @@ def test_a_reform_a_full_rebuild_rejects_is_rejected_when_derived():
 
 
 class WritesAgiPerCapitaWhereItDiffers(Reform):
-    """Writes only where the value differs, so of construction's two
-    applications only the first writes."""
+    """Writes only where the value differs, so applied again it writes nothing."""
 
     def apply(self):
         series = self.parameters.get_child(AGI_PER_CAPITA)
@@ -364,9 +353,9 @@ class AssignsAgiPerCapita(Reform):
     "reform", [WritesAgiPerCapitaWhereItDiffers, AssignsAgiPerCapita]
 )
 def test_construction_refuses_a_series_write_no_flag_records(reform):
-    """Construction compares the series around each application, the first
-    included, so a write that the second application skips, or that marks
-    nothing, is refused rather than replaced by the per-capita step."""
+    """Construction compares the series around each reform it applies, so a
+    write that marks nothing is refused rather than replaced by the per-capita
+    step."""
     with pytest.raises(ValueError, match="Reform the national total instead"):
         system.derive_reform_system(reform)
     assert system.can_derive_reform_systems()
@@ -399,7 +388,7 @@ def test_a_system_built_under_an_empty_reform_cannot_derive_like_a_derived_one()
 
 def test_a_subclass_that_builds_differently_cannot_derive():
     """A subclass whose constructor does more than this class's would lose
-    those steps in a derived system, which runs only ``_apply_reforms``."""
+    those steps in a derived system."""
 
     class SystemWithItsOwnConstructor(CountryTaxBenefitSystem):
         def __init__(self, *args, **kwargs):
@@ -436,8 +425,8 @@ def test_deriving_a_reform_system_leaves_the_default_system_unchanged():
     provider_before = system.spm_forecast_provider
 
     derived = system.derive_reform_system(COMBINED_REFORM)
-    # A reform simulation applies the reform to its system again and adds a
-    # baseline arm that shares the default system's policy.
+    # A reform simulation derives a system too, and adds a baseline arm that
+    # shares the default system's policy.
     simulation = Simulation(situation=earner_situation(), reform=COMBINED_REFORM)
     simulation.calculate("household_net_income", 2024)
     simulation.baseline.calculate("household_net_income", 2024)
@@ -493,8 +482,8 @@ def test_reform_simulation_derives_its_system_instead_of_rebuilding(monkeypatch)
 
 def test_a_node_without_a_modified_flag_does_not_stop_the_check(monkeypatch):
     # A scale added to the tree after construction (add_child, merge,
-    # load_extension) has no ``modified`` flag, since only ``_apply_reforms``
-    # sets one on every node. Like other unmarked changes it is carried into
+    # load_extension) has no ``modified`` flag, since only the last step of the
+    # build sets one on every node. Like other unmarked changes it is carried into
     # derived systems (see ``can_derive_reform_systems``); it must not raise.
     scale = system.parameters.get_child("gov.irs.credits.ctc.amount.base")
     monkeypatch.delattr(scale, "modified")
@@ -654,17 +643,17 @@ def test_a_derived_tree_puts_back_the_recorded_order_of_refreshed_siblings(
         dataclasses.replace(build, per_capita_parent_child_order=reversed_orders),
     )
     orders_at_start = {}
-    apply_reforms = CountryTaxBenefitSystem._apply_reforms
+    finish_build = CountryTaxBenefitSystem._finish_build
 
-    def recording_apply_reforms(policy, reform, start_instant):
+    def recording_finish_build(policy, reform, start_instant):
         orders_at_start.update(
             (path, tuple(policy.parameters.get_child(path).children))
             for path in reversed_orders
         )
-        apply_reforms(policy, reform, start_instant)
+        finish_build(policy, reform, start_instant)
 
     monkeypatch.setattr(
-        CountryTaxBenefitSystem, "_apply_reforms", recording_apply_reforms
+        CountryTaxBenefitSystem, "_finish_build", recording_finish_build
     )
     system.derive_reform_system({})
     assert orders_at_start == reversed_orders
@@ -759,22 +748,23 @@ def test_simulation_rebuilds_when_its_default_system_cannot_derive(monkeypatch):
 def combined_systems():
     """A full rebuild and a derived system under the same combined reform.
 
-    Also records each system's policy as ``_apply_reforms`` starts, where
-    the steps that depend on the reform begin.
+    Also records each system's policy when its first reform starts to apply,
+    where the steps that depend on the reform begin.
     """
     policy_when_reforms_start = {}
-    apply_reforms = CountryTaxBenefitSystem._apply_reforms
+    apply_reform_set = CountryTaxBenefitSystem.apply_reform_set
 
-    def recording_apply_reforms(policy, reform, start_instant):
-        policy_when_reforms_start[id(policy)] = (
-            parameter_state(policy),
-            variable_state(policy),
-        )
-        apply_reforms(policy, reform, start_instant)
+    def recording_apply_reform_set(policy, reform):
+        if id(policy) not in policy_when_reforms_start:
+            policy_when_reforms_start[id(policy)] = (
+                parameter_state(policy),
+                variable_state(policy),
+            )
+        return apply_reform_set(policy, reform)
 
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(
-            CountryTaxBenefitSystem, "_apply_reforms", recording_apply_reforms
+            CountryTaxBenefitSystem, "apply_reform_set", recording_apply_reform_set
         )
         rebuilt = CountryTaxBenefitSystem(reform=COMBINED_REFORM)
         # What sharing and a traced request leave on the default tree's root,
@@ -796,23 +786,11 @@ def combined_systems():
 def test_a_derived_system_starts_the_reform_steps_from_the_same_policy(
     combined_systems,
 ):
-    """Everything construction does before ``_apply_reforms`` is independent
-    of the reform, so a derived system must reach that point holding what a
-    full rebuild holds there, not what the default system holds afterwards."""
+    """Everything construction does before the reform applies is independent
+    of it, so a derived system must reach that point holding what a full
+    rebuild holds there, not what the default system holds afterwards."""
     _, _, rebuilt_at_start, derived_at_start = combined_systems
-    # Without the ``modified`` flags: the parameter pipeline leaves many set,
-    # nothing reads them during construction, and ``_apply_reforms`` clears
-    # them all before it applies the reform that sets the final ones (which
-    # the other tests compare).
-    rebuilt_parameters, rebuilt_variables = rebuilt_at_start
-    derived_parameters, derived_variables = derived_at_start
-    for rebuilt_state, derived_state in (
-        (
-            without_modified_flags(rebuilt_parameters),
-            without_modified_flags(derived_parameters),
-        ),
-        (rebuilt_variables, derived_variables),
-    ):
+    for rebuilt_state, derived_state in zip(rebuilt_at_start, derived_at_start):
         differing_names = sorted(
             name
             for name in rebuilt_state.keys() | derived_state.keys()

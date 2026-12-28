@@ -57,13 +57,19 @@ JOINT:
     2027-01-01: 33_200
   metadata:
     uprating:
-      # 26 U.S.C. 63(c)(2)(A): 200 percent of the 63(c)(2)(C) amount, so each
-      # projected year doubles the single amount; 63(c)(7)(B)(ii) indexes
-      # only the $23,625 and $15,750 amounts. Rounding to $100 clears float
-      # error from the ratio.
-      parameter: gov.irs.deductions.standard.amount.SINGLE
+      # 26 U.S.C. 63(c)(2)(A): 200 percent of the 63(c)(2)(C) amount;
+      # 63(c)(7)(B)(ii) indexes only the $23,625 and $15,750 amounts. Twice
+      # the $15,750 base, rounded down to twice its $50 multiple, is twice
+      # the single amount in every projected year. Growing from the index
+      # rather than from the single amount keeps this amount in place when a
+      # policy changes the single one.
+      parameter: gov.irs.uprating
+      base:
+        period: 2025
+        value: 31_500
+        floor: true
       rounding:
-        type: nearest
+        type: downwards
         interval: 100
 SEPARATE:
   values:
@@ -140,13 +146,19 @@ SURVIVING_SPOUSE:
     2027-01-01: 33_200
   metadata:
     uprating:
-      # 26 U.S.C. 63(c)(2)(A): 200 percent of the 63(c)(2)(C) amount, so each
-      # projected year doubles the single amount; 63(c)(7)(B)(ii) indexes
-      # only the $23,625 and $15,750 amounts. Rounding to $100 clears float
-      # error from the ratio.
-      parameter: gov.irs.deductions.standard.amount.SINGLE
+      # 26 U.S.C. 63(c)(2)(A): 200 percent of the 63(c)(2)(C) amount;
+      # 63(c)(7)(B)(ii) indexes only the $23,625 and $15,750 amounts. Twice
+      # the $15,750 base, rounded down to twice its $50 multiple, is twice
+      # the single amount in every projected year. Growing from the index
+      # rather than from the single amount keeps this amount in place when a
+      # policy changes the single one.
+      parameter: gov.irs.uprating
+      base:
+        period: 2025
+        value: 31_500
+        floor: true
       rounding:
-        type: nearest
+        type: downwards
         interval: 100
 metadata:
   unit: currency-USD

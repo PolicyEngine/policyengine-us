@@ -792,14 +792,33 @@ class SharedParameterPolicy:
             return False
         # Clear the barrier first: cloning reads the tree through core, and
         # that read must not re-enter this method.
+        applying_a_reform = self.detaching_shared_parameters
         self.__dict__["detaching_shared_parameters"] = False
         private = unmark_tree_shared(tree.clone())
         self.__dict__["shared_parameters"] = private
+        if applying_a_reform:
+            # Core asked before the reform started, when the tree was shared.
+            self.record_reform_writes(private)
         record_own_tree(self, private)
         # The lender keeps its warm at-instant cache; this system starts cold
         # because its parameter values are about to differ.
         self._parameters_at_instant_cache = {}
         return True
+
+    def record_reform_writes(self, tree=None):
+        """Count what is written in this system's own tree from now on as a
+        reform's (core's ``TaxBenefitSystem.record_reform_writes``).
+
+        Core calls this before and after each reform. A tree that other systems
+        read too is left as it is, since the reform writes to a private copy,
+        which ``detach_parameters`` marks when it makes one. So a reform that
+        changes only variables copies nothing here.
+        """
+        if tree is None:
+            tree = self.__dict__.get("shared_parameters")
+            if tree is None or tree_is_shared(tree):
+                return
+        super().record_reform_writes(tree)
 
     @contextmanager
     def detaching_parameters(self):
@@ -1205,10 +1224,11 @@ def copy_parameter_nodes(node, parent=None):
             for name, child in node.children.items()
         }
         for name, child in copied.children.items():
-            setattr(copied, name, child)
+            # Core gives no attribute to a child whose name the node uses itself:
+            # Montana's LIHEAP payment has a child named ``modified``.
+            if vars(node).get(name) is node.children[name]:
+                setattr(copied, name, child)
         copied._at_instant_cache = {}
-    # After the children, as in a clone, because each child sets an attribute of
-    # its own name: Medicaid's categories have a child named ``parent``.
     copied.parent = parent
     return copied
 
