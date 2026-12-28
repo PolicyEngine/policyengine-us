@@ -1026,3 +1026,231 @@
     oh_pipp_plus_enrolled: true
   output:
     oh_liheap: 238
+
+# Franklin propane at 100% of the guideline: 304 - 0.19 x 100 = 285.
+# Targeted households receive 285 x 1.75 = 498.75, rounded to 499.
+- name: Case 43, general disability alone does not override an explicit false.
+  period: 2026
+  input: &general_disability
+    state_code: OH
+    county: FRANKLIN_COUNTY_OH
+    age: 35
+    employment_income: 15_650
+    heating_type: PROPANE
+    heating_expense: 1_200
+    is_disabled: true
+    is_permanently_and_totally_disabled: false
+  output:
+    oh_liheap: 285
+
+- name: Case 44, both disability flags are true.
+  period: 2026
+  input:
+    <<: *general_disability
+    is_permanently_and_totally_disabled: true
+  output:
+    oh_liheap: 499
+
+- name: Case 45, general disability substitutes for an omitted specific input.
+  period: 2026
+  input:
+    state_code: OH
+    county: FRANKLIN_COUNTY_OH
+    age: 35
+    employment_income: 15_650
+    heating_type: PROPANE
+    heating_expense: 1_200
+    is_disabled: true
+  output:
+    oh_liheap: 499
+
+- name: Case 46, permanent and total disability suffices without general disability.
+  period: 2026
+  input:
+    state_code: OH
+    county: FRANKLIN_COUNTY_OH
+    age: 35
+    employment_income: 15_650
+    heating_type: PROPANE
+    heating_expense: 1_200
+    is_permanently_and_totally_disabled: true
+  output:
+    oh_liheap: 499
+
+- name: Case 47, age 60 qualifies independently of disability.
+  period: 2026
+  input:
+    <<: *general_disability
+    age: 60
+    is_disabled: false
+  output:
+    oh_liheap: 499
+
+- name: Case 48, a four-year-old qualifies the household independently of disability.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income: 21_150
+        is_permanently_and_totally_disabled: false
+      child:
+        age: 4
+    spm_units:
+      unit:
+        members: [adult, child]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home:
+        members: [adult, child]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: 499
+
+- name: Case 49, a specific input in one home disables the fallback in both.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 15_650
+        is_disabled: true
+        is_permanently_and_totally_disabled: true
+      second:
+        age: 35
+        employment_income: 15_650
+        is_disabled: true
+    spm_units:
+      first_unit:
+        members: [first]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      second_unit:
+        members: [second]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      first_home:
+        members: [first]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      second_home:
+        members: [second]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [499, 285]
+
+# Two people at 100% of the guideline: $21,150. Once one member has the specific
+# input, a member with only the general one no longer counts.
+- name: Case 50, a specific input for one member disables the fallback for another.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 21_150
+        is_permanently_and_totally_disabled: false
+      second:
+        age: 36
+        is_disabled: true
+      third:
+        age: 35
+        employment_income: 21_150
+        is_permanently_and_totally_disabled: false
+      fourth:
+        age: 36
+        is_disabled: true
+        is_permanently_and_totally_disabled: true
+    spm_units:
+      first_unit:
+        members: [first, second]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      second_unit:
+        members: [third, fourth]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      first_home:
+        members: [first, second]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      second_home:
+        members: [third, fourth]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [285, 499]
+
+# A child is "5 years or under" until the sixth birthday. $21,150 is 100% of the
+# two-person guideline: $285, and $285 x 1.75 = $499 with a young child.
+- name: Case 51, a child counts as five until the sixth birthday.
+  period: 2026
+  input:
+    people:
+      parent_1:
+        age: 35
+        employment_income: 21_150
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+      child_1:
+        age: 5
+      parent_2:
+        age: 35
+        employment_income: 21_150
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+      child_2:
+        age: 5.01
+      parent_3:
+        age: 35
+        employment_income: 21_150
+        is_permanently_and_totally_disabled: false
+      child_3:
+        age: 5.99
+      parent_4:
+        age: 35
+        employment_income: 21_150
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+      child_4:
+        age: 6
+    spm_units:
+      unit_1:
+        members: [parent_1, child_1]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_2:
+        members: [parent_2, child_2]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_3:
+        members: [parent_3, child_3]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_4:
+        members: [parent_4, child_4]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home_1:
+        members: [parent_1, child_1]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_2:
+        members: [parent_2, child_2]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_3:
+        members: [parent_3, child_3]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_4:
+        members: [parent_4, child_4]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [499, 499, 499, 285]

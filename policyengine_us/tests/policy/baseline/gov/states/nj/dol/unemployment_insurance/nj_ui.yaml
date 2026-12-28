@@ -2,6 +2,126 @@
 # amount). No waiting week (N.J.S.A. 43:21-4(d)); the 364-day benefit year
 # holds 52 weeks (§ 43:21-19(d)); § 43:21-3(d) limits the dollar total.
 
+- name: In 2024 26 weeks at $290 qualify and pay $174 each.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 7_540
+    weeks_unemployed: 12
+  output:
+    nj_ui: 2_088
+
+- name: In 2024 16 weeks at $925 qualify by earnings and pay $555 each.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 16
+    nj_ui_base_period_wages: 14_800
+    weeks_unemployed: 12
+  output:
+    nj_ui: 6_660
+
+- name: In 2024 the $1,080 rate is capped at $854.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 30
+    nj_ui_base_period_wages: 54_000
+    weeks_unemployed: 12
+  output:
+    nj_ui: 10_248
+
+- name: In 2024 one cent below 20 x $283 fails.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 5_659.99
+    weeks_unemployed: 12
+  output:
+    nj_ui: 0
+
+- name: In 2024 20 x $283 qualifies at floor($169.80) = $169.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 5_660
+    weeks_unemployed: 12
+  output:
+    nj_ui: 2_028
+
+- name: In 2024 one dollar over 20 x $283 still pays $169.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 5_661
+    weeks_unemployed: 12
+  output:
+    nj_ui: 2_028
+
+- name: In 2024 one cent short of $14,200 fails with fewer than 20 weeks.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 16
+    nj_ui_base_period_wages: 14_199.99
+    weeks_unemployed: 12
+  output:
+    nj_ui: 0
+
+- name: In 2024 the alternative minimum pays floor($532.50) = $532.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 16
+    nj_ui_base_period_wages: 14_200
+    weeks_unemployed: 12
+  output:
+    nj_ui: 6_384
+
+- name: In 2024 one dollar over the alternative minimum still pays $532.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 16
+    nj_ui_base_period_wages: 14_201
+    weeks_unemployed: 12
+  output:
+    nj_ui: 6_384
+
+- name: In 2024 60% of $42,650 / 30 gives $853 just below the cap.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 30
+    nj_ui_base_period_wages: 42_650
+    weeks_unemployed: 12
+  output:
+    nj_ui: 10_236
+
+- name: In 2024 60% of $42,700 / 30 gives exactly $854.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 30
+    nj_ui_base_period_wages: 42_700
+    weeks_unemployed: 12
+  output:
+    nj_ui: 10_248
+
+- name: In 2024 the $855 rate is capped at $854.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 30
+    nj_ui_base_period_wages: 42_750
+    weeks_unemployed: 12
+  output:
+    nj_ui: 10_248
+
 - name: One claimed week is paid because there is no waiting week.
   period: 2026
   absolute_error_margin: 0.01
