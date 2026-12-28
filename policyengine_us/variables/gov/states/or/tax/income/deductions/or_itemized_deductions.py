@@ -39,9 +39,14 @@ class or_itemized_deductions(Variable):
             period,
             (federal_amount == sales_tax) & (federal_amount != income_tax),
         )
-        # Schedule OR-A excludes Oregon income tax and caps eligible local
-        # income and property taxes together.
-        property_taxes = tax_unit("capped_property_taxes", period)
+        # Schedule OR-A excludes Oregon income tax and caps local income taxes
+        # (line 5), real estate taxes (line 6) and personal property taxes
+        # (line 7) together on line 9.
+        property_taxes = add(
+            tax_unit,
+            period,
+            ["capped_property_taxes", "personal_property_tax_deduction"],
+        )
         eligible_taxes = property_taxes + where(deducts_sales_tax, 0, local_income_tax)
         allowed_taxes = min_(eligible_taxes, tax_unit("salt_cap", period))
         deductions = tax_unit("itemized_deductions_less_salt", period) + allowed_taxes

@@ -25,12 +25,17 @@ class md_itemized_deductions(Variable):
 
     def formula(tax_unit, period, parameters):
         # Tax-General 10-218(b)(3) removes only taxes on income. Income tax
-        # filers keep the capped property taxes; sales tax filers keep their
-        # whole federal SALT deduction.
+        # filers keep their real estate and personal property taxes up to the
+        # SALT cap; sales tax filers keep their whole federal SALT deduction.
+        real_estate_taxes = tax_unit("capped_property_taxes", period)
+        cap_left = max_(tax_unit("salt_cap", period) - real_estate_taxes, 0)
+        personal_property_taxes = min_(
+            tax_unit("personal_property_tax_deduction", period), cap_left
+        )
         deductible_salt = where(
             line_5a_sales_tax_elected(tax_unit, period),
             tax_unit("salt_deduction", period),
-            tax_unit("capped_property_taxes", period),
+            real_estate_taxes + personal_property_taxes,
         )
         base_itemized = (
             tax_unit("itemized_deductions_less_salt", period) + deductible_salt
