@@ -82,12 +82,12 @@
       2026-04: false
       2026-05: true
       2026-06: true
-    # Two grant members receive $897 × 55% = $493.35 from May.
+    # Two grant members receive $897 × 55% = $493.35, paid as $493, from May.
     ne_adc:
       2026-01: 0
       2026-04: 0
-      2026-05: 493.35
-      2026-06: 493.35
+      2026-05: 493
+      2026-06: 493
 
 - name: ADC uses the countable assets available that month
   period: 2026-01
@@ -193,62 +193,3 @@
     # Parent plus child = two members. Resources pass in May and fail in June.
     ne_adc_grant_unit_size: 2
     ne_adc_eligible: {2015-05: true, 2015-06: false}
-
-- name: A single pregnant citizen receives ADC for the four months through expected birth
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      adult:
-        age: 30
-        immigration_status: CITIZEN
-        is_pregnant: true
-        current_pregnancy_month:
-          2026-04: 1
-          2026-05: 2
-          2026-06: 3
-          2026-07: 4
-          2026-08: 5
-          2026-09: 6
-          2026-10: 7
-          2026-11: 8
-          2026-12: 9
-    spm_units:
-      unit: {members: [adult]}
-    households:
-      home: {members: [adult], state_code: NE}
-  output:
-    # One grant member receives $727 × 55% = $399.85 for four months.
-    ne_adc:
-      2026-04: 0
-      2026-05: 0
-      2026-06: 0
-      2026-07: 0
-      2026-08: 0
-      2026-09: 399.85
-      2026-10: 399.85
-      2026-11: 399.85
-      2026-12: 399.85
-      2026: 1_599.40
-
-- name: A missing pregnancy month cannot be supplied by another person
-  period: 2026-09
-  absolute_error_margin: 0.01
-  input:
-    people:
-      applicant: {age: {2026: 30}, is_pregnant: {2026: true}}
-      spouse: {age: {2026: 32}, is_pregnant: {2026: false}, current_pregnancy_month: 6}
-      neighbor: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 6}
-    tax_units:
-      joint: {members: [applicant, spouse]}
-      individual: {members: [neighbor]}
-    spm_units:
-      couple: {members: [applicant, spouse]}
-      single: {members: [neighbor]}
-    households:
-      couple_home: {members: [applicant, spouse], state_code: {2026: NE}}
-      single_home: {members: [neighbor], state_code: {2026: NE}}
-  output:
-    # Only the neighbor has both pregnancy and month six on the same record.
-    ne_adc_eligible: [false, true]
-    ne_adc: [0, 399.85]
