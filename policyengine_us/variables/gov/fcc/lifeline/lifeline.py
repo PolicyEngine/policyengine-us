@@ -19,6 +19,7 @@ class lifeline(Variable):
         household = spm_unit.household
         # 47 CFR 54.403(a)(3) and 54.400(e): Tribal residence, not
         # rural residence, qualifies eligible households for the supplement.
+        # The rural limit adopted in 2017 never took effect (88 FR 34782).
         is_on_tribal_land = household("is_on_tribal_land", period)
         state_code = household("state_code_str", period)
 
