@@ -78,7 +78,7 @@
       second_child: {age: 5}
     spm_units:
       unit: {members: [parent, child], ut_fep_cash_assets: {2026-01: 2000}}
-      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: 1000}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 1000, 2026-08: 1000, 2026-09: 1000, 2026-10: 1000, 2026-11: 1000, 2026-12: 1000}}
     households:
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
@@ -94,7 +94,7 @@
       second_parent: {age: 30, bank_account_assets: 5000}
       second_child: {age: 5}
     spm_units:
-      unit: {members: [parent, child], ut_fep_cash_assets: 1000}
+      unit: {members: [parent, child], ut_fep_cash_assets: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 1000, 2026-08: 1000, 2026-09: 1000, 2026-10: 1000, 2026-11: 1000, 2026-12: 1000}}
       second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: {2026-01: 2000}}
     households:
       home: {members: [parent, child], state_code: UT}
