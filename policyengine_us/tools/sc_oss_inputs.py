@@ -1,10 +1,15 @@
 """Preserve person-level presence of legacy SSI inputs for South Carolina OSS."""
 
 import numpy as np
-from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.periods import period as to_period
 
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 
 
 SSI_INCOME_PRESENCE = {
@@ -50,12 +55,18 @@ def oss_income_input(person, name, period, parameters):
     """Return a legacy input and its person mask, or None if none was supplied."""
     simulation = person.simulation
     holder = simulation.get_holder(name)
-    # A later branch input can change the choice even if there is no input now.
-    holder._record_store(period, next_sequence_number())
-    if holder.variable.is_neutralized or parameters(period).gov.abolitions[name]:
-        return 0, True
-    if not has_input_for_period(simulation, name, period):
+    # The SSI adapters record input dependencies and return zero for a
+    # neutralized income. Only actual entries need a person-level mask.
+    if name == "ssi_countable_income":
+        value = annual_input(person, period, name)
+    else:
+        value = monthly_input(person, period, name)
+    if value is None:
         return None
+    if parameters(period).gov.abolitions[name] or not has_input_for_period(
+        simulation, name, period
+    ):
+        return 0, True
 
     presence = SSI_INCOME_PRESENCE[name]
     mask_holder = simulation.get_holder(presence)
@@ -64,8 +75,8 @@ def oss_income_input(person, name, period, parameters):
         mask_holder._branch_storing(period, branch)
         == holder._branch_storing(period, branch)
     ):
-        return person(name, period), person(presence, period)
-    return person(name, period), True
+        return value, person(presence, period)
+    return value, True
 
 
 def mark_full_oss_income_input(simulation, name, period):
