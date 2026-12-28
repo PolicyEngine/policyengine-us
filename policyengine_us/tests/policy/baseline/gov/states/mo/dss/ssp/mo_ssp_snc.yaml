@@ -1,0 +1,108 @@
+- name: Daily charge of $34.55 throughout 2011
+  period: 2011
+  input:
+    state_code: MO
+    age: 75
+    social_security: 12280.8
+    mo_ssp_living_arrangement: {2011-01: RCF_LEVEL_I, 2011-02: RCF_LEVEL_I, 2011-03: RCF_LEVEL_I,
+          2011-04: RCF_LEVEL_I, 2011-05: RCF_LEVEL_I, 2011-06: RCF_LEVEL_I,
+          2011-07: RCF_LEVEL_I, 2011-08: RCF_LEVEL_I, 2011-09: RCF_LEVEL_I,
+          2011-10: RCF_LEVEL_I, 2011-11: RCF_LEVEL_I, 2011-12: RCF_LEVEL_I}
+    mo_snc_facility_base_charge: {2011-01: 1050.895833333333, 2011-02: 1050.895833333333, 2011-03: 1050.895833333333,
+          2011-04: 1050.895833333333, 2011-05: 1050.895833333333, 2011-06: 1050.895833333333,
+          2011-07: 1050.895833333333, 2011-08: 1050.895833333333, 2011-09: 1050.895833333333,
+          2011-10: 1050.895833333333, 2011-11: 1050.895833333333, 2011-12: 1050.895833333333}
+  output:
+    # $34.55 × 365 / 12 - $1,023.40 rounds to $27. 12 × ($27 + $30).
+    mo_ssp: 684
+
+- name: Daily charge of $34.55 throughout 2014
+  period: 2014
+  input:
+    state_code: MO
+    age: 75
+    social_security: 12280.8
+    mo_ssp_living_arrangement: {2014-01: RCF_LEVEL_I, 2014-02: RCF_LEVEL_I, 2014-03: RCF_LEVEL_I,
+          2014-04: RCF_LEVEL_I, 2014-05: RCF_LEVEL_I, 2014-06: RCF_LEVEL_I,
+          2014-07: RCF_LEVEL_I, 2014-08: RCF_LEVEL_I, 2014-09: RCF_LEVEL_I,
+          2014-10: RCF_LEVEL_I, 2014-11: RCF_LEVEL_I, 2014-12: RCF_LEVEL_I}
+    mo_snc_facility_base_charge: {2014-01: 1050.895833333333, 2014-02: 1050.895833333333, 2014-03: 1050.895833333333,
+          2014-04: 1050.895833333333, 2014-05: 1050.895833333333, 2014-06: 1050.895833333333,
+          2014-07: 1050.895833333333, 2014-08: 1050.895833333333, 2014-09: 1050.895833333333,
+          2014-10: 1050.895833333333, 2014-11: 1050.895833333333, 2014-12: 1050.895833333333}
+  output:
+    # $34.55 × 365 / 12 - $1,023.40 rounds to $27. 12 × ($27 + $45).
+    mo_ssp: 864
+
+- name: Care only in December 2014
+  period: 2014
+  input:
+    state_code: MO
+    age: 75
+    social_security: 14400
+    mo_ssp_living_arrangement: {2014-12: RCF_LEVEL_I}
+    mo_snc_facility_base_charge: {2014-12: 1300.49}
+  output:
+    # $1,300.49 - $1,200 rounds to $100, plus $45.
+    mo_ssp: 145
+
+- name: Allowance in 2011-12
+  period: 2011-12
+  input:
+    state_code: {2011: MO}
+    age: {2011: 75}
+    social_security: {2011: 12280.80}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1050.895833333333
+  output:
+    # $34.55 × 365 / 12 - $1,023.40 rounds to $27, plus $30.
+    mo_ssp: 57
+
+- name: Allowance in 2012-01
+  period: 2012-01
+  input:
+    state_code: {2012: MO}
+    age: {2012: 75}
+    social_security: {2012: 12280.80}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1050.895833333333
+  output:
+    # $34.55 × 365 / 12 - $1,023.40 rounds to $27, plus $35.
+    mo_ssp: 62
+
+- name: Allowance in 2013-12
+  period: 2013-12
+  input:
+    state_code: {2013: MO}
+    age: {2013: 75}
+    social_security: {2013: 12280.80}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1050.895833333333
+  output:
+    # $34.55 × 365 / 12 - $1,023.40 rounds to $27, plus $40.
+    mo_ssp: 67
+
+- name: Allowance in 2015-01
+  period: 2015-01
+  input:
+    state_code: {2015: MO}
+    age: {2015: 75}
+    social_security: {2015: 12280.80}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1050.895833333333
+  output:
+    # $34.55 × 365 / 12 - $1,023.40 rounds to $27, plus $50.
+    mo_ssp: 77
+
+- name: DMH alternate care excludes the allowance
+  period: 2014-01
+  input:
+    state_code: {2014: MO}
+    age: {2014: 75}
+    social_security: {2014: 12280.80}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1050.895833333333
+    mo_ssp_is_dmh_alternate_care: true
+  output:
+    # $34.55 × 365 / 12 - $1,023.40 rounds to $27, plus $0.
+    mo_ssp: 27
