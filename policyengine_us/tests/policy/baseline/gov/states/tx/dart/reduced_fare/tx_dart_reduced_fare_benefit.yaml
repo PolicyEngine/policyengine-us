@@ -212,3 +212,75 @@
         state_code: TX
   output:
     tx_dart_reduced_fare_benefit: [726, 726]
+
+- name: Veteran eligible all year through CEAP in 2024
+  period: 2024
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    receives_snap: false
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    receives_tanf: false
+    wic: 0
+    receives_wic: false
+    is_medicare_eligible: false
+    tx_ceap: 300
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: true
+    # 12 x $48.
+    tx_dart_reduced_fare_benefit: 576
+
+- name: Veteran eligible all year through CEAP in 2025
+  period: 2025
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    receives_snap: false
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    receives_tanf: false
+    wic: 0
+    receives_wic: false
+    is_medicare_eligible: false
+    tx_ceap: 300
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: true
+    # 2 x $48 + 10 x $63.
+    tx_dart_reduced_fare_benefit: 726
+
+- name: CEAP qualifies only the veteran in the receiving household
+  period: 2025
+  input:
+    people:
+      a: &veteran
+        age: 35
+        is_veteran: true
+        is_disabled: false
+        is_full_time_student: false
+        chip: 0
+        medicaid_enrolled: false
+        is_medicare_eligible: false
+        wic: 0
+        receives_wic: false
+      b: *veteran
+    spm_units:
+      first: {members: [a], snap: 0, tanf: 0, tx_ceap: 300, receives_snap: false, receives_tanf: false}
+      second: {members: [b], snap: 0, tanf: 0, tx_ceap: 0, receives_snap: false, receives_tanf: false}
+    households:
+      first: {members: [a], state_code: TX}
+      second: {members: [b], state_code: TX}
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: [true, false]
+    # Only the first veteran also saves $48 in January and February.
+    tx_dart_reduced_fare_benefit: [726, 630]

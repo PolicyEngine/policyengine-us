@@ -7,7 +7,10 @@ class tx_dart_reduced_fare_non_veteran_eligible(Variable):
     label = "Eligible for Dallas Area Rapid Transit (DART) Reduced Fare program on a ground other than veteran status"
     definition_period = YEAR
     defined_for = StateCode.TX
-    reference = "https://www.dart.org/fare/general-fares-and-overview/reduced-fares"
+    reference = (
+        "https://www.dart.org/fare/general-fares-and-overview/reduced-fares",
+        "https://www.dart.org/fare/general-fares-and-overview/discount-gopass-tap-card",
+    )
 
     def formula(person, period, parameters):
         # Eligible due to age
@@ -22,5 +25,9 @@ class tx_dart_reduced_fare_non_veteran_eligible(Variable):
         # 2. Discount GoPass program (for assistance program recipients)
         # We combine them here since they provide identical benefits
         enrolled_eligible = person("tx_dart_reduced_fare_program_eligible", period)
+        if parameters(period).gov.states.tx.dart.reduced_fare.count_ceap:
+            enrolled_eligible = enrolled_eligible | (
+                person.spm_unit("tx_ceap", period) > 0
+            )
 
         return age_eligible | is_disabled | student_eligible | enrolled_eligible
