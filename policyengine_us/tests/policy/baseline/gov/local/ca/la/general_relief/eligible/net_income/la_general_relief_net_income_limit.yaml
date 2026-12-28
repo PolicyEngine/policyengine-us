@@ -49,6 +49,7 @@
     people:
       head:
         age: {2022: 40}
+        irs_employment_income: {2022: 2_400}
       spouse:
         age: {2022: 40}
     families:
@@ -76,6 +77,7 @@
     people:
       head:
         age: {2025: 40}
+        irs_employment_income: {2025: 2_400}
       spouse:
         age: {2025: 40}
     families:

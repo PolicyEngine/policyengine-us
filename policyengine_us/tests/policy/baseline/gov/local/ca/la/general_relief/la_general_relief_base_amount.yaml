@@ -135,6 +135,7 @@
     people:
       head:
         age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
       spouse:
         age: {2026: 40}
     families:
@@ -159,3 +160,137 @@
     # $375 * (1 - (680 - 201) / (774 - 201)) = $61.52.
     la_general_relief_base_amount: 61.52
     la_general_relief: 61.52
+
+- name: Unrelated recipient couples with unemployment or wages in the same calculation
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      high_head:
+        age: {2026: 40}
+        total_unemployment_compensation: {2026: 8137.44}
+      high_spouse:
+        age: {2026: 40}
+      low_head:
+        age: {2026: 40}
+        total_unemployment_compensation: {2026: 3600}
+      low_spouse:
+        age: {2026: 40}
+      earned_head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 8160}
+      earned_spouse:
+        age: {2026: 40}
+    families:
+      high:
+        members: [high_head, high_spouse]
+        is_married: {2026: true}
+      low:
+        members: [low_head, low_spouse]
+        is_married: {2026: true}
+      earned:
+        members: [earned_head, earned_spouse]
+        is_married: {2026: true}
+    tax_units:
+      high:
+        members: [high_head, high_spouse]
+      low:
+        members: [low_head, low_spouse]
+      earned:
+        members: [earned_head, earned_spouse]
+    spm_units:
+      high:
+        members: [high_head, high_spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8137.44}
+      low:
+        members: [low_head, low_spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 3600}
+      earned:
+        members: [earned_head, earned_spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8160}
+    households:
+      high:
+        members: [high_head, high_spouse]
+        in_la: {2026: true}
+      low:
+        members: [low_head, low_spouse]
+        in_la: {2026: true}
+      earned:
+        members: [earned_head, earned_spouse]
+        in_la: {2026: true}
+  output:
+    # County Code 2.102.100(A) and (I) exempt only earnings.
+    # $678.12 exceeds $375, $375 - $300 = $75, and $375 * 94 / 573 = $61.52.
+    la_general_relief_net_income_limit: [375, 375, 775]
+    la_general_relief_base_amount: [0, 75, 61.52]
+    la_general_relief: [0, 75, 61.52]
+
+- name: Recipient couples with unemployment one cent below, at and one cent above $375
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below_head:
+        age: {2026: 40}
+        total_unemployment_compensation: {2026: 4499.88}
+      below_spouse:
+        age: {2026: 40}
+      at_head:
+        age: {2026: 40}
+        total_unemployment_compensation: {2026: 4500}
+      at_spouse:
+        age: {2026: 40}
+      above_head:
+        age: {2026: 40}
+        total_unemployment_compensation: {2026: 4500.12}
+      above_spouse:
+        age: {2026: 40}
+    families:
+      below:
+        members: [below_head, below_spouse]
+        is_married: {2026: true}
+      at:
+        members: [at_head, at_spouse]
+        is_married: {2026: true}
+      above:
+        members: [above_head, above_spouse]
+        is_married: {2026: true}
+    tax_units:
+      below:
+        members: [below_head, below_spouse]
+      at:
+        members: [at_head, at_spouse]
+      above:
+        members: [above_head, above_spouse]
+    spm_units:
+      below:
+        members: [below_head, below_spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 4499.88}
+      at:
+        members: [at_head, at_spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 4500}
+      above:
+        members: [above_head, above_spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 4500.12}
+    households:
+      below:
+        members: [below_head, below_spouse]
+        in_la: {2026: true}
+      at:
+        members: [at_head, at_spouse]
+        in_la: {2026: true}
+      above:
+        members: [above_head, above_spouse]
+        in_la: {2026: true}
+  output:
+    # Only $374.99 passes the strict limit and leaves $0.01 of the grant.
+    la_general_relief_net_income_limit: [375, 375, 375]
+    la_general_relief_net_income_eligible: [true, false, false]
+    la_general_relief_base_amount: [0.01, 0, 0]
+    la_general_relief: [0.01, 0, 0]

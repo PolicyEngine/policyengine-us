@@ -42,6 +42,7 @@
     people:
       head:
         age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
       spouse:
         age: {2026: 40}
       adult_child:
@@ -116,6 +117,7 @@
     people:
       head:
         age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
       spouse:
         age: {2026: 40}
       second_head:
@@ -197,6 +199,7 @@
     people:
       head:
         age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
       spouse:
         age: {2026: 40}
     marital_units:
@@ -236,6 +239,7 @@
     people:
       head:
         age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
       spouse:
         age: {2026: 40}
       adult_child:
@@ -325,6 +329,7 @@
     people:
       head:
         age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
       spouse:
         age: {2026: 40}
       roommate:
@@ -405,6 +410,7 @@
     people:
       head:
         age: {2026: 40}
+        irs_employment_income: {2026: 1}
       spouse:
         age: {2026: 40}
       adult_child:

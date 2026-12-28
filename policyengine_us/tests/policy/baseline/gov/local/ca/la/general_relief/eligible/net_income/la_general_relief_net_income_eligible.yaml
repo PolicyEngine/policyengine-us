@@ -22,6 +22,7 @@
     people:
       head:
         age: {2026: 40}
+        irs_employment_income: {2026: 9_288}
       spouse:
         age: {2026: 40}
     families:
@@ -54,6 +55,7 @@
     people:
       head:
         age: {2026: 40}
+        irs_employment_income: {2026: 9_300}
       spouse:
         age: {2026: 40}
     families:

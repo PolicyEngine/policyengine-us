@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.net_income.la_general_relief_net_income_limit import (
+    has_earnings,
+)
 
 
 class la_general_relief_base_amount(Variable):
@@ -26,5 +29,10 @@ class la_general_relief_base_amount(Variable):
         reduction_percent = min_(excess_net_income / phase_out_width, 1)
         recipient = spm_unit("la_general_relief_recipient", period)
         # LA only reduces the amount for recipients, not new registrants.
-        reduction = recipient * base_amount * reduction_percent
+        # County Code 2.102.100(A) and (I) count unearned income in full.
+        reduction = recipient * where(
+            spouse_case & ~has_earnings(spm_unit, period),
+            net_income,
+            base_amount * reduction_percent,
+        )
         return max_(base_amount - reduction, 0)
