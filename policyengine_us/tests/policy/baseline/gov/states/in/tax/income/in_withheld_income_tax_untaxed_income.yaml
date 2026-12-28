@@ -240,3 +240,77 @@
   output:
     # 2.95% of $39,000 for the parent and zero for the child.
     in_withheld_income_tax: [1_150.50, 0]
+
+- name: A net capital loss does not lower the tax withheld on wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      with_benefits:
+        age: 70
+        employment_income: 30_000
+        social_security: 10_000
+        long_term_capital_gains: -3_000
+      with_retired_pay:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 3_000
+        long_term_capital_gains: -3_000
+    tax_units:
+      first:
+        members: [with_benefits]
+      second:
+        members: [with_retired_pay]
+    households:
+      first_home:
+        members: [with_benefits]
+        state_code: IN
+      second_home:
+        members: [with_retired_pay]
+        state_code: IN
+  output:
+    # 2.95% of $29,000 and of $59,000.
+    in_withheld_income_tax: [855.50, 1_740.50]
+
+- name: A deductible IRA contribution does not lower the tax withheld on wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    military_retirement_pay: 4_000
+    above_the_line_deductions_person: 4_000
+  output:
+    # Federal AGI is $60,000. 2.95% of $59,000 of wages.
+    in_withheld_income_tax: 1_740.50
+
+- name: A retiree beside a home that enters military retirement income in AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+      neighbor:
+        age: 66
+        military_retirement_income: 10_000
+    tax_units:
+      first:
+        members: [retiree]
+      second:
+        members: [neighbor]
+    households:
+      first_home:
+        members: [retiree]
+        state_code: IN
+      second_home:
+        members: [neighbor]
+        state_code: IN
+  output:
+    # The neighbor's entry takes the retired pay out of the retiree's AGI.
+    # The wages still bear 2.95% of $59,000. The neighbor enters no retired
+    # pay to deduct: 2.95% of $9,000.
+    in_withheld_income_tax: [1_740.50, 265.50]

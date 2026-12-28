@@ -29,7 +29,10 @@ class in_withheld_income_tax(Variable):
         annuity = person("in_civil_service_annuity_deduction_person", period)
         social_security = person("taxable_social_security", period)
         military = person("in_military_retirement_deduction_person", period)
-        reduced_agi = max_(
-            agi - personal_exemptions - annuity - social_security - military, 0
-        )
-        return p.agi_rate * reduced_agi
+        base = agi - personal_exemptions
+        # Employers withhold on wages, whatever lowers federal income. So taking
+        # out the untaxed amounts can't take the estimate below the wages less the
+        # exemption, or below the base itself where a loss has lowered that.
+        wages = person("irs_employment_income", period) - personal_exemptions
+        untaxed = annuity + social_security + military
+        return p.agi_rate * max_(max_(base - untaxed, min_(base, wages)), 0)
