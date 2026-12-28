@@ -1,3 +1,10 @@
+## [2.291.1] - 2026-12-28
+
+### Fixed
+
+- Keep a parent in Montana's Medicaid parent group, and in Hawaii's through 2016, when their own child count leaves room for an eligible child on the other parent's return whose ids name only that other parent.
+
+
 ## [2.291.0] - 2026-12-28
 
 ### Added
