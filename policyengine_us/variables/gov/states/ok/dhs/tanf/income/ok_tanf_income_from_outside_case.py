@@ -16,7 +16,19 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
     # OAC 340:10-3-57(e), numbered (e)(1)(A) to (E) before September 2025.
     dependent = person("is_tax_unit_dependent", period.this_year)
     # The model counts no income of a spouse on SSI, with or without the entry.
-    spouse = outside & ~ssi & person.marital_unit.any(member)
+    # Without marital units, spouse inference can miss separate returns.
+    year = period.this_year
+    age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    adult = (person("age", year) >= age_limit.non_student) & ~dependent
+    separate_return_spouse = (
+        adult
+        & person.family("is_married", year)
+        & (person.family.sum(adult) == 2)
+        & person.family.any(adult & member)
+        & ~person.tax_unit.any(adult & member)
+        & ~person.family.any(adult & person("is_separated", year))
+    )
+    spouse = outside & ~ssi & (person.marital_unit.any(member) | separate_return_spouse)
     if ssi_dependent_exempts:
         spouse = spouse & ~person.tax_unit.any(dependent & ssi)
     # (1): OAC 340:10-3-33(1)(C) sets the lower work expense for a person
@@ -44,7 +56,9 @@ class ok_tanf_income_from_outside_case(Variable):
         "What counts when ok_tanf_adult_outside_case takes an adult out of "
         "the case: child support that the adult receives, and part of the "
         "income of a stepparent or of another member's spouse. The spouse is "
-        "the other person in the member's marital unit. The model doesn't "
+        "the other person in the member's marital unit or, on separate returns, "
+        "the only other nondependent adult in a family entered as married "
+        "when neither adult is separated. The model doesn't "
         "deduct the care costs of the spouse's own dependents."
     )
     reference = (
