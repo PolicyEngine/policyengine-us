@@ -90,6 +90,15 @@ class az_ccap_assisted_child(Variable):
     label = "Child selected for Arizona Child Care Assistance"
     definition_period = MONTH
     defined_for = StateCode.AZ
+    documentation = (
+        "For more than six children in care, enter az_ccap_transitional_child_care "
+        "for former participants or receives_tanf for a working parent receiving "
+        "Cash Assistance. Otherwise use az_ccap_designated_child for the family's "
+        "six choices. For two families in one SPM unit, give every competing child "
+        "a resident parent_1_id or parent_2_id matching a person_id. Include both "
+        "parents for a shared child and specify marital units to distinguish "
+        "spouses from other adults."
+    )
     reference = (
         "https://www.azleg.gov/ars/46/00803.htm",
         # R6-5-4918(D), PDF pages 36-37.
