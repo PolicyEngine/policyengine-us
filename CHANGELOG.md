@@ -1,3 +1,140 @@
+## [2.286.35] - 2026-12-27
+
+### Fixed
+
+- Restore dependent care benefits excluded above New York's 2021 limit to state income and current-year earnings for the state, supplemental and New York City earned income credits. Preserve elected 2019 earnings and use the New York exclusion limit for the child and dependent care credit.
+
+
+## [2.286.34] - 2026-12-27
+
+### Fixed
+
+- Participating Oregon SNAP households below the maximum monthly allotment now receive $0 in SNAP emergency allotments for March 2020 instead of a supplement up to the maximum allotment, with emergency allotments starting in April 2020.
+
+
+## [2.286.33] - 2026-12-27
+
+### Fixed
+
+- Connecticut Care 4 Kids payments use 4.3 weeks a month and the 25% special-needs supplement.
+- Allow 2020 and 2021 filers to use higher 2019 earnings when that increases their federal earned income credit and related New York credits.
+- Washington child care copays follow the October 2026 schedule, and families authorized earlier can keep their copay until they reapply.
+
+
+## [2.286.32] - 2026-12-27
+
+### Fixed
+
+- Limit Arizona employment and special-circumstances child care assistance to six children. Count reported charges only for assisted children with a positive reimbursement rate. When a family bill leaves it unclear how much covered care cost, keep the earlier payment up to the assisted children's maximums less their copay. Transitional Child Care remains outside the six-child limit and charges at most three copays from October 2025.
+- Correct Colorado CCAP income eligibility at county and state income limits, and deduct verified current child support paid during the month for children outside the household.
+- Corrected Connecticut State Supplement eligibility for community and boarding home residents who do not receive SSI even though their income leaves SSI payable, and for spouses without income whose partner’s income rules out SSI and exceeds the partner’s state need.
+  The largest yearly loss is $14,365.20 for a couple with no income who decline SSI in 2026.
+- Apply Indiana residential care income and resource limits from June 2014, exempt the $52 monthly allowance and allow savings at the Medicaid maximum.
+- Correct the whole-dollar income limits and copayment bands for Ohio Publicly Funded Child Care, and round half-dollar family copayments up.
+  Drop cents from each person's ordinary monthly income by source before adding family income under Ohio Administrative Code 5180:6-1-03(J)(2)–(3). This can restore eligibility or waive a copayment. Keep fractional monthly allocations of annual business and farm profit pending review, and use supplied countable income as given.
+- Fixed Montana’s Treasury interest subtraction when supplied federal AGI includes interest omitted from the taxable interest total. In 2024, a single filer with $80,000 in wages, $30,000 in Treasury interest, $100 in dividends and $110,100 in federal AGI now owes $3,618.50 in Montana tax, a reduction of $1,764.10.
+- Maine unemployment claims filed from June 1 with wages just below the new minimums now receive nothing ($1,938 less for an 18-week July 2026 claim with $2,450 in the second-highest quarter). Continuing claims that met the lower minimums when filed now receive benefits ($444 more for five weeks in 2026 on a February 2025 claim).
+- Restored WIC's postpartum category for a mother reported as under 60 days postpartum who lives with a foster infant under six months. If the entry applies throughout 2026, the model adds $919.23 for the year (about $76 a month).
+- Count children receiving SSI who live with a parent in New York HEAP households, including their countable income. In 2026, a gas-heated family earning $46,800 with a four-year-old reporting January SSI gains $435 a year ($0 to $435). A family earning $20,000 with $11,000 in child SSI loses $26 a year ($461 to $435) as the $35 vulnerability supplement replaces the $61 Tier I supplement.
+
+
+## [2.286.31] - 2026-12-27
+
+### Fixed
+
+- Excluded care for incapacitated adults receiving Supplemental Security Income from the Kentucky Transitional Assistance Program dependent care disregard.
+
+
+## [2.286.30] - 2026-12-27
+
+### Fixed
+
+- Restore Maine's 529 subtraction of up to $250 a beneficiary for 2015, apply its joint income limit to the cent, and add an input for contributions above one beneficiary's cap.
+  Use entered federal adjusted gross income (AGI) even when wages differ by a cent.
+  For 2007–2014, keep zero because federal income inputs are incomplete, leaving up to $250 per beneficiary per year unclaimed.
+  In 2015, keep zero for surviving spouses above $100,000 through $200,000 while their limit is unresolved, and for calculated income at the limit when a large payment loses cents in storage. Enter exact AGI to settle the latter case.
+  For several beneficiaries with more than $250 in total in 2015, enter the sum above each cap in `me_529_plan_contributions_above_cap`, including zero if none. Omission (-1) keeps zero. Each 2015 limitation can cost up to $250 per beneficiary per year.
+  From 2023, omitted excess keeps the combined cap and can overstate the subtraction by up to $1,000 per additional beneficiary per year. Lost cents at the income limit can still affect up to $1,000 per beneficiary per year.
+
+
+## [2.286.29] - 2026-12-27
+
+### Fixed
+
+- For 2015 through 2024, allow New Mexico filers with zero or negative adjusted gross income to deduct 25% of eligible care for themselves or their spouse, entered as `other_medical_expenses`. A medical subtotal (`itemized_medical_expenses`) alone does not identify that care and still gives them no deduction. The entries cannot show care that the statute leaves out, such as home visits by a doctor without a New Mexico license, cosmetic surgery, or equipment that no doctor prescribed. For these filers the deduction is now too high. The most is $8,850 a year ($522.15 of tax), for a couple in 2024 who are both 65 or older and blind.
+
+
+## [2.286.28] - 2026-12-27
+
+### Fixed
+
+- Honor categorical eligibility for children experiencing homelessness or in foster care in Illinois Preschool for All Expansion. Count parent or guardian income and all child support for the income limit and enrollment priorities. This changes the modeled value of preschool places for affected children in both Expansion and ordinary Preschool for All.
+- Pay Oregon ERDC for each filing group in a home instead of for everyone together. This corrects filing group size, countable income, income eligibility, monthly copays, monthly benefits and annual child care subsidies for families sharing a home when a child count, a parent id or a group number is entered, or when somebody is entered as a parent. It also corrects them for married parents who both have a disability when at least one of them works, for parents with a disability who work fewer hours than the other parent, for college students who file a return and work, and for married parents who are under 18, or 18 and in secondary school. When a child count can mean different children in the home, everyone stays in one group, as before. Four kinds of home also fit two families, and the more likely one is paid. The amount can then be further from the rule than before: for a minor on a filer's return who can be a brother or a nephew, by up to $54,000 a year in our test households; for the same minor when an id names the mother, who files her own return there, by up to $43,740; for a dependent with a child who is at least 15 years younger than the filer and can be a sister or a partner, by up to $107,760; and for a dependent at least 60 years older than a child, who can be the child's mother, by up to $36,612. Parent ids settle these four. A college student's class hours (up to $11,172) and a request for more hours with cash assistance (up to $11,660) aren't entries, and `or_erdc_caretaker_weekly_need_hours` takes the real hours.
+- Round weekly care hours to the nearest hour and treat 29 hours as full time under New Mexico's Child Care Assistance Program from November 4, 2025. Apply the published part-time preschool rates for licensed family homes from November 4, 2025, and update both full-time and part-time rates on September 9, 2026.
+- Corrected South Carolina Optional State Supplementation to recognize income before SSI disregards when selecting the personal needs allowance and to use the $1,526 net income limit from March through June 2022.
+
+
+## [2.286.27] - 2026-12-27
+
+### Fixed
+
+- Use the authorized half-day and full-time partial-day units for Washington Working Connections Child Care reimbursement. Use summer units from June through August for centers and in July and August for family homes. Apply school-age rates using monthly attendance or, by default, annual K–12 attendance.
+
+
+## [2.286.26] - 2026-12-27
+
+### Fixed
+
+- Size North Carolina Work First payments for the members with a qualifying immigration status, and leave out the income and savings of a child without one.
+
+
+## [2.286.25] - 2026-12-27
+
+### Fixed
+
+- Count co-resident parents and their tax-unit spouses for DC child care, use tax heads and spouses when no parent matches, and extend caregiver exemptions to linked dependents. Count verified monthly DC unemployment insurance as qualifying job search with no copay, and preserve age eligibility during each child's approved subsidy period when they turn 13 or 19 with a disability.
+- Count a Federal Work-Study participant's self-employment income for SNAP, and their wages from another job entered as `wages_outside_work_study`. Without that entry, all of a participant's wages are still taken to be work-study pay and left out (7 CFR 273.9(b)(1)(vi)).
+- Count nothing in household benefits for a Vermont child care payment when the provider bills the family nothing and a charge of zero is entered. The model counted the state's whole payment to the provider, $25,740 in 2026 for an infant in a licensed center for 35 hours a week. The payment itself doesn't change. The payment for a child without an entered charge still counts, also beside a sibling in free care.
+
+
+## [2.286.24] - 2026-12-27
+
+### Fixed
+
+- Require a dependent child for South Dakota TANF, so pregnancy alone no longer qualifies.
+- Count each family’s share of non-home real estate equity toward the South Dakota TANF resource limit.
+- Indiana again gives the $1,500 additional exemption ($3,000 for a newborn from 2023) to a married person who files separately and claims the child of the spouse they live with. A widowed person under 62 can now enter which part of a federal civil service pension is inherited (`in_civil_service_survivor_annuity`), and only that part is deducted. Zero means that the whole pension is the person's own. Without the entry the whole pension still counts as inherited. If it is the person's own, state and county tax is then too low, by $795.20 in 2026 in Marion County and by up to $952 in Randolph County, or $996.80 there in 2022.
+
+
+## [2.286.23] - 2026-12-27
+
+### Fixed
+
+- Correct Washington TANF, State Family Assistance and Refugee Cash Assistance: leave out a person's own business loss, subtract ordered child support from the income of a parent or a married couple who pays it, pay whole dollars and nothing below $10 in every program, keep an exact $10 grant, leave out the wages of students of 19 or 20 next to a younger sibling, pay nothing for a part-time student of 18 who is the only child, from the month after the 18th birthday, leave people who get SSI out of the TANF and State Family Assistance unit, and pay refugee assistance by the number of people who get it, with the deduction for a spouse that applied at the time. Where the entries leave open which rule applies, the grant follows the earlier rule until an entry settles it: `wa_tanf_attends_school_part_time` for a student of 18, `is_full_time_student` for one next to a business loss, `receives_ssi`, `ssi` or `takes_up_ssi_if_eligible` for SSI that the model works out, parent ids or `own_children_in_household` for a dependent on SSI with other income or a working student next to a child at least 15 years younger, and `wa_tanf_is_new_applicant` for support entered for a child next to somebody on SSI. Four groups don't wait for the entry. A working student of 19 or 20 and a child less than 15 years younger count as siblings, so the student's wages don't count. If the child is the student's own and nobody enters the child's parent id, a student with $824 of wages, the child and a grandmother get a grant that is $1,944 a year further from the rules than before. With wages just below the gross limit it is $8,466. A dependent of 21 or older on SSI and a child less than 15 years younger count as siblings too, so the dependent's other income doesn't count. If the child is the dependent's own and nobody enters the child's parent id, a dependent with $300 of other income, the child and a grandmother get a grant that is $1,968 a year further from the rules than before. With $706 or more it is $6,840. And support that the parents of a student of 18 pay comes off at once. If the student attends part time and nobody enters `wa_tanf_attends_school_part_time`, one parent can get up to $6,840 a year too much, and a couple up to $8,472. Next to one younger child it is up to $8,472 and $9,996, and next to two up to $9,996 and $11,508. A full-time student of 18 with a baby also counts as a child when no entry shows that she is the parent. Next to somebody on SSI, the wages of a student of 19 or 20 also count while the family gets support that is entered for an adult, or for a child without that entry. They also count next to somebody without an eligible status, while the adults' income is below the difference between the payment standards with and without that person. A family in which a business loss lowers somebody's other earnings keeps its earlier grant next to anybody on SSI, and next to these people with income unless they are the head or the head's spouse: anybody of 19 or older, anybody of 18 except a student in secondary school with `is_full_time_student` and without a child, a child under 18 whose wages count because school is entered only for somebody else, and somebody of 18 or younger who is in school and married to somebody other than the head. Before August 2024 a business loss also still lowers the wages next to SSI that the model only works out. Support paid doesn't come off yet for a family with somebody on SSI or without an eligible status, with an adult who isn't the spouse, or with a loss on other income such as rent. In such a family a business loss can still lower the wages. Such a family, and one with care costs that isn't entered as enrolled, keeps cents of TANF and refugee assistance. It keeps an amount below $10 only if the missing deduction could bring it to $10, or next to support paid if another adult lives there, and it never gets more of such an amount than before. State Family Assistance pays neither. Among 12,000 made-up families, 741 that got a wrong grant for January 2026 now get the right one. The display option that shows all three programs pays refugee assistance by the number of people who are not excluded.
+- Count in-kind food and shelter for SSI in the month the rules use: the second month before the payment when last November and December are entered, or the payment month when the support itself ends SSI.
+
+
+## [2.286.22] - 2026-12-27
+
+### Fixed
+
+- Utah child care assistance now applies part-time payment tiers, the eight-hour minimum need, the count of children in care, and the minimum-wage test for parents' work.
+
+
+## [2.286.21] - 2026-12-27
+
+### Fixed
+
+- Corrected Florida Temporary Cash Assistance shelter tiers for families experiencing homelessness or living in shelters, families reporting monthly rent or subsidies, and homeowners with or without a mortgage. The calculation now preserves annual cents at the $50 monthly boundary.
+- Corrected Nebraska ADC applicant payments to disregard 50% of earnings after testing eligibility on earnings alone with a 20% disregard.
+- Oklahoma TANF now allows up to $2,250 in countable resources per case from July 2023.
+  It counts vehicle equity after excluding up to $5,000 for one automobile when the case covers the household.
+  It disregards full-time student dependents’ earnings within the TANF child age limits from October 2021.
+- Wyoming POWER now uses the lower, shelter-disqualified payment standard for families who receive housing assistance.
+- Corrected who belongs to a Mississippi TANF case and whose child support counts. People on SSI are left out, and children stop qualifying the family after the month they turn 18. A child who turns 18 in January and isn't in high school doesn't qualify the family that month, because only the month of birth is read, not an exact birth date. An unmarried parent whom a child's ids name is included. A business loss doesn't hide this parent's hours of work. If both parents can work, both have 100 hours a month or more and at least one has earnings, their children don't qualify the family, and neither does a pregnancy. If another child still qualifies, the case includes the remaining children and their parents, even if the excluded parent is pregnant. A child with no identified parent at home can still have a caretaker relative. Outside that separate case, when every child's ids name a parent in the home, other adults are left out, except a parent's spouse, an adult entered with children of their own and a pregnant adult. An adult dependent too close in age to the children to be their parent is left out if another adult relative lives there. Pregnancy alone cannot qualify a family without a child in the case or on SSI. Child support entered on a child counts if that child is in the case. Support entered on an adult outside the case counts in full if everybody it can be for is in the case. In six cases, the family keeps its earlier grant. First, child support entered on an adult can be for somebody outside the case: enter it on each child. Second, a child's ids name one parent and another adult can be the second one, also if a grown child's ids name that adult, or a child without ids has several possible parents who aren't a couple: enter both parent ids. Third, two parents can both work, and the entries don't settle the test of their hours. By law, the parent who earned more in the 24 months before the application must work less than 100 hours a month, and the model doesn't read the pay of those 24 months. So the family keeps its earlier grant if one parent has 100 hours or more and the other doesn't. It also does if the ids name two parents who both counted before, or if hours that matter aren't entered. Fourth, two sets of children have different parents here, also if a couple has a child each and no common child. That doesn't hold if one of the two and this parent's children are all left out. Fifth, for an identified stepparent, the earlier grant is closer to the lawful payment after the maximum and minimum, or care expenses or immigration status prevent a reliable comparison. If the earlier grant is above the lawful payment and the revised grant is below it, excluding a stepparent with nothing to deem pays the lawful amount. Sixth, a child lives with a child on SSI and without a parent or an adult relative, and leaving out the child on SSI raises the grant, or a parent under 18 lives there. In a sample of 2,880 families, the largest remaining difference was $3,408 a year. Support entered on a father could be for a child inside or outside the case, so the earlier payment of $284 a month remained where support for the eligible child would leave no payment.
+- South Carolina child care scholarships now use the October 2026 income limits of 55 percent of state median income for new families and 85 percent for families already in the program.
+
+
 ## [2.286.20] - 2026-12-27
 
 ### Fixed

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.tax.income._filers import (
+    filers_marked_as_dependents,
     premiums_of_marked_filers,
 )
 
@@ -13,6 +14,8 @@ class nm_medical_care_expense_deduction(Variable):
     reference = (
         # 7-2-35. DEDUCTION – UNREIMBURSED OR UNCOMPENSATED MEDICAL CARE EXPENSES
         "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/856ebf4b-3814-49dd-8631-ebe579d6a42b/Personal%20Income%20Tax.pdf#page=249",
+        # 7-2-37(B), the rates, and (C)(4)(d), insurance
+        "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/856ebf4b-3814-49dd-8631-ebe579d6a42b/Personal%20Income%20Tax.pdf#page=252",
         # Tax Form Instructions Page PIT-1-26 LINE 16. Medical Care Expense Deduction
         "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/1afc56af-ea90-4d48-82e5-1f9aeb43255a/PITbook2022.pdf#page=31",
         # 2023 PIT-1 instructions, line 16.
@@ -52,6 +55,24 @@ class nm_medical_care_expense_deduction(Variable):
             expenses = expenses + premiums_of_marked_filers(
                 tax_unit, period, parameters
             )
+        # At an AGI of zero or less, count only the filers' own care. Insurance
+        # counts "if the insurance or other amount is paid from income included
+        # in the taxpayer's adjusted gross income" (7-2-37(C)(4)(d)), and the
+        # input does not say who paid for a dependent's care. Filers whom the
+        # model marks as dependents count too, unless the model's AGI leaves
+        # out income of theirs.
+        person = tax_unit.members
+        marked, _ = filers_marked_as_dependents(tax_unit, period, parameters)
+        if not has_input_for_period(
+            tax_unit.simulation, "adjusted_gross_income", period
+        ):
+            marked = marked & (person("dependent_gross_income", period) == 0)
+        filer = ~person("is_tax_unit_dependent", period) | marked
+        own_care = tax_unit.sum(filer * person("other_medical_expenses", period))
+        expenses = where(agi > 0, expenses, min_(expenses, own_care))
+        # The first rate is for an AGI "not over" its limit, so also for zero
+        # and a loss. The brackets start over 0, so look those up at $1.
+        rate_agi = max_(agi, 1)
         # Use `right=True` to reflect "over ... but not over ...".
         rate = select(
             [
@@ -62,11 +83,11 @@ class nm_medical_care_expense_deduction(Variable):
                 filing_status == statuses.SURVIVING_SPOUSE,
             ],
             [
-                p.single.calc(agi, right=True),
-                p.joint.calc(agi, right=True),
-                p.head_of_household.calc(agi, right=True),
-                p.separate.calc(agi, right=True),
-                p.surviving_spouse.calc(agi, right=True),
+                p.single.calc(rate_agi, right=True),
+                p.joint.calc(rate_agi, right=True),
+                p.head_of_household.calc(rate_agi, right=True),
+                p.separate.calc(rate_agi, right=True),
+                p.surviving_spouse.calc(rate_agi, right=True),
             ],
         )
         return expenses * rate

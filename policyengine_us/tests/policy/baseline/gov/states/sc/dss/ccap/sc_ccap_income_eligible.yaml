@@ -114,3 +114,182 @@
     # Family size 2, 85% SMI = $56,743/yr
     # 57,000 > 56,743 -> ineligible
     sc_ccap_income_eligible: false
+
+# DSS October 2026 income guidelines, page 1. Annual wages at each
+# printed limit qualify. One dollar more does not.
+
+- name: Case 6, family of 1 at the entrance limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 1
+    employment_income: 30450
+    sc_ccap_is_new_applicant:
+      2026-10: true
+  output:
+    sc_ccap_income_eligible:
+      2026-10: true
+
+- name: Case 7, family of 1 one dollar above the entrance limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 1
+    employment_income: 30451
+    sc_ccap_is_new_applicant:
+      2026-10: true
+  output:
+    sc_ccap_income_eligible:
+      2026-10: false
+
+- name: Case 8, family of 2 at the entrance limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 2
+    employment_income: 39820
+    sc_ccap_is_new_applicant:
+      2026-10: true
+  output:
+    sc_ccap_income_eligible:
+      2026-10: true
+
+- name: Case 9, family of 2 one dollar above the entrance limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 2
+    employment_income: 39821
+    sc_ccap_is_new_applicant:
+      2026-10: true
+  output:
+    sc_ccap_income_eligible:
+      2026-10: false
+
+- name: Case 10, family of 3 at the entrance limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 3
+    employment_income: 49189
+    sc_ccap_is_new_applicant:
+      2026-10: true
+  output:
+    sc_ccap_income_eligible:
+      2026-10: true
+
+- name: Case 11, family of 3 one dollar above the entrance limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 3
+    employment_income: 49190
+    sc_ccap_is_new_applicant:
+      2026-10: true
+  output:
+    sc_ccap_income_eligible:
+      2026-10: false
+
+- name: Case 12, family of 4 at the entrance limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 4
+    employment_income: 58559
+    sc_ccap_is_new_applicant:
+      2026-10: true
+  output:
+    sc_ccap_income_eligible:
+      2026-10: true
+
+- name: Case 13, family of 4 one dollar above the entrance limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 4
+    employment_income: 58560
+    sc_ccap_is_new_applicant:
+      2026-10: true
+  output:
+    sc_ccap_income_eligible:
+      2026-10: false
+
+- name: Case 14, family of 1 at the exit limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 1
+    employment_income: 47060
+  output:
+    sc_ccap_income_eligible:
+      2026-10: true
+
+- name: Case 15, family of 1 one dollar above the exit limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 1
+    employment_income: 47061
+  output:
+    sc_ccap_income_eligible:
+      2026-10: false
+
+- name: Case 16, family of 2 at the exit limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 2
+    employment_income: 61540
+  output:
+    sc_ccap_income_eligible:
+      2026-10: true
+
+- name: Case 17, family of 2 one dollar above the exit limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 2
+    employment_income: 61541
+  output:
+    sc_ccap_income_eligible:
+      2026-10: false
+
+- name: Case 18, family of 3 at the exit limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 3
+    employment_income: 76020
+  output:
+    sc_ccap_income_eligible:
+      2026-10: true
+
+- name: Case 19, family of 3 one dollar above the exit limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 3
+    employment_income: 76021
+  output:
+    sc_ccap_income_eligible:
+      2026-10: false
+
+- name: Case 20, family of 4 at the exit limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 4
+    employment_income: 90500
+  output:
+    sc_ccap_income_eligible:
+      2026-10: true
+
+- name: Case 21, family of 4 one dollar above the exit limit.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 4
+    employment_income: 90501
+  output:
+    sc_ccap_income_eligible:
+      2026-10: false

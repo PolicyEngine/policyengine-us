@@ -17,7 +17,9 @@ def counted_earned_income(spm_unit, period, share, rounding):
     # [0, 1]. Non-countable earners remain in the attribution base, so
     # their shares are dropped rather than reattributed to countable
     # earners.
-    countable = person("snap_countable_earner", period)
+    # Self-employment is never Federal Work-Study pay, so it counts for a
+    # participant too. Only a pupil's is excluded (7 CFR 273.9(c)(7)).
+    countable = ~person("snap_excluded_child_earner", period)
     gross_self_employment = person("snap_gross_self_employment_income_person", period)
     unit_gross = spm_unit.sum(gross_self_employment)
     unit_net = spm_unit("snap_self_employment_income_after_expense_deduction", period)

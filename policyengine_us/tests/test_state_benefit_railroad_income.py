@@ -565,6 +565,8 @@ NO_RAILROAD_INCOME = {
     # (mn_mfip_gross_unearned_income, an R1 row).
     _STATE_CODE + "mn/dcyf/mfip/income/unearned/"
     "mn_mfip_rsdi_income_exclusion.py": SOCIAL_SECURITY_ONLY,
+    _STATE_CODE + "ms/dhs/tanf/eligibility/"
+    "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
     # Reads the disability benefit only to infer that a parent is incapacitated.
     _STATE_CODE + "nd/dhs/tanf/eligibility/"
