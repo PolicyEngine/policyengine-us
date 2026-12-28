@@ -1169,3 +1169,57 @@
     # The family without income gets 9 × $418 + 3 × $425 = $5,037.
     tx_regular_tanf:
       2026: [5037, 0]
+
+- name: Zero Part A fraction leaves the full net wage, worker first.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    gov.states.tx.tanf.income.disregards.part_a_applicant_fraction: 0
+    people:
+      worker1: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 5135}
+      worker2: {age: 30, is_tax_unit_head_or_spouse: true}
+      worker3: {age: 5}
+      control1: {age: 30, is_tax_unit_head_or_spouse: true}
+      control2: {age: 30, is_tax_unit_head_or_spouse: true}
+      control3: {age: 5}
+    spm_units:
+      worker: {members: [worker1, worker2, worker3]}
+      control: {members: [control1, control2, control3]}
+    tax_units:
+      worker: {members: [worker1, worker2, worker3]}
+      control: {members: [control1, control2, control3]}
+    households:
+      worker: {members: [worker1, worker2, worker3], state_code: TX}
+      control: {members: [control1, control2, control3], state_code: TX}
+  output:
+    # ($5,135 - 12 × $120) / 12 = $307.92 rounded, above $206, so $0.
+    # The family without income gets 9 × $418 + 3 × $425 = $5,037.
+    tx_regular_tanf:
+      2026: [0, 5037]
+
+- name: Zero Part A fraction leaves the full net wage, control first.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    gov.states.tx.tanf.income.disregards.part_a_applicant_fraction: 0
+    people:
+      control1: {age: 30, is_tax_unit_head_or_spouse: true}
+      control2: {age: 30, is_tax_unit_head_or_spouse: true}
+      control3: {age: 5}
+      worker1: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 5135}
+      worker2: {age: 30, is_tax_unit_head_or_spouse: true}
+      worker3: {age: 5}
+    spm_units:
+      control: {members: [control1, control2, control3]}
+      worker: {members: [worker1, worker2, worker3]}
+    tax_units:
+      control: {members: [control1, control2, control3]}
+      worker: {members: [worker1, worker2, worker3]}
+    households:
+      control: {members: [control1, control2, control3], state_code: TX}
+      worker: {members: [worker1, worker2, worker3], state_code: TX}
+  output:
+    # ($5,135 - 12 × $120) / 12 = $307.92 rounded, above $206, so $0.
+    # The family without income gets 9 × $418 + 3 × $425 = $5,037.
+    tx_regular_tanf:
+      2026: [5037, 0]

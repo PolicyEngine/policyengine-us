@@ -110,9 +110,15 @@ def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
         + spm_unit.sum(cents(person("care_expenses", period.this_year))),
     )
     other = unearned_annual_cents(spm_unit, period, p)
-    # Compare in thirds of annual cents to avoid rounding the monthly share.
-    part_a = max_(2 * spm_unit.sum(net) - 3 * care, 0) + 3 * other
-    passes = (part_a < 3 * quarter) & (part_a <= 3 * ceiling)
+    fraction = p.disregards.part_a_applicant_fraction
+    earnings = spm_unit.sum(net).astype(np.float64)
+    if abs(fraction - 1 / 3) <= 0.000001:
+        # Compare in thirds of annual cents to avoid rounding the monthly share.
+        part_a = max_(2 * earnings - 3 * care, 0) + 3 * other
+        passes = (part_a < 3 * quarter) & (part_a <= 3 * ceiling)
+    else:
+        part_a = max_(earnings * (1 - fraction) - care, 0) + other
+        passes = (part_a < quarter) & (part_a <= ceiling)
 
     # A-1425.3. The earlier parameter series may lack the duration or amount.
     d = p.disregards
