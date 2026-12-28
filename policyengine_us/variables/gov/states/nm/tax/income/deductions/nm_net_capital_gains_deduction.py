@@ -56,7 +56,19 @@ class nm_net_capital_gains_deduction(Variable):
         # The model marks some filers as dependents, such as a minor who files
         # their own return.
         marked, _ = filers_marked_as_dependents(tax_unit, period, parameters)
-        filer = ~person("is_tax_unit_dependent", period) | marked
+        # Beside a marked filer who isn't their spouse, a married adult with a role
+        # is that filer's dependent, and so are their gains.
+        tax_unit_id = tax_unit.members_entity_id
+        claimed_couple = (
+            tax_unit.project(tax_unit.any(marked))
+            & (person.marital_unit.nb_persons() == 2)
+            & (
+                person.marital_unit.min(tax_unit_id)
+                == person.marital_unit.max(tax_unit_id)
+            )
+            & ~person.marital_unit.any(marked)
+        )
+        filer = marked | ~(person("is_tax_unit_dependent", period) | claimed_couple)
         # Capital gain distributions reported without Schedule D are
         # long-term capital gains under IRC 852(b)(3)(B). Form 1099-DIV box 2a
         # is never negative, so a negative entry counts as zero, as it does in
@@ -75,13 +87,19 @@ class nm_net_capital_gains_deduction(Variable):
         # computed on the couple's combined gains and losses. Each spouse
         # filing separately heads their own tax unit; reach the other spouse's
         # unit through the marital unit only when it holds exactly two people
-        # who both file a separate return. When a situation omits marital
+        # who each file their own separate return. When a situation omits marital
         # units, tools/marital_units.py pairs the two adults who file the only
-        # separate returns in a household.
+        # separate returns in a household. Two spouses under 18 who are entered on
+        # one separate return already have their combined gains there.
         separate_head = person("is_tax_unit_head", period) & tax_unit.project(separate)
         separate_filer = separate_head | (marked & tax_unit.project(separate))
-        couple = (person.marital_unit.nb_persons() == 2) & (
-            person.marital_unit.sum(separate_filer) == 2
+        couple = (
+            (person.marital_unit.nb_persons() == 2)
+            & (person.marital_unit.sum(separate_filer) == 2)
+            & (
+                person.marital_unit.min(tax_unit_id)
+                != person.marital_unit.max(tax_unit_id)
+            )
         )
         # The child income tax credit pairs a spouse under 18 only if both
         # adjusted gross incomes are entered. Otherwise, with a child on either
