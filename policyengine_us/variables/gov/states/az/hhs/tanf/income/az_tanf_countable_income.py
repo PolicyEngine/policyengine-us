@@ -9,7 +9,16 @@ class az_tanf_child_only_applicant(Variable):
     value_type = bool
     entity = Person
     label = "Arizona TANF child applying through a nonapplying relative"
-    documentation = "Mark each child for whom a nonparent relative seeks assistance only for the child."
+    documentation = (
+        "Mark each child for whom a nonparent relative seeks aid only for the "
+        "child. Qualifying children get the full standard regardless of rent "
+        "from July 2010. Only their income sets the grant. Support received "
+        "by adults on their tax returns or those adults' spouses in two-person "
+        "marital units counts for them. If any qualifying child has no adult "
+        "on their return, all adults' support counts. Enter support for another "
+        "child at home on that child. Otherwise support on a possible payee "
+        "with an unmarked minor at home disables the child-only rules."
+    )
     definition_period = MONTH
     reference = "https://www.azleg.gov/ars/46/00292.htm"
 
