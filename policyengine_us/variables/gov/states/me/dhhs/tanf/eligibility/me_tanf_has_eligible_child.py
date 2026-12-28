@@ -22,20 +22,15 @@ class me_tanf_has_eligible_child(Variable):
         # Below 19 in the yearly age, the school entry alone counts, because
         # is_full_time_student without an entry covers only ages 5 to 17.
         below_federal_limit = person("age", year) < age_limit.federal_student
-        # From 19 on, a pupil needs full-time attendance and a relative in the
-        # unit: the filer whose dependent the pupil is, or somebody entered as a
-        # parent.
+        # From 19 on, a pupil needs full-time attendance and a relative in the unit.
+        # For a pregnant pupil the school entry alone counts, because without an entry
+        # of full-time attendance the model can't tell.
         # NOTE: The model has no child-only amount for a pupil whose relatives are
         # all ineligible noncitizens, so that pupil doesn't count.
-        eligible_status = person("is_citizen_or_legal_immigrant", year)
-        filer = person("is_tax_unit_head_or_spouse", year)
-        related = person("is_related_to_head_or_spouse", year)
-        filer_in_unit = spm_unit.project(spm_unit.any(filer & eligible_status))
-        is_parent = person("is_parent", year)
-        parent_in_unit = spm_unit.project(spm_unit.any(is_parent & eligible_status))
-        has_relative = (~filer & related & filer_in_unit) | parent_in_unit
         older_pupil = (
-            person("is_full_time_student", year) & eligible_status & has_relative
+            (person("is_full_time_student", year) | person("is_pregnant", year))
+            & person("is_citizen_or_legal_immigrant", year)
+            & person("me_tanf_pupil_lives_with_relative", year)
         )
         limit = where(
             secondary_student & (below_federal_limit | older_pupil),

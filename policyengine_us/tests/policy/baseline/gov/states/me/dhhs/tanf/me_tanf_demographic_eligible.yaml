@@ -245,3 +245,142 @@
   output:
     # There is no relative, alone as beside other homes.
     me_tanf: 0
+
+- name: A pregnant pupil of 20 counts as a child if somebody there may be the parent.
+  period: 2026
+  input:
+    people:
+      parent_dated: {age: 45}
+      pupil_dated: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01"}
+      parent_undated: {age: 45}
+      pupil_undated: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true}
+      parent_filer: {age: 45}
+      pupil_school: {age: 20, is_in_secondary_school: true, is_pregnant: true}
+      partner: {age: 24}
+      pupil_partner: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01"}
+      landlord: {age: 45}
+      pupil_unrelated: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_related_to_head_or_spouse: false}
+    tax_units:
+      dated_0: {members: [parent_dated]}
+      dated_1: {members: [pupil_dated]}
+      undated_0: {members: [parent_undated]}
+      undated_1: {members: [pupil_undated]}
+      one_return_0: {members: [parent_filer, pupil_school]}
+      with_partner_0: {members: [partner]}
+      with_partner_1: {members: [pupil_partner]}
+      unrelated_0: {members: [landlord, pupil_unrelated]}
+    spm_units:
+      dated: {members: [parent_dated, pupil_dated]}
+      undated: {members: [parent_undated, pupil_undated]}
+      one_return: {members: [parent_filer, pupil_school]}
+      with_partner: {members: [partner, pupil_partner]}
+      unrelated: {members: [landlord, pupil_unrelated]}
+    households:
+      dated: {members: [parent_dated, pupil_dated], state_code: ME}
+      undated: {members: [parent_undated, pupil_undated], state_code: ME}
+      one_return: {members: [parent_filer, pupil_school], state_code: ME}
+      with_partner: {members: [partner, pupil_partner], state_code: ME}
+      unrelated: {members: [landlord, pupil_unrelated], state_code: ME}
+  output:
+    # Somebody 25 years older may be the parent, on one return or two, and nothing says
+    # otherwise: 9 * $686 + 3 * $705 = $8,289, with or without a due date. A partner who is
+    # 4 years older isn't, and an entry of unrelated decides. Both get the grant for a
+    # pregnancy, January to April: 4 * $436 = $1,744.
+    me_tanf: [8_289, 8_289, 8_289, 1_744, 1_744]
+
+- name: An older pupil doesn't count beside somebody else's parent.
+  period: 2026-01
+  input:
+    people:
+      landlord: {age: 45, own_children_in_household: 1}
+      pupil_unrelated: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_related_to_head_or_spouse: false}
+      partner: {age: 48, own_children_in_household: 1}
+      grown_child: {age: 25}
+      pupil_partner: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      undocumented_parent: {age: 45, immigration_status: UNDOCUMENTED}
+      pupil_claimed: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      roommate: {age: 45}
+      parent_of_two: {age: 48, own_children_in_household: 2}
+      sibling: {age: 25}
+      pupil_sibling: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    tax_units:
+      entered_unrelated_0: {members: [landlord, pupil_unrelated]}
+      partner_with_child_0: {members: [partner]}
+      partner_with_child_1: {members: [grown_child]}
+      partner_with_child_2: {members: [pupil_partner]}
+      beside_roommate_0: {members: [undocumented_parent, pupil_claimed]}
+      beside_roommate_1: {members: [roommate]}
+      two_children_0: {members: [parent_of_two]}
+      two_children_1: {members: [sibling]}
+      two_children_2: {members: [pupil_sibling]}
+    spm_units:
+      entered_unrelated: {members: [landlord, pupil_unrelated]}
+      partner_with_child: {members: [partner, grown_child, pupil_partner]}
+      beside_roommate: {members: [undocumented_parent, pupil_claimed, roommate]}
+      two_children: {members: [parent_of_two, sibling, pupil_sibling]}
+    households:
+      entered_unrelated: {members: [landlord, pupil_unrelated], state_code: ME}
+      partner_with_child: {members: [partner, grown_child, pupil_partner], state_code: ME}
+      beside_roommate: {members: [undocumented_parent, pupil_claimed, roommate], state_code: ME}
+      two_children: {members: [parent_of_two, sibling, pupil_sibling], state_code: ME}
+  output:
+    # The landlord's child isn't the pupil, who is entered as unrelated. The partner has one
+    # child, who can be the grown one. The third pupil's parent has no eligible status, and
+    # the roommate files a separate return. The last parent has two children, and only two
+    # people there are young enough.
+    me_tanf_demographic_eligible: [false, false, false, true]
+
+- name: Parent ids say whose parent somebody is.
+  period: 2026-01
+  input:
+    people:
+      partner: {age: 48, person_id: 1, own_children_in_household: 1}
+      grown_child: {age: 25, person_id: 2, parent_1_id: 1}
+      pupil_partner: {age: 20, person_id: 3, is_in_secondary_school: true, is_full_time_student: true}
+      parent: {age: 48, person_id: 4, own_children_in_household: 1}
+      guest: {age: 25, person_id: 5}
+      pupil_named: {age: 20, person_id: 6, parent_1_id: 4, is_in_secondary_school: true, is_full_time_student: true}
+    tax_units:
+      partner_with_child_0: {members: [partner]}
+      partner_with_child_1: {members: [grown_child]}
+      partner_with_child_2: {members: [pupil_partner]}
+      parent_with_guest_0: {members: [parent]}
+      parent_with_guest_1: {members: [guest]}
+      parent_with_guest_2: {members: [pupil_named]}
+    spm_units:
+      partner_with_child: {members: [partner, grown_child, pupil_partner]}
+      parent_with_guest: {members: [parent, guest, pupil_named]}
+    households:
+      partner_with_child: {members: [partner, grown_child, pupil_partner], state_code: ME}
+      parent_with_guest: {members: [parent, guest, pupil_named], state_code: ME}
+  output:
+    # The first id names the grown child's parent, so the partner has no other child. The
+    # second names the pupil's parent.
+    me_tanf_demographic_eligible: [false, true]
+
+- name: A pupil who claims a parent or grandparent lives with a relative.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true}
+      pupil_parent: {age: 20, is_tax_unit_dependent: false, is_in_secondary_school: true, is_full_time_student: true}
+      grandparent: {age: 70, is_tax_unit_dependent: true, is_grandparent_of_filer_or_spouse: true}
+      pupil_grandparent: {age: 20, is_tax_unit_dependent: false, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true}
+      other: {age: 45, is_tax_unit_dependent: true}
+      pupil_other: {age: 20, is_tax_unit_dependent: false, is_in_secondary_school: true, is_full_time_student: true}
+    tax_units:
+      claims_parent_0: {members: [pupil_parent, parent]}
+      claims_grandparent_0: {members: [pupil_grandparent, grandparent]}
+      claims_somebody_0: {members: [pupil_other, other]}
+    spm_units:
+      claims_parent: {members: [pupil_parent, parent]}
+      claims_grandparent: {members: [pupil_grandparent, grandparent]}
+      claims_somebody: {members: [pupil_other, other]}
+    households:
+      claims_parent: {members: [pupil_parent, parent], state_code: ME}
+      claims_grandparent: {members: [pupil_grandparent, grandparent], state_code: ME}
+      claims_somebody: {members: [pupil_other, other], state_code: ME}
+  output:
+    # With the parent or the grandparent: 9 * $686 + 3 * $705 = $8,289. Nothing says who the
+    # third dependent is, so that pupil doesn't count.
+    me_tanf: [8_289, 8_289, 0]
