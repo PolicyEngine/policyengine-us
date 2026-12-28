@@ -1303,15 +1303,15 @@
   period: 2025
   input:
     people:
-      a_parent: &nd_parent {age: 45, employment_income: 30_000, other_medical_expenses: 200}
-      a_student: &nd_student
+      a_parent: &marked_parent {age: 45, employment_income: 30_000, other_medical_expenses: 200}
+      a_student: &marked_student
         age: 20
         is_full_time_student: true
         is_tax_unit_dependent: true
         health_insurance_premiums: 1_200
         other_medical_expenses: 300
-      b_parent: {<<: *nd_parent}
-      b_student: {<<: *nd_student}
+      b_parent: {<<: *marked_parent}
+      b_student: {<<: *marked_student}
     tax_units:
       a:
         members: [a_parent, a_student]
