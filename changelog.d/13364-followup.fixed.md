@@ -1,0 +1,1 @@
+Pay each Maine unemployment claim in a couple at the maximum of its own filing day, up to $26 a week more or less in 2026, when only the other spouse's claim can have been filed before or after June 1. The input descriptions say how to enter the alternate base period, workers' compensation that counts toward the wage minimums, and a late employer's form.
