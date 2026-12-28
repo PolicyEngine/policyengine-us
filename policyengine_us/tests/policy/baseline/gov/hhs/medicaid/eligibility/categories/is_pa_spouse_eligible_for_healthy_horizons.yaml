@@ -261,3 +261,75 @@
   output:
     is_pa_spouse_eligible_for_healthy_horizons:
       2025-01: [true, false]
+
+# Half of 2,080 exceeds 762.15 at home. Tested alone, 1,180 is within 1,330.
+- name: PA November residence determines separate eligibility in December
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 10800, pa_ssp_care_home: {2026-12: PERSONAL_CARE}}
+      spouse1: {age: 70, taxable_private_pension_income: 14400}
+      resident2: {age: 70, taxable_private_pension_income: 10800, pa_ssp_care_home: {2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
+      spouse2: {age: 70, taxable_private_pension_income: 14400}
+      resident3: {age: 70, taxable_private_pension_income: 10800, pa_ssp_care_home: {2026-11: NONE, 2026-12: PERSONAL_CARE}}
+      spouse3: {age: 70, taxable_private_pension_income: 14400}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+  output:
+    people:
+      spouse1: {medicaid: 0}
+      spouse2: {medicaid: 9_231.18}
+      spouse3: {medicaid: 0}
+
+# In January the joint tests allow 1,780 under 1,803.33 and 2,010 under 2,181.35.
+- name: PA December distinguishes a January move from continuing residence
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 4800, pa_ssp_care_home: PERSONAL_CARE}
+      spouse1: {age: 70, taxable_private_pension_income: 16800}
+      resident2: {age: 70, taxable_private_pension_income: 4800, pa_ssp_care_home: {2025-12: PERSONAL_CARE, 2026: PERSONAL_CARE}}
+      spouse2: {age: 70, taxable_private_pension_income: 16800}
+      resident3: {age: 70, taxable_private_pension_income: 4800, pa_ssp_care_home: {2025-12: NONE, 2026: PERSONAL_CARE}}
+      spouse3: {age: 70, taxable_private_pension_income: 16800}
+      resident4: {age: 70, taxable_private_pension_income: 600, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse4: {age: 70, taxable_private_pension_income: 23760}
+      resident5: {age: 70, taxable_private_pension_income: 600, pa_ssp_care_home: {2025-12: NONE, 2026: DOMICILIARY_CARE}}
+      spouse5: {age: 70, taxable_private_pension_income: 23760}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+      m4: {members: [resident4, spouse4]}
+      m5: {members: [resident5, spouse5]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+      t4: {members: [resident4, spouse4]}
+      t5: {members: [resident5, spouse5]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+      h4: {members: [resident4, spouse4], state_code: PA}
+      h5: {members: [resident5, spouse5], state_code: PA}
+  output:
+    people:
+      spouse1: {medicaid: 0}
+      spouse2: {medicaid: 0}
+      spouse3: {medicaid: 9_231.18}
+      spouse4: {medicaid: 0}
+      spouse5: {medicaid: 9_231.18}

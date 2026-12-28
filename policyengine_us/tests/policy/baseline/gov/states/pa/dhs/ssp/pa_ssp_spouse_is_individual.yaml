@@ -35,7 +35,8 @@
     people:
       mover: {age: 70, pa_ssp_care_home: {2026-05: NONE, 2026-06: PERSONAL_CARE, 2026-07: PERSONAL_CARE, 2026-08: PERSONAL_CARE, 2026-09: PERSONAL_CARE, 2026-10: PERSONAL_CARE, 2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
       at_home: {age: 70}
-      # Without an entry for May the individual rates apply from June, as in pa_ssp.
+      # A blank May means no home for Medicaid. June is the move month,
+      # so separate tests start in July. SSI and the supplement start in June.
       no_history: {age: 70, pa_ssp_care_home: {2026-06: PERSONAL_CARE, 2026-07: PERSONAL_CARE, 2026-08: PERSONAL_CARE, 2026-09: PERSONAL_CARE, 2026-10: PERSONAL_CARE, 2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
       no_history_at_home: {age: 70}
       # In domiciliary care a month without an entry counts as no care home.
@@ -56,7 +57,7 @@
   output:
     pa_ssp_spouse_is_individual:
       2026-05: [false, false, false, false, false, false]
-      2026-06: [false, false, true, true, false, false]
+      2026-06: [false, false, false, false, false, false]
       2026-07: [true, true, true, true, true, true]
     pa_ssp_personal_care_separation:
       2026-06: [false, false, true, true, false, false]

@@ -25,12 +25,11 @@ class pa_ssp_spouse_is_individual(Variable):
     either spouse lives in a personal care home, or exactly one of them lives in
     a domiciliary care home. This starts in the month after the move. A couple
     that lives in a domiciliary care home together stays a couple.
-    A personal care home counts as in pa_ssp_personal_care_separation, which pa_ssp
-    and ssi read: without an entry for the month before, a resident counts as
-    living there already. For a domiciliary care home only January does, because a
-    run for one year doesn't show the December before it. Any other month without
-    an entry counts as no care home. A person in a Medicaid facility has rules of
-    their own and is left out.
+    For Medicaid, a missing previous month means no care home except in
+    January, when a missing December means the January residence continues
+    from the prior year. SSI and the supplement presume continuing personal
+    care residence in any month with missing history. People in Medicaid
+    facilities have separate rules and are left out.
     """
 
     def formula(person, period, parameters):
@@ -54,6 +53,4 @@ class pa_ssp_spouse_is_individual(Variable):
         ]
         arrangement = person("pa_ssp_living_arrangement", period)
         in_facility = arrangement == arrangement.possible_values.MEDICAID_INSTITUTION
-        separated = person("pa_ssp_personal_care_separation", period)
-        split = (spouse >= 0) & apart & were_apart
-        return (separated | split) & ~in_facility
+        return (spouse >= 0) & apart & were_apart & ~in_facility
