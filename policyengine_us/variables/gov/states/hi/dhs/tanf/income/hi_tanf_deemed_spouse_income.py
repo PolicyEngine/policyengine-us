@@ -32,4 +32,13 @@ class hi_tanf_deemed_spouse_income(Variable):
             )
             for size in (one, 2 * one)
         )
-        return max_(available - (couple - alone), 0)
+        # A pregnancy-only unit is one person. Apply the same work
+        # reduction to both standards before rounding (HAR 17-678-5).
+        payment = spm_unit("hi_tanf_payment_standard", period)
+        assistance = p.standard_of_assistance
+        reduced_rate = assistance.rate * (1 - assistance.mandatory_work_reduction)
+        reduced_couple = np.floor(
+            np.round(standard_of_need(2 * one, p.standard_of_need) * reduced_rate, 2)
+        )
+        allowance = where(payment < alone, reduced_couple - payment, couple - alone)
+        return max_(available - allowance, 0)
