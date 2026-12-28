@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class nc_tanf_countable_resources(Variable):
@@ -32,10 +35,11 @@ class nc_tanf_countable_resources(Variable):
         # payment. The excluded members' share is subtracted
         # from the unit aggregate, so households that supply only
         # spm_unit_cash_assets keep the aggregate behavior.
-        # Limitation: .0407(b) does not list non-parent adults (for example a
-        # grandparent caretaker in a child-only case, an adult sibling or an
-        # unmarried partner), but their resources count here, as their income
-        # does in the NC TANF income variables.
+        # .0407(b) does not list non-parent adults (for example a grandparent
+        # caretaker in a child-only case, an adult sibling or an unmarried
+        # partner). Limitation: their resources count here, as their income does
+        # in the NC TANF income variables, unless they have no qualifying status
+        # and the entries show that they are no parent.
         person = spm_unit.members
         excluded = person("nc_tanf_ssi_recipient", period)
         # WF-115 I.C counts excluded parents' assets. WF-111 determines
@@ -43,8 +47,18 @@ class nc_tanf_countable_resources(Variable):
         if period.start >= (2017, 2, 1):
             p = parameters(period).gov.states.nc.ncdhhs.tanf
             is_child = person("age", period) < p.eligibility.age_limit
-            qualified = person("is_citizen_or_legal_immigrant", period)
-            excluded = excluded | (is_child & ~qualified)
+            qualified = person("nc_tanf_immigration_status_eligible", period)
+            # WF-115 I.C.2 counts the savings of "any parent" left out for
+            # immigration status, a minor parent included. In a unit without
+            # an adult the parent is a minor, and no entry has to say which.
+            minor_parent = is_parent_of_child_in_spm_unit(
+                person, period, is_child
+            ) | ~person.spm_unit.any(~is_child)
+            excluded = (
+                excluded
+                | (is_child & ~qualified & ~minor_parent)
+                | person("nc_tanf_excluded_non_parent_adult", period)
+            )
         # Read the components from spm_unit_cash_assets.adds, so the
         # subtraction removes exactly the excluded members' share.
         components = spm_unit.simulation.tax_benefit_system.get_variable(

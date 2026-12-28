@@ -23,5 +23,5 @@ class nc_tanf_household_size(Variable):
         # WF-111 requires each member to be a citizen or qualified immigrant.
         person = spm_unit.members
         receives_ssi = person("nc_tanf_ssi_recipient", period)
-        qualified = person("is_citizen_or_legal_immigrant", period)
+        qualified = person("nc_tanf_immigration_status_eligible", period)
         return spm_unit.sum(~receives_ssi & qualified)
