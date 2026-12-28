@@ -1074,3 +1074,232 @@
     # 372 + 1,428 * 53,800 / 93,800 = 1,191.04, capped at 400 + 600.
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief: 1_000
+
+- name: Case 35, calculated state supplement alone.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 48
+        is_disabled: true
+        rent: 5_400
+        meets_ssi_disability_criteria: true
+        receives_ssi: true
+        takes_up_ssi_if_eligible: false
+    families:
+      first:
+        members: [renter]
+    tax_units:
+      first:
+        members: [renter]
+    spm_units:
+      first:
+        members: [renter]
+    households:
+      first:
+        members: [renter]
+        state_code: CO
+        in_denver: true
+  output:
+    # 372 + 628 * (29,450 - 11,604) / 29,450.
+    co_denver_property_tax_relief_income: 11_604
+    co_denver_property_tax_relief: 752.55
+
+- name: Case 36, calculated state supplement beside another home reporting 1200 of the same payment.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 48
+        is_disabled: true
+        rent: 5_400
+        meets_ssi_disability_criteria: true
+        receives_ssi: true
+        takes_up_ssi_if_eligible: false
+      neighbor:
+        age: 40
+        co_state_supplement: 1200
+    families:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    tax_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    spm_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    households:
+      first:
+        members: [renter]
+        state_code: CO
+        in_denver: true
+      second:
+        members: [neighbor]
+        state_code: CO
+        in_denver: true
+  output:
+    # 372 + 628 * (29,450 - 11,604) / 29,450.
+    co_denver_property_tax_relief_income: [11_604, 1200]
+    co_denver_property_tax_relief: [752.55, 0]
+
+- name: Case 37, calculated state supplement beside another home reporting 0 of the same payment.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 48
+        is_disabled: true
+        rent: 5_400
+        meets_ssi_disability_criteria: true
+        receives_ssi: true
+        takes_up_ssi_if_eligible: false
+      neighbor:
+        age: 40
+        co_state_supplement: 0
+    families:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    tax_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    spm_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    households:
+      first:
+        members: [renter]
+        state_code: CO
+        in_denver: true
+      second:
+        members: [neighbor]
+        state_code: CO
+        in_denver: true
+  output:
+    # 372 + 628 * (29,450 - 11,604) / 29,450.
+    co_denver_property_tax_relief_income: [11_604, 0]
+    co_denver_property_tax_relief: [752.55, 0]
+
+- name: Case 38, calculated Old Age Pension alone.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 61
+        is_disabled: true
+        rent: 6_000
+    families:
+      first:
+        members: [renter]
+    tax_units:
+      first:
+        members: [renter]
+    spm_units:
+      first:
+        members: [renter]
+    households:
+      first:
+        members: [renter]
+        state_code: CO
+        in_denver: true
+  output:
+    # 372 + 628 * (29,450 - 12,060) / 29,450.
+    co_denver_property_tax_relief_income: 12_060
+    co_denver_property_tax_relief: 742.83
+
+- name: Case 39, calculated Old Age Pension beside another home reporting 1200 of the same payment.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 61
+        is_disabled: true
+        rent: 6_000
+      neighbor:
+        age: 40
+        co_oap: 1200
+    families:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    tax_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    spm_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    households:
+      first:
+        members: [renter]
+        state_code: CO
+        in_denver: true
+      second:
+        members: [neighbor]
+        state_code: CO
+        in_denver: true
+  output:
+    # 372 + 628 * (29,450 - 12,060) / 29,450.
+    co_denver_property_tax_relief_income: [12_060, 1200]
+    co_denver_property_tax_relief: [742.83, 0]
+
+- name: Case 40, calculated Old Age Pension beside another home reporting 0 of the same payment.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 61
+        is_disabled: true
+        rent: 6_000
+      neighbor:
+        age: 40
+        co_oap: 0
+    families:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    tax_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    spm_units:
+      first:
+        members: [renter]
+      second:
+        members: [neighbor]
+    households:
+      first:
+        members: [renter]
+        state_code: CO
+        in_denver: true
+      second:
+        members: [neighbor]
+        state_code: CO
+        in_denver: true
+  output:
+    # 372 + 628 * (29,450 - 12,060) / 29,450.
+    co_denver_property_tax_relief_income: [12_060, 0]
+    co_denver_property_tax_relief: [742.83, 0]
