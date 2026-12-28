@@ -3,10 +3,15 @@ from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_age import
     age_in_tafi_month,
 )
 from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_caretaker_status import (
+    CaretakerStatus,
+    MINOR_PARENT_AGE_GAP,
     has_tafi_caretaker,
 )
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_income_limit_comparison import (
     annual_cents,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
 )
 from policyengine_us.variables.household.demographic.person.divorce_year import (
     divorce_year,
@@ -47,6 +52,11 @@ class id_tafi_countable_earned_income(Variable):
         "https://adminrules.idaho.gov/rules/2018%20Archive/16/160308.pdf#page=6",
     )
     defined_for = StateCode.ID
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Keep fractional cents from uprating until the payment is floored.
+        self.dtype = np.dtype(np.float64)
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.id.tafi
@@ -92,18 +102,35 @@ class id_tafi_countable_earned_income(Variable):
             | is_divorced
         )
         is_potential_dependent = age_eligible_child & ~is_ever_married
+        # Without explicit families, one family can span multiple homes.
+        # A caretaker inferred from family ages must live with the student.
+        first, second = co_resident_parent_indices(person, year)
+        oldest_at_home = person.household.max(ages)
+        resident = (
+            (oldest_at_home >= 18)
+            | (oldest_at_home - ages >= MINOR_PARENT_AGE_GAP)
+            | (first >= 0)
+            | (second >= 0)
+            | (person("id_tafi_caretaker_status", period) == CaretakerStatus.PRESENT)
+        )
         # The dependent child age parameter only starts in July 2021.
         exempt = (
             is_potential_dependent
             & attends_school
             & has_tafi_caretaker(person, period, ages, 18)
+            & resident
             & ~person("is_household_head", year)
         )
 
         monthly = person("tanf_gross_earned_income", period).astype(np.float64)
         cents = np.zeros(person.count)
         for source in parameters(period).gov.hhs.tanf.cash.income.sources.earned:
-            cents = cents + annual_cents(person(source, year))[0]
+            amount = person(source, year)
+            # Only entered annual amounts are denominated in whole cents.
+            if has_input_for_period(person.simulation, source, year):
+                cents = cents + annual_cents(amount)[0]
+            else:
+                cents = cents + amount.astype(np.float64) * 100
         # 100 cents times 12 months. Keep the annual cents unless a monthly
         # override or reform changes the total by at least half a cent.
         same = np.abs(cents / 1_200 - monthly) < 0.005

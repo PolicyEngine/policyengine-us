@@ -16,11 +16,14 @@ class id_tafi(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.id.tafi
-        # Remove storage noise at $0.0001 precision before flooring.
-        # Grants from annual cents are at least $1/6,000 apart.
-        grant = np.round(
-            spm_unit("id_tafi_grant_standard", period).astype(np.float64), 4
+        grant = spm_unit("id_tafi_grant_standard", period).astype(np.float64)
+        # Direct grant entries keep their four-decimal payment precision.
+        # For calculated grants remove only floating-point subtraction noise
+        # so an uprated amount just below a dollar stays below it.
+        entered = has_input_for_period(
+            spm_unit.simulation, "id_tafi_grant_standard", period
         )
+        grant = np.round(grant, 4 if entered else 11)
         has_earned = spm_unit("id_tafi_countable_earned_income", period) > 0
         grant = min_(where(has_earned, np.floor(grant), grant), p.maximum_grant)
         return where(grant >= p.minimum_payment, grant, 0)
