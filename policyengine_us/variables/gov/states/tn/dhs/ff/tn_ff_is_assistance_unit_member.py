@@ -36,5 +36,5 @@ class tn_ff_is_assistance_unit_member(Variable):
         eligible_status = person("is_citizen_or_legal_immigrant", period.this_year)
         child = is_dependent_child(person, period, parameters)
         parent = adult_parent(person, period, child)
-        relative = outside_relative(person, period, child, parent)
+        relative = outside_relative(person, period, child, parent, parameters)
         return eligible_status & ~receives_ssi(person, period) & ~relative

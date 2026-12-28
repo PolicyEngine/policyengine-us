@@ -1251,3 +1251,61 @@
         members: [p1, p2, p3]
         state_code: TN
   output: {tn_ff: 4644}
+
+- name: Child counts and IDs exclude grown children from age 19.
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 2}
+      p2: {age: 10, takes_up_ssi_if_eligible: false, person_id: 2}
+      p3: {age: 18, takes_up_ssi_if_eligible: false, person_id: 3}
+      p4: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1}
+      p5: {age: 10, takes_up_ssi_if_eligible: false, person_id: 2, parent_1_id: 1}
+      p6: {age: 18, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 1}
+      p7: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 2}
+      p8: {age: 10, takes_up_ssi_if_eligible: false, person_id: 2}
+      p9: {age: 18, takes_up_ssi_if_eligible: false, person_id: 3, is_in_secondary_school: true}
+      p10: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 2}
+      p11: {age: 10, takes_up_ssi_if_eligible: false, person_id: 2}
+      p12: {age: 19, takes_up_ssi_if_eligible: false, person_id: 3}
+      p13: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 3}
+      p14: {age: 8, takes_up_ssi_if_eligible: false, person_id: 2}
+      p15: {age: 10, takes_up_ssi_if_eligible: false, person_id: 3}
+      p16: {age: 18, takes_up_ssi_if_eligible: false, person_id: 4}
+      p17: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, own_children_in_household: 2}
+      p18: {age: 10, takes_up_ssi_if_eligible: false, person_id: 2}
+      p19: {age: 20, takes_up_ssi_if_eligible: false, person_id: 3}
+    spm_units:
+      g1:
+        members: [p1, p2, p3]
+      g2:
+        members: [p4, p5, p6]
+      g3:
+        members: [p7, p8, p9]
+      g4:
+        members: [p10, p11, p12]
+      g5:
+        members: [p13, p14, p15, p16]
+      g6:
+        members: [p17, p18, p19]
+    households:
+      g1:
+        members: [p1, p2, p3]
+        state_code: TN
+      g2:
+        members: [p4, p5, p6]
+        state_code: TN
+      g3:
+        members: [p7, p8, p9]
+        state_code: TN
+      g4:
+        members: [p10, p11, p12]
+        state_code: TN
+      g5:
+        members: [p13, p14, p15, p16]
+        state_code: TN
+      g6:
+        members: [p17, p18, p19]
+        state_code: TN
+  output:
+    tn_ff: [4644, 4644, 4644, 4116, 5256, 4116]

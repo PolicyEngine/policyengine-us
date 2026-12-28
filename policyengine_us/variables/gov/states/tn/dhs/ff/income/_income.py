@@ -20,7 +20,7 @@ def income_sources(person, period, parameters):
     ssi = receives_ssi(person, period)
     penalized = (parent | unnamed_parent(person, period, child, parent)) & ~member
     full = member | (penalized & status & ~ssi)
-    relative = outside_relative(person, period, child, parent)
+    relative = outside_relative(person, period, child, parent, parameters)
     deem = ~member & ~child & ~ssi & ~relative & ~status
     return full, deem, child
 

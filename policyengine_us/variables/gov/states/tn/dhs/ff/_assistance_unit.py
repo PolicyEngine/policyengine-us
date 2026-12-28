@@ -50,7 +50,7 @@ def unnamed_parent(person, period, child, parent):
     return candidate
 
 
-def outside_relative(person, period, child, parent):
+def outside_relative(person, period, child, parent, parameters):
     # Only explicit links within the unit or a count covering every
     # nonparent can distinguish these relatives from a second parent.
     unit = person.spm_unit
@@ -62,7 +62,10 @@ def outside_relative(person, period, child, parent):
         local = (index >= 0) & (units[index] == units)
         related |= local & parent[index]
         related[index[local & parent]] = True
-    return related & ~child & ~parent & ~person("is_pregnant", period)
+    # Missing school information cannot rule out graduation before 19.
+    age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    grown = person("age", period.this_year) >= age_limit.student
+    return related & grown & ~child & ~parent & ~person("is_pregnant", period)
 
 
 def is_caretaker(person, period, parameters):
