@@ -14,6 +14,8 @@ class is_tanf_recipient_paid_or_withheld(Variable):
     label = "Receives TANF cash aid, paid or withheld under a state minimum"
     documentation = (
         'SNAP includes benefits "not paid because they are less than a minimum amount". '
+        'Arizona R6-12-705(C) says the unit "remains eligible for CA for all other '
+        'purposes". '
         'WIC covers a "member of a family that receives assistance" and Head Start '
         'covers families "eligible for public assistance". California MPP 44-315.5 '
         'says such cases "shall be considered to have received a payment for all '
@@ -27,17 +29,20 @@ class is_tanf_recipient_paid_or_withheld(Variable):
         "https://www.ecfr.gov/current/title-7/section-273.8#p-273.8(e)(17)",
         "https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_ii_II",
         "https://www.law.cornell.edu/uscode/text/42/9840#a_1_B_i",
+        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-12-705",
         "https://cdss.ca.gov/ord/entres/getinfo/pdf/12EAS.pdf#page=58",
         "https://gc.nh.gov/rules/state_agencies/he-w600.html",
         "https://www.law.cornell.edu/cfr/text/45/233.20#a_3_viii",
     )
 
     def formula(spm_unit, period, parameters):
-        # Preserve the paid-amount test for earlier years.
-        return spm_unit("tanf", period) > 0
+        # Preserve the paid-amount test for earlier years, except in Arizona, whose
+        # minimum starts in July 2010.
+        return (spm_unit("tanf", period) > 0) | spm_unit("az_tanf_withheld_aid", period)
 
     def formula_2021_01_01(spm_unit, period, parameters):
         recipient = spm_unit("tanf", period) > 0
+        recipient = recipient | spm_unit("az_tanf_withheld_aid", period)
         state = spm_unit.household("state_code", period)
         california = state == StateCode.CA
         if california.any():

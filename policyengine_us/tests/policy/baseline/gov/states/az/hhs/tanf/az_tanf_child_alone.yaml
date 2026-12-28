@@ -558,3 +558,204 @@
   output:
     # $275.70 − ($190 − $90) × 70% = $205.70.
     az_tanf: 205.7
+
+# R6-12-705(C) withholds a grant under $10 and "the assistance unit remains eligible for
+# CA for all other purposes".
+- name: Head Start counts the withheld grant of a niece
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 25_000, pre_subsidy_rent: 7_200}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_child_only_applicant: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], takes_up_snap_if_eligible: false}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    # Floor($204.30 − $199) = $5. Below $10, pay zero.
+    tanf: 0
+    az_tanf_withheld_aid: true
+    is_tanf_recipient_paid_or_withheld: true
+    people:
+      niece:
+        is_head_start_categorically_eligible: true
+        head_start_qualifying_months: 12
+
+- name: The withheld grant of a niece with the default entries of the website
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 25_000, pre_subsidy_rent: 7_200, child_support_received: 0, is_full_time_college_student: false}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_child_only_applicant: true, pre_subsidy_rent: 0, is_full_time_college_student: false}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], takes_up_snap_if_eligible: false, takes_up_tanf_if_eligible: true, receives_tanf: false, receives_snap: false}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true
+    people:
+      niece: {is_head_start_categorically_eligible: true, head_start_qualifying_months: 12}
+
+- name: A withheld grant covers the months before SNAP in July
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 90_000, pre_subsidy_rent: 7_200}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_kinship_foster_child: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], snap: 0, receives_snap: {2026-07: true}}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    tanf: 0
+    people:
+      niece: {head_start_qualifying_months: 12}
+
+- name: School meals and energy aid count a withheld kinship foster grant and SNAP does not
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 90_000, pre_subsidy_rent: 7_200}
+      niece: {age: 8, child_support_received: 2_388, az_tanf_kinship_foster_child: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], heating_type: ELECTRICITY, pre_subsidy_electricity_expense: 1_800}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true
+    meets_school_meal_categorical_eligibility: true
+    az_liheap_categorically_eligible: true
+    az_liheap: 160
+    # 7 CFR 273.2(j)(2)(i)(A) asks that "all members" get aid. The aunt gets none.
+    meets_snap_categorical_eligibility: {2026-01: false}
+    snap: 0
+
+- name: A student who gets withheld aid keeps SNAP
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      parent: {age: 35, pre_subsidy_rent: 7_200, pension_income: 3_240, is_full_time_college_student: true}
+      child: {age: 12}
+    tax_units: {tax: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: AZ}}
+  output:
+    # $275.70 − $270 = $5.70. Below $10, pay zero.
+    tanf: 0
+    meets_snap_non_parent_student_exception: {2026-01: [true, false]}
+    # The most for two people: $546 × 9 + $562 × 3.
+    snap: 6_600
+
+- name: Students who get no part of the withheld grant
+  period: 2026
+  input:
+    people:
+      aunt: {age: 35, pre_subsidy_rent: 7_200, is_full_time_college_student: true}
+      niece: {age: 12, child_support_received: 2_388, az_tanf_child_only_applicant: true}
+      parent: {age: 45, pre_subsidy_rent: 7_200, pension_income: 4_080}
+      grown_child: {age: 19, is_full_time_college_student: true}
+      child: {age: 12}
+    tax_units:
+      aunt_tax: {members: [aunt, niece]}
+      parent_tax: {members: [parent, grown_child, child]}
+    spm_units:
+      aunt_unit: {members: [aunt, niece]}
+      parent_unit: {members: [parent, grown_child, child]}
+    households:
+      aunt_home: {members: [aunt, niece], state_code: AZ}
+      parent_home: {members: [parent, grown_child, child], state_code: AZ}
+  output:
+    # $204.30 − $199 and $347.10 − $340 are below $10.
+    tanf: [0, 0]
+    az_tanf_withheld_aid: [true, true]
+    people:
+      aunt: {meets_snap_non_parent_student_exception: {2026-01: false}}
+      grown_child: {meets_snap_non_parent_student_exception: {2026-01: false}}
+
+- name: Families at the limits of a withheld grant
+  period: 2026
+  input:
+    people:
+      paid_aunt: &aunt {age: 45, pre_subsidy_rent: 7_200}
+      paid_niece: &niece {age: 8, child_support_received: 2_331.60, az_tanf_child_only_applicant: true}
+      small_aunt: *aunt
+      small_niece: {<<: *niece, child_support_received: 2_331.72}
+      over_aunt: *aunt
+      over_niece: {<<: *niece, child_support_received: 2_451.72}
+      other_aunt: *aunt
+      other_niece: {<<: *niece, child_support_received: 2_388}
+      nevada_aunt: *aunt
+      nevada_niece: {<<: *niece, child_support_received: 2_388}
+    tax_units:
+      paid_tax: {members: [paid_aunt, paid_niece]}
+      small_tax: {members: [small_aunt, small_niece]}
+      over_tax: {members: [over_aunt, over_niece]}
+      other_tax: {members: [other_aunt, other_niece]}
+      nevada_tax: {members: [nevada_aunt, nevada_niece]}
+    spm_units:
+      paid: {members: [paid_aunt, paid_niece]}
+      small: {members: [small_aunt, small_niece]}
+      over: {members: [over_aunt, over_niece]}
+      other: {members: [other_aunt, other_niece], takes_up_tanf_if_eligible: false}
+      nevada: {members: [nevada_aunt, nevada_niece]}
+    households:
+      paid_home: {members: [paid_aunt, paid_niece], state_code: AZ}
+      small_home: {members: [small_aunt, small_niece], state_code: AZ}
+      over_home: {members: [over_aunt, over_niece], state_code: AZ}
+      other_home: {members: [other_aunt, other_niece], state_code: AZ}
+      nevada_home: {members: [nevada_aunt, nevada_niece], state_code: NV}
+  output:
+    # $204.30 less $194.30, $194.31 and $204.31. The fourth family doesn't apply.
+    az_tanf: [120, 0, 0, 0, 0]
+    az_tanf_withheld_aid: [false, true, false, false, false]
+
+- name: An entered zero counts instead of the withheld grant
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, pre_subsidy_rent: 7_200}
+      niece: {age: 8, child_support_received: 2_388, az_tanf_child_only_applicant: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], tanf: 0}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    is_tanf_recipient_paid_or_withheld: false
+
+- name: Entered receipt of cash aid still opens SNAP
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 90_000, pre_subsidy_rent: 7_200}
+      niece: {age: 8, child_support_received: 2_388, az_tanf_kinship_foster_child: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], is_tanf_recipient_paid_or_withheld: true}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    az_tanf_withheld_aid: true
+    meets_snap_categorical_eligibility: {2026-01: true}
+
+- name: Grants under $10 in 2009
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    az_tanf_eligible: true
+    az_tanf_payment_standard: 163.44 * 12
+    az_tanf_countable_income: 158 * 12
+  output:
+    # $163.44 − $158 = $5.44. No minimum yet.
+    tanf: 5.44 * 12
+    az_tanf_withheld_aid: false
+    is_tanf_recipient_paid_or_withheld: true
+
+- name: Grants under $10 in 2011
+  period: 2011
+  input:
+    state_code: AZ
+    az_tanf_eligible: true
+    az_tanf_payment_standard: 163.44 * 12
+    az_tanf_countable_income: 158 * 12
+  output:
+    # $163.44 − $158 = $5.44. Below $10, pay zero.
+    tanf: 0
+    az_tanf_withheld_aid: true
+    is_tanf_recipient_paid_or_withheld: true

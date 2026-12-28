@@ -52,6 +52,13 @@ class meets_snap_non_parent_student_exception(Variable):
         tanf = person("tanf_person", year)
         receipt = ["receives_tanf", "ca_calworks_receives_aid_with_take_up"]
         receives_tanf = (tanf > 0) | (add(person.spm_unit, year, receipt) > 0)
+        # Arizona's R6-12-705(C) says the same of its withheld grants. They cover the
+        # parent or caretaker, unless only a child applied, but no grown child.
+        receives_tanf = receives_tanf | (
+            person.spm_unit("az_tanf_withheld_aid", year)
+            & ~person.spm_unit("az_tanf_child_only_application", period)
+            & (person("is_parent", year) | person("is_tax_unit_head_or_spouse", year))
+        )
 
         return (
             meets_age_exception
