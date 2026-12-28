@@ -1,1 +1,1 @@
-Illinois AABD cash no longer pays people who decline SSI they could receive. For a 70-year-old without income in 2026, annual aid falls from $10,551.96 to $0. County sheltered care residents who decline SSI also lose this amount if they leave `is_in_residential_care_facility` blank. Enter true to preserve their eligibility.
+Illinois AABD cash no longer pays citizens who decline SSI they could receive. For a 70-year-old citizen without income in 2026, annual aid falls from $10,551.96 to $0.

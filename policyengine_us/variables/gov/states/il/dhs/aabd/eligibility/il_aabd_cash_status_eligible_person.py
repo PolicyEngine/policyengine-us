@@ -8,13 +8,13 @@ class il_aabd_cash_status_eligible_person(Variable):
     defined_for = "il_aabd_non_financial_eligible_person"
     label = "Meets Illinois AABD cash status requirements"
     documentation = (
-        "Set takes_up_ssi_if_eligible to false for a person who declines SSI. "
-        "A zero SSI amount alone does not indicate refusal. Report sheltered "
-        "care with is_in_residential_care_facility. The model preserves cash "
-        "eligibility for all reported residents and qualifying noncitizens "
-        "because it lacks facility ownership and SSI denial history."
+        "Set takes_up_ssi_if_eligible to false for someone who declines SSI, "
+        "has not yet applied or is waiting for a decision. A zero SSI amount "
+        "alone does not indicate refusal. The model preserves cash eligibility "
+        "for qualifying noncitizens because it lacks SSI denial history."
     )
     reference = (
+        "https://www.ilga.gov/documents/legislation/ilcs/documents/030500050K3-1.htm",
         "https://www.ilga.gov/commission/jcar/admincode/089/089001130A00010R.html",
         "https://www.dhs.state.il.us/page.aspx?item=15910",
         "https://www.dhs.state.il.us/page.aspx?item=15911",
@@ -27,5 +27,4 @@ class il_aabd_cash_status_eligible_person(Variable):
         payable = np.round(person("ssi_if_takes_up", period).astype(np.float64), 2) > 0
         status = person("immigration_status", period.this_year)
         noncitizen = status != status.possible_values.CITIZEN
-        residential_care = person("is_in_residential_care_facility", period)
-        return receives_ssi | applies_for_ssi | ~payable | noncitizen | residential_care
+        return receives_ssi | applies_for_ssi | ~payable | noncitizen

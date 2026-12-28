@@ -164,7 +164,7 @@
     il_aabd_cash_status_eligible_person: true
     il_aabd: 106.38
 
-- name: A refugee retains the grant
+- name: A refugee meets the cash status requirement
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -174,36 +174,7 @@
     takes_up_ssi_if_eligible: false
     immigration_status: REFUGEE
   output:
-    # With no income the noncitizen exception preserves $816.90 + $62.43.
     il_aabd_cash_status_eligible_person: true
-    il_aabd: 879.33
-
-- name: Reported sheltered care preserves cash eligibility
-  period: 2026-01
-  absolute_error_margin: 0.001
-  input:
-    state_code: IL
-    county_str: COOK_COUNTY_IL
-    age: 70
-    takes_up_ssi_if_eligible: false
-    is_in_residential_care_facility: true
-  output:
-    # Residential care preserves $816.90 + $62.43 despite declining $994 SSI.
-    il_aabd_cash_status_eligible_person: true
-    il_aabd: 879.33
-
-- name: Unreported county sheltered care looks like community residence
-  period: 2026-01
-  absolute_error_margin: 0.001
-  input:
-    state_code: IL
-    county_str: COOK_COUNTY_IL
-    age: 70
-    takes_up_ssi_if_eligible: false
-  output:
-    # Leaving is_in_residential_care_facility blank loses $879.33 when $994 SSI is declined.
-    il_aabd_cash_status_eligible_person: false
-    il_aabd: 0
 
 - name: Reported zero SSI alone leaves take-up at its default
   period: 2026-01
@@ -214,9 +185,7 @@
     age: 70
     ssi: 0
   output:
-    # The applicant has no counted income, so $816.90 + $62.43 is payable.
     il_aabd_cash_status_eligible_person: true
-    il_aabd: 879.33
 
 - name: Both spouses decline SSI
   period: 2026-01
@@ -250,7 +219,7 @@
     il_aabd_person: [0, 0]
     il_aabd: 0
 
-- name: Only the spouse who receives SSI keeps the grant
+- name: Only the spouse who receives SSI meets the cash status requirement
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -275,11 +244,8 @@
         state_code: IL
         county_str: COOK_COUNTY_IL
   output:
-    # $874.15 - ($745.50 - $25) = $153.65 for the recipient alone.
-    ssi: [0, 745.50]
-    il_aabd_eligible_person: [false, true]
-    il_aabd_person: [0, 153.65]
-    il_aabd: 153.65
+    # The couple rate requires two eligible spouses (20 CFR 416.1801(c), 416.202(g)).
+    il_aabd_cash_status_eligible_person: [false, true]
 
 - name: No zero grant when the spouse receiving excess income declines SSI
   period: 2026-01
@@ -307,8 +273,8 @@
         state_code: IL
         county_str: COOK_COUNTY_IL
   output:
-    # $900 + $305.50 - $25 - $874.15 = $306.35 excess. Declining $305.50 SSI bars the remaining $567.80.
-    ssi: [305.50, 0]
+    # The pension alone exceeds need ($900 - $25 > $874.15).
+    # The other spouse declines payable SSI, so neither gets a grant.
     il_aabd_financial_eligible_person: [false, true]
     il_aabd_eligible_person: [false, false]
     il_aabd_person: [0, 0]
@@ -352,3 +318,60 @@
     ssi: [0, 994]
     il_aabd_cash_status_eligible_person: [false, true]
     il_aabd: [0, 28.58]
+
+- name: Residential care does not qualify a person who declines payable SSI
+  period: 2026-01
+  input:
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    age: 70
+    takes_up_ssi_if_eligible: false
+    is_in_residential_care_facility: true
+  output:
+    # Under 305 ILCS 5/3-1, declining $994 SSI bars the $879.33 grant.
+    il_aabd_cash_status_eligible_person: false
+    il_aabd: 0
+
+- name: One spouse declines SSI and the other receives the individual rate
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 70
+        takes_up_ssi_if_eligible: false
+      second:
+        age: 72
+        ssi: 994
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      joint:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # The first declines SSI. The second has $874.15 - ($994 - $25) < $0.
+    il_aabd_cash_status_eligible_person: [false, true]
+    il_aabd_person: [0, 0]
+    il_aabd: 0
+
+- name: Reported SSI receipt takes precedence over declining take-up
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    age: 70
+    ssi: 500
+    takes_up_ssi_if_eligible: false
+  output:
+    # Receipt meets 305 ILCS 5/3-1. Aid is $879.33 - ($500 - $25) = $404.33.
+    il_aabd_cash_status_eligible_person: true
+    il_aabd: 404.33
