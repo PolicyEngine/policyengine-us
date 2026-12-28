@@ -27,14 +27,21 @@ class fcc_gross_income_person(Variable):
     unit = USD
     label = "Gross income under the FCC rules"
     documentation = (
-        "Gross income counts for filers and dependents. Social Security counts "
-        "only to the extent taxable under IRC 86 on the person's own return. "
+        "From 2016, the tax definition counts only Social Security taxable "
+        "under IRC 86 on each person's own return. In 2015 all Social Security "
+        "counts, with an entered filer total assumed to include it. "
         "Losses do not reduce gross income. As in dependent_gross_income, "
         "the taxable part of a dependent's own dependent care benefits is omitted. "
-        "Before 2015, where a parameter is missing, only the irs_gross_income "
-        "entered for each person counts, so enter it for dependents too."
+        "Before 2015, if missing parameters prevent calculation, entered "
+        "irs_gross_income counts, or entered wages if higher for a dependent. "
+        "Enter irs_gross_income for dependents with other income."
     )
-    reference = "https://www.ecfr.gov/current/title-47/section-54.400#p-54.400(f)"
+    reference = (
+        "https://www.ecfr.gov/current/title-47/section-54.400#p-54.400(f)",
+        "https://www.govinfo.gov/content/pkg/CFR-2015-title47-vol3/pdf/CFR-2015-title47-vol3-sec54-400.pdf",
+        # 81 FR 33026
+        "https://www.govinfo.gov/content/pkg/FR-2016-05-24/pdf/2016-11284.pdf",
+    )
 
     def formula(person, period, parameters):
         # Before 2015 some parameters have no value yet, such as the list of
@@ -49,7 +56,10 @@ class fcc_gross_income_person(Variable):
             dividend = "ak_permanent_fund_dividend"
             entered = has_input_for_period(person.simulation, dividend, period)
             return gross_income_with_dependents(
-                person, period, parameters, excluded_sources=() if entered else (dividend,)
+                person,
+                period,
+                parameters,
+                excluded_sources=() if entered else (dividend,),
             )
         except (KeyError, ParameterNotFoundError):
             if not has_input_for_period(person.simulation, "irs_gross_income", period):
@@ -64,4 +74,19 @@ class fcc_gross_income_person(Variable):
             return where(dependent, max_(gross, wages), gross)
 
     def formula_2015(person, period, parameters):
+        dependent = person("is_tax_unit_dependent", period)
+        gross = person("irs_gross_income", period)
+        benefits = max_(0, person("social_security", period))
+        own = dependent_positive_income(person, period, parameters)
+        own += benefits
+        own -= person("excluded_medicaid_waiver_payments", period)
+        # An entered filer total may already include the whole payment.
+        filer = gross
+        if not has_input_for_period(person.simulation, "irs_gross_income", period):
+            filer = gross + max_(
+                0, benefits - person("taxable_social_security", period)
+            )
+        return where(dependent, max_(gross, own), filer)
+
+    def formula_2016(person, period, parameters):
         return gross_income_with_dependents(person, period, parameters)
