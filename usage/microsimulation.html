@@ -592,19 +592,42 @@ head becomes its head if their head flag is missing, they are not marked
 as a spouse and nobody in the unit has a specified <code class="docutils literal notranslate"><span class="pre">tax_unit_role_input</span></code>.
 This skips an adult without pay who is alone in a unit and lives with a
 couple whose head and spouse flags are both true, because they may be the
-couple’s relative.</p></li>
+couple’s relative. For this check, any nonzero pay entered through the
+year counts, even if the adult’s pay has since ended.</p></li>
 <li><p>If anyone supplies <code class="docutils literal notranslate"><span class="pre">is_tax_unit_dependent</span></code>, a child under 18 missing that
 flag becomes a dependent if someone else in the unit is an adult, a head
 or explicitly marked as a nondependent, and isn’t marked as a dependent.
 This skips people entered as a head or a spouse and people with a
 specified <code class="docutils literal notranslate"><span class="pre">tax_unit_role_input</span></code>. It also skips a minor with wages or
 self-employment or farm income, who may file, unless their head and spouse
-flags are both false. Enter false for a minor who files alone, and true for
-each adult dependent and each minor with pay who is a dependent.</p></li>
-<li><p>Both rules skip a couple with a spouse under 18: two members of a unit who
-share a supplied two-person marital unit, and a unit with a JOINT
-<code class="docutils literal notranslate"><span class="pre">filing_status</span></code> input but fewer than two adults. Enter their roles.</p></li>
+flags are both false. For people under 18, each kind of pay uses the
+latest year entered through this year. A $0 entry ends earlier pay unless
+another entry for that kind
+in the same year is nonzero.</p></li>
+<li><p>Identify a spouse under 18 with <code class="docutils literal notranslate"><span class="pre">is_tax_unit_spouse:</span> <span class="pre">true</span></code> or a supplied
+two-person marital unit. A <code class="docutils literal notranslate"><span class="pre">JOINT</span></code> return with fewer than two adults also
+suppresses completion. With an adult dependent on a joint return, a person
+under 18 without role entries becomes a dependent, so enter the spouse flag
+for a spouse. If fewer than two adults on a joint return aren’t marked as
+dependents, a $0 entry doesn’t end earlier pay.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cohabitating_spouses</span></code> does not identify a spouse under 18. Enter
+<code class="docutils literal notranslate"><span class="pre">is_tax_unit_head:</span> <span class="pre">true</span></code> and <code class="docutils literal notranslate"><span class="pre">is_tax_unit_spouse:</span> <span class="pre">true</span></code> for the couple and
+<code class="docutils literal notranslate"><span class="pre">is_tax_unit_dependent:</span> <span class="pre">true</span></code> for each dependent.</p></li>
 </ul>
+<p>The model leaves the dependent flag blank in three more cases.</p>
+<ul class="simple">
+<li><p>The child is claimed on another return and
+<code class="docutils literal notranslate"><span class="pre">eitc_child_lived_with_taxpayer_more_than_half_year</span></code> is false.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">is_related_to_head_or_spouse</span></code> is false and either
+<code class="docutils literal notranslate"><span class="pre">lived_with_tax_filer_all_year</span></code> or the half-year test is false.</p></li>
+<li><p>The child is unrelated and the entered
+<code class="docutils literal notranslate"><span class="pre">share_of_care_and_support_costs_paid_by_tax_filer</span></code> is above zero and at
+most 0.5, unless <code class="docutils literal notranslate"><span class="pre">is_claimed_under_multiple_support_agreement</span></code> is true.</p></li>
+</ul>
+<p>Enter <code class="docutils literal notranslate"><span class="pre">is_tax_unit_dependent:</span> <span class="pre">false</span></code> for any other reason a child isn’t this
+filer’s dependent. Enter true for adult dependents and dependents with pay.
+Monthly ages alone cannot settle the yearly role of a child turning 18.
+For a dependent turning 18, enter <code class="docutils literal notranslate"><span class="pre">age</span></code> and <code class="docutils literal notranslate"><span class="pre">is_tax_unit_dependent:</span> <span class="pre">true</span></code>.</p>
 <p>An <code class="docutils literal notranslate"><span class="pre">is_child</span></code> input overrides the age test. Age 18 is the model’s cutoff for
 inferring these roles. <a class="reference external" href="https://www.law.cornell.edu/uscode/text/26/152">26 USC 152(c)</a>
 also allows some older children to qualify. With two or more adults the
