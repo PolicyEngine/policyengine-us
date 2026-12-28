@@ -165,3 +165,22 @@
   output:
     # Five years meets the wait. One year falls short but 40 quarters qualifies.
     ne_adc_eligible: [true, true]
+
+- name: Before July 2015 citizens count in full and each month has its own resource result
+  period: 2015-06
+  input:
+    people:
+      parent: {age: {2015: 30}}
+      child: {age: {2015: 10}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        # Entered, because the need standard and the resource limit start in July 2015.
+        ne_adc_income_eligible: {2015-05: true, 2015-06: true}
+        ne_adc_resources_eligible: {2015-05: true, 2015-06: false}
+    households:
+      home: {members: [parent, child], state_code: {2015: NE}}
+  output:
+    # Parent plus child = two members. Resources pass in May and fail in June.
+    ne_adc_grant_unit_size: 2
+    ne_adc_eligible: {2015-05: true, 2015-06: false}
