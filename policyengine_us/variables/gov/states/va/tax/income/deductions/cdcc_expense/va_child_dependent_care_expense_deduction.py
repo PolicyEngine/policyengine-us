@@ -14,7 +14,7 @@ class va_child_dependent_care_expense_deduction(Variable):
         # Virginia deducts the amount on which the federal credit is based
         # under IRC §21, which covers childcare plus care for a disabled
         # adult qualifying individual (care_expenses).
-        childcare = tax_unit("tax_unit_childcare_expenses", period)
+        childcare = tax_unit("cdcc_qualifying_childcare_expenses", period)
         adult_care = add(tax_unit, period, ["care_expenses"])
         expenses = childcare + adult_care
         cdcc_limit = tax_unit("va_child_dependent_care_deduction_cdcc_limit", period)

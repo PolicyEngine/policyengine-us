@@ -20,7 +20,7 @@ class ma_dependent_care_credit(Variable):
         # The credit equals the IRC 21 employment-related expenses:
         # childcare plus care for a disabled qualifying individual of any
         # age, capped by the number of qualifying individuals.
-        childcare = tax_unit("tax_unit_childcare_expenses", period)
+        childcare = tax_unit("cdcc_qualifying_childcare_expenses", period)
         adult_care = add(tax_unit, period, ["care_expenses"])
         expenses = childcare + adult_care
         count_cdcc_eligible = min_(
