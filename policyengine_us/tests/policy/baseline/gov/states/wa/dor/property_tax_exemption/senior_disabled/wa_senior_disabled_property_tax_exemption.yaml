@@ -858,6 +858,19 @@
     employment_income: 40_000
     social_security_retirement: 20_000
     real_estate_taxes: 8_000
+    assessed_property_value: 700_000
   output:
     wa_pte_combined_disposable_income: 60_000
     wa_senior_disabled_property_tax_exemption: 5_760
+
+- name: Ordinary homeowner reporting a bill without an assessed value
+  period: 2026
+  input:
+    state_code: WA
+    age: 64
+    employment_income: 20_000
+    social_security_retirement: 10_000
+    real_estate_taxes: 8_000
+  output:
+    # Without a valuation only the estimated 30% levy share can be priced.
+    wa_senior_disabled_property_tax_exemption: 2_400
