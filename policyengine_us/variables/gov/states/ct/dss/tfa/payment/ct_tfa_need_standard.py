@@ -17,8 +17,14 @@ class ct_tfa_need_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.dss.tfa.payment
-        # Without a dated regional need table retain the fractional proxy.
-        line = threshold(
-            guideline(spm_unit, period), p.need_standard_rate, p.round_standards
-        )
+        # UPM 8562.15(A)(6), p. 3, distinguishes regional need from payment.
+        # For months without a verified need table, retain the existing fractional
+        # proxy. The statewide rate itself only takes legal effect in July 2022.
+        if p.regional_in_effect:
+            rate = parameters(
+                "2022-07-01"
+            ).gov.states.ct.dss.tfa.payment.need_standard_rate
+        else:
+            rate = p.need_standard_rate
+        line = threshold(guideline(spm_unit, period), rate, p.round_standards)
         return line / ANNUAL_CENTS
