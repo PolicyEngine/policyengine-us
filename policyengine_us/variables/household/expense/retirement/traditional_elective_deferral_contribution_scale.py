@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.retirement._elective_deferral_scales import elective_deferral_scales
 
 
 class traditional_elective_deferral_contribution_scale(Variable):
@@ -21,28 +22,5 @@ class traditional_elective_deferral_contribution_scale(Variable):
         return person("elective_deferral_contribution_scale", period)
 
     def formula_2026(person, period, parameters):
-        scale = person("elective_deferral_contribution_scale", period)
-        p = parameters(period).gov.irs.gross_income.retirement_contributions
-        covered_401k = person("k401_roth_catch_up_required", period)
-        covered_403b = person("k403b_roth_catch_up_required", period)
-        desired_401k = where(
-            covered_401k,
-            max_(person("traditional_401k_contributions_desired", period), 0),
-            0,
-        )
-        desired_403b = where(
-            covered_403b,
-            max_(person("traditional_403b_contributions_desired", period), 0),
-            0,
-        )
-        regular_limit = getattr(p.limit, "401k")
-        allowance = where(
-            covered_403b,
-            max_(person("k403b_long_service_catch_up_allowance", period), 0),
-            0,
-        )
-        combined_scale = (regular_limit + allowance) / max_(
-            desired_401k + desired_403b, 1
-        )
-        scale_401k = regular_limit / max_(desired_401k, 1)
-        return min_(scale, min_(combined_scale, scale_401k))
+        allowance = person("k403b_usable_long_service_catch_up_allowance", period)
+        return elective_deferral_scales(person, period, parameters, allowance)[1]

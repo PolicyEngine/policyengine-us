@@ -77,7 +77,7 @@ class self_employed_pension_contribution_limit(Variable):
         # The 403(b) long-service increase applies before the age catch-up.
         long_service_deferrals = min_(
             min_(
-                max_(person("k403b_long_service_catch_up_allowance", period), 0),
+                person("k403b_usable_long_service_catch_up_allowance", period),
                 other_403b,
             ),
             max_(other_deferrals - regular_limit, 0),
