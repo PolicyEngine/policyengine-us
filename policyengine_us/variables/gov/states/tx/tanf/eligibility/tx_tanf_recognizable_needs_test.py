@@ -165,14 +165,6 @@ class tx_tanf_recognizable_needs_test(Variable):
 
         recognizable_needs = budgetary_needs * p.recognizable_needs.rate
         recipient_passes = countable_income < recognizable_needs
-        # A-1425.2 changes this test alone, not the grant's earnings deduction.
-        for months_ago in range(1, 5):
-            month = period.offset(-months_ago)
-            is_continuing_recipient = (
-                is_continuing_recipient
-                | spm_unit("is_tanf_enrolled", month)
-                | spm_unit("receives_tanf", month)
-            )
         applicant_passes = passes_part_a(
             spm_unit, period, recognizable_needs, parameters(period).gov.states.tx.tanf
         )

@@ -536,7 +536,7 @@
       early: {members: *case1_early, state_code: TX}
       late: {members: *case1_late, state_code: TX}
   output:
-    # After April, $308 × 0.67 exceeds $206 for recent recipients, and $308 exceeds it in Part B for applicants.
+    # After four reported uses, Part B counts at least $428 - $120 = $308, above $206.
     tx_tanf_recognizable_needs_test:
       2026-01: [true, true]
       2026-02: [true, true]
@@ -565,7 +565,7 @@
       2026-12: [0, 0]
       2026: [1548.8, 1548.8]
 
-- name: June receipt affects July through October without supplying any paid uses.
+- name: June receipt alone leaves July through September on Part A with no uses entered.
   period: 2026
   absolute_error_margin: 0.005
   input:
@@ -582,7 +582,9 @@
     households:
       june: {members: *case2_june, state_code: TX}
   output:
-    # Net monthly wages are $376.124… so two thirds pass $250.75 and 67% fails.
+    # No uses entered. Net wages W = ($5,953.49 - $1,440) / 12.
+    # 2W/3 < $250.75. July through September each pay $510 - 0.67W ≈ $258.
+    # June and October count 10%. 9 × $510 + 3 × $517 - (10 × 0.67 + 2 × 0.10)W = $3,545.74.
     tx_tanf_recognizable_needs_test:
       2026-01: true
       2026-02: true
@@ -590,9 +592,9 @@
       2026-04: true
       2026-05: true
       2026-06: true
-      2026-07: false
-      2026-08: false
-      2026-09: false
+      2026-07: true
+      2026-08: true
+      2026-09: true
       2026-10: true
       2026-11: true
       2026-12: true
@@ -603,15 +605,15 @@
       2026-04: 258
       2026-05: 258
       2026-06: 472.39
-      2026-07: 0
-      2026-08: 0
-      2026-09: 0
+      2026-07: 258
+      2026-08: 258
+      2026-09: 258
       2026-10: 479.39
       2026-11: 265
       2026-12: 265
-      2026: 2771.75
+      2026: 3545.74
 
-- name: September lookback is specific to each family and stops after May.
+- name: May or April enrollment without reported uses leaves September on Part A.
   period: 2026
   absolute_error_margin: 0.005
   input:
@@ -638,13 +640,13 @@
       april: {members: *case3_april, state_code: TX}
       neither: {members: *case3_neither, state_code: TX}
   output:
-    # $206.36 fails for May, while $205.33… passes for both applicants.
+    # No uses entered. $308 × 2/3 < $206, so the grant is $418 - $308 × 0.67 = $211.64.
     tx_tanf_recognizable_needs_test:
-      2026-09: [false, true, true]
+      2026-09: [true, true, true]
     tx_regular_tanf:
-      2026-09: [0, 211.64, 211.64]
+      2026-09: [211.64, 211.64, 211.64]
 
-- name: January lookback includes enrollment in September of the prior year.
+- name: September enrollment without reported uses leaves January on Part A.
   period: 2026
   absolute_error_margin: 0.005
   input:
@@ -659,11 +661,11 @@
     households:
       prior: {members: *case4_prior, state_code: TX}
   output:
-    # $308 × 0.67 exceeds $206.
+    # No uses entered. $308 × 2/3 < $206, so the grant is $418 - $308 × 0.67 = $211.64.
     tx_tanf_recognizable_needs_test:
-      2026-01: false
+      2026-01: true
     tx_regular_tanf:
-      2026-01: 0
+      2026-01: 211.64
 
 - name: Only the worker’s own bar or fourth paid use removes the deduction.
   period: 2026
@@ -1003,7 +1005,7 @@
       2023-09: true
       2023-10: false
 
-- name: The four-month rule begins with the October 2015 revision.
+- name: June receipt without reported uses leaves October 2015 on the new applicant test.
   period: 2015
   input:
     people:
@@ -1017,10 +1019,11 @@
     households:
       first: {members: *case11_first, state_code: TX}
   output:
-    # September and October count $206.36. November is month five and counts $205.33….
+    # September counts $308 × 0.67 = $206.36. With no uses entered,
+    # October and November count $308 × 2/3 < $824 / 4 = $206.
     tx_tanf_recognizable_needs_test:
       2015-09: false
-      2015-10: false
+      2015-10: true
       2015-11: true
 
 - name: Part B deducts care once and adds annual income across workers and sources.
@@ -1058,3 +1061,111 @@
     tx_tanf_recognizable_needs_test:
       2026-09: [true, false]
       2026-10: [true, false]
+
+- name: Wages start after April or May with no deduction uses entered, spring first.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      spring1: {age: 30, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 428.94, 2026-06: 428.94, 2026-07: 428.94, 2026-08: 428.94, 2026-09: 428.94, 2026-10: 428.94, 2026-11: 428.94, 2026-12: 428.94}}
+      spring2: {age: 30, is_tax_unit_head_or_spouse: true}
+      spring3: {age: 5}
+      mayPay1: {age: 30, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 428, 2026-07: 428, 2026-08: 428, 2026-09: 428, 2026-10: 428, 2026-11: 428, 2026-12: 428}}
+      mayPay2: {age: 30, is_tax_unit_head_or_spouse: true}
+      mayPay3: {age: 5}
+    spm_units:
+      spring: {members: [spring1, spring2, spring3], receives_tanf: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      mayPay: {members: [mayPay1, mayPay2, mayPay3], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: true, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    tax_units:
+      spring: {members: [spring1, spring2, spring3]}
+      mayPay: {members: [mayPay1, mayPay2, mayPay3]}
+    households:
+      spring: {members: [spring1, spring2, spring3], state_code: TX}
+      mayPay: {members: [mayPay1, mayPay2, mayPay3], state_code: TX}
+  output:
+    # Both pass Part A ($308.94 or $308 times 2/3 is below $206).
+    # $5,037 - 8 × $308.94 × 0.67 = $3,381.08 after rounding.
+    # $5,037 - 7 × $308 × 0.67 = $3,592.48.
+    tx_regular_tanf:
+      2026: [3381.08, 3592.48]
+
+- name: Wages start after April or May with no deduction uses entered, mayPay first.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mayPay1: {age: 30, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 428, 2026-07: 428, 2026-08: 428, 2026-09: 428, 2026-10: 428, 2026-11: 428, 2026-12: 428}}
+      mayPay2: {age: 30, is_tax_unit_head_or_spouse: true}
+      mayPay3: {age: 5}
+      spring1: {age: 30, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 428.94, 2026-06: 428.94, 2026-07: 428.94, 2026-08: 428.94, 2026-09: 428.94, 2026-10: 428.94, 2026-11: 428.94, 2026-12: 428.94}}
+      spring2: {age: 30, is_tax_unit_head_or_spouse: true}
+      spring3: {age: 5}
+    spm_units:
+      mayPay: {members: [mayPay1, mayPay2, mayPay3], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: true, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      spring: {members: [spring1, spring2, spring3], receives_tanf: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    tax_units:
+      mayPay: {members: [mayPay1, mayPay2, mayPay3]}
+      spring: {members: [spring1, spring2, spring3]}
+    households:
+      mayPay: {members: [mayPay1, mayPay2, mayPay3], state_code: TX}
+      spring: {members: [spring1, spring2, spring3], state_code: TX}
+  output:
+    # Both pass Part A ($308.94 or $308 times 2/3 is below $206).
+    # $5,037 - 8 × $308.94 × 0.67 = $3,381.08 after rounding.
+    # $5,037 - 7 × $308 × 0.67 = $3,592.48.
+    tx_regular_tanf:
+      2026: [3592.48, 3381.08]
+
+- name: December receipt with no uses entered leaves the printed rent limit in place, rent first.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      r1: {age: 30, is_tax_unit_head_or_spouse: true, rental_income: 2772.12}
+      r2: {age: 30, is_tax_unit_head_or_spouse: true}
+      r3: {age: 5}
+      r4: {age: 5}
+      control1: {age: 30, is_tax_unit_head_or_spouse: true}
+      control2: {age: 30, is_tax_unit_head_or_spouse: true}
+      control3: {age: 5}
+    spm_units:
+      rent: {members: [r1, r2, r3, r4], receives_tanf: {2025-12: true, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      control: {members: [control1, control2, control3]}
+    tax_units:
+      rent: {members: [r1, r2, r3, r4]}
+      control: {members: [control1, control2, control3]}
+    households:
+      rent: {members: [r1, r2, r3, r4], state_code: TX}
+      control: {members: [control1, control2, control3], state_code: TX}
+  output:
+    # $2,772.12 / 12 = $231.01, above the $231 chart limit, so $0.
+    # The family without income gets 9 × $418 + 3 × $425 = $5,037.
+    tx_regular_tanf:
+      2026: [0, 5037]
+
+- name: December receipt with no uses entered leaves the printed rent limit in place, control first.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      control1: {age: 30, is_tax_unit_head_or_spouse: true}
+      control2: {age: 30, is_tax_unit_head_or_spouse: true}
+      control3: {age: 5}
+      r1: {age: 30, is_tax_unit_head_or_spouse: true, rental_income: 2772.12}
+      r2: {age: 30, is_tax_unit_head_or_spouse: true}
+      r3: {age: 5}
+      r4: {age: 5}
+    spm_units:
+      control: {members: [control1, control2, control3]}
+      rent: {members: [r1, r2, r3, r4], receives_tanf: {2025-12: true, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    tax_units:
+      control: {members: [control1, control2, control3]}
+      rent: {members: [r1, r2, r3, r4]}
+    households:
+      control: {members: [control1, control2, control3], state_code: TX}
+      rent: {members: [r1, r2, r3, r4], state_code: TX}
+  output:
+    # $2,772.12 / 12 = $231.01, above the $231 chart limit, so $0.
+    # The family without income gets 9 × $418 + 3 × $425 = $5,037.
+    tx_regular_tanf:
+      2026: [5037, 0]
