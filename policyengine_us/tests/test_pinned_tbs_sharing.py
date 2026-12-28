@@ -210,6 +210,10 @@ def nodes_of(tree):
     return [tree, *tree.get_descendants()]
 
 
+NAMES_NODES_USE = {"modified", "parent"}
+"""The names that a child in the tree shares with an attribute of its node."""
+
+
 def assert_ancestors_hold(tree):
     """Every edit clears caches up the ``parent`` links, so they have to hold."""
     assert tree.parent is None
@@ -218,8 +222,9 @@ def assert_ancestors_hold(tree):
             assert all(bracket.parent is node for bracket in node.brackets)
         for name, child in getattr(node, "children", {}).items():
             assert child.parent is node
-            if name != "parent":
-                assert getattr(node, name) is child
+            # Core keeps a node's own attribute where a child has its name.
+            is_attribute = getattr(node, name) is child
+            assert is_attribute is (name not in NAMES_NODES_USE)
 
 
 def metadata_of(tree):

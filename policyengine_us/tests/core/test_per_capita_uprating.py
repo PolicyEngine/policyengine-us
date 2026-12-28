@@ -2601,6 +2601,8 @@ class _ToyPolicy:
         self.parameters = tree
         self._parameters_at_instant_cache = {}
 
+    record_reform_writes = TaxBenefitSystem.record_reform_writes
+
 
 def test_a_write_is_a_series_changed_away_from_its_total():
     tree = _toy_tree()
