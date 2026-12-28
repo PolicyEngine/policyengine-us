@@ -5,7 +5,7 @@ class PASSPCareHome(Enum):
     DOMICILIARY_CARE = "State-certified domiciliary care home"
     PERSONAL_CARE = "Licensed personal care home, certified for the supplement"
     NONE = "Not in a certified care home"
-    NOT_STATED = "Not stated, counted as not in a certified care home"
+    UNKNOWN = "Certified care home residence not supplied"
 
 
 class pa_ssp_care_home(Variable):
@@ -15,13 +15,16 @@ class pa_ssp_care_home(Variable):
     definition_period = MONTH
     defined_for = StateCode.PA
     possible_values = PASSPCareHome
-    default_value = PASSPCareHome.NOT_STATED
+    default_value = PASSPCareHome.UNKNOWN
     documentation = """
-    A couple's rules change in the month after the move into a care home. A run
-    for one year doesn't show the December before it, so someone in a care home
-    in January counts as living there already. For a move in January, enter NONE
-    for that December. NOT_STATED marks people who leave a month out, so that
-    one household's entry says nothing about another household.
+    Supply the previous month's care-home status for each current personal care
+    resident to establish a move month. Use NONE when the resident was outside
+    certified care. If that history is missing, the individual rates apply.
+
+    A run for one year doesn't show the December before it, so someone in a
+    personal or domiciliary care home in January counts as living there already
+    unless that December is entered. UNKNOWN marks people who leave a month out,
+    so that one household's entry says nothing about another household.
     """
     reference = (
         "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.1.html",
