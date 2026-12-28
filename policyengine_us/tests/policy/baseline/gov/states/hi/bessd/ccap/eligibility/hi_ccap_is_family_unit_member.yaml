@@ -163,3 +163,302 @@
     hi_ccap_family_size: 3
     hi_ccap_countable_income: {2026-01: 4_500}
     hi_child_care_subsidies: 2_880
+
+- name: A relative who files alone doesn't count when the child's parent is named.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 42_000
+        weekly_hours_worked_before_lsr: 40
+        person_id: 1
+      aunt:
+        age: 38
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        person_id: 3
+        parent_1_id: 1
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [aunt]}
+    spm_units:
+      family1:
+        members: [parent, child, aunt]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [parent, child, aunt], state_code: HI}
+  output:
+    # Parent and child: $3,500 a month, 8%, a fee of $280.
+    # 12 x ($600 - $280) = $3,840.
+    hi_ccap_is_family_unit_member: [true, false, true]
+    hi_ccap_family_size: 2
+    hi_ccap_countable_income: {2026-01: 3_500}
+    hi_child_care_subsidies: 3_840
+
+- name: A single filer without a child stays when nothing names the parents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 42_000
+        weekly_hours_worked_before_lsr: 40
+        own_children_in_household: 0
+        parent_1_id: 0
+        parent_2_id: 0
+      adult1:
+        age: 38
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+        own_children_in_household: 0
+        parent_1_id: 0
+        parent_2_id: 0
+      child1:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        own_children_in_household: 0
+        parent_1_id: 0
+        parent_2_id: 0
+      parent2:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 42_000
+        weekly_hours_worked_before_lsr: 40
+      adult2:
+        age: 38
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+      child2:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      return1: {members: [parent1, child1]}
+      return2: {members: [adult1]}
+      return3: {members: [parent2, child2]}
+      return4: {members: [adult2]}
+    spm_units:
+      family1:
+        members: [parent1, child1, adult1]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+      family2:
+        members: [parent2, child2, adult2]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [parent1, child1, adult1], state_code: HI}
+      home2: {members: [parent2, child2, adult2], state_code: HI}
+  output:
+    # The adult may be the second parent. The first home has every default
+    # entered, as a website stores it, and gives the same result.
+    # $42,000 + $24,000 = $66,000, or $5,500 a month. Exhibit II, row 3:
+    # $4,703 < $5,500 <= $5,867 gives 9%, a fee of $495.
+    # 12 x ($600 - $495) = $1,260.
+    hi_ccap_family_size: [3, 3]
+    hi_ccap_countable_income: {2026-01: [5_500, 5_500]}
+    hi_child_care_subsidies: [1_260, 1_260]
+
+- name: An unmarried second parent who files alone counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+        own_children_in_household: 1
+      second_parent:
+        age: 36
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+        own_children_in_household: 1
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [second_parent]}
+    spm_units:
+      family1:
+        members: [parent, child, second_parent]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [parent, child, second_parent], state_code: HI}
+  output:
+    # Three people at $4,000 a month: 7%, a fee of $280.
+    # 12 x ($600 - $280) = $3,840.
+    hi_ccap_is_family_unit_member: [true, true, true]
+    hi_ccap_family_size: 3
+    hi_ccap_countable_income: {2026-01: 4_000}
+    hi_child_care_subsidies: 3_840
+
+- name: A couple's grown son who files alone doesn't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+      second_parent:
+        age: 44
+        tax_unit_role_input: SPOUSE
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      grown_son:
+        age: 22
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 18_000
+        weekly_hours_worked_before_lsr: 40
+    tax_units:
+      return1: {members: [parent, second_parent, child]}
+      return2: {members: [grown_son]}
+    spm_units:
+      family1:
+        members: [parent, second_parent, child, grown_son]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [parent, second_parent, child, grown_son], state_code: HI}
+  output:
+    # Both parents are on the child's return.
+    # Three people at $4,000 a month: 7%, a fee of $280.
+    # 12 x ($600 - $280) = $3,840.
+    hi_ccap_is_family_unit_member: [true, true, true, false]
+    hi_ccap_family_size: 3
+    hi_ccap_countable_income: {2026-01: 4_000}
+    hi_child_care_subsidies: 3_840
+
+- name: A parent's spouse who files apart counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+        person_id: 1
+      stepparent:
+        age: 36
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 40
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        person_id: 3
+        parent_1_id: 1
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [stepparent]}
+    marital_units:
+      marital1: {members: [parent, stepparent]}
+      marital2: {members: [child]}
+    spm_units:
+      family1:
+        members: [parent, child, stepparent]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [parent, child, stepparent], state_code: HI}
+  output:
+    # HAR 17-798.3-2 lists stepparents among the caretakers.
+    # Three people at $4,000 a month: 7%, a fee of $280.
+    # 12 x ($600 - $280) = $3,840.
+    hi_ccap_is_family_unit_member: [true, true, true]
+    hi_ccap_family_size: 3
+    hi_ccap_countable_income: {2026-01: 4_000}
+    hi_child_care_subsidies: 3_840
+
+- name: A dependent who is named as the child's parent counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 36_000
+        weekly_hours_worked_before_lsr: 40
+        person_id: 1
+      mother:
+        age: 20
+        tax_unit_role_input: DEPENDENT
+        employment_income_before_lsr: 12_000
+        weekly_hours_worked_before_lsr: 15
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        person_id: 3
+        parent_1_id: 2
+    tax_units:
+      return1: {members: [grandparent, mother, child]}
+    spm_units:
+      family1:
+        members: [grandparent, mother, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [grandparent, mother, child], state_code: HI}
+  output:
+    # The grandparent claims the child and is a caretaker too.
+    # Three people at $4,000 a month: 7%, a fee of $280.
+    # 12 x ($600 - $280) = $3,840.
+    hi_ccap_is_family_unit_member: [true, true, true]
+    hi_ccap_family_size: 3
+    hi_ccap_countable_income: {2026-01: 4_000}
+    hi_child_care_subsidies: 3_840
