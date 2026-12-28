@@ -8,7 +8,18 @@ def entered_pay(person, year, variable):
     months = year.get_subperiods(MONTH)
     if not all(has_input_for_period(person.simulation, variable, m) for m in months):
         return np.zeros(person.count, dtype=bool)
-    return np.all([person(variable, m) >= 0 for m in months], axis=0)
+    # The input flag covers the whole array. Another person's December
+    # entry can leave this person's November amount carried into December.
+    amounts = np.asarray([person(variable, m) for m in months], dtype=np.float64)
+    annual_variable = (
+        "employment_income"
+        if variable == "monthly_employment_income"
+        else "total_unemployment_compensation"
+    )
+    annual = np.asarray(person(annual_variable, year), dtype=np.float64)
+    # Allow a dollar for rounding when reconciling each person's total.
+    difference = np.rint(amounts.sum(axis=0) * 100) - np.rint(annual * 100)
+    return np.all(amounts >= 0, axis=0) & (np.abs(difference) <= 100)
 
 
 def counted_pay(person, period, variable, average):

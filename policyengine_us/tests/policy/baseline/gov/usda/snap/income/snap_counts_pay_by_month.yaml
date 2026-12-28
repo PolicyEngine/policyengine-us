@@ -695,3 +695,223 @@
     # With reported aid keep the yearly spread. Otherwise count $100 April to December.
     snap_counts_pay_by_month: true
     snap: 5103
+
+- name: Kansas parent missing December beside a child with the annual default
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 19900
+        monthly_employment_income: {2026-01: 1667, 2026-02: 1667, 2026-03: 1667, 2026-04: 1667, 2026-05: 1667, 2026-06: 1667, 2026-07: 1667, 2026-08: 1667, 2026-09: 1667, 2026-10: 2297, 2026-11: 900}
+      child:
+        age: 10
+        monthly_employment_income: {2026: -1}
+    tax_units:
+      family:
+        members: [adult, child]
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      family:
+        members: [adult, child]
+        state_code: KS
+  output:
+    # $19,900 / 12 gives nine $210 grants and three $229 grants.
+    snap_counts_pay_by_month: false
+    snap: 2577
+    snap_earned_income_person: {2026-12: [1658.33, 0]}
+
+- name: Only the other Kansas family enters December
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 19900
+        monthly_employment_income: {2026-01: 1667, 2026-02: 1667, 2026-03: 1667, 2026-04: 1667, 2026-05: 1667, 2026-06: 1667, 2026-07: 1667, 2026-08: 1667, 2026-09: 1667, 2026-10: 2297, 2026-11: 900}
+      child:
+        age: 10
+      other:
+        age: 34
+        employment_income: 19900
+        monthly_employment_income: {2026-01: 1667, 2026-02: 1667, 2026-03: 1667, 2026-04: 1667, 2026-05: 1667, 2026-06: 1667, 2026-07: 1667, 2026-08: 1667, 2026-09: 1667, 2026-10: 2297, 2026-11: 900, 2026-12: 1700}
+      other_child:
+        age: 10
+    tax_units:
+      family:
+        members: [adult, child]
+      other_family:
+        members: [other, other_child]
+    spm_units:
+      family:
+        members: [adult, child]
+      other_family:
+        members: [other, other_child]
+    households:
+      other_family:
+        state_code: KS
+        members: [other, other_child]
+      family:
+        members: [adult, child]
+        state_code: KS
+  output:
+    # The complete series gives 9 x 208 + 75 + 411 + 219.
+    snap_counts_pay_by_month: [false, true]
+    snap: [2577, 2577]
+    snap_earned_income_person: {2026-12: [1658.33, 0, 1700, 0]}
+
+- name: A dollar of rounding either way in annual employment_income
+  period: 2026
+  input:
+    people:
+      adult0:
+        age: 35
+        employment_income: 35998.99
+        monthly_employment_income: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult1:
+        age: 35
+        employment_income: 35999
+        monthly_employment_income: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult2:
+        age: 35
+        employment_income: 35999.01
+        monthly_employment_income: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult3:
+        age: 35
+        employment_income: 36000.99
+        monthly_employment_income: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult4:
+        age: 35
+        employment_income: 36001
+        monthly_employment_income: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult5:
+        age: 35
+        employment_income: 36001.01
+        monthly_employment_income: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+    tax_units:
+      unit0:
+        members: [adult0]
+      unit1:
+        members: [adult1]
+      unit2:
+        members: [adult2]
+      unit3:
+        members: [adult3]
+      unit4:
+        members: [adult4]
+      unit5:
+        members: [adult5]
+    spm_units:
+      unit0:
+        members: [adult0]
+      unit1:
+        members: [adult1]
+      unit2:
+        members: [adult2]
+      unit3:
+        members: [adult3]
+      unit4:
+        members: [adult4]
+      unit5:
+        members: [adult5]
+    households:
+      unit0:
+        members: [adult0]
+        state_code: KS
+      unit1:
+        members: [adult1]
+        state_code: KS
+      unit2:
+        members: [adult2]
+        state_code: KS
+      unit3:
+        members: [adult3]
+        state_code: KS
+      unit4:
+        members: [adult4]
+        state_code: KS
+      unit5:
+        members: [adult5]
+        state_code: KS
+  output:
+    # $36,000 in monthly entries. Only the two $1.01 gaps exceed a dollar.
+    snap_counts_pay_by_month: [false, true, true, true, true, false]
+
+- name: A dollar of rounding either way in annual unemployment_compensation
+  period: 2026
+  input:
+    people:
+      adult0:
+        age: 35
+        unemployment_compensation: 35998.99
+        monthly_unemployment_compensation: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult1:
+        age: 35
+        unemployment_compensation: 35999
+        monthly_unemployment_compensation: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult2:
+        age: 35
+        unemployment_compensation: 35999.01
+        monthly_unemployment_compensation: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult3:
+        age: 35
+        unemployment_compensation: 36000.99
+        monthly_unemployment_compensation: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult4:
+        age: 35
+        unemployment_compensation: 36001
+        monthly_unemployment_compensation: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+      adult5:
+        age: 35
+        unemployment_compensation: 36001.01
+        monthly_unemployment_compensation: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}
+    tax_units:
+      unit0:
+        members: [adult0]
+      unit1:
+        members: [adult1]
+      unit2:
+        members: [adult2]
+      unit3:
+        members: [adult3]
+      unit4:
+        members: [adult4]
+      unit5:
+        members: [adult5]
+    spm_units:
+      unit0:
+        members: [adult0]
+      unit1:
+        members: [adult1]
+      unit2:
+        members: [adult2]
+      unit3:
+        members: [adult3]
+      unit4:
+        members: [adult4]
+      unit5:
+        members: [adult5]
+    households:
+      unit0:
+        members: [adult0]
+        state_code: KS
+      unit1:
+        members: [adult1]
+        state_code: KS
+      unit2:
+        members: [adult2]
+        state_code: KS
+      unit3:
+        members: [adult3]
+        state_code: KS
+      unit4:
+        members: [adult4]
+        state_code: KS
+      unit5:
+        members: [adult5]
+        state_code: KS
+  output:
+    # $36,000 in monthly entries. Only the two $1.01 gaps exceed a dollar.
+    snap_counts_pay_by_month: [false, true, true, true, true, false]
