@@ -1,1 +1,0 @@
-Applied the federal section 68 limit to DC itemized deductions and corrected the treatment of investment interest, carryforwards and annual gain classifications when computing DC deductions and inferring the federal filing election.

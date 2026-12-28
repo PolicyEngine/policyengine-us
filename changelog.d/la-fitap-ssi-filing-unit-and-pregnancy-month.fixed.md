@@ -1,1 +1,0 @@
-Started Louisiana FITAP pregnancy-only eligibility in month six, excluded SSI recipients from the filing unit for pregnancy eligibility and grant sizing, and excluded child support assigned to them from countable income.
