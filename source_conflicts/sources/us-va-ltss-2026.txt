@@ -1,0 +1,108 @@
+Sources:
+1. Virginia DMAS Medical Assistance Eligibility Manual, Chapter M14 (Long-Term Care): M1460.150 (rev. Jan. 2026), M1460.611 (rev. Jan. 2026), M1460.710 (rev. Oct. 2025), M1480.225 (rev. Oct. 2024), M1480.231 (rev. Jan. 2026), M1480.240 (rev. July 2024), M1480.410 (rev. Oct. 2026)
+   URL: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+2. Virginia DMAS Medical Assistance Eligibility Manual, M00 Income Charts (pp. 17-20, rev. July 2026)
+   URL: https://www.dmas.virginia.gov/media/6468/m00-income-charts.pdf
+Retrieved: 2026-12-04
+
+=== Virginia DMAS M1460.150 (Substantial Home Equity Precludes Eligibility for LTSS, Rev. Jan. 2026) ===
+A. Applicability
+It does not apply to Medicaid recipients who were approved for LTSS prior to January 1, 2006, and who maintain continuous Medicaid eligibility.
+B. Policy
+Individuals with equity value (tax assessed value minus encumbrances) in home property that exceeds the limit are NOT eligible for Medicaid payment of LTSS unless the home is occupied by:
+- a spouse,
+- a dependent child under age 21 years, or
+- a blind or disabled child of any age.
+1. Home Equity Limit
+- Effective January 1, 2026: $752,000
+
+=== Virginia DMAS M1480.225 (Inability to Complete the Resource Assessment - Undue Hardship, Rev. Oct. 2024) ===
+Absent extraordinary circumstances, determined by DMAS, the requirements of A.1(a) cannot be met unless the applicant and spouse have lived separate and apart without cohabitation and without interruption for at least 36 months.
+
+=== Virginia DMAS M1480.231 (Spousal Resource Standards, Rev. Jan. 2026) ===
+B. Spousal Resource Standard: $32,532 (1-1-26)
+C. Maximum Spousal Resource Standard: $162,660 (1-1-26)
+
+=== Virginia DMAS M1480.240 (Intent to Transfer - Protected Period, Rev. July 2024) ===
+Resources in the institutionalized spouse's name are excluded only for one 90-day period.
+
+=== Virginia DMAS M1480.410 (Maintenance Standards and Allowances, Rev. Oct. 2026) ===
+B. Monthly Maintenance Needs Allowance: $2,705 (7-1-26); $2,643.75 (7-1-25)
+C. Maximum Monthly Maintenance Needs Allowance: $4,066.50 (1-1-26)
+D. Excess Shelter Standard: $811.50 (7-1-26); $793.13 (7-1-25)
+
+=== Virginia DMAS M00 Income Charts, pp. 17-18 (Rev. Jan./July 2026) ===
+C. Categorically Needy 300% of SSI: Family Unit Size 1 — 2026 Monthly Amount: $2,982
+D. ABD Medically Needy (Family Unit Size 1):
+- Group I: 7/1/25-6/30/26 Monthly $410.05 (Semi-annual $2,460.34); 7/1/26 Monthly $421.94 (Semi-annual $2,531.64)
+- Group II: 7/1/25-6/30/26 Monthly $473.14 (Semi-annual $2,838.87); 7/1/26 Monthly $485.58 (Semi-annual $2,913.53)
+- Group III: 7/1/25-6/30/26 Monthly $615.08 (Semi-annual $3,690.53); 7/1/26 Monthly $631.26 (Semi-annual $3,787.59)
+
+---
+VERBATIM CAPTURE: 12VAC30-110-720 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section720/)
+"At the beginning of the first continuous period of institutionalization" means the first calendar month of a continuous period of institutionalization in a medical institution or of receipt of a Medicaid community-based care waiver service or hospice.
+"First continuous period of institutionalization" means the first day of the first month of the first continuous period of institutionalization, which began on or after September 30, 1989.
+
+---
+VERBATIM CAPTURE: 12VAC30-110-831 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section831/)
+A. Undue hardship can be claimed when the value of resources owned on the first day of the first month of the first continuous period of institutionalization cannot be verified after both spouses have exhausted all avenues to document the value of the resources owned on that day. When hardship is claimed, the spousal resource standard shall be used as a substitute for the spousal share when calculating the spousal protected resource amount.
+B. Undue hardship can also be claimed if each of the following criteria are met:
+1. The applicant establishes by affidavit specific facts sufficient to demonstrate:
+a. That he has taken all steps reasonable under the circumstances to locate the spouse, to obtain relevant information about the resources of the spouse, and to obtain financial support from the spouse; and
+b. That he has been unsuccessful in doing so. Absent extraordinary circumstances, determined by DMAS, the requirements of subdivision 1 a of this subsection cannot be met unless the applicant and spouse have lived separate and apart without cohabitation and without interruption for at least 36 months.
+
+---
+VERBATIM CAPTURE: 12VAC30-110-1080 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1080/)
+12VAC30-110-1080. Projection of institutional care expenses.
+Institutional care expenses, except for expenses for services rendered in an acute care facility, shall be projected. The amount of the projected expenses shall be based on the Medicaid per diem rate or a combination of actual incurred institutional expenses and projected expenses at the Medicaid per diem rate. Projection of institutional care expenses does not preclude deduction of actually incurred expenses and in some instances requires the use of a combination of actually incurred expenses and projected expenses. Those circumstances are:
+1. When the projected institutional care expense is less than the individual's spenddown liability for the budget period; and
+2. When there is current liability for bills from a period prior to the current retroactive and prospective budget periods. A bill written off as a bad debt is not a current liability.
+
+---
+VERBATIM CAPTURE: Virginia DMAS M1460.710(F) (TN DMAS-36, eff. Oct. 1, 2025, p. 44 / PDF p. 21, https://www.dmas.virginia.gov/media/ah5dmq3g/tn-dmas-36-eff-10-1-25-final.pdf#page=21)
+F. SD Liability Is Greater Than Medicaid Rate: If the spenddown liability is greater than the Medicaid rate, the individual is NOT income eligible as MN. The individual must incur medical expenses, including old bills, carry-over expenses and the facility's cost of care at the private rate, which equal or exceed the spenddown liability for the month. These determinations are made monthly, retrospectively, after the month has passed and the expenses have actually been incurred.
+
+---
+VERBATIM CAPTURE: 12VAC30-40-100 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter40/section100/), Approved VA State Plan SPA VA-23-0004 (section 209(b) methodology unit, https://www.medicaid.gov/medicaid/spa/downloads/VA-23-0004.pdf#page=9), & Approved VA State Plan SPA VA-24-0004 (ABD medically needy methodology unit: CMS copy https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=38; DMAS copy https://www.dmas.virginia.gov/media/fhdfntyb/spa-24-004_cms-approval-letter_02.pdf#page=50)
+12VAC30-40-100: For aged, blind, and disabled individuals, "the methods of the SSI program, any more liberal methods described in 12VAC30-40-280, or both apply."
+VA-23-0004 (PDF p. 9) supersedes historical Attachment 2.6-A TN No. 03-14 in the section 209(b) methodology unit, and VA-24-0004 (CMS copy PDF p. 38 / DMAS copy PDF p. 50) supersedes the 2023 ABD medically needy unit while preserving federal SSI income methodologies (including 42 U.S.C. § 1382a(b)(23) interest/dividend exclusion, 42 U.S.C. § 1382a(b)(4)(A) post-65 SSI blind work expenses, and VA-24-0004 § C full earned-income disregard for medically needy children under age 19 who are students).
+See also 12VAC30-110-1050 (https://law.lis.virginia.gov/admincode/title12/agency30/chapter110/section1050/) governing deduction of incurred medical expenses (including Medicare coinsurance and health insurance premiums) alongside 12VAC30-110-1080 projected non-acute institutional care.
+
+---
+VERBATIM CAPTURE: Virginia DMAS Medical Assistance Eligibility Manual, M0820 S0820.535 (Blind Work Expenses, rev. Nov. 1995, Page 34 / PDF p. 96, https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=96) — complete text on PDF p. 96 (sections A and B.1–B.3; B.4 continues on p. 97)
+S0820.535 BLIND WORK EXPENSES (BWE)
+A. Definition
+BWE represent any earned income of a blind person which is used to meet any expenses reasonably attributable to earning the income.
+B. Policy
+1. Eligibility Requirements
+BWE are deducted from earned income if the blind person:
+• is under age 65; or
+• is age 65 or older; and
+• received Medicaid due to blindness (or received payments under a former State plan for aid to the blind) for the month before attaining age 65.
+2. Application of Exclusion
+a. The BWE exclusion applies only to earned income. BWE in excess of the earned income an individual receives during the month are never deducted from unearned income.
+b. The BWE exclusion is applied to earned income immediately after applying:
+• any portion of the general income exclusion which has not been deducted from unearned income; and
+• all other earned income exclusion except the exclusion of income used to fulfill an approved plan for achieving self-support (PASS).
+3. Deductible Items
+a. Except for items in 4. below, the cost of any work-related item paid by a blind person may be deducted as BWE, regardless of:
+• any nonwork benefit that may be derived from the item; or
+• the item's relationship to the person's blindness.
+b. A blind individual can claim the amount withheld for Federal, State, and local income taxes even though other factors may affect his or her tax liability (e.g., number of dependents, business loss, etc.).
+c. Examples of items which may be deductible as BWE are identified in S0820.555.
+[End of PDF p. 96 excerpt; B.4 non-deductible items continues on PDF p. 97.]
+(Omits federal blindness-based SSI-only payment history for the month before attaining age 65 under 42 U.S.C. § 1382a(b)(4)(A), 20 CFR § 416.1112(c)(8), and 42 CFR § 435.831(b).)
+
+---
+VERBATIM CAPTURE: Virginia DMAS M0830.500 (Nov. 1995, pp. 62-63 / PDF pp. 186-187, https://www.dmas.virginia.gov/media/bzbpogf5/m08-1-1-26.pdf#page=186)
+M0830.500 DIVIDENDS AND INTEREST
+A. Definition: Dividends and interest are returns on capital investments such as stocks, bonds, or savings accounts.
+C. Policy - Income Treatment: When the source of dividends or interest is a financial institution and it credits income to a customer account, then the interest is income.
+Contrast Social Security Act § 1612(b)(23) (42 U.S.C. § 1382a(b)(23)) and 20 CFR § 416.1124(c)(22), which exclude interest and dividends earned on countable resources under SSI income methodology.
+
+---
+VERBATIM CAPTURE: Virginia DMAS M0330.501 (Jan. 2019, p. 16 / PDF p. 134, https://www.dmas.virginia.gov/media/gtlln5sz/m03-1-1-25.pdf#page=134)
+M0330.501 F&C IN MEDICAL INSTITUTION, INCOME <= 300% SSI
+B. Nonfinancial Eligibility: The individual must be a child under age 18, under age 21 who meets the adoption assistance or foster care definition or under age 21 in an ICF or ICF-ID...
+C. Financial Eligibility: When determining resources, use F&C resource policy in chapter M06 for unmarried F&C individuals; use ABD resource policy for married F&C individuals.
+1. Resources — a. Resource Eligibility – Married Individual Age 18 and Older: When determining resources for a married F&C institutionalized individual with a community spouse, use the resource policy in subchapter M1480. When determining resources for a married F&C institutionalized individual who has no community spouse, use the resource policy in subchapter M1460.

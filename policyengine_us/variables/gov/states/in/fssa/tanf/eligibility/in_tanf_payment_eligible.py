@@ -15,4 +15,5 @@ class in_tanf_payment_eligible(Variable):
     def formula(spm_unit, period, parameters):
         countable = spm_unit("in_tanf_countable_income_for_payment", period)
         maximum_benefit = spm_unit("in_tanf_maximum_benefit", period)
-        return countable < maximum_benefit
+        # Amounts are stored in single precision.
+        return np.round(countable, 3) < maximum_benefit

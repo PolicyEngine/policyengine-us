@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.tax.income.wi_schedule_wd_lines import (
+    wi_schedule_wd_lines,
+)
 
 
 class wi_capital_gain_loss_subtraction(Variable):
@@ -11,22 +14,20 @@ class wi_capital_gain_loss_subtraction(Variable):
         "https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleWDf.pdf#page=2",
         "https://www.revenue.wi.gov/TaxForms2022/2022-ScheduleWDf.pdf#page=2",
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/9",
+        "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/10/c",
         "https://www.law.cornell.edu/uscode/text/26/852#b_3_B",
         "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf#page=2",
     )
     defined_for = StateCode.WI
 
     def formula(tax_unit, period, parameters):
-        # calculate Schedule WD, Line 8
-        stcg_net = add(tax_unit, period, ["short_term_capital_gains"])
-        # calculate Schedule WD, Line 17
-        # Capital gain distributions retain their long-term character when
-        # reported directly on Form 1040, without a federal Schedule D.
-        ltcg_net = add(
-            tax_unit, period, ["long_term_capital_gains", "non_sch_d_capital_gains"]
-        )
-        # calculate Schedule WD, Line 18
-        totcg = max_(0, stcg_net + ltcg_net)
+        # Schedule WD, Line 18: the filers' own net gain or loss. A
+        # dependent's gains and losses are on the dependent's own return.
+        net_gain_loss = tax_unit("wi_net_capital_gain_loss", period)
+        totcg = max_(0, net_gain_loss)
+        # Schedule WD, Line 17: the filers' own long-term part of Line 18.
+        # It includes capital gain distributions reported directly on Form 1040.
+        ltcg_net = wi_schedule_wd_lines(tax_unit, period, parameters).line_17
         # calculate Schedule WD, Line 20, the capital gain reduction
         p = parameters(period).gov.states.wi.tax.income.subtractions
         fraction = p.capital_gain.fraction
@@ -35,5 +36,22 @@ class wi_capital_gain_loss_subtraction(Variable):
         wi_cg = totcg - cg_reduction
         # calculate Schedule WD, Line 29a
         us_cg = totcg
-        # return Schedule SB capital gain subtraction (WB Line 29d)
-        return max_(0, us_cg - wi_cg)
+        # calculate the Schedule SB capital gain subtraction (WD Line 29d)
+        gain_subtraction = max_(0, us_cg - wi_cg)
+        # Wis. Stat. 71.05(10)(c)2 sets Wisconsin's own limit on the net loss
+        # that offsets ordinary income. Subtract the part of the filers' net
+        # loss that is within that limit but above the federal one. This is
+        # zero while the federal limit is at least Wisconsin's, as it is under
+        # current law. wi_capital_gain_loss_addition covers a federal loss
+        # above Wisconsin's. Like limited_capital_loss, this allows no loss
+        # when a reform takes capital gains out of federal gross income.
+        p_irs = parameters(period).gov.irs
+        if "capital_gains" not in p_irs.gross_income.sources:
+            return gain_subtraction
+        net_loss = max_(0, -net_gain_loss)
+        filing_status = tax_unit("filing_status", period)
+        us_limit = p_irs.ald.loss.capital.max[filing_status]
+        # A supplied wi_capital_loss can exceed the filers' net loss.
+        wi_loss = min_(net_loss, tax_unit("wi_capital_loss", period))
+        excess_loss = max_(0, wi_loss - min_(net_loss, us_limit))
+        return gain_subtraction + excess_loss

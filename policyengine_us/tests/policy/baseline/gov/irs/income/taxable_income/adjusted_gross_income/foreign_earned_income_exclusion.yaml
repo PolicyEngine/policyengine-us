@@ -1,0 +1,57 @@
+- name: Each tax unit's amount uprates from the latest year entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+    tax_units:
+      first:
+        members: [a]
+        foreign_earned_income_exclusion: {2024: 10_000, 2025: 8_000}
+      second:
+        members: [b]
+        foreign_earned_income_exclusion: {2024: 2_000, 2025: 0}
+  output:
+    # First: $8,000 * (2026 AGI per capita / 2025 AGI per capita)
+    # = $8,000 * 53,392.524638 / 50,993.693647.
+    # Second: the newer $0 replaces $2,000, and $0 uprates to $0.
+    foreign_earned_income_exclusion: [8_376.33, 0]
+
+- name: Signed exclusions uprate directly from the year entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+    tax_units:
+      first:
+        members: [a]
+        foreign_earned_income_exclusion: {2024: -10_000}
+      second:
+        members: [b]
+        foreign_earned_income_exclusion: {2024: 2_000}
+  output:
+    # First: -$10,000 * (18,810.4 / 352.304) / (16,685.9 / 346.588).
+    # Second: $2,000 * the same ratio.
+    foreign_earned_income_exclusion: [-11_090.33, 2_218.07]
+
+- name: A later-ending annual input wins when annual inputs start together
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40}
+    tax_units:
+      filing_unit:
+        members: [filer]
+        foreign_earned_income_exclusion:
+          2024: 10_000
+          "year:2024:2": 900
+  output:
+    foreign_earned_income_exclusion:
+      2024: 10_000
+      # Both inputs start in 2024. The two-year input ends later.
+      # $900 * (18,810.4 / 352.304) / (16,685.9 / 346.588) = $998.13.
+      2026: 998.13

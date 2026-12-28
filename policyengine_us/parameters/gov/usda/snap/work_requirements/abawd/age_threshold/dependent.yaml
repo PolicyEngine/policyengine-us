@@ -9,10 +9,10 @@ metadata:
   label: USDA SNAP ABAWD dependent age threshold
   reference:
     - title: 7 CFR § 273.1 - Household concept (b)(iii)
-      href: https://www.law.cornell.edu/cfr/text/7/273.1#b_iii
+      href: https://www.ecfr.gov/current/title-7/section-273.1
     - title: SNAP Work Requirements
       href: https://www.fns.usda.gov/snap/work-requirements
     - title: Public Law 119-21, Section 10102(a) - Modifications to SNAP ABAWD Requirements
       href: https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=11
     - title: 7 U.S.C. 2015(o)(3) - ABAWD Time Limit Exceptions
-      href: https://www.law.cornell.edu/uscode/text/7/2015#o_3
+      href: https://uscode.house.gov/us/usc/t7/s2015/#o-3

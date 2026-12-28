@@ -8,6 +8,7 @@ from policyengine_us.parameters.gov.hhs.medicaid.geography import (
     medicaid_rating_areas,
     second_lowest_silver_plan_cost,
 )
+from policyengine_us.spm import validate_text_geography_input
 import warnings
 
 warnings.filterwarnings("ignore")
@@ -111,9 +112,12 @@ class medicaid_rating_area(Variable):
             right_on="location",
         )
         county_lookup_failed = df_matched.rating_area.isna()
-        df_matched.location[county_lookup_failed] = three_digit_zip_code[
-            county_lookup_failed
-        ]
+        # Core's standalone builder can supply a numeric ZIP prefix.
+        df_matched.loc[county_lookup_failed, "location"] = (
+            validate_text_geography_input(
+                "three_digit_zip_code", three_digit_zip_code[county_lookup_failed]
+            )
+        )
         df_matched = pd.merge(
             df_matched,
             medicaid_rating_areas,

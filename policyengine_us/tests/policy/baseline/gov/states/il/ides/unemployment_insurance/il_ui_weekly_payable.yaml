@@ -1,0 +1,77 @@
+# Partial benefits and the earnings cutoff (820 ILCS 405/239 and /402).
+
+# At the disregard, $110 - max($55 - 0.5 * $110, $0) = $110.
+- name: Earnings at the disregard leave the weekly benefit intact
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_benefit_amount: 110
+        il_ui_gross_weekly_earnings: 55
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_weekly_payable: 110
+
+# IDES claimant handbook partial benefits example
+# https://ides.illinois.gov/unemployment/resources/unemployment-insurance-benefit-handbook/ui-benefit-handbook----benefit-determination.html
+# $110 - ($76.50 - $55) = $88.50, rounded up to $89.
+- name: IDES example rounds the reduced weekly benefit up
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_benefit_amount: 110
+        il_ui_gross_weekly_earnings: 76.50
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_weekly_payable: 89
+
+# $109.99 < $110. Round $110 - ($109.99 - $55) + $50 = $105.01 up to $106.
+- name: Earnings one cent below the weekly benefit preserve the full allowance
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_benefit_amount: 110
+        il_ui_dependent_allowance: 50
+        il_ui_gross_weekly_earnings: 109.99
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_weekly_payable: 106
+
+# $110 equals the base weekly benefit, so the payable amount and allowance are $0.
+- name: Earnings at the base weekly benefit end entitlement for the week
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: true
+        il_ui_weekly_benefit_amount: 110
+        il_ui_dependent_allowance: 50
+        il_ui_gross_weekly_earnings: 110
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_weekly_payable: 0

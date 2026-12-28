@@ -217,3 +217,20 @@
     employment_income: 9_360
   output:
     in_eap_income: 17_760
+
+- name: Case 12, Medicaid waiver pay for live-in care is left out up to the wages it is part of.
+  # Section 3.2 (page 24) does not count a live-in caregiver's stipend for the care.
+  # qualified_medicaid_waiver_payments marks a part of employment_income.
+  # Adult 1: $30,000 - $28,000 + $5,000 from self-employment = $7,000.
+  # Adult 2: at most the $10,000 of wages is left out: $0.
+  # Adult 3 has the same wages as adult 1 and no such pay: $35,000.
+  period: 2026
+  input:
+    state_code: [IN, IN, IN]
+    age: [45, 45, 45]
+    employment_income: [30_000, 10_000, 30_000]
+    qualified_medicaid_waiver_payments: [28_000, 28_000, 0]
+    self_employment_income: [5_000, 0, 5_000]
+    ssi: [0, 0, 0]
+  output:
+    in_eap_income: [7_000, 0, 35_000]

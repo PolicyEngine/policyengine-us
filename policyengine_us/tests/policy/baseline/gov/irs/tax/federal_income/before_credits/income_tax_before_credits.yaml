@@ -1,0 +1,28 @@
+# Form 1040 line 18 = line 16 (tax) + line 17 (Schedule 2 line 3: the repayment
+# of excess advance premium tax credit and the AMT).
+- name: Case 1, the repayment adds to the regular tax and AMT.
+  period: 2025
+  input:
+    regular_tax_before_credits: 5_000
+    alternative_minimum_tax: 200
+    excess_advance_ptc_repayment: 300
+  output:
+    income_tax_before_surtax: 5_200
+    income_tax_before_credits: 5_500
+
+- name: Case 2, no repayment leaves the regular tax and AMT.
+  period: 2025
+  input:
+    regular_tax_before_credits: 5_000
+    alternative_minimum_tax: 200
+  output:
+    income_tax_before_credits: 5_200
+
+- name: Case 3, 2026 return with a repayment and no other tax.
+  period: 2026
+  input:
+    regular_tax_before_credits: 0
+    alternative_minimum_tax: 0
+    excess_advance_ptc_repayment: 2_500
+  output:
+    income_tax_before_credits: 2_500

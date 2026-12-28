@@ -28,34 +28,56 @@ def _meets_wage_floor(pay, hours, minimum_wage):
 
 
 def _annual_work_hours(
-    person, year, minimum_wage, current_employee_hours, recent_business_hours
+    person,
+    year,
+    minimum_wage,
+    current_employee_hours,
+    recent_business_hours,
+    has_business_records,
 ):
     hours = max_(person("weekly_hours_worked_before_lsr", year), 0)
     weeks_worked = person("weeks_worked", year)
     # Zero also represents missing weeks in the annual input.
     weeks = where(weeks_worked > 0, weeks_worked, WEEKS_IN_YEAR)
-    wages = _annual_pay(person, year, "employment_income")
-    business_income = _annual_pay(person, year, "self_employment_income")
-    sstb_income = _annual_pay(person, year, "sstb_self_employment_income")
-    business_profit = business_income.astype(np.float64) + sstb_income
+    wages = np.round(_annual_pay(person, year, "employment_income").astype(float), 2)
+    business_profit = (
+        np.round(_annual_pay(person, year, "self_employment_income").astype(float), 2)
+        + np.round(
+            _annual_pay(person, year, "sstb_self_employment_income").astype(float), 2
+        )
+        + np.round(
+            person("partnership_self_employment_net_earnings", year).astype(float), 2
+        )
+        + np.round(person("farm_operations_income", year).astype(float), 2)
+    )
 
     reported_business_hours = person("ut_ccap_weekly_self_employment_hours", year)
-    has_business_income = (business_income != 0) | (sstb_income != 0)
-    # Annual records can assign the whole schedule when there is only one
-    # source. Mixed earnings need an hours split before either is tested.
+    # Manual 330-2 tests each parent. With only an annual total schedule,
+    # retain the combined rate without letting business losses offset wages.
+    annual_only = (current_employee_hours < 0) & np.logical_not(has_business_records)
+    combined = (reported_business_hours == -1) & annual_only
+    combined_pay = max_(wages, 0) + max_(business_profit, 0)
+    # A monthly record replaces its own source. Never count the same
+    # unsplit hours again for a second source.
     has_employee_work = (wages != 0) | (current_employee_hours > 0)
-    has_business_work = has_business_income | (recent_business_hours > 0)
+    has_business_work = (business_profit != 0) | (recent_business_hours > 0)
     single_source = ~(has_employee_work & has_business_work)
     has_split = (reported_business_hours >= 0) & (reported_business_hours <= hours)
     business_hours = where(
-        has_split, reported_business_hours, where(wages == 0, hours, 0)
+        has_split, reported_business_hours, where((wages == 0) & ~combined, hours, 0)
     ).astype(np.float64)
     employee_hours = hours - business_hours
-    has_schedule = has_split | ((reported_business_hours == -1) & single_source)
+    has_schedule = has_split | (
+        (reported_business_hours == -1) & (single_source | combined)
+    )
     return (
         where(
             has_schedule
-            & _meets_wage_floor(wages, employee_hours * weeks, minimum_wage),
+            & _meets_wage_floor(
+                where(combined, combined_pay, wages),
+                employee_hours * weeks,
+                minimum_wage,
+            ),
             employee_hours,
             0,
         ),
@@ -101,7 +123,12 @@ def _qualifying_work_hours(person, period, parameters):
         days += month.size_in_days
 
     annual_employee_hours, annual_business_hours = _annual_work_hours(
-        person, period.this_year, minimum_wage, employee_hours, business_hours
+        person,
+        period.this_year,
+        minimum_wage,
+        employee_hours,
+        business_hours,
+        has_business_records,
     )
     employee_qualifying_hours = where(
         employee_hours >= 0,
@@ -131,6 +158,8 @@ class ut_ccap_activity_eligible(Variable):
         "https://rules.utah.gov/wp-content/uploads/b20251101.pdf#page=65",
         "https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=1",
         "https://jobs.utah.gov/customereducation/services/childcare/employmentsupport.html",
+        "https://jobs.utah.gov/Infosource/eligibilitymanual/300_Participation_Requirements/330-2_ESCC_Participation.htm",
+        "https://rules.utah.gov/wp-content/uploads/uac20_01.pdf#page=280",
     )
 
     def formula(spm_unit, period, parameters):

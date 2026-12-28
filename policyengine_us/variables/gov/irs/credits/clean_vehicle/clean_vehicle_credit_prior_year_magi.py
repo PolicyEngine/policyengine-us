@@ -19,8 +19,8 @@ class clean_vehicle_credit_prior_year_magi(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/30D#f_10_A",
-        "https://www.law.cornell.edu/uscode/text/26/25E#b_1",
+        "https://uscode.house.gov/us/usc/t26/s30D/#f-10-A",
+        "https://uscode.house.gov/us/usc/t26/s25E/#b-1",
         "https://www.irs.gov/pub/irs-prior/f8936--2024.pdf#page=1",
     )
     adds = ["agi_plus_section_911_931_933_exclusions"]

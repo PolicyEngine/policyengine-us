@@ -1,0 +1,22 @@
+description: Montana sets the weekly benefit amount at this share of base period wages, if greater than the two high quarters computation, under the Unemployment Insurance program.
+
+values:
+  # MCA 39-51-2201(1): "an amount equal to 1% of the total base period
+  # wages". Sec. 2, Ch. 485, L. 1991 (HB 256) set the 1% and 1.9%
+  # computations "For claims filed on or after July 7, 1991"; the act "is
+  # effective July 7, 1991" (enrolled bill, Sec. 4). The 1999, 2007 and 2025
+  # MCA print both rates unchanged.
+  # Candidate: us-mt:ui-weekly-benefit-amount-greater-computation
+  1991-07-07: 0.01
+
+metadata:
+  unit: /1
+  period: year
+  label: Montana UI weekly benefit share of base period wages
+  reference:
+    - title: MCA 39-51-2201(1)
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+    - title: "Montana HB 256 (1991), enrolled, Sec. 2 and Sec. 4 (effective date) #page 15-16"
+      href: https://courts.mt.gov/external/leg/bills/1991/house/HB0256.pdf#page=15
+    - title: Montana DLI, Benefits Estimator calculator script
+      href: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js

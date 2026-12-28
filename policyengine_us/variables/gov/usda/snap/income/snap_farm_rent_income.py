@@ -7,10 +7,10 @@ class snap_farm_rent_income(Variable):
     definition_period = MONTH
     label = "SNAP farm rental income"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2014#d_9",
-        "https://www.law.cornell.edu/cfr/text/7/273.9#b_1_ii",
-        "https://www.law.cornell.edu/cfr/text/7/273.9#b_2_ii",
-        "https://www.law.cornell.edu/cfr/text/7/273.11#a_2_ii",
+        "https://uscode.house.gov/us/usc/t7/s2014/#d-9",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)(ii)",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(2)(ii)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(ii)",
     )
     unit = USD
 

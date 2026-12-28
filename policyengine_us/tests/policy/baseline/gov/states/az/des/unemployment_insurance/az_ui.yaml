@@ -1,0 +1,110 @@
+# $6,000 ÷ 25 = $240. One claimed week − one waiting week = 0 payable weeks.
+- name: The only week claimed is the unpaid waiting week
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 6000
+        az_ui_base_period_wages: 9000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui: 0
+
+# 13 − 1 = 12 payable weeks at $320 = $3,840.
+# The one-third cap is $9,001.50 ÷ 3 = $3,000.50, which limits the payment.
+- name: Benefit-year cap limits the annual payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_base_period_wages: 9001.5
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui: 3000.5
+
+# 30 − 1 = 29 payable weeks × $320 = $9,280.
+# The award is min(24 × $320, $24,000 ÷ 3) = min($7,680, $8,000) = $7,680,
+# so the 24-week award binds.
+- name: Full weekly benefits stop at the 24 week award
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 12000
+        az_ui_base_period_wages: 24000
+        az_ui_quarters_with_wages: 2
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui: 7680
+
+# A.R.S. § 23-780(A) sets a total dollar award, so partial weeks can run past 24.
+# $8,000 ÷ 25 = $320. $320 − ($200 − $160) = $280 a week.
+# 30 − 1 = 29 payable weeks × $280 = $8,120.
+# The award is min(24 × $320, $30,000 ÷ 3) = min($7,680, $10,000) = $7,680,
+# which limits the payment. Capping paid weeks at 24 would give $6,720.
+- name: Partial benefits draw down the award past 24 weeks
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_base_period_wages: 30000
+        az_ui_quarters_with_wages: 4
+        az_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui: 7680
+
+# $320 − ($200 − $160) = $280 a week. 27 − 1 = 26 payable weeks × $280 = $7,280.
+# That is below the $7,680 award, so all 26 partial weeks are paid.
+- name: Partial weeks beyond 24 are paid while the award lasts
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 8000
+        az_ui_base_period_wages: 30000
+        az_ui_quarters_with_wages: 4
+        az_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui: 7280

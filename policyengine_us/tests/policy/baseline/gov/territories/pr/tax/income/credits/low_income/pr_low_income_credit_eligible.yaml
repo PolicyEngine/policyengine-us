@@ -36,41 +36,162 @@
         state_code: PR
   output:  
     pr_low_income_credit_eligible: false
-- name: One person eligible
+- name: Case 3, One eligible spouse at the married income limit.
+  # Form 481.10, line I.1 includes $25,000 + $5,000 = $30,000.
   absolute_error_margin: 0.01
   period: 2024
   input:
     people:
       person1:
         pr_low_income_credit_eligible_person: true
-        pr_gross_income_person: 10_000
+        pr_gross_income_person: 25_000
       person2:
         pr_low_income_credit_eligible_person: false
         pr_gross_income_person: 5_000
     tax_units:
       tax_unit:
         members: [person1, person2]
+        tax_unit_married: true
     households:
       household:
+        members: [person1, person2]
         state_code: PR
-  output:  
+  output:
     pr_low_income_credit_eligible: true
-- name: One person age eligible but income ineligible
+
+- name: Case 4, One eligible spouse above the married income limit.
+  # Form 481.10, line I.1 excludes $25,000 + $5,001 = $30,001.
   absolute_error_margin: 0.01
   period: 2024
   input:
     people:
       person1:
         pr_low_income_credit_eligible_person: true
-        pr_gross_income_person: 10_000
+        pr_gross_income_person: 25_000
       person2:
         pr_low_income_credit_eligible_person: false
         pr_gross_income_person: 5_001
     tax_units:
       tax_unit:
         members: [person1, person2]
+        tax_unit_married: true
     households:
       household:
+        members: [person1, person2]
         state_code: PR
-  output:  
+  output:
     pr_low_income_credit_eligible: false
+
+- name: Case 5, Only one spouse is 65 and a dependent has income.
+  # Form 481.10, line I.1 counts only the spouses' $10,000 + $10,000.
+  # $20,000 <= $30,000, so one qualifying spouse gets 1 * $400.
+  period: 2025
+  input:
+    people:
+      taxpayer:
+        age: 65
+        pr_gross_income_person: 10_000
+      spouse:
+        age: 64
+        pr_gross_income_person: 10_000
+      child:
+        age: 15
+        pr_gross_income_person: 12_000
+    tax_units:
+      tax_unit:
+        members: [taxpayer, spouse, child]
+        pr_earned_income_credit: 0
+    households:
+      household:
+        members: [taxpayer, spouse, child]
+        state_code: PR
+  output:
+    pr_low_income_credit_eligible: true
+    pr_low_income_credit: 400
+
+- name: Case 6, Unmarried senior at the individual income limit.
+  # Form 481.10, line H.1 includes $15,000.
+  period: 2025
+  input:
+    state_code: PR
+    age: 65
+    pr_earned_income_credit: 0
+    pr_gross_income_person: 15_000
+  output:
+    pr_low_income_credit_eligible: true
+    pr_low_income_credit: 400
+
+- name: Case 7, Unmarried senior above the individual income limit.
+  # Form 481.10, line H.1 excludes $15,001 > $15,000.
+  period: 2025
+  input:
+    state_code: PR
+    age: 65
+    pr_earned_income_credit: 0
+    pr_gross_income_person: 15_001
+  output:
+    pr_low_income_credit_eligible: false
+    pr_low_income_credit: 0
+
+- name: Case 8, Spouses in separate tax units at the married income limit.
+  # Form 481.10, line I.1 combines $25,000 + $5,000 = $30,000.
+  # Only the 65-year-old qualifies for $400.
+  period: 2025
+  input:
+    people:
+      taxpayer:
+        age: 65
+        pr_gross_income_person: 25_000
+      spouse:
+        age: 64
+        pr_gross_income_person: 5_000
+    tax_units:
+      first:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_earned_income_credit: 0
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_earned_income_credit: 0
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    pr_low_income_credit_eligible: [true, false]
+    pr_low_income_credit: [400, 0]
+
+- name: Case 9, Spouse in another tax unit puts the senior over the limit.
+  # Form 481.10, line I.1 combines $5,001 + $25,000 = $30,001 > $30,000.
+  period: 2025
+  input:
+    people:
+      taxpayer:
+        age: 65
+        pr_gross_income_person: 5_001
+      spouse:
+        age: 64
+        pr_gross_income_person: 25_000
+    tax_units:
+      first:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_earned_income_credit: 0
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_earned_income_credit: 0
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    pr_low_income_credit_eligible: [false, false]
+    pr_low_income_credit: [0, 0]

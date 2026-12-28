@@ -37,3 +37,230 @@
     snap_min_allotment: 1
   output:
     snap_normal_allotment: 1
+
+- name: Maryland, October 2024. A permanent resident aged 60 in the waiting period, with no monthly age, stays out of SNAP and brings in no Maryland supplement.
+  period: 2024-10
+  input:
+    people:
+      citizen:
+        age:
+          2024: 59
+        monthly_age:
+          2024-10: 59
+        weekly_hours_worked_before_lsr:
+          2024: 40
+      resident:
+        age:
+          2024: 60
+        immigration_status:
+          2024: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry:
+          2024: 2
+        weekly_hours_worked_before_lsr:
+          2024: 40
+    spm_units:
+      spm_unit:
+        members: [citizen, resident]
+        snap_expected_contribution: 513
+    households:
+      household:
+        members: [citizen, resident]
+        state_code:
+          2024: MD
+  output:
+    # Once anyone has a monthly age, Core gives 0 to everyone without one.
+    # SNAP now reads the resident's yearly age, 60, so the resident is no
+    # child under the waiting-period exception and stays an excluded member
+    # (8 USC 1612(a)(2)(J), (L)). The citizen, 59, is under Maryland's age, so
+    # the federal one-person minimum of $23 stands.
+    age_in_month: [59, 60]
+    is_snap_excluded_member: [false, true]
+    md_snap_is_elderly: [false, true]
+    md_snap_elderly_present: false
+    snap_normal_allotment: 23
+
+- name: The same Maryland household with the resident's monthly age entered gets the same $23.
+  period: 2024-10
+  input:
+    people:
+      citizen:
+        age:
+          2024: 59
+        monthly_age:
+          2024-10: 59
+        weekly_hours_worked_before_lsr:
+          2024: 40
+      resident:
+        age:
+          2024: 60
+        monthly_age:
+          2024-10: 60
+        immigration_status:
+          2024: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry:
+          2024: 2
+        weekly_hours_worked_before_lsr:
+          2024: 40
+    spm_units:
+      spm_unit:
+        members: [citizen, resident]
+        snap_expected_contribution: 513
+    households:
+      household:
+        members: [citizen, resident]
+        state_code:
+          2024: MD
+  output:
+    is_snap_excluded_member: [false, true]
+    md_snap_is_elderly: [false, true]
+    md_snap_elderly_present: false
+    snap_normal_allotment: 23
+
+- name: Maryland, October 2026. An adult aged 60 with no monthly age who fails the time limit for adults without dependents stays out of SNAP and brings in no Maryland supplement.
+  period: 2026-10
+  input:
+    people:
+      older:
+        age:
+          2026: 60
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: false
+      younger:
+        age:
+          2026: 30
+        monthly_age:
+          2026-10: 30
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: true
+    spm_units:
+      spm_unit:
+        members: [older, younger]
+        snap_expected_contribution: 537
+    households:
+      household:
+        members: [older, younger]
+        state_code:
+          2026: MD
+  output:
+    # SNAP now reads the older adult's yearly age, 60, so the household has no
+    # child and the older adult is subject to the time limit (7 USC 2015(o)).
+    # Failing it leaves the younger adult alone, with the $25 federal minimum.
+    age_in_month: [60, 30]
+    has_snap_abawd_household_child: [false, false]
+    is_snap_excluded_member: [true, false]
+    md_snap_is_elderly: [true, false]
+    md_snap_elderly_present: false
+    snap_normal_allotment: 25
+
+- name: The same Maryland household with the older adult's monthly age entered gets the same $25.
+  period: 2026-10
+  input:
+    people:
+      older:
+        age:
+          2026: 60
+        monthly_age:
+          2026-10: 60
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: false
+      younger:
+        age:
+          2026: 30
+        monthly_age:
+          2026-10: 30
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: true
+    spm_units:
+      spm_unit:
+        members: [older, younger]
+        snap_expected_contribution: 537
+    households:
+      household:
+        members: [older, younger]
+        state_code:
+          2026: MD
+  output:
+    is_snap_excluded_member: [true, false]
+    md_snap_is_elderly: [true, false]
+    md_snap_elderly_present: false
+    snap_normal_allotment: 25
+
+- name: Maryland, October 2026. A newborn's monthly age of 0 entered for the whole year keeps the parent's household child, so the parent stays in SNAP and Maryland raises the benefit to $50.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 60
+        monthly_age:
+          2026-10: 60
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: false
+      newborn:
+        # No yearly age, so the yearly age is the model's default of 40.
+        monthly_age:
+          2026: 0
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: true
+    spm_units:
+      spm_unit:
+        members: [parent, newborn]
+        snap_expected_contribution: 537
+    households:
+      household:
+        members: [parent, newborn]
+        state_code:
+          2026: MD
+  output:
+    # The newborn's entry for the year counts as entered in October, so the
+    # newborn is 0, a child in the household, and the parent is exempt from
+    # the time limit (7 USC 2015(o)(3)(C)). The parent, 60, brings in
+    # Maryland's $50 minimum.
+    age_in_month: [60, 0]
+    has_snap_abawd_household_child: [true, true]
+    is_snap_excluded_member: [false, false]
+    md_snap_elderly_present: true
+    snap_normal_allotment: 50
+
+- name: Maryland, October 2024. A student whose only age is a monthly age of 60 meets the student age exception that month, stays in SNAP and brings in Maryland's $50.
+  period: 2024-10
+  input:
+    people:
+      student:
+        # No yearly age, so the yearly age is the model's default of 40.
+        monthly_age:
+          2024-10: 60
+        is_full_time_college_student:
+          2024: true
+        is_tax_unit_head_or_spouse:
+          2024: true
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: true
+      worker:
+        age:
+          2024: 30
+        weekly_hours_worked_before_lsr:
+          2024: 40
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: true
+    spm_units:
+      spm_unit:
+        members: [student, worker]
+        snap_expected_contribution: 490
+    households:
+      household:
+        members: [student, worker]
+        state_code:
+          2024: MD
+  output:
+    # The student's age in the month is 60, so the age exception applies
+    # (7 CFR 273.5(b)(1), "age 50 or older") and the student is no ineligible
+    # student. The worker, with only a yearly age, is 30, not a child, so the
+    # student gets no parent exception. The two-person maximum of $536 less
+    # $490 leaves $46; the student, 60, brings it to Maryland's $50.
+    age_in_month: [60, 30]
+    meets_snap_parent_exception: [false, false]
+    is_snap_ineligible_student: [false, false]
+    is_snap_excluded_member: [false, false]
+    md_snap_elderly_present: true
+    snap_normal_allotment: 50
