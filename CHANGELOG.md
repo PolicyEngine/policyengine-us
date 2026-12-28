@@ -1,3 +1,24 @@
+## [2.289.2] - 2026-12-28
+
+### Changed
+
+- Run the Medicaid, CHIP and Medicare household tests in four parts, so that none reaches the 30-minute limit on a slow machine.
+
+### Fixed
+
+- Corrected the Texas TANF applicant recognizable-needs test to disregard one third of earnings after the work expense from October 2015, and not to pass income above the whole-dollar amount that the handbook prints.
+- Georgia TANF now caps identified care bills separately for each person. A dependent adult without a care charge no longer increases the family child care limit. Including adult care only in the family child care total can reduce aid by up to $175 a month ($2,100 a year) per adult. Enter adult care in `pre_subsidy_care_expenses` and set `is_incapable_of_self_care` for that person when applicable. A partner whom no entry names as a parent now counts as the second parent when `ga_tanf_lives_with_both_parents` is true for a child under 18 and the home has no other adult. This parent's work or incapacity now makes the child eligible, as a named parent's does. Nobody is taken for the second parent if the known parent is under 18, or if the two adults are at least 13 years apart and a teenager of 13 to 17 lives in the home for whom `ga_tanf_lives_with_both_parents` isn't true. The charge of a child who files a tax return and is claimed on another now counts up to that child's limit.
+- Pennsylvania renters can now enter the rent they paid during months of cash public assistance. A qualifying renter who paid all $4,800 of annual rent outside six assistance months can enter $0 for those months and receive $960 instead of $480.
+- Alaska unemployment insurance now counts children living with a parent named by their IDs even on another return. For a December 27, 2026 claim with three children, 2027 benefits rise from $8,140 to $9,724. Enter `ak_ui_qualifying_children` to specify who qualifies. For a grandparent without guardianship, entering 0 reduces $1,504 to $928 in 2028 and $98 to $26 for a partial week in 2027. A $24 allowance entered for one child now raises the 2027 annual limit in the example from $5,796 to $6,300.
+
+  Without these entries, results stay the same except for claims from 2008 continuing into 2009. Those claims retain the $1,000 wage threshold and $248 weekly maximum. A parent of two receives $2,960 instead of $4,180 over ten weeks. A childless adult receives $2,480 instead of $3,700. A parent with three children on another return and no links also goes from $3,700 to $2,480, farther from the correct $3,200. Supply parent IDs or enter 3 in `ak_ui_qualifying_children` to receive $3,200.
+- SSI now counts food and shelter help separately for each payment after income stops SSI. After a December stop, January and February both count January. After a November stop alone, January counts December. For one person with $1,600 in monthly wages from March through June 2026 and $300 in monthly shelter help from February, annual SSI falls from $6,508.50 to $6,272. Households without entries for last November and December see no change.
+
+  SSI still counts the payment month's wages. For one person earning $1,600 monthly from November 2025 through February 2026 with $300 monthly shelter help from November through January and again in November and December 2026, annual SSI rises from $9,660 to $10,176.50. Counting wages on the same schedule as shelter would give $8,661.50.
+- Alabama's Family Assistance now rounds countable income to whole dollars before subtracting it from the payment standard, changing grants by at most about $6 a year. A family whose grant would be under $10 a month is now ineligible and receives nothing, up to about $114 less a year.
+- Corrected seven earlier changelog entries. Utah child care: up to $14,760 a year (2.287.2 said $14,400). Maine unemployment: up to $28 a week (2.287.2 said $26). New Mexico child care for an infant with 20 hours in a five-star center: $6,519 a year less, or $7,170.90 less if at least 11 of the hours are at night or on a weekend (2.287.1 said about $6,500 at most). The New York family in 2.286.47 gets $476.44 more (it said $476.44 too little before). The entries on D.C. itemized deductions, SNAP work-study wages and Florida's part-time copay now say when they apply. Seven help texts are more exact. No result changes.
+
+
 ## [2.289.1] - 2026-12-28
 
 ### Fixed
