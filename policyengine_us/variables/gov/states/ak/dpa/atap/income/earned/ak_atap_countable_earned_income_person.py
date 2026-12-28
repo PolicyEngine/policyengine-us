@@ -15,16 +15,18 @@ class ak_atap_countable_earned_income_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dpa.atap.income
-        history_months, recent_receipt, has_history = _earnings_history(person, period)
+        history_months, recent_receipt = _earnings_history(person, period)
         established_months = person("ak_atap_prior_earnings_months", period)
         qualifying_months = where(
             established_months >= 0, established_months, history_months
         )
 
-        # Preserve the estimate for households without any supplied history.
+        # Under 7 AAC 45.480(a)(1)(B), the $90 deduction tests need
+        # after four months without payment. For an enrolled family's
+        # grant, subsection (b) uses $150 plus the percentage.
         current_enrollment = person.spm_unit("is_tanf_enrolled", period)
         use_incentive = person("ak_atap_work_incentive_eligible_person", period) & (
-            recent_receipt | (~has_history & current_enrollment)
+            recent_receipt | current_enrollment
         )
 
         rate = p.work_incentive.rate
@@ -54,27 +56,30 @@ def _prior_input_months(person, period, variable):
 
 
 def _earnings_history(person, period):
-    payment_months = _prior_input_months(
+    individual_months = _prior_input_months(
         person, period, "ak_atap_received_benefits_person"
-    ) | _prior_input_months(person, period, "receives_tanf")
+    )
+    payment_months = _prior_input_months(person, period, "receives_tanf")
     enrollment_months = _prior_input_months(person, period, "is_tanf_enrolled")
     status_months = _prior_input_months(person, period, "ak_atap_earnings_month_status")
     months_with_earnings = person.filled_array(0, dtype=int)
     recent_receipt = person.filled_array(False)
-    has_history = person.filled_array(False)
     # Section 45.480(a) looks back four full months, excluding this month.
     first_recent_month = period.offset(-4).start
 
-    for month in sorted(payment_months | enrollment_months | status_months):
+    for month in sorted(
+        individual_months | payment_months | enrollment_months | status_months
+    ):
         alaska = person.household("state_code", month.this_year) == StateCode.AK
-        if month in payment_months:
+        paid = person.filled_array(False)
+        if month in individual_months or month in payment_months:
             paid = person("ak_atap_received_benefits_person", month)
-        elif month in enrollment_months:
-            paid = person.spm_unit("is_tanf_enrolled", month) & person(
-                "ak_atap_work_incentive_eligible_person", month
+        # Only an explicit individual record overrides enrollment.
+        if month in enrollment_months and month not in individual_months:
+            enrolled = person.spm_unit("is_tanf_enrolled", month)
+            paid = paid | (
+                enrolled & person("ak_atap_work_incentive_eligible_person", month)
             )
-        else:
-            paid = person.filled_array(False)
 
         if month in status_months:
             status = person("ak_atap_earnings_month_status", month)
@@ -91,16 +96,13 @@ def _earnings_history(person, period):
                 | (status == EarningsMonthStatus.DEDUCTION_DENIED)
                 | (status == EarningsMonthStatus.PENALTY)
             )
-            has_history |= status != EarningsMonthStatus.UNREPORTED
         else:
             qualifies = paid
 
-        if month in payment_months or month in enrollment_months:
-            has_history[:] = True
         if month.start >= first_recent_month:
             recent_receipt |= alaska & paid
         if (alaska & qualifies).any():
             earned = person("tanf_gross_earned_income", month)
             months_with_earnings += alaska & qualifies & (earned > 0)
 
-    return months_with_earnings, recent_receipt, has_history
+    return months_with_earnings, recent_receipt

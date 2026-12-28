@@ -1,1 +1,1 @@
-Applied Alaska ATAP’s earned income disregard tiers using individual receipt and qualifying earnings history.
+Alaska's cash aid lowers the share of wages that it leaves out from 33 percent to 25, 20, 15, 10 and 0 percent after 12, 24, 36, 48 and 60 months with earnings, where entries show these months, and it gives the deduction to somebody who was paid in one of the four months before.

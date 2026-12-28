@@ -292,7 +292,7 @@
   # September is four months before January. ($800 - $150) * 67% = $435.50.
   output: *tier_one
 
-- name: A payment five months ago and current enrollment do not satisfy the receipt test
+- name: Current enrollment gives the incentive even when last paid five months ago
   period: 2026-01
   input:
     people: *family
@@ -302,9 +302,8 @@
         is_tanf_enrolled: {2026-01: true}
         receives_tanf: {2025-08: true, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false, 2026-01: true}
     households: *alaska
-  output: &initial
-    # No payment in the preceding four months gives $800 - $90 = $710.
-    ak_atap_countable_earned_income_person: [710, 0]
+  # The enrolled parent's grant uses ($800 - $150) x 67% = $435.50.
+  output: *tier_one
 
 - name: A disqualified alien parent gets the initial deduction in a recipient unit
   period: 2026-01
@@ -318,9 +317,10 @@
         receives_tanf: {<<: *paid_feb_dec, 2025-01: true, 2026-01: true}
     households: *alaska
   # The disqualified parent's countable earnings are $800 - $90 = $710.
-  output: *initial
+  output: &initial
+    ak_atap_countable_earned_income_person: [710, 0]
 
-- name: Two earners can have different individual receipt within a paid unit
+- name: December unit receipt carries enrollment into January for both earners
   period: 2026-01
   input:
     people:
@@ -332,8 +332,8 @@
     households:
       home: {members: [adult, partner, child], state_code: {2025: AK, 2026: AK}}
   output:
-    # Count ($800 - $150) * 67% = $435.50 for the paid earner and $800 - $90 = $710 for the other.
-    ak_atap_countable_earned_income_person: [435.5, 710, 0]
+    # Both enrolled earners count ($800 - $150) x 67% = $435.50 each.
+    ak_atap_countable_earned_income_person: [435.5, 435.5, 0]
 
 - name: The 25 percent disregard applied in January 2020
   period: 2020-01
@@ -395,3 +395,55 @@
       2026-04: [520, 0], 2026-05: [520, 0], 2026-06: [552.5, 0],
       2026-07: [552.5, 0], 2026-08: [585, 0], 2026-09: [585, 0],
       2026-10: [650, 0], 2026-11: [435.5, 0]}
+
+- name: Without January enrollment only the earner paid in December qualifies
+  period: 2026-01
+  input:
+    people:
+      adult: {<<: *earner, ak_atap_received_benefits_person: {2025-12: true}}
+      partner: {<<: *earner, ak_atap_received_benefits_person: {2025-12: false}}
+      child: *child
+    spm_units:
+      unit: {members: [adult, partner, child], receives_tanf: {2025-12: true, 2026-01: false}}
+    households:
+      home: {members: [adult, partner, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    # The paid earner counts ($800 - $150) x 67%. The other counts $800 - $90.
+    ak_atap_countable_earned_income_person: [435.5, 710, 0]
+
+- name: An excluded stepparent does not disqualify the enrolled parent
+  period: 2026-01
+  input:
+    people:
+      adult: *earner
+      stepparent: {<<: *earner, ak_atap_work_incentive_eligible_person: false}
+      child: *child
+    spm_units:
+      unit: {members: [adult, stepparent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [adult, stepparent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    # Only the stepparent uses $800 - $90.
+    ak_atap_countable_earned_income_person: [435.5, 710, 0]
+
+- name: Another family's December receipt entry preserves twelve enrolled earnings months
+  period: 2026-01
+  input:
+    people:
+      adult: *earner
+      child: *child
+      other: *earner
+      dependent: *child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {<<: *paid_feb_dec, 2025-01: true, 2026-01: true}
+      second:
+        members: [other, dependent]
+        receives_tanf: {2025-12: false, 2026-01: false}
+    households:
+      home: {members: [adult, child], state_code: {2025: AK, 2026: AK}}
+      second: {members: [other, dependent], state_code: {2025: AK, 2026: AK}}
+  output:
+    # Twelve months give ($800 - $150) x 75%. The other adult counts $800 - $90.
+    ak_atap_countable_earned_income_person: [487.5, 0, 710, 0]
