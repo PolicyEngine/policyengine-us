@@ -285,6 +285,9 @@ def support_receivers(person, period, p):
     first ones are fewer than the person's own children. If the person's own children
     aren't counted, those come in who have no parent in the home by their ids. A count
     that ids fill rules everybody else out, and so do ids that show another relative.
+
+    Somebody on the person's return whose two ids name parents who live elsewhere is in
+    the person's care. Those parents can pay the support, whatever the count is.
     """
     year = period.this_year
     row = np.arange(person.count)
@@ -298,6 +301,7 @@ def support_receivers(person, period, p):
     linked = linked_child_count(person, year)
     all_named = (own_children > 0) & (own_children <= linked)
     without_parent = ~lives_with_linked_parent(person, period)
+    parents_elsewhere = parents_live_elsewhere(person, period)
     spouses = possible_spouses(person, period)
 
     def kinds(member):
@@ -321,7 +325,12 @@ def support_receivers(person, period, p):
     for member in household_member_indices(person):
         is_shown, elsewhere = kinds(member)
         comes_in = more | ((own_children == 0) & without_parent[member])
-        yield member, is_shown | (elsewhere & comes_in)
+        in_care = (
+            young_member(person, period, p, member)
+            & parents_elsewhere[member]
+            & (tax_unit[member] == tax_unit)
+        )
+        yield member, is_shown | in_care | (elsewhere & comes_in)
 
 
 def young_member(person, period, p, member):

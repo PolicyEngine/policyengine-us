@@ -1000,3 +1000,93 @@
   output:
     ar_tea_unit_member: [false, true, true, false]
     ar_tea: 162
+
+# $7,200 / 12 = $600 is above $513. If it is for the child of 12, there is no grant. The grandchild's parents live elsewhere and
+# can pay it for the grandchild, who gets SSI and is outside the unit: then the child gets $81. The entry fits both, so it
+# doesn't count.
+- name: Support entered on a parent on SSI can be for a grandchild on SSI whose ids name parents elsewhere
+  period: 2024-01
+  input:
+    people:
+      grandparent: {age: 55, person_id: 1, receives_ssi: {2024: true}, child_support_received: {2024: 7_200}}
+      child: {age: 12, person_id: 2, parent_1_id: 1}
+      grandchild: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [grandparent, child, grandchild]}
+    marital_units:
+      m1: {members: [grandparent]}
+      m2: {members: [child]}
+      m3: {members: [grandchild]}
+    spm_units:
+      unit: {members: [grandparent, child, grandchild]}
+    households:
+      home: {members: [grandparent, child, grandchild], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# The one own child is the child of 12. A grandchild isn't an own child, so the support can still be for the grandchild: $81.
+- name: The same support and the parent enters one own child
+  period: 2024-01
+  input:
+    people:
+      grandparent: {age: 55, person_id: 1, receives_ssi: {2024: true}, own_children_in_household: 1, child_support_received: {2024: 7_200}}
+      child: {age: 12, person_id: 2, parent_1_id: 1}
+      grandchild: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [grandparent, child, grandchild]}
+    marital_units:
+      m1: {members: [grandparent]}
+      m2: {members: [child]}
+      m3: {members: [grandchild]}
+    spm_units:
+      unit: {members: [grandparent, child, grandchild]}
+    households:
+      home: {members: [grandparent, child, grandchild], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# The income of somebody on SSI doesn't count: $81.
+- name: The support is entered on the grandchild on SSI
+  period: 2024-01
+  input:
+    people:
+      grandparent: {age: 55, person_id: 1, receives_ssi: {2024: true}}
+      child: {age: 12, person_id: 2, parent_1_id: 1}
+      grandchild: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92, receives_ssi: {2024: true}, child_support_received: {2024: 7_200}}
+    tax_units:
+      t1: {members: [grandparent, child, grandchild]}
+    marital_units:
+      m1: {members: [grandparent]}
+      m2: {members: [child]}
+      m3: {members: [grandchild]}
+    spm_units:
+      unit: {members: [grandparent, child, grandchild]}
+    households:
+      home: {members: [grandparent, child, grandchild], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# The $600 is the child's income and above $513.
+- name: The support is entered on the child of 12 beside a grandchild on SSI
+  period: 2024-01
+  input:
+    people:
+      grandparent: {age: 55, person_id: 1, receives_ssi: {2024: true}}
+      child: {age: 12, person_id: 2, parent_1_id: 1, child_support_received: {2024: 7_200}}
+      grandchild: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92, receives_ssi: {2024: true}}
+    tax_units:
+      t1: {members: [grandparent, child, grandchild]}
+    marital_units:
+      m1: {members: [grandparent]}
+      m2: {members: [child]}
+      m3: {members: [grandchild]}
+    spm_units:
+      unit: {members: [grandparent, child, grandchild]}
+    households:
+      home: {members: [grandparent, child, grandchild], state_code: AR}
+  output:
+    ar_tea_countable_income: 600
+    ar_tea: 0
