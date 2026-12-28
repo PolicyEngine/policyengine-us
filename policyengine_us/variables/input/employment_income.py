@@ -17,4 +17,4 @@ class employment_income(Variable):
         "employment_income_behavioral_response",
         "employer_payroll_tax_fixed_employer_cost_change",
     ]
-    reference = "https://www.law.cornell.edu/uscode/text/26/3401#a"
+    reference = "https://uscode.house.gov/us/usc/t26/s3401/#a"

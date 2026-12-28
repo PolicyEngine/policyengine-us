@@ -108,3 +108,37 @@
     # 2024-01 is before Aug 2024, so no $500 flat disregard
     # Countable = $1,000 × 0.5 = $500
     wa_tanf_countable_earned_income: 500
+
+- name: Case 13, the wages of an enrolled minor student don't count.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 40}, employment_income_before_lsr: {2025: 12_000}}
+      student:
+        age: {2025: 16}
+        is_in_secondary_school: {2025: true}
+        employment_income_before_lsr: {2025: 24_000}
+    households:
+      household: {members: [parent, student], state_code: {2025: WA}}
+  output:
+    # Only the parent's $1,000 counts: ($1,000 - $500) / 2 = $250.
+    wa_tanf_countable_earned_income: 250
+    wa_tanf_income_eligible: true
+    # $570 - $250 = $320.
+    wa_tanf: 320
+
+- name: Case 14, one person's business loss doesn't offset another person's wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      employee: {age: 40, employment_income_before_lsr: 12_000}
+      self_employed: {age: 40, self_employment_income_before_lsr: -1_200}
+    households:
+      household: {members: [employee, self_employed], state_code: WA}
+    spm_units:
+      unit: {members: [employee, self_employed]}
+  output:
+    # ($1,000 - $500) / 2 = $250. With the $100 loss it would be $200.
+    wa_tanf_countable_earned_income: 250

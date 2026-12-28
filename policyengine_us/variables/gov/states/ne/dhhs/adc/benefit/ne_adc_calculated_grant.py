@@ -11,12 +11,10 @@ class ne_adc_calculated_grant(Variable):
     defined_for = "ne_adc_eligible"
 
     def formula(spm_unit, period, parameters):
-        maximum_benefit = spm_unit("ne_adc_maximum_benefit", period)
-        unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
-        return min_(max_(maximum_benefit - unearned, 0), maximum_benefit)
+        return _grant_after_unearned_income(spm_unit, period)
 
     def formula_2015_07_01(spm_unit, period, parameters):
-        grant = ne_adc_calculated_grant.formula(spm_unit, period, parameters)
+        grant = _grant_after_unearned_income(spm_unit, period)
         need_standard = spm_unit("ne_adc_need_standard", period)
         nearest_dollar = np.rint(grant)
         # Subtracting budget amounts can leave an exact dollar just below
@@ -27,3 +25,9 @@ class ne_adc_calculated_grant(Variable):
             nearest_dollar,
             grant,
         )
+
+
+def _grant_after_unearned_income(spm_unit, period):
+    maximum_benefit = spm_unit("ne_adc_maximum_benefit", period)
+    unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+    return min_(max_(maximum_benefit - unearned, 0), maximum_benefit)

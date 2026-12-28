@@ -1,0 +1,105 @@
+# Wis. Stat. 71.07(8n)(b) allows 2,000 for the taxable year in which the
+# stillbirth occurs. (c)4-6 limit it to 2,000 for each stillbirth on a joint
+# return and 1,000 for each stillbirth for a married person filing separately
+# or an unmarried parent. The 2026 Form 1 instructions (PDF page 17, line 15)
+# also cap line 15 at 2,000. For a joint return with more than one
+# stillbirth, the model takes that reading (register candidate
+# us-wi:stillborn-child-credit-per-stillbirth).
+
+- name: Joint return with one stillbirth
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: JOINT
+    tax_unit_stillborn_children: 1
+  output:
+    # 1 x 2,000 = 2,000.
+    wi_stillborn_child_credit_potential: 2_000
+
+- name: Joint return with two stillbirths
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: JOINT
+    tax_unit_stillborn_children: 2
+  output:
+    # min(2 x 2,000, 2,000) = 2,000.
+    wi_stillborn_child_credit_potential: 2_000
+
+- name: Unmarried parent with one stillbirth
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    tax_unit_stillborn_children: 1
+  output:
+    # 1 x 1,000 = 1,000.
+    wi_stillborn_child_credit_potential: 1_000
+
+- name: Unmarried parent with three stillbirths
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    tax_unit_stillborn_children: 3
+  output:
+    # min(3 x 1,000, 2,000) = 2,000.
+    wi_stillborn_child_credit_potential: 2_000
+
+- name: Unmarried head of household with one stillbirth
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: HEAD_OF_HOUSEHOLD
+    tax_unit_stillborn_children: 1
+  output:
+    # 1 x 1,000 = 1,000.
+    wi_stillborn_child_credit_potential: 1_000
+
+- name: Married spouse filing separately with one stillbirth
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    tax_unit_stillborn_children: 1
+  output:
+    # 1 x 1,000 = 1,000 for each spouse's return.
+    wi_stillborn_child_credit_potential: 1_000
+
+- name: Married spouse filing separately with two stillbirths
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    tax_unit_stillborn_children: 2
+  output:
+    # min(2 x 1,000, 2,000) = 2,000.
+    wi_stillborn_child_credit_potential: 2_000
+
+- name: No stillbirths
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: JOINT
+    tax_unit_stillborn_children: 0
+  output:
+    wi_stillborn_child_credit_potential: 0
+
+- name: No credit before 2026
+  # 2025 Wisconsin Act 241 first applies to taxable years beginning in 2026.
+  period: 2025
+  input:
+    state_code: WI
+    filing_status: JOINT
+    tax_unit_stillborn_children: 1
+  output:
+    wi_stillborn_child_credit_potential: 0
+
+- name: No Wisconsin credit outside Wisconsin
+  period: 2026
+  input:
+    state_code: MN
+    filing_status: JOINT
+    tax_unit_stillborn_children: 1
+  output:
+    wi_stillborn_child_credit_potential: 0

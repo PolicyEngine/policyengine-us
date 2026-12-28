@@ -1,0 +1,69 @@
+- name: Case 1, North Carolina taxes income at 3.99% in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    nc_taxable_income: 62_250
+  output:
+    # 62_250 * 3.99% = 2_483.775
+    nc_income_tax_before_credits: 2_483.775
+
+- name: Case 2, North Carolina taxes income at 3.49% in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    nc_taxable_income: 62_250
+  output:
+    # 62_250 * 3.49% = 2_172.525
+    nc_income_tax_before_credits: 2_172.525
+
+- name: Case 3, North Carolina taxes income at 3.49% in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    nc_taxable_income: 62_250
+  output:
+    # 62_250 * 3.49% = 2_172.525
+    nc_income_tax_before_credits: 2_172.525
+
+- name: Case 4, North Carolina taxes income at 3.24% in 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    nc_taxable_income: 62_250
+  output:
+    # 62_250 * 3.24% = 2_016.90
+    nc_income_tax_before_credits: 2_016.90
+
+- name: Case 5, North Carolina taxes income at 3.24% in 2032.
+  period: 2032
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    nc_taxable_income: 62_250
+  output:
+    # 62_250 * 3.24% = 2_016.90
+    nc_income_tax_before_credits: 2_016.90
+
+- name: Case 6, North Carolina taxes income at 2.99% in 2033.
+  period: 2033
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    nc_taxable_income: 62_250
+  output:
+    # 62_250 * 2.99% = 1_861.275
+    nc_income_tax_before_credits: 1_861.275
+
+- name: Case 7, North Carolina taxes income at 2.99% in 2040 if no revenue trigger applies.
+  period: 2040
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    nc_taxable_income: 62_250
+  output:
+    # 62_250 * 2.99% = 1_861.275
+    nc_income_tax_before_credits: 1_861.275

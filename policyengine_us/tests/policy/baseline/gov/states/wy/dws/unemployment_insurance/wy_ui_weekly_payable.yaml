@@ -1,0 +1,45 @@
+# W.S. 27-3-303(c): disregard 50% WBA, then floor reported earnings/payment.
+# W.S. 27-3-102(a)(xv): earnings at or above the WBA mean no unemployment.
+- name: Earnings at disregard leave full WBA
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 14_000
+    wy_ui_high_quarter_wages: 10_000
+    wy_ui_gross_weekly_earnings: 200
+  output:
+    # WBA=$400; earnings=$200=50%*$400, so payable=$400.
+    wy_ui_weekly_payable: 400
+
+- name: Earnings above disregard reduce benefit
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 14_000
+    wy_ui_high_quarter_wages: 10_000
+    wy_ui_gross_weekly_earnings: 250
+  output:
+    # $400 - ($250 - 50%*$400) = $350.
+    wy_ui_weekly_payable: 350
+
+- name: Earnings one dollar below WBA still pay a partial benefit
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 14_000
+    wy_ui_high_quarter_wages: 10_000
+    wy_ui_gross_weekly_earnings: 399
+  output:
+    # $399 < $400 WBA; $400 - ($399 - $200 disregard) = $201.
+    wy_ui_weekly_payable: 201
+
+- name: Earnings equal to WBA pay nothing
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 14_000
+    wy_ui_high_quarter_wages: 10_000
+    wy_ui_gross_weekly_earnings: 400
+  output:
+    # 27-3-102(a)(xv): $400 earnings are not less than the $400 WBA, so $0.
+    wy_ui_weekly_payable: 0

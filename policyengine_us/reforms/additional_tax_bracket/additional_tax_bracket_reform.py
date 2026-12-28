@@ -1,3 +1,6 @@
+from collections import ChainMap
+from types import SimpleNamespace
+
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
 from policyengine_core.periods import instant
@@ -5,6 +8,21 @@ from policyengine_us.variables.gov.irs.tax.federal_income.before_credits.tax_at_
     amount_taxed_below_rate,
     tax_at_main_rates,
 )
+
+
+class _UnboundedThreshold:
+    def __getitem__(self, filing_status):
+        return float("inf")
+
+
+def _reform_bracket(parameters, period):
+    bracket = parameters(period).gov.contrib.additional_tax_bracket.bracket
+    # Threshold 7 sets the start of the final bracket. Ignore its editable
+    # upper bound without changing the shared parameter node.
+    return SimpleNamespace(
+        rates=bracket.rates,
+        thresholds=ChainMap({"8": _UnboundedThreshold()}, bracket.thresholds),
+    )
 
 
 def create_additional_tax_bracket() -> Reform:
@@ -31,7 +49,7 @@ def create_additional_tax_bracket() -> Reform:
             )
             taxinc = max_(0, full_taxable_income - cg_exclusion)
             # compute tax using bracket rates and thresholds
-            bracket = parameters(period).gov.contrib.additional_tax_bracket.bracket
+            bracket = _reform_bracket(parameters, period)
             filing_status = tax_unit("filing_status", period)
             tax = tax_at_main_rates(taxinc, filing_status, bracket)
             # less the tax on the excluded amount alone
@@ -54,7 +72,7 @@ def create_additional_tax_bracket() -> Reform:
             taxable_income = tax_unit(
                 "taxable_income_plus_section_911_exclusion", period
             )
-            bracket = parameters(period).gov.contrib.additional_tax_bracket.bracket
+            bracket = _reform_bracket(parameters, period)
             filing_status = tax_unit("filing_status", period)
             tax = tax_at_main_rates(max_(0, taxable_income), filing_status, bracket)
             excluded = max_(0, tax_unit("foreign_earned_income_exclusion", period))
@@ -79,7 +97,7 @@ def create_additional_tax_bracket() -> Reform:
             return amount_taxed_below_rate(
                 taxable_income,
                 filing_status,
-                parameters(period).gov.contrib.additional_tax_bracket.bracket,
+                _reform_bracket(parameters, period),
                 parameters(period).gov.irs.capital_gains.regular_rate_limit,
             )
 

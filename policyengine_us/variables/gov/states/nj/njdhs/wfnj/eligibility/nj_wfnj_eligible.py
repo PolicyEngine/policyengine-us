@@ -16,12 +16,10 @@ class nj_wfnj_eligible(Variable):
         income_eligible = spm_unit("nj_wfnj_income_eligible", period)
         resources_eligible = spm_unit("nj_wfnj_resources_eligible", period)
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        has_citizen_or_legal_immigrant = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
-        )
+        has_eligible_member = spm_unit("nj_wfnj_eligible_unit_size", period) > 0
         return (
             income_eligible
             & resources_eligible
             & demographic_eligible
-            & has_citizen_or_legal_immigrant
+            & has_eligible_member
         )

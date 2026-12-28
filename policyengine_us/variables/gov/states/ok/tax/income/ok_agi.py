@@ -13,4 +13,4 @@ class ok_agi(Variable):
     )
     defined_for = StateCode.OK
     adds = ["adjusted_gross_income", "ok_additions"]
-    subtracts = ["ok_agi_subtractions"]
+    subtracts = ["ok_subtractions"]
