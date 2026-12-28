@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_or_carry_over
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -12,40 +11,107 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # parent, not for the child's other parent.
 OTHER_PARENT_AGE_GAP = 15
 
+# These carry over to later years. An is_parent entry holds for its own year only,
+# because that variable has a formula.
+CARRIED_OVER = ("own_children_in_household", "person_id", "parent_1_id", "parent_2_id")
 
-def has_own_entry(person, name, year):
-    """Whether each person has an entry of their own for a yearly input.
+
+def own_entry(person, name, year):
+    """Each person's own newest entry for a yearly input, and who has one.
 
     Core fills in the people whom a household's entries leave out, so only the
     entries tell a blank from an entered 0. A data file has no such entries:
     there every row counts as entered.
     """
     simulation = person.simulation
-    if not (
-        has_input_for_period(simulation, name, year)
-        or has_input_or_carry_over(simulation, name, year)
-    ):
-        return person.filled_array(False)
+    value, entered = person(name, year), person.filled_array(False)
     situation = getattr(simulation, "situation_input", None) or getattr(
         simulation, "_ltss_builder_input", None
     )
-    rows = (situation or {}).get("people")
-    if not rows or person.count % len(rows):
-        return person.filled_array(True)
-    years = []
+    rows = (situation or {}).get("people") or {}
+    if rows and person.count % len(rows):
+        rows = {}
+    default = getattr(simulation, "_ltss_builder_default_period", None) or year
+    starts = []
     for row in rows.values():
         entry = (row or {}).get(name)
         if not isinstance(entry, dict):
-            entry = {year: entry}
-        years.append(
-            {to_period(k).start.year for k, v in entry.items() if v is not None}
+            entry = {default: entry}
+        starts.append({to_period(k).start for k, v in entry.items() if v is not None})
+    first = 0 if name in CARRIED_OVER else year.start.year
+    inputs = [
+        entry
+        for entry in simulation.get_holder(name).get_input_periods(
+            simulation.branch_name
         )
-    # An entry for an earlier year carries forward until a later one replaces it.
-    known = [y for entered in years for y in entered if y <= year.start.year]
-    if not known:
-        return person.filled_array(True)
-    latest = max(known)
-    return np.resize([latest in entered for entered in years], person.count)
+        if first <= entry.start.year <= year.start.year
+    ]
+    # Core doesn't read an entry for a later month of the year. It counts here for
+    # a person who has no other, so it comes first and any other replaces it.
+    for entry in sorted(inputs, key=lambda x: (x.start <= year.start, x.start)):
+        own = np.resize([entry.start in dates for dates in starts], person.count)
+        if not own.any():
+            # An array that was set for everybody, as in a data file.
+            own = person.filled_array(True)
+        value = where(own, person(name, entry), value)
+        entered = entered | own
+    return value, entered
+
+
+def parent_rows(person, year):
+    """Rows of the co-residents whom each person's two parent IDs name.
+
+    This gives what the shared lookup gives. That one reads the ids of one year for
+    everybody, so it can't be used if somebody's own newest ids are others.
+    """
+    own_index = np.arange(person.count)
+    person_id = person("person_id", year)
+    rows = []
+    for name in ("parent_1_id", "parent_2_id"):
+        parent_id = person(name, year)
+        row, matches = person.filled_array(-1), person.filled_array(0)
+        for member in group_member_indices(person.household):
+            named = (member >= 0) & (member != own_index)
+            named &= (parent_id != 0) & (parent_id == person_id[member])
+            row = where(named, member, row)
+            matches = matches + named
+        rows.append(where(matches == 1, row, -1))
+    first, second = rows
+    return first, where(second == first, -1, second)
+
+
+class OwnEntries:
+    """A person whose entries about parents are read person by person.
+
+    Core stores one array for each year with an entry, with the default for
+    everybody who has none, and reads the newest year for all. So another person's
+    newer entry, in this home or in another one, would turn an earlier answer into
+    a blank. Here each person's own newest entry holds. Everything else is read
+    from ``person`` itself.
+    """
+
+    def __init__(self, person, year):
+        self.person = person
+        self.values, self.entered = {}, {}
+        for name in (*CARRIED_OVER, "is_parent"):
+            self.values[name], self.entered[name] = own_entry(person, name, year)
+        # Without an entry, the model works parent status out from the entries as Core
+        # reads them. Here it follows the person's own child count.
+        self.values["is_parent"] = where(
+            self.entered["is_parent"],
+            self.values["is_parent"],
+            self.values["own_children_in_household"] > 0,
+        )
+        if any(np.any(self(n, year) != person(n, year)) for n in CARRIED_OVER[1:]):
+            first, second = parent_rows(self, year)
+            self.values["co_resident_parent_1_index"] = first
+            self.values["co_resident_parent_2_index"] = second
+
+    def __call__(self, name, period):
+        return self.values[name] if name in self.values else self.person(name, period)
+
+    def __getattr__(self, name):
+        return getattr(self.person, name)
 
 
 def says_not_a_parent(person, year):
@@ -55,9 +121,9 @@ def says_not_a_parent(person, year):
     answer only if somebody in the home has a positive count or no entry at all.
     """
     count = person("own_children_in_household", year)
-    entered = has_own_entry(person, "own_children_in_household", year)
+    entered = person.entered["own_children_in_household"]
     answered = person.household.any((count > 0) | ~entered)
-    denied = has_own_entry(person, "is_parent", year) & ~person("is_parent", year)
+    denied = person.entered["is_parent"] & ~person("is_parent", year)
     return (entered & answered) | denied
 
 
@@ -121,12 +187,16 @@ class ma_ccfa_is_parent(Variable):
         "or spouse counts, including another adult filing alone. With one "
         "known parent, another adult filing alone still counts if they alone "
         "may be the other parent: they have no child count, the child has no "
-        "second parent ID, and they are within 15 years of the known parent's "
-        "age. If several adults may be, none of them counts. For a roommate or "
+        "second parent ID, and they are less than 15 years older or younger "
+        "than the known parent. A second parent with a larger age difference "
+        "needs an entry of their own, such as a child count. If several adults "
+        "may be the other parent, none of them counts. For a roommate or "
         "a partner who isn't a parent, enter own_children_in_household as 0, "
         "and enter the parent's own count too: if everybody in the home has 0, "
         "the model reads each 0 as a blank. "
-        "A grandparent known only by a child count still counts as a parent."
+        "A grandparent known only by a child count still counts as a parent. "
+        "A child count or parent ID holds for later years until the same person "
+        "has a newer one. An is_parent entry holds for its own year only."
     )
     reference = (
         # PDF pages 4-5, 13
@@ -137,6 +207,7 @@ class ma_ccfa_is_parent(Variable):
     )
 
     def formula(person, period, parameters):
+        person = OwnEntries(person, period)
         dependent = person("is_tax_unit_dependent", period)
         child = dependent & person("is_child", period)
         parent = (linked_child_count(person, period, child) > 0) | unlinked_parent(
