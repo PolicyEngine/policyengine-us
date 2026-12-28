@@ -24,9 +24,7 @@ class oh_owf_in_assistance_group(Variable):
         return ~(person("receives_ssi", period) | (person("ssi", period) > 0))
 
     def formula_2021_04_01(person, period, parameters):
-        member = oh_owf_in_assistance_group.formula_2016_10_01(
-            person, period, parameters
-        )
+        member = ~(person("receives_ssi", period) | (person("ssi", period) > 0))
         year = period.this_year
         first, second = co_resident_parent_indices(person, year)
         units = person.spm_unit.reference_entity.members_entity_id

@@ -22,7 +22,9 @@ class oh_owf(Variable):
         return min_(benefit, payment_standard)
 
     def formula_2016_10_01(spm_unit, period, parameters):
-        benefit = oh_owf.formula(spm_unit, period, parameters)
+        payment_standard = spm_unit("oh_owf_payment_standard", period)
+        countable_income = spm_unit("oh_owf_countable_income", period)
+        benefit = min_(max_(payment_standard - countable_income, 0), payment_standard)
         applied = spm_unit("oh_owf_application_date", period)
         start = np.datetime64(period.start.date, "D")
         in_month = applied.astype("datetime64[M]") == start.astype("datetime64[M]")
