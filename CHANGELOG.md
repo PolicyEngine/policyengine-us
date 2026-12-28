@@ -1,3 +1,10 @@
+## [2.289.6] - 2026-12-28
+
+### Fixed
+
+- Count a positive electric bill for regular LIHEAP cooling assistance in Louisiana, Georgia and Arkansas. A bill still needs a separate cooling cost for subsidized housing in Arkansas, for Arkansas households with an 18-year-old high school student who has positive earnings, and for subsidized housing in Louisiana. There the bill counts alone when a positive utility allowance is entered and either it is below the electric bill and no counted member is 60 or older, or every adult is 60 or older.
+
+
 ## [2.289.5] - 2026-12-28
 
 ### Fixed
