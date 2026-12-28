@@ -32,7 +32,8 @@ class va_tanf_child_support_received(Variable):
         support = add(person, period, ["child_support_received"])
         member = person("va_tanf_unit_member", period)
         child = person("va_tanf_is_dependent_child", period)
-        # An adult may collect the support of any child in the unit.
-        has_member_child = spm_unit.project(spm_unit.any(child & member))
-        counts = where(child, member, has_member_child)
+        # An adult may collect the support of any child at home. It stays out only
+        # if there are children and none of them is in the unit.
+        none_in_unit = spm_unit.any(child) & ~spm_unit.any(child & member)
+        counts = where(child, member, ~spm_unit.project(none_in_unit))
         return max_(spm_unit.sum(where(counts, support, 0)), 0)
