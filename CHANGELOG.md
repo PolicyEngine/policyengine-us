@@ -1,3 +1,10 @@
+## [2.292.5] - 2026-12-28
+
+### Fixed
+
+- Washington TANF and State Family Assistance now exclude undocumented members when another member has eligible status. In 2026, an undocumented parent with two citizen children and no income receives $6,840 a year instead of $8,472. For an undocumented parent with a working student of 19 earning $1,900 a month and a younger child, the grant rises from $0 to $6,840. An undocumented child's income no longer reduces the grant. For an eligible survivor of certain crimes with the same entries as the first parent, enter `wa_sfa_immigration_status_eligible` as true to retain $8,472 instead of dropping to $6,840. Entered grants work again for January through June 1997.
+
+
 ## [2.292.4] - 2026-12-28
 
 ### Fixed
