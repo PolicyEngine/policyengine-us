@@ -39,11 +39,18 @@ class ga_tanf_childcare_deduction(Variable):
         # family total doesn't show care for a teenager who files.
         # Infer a minor filer's children only on that return. Siblings
         # close in age can file together and still have separate bills.
+        # A need for care entered on the filer, or a bill on one of her
+        # children, shows that each bill stands on the person cared for.
         filer = person("is_tax_unit_head", year) & ~adult
         years = person("age", year)
         filer_age = person.tax_unit.max(where(filer, years, -1))
         filers_child = dependent & ~adult & (filer_age - years >= PARENT_AGE_GAP)
-        filing_with_child = filer & person.tax_unit.any(filers_child)
+        filing_with_child = (
+            filer
+            & ~person("is_incapable_of_self_care", year)
+            & person.tax_unit.any(filers_child)
+            & ~person.tax_unit.any(filers_child & (charges > 0))
+        )
         claimed_child = (
             person("claimed_as_dependent_on_another_return", year)
             & reports_childcare_charge(person, year)
@@ -94,7 +101,6 @@ class ga_tanf_childcare_deduction(Variable):
         monthly = truncate_monthly_amount(
             person("pre_subsidy_childcare_expenses", period)
         )
-        # The children's own charges use their limits first (PAMMS 1615).
         individual = min_(monthly, room) * (minor | incapacitated_adult)
         remaining = person.tax_unit.sum((room - individual) * filers_child)
         filer_bill = min_(monthly, remaining) * filing_with_child

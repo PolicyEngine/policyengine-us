@@ -1043,7 +1043,7 @@
     ga_tanf_childcare_deduction: 200
     ga_tanf: 124
 
-- name: A baby's own charge leaves no room for a second charge on the filer
+- name: A baby's own charge shows that the filer's charge is for the filer
   period: 2026-01
   input:
     people: &people6
@@ -1062,10 +1062,10 @@
     households: &households6
       home6: {members: *group6, state_code: GA}
   output:
-    # 200 + 0 gives 12 × (424 - (750 - 250 - 200)) = 1,488.
-    # If the 175 is for the daughter herself, 12 × min(280, 424 - 125) = 3,360.
-    ga_tanf_childcare_deduction: 200
-    ga_tanf: 124
+    # 200 + 175 = 375. 12 × min(280, 424 - (750 - 250 - 375)) = 3,360.
+    # If the 175 is a second bill for the baby, 12 × 124 = 1,488.
+    ga_tanf_childcare_deduction: 375
+    ga_tanf: 280
 
 - name: A daughter on her mother's return keeps her own limit
   period: 2026-01
@@ -1104,10 +1104,10 @@
       <<: [*households7, *households6, *households5, *households4, *households3, *households2, *households1, *households0]
   output:
     # Same order and calculations as the eight individual cases above.
-    ga_tanf_childcare_deduction: [200, 185, 350, 350, 375, 200, 200, 175]
-    ga_tanf: [200, 185, 274, 330, 330, 124, 124, 99]
+    ga_tanf_childcare_deduction: [200, 185, 350, 350, 375, 200, 375, 175]
+    ga_tanf: [200, 185, 274, 330, 330, 124, 280, 99]
 
-- name: The minimum parent age gap applies after the child's own charge
+- name: A child's own charge leaves the filer's limit alone at every age gap
   period: 2026-01
   input:
     people:
@@ -1130,6 +1130,97 @@
       h12: {members: *gap12, state_code: GA}
       h13: {members: *gap13, state_code: GA}
   output:
-    # 11 years apart gives 175 + 50. At 12 and 13 the filer can
-    # claim only the remaining 175 - 50 = 125 on top of the child's 50.
-    ga_tanf_childcare_deduction: [225, 175, 175]
+    # 175 for the filer and 50 for the child, 11, 12 and 13 years apart.
+    ga_tanf_childcare_deduction: [225, 225, 225]
+
+- name: A daughter who cannot care for herself keeps her own limit
+  period: 2026-01
+  input:
+    people:
+      grandmother: *earner
+      daughter: {<<: *pays200, is_incapable_of_self_care: true}
+      baby: *infant
+    tax_units:
+      t0: {members: [grandmother]}
+      t1: {members: [daughter, baby]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter]}
+      baby: {members: [baby]}
+    spm_units:
+      family: {members: &own_need [grandmother, daughter, baby], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households:
+      home: {members: *own_need, state_code: GA}
+  output:
+    # The $200 are for her own care: 175. 12 × (424 - (750 - 250 - 175)) = 1,188.
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 99
+
+- name: Bills on the daughter and on her baby use a limit each
+  period: 2026-01
+  input:
+    people:
+      grandmother: {<<: *earner, employment_income_before_lsr: 9_600}
+      daughter: {<<: *pays300, pre_subsidy_childcare_expenses: 2_100}
+      baby: {<<: *infant, pre_subsidy_childcare_expenses: 2_400}
+      brother: {age: 5, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [grandmother, brother]}
+      t1: {members: [daughter, baby]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter]}
+      baby: {members: [baby]}
+      brother: {members: [brother]}
+    spm_units:
+      family: {members: &own_bills [grandmother, daughter, baby, brother], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households:
+      home: {members: *own_bills, state_code: GA}
+  output:
+    # 175 + 200 = 375. 12 × min(330, 500 - (800 - 250 - 375)) = 3,900.
+    ga_tanf_childcare_deduction: 375
+    ga_tanf: 325
+
+- name: Two siblings 13 years apart on one return each have a bill
+  period: 2026-01
+  input:
+    people:
+      mother: *earner
+      older: {<<: *pays300, age: 13, pre_subsidy_childcare_expenses: 2_100}
+      younger: {<<: *infant, age: 0, pre_subsidy_childcare_expenses: 2_400}
+    tax_units:
+      t0: {members: [mother]}
+      t1: {members: [older, younger]}
+    marital_units:
+      mother: {members: [mother]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family: {members: &far_siblings [mother, older, younger], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households:
+      home: {members: *far_siblings, state_code: GA}
+  output:
+    # 175 + 200 = 375. 12 × min(280, 424 - (750 - 250 - 375)) = 3,360.
+    ga_tanf_childcare_deduction: 375
+    ga_tanf: 280
+
+- name: The minimum parent age gap applies when the child has no bill
+  period: 2026-01
+  input:
+    people:
+      head12: {<<: *pays200, age: 12}
+      child12: *infant
+      head13: {<<: *pays200, age: 13}
+      child13: *infant
+    tax_units:
+      t12: {members: &nobill12 [head12, child12]}
+      t13: {members: &nobill13 [head13, child13]}
+    spm_units:
+      s12: {members: *nobill12, child_care_subsidies: 0}
+      s13: {members: *nobill13, child_care_subsidies: 0}
+    households:
+      h12: {members: *nobill12, state_code: GA}
+      h13: {members: *nobill13, state_code: GA}
+  output:
+    # 11 years apart, the bill is the filer's own: 175. 12 years apart, it is the baby's: 200.
+    ga_tanf_childcare_deduction: [175, 200]
