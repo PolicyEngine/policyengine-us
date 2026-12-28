@@ -928,3 +928,46 @@
     id_tafi:
       2025-01: [149, 309]
       2025: [1788, 3708]
+
+- name: Entered wages stored half a cent high still leave the ten-dollar minimum
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: {2025: 38}
+        employment_income_before_lsr: {2025: 131072.12}
+        self_employment_income_before_lsr: {2025: -125092.12}
+      child: {age: {2025: 9}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2025: ID}}
+  output:
+    # $131,072.12 stores as $131,072.125. The entered net is $5,980.
+    # $309 - $5,980 x 60% / 12 = $10, payable under section 254.
+    id_tafi_countable_earned_income: 299
+    id_tafi: 10
+
+- name: An adult in another household cannot be the student parent's caretaker
+  period: 2025-01
+  input:
+    people:
+      teen_parent:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 5600}
+      baby: {age: {2025: 1}}
+      adult: {age: {2025: 38}}
+      student:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 5600}
+    # Omit families to exercise the shared default family across households.
+    spm_units:
+      first: {members: [teen_parent, baby]}
+      second: {members: [adult, student]}
+    households:
+      first: {members: [teen_parent, baby], state_code: {2025: ID}}
+      second: {members: [adult, student], state_code: {2025: ID}}
+  output:
+    # Only the second student lives with a caretaker. $309 - $280 = $29.
+    id_tafi_countable_earned_income: [280, 0]
+    id_tafi: [29, 309]
