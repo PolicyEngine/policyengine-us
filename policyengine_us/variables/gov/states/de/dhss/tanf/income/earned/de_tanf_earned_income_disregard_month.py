@@ -58,6 +58,7 @@ class de_tanf_earned_income_disregard_month(Variable):
                 "de_tanf_earned_income_disregard_suspended"
             ).get_input_periods(simulation.branch_name)
         )
+        has_receipt = np.zeros(person.count, dtype=bool)
         no_receipt_months = np.zeros_like(months_used)
         last_wages_above_allowance = np.zeros(person.count, dtype=bool)
         month = min(receipt_months)
@@ -70,6 +71,7 @@ class de_tanf_earned_income_disregard_month(Variable):
                 if month in receipt_months
                 else np.zeros(person.count, dtype=bool)
             )
+            has_receipt |= received
             suspended = (
                 person.spm_unit("de_tanf_earned_income_disregard_suspended", month)
                 if month in suspension_months
@@ -100,4 +102,4 @@ class de_tanf_earned_income_disregard_month(Variable):
             months_used = where(no_receipt_months >= 12, 0, months_used)
             month = month.offset(1, MONTH)
 
-        return where(explicit > 0, explicit, months_used + 1)
+        return where((explicit > 0) | ~has_receipt, explicit, months_used + 1)
