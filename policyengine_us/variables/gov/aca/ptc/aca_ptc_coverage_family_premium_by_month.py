@@ -3,7 +3,10 @@ from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium impor
     coverage_family_share,
 )
 from policyengine_us.variables.gov.aca.ptc.monthly_selected_marketplace_plan_premium_proxy import (
-    modeled_selected_plan_premium,
+    unconditional_monthly_selected_marketplace_plan_premium,
+)
+from policyengine_us.variables.gov.aca.eligibility.is_aca_coverage_family_member import (
+    in_ptc_coverage_family,
 )
 
 
@@ -36,9 +39,10 @@ class aca_ptc_coverage_family_premium_by_month(Variable):
         year = period.this_year
         monthly_name = "monthly_selected_marketplace_plan_premium_proxy"
         annual_name = "selected_marketplace_plan_premium_proxy"
-        monthly = tax_unit(monthly_name, period)
-        monthly_input = has_input_for_period(simulation, monthly_name, period)
-        has_monthly = monthly_input & (monthly >= 0)
+        monthly = tax_unit.filled_array(-1.0)
+        if has_input_for_period(simulation, monthly_name, period):
+            monthly = tax_unit(monthly_name, period)
+        has_monthly = monthly >= 0
         if has_input_for_period(simulation, annual_name, year):
             annual = tax_unit(annual_name, year)
             has_annual = annual >= 0
@@ -48,22 +52,22 @@ class aca_ptc_coverage_family_premium_by_month(Variable):
         else:
             has_quote = has_monthly
 
-        # A sparse monthly input replaces the proxy array. Recover the
-        # modeled price for rows with neither a monthly nor an annual quote.
-        missing_proxy = monthly_input & ~has_quote
-        if missing_proxy.any():
-            monthly = where(
-                missing_proxy, modeled_selected_plan_premium(tax_unit, period), monthly
-            )
-
+        # Pricing feeds effective take-up, so do not ask for enrollment here.
         person = tax_unit.members
-        member = person("is_aca_tax_family_member", year)
+        if not has_quote.all():
+            pays = tax_unit.any(person("pays_aca_premium", year))
+            modeled = unconditional_monthly_selected_marketplace_plan_premium(
+                tax_unit, period
+            )
+            monthly = where(has_quote, monthly, where(pays, modeled, 0))
+
+        member = in_ptc_coverage_family(person, year)
         if not member.all():
             enrolled = person("is_aca_marketplace_enrollee", year)
             shared = tax_unit.any(enrolled & ~member)
             if shared.any():
                 share = coverage_family_share(
-                    tax_unit, period, parameters, member, enrolled
+                    tax_unit, period, parameters, member, enrolled, monthly_quote=True
                 )
                 monthly = monthly * where(shared, share, 1)
 

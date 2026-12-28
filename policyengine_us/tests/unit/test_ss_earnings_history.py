@@ -548,6 +548,8 @@ def test_legacy_aime_differential_on_shared_year_window_and_exact_rounding():
                 [
                     62
                     if name == "age"
+                    else when.start.year - 62
+                    if name == "birth_year"
                     else wages.get(when.start.year, 0)
                     if name == "employment_income"
                     else 0

@@ -35,14 +35,14 @@ class aca_ptc_before_filing_gate_by_month(Variable):
         benchmark = tax_unit("aca_ptc_slcsp", period)
         enrolled = tax_unit("aca_ptc_coverage_family_premium_by_month", period)
 
-        minimum = 0
-        if (
-            "aca_ptc_minimum_premium"
-            in tax_unit.simulation.tax_benefit_system.variables
-        ):
-            minimum = tax_unit("aca_ptc_minimum_premium", year) / MONTHS_IN_YEAR
+        p = parameters(year).gov.contrib.aca.minimum_premium
+        minimum = p.amount if p.in_effect else 0
 
         return min_(max_(0, benchmark - contribution), max_(0, enrolled - minimum))
+
+
+def monthly_values(tax_unit, months, name):
+    return np.stack([tax_unit(name, month) for month in months])
 
 
 def applied_aca_ptc_by_month(tax_unit, period):
@@ -54,18 +54,13 @@ def applied_aca_ptc_by_month(tax_unit, period):
     """
     credit = max_(0, tax_unit("aca_ptc", period))
     months = period.get_subperiods(MONTH)
-    estimates = np.stack(
-        [tax_unit("aca_ptc_before_filing_gate_by_month", month) for month in months]
+    estimates = monthly_values(
+        tax_unit, months, "aca_ptc_before_filing_gate_by_month"
     ).astype(np.float64)
-    capacity = np.stack(
-        [
-            where(
-                tax_unit("aca_ptc_slcsp", month) > 0,
-                tax_unit("aca_ptc_coverage_family_premium_by_month", month),
-                0,
-            )
-            for month in months
-        ]
+    capacity = where(
+        monthly_values(tax_unit, months, "aca_ptc_slcsp") > 0,
+        monthly_values(tax_unit, months, "aca_ptc_coverage_family_premium_by_month"),
+        0,
     ).astype(np.float64)
     remaining = min_(credit, capacity.sum(axis=0))
     applied = np.zeros_like(estimates)
@@ -90,7 +85,7 @@ def used_coverage_month_credit(tax_unit, period, parameters, annual_formula):
     if not use_monthly.any():
         return annual_formula(tax_unit, period, parameters)
 
-    takes_up = tax_unit("takes_up_aca_if_eligible", period)
+    takes_up = tax_unit("effective_takes_up_aca", period)
     used = applied_aca_ptc_by_month(tax_unit, period).sum(axis=0) * takes_up
     if use_monthly.all():
         return used

@@ -5,6 +5,20 @@ from policyengine_us.model_api import *
 MISSING_PLAN_PREMIUM = -1.0
 
 
+def unconditional_monthly_selected_marketplace_plan_premium(tax_unit, period):
+    """Return the monthly selected Marketplace plan premium before enrollment gating."""
+    year = period.this_year
+    category = tax_unit("selected_marketplace_plan_category", year)
+    silver_premium = tax_unit("slcsp", period) * tax_unit(
+        "selected_marketplace_plan_benchmark_ratio", year
+    )
+    return where(
+        category == category.possible_values.BRONZE,
+        tax_unit("lcbp", period),
+        silver_premium,
+    )
+
+
 class monthly_selected_marketplace_plan_premium_proxy(Variable):
     value_type = float
     default_value = MISSING_PLAN_PREMIUM
@@ -20,25 +34,17 @@ class monthly_selected_marketplace_plan_premium_proxy(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        return modeled_selected_plan_premium(tax_unit, period)
-
-
-def modeled_selected_plan_premium(tax_unit, period):
-    year = period.this_year
-    takes_up_aca_if_eligible = tax_unit("takes_up_aca_if_eligible", year)
-    person = tax_unit.members
-    pays_marketplace_premium = tax_unit.any(person("pays_aca_premium", year))
-    category = tax_unit("selected_marketplace_plan_category", year)
-    silver_premium = tax_unit("slcsp", period) * tax_unit(
-        "selected_marketplace_plan_benchmark_ratio", year
-    )
-    selected_plan_premium = where(
-        category == category.possible_values.BRONZE,
-        tax_unit("lcbp", period),
-        silver_premium,
-    )
-    return where(
-        takes_up_aca_if_eligible & pays_marketplace_premium,
-        selected_plan_premium,
-        0,
-    )
+        year = period.this_year
+        person = tax_unit.members
+        pays_marketplace_premium = tax_unit.any(person("pays_aca_premium", year))
+        if not pays_marketplace_premium.any():
+            return np.zeros(tax_unit.count, dtype=float)
+        enrolls = tax_unit("enrolls_in_aca_marketplace", year)
+        selected_plan_premium = unconditional_monthly_selected_marketplace_plan_premium(
+            tax_unit, period
+        )
+        return where(
+            enrolls & pays_marketplace_premium,
+            selected_plan_premium,
+            0,
+        )

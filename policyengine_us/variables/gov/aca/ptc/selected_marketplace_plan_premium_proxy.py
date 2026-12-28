@@ -13,7 +13,13 @@ class selected_marketplace_plan_premium_proxy(Variable):
     definition_period = YEAR
 
     def formula(tax_unit, period, parameters):
-        return sum(
-            max_(0, tax_unit("monthly_selected_marketplace_plan_premium_proxy", month))
-            for month in period.get_subperiods(MONTH)
+        return np.sum(
+            [
+                max_(
+                    0,
+                    tax_unit("monthly_selected_marketplace_plan_premium_proxy", month),
+                )
+                for month in period.get_subperiods(MONTH)
+            ],
+            axis=0,
         )

@@ -3,11 +3,9 @@
 # (age * 12) per 400-28-100-30 / the rate table:
 #   INFANT: birth through 17 months (< 18)
 #   TODDLER: 18 through 35 months (< 36)
-#   PRESCHOOL: 3 years and older (>= 36 months) and not in K-12 school
-#   SCHOOL_AGE: in K-12 school (default)
-# Preschool vs school age is distinguished by is_in_k12_school, not age alone
-# (RI / IN pattern), so a child age 6+ who is not flagged as in school maps to
-# preschool, and the school-age cases set is_in_k12_school.
+#   PRESCHOOL: 36 through 71 months (< 72)
+#   SCHOOL_AGE: 72 months and older
+# School enrollment does not change the group.
 
 - name: Case 1, age 0, infant.
   period: 2026-01
@@ -87,12 +85,12 @@
   output:
     nd_ccap_age_group: PRESCHOOL
 
-- name: Case 7, age 4, preschool (not in school).
+- name: Case 7, age 4, preschool.
   period: 2026-01
   input:
     people:
       person1:
-        age: 4.0  # is_in_k12_school imputes school only from age 5, so age 4 is preschool
+        age: 4.0
     households:
       household:
         members: [person1]
@@ -100,21 +98,31 @@
   output:
     nd_ccap_age_group: PRESCHOOL
 
-- name: Case 7b, age 6 explicitly not in school, preschool.
+- name: Case 7b, school enrollment does not change the group at ages 5 and 6.
   period: 2026-01
   input:
     people:
-      person1:
+      five_in_school:
+        age: 5.0
+        is_in_k12_school: true
+      five_not_in_school:
+        age: 5.0
+        is_in_k12_school: false
+      six_in_school:
         age: 6.0
-        is_in_k12_school: false  # override the age-5+ school imputation
+        is_in_k12_school: true
+      six_not_in_school:
+        age: 6.0
+        is_in_k12_school: false
     households:
       household:
-        members: [person1]
+        members:
+          [five_in_school, five_not_in_school, six_in_school, six_not_in_school]
         state_code: ND
   output:
-    # Preschool runs from 3 years until the child is in K-12 school, so a
-    # 6-year-old not yet in school is classified preschool by the rate table.
-    nd_ccap_age_group: PRESCHOOL
+    # The rate table lists Preschool as 3-5 years and the next group as 6 up
+    # to 13.
+    nd_ccap_age_group: [PRESCHOOL, PRESCHOOL, SCHOOL_AGE, SCHOOL_AGE]
 
 - name: Case 8, age 7 in K-12 school, school age.
   period: 2026-01

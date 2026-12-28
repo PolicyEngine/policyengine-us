@@ -14,7 +14,7 @@ class md_ccs_age_group(Variable):
     definition_period = MONTH
     defined_for = StateCode.MD
     label = "Maryland CCS child age group for rate purposes"
-    reference = "https://earlychildhood.marylandpublicschools.org/families/child-care-scholarship-program/child-care-scholarship-rates"
+    reference = "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.02"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.md.msde.ccs.payment
