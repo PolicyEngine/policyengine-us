@@ -666,3 +666,86 @@
   output:
     il_bap_eligible: [false, false]
     il_cta_benefit: [480, 0]
+
+- name: Entered AGI already holds the taxed part of Social Security
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, employment_income: 21_000, social_security: 12_000, adjusted_gross_income_person: 22_000}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    # 26 USC 86: half of $21,000 + $6,000 - $25,000 is taxed, so the AGI is $22,000.
+    # Income is $22,000 + $11,000 untaxed = $33,000, below $33,562.
+    il_bap_eligible: [false, true]
+    il_cta_benefit: [0, 900]
+
+- name: Entered AGI and Social Security without wages
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, social_security: 12_000, adjusted_gross_income_person: 22_000}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    il_bap_eligible: [false, true]
+    il_cta_benefit: [0, 900]
+
+- name: Entered AGI and untaxed Social Security one cent below the limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, social_security: 12_000, adjusted_gross_income_person: 22_842.97}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    # $1,280.99 of the $22,842.97 is taxed Social Security: $33,561.98 in all.
+    il_bap_eligible: [false, true]
+    il_cta_benefit: [0, 900]
+
+- name: Entered AGI and untaxed Social Security at the limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, social_security: 12_000, adjusted_gross_income_person: 22_843}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    # $1,281 of the $22,843 is taxed Social Security: $33,562 in all.
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [0, 480]
+
+- name: Entered AGI with 85 percent of Social Security taxed, one cent below the limit for three
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, social_security: 20_000, adjusted_gross_income_person: 49_774.98}
+      first: {age: 9, is_il_bap_qualified_additional_resident: true}
+      second: {age: 7, is_il_bap_qualified_additional_resident: true}
+    households:
+      home: {members: [parent, adult, first, second], state_code: IL}
+  output:
+    # $35,499.99 of other income. Taxed: 85% x ($45,499.99 - $34,000) + $4,500 = $14,274.99.
+    # $49,774.98 + $5,725.01 = $55,499.99, below $55,500.
+    il_bap_eligible: [false, true, false, false]
+    il_cta_benefit: [0, 900, 0, 0]
+
+- name: Entered AGI with 85 percent of Social Security taxed, at the limit for three
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, social_security: 20_000, adjusted_gross_income_person: 49_775}
+      first: {age: 9, is_il_bap_qualified_additional_resident: true}
+      second: {age: 7, is_il_bap_qualified_additional_resident: true}
+    households:
+      home: {members: [parent, adult, first, second], state_code: IL}
+  output:
+    # $35,500 + $20,000 = $55,500.
+    il_bap_eligible: [false, false, false, false]
+    il_cta_benefit: [0, 480, 0, 0]

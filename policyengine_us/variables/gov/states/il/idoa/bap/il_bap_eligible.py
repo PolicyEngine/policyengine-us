@@ -1,6 +1,32 @@
 from policyengine_us.model_api import *
 
 
+def taxed_benefits_in_agi(person, period, parameters, benefits, agi):
+    """The Social Security that a dependent's own federal AGI already holds.
+
+    26 USC 86 figures it from the income without it. This solves the same
+    rule for the taxed part when only the AGI is known.
+    """
+    p = parameters(period).gov.irs.social_security.taxability
+    alone = ~person("dependent_lives_with_spouse", period)
+    base = p.threshold.base.main["SINGLE"] * alone
+    adjusted_base = p.threshold.adjusted_base.main["SINGLE"] * alone
+    combined = (
+        agi
+        + person("tax_exempt_interest_income", period)
+        + p.combined_income_ss_fraction * benefits
+    )
+    first, second = p.rate.base, p.rate.additional
+    half = first.benefit_cap * benefits
+    lower = min_(half, first.excess * max_(combined - base, 0) / (1 + first.excess))
+    bracket = min_(half, second.bracket * (adjusted_base - base))
+    upper = min_(
+        second.benefit_cap * benefits,
+        (second.excess * (combined - adjusted_base) + bracket) / (1 + second.excess),
+    )
+    return max_(lower, upper)
+
+
 class il_bap_eligible(Variable):
     value_type = bool
     entity = Person
@@ -48,9 +74,17 @@ class il_bap_eligible(Variable):
         reported_agi = (agi != 0) & has_input_for_period(
             person.simulation, "adjusted_gross_income_person", period
         )
+        # taxable_social_security is zero for a dependent, but their own AGI
+        # holds the taxed part of the benefits. Don't add that part again.
+        benefits = max_(person("social_security", period).astype(np.float64), 0)
+        counted_twice = where(
+            dependent & reported_agi & (person("taxable_social_security", period) == 0),
+            taxed_benefits_in_agi(person, period, parameters, benefits, agi),
+            0,
+        )
         # Restore excluded interest for claimant and spouse (25/3.07(A)).
         own_income = where(
-            dependent & ~reported_agi, dependent_income, income
+            dependent & ~reported_agi, dependent_income, income - counted_twice
         ) + person("tax_exempt_interest_income", period)
         # Round each person's amount before adding across the household.
         cents = round_(own_income * 100).astype(np.int64)
