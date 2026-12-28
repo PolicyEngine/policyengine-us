@@ -15,14 +15,17 @@ def excess_shelter_expense_deduction(
     subtracted_income = round_snap_amount(
         p.income_share_disregard * net_income_pre_shelter, rounding.half_of_income
     )
-    expense_share = spm_unit("snap_expense_counted_share", period)
     # Standard utility allowances are not expenses paid by or billed
     # to an ineligible member, so only actual housing and utility
-    # costs are prorated (7 CFR 273.11(c)(2)(iii)).
+    # costs are prorated (7 CFR 273.11(c)(2)(iii)). Rent counts by who pays
+    # it. The utility bills name no payer.
     utility_allowance = spm_unit("snap_utility_allowance", period)
+    utility_bills = spm_unit("snap_actual_utility_expense", period) * spm_unit(
+        "snap_expense_counted_share", period
+    )
     housing_cost = (
-        expense_share
-        * add(spm_unit, period, ["housing_cost", "snap_actual_utility_expense"])
+        spm_unit("snap_counted_housing_cost", period)
+        + utility_bills
         + utility_allowance
     )
     shelter_costs = round_snap_amount(housing_cost, rounding.shelter_costs)

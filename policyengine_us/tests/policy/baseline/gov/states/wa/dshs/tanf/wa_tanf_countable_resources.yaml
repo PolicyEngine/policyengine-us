@@ -26,3 +26,99 @@
     household_vehicles_value: 12_000
   output:
     wa_tanf_countable_resources: 1_000
+
+- name: Washington leaves out the savings of somebody on SSI.
+  period: 2026
+  input:
+    people:
+      parent_on_ssi: {age: 40, receives_ssi: {2026-01: true}, bank_account_assets: 1_900}
+      second_parent: {age: 38, bank_account_assets: 11_000}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent_on_ssi, second_parent, child]}
+    households:
+      home: {members: [parent_on_ssi, second_parent, child], state_code: WA}
+  output:
+    # WAC 388-470-0045(2)(l). Together they have $12,900, above the $12,000 limit.
+    wa_tanf_countable_resources: 11_000
+    wa_tanf_resources_eligible: true
+
+- name: Cash entered only for the whole family counts in full next to somebody on SSI.
+  period: 2026
+  input:
+    people:
+      parent_on_ssi: {age: 40, receives_ssi: {2026-01: true}}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent_on_ssi, child], spm_unit_cash_assets: 12_900}
+    households:
+      home: {members: [parent_on_ssi, child], state_code: WA}
+  output:
+    wa_tanf_countable_resources: 12_900
+    wa_tanf_resources_eligible: false
+
+- name: Savings of a parent count until the month in which SSI starts
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        age: {2026: 40}
+        immigration_status: {2026: CITIZEN}
+        is_disabled: {2026: true}
+        bank_account_assets: {2026: 1_900}
+        receives_ssi: {2026-10: false, 2026-11: false, 2026-12: true}
+        ssi: {2026-10: 0, 2026-11: 0, 2026-12: 994}
+      second_parent: &second_parent
+        age: {2026: 38}
+        immigration_status: {2026: CITIZEN}
+        bank_account_assets: {2026: 11_000}
+      child: &child
+        age: {2026: 7}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+    spm_units: &families
+      family: {members: [parent, second_parent, child]}
+    households: &homes
+      home: {members: [parent, second_parent, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-470-0045(2)(l). Without SSI, $1,900 + $11,000 = $12,900 is above
+    # the $12,000 limit. In December the $1,900 doesn't count.
+    wa_tanf_countable_resources: {2026-10: 12_900, 2026-11: 12_900, 2026-12: 11_000}
+    wa_tanf_resources_eligible: {2026-10: false, 2026-11: false, 2026-12: true}
+    # In December the grant is the standard for the other two people.
+    wa_tanf: {2026-10: 0, 2026-11: 0, 2026-12: 570}
+
+- name: Savings of a parent count again after the month in which SSI ends
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *parent
+        receives_ssi: {2026-05: true, 2026-06: true, 2026-07: false}
+        ssi: {2026-05: 994, 2026-06: 994, 2026-07: 0}
+      second_parent: *second_parent
+      child: *child
+    spm_units: *families
+    households: *homes
+  output:
+    # $11,000 is below the $12,000 limit through June, and $12,900 is above it
+    # from July on.
+    wa_tanf_countable_resources: {2026-05: 11_000, 2026-06: 11_000, 2026-07: 12_900}
+    wa_tanf: {2026-05: 570, 2026-06: 570, 2026-07: 0}
+
+- name: Savings of a parent on SSI all year never count
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *parent, receives_ssi: {2026: true}, ssi: {2026: 11_928}}
+      second_parent: *second_parent
+      child: *child
+    spm_units: *families
+    households: *homes
+  output:
+    # $11,000 is below the $12,000 limit, and the grant is the standard for two.
+    wa_tanf_countable_resources: {2026-01: 11_000, 2026-06: 11_000, 2026-12: 11_000}
+    wa_tanf: {2026-01: 570, 2026-06: 570, 2026-12: 570}
