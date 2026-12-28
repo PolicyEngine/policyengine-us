@@ -32,7 +32,9 @@ class ca_la_infant_supplement_eligible_person(Variable):
         kin_gap = (placement == types.KIN_GAP) | (
             placement == types.KIN_GAP_WHOLE_FAMILY_FOSTER_HOME
         )
-        under_limit = person("age_in_month", period) < ca.foster_care.age_threshold
-        eligible = foster_eligible | (under_limit & kin_gap)
+        eligible = foster_eligible
+        if kin_gap.any():
+            under_limit = person("age_in_month", period) < ca.foster_care.age_threshold
+            eligible = eligible | (under_limit & kin_gap)
         unborn = unborn_children(person, period, parameters)
         return eligible & (born_child_count(person, period, unborn) > 0)
