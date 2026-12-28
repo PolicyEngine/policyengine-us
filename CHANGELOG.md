@@ -1,3 +1,18 @@
+## [2.287.2] - 2026-12-28
+
+### Fixed
+
+- Use Alaska’s published child care assistance income limits and copay bands, including the higher income limits and lower copays effective December 1, 2026. Use the certification date when supplied and round scheduled copays to whole dollars. During the twelve months from that date, if the income at certification is known, a rise in income leaves the copay as it was, also after a fall that lasted more than three months. From December 2026 a rise ends eligibility only above the new limit.
+  Families above the applicable published limit lose the subsidy, except where a missing date keeps the earlier calculation. Without a certification date, families within 85% of the HHS median keep it for the first eleven months of a new schedule. Errors in different months can offset each other, so the annual subsidy can move further from the correct amount, by $5.50 in a 2026 December renewal example and $36 in a 2027 July renewal example.
+- Allow people in California and Oregon who lose state-funded Medicaid under the federal work requirement to qualify for emergency Medicaid when they have an emergency medical condition.
+- Rounded projected California income tax brackets, exemption credits, and credit phase-out thresholds using published inflation adjustments where available, clarified the credit descriptions, updated the Behavioral Health Services Tax name, and corrected the dollar unit on tax thresholds.
+- In Utah's child care assistance, a child in free care (an own charge entered as 0) no longer receives a brother's or sister's bill, up to $14,400 a year in 2026, and the child's hours no longer hide a covered brother or sister whose hours are left out. A family with a bill but no hours keeps its result when another family in the same simulation enters a charge.
+- Restore the FCC poverty ratio for years before 2015 where a missing parameter stopped the calculation and IRS gross income is entered. No other result changes.
+- - Count Washington TANF, State Family Assistance and Refugee Cash Assistance for the right people when an 18-year-old goes to school only part time (WAC 388-404-0005(1)(b)). Next to a younger child, the student and the student's income no longer count once `wa_tanf_attends_school_part_time` is entered. In November 2026 a parent, such a student and a child of 8 without income get $570 a month instead of $706, and if the student earns $1,500 they get $570 instead of $206. The wages still count for the gross earnings limit.
+- Add `monthly_wages_outside_work_study`, so that SNAP counts a Federal Work-Study participant's wages from another job in the months in which they are paid. A Kansas student with $12,000 of such wages, all paid from January to March, gets $2,706 instead of $1,473 in 2026. Without an entry, results stay as they were.
+- Pay each Maine unemployment claim in a couple at the maximum of its own filing day, up to $26 a week more or less in 2026, when only the other spouse's claim can have been filed before or after June 1. The input descriptions say how to enter the alternate base period, workers' compensation that counts toward the wage minimums, and a late employer's form.
+
+
 ## [2.287.1] - 2026-12-28
 
 ### Fixed
