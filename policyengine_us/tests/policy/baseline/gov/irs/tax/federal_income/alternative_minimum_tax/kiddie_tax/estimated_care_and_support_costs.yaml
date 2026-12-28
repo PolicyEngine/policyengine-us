@@ -1,0 +1,70 @@
+# The estimate is the poverty guideline for one person in the person's state
+# (gov.hhs.fpg.first_person) plus the person's own qualified_tuition_expenses.
+- name: The estimate is the contiguous-states guideline when there is no tuition
+  period: 2025
+  input:
+    state_code: TX
+  output:
+    # 15,650 + 0.
+    estimated_care_and_support_costs: 15_650
+
+- name: The estimate adds tuition
+  period: 2025
+  input:
+    state_code: TX
+    qualified_tuition_expenses: 4_000
+  output:
+    # 15,650 + 4,000 = 19,650.
+    estimated_care_and_support_costs: 19_650
+
+- name: Alaska uses its own guideline
+  period: 2025
+  input:
+    state_code: AK
+    qualified_tuition_expenses: 4_000
+  output:
+    # 19,550 + 4,000 = 23,550.
+    estimated_care_and_support_costs: 23_550
+
+- name: Hawaii uses its own guideline
+  period: 2025
+  input:
+    state_code: HI
+    qualified_tuition_expenses: 4_000
+  output:
+    # 17,990 + 4,000 = 21,990.
+    estimated_care_and_support_costs: 21_990
+
+- name: Puerto Rico has no guideline, so the contiguous-states amount stands in
+  period: 2025
+  input:
+    state_code: PR
+    qualified_tuition_expenses: 4_000
+  output:
+    # 15,650 + 4,000 = 19,650.
+    estimated_care_and_support_costs: 19_650
+
+- name: The guideline does not grow with the size of the household
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+      student:
+        age: 20
+        qualified_tuition_expenses: 4_000
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # Each person gets the one-person guideline and their own tuition.
+    estimated_care_and_support_costs: [15_650, 19_650]
+
+- name: Reported support does not change the estimate
+  period: 2025
+  input:
+    state_code: TX
+    care_and_support_costs: 30_000
+  output:
+    estimated_care_and_support_costs: 15_650

@@ -8,4 +8,4 @@ class prior_energy_efficient_window_credits(Variable):
     label = "Prior years energy efficient window credit"
     documentation = "Energy efficient window credits claimed in prior years"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/25C#b_2"
+    reference = "https://uscode.house.gov/us/usc/t26/s25C/"

@@ -333,3 +333,53 @@
         state_code: MN
   output:
     mn_k12_education_subtraction: 0
+
+- name: A K-12 dependent who fails the qualifying child age test gets no subtraction
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 50_000
+      adult_student:
+        age: 25
+        is_in_k12_school: true
+        is_tax_unit_dependent: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 2_000
+        mn_k12_education_subtraction_higher_cap_eligible: true
+    tax_units:
+      tax_unit:
+        members: [parent, adult_student]
+    households:
+      household:
+        members: [parent, adult_student]
+        state_code: MN
+  output:
+    # Subd. 4(c) takes 290.0674 subd. 1a(d)'s IRC 32(c)(3) qualifying child: a
+    # student aged 25 is not under 24, so the subtraction is 0.
+    mn_k12_education_subtraction: 0
+
+- name: A disabled K-12 dependent qualifies for the subtraction at any age
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 50_000
+      adult_student:
+        age: 25
+        is_in_k12_school: true
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        mn_k12_education_subtraction_qualifying_expenses_person: 2_000
+        mn_k12_education_subtraction_higher_cap_eligible: true
+    tax_units:
+      tax_unit:
+        members: [parent, adult_student]
+    households:
+      household:
+        members: [parent, adult_student]
+        state_code: MN
+  output:
+    # IRC 152(c)(3)(B) treats the age test as met: min(2,000, 2,500) = 2,000.
+    mn_k12_education_subtraction: 2_000

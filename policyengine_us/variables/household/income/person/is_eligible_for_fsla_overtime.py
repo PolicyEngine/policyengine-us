@@ -6,8 +6,8 @@ class is_eligible_for_fsla_overtime(Variable):
     entity = Person
     label = "is eligible for overtime pay"
     reference = (
-        "https://www.law.cornell.edu/cfr/text/29/541.600",
-        "https://www.law.cornell.edu/uscode/text/29/213",
+        "https://www.ecfr.gov/current/title-29/section-541.600",
+        "https://uscode.house.gov/us/usc/t29/s213/",
     )
     definition_period = YEAR
 

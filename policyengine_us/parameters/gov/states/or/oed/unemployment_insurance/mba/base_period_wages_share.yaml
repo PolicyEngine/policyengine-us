@@ -1,0 +1,11 @@
+description: Oregon limits the maximum benefit amount to this share of base-period wages under the Unemployment Insurance program.
+
+values:
+  1970-01-01: 0.3333333333333333
+
+metadata:
+  unit:  /1
+  label: Oregon UI maximum benefit base-period wage share
+  reference:
+    - title: ORS 657.150(5)
+      href: https://www.oregonlegislature.gov/bills_laws/ors/ors657.html

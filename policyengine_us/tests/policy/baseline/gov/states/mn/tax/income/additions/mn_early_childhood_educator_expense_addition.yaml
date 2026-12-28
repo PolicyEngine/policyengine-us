@@ -1,0 +1,93 @@
+# 2026 Schedule M1NC line 1 and its instructions (PDF p. 3): add back the
+# federal educator expense deduction claimed as an early childhood educator,
+# or the portion of it attributable to early childhood expenses. M1NC line 41
+# goes to Schedule M1M line 11. The federal cap is 350 per educator in 2026.
+# https://www.revenue.state.mn.us/sites/default/files/2026-12/m1nc-26_1.pdf#page=3
+
+- name: An early childhood educator adds back the whole federal deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        educator_expense: 400
+        early_childhood_educator_expense: 400
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # min(400, 350) = 350, all of it early childhood.
+    educator_expense_ald: 350
+    mn_early_childhood_educator_expense_addition: 350
+    mn_additions: 350
+
+- name: A filer with both kinds of expenses adds back the early childhood share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        educator_expense: 600
+        early_childhood_educator_expense: 200
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+        educator_expense: 300
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # Head: min(600, 350) = 350 x 200 / 600 = 116.67. Spouse: K-12 only, 0.
+    educator_expense_ald: 650
+    mn_early_childhood_educator_expense_addition: 116.67
+
+- name: A kindergarten through grade 12 educator adds nothing back
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        educator_expense: 400
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_early_childhood_educator_expense_addition: 0
+
+- name: The addition does not apply before 2026
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        educator_expense: 300
+        early_childhood_educator_expense: 300
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_early_childhood_educator_expense_addition: 0

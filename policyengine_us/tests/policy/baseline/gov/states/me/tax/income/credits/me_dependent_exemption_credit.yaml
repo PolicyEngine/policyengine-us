@@ -334,8 +334,9 @@
   # below zero. Maine AGI $50,000 is below the $200,000 HOH phaseout threshold.
   # Each of the first three children has independently known federal maximum
   # $2,000 and satisfies the qualifying/claim conditions, including a lawful
-  # federal section 24 claim. The fourth has known maximum zero and no such
-  # qualifying claim. These facts do not derive any federal award or eligibility.
+  # federal section 24 claim. The fourth has no taxpayer identification number,
+  # so IRC 24(e) allows no such claim, and its known maximum is zero. These facts
+  # do not derive any federal award.
   # Known pre-credit Maine liabilities isolate the unchanged nonrefundable cap;
   # other nonrefundable child-care credit is known zero. No tested raw credit,
   # aggregate credit or resulting tax is supplied as an input.
@@ -390,6 +391,8 @@
         is_tax_unit_head: false
         is_tax_unit_spouse: false
         is_tax_unit_dependent: true
+        ssn_card_type: NONE
+        has_tin: false
         ctc_individual_maximum: 0
     tax_units:
       tax_unit1:
@@ -433,3 +436,40 @@
     me_dependent_exemption_credit: [300, 300, 300, 0]
     me_non_refundable_credits: [300, 100, 0, 0]
     me_income_tax_before_refundable_credits: [700, 0, 0, 1_000]
+
+- name: 2026 dependents aged 16, 17 and 20 keep the credit when the federal amounts are zero
+  period: 2026
+  absolute_error_margin: 0.01
+  # 36 MRSA 5219-SS counts the dependents for whom the filer qualifies under
+  # section 24 of the Code as of December 31, 2025 (36 MRSA 111(1-A)), so a later
+  # cut in the federal amounts does not reach Maine's credit.
+  input:
+    # The federal child, refundable and other dependent amounts, all repealed.
+    gov.irs.credits.ctc.amount.base[0].amount: 0
+    gov.irs.credits.ctc.refundable.individual_max: 0
+    gov.irs.credits.ctc.amount.adult_dependent: 0
+    people:
+      head:
+        age: 45
+        employment_income: 32_000
+      dependent1:
+        age: 16
+        is_tax_unit_dependent: true
+      dependent2:
+        age: 17
+        is_tax_unit_dependent: true
+      dependent3:
+        age: 20
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, dependent1, dependent2, dependent3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, dependent1, dependent2, dependent3]
+        state_code: ME
+  output:
+    ctc_individual_maximum: [0, 0, 0, 0]
+    # $310 for each of three dependents aged 6 or older.
+    me_dependent_exemption_credit: 930
