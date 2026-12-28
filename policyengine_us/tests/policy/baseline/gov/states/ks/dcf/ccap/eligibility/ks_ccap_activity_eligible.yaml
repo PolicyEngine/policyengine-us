@@ -423,3 +423,266 @@
   output:
     # Approval waives the wage floor, but 19 hours is below 20.
     ks_ccap_activity_eligible: false
+
+# KEESM 4410 and 4420 designate the adult caring for the student and baby.
+- name: Case 20, a teen at school reports a child count.
+  period: 2026-05
+  input: &three_generations
+    people:
+      head: &worker
+        age: {2026: 45}
+        employment_income_before_lsr: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      relative: &student
+        age: {2026: 16}
+        is_full_time_student: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+      baby: &baby
+        <<: *child
+        immigration_status: {2026: CITIZEN}
+        ks_ccap_provider_type: {2026-05: CENTER}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9_000}
+    tax_units: {unit: &three {members: [head, relative, baby]}}
+    spm_units:
+      unit: &three_spm
+        <<: *three
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9_000}
+    households:
+      home: &finney
+        <<: *three
+        state_code: {2026: KS}
+        county: {2026: FINNEY_COUNTY_KS}
+  output: &full_benefit
+    ks_ccap_activity_eligible: true
+    ks_ccap: 750
+
+- name: Case 21, the baby names the teen at school as parent.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *worker
+      relative: &linked_student
+        age: {2026: 16}
+        is_full_time_student: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+      baby: &linked_baby {<<: *baby, parent_1_id: {2026: 2}}
+  output: *full_benefit
+
+- name: Case 22, the retired dependent is the head's mother.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: {<<: *worker, person_id: {2026: 1}, parent_1_id: {2026: 2}}
+      relative:
+        age: {2026: 75}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+      baby: {<<: *baby, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+  output: *full_benefit
+
+- name: Case 23, the retired dependent reports only a child count.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people: &retired_family
+      head: *worker
+      relative:
+        age: {2026: 75}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 24, the baby names an adult dependent earning $6 per hour.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: &grandparent {<<: *worker, age: {2026: 52}}
+      relative: &adult_parent
+        <<: *linked_student
+        age: {2026: 20}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income_before_lsr: {2026: 6_240}
+      baby: *linked_baby
+  output:
+    ks_ccap_activity_eligible: false
+
+- name: Case 25, the linked adult dependent earns exactly $7.25 per hour.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *grandparent
+      relative: {<<: *adult_parent, employment_income_before_lsr: {2026: 7_540}}
+      baby: *linked_baby
+  output:
+    ks_ccap_activity_eligible: true
+
+- name: Case 26, a 17-year-old head acts on their own behalf.
+  period: 2026-05
+  input: &finney_pair
+    people:
+      head:
+        age: {2026: 17}
+        is_tax_unit_head: {2026: true}
+        employment_income_before_lsr: {2026: 12_480}
+        weekly_hours_worked_before_lsr: {2026: 24}
+      baby: *baby
+    tax_units: {unit: {members: [head, baby]}}
+    spm_units: {unit: {<<: *three_spm, members: [head, baby]}}
+    households: {home: {<<: *finney, members: [head, baby]}}
+  output: *full_benefit
+
+- name: Case 27, missing weeks imply $12,000 over 2,080 hours.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: &seasonal
+        <<: *worker
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 12_000}
+      baby: *baby
+  output: &no_benefit
+    ks_ccap_activity_eligible: false
+    ks_ccap: 0
+
+- name: Case 28, reporting 30 weeks gives $10 per hour.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *seasonal, weeks_worked: {2026: 30}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 29, the May family share reduces the $750 bill by $60.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people: {head: *worker, baby: *baby}
+  output:
+    ks_ccap: 690
+
+- name: Case 30, entering the defaults leaves the family share unchanged.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head:
+        <<: [*worker, &defaults {
+          ks_ccap_self_employment_gross_income: {2026: -1},
+          ks_ccap_self_employment_expenses: {2026: 0},
+          weeks_worked: {2026: 0},
+          own_children_in_household: {2026: 0},
+          parent_1_id: {2026: 0},
+          parent_2_id: {2026: 0}}]
+      baby: {<<: [*baby, *defaults]}
+  output:
+    ks_ccap: 690
+
+- name: Case 31, each spouse clears $15,080 with different business inputs.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head:
+        age: {2026: 35}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        ks_ccap_self_employment_gross_income: {2026: 30_000}
+        self_employment_income_before_lsr: {2026: 22_500}
+      relative:
+        age: {2026: 34}
+        is_tax_unit_spouse: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        self_employment_income_before_lsr: {2026: 16_000}
+      baby: *baby
+  output:
+    ks_ccap_activity_eligible: true
+
+- name: Case 32, the retired mother and Case 17 are assessed separately.
+  period: 2026-05
+  input:
+    people:
+      <<: *retired_family
+      grandparent: *grandparent
+      parent:
+        <<: *student
+        age: {2026: 20}
+        employment_income_before_lsr: {2026: 6_240}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      child: *baby
+    tax_units:
+      first: *three
+      second: &other {members: [grandparent, parent, child]}
+    spm_units:
+      first: *three_spm
+      second: {<<: *three_spm, members: [grandparent, parent, child]}
+    households:
+      first: *finney
+      second: {<<: *finney, members: [grandparent, parent, child]}
+  output:
+    ks_ccap_activity_eligible: [true, false]
+
+- name: Case 33, $7,539.99 for 20 hours over 52 weeks.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *parent, weeks_worked: {2026: 52}, employment_income_before_lsr: {2026: 7_539.99}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 34, $7,540.00 for 20 hours over 52 weeks.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *parent, weeks_worked: {2026: 52}, employment_income_before_lsr: {2026: 7_540.00}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 35, $7,540.01 for 20 hours over 52 weeks.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *parent, weeks_worked: {2026: 52}, employment_income_before_lsr: {2026: 7_540.01}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 36, a qualifying job and a losing business share one hours entry.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: &mixed
+        <<: *worker
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 10_400}
+        self_employment_income_before_lsr: {2026: -1_000}
+      baby: *baby
+  output: *no_benefit  # $10,400 falls short of the combined $15,080 floor.
+
+- name: Case 37, reporting only the qualifying job gives $10 per hour.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, weekly_hours_worked_before_lsr: {2026: 20}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 38, a 30-hour job and a 10-hour losing business both fall short.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people: {head: *mixed, baby: *baby}
+  output: *no_benefit  # $10,400 / (30 x 52) is below $7.25 even for the job alone.
