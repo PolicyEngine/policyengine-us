@@ -2,6 +2,15 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
+def chart_guideline(spm_unit, period, parameters):
+    """The monthly guideline of the year that DESE's chart uses, unrounded."""
+    p = parameters(period).gov.states.mo.dese.ccs.income
+    size = spm_unit("spm_unit_size", period.this_year)
+    state_group = spm_unit.household("state_group_str", period.this_year)
+    annual_fpg = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)
+    return annual_fpg / MONTHS_IN_YEAR
+
+
 class mo_ccs_fpg(Variable):
     value_type = float
     entity = SPMUnit
@@ -16,18 +25,14 @@ class mo_ccs_fpg(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mo.dese.ccs.income
-        size = spm_unit("spm_unit_size", period.this_year)
-        state_group = spm_unit.household("state_group_str", period.this_year)
-        annual_fpg = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)
-        return annual_fpg / MONTHS_IN_YEAR
+        return chart_guideline(spm_unit, period, parameters)
 
     def formula_2023_10_01(spm_unit, period, parameters):
         # The October 2023 chart rounds the monthly guideline before applying
         # each percentage. For two, $19,720 / 12 becomes $1,643.
-        monthly_fpg = mo_ccs_fpg.formula(spm_unit, period, parameters)
+        monthly_fpg = chart_guideline(spm_unit, period, parameters)
         return np.floor(monthly_fpg + 0.5)
 
     def formula_2025_11_01(spm_unit, period, parameters):
         # From November 2025 only the resulting dollar limits are rounded.
-        return mo_ccs_fpg.formula(spm_unit, period, parameters)
+        return chart_guideline(spm_unit, period, parameters)
