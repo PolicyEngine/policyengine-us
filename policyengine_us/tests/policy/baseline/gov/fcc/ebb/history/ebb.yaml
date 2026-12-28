@@ -456,10 +456,11 @@
     ebb: 60.02
     acp: 300
 
-# $12,500 - $6,500 = $6,000 in wages. $6,500 - $5,000 = $1,500 in taxable care benefits.
-# ($33,500 + $6,000 + $1,500) / $20,000 = 205%, above ACP's 200% limit.
-# EBB pays 2 × ($360 / 12) = $60 because ACP would pay $0.
-- name: A dependent's taxable employer care excess crosses the ACP income limit
+# $12,500 - $6,500 = $6,000 in wages. The care benefits are all taxable, because a
+# dependent has no qualifying person of their own. fcc_gross_income_person leaves
+# them out: ($33,500 + $6,000) / $20,000 = 197.5%, under ACP's 200% limit. With
+# them it would be 230%, ACP would pay $0 and EBB 2 × ($360 / 12) = $60.
+- name: A dependent's taxable employer care benefits stay out of the FCC ratio
   period: 2022
   absolute_error_margin: 0.00001
   input:
@@ -493,11 +494,11 @@
     households:
       home: {members: [parent, student], state_code: TX}
   output:
-    taxable_dependent_care_benefits: [0, 1500]
-    fcc_fpg_ratio: 2.05
-    is_acp_eligible: false
-    ebb: 60
-    acp: 0
+    taxable_dependent_care_benefits: [0, 6500]
+    fcc_fpg_ratio: 1.975
+    is_acp_eligible: true
+    ebb: 0
+    acp: 360
 
 # At $100/month, EBB pays 2 × $50 and ACP pays 10 × $30.
 # At $30/month, both discounts are $30, so ACP pays all 12 months.
