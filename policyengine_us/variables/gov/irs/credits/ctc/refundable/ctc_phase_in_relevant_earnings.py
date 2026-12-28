@@ -11,6 +11,7 @@ class ctc_phase_in_relevant_earnings(Variable):
         "https://uscode.house.gov/us/usc/t26/s24/#d",
         "https://uscode.house.gov/us/usc/t26/s32/#c-2",
         "https://uscode.house.gov/us/usc/t26/s164/#f",
+        "https://uscode.house.gov/us/usc/t26/s933/",
     )
 
     def formula(tax_unit, period, parameters):
@@ -23,5 +24,12 @@ class ctc_phase_in_relevant_earnings(Variable):
         # Schedule 8812 line 18a takes it from the 8812 Earned Income
         # Worksheet, whose Medicaid waiver election is separate from the EITC's.
         earnings = tax_unit("actc_earned_income", period)
+        # Section 24(d)(1)(B)(i) counts only earnings included in taxable
+        # income. Without a positive section 933 amount, assume local pay.
+        in_pr = tax_unit("has_home_in_puerto_rico_for_federal_credits", period)
+        exempt = tax_unit("puerto_rico_income", period)
+        gross = add(tax_unit, period, ["irs_gross_income"])
+        taxable = where(exempt > 0, max_(0, gross - exempt), 0)
+        earnings = where(in_pr, min_(earnings, taxable), earnings)
         earnings_over_threshold = max_(0, earnings - ctc.refundable.phase_in.threshold)
         return earnings_over_threshold * ctc.refundable.phase_in.rate

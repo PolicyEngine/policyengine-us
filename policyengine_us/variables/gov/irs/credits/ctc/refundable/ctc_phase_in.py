@@ -7,7 +7,10 @@ class ctc_phase_in(Variable):
     label = "CTC phase-in"
     unit = USD
     definition_period = YEAR
-    reference = "https://uscode.house.gov/us/usc/t26/s24/#d"
+    reference = (
+        "https://uscode.house.gov/us/usc/t26/s24/#d",
+        "https://uscode.house.gov/us/usc/t26/s24/#k-2-B-ii",
+    )
 
     def formula(tax_unit, period, parameters):
         ctc = parameters(period).gov.irs.credits.ctc
@@ -22,9 +25,14 @@ class ctc_phase_in(Variable):
         eitc = tax_unit("eitc", period)
         social_security_excess = max_(0, social_security_tax - eitc)
         qualifying_children = tax_unit("ctc_qualifying_children", period)
+        pr = parameters(period).gov.territories.pr.tax.income.credits.refundable_ctc
+        min_children = where(
+            tax_unit("has_home_in_puerto_rico_for_federal_credits", period),
+            pr.min_children,
+            ctc.refundable.phase_in.min_children_for_ss_taxes_minus_eitc,
+        )
         return where(
-            qualifying_children
-            < ctc.refundable.phase_in.min_children_for_ss_taxes_minus_eitc,
+            qualifying_children < min_children,
             relevant_earnings,
             max_(relevant_earnings, social_security_excess),
         )

@@ -32,6 +32,7 @@ class eitc_eligible(Variable):
             & investment_income_eligible
             & filers_has_ssn
             & ~claims_section_911
+            & ~tax_unit("has_home_in_puerto_rico_for_federal_credits", period)
             & tax_unit("eitc_marital_eligible", period)
         )
         # Former section 32(c)(1)(F), through 2020: "No credit shall be
