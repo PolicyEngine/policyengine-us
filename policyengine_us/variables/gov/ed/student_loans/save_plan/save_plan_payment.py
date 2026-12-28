@@ -28,7 +28,7 @@ class save_plan_payment(Variable):
         "assumes the borrower is "
         "enrolled in the plan and in active repayment, not in deferment, "
         "forbearance or default. Courts have blocked the SAVE plan, so this is a "
-        "counterfactual: it is computed for any period and does not mean the "
+        "counterfactual: it is computed for periods with plan parameters and does not mean the "
         "plan is available. It is also computed for a borrower with a Direct "
         "Loan made on or after July 1, 2026, whom 685.209(c)(2) bars from the "
         "plan, so it does not use income_driven_repayment_eligible. The "
@@ -47,6 +47,13 @@ class save_plan_payment(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.ed.student_loans
+        balance = person("federal_student_loan_balance", period.this_year)
+        if not np.any(balance > 0):
+            return person.filled_array(0)
+        # The counterfactual includes REPAYE wherever the model supplies
+        # its poverty exemption, independent of the legacy loan cutoff.
+        if "fpg_exempt_rate" not in p.save_plan:
+            return person.filled_array(0)
         graduate_share = person("federal_student_loan_graduate_share", period.this_year)
         rates = p.save_plan.rate
         rate = (
@@ -69,5 +76,4 @@ class save_plan_payment(Variable):
         adjusted_payment = small_payment_adjustment(
             prorated_payment, p.income_driven_repayment.small_payment
         )
-        balance = person("federal_student_loan_balance", period.this_year)
         return min_(adjusted_payment, balance)

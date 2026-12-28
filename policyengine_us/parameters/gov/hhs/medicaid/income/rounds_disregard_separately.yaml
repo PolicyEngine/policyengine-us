@@ -11,8 +11,8 @@ metadata:
     - title: 42 CFR 435.603(d)(4), five percentage point MAGI income disregard
       href: https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)(4)
 
-# False keeps the shared test's single round-up of the limit and the disregard
-# together; it does not say that the state publishes its limit that way. A state
+# False keeps the limit and disregard together for the final round-up
+# and leaves any monthly guideline rounding unchanged. A state
 # may be true only while every limit the shared test applies there includes the
 # disregard, since the test takes the disregard back out of the limit.
 #
@@ -23,9 +23,8 @@ metadata:
 #   FL prints the disregard as its own whole-dollar column and rounds it up
 #     separately (Appendix A-7). The Florida schedule already applies that in
 #     2026 to infants, children and pregnancy.
-#   MS prints a whole-dollar limit and disregard (Appendix A-3). Its 2025 and
-#     2026 parent totals fit rounding to the nearest dollar, apart from size 10
-#     in 2025, and not a round-up. Parents already use that table.
+#   MS prints a whole-dollar limit and disregard (Appendix A-3). It rounds
+#     the monthly guideline up first and the parent disregard to the nearest dollar.
 #   NC prints the disregard in its own row (MA-3321), and TX prints it with
 #     cents (Texas Works Handbook C-131.4).
 AK:

@@ -139,3 +139,30 @@
   output:
     # Oregon AGI 23,000 + losses above 20,000 (22,000 - 20,000).
     or_ctc_qualifying_income: 25_000
+
+- name: A capital loss entered as a total counts in the losses added back
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 49_000
+        self_employment_income: -19_000
+        capital_gains: -10_000
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # Oregon AGI: 49,000 - 19,000 - 3,000 (IRC 1211(b)) = 27,000.
+    # Losses above 20,000: 19,000 + 3,000 - 20,000 = 2,000.
+    or_ctc_qualifying_income: 29_000
+    # The 2026 phase-out starts at 27,250: (29,000 - 27,250) / 5,000 = 35%.
+    # 1,050 x (1 - 35%) = 682.50.
+    or_ctc: 682.50

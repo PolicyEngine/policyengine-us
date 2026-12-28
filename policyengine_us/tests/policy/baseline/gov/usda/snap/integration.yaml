@@ -344,3 +344,34 @@
     meets_snap_categorical_eligibility: true
     is_snap_eligible: true
     snap: 15
+
+- name: Single adult without dependents in Texas with no income or hours is ineligible in March 2020 under the time limit.
+  period: 2020-03
+  input:
+    age:
+      2020: 30
+    is_disabled:
+      2020: false
+    state_code:
+      2020: TX
+  output:
+    # 7 U.S.C. 2015(o)(2): no exemption, no work and no waiver.
+    is_snap_eligible: false
+    snap: 0
+
+- name: The same adult receives the maximum allotment in April 2020, when section 2301 of Public Law 116-127 suspended the time limit.
+  period: 2020-04
+  input:
+    age:
+      2020: 30
+    is_disabled:
+      2020: false
+    state_code:
+      2020: TX
+  output:
+    # With no income, the allotment is the FY 2020 maximum for one person
+    # in the 48 states and DC, $194 (USDA FNS, SNAP Fiscal Year 2020
+    # Cost-of-Living Adjustments). In April 2020 emergency allotments only
+    # raised households to the maximum, so this one got none.
+    is_snap_eligible: true
+    snap: 194
