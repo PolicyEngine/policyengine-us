@@ -612,3 +612,99 @@
     # At 31 hours exclude the wages, 627 × 12 = 7,524. At 33 count
     # (750 - 150 - 200) × .64 = 256, so (627 - 256) × 12 = 4,452.
     hi_tanf: [7_524, 4_452]
+
+- name: Case 23, grandmother enters zero SSI.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 68, ssi: 0}
+      child: {age: 6}
+    households:
+      home: {members: [caregiver, child], state_code: HI}
+  output:
+    # No work reduction at age 68. floor(1,265 × .62) × 12 = 9,408.
+    hi_tanf: 9_408
+
+- name: Case 24, disabled parent enters zero SSI.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 36, is_disabled: true, meets_ssi_disability_criteria: true, ssi: 0}
+      child: {age: 6}
+    households:
+      home: {members: [caregiver, child], state_code: HI}
+  output:
+    # Disability exempts the parent from work. 784 × 12 = 9,408.
+    hi_tanf: 9_408
+
+- name: Case 25, only the first grandmother enters zero SSI.
+  period: 2026
+  input:
+    people:
+      grandmother_a: {age: 68, ssi: 0}
+      child_a: {age: 6}
+      grandmother_b: {age: 68}
+      child_b: {age: 6}
+    spm_units:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    families:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    tax_units:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    households:
+      a: {members: [grandmother_a, child_a], state_code: HI}
+      b: {members: [grandmother_b, child_b], state_code: HI}
+  output:
+    # Zero SSI leaves two members ($784/month), calculated SSI one ($582/month).
+    hi_tanf: [9_408, 6_984]
+
+- name: Case 26, only the second grandmother enters zero SSI.
+  period: 2026
+  input:
+    people:
+      grandmother_a: {age: 68}
+      child_a: {age: 6}
+      grandmother_b: {age: 68, ssi: 0}
+      child_b: {age: 6}
+    spm_units:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    families:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    tax_units:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    households:
+      a: {members: [grandmother_a, child_a], state_code: HI}
+      b: {members: [grandmother_b, child_b], state_code: HI}
+  output:
+    # Zero SSI leaves two members ($784/month), calculated SSI one ($582/month).
+    hi_tanf: [6_984, 9_408]
+
+- name: Case 27, grandmother enters zero SSI only in January.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 68, ssi: {2026-01: 0}}
+      child: {age: 6}
+    households:
+      home: {members: [caregiver, child], state_code: HI}
+  output:
+    # 784 for January plus 582 × 11 for the remaining months.
+    hi_tanf: 7_186
+
+- name: Case 28, reported SSI receipt counts even with a zero payment.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 68, ssi: 0, receives_ssi: true}
+      child: {age: 6}
+    households:
+      home: {members: [caregiver, child], state_code: HI}
+  output:
+    # Only the child counts. 582 × 12 = 6,984.
+    hi_tanf: 6_984
