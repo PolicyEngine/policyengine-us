@@ -45,9 +45,7 @@ class la_liheap_cooling_eligible(Variable):
         older = spm_unit.any(
             person("is_citizen_or_legal_immigrant", period) & (age >= p.elderly_age)
         )
-        younger_adult = spm_unit.any(
-            person("is_adult", period) & (age < p.elderly_age)
-        )
+        younger_adult = spm_unit.any(person("is_adult", period) & (age < p.elderly_age))
         bill = spm_unit("pre_subsidy_electricity_expense", period)
         allowance = spm_unit.household("hud_utility_allowance", period)
         passes_allowance_test = where(older, ~younger_adult, allowance < bill)
