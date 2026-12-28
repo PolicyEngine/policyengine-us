@@ -873,3 +873,21 @@
   output:
     # The parent works 40 >= 20 hours. $205 x 52.
     mn_child_care_subsidies: 10660
+
+- name: Enrollment ends in June without an activity end date.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000}
+      infant: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, childcare_attending_days_per_month: 13}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+        mn_ccap_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 6 enrolled months x 13 days x $45. No work hours after enrollment.
+    mn_child_care_subsidies: 3510
