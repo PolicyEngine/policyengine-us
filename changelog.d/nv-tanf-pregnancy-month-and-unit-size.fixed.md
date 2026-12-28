@@ -1,1 +1,1 @@
-Start Nevada TANF cash assistance based on pregnancy alone in the sixth month when the month is reported. Exclude people who fail the citizenship or immigration test when sizing the need and payment standards.
+Start Nevada TANF cash assistance based on pregnancy alone in the sixth month when the month is reported. Exclude people whose immigration status fails the citizenship or immigration test when sizing the need and payment standards.
