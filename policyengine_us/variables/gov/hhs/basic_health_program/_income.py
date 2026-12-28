@@ -81,6 +81,19 @@ def capital_loss_deduction(tax_unit, period, parameters, gains, side):
     return against_gains + beyond_gains
 
 
+def dependents_claimed_elsewhere(person, period):
+    """Listed dependents counted in a different known tax family."""
+    return (
+        person("is_tax_unit_dependent", period)
+        & person("is_aca_tax_family_member", period)
+        & person("medicaid_has_known_claiming_tax_unit", period)
+        & (
+            person("medicaid_claiming_tax_unit_id", period)
+            != person.tax_unit("tax_unit_id", period)
+        )
+    )
+
+
 def tax_family_income(tax_unit, period, parameters, side):
     """aca_magi, the income of 26 CFR 1.36B-1(e)(1), added again in cents.
 
@@ -134,8 +147,10 @@ def tax_family_income(tax_unit, period, parameters, side):
         )
         total = total - cents(amount, -side)
     # A dependent's income counts if they must file a return.
+    elsewhere = dependents_claimed_elsewhere(person, period)
     files = (
         ~filer
+        & ~elsewhere
         & person("is_aca_tax_family_member", period)
         & person("medicaid_person_is_required_to_file", period)
     )
@@ -145,6 +160,8 @@ def tax_family_income(tax_unit, period, parameters, side):
     signed = tax_unit.sum((filer | files) * person("medicaid_magi_person", period))
     stored = tax_unit("aca_magi", period)
     stored = where(stored > 0, stored, min_(signed, 0))
+    # aca_magi still includes dependents claimed on other returns.
+    stored = where(tax_unit.any(elsewhere), signed, stored)
     matches = np.abs(total - stored) < STORED_ERROR
     return where(matches, total, side * UNSETTLED)
 
@@ -166,9 +183,13 @@ def with_claims(person, period, own, brought):
     )
 
 
-def tax_family_size(person, period):
+def tax_family_size(person, period, *, own_rules=False):
     """The people of 26 CFR 1.36B-1(d), without expected children."""
     own = person.tax_unit("aca_tax_family_size", period)
+    if not own_rules:
+        tax_unit = person.tax_unit.reference_entity
+        elsewhere = dependents_claimed_elsewhere(person, period)
+        own = own - tax_unit.project(tax_unit.sum(elsewhere))
     return with_claims(person, period, own, np.ones(person.count))
 
 
@@ -201,7 +222,9 @@ def exceeds_own_floor(person, period, parameters, floor):
         & person.tax_unit("medicaid_expects_to_file", period)
     )
     members = medicaid_household_members(person, period)
-    in_bigger_family = claimed & (members < tax_family_size(person, period))
+    in_bigger_family = claimed & (
+        members < tax_family_size(person, period, own_rules=True)
+    )
     return above | (at_floor & (last_year < this_year) & ~in_bigger_family)
 
 
