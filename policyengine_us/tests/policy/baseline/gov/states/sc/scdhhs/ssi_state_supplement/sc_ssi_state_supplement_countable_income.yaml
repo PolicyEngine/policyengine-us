@@ -220,3 +220,21 @@
       2026-01: 0
       2026-06: 957.50
     sc_ssi_state_supplement: 9_720
+
+- name: A single resident's entered income overrides a default false presence flag
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi_countable_income: 2_400
+        sc_ssi_annual_income_supplied: false
+        ssi: 11_928
+    households:
+      home:
+        members: [resident]
+        state_code: SC
+  output:
+    # $21,648 - $11,928 - $2,400 = $7,320.
+    sc_ssi_state_supplement: [7_320]

@@ -15,7 +15,7 @@ SSI_INCOME_PRESENCE = {
 
 def mark_oss_income_inputs(situation, default_period):
     people = situation.get("people")
-    if not isinstance(people, dict) or len(people) < 2:
+    if not isinstance(people, dict):
         return situation
 
     # Core fills missing slots in an entity input array with zero. Retain
