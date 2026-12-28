@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_dependent_parent import (
+    remaining_own_children,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
     linked_child_count,
@@ -13,13 +16,17 @@ class hi_ccap_is_family_unit_member(Variable):
     label = "Member of the Hawaii CCAP family unit"
     documentation = (
         "Caretakers and children under 18. The family size counts these people, "
-        "and from September 2021 only their income counts. The head and spouse "
-        "of a tax unit stand in for the caretakers. An adult who files without a "
-        "child may be the second parent or another relative. That adult stays, "
-        "unless parent_1_id, parent_2_id or own_children_in_household name the "
-        "parents, or the home already has two caretakers. In a home without anyone "
-        "under 18, everyone counts. If the result is wrong for a home, enter a "
-        "value for each person in it."
+        "and from September 2021 only their income counts. Name both parents "
+        "in parent_1_id and parent_2_id if both live with the child. Adults "
+        "can report all their own children in the home, including grown ones, "
+        "in own_children_in_household. An unnamed dependent counts only if "
+        "the remaining count covers every minor in the unit with an empty "
+        "parent entry and all children in care are theirs. Naming both "
+        "parents settles which children belong to each adult. "
+        "If no parent information is entered for a single filer's child, "
+        "another adult filing alone stays in the family as a possible second "
+        "parent. Everyone counts in homes without minors. To override the "
+        "result, enter a value for each person in the home."
     )
     reference = (
         "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=9",
@@ -30,13 +37,23 @@ class hi_ccap_is_family_unit_member(Variable):
         # HAR 17-798.3-2. A head or spouse stands in for a caretaker.
         p = parameters(period).gov.states.hi.bessd.ccap.age
         spm_unit = person.spm_unit
-        child = person("age", period) < p.protective_child_limit
+        age = person("age", period)
+        child = age < p.protective_child_limit
         filer = person("is_tax_unit_head_or_spouse", period) & ~child
         # A child's parent ids name a parent. Without ids, a filer with own
         # children in the home may be one.
         linked = (linked_child_count(person, period, child) > 0) | (
             filer & is_parent_of_child_in_spm_unit(person, period, child)
         )
+        # The website fills blank parent slots with zero. A child naming
+        # this adult already makes them linked above, so only an unlinked
+        # adult needs a child with a free slot in the same SPM unit.
+        open_slot = (person("parent_1_id", period) == 0) | (
+            person("parent_2_id", period) == 0
+        )
+        remaining = remaining_own_children(person, period, child)
+        linked = linked | (filer & (remaining > 0) & spm_unit.any(child & open_slot))
+        linked = linked | person("hi_ccap_is_dependent_parent", period)
         caretaker = linked | (filer & person.tax_unit.any(child))
         # A caretaker's spouse who files apart is a parent or stepparent.
         caretaker = caretaker | (filer & person.marital_unit.any(caretaker))

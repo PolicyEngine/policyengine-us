@@ -36,6 +36,7 @@ class hi_ccap_countable_income(Variable):
             * (
                 person("employment_income", period)
                 + person("self_employment_income", period)
+                + person("sstb_self_employment_income", period)
             )
         )
         return gross - minor_student_earnings
@@ -81,7 +82,11 @@ def annual_income_cents(spm_unit, period, parameters):
         else:
             cents = np.rint(person(source, year).astype(np.float64) * 100)
         # HAR 17-798.3-11(8) excludes minor students' earnings.
-        if source in ("employment_income", "self_employment_income"):
+        if source in (
+            "employment_income",
+            "self_employment_income",
+            "sstb_self_employment_income",
+        ):
             cents = where(minor_student, 0, cents)
         income += spm_unit.sum(where(family_member, cents, 0))
     return income
