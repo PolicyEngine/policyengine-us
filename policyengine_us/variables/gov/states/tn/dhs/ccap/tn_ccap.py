@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
     itemizes_childcare_charges,
     reports_childcare_charge,
 )
+from policyengine_us.variables.household.expense.childcare.shares_childcare_bill import (
+    older_child_shares_bill,
+)
 
 
 class tn_ccap(Variable):
@@ -43,6 +46,14 @@ class tn_ccap(Variable):
             | (person("childcare_attending_days_per_month", year) > 0)
             | (person("childcare_days_per_week", year) > 0)
         )
+
+        # 45 CFR 98.20(a)(3) requires a parent or caretaker at home.
+        # A spouse alone does not qualify. Explicit assignments below stand.
+        at_eighteen = in_care & (person("age", year) == 18)
+        if at_eighteen.any():
+            in_care = in_care & (
+                ~at_eighteen | older_child_shares_bill(person, year, parameters)
+            )
 
         # Itemized provider charges take precedence over a family total.
         # A reported zero means free care and takes no share of a pooled bill.
