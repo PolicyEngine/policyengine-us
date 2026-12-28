@@ -555,3 +555,25 @@
     # Annual cutoff = 12 times (charge + $75 allowance + $20 disregard).
     ne_aabd_eligible: [false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true]
     ne_aabd: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333, 0.000833333333]
+
+- name: An entered yearly total of countable resources replaces the separate balances
+  period: 2026-01
+  input:
+    people:
+      at_limit:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+        bank_account_assets: {2026: 2_500}
+        ssi_countable_resources: {2026: 2_000}
+      above_limit:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+        bank_account_assets: {2026: 500}
+        ssi_countable_resources: {2026: 2_001}
+    households:
+      a: {members: [at_limit], state_code: {2026: NE}}
+      b: {members: [above_limit], state_code: {2026: NE}}
+  output:
+    # The individual limit is $2,000. $1,447 - $994 = $453.
+    ne_aabd_eligible: [true, false]
+    ne_aabd: [453, 0]

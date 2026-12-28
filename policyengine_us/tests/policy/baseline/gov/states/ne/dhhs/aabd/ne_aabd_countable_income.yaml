@@ -170,3 +170,18 @@
     ne_aabd_countable_income: 1447
     ne_aabd_eligible: false
     ne_aabd: 0
+
+- name: An entered yearly unearned income total replaces the separate sources
+  period: 2026-01
+  input:
+    state_code: {2026: NE}
+    age: {2026: 75}
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    social_security_retirement: {2026: 15_600}
+    ssi_unearned_income: {2026: 13_200}
+  output:
+    # $13,200 / 12 - $20 = $1,080, above the $994 SSI rate. $1,447 - $1,080 = $367.
+    # The $15,600 source alone would leave $167.
+    ne_aabd_countable_income: 1080
+    ne_aabd_eligible: true
+    ne_aabd: 367

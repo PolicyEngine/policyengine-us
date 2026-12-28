@@ -22,8 +22,14 @@ from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_standard_of_need 
 )
 
 
+def ssi_receipt(person, period):
+    # The SSI budgeting route uses reported or computed
+    # SSI receipt.
+    return (person("ssi", period) > 0) | person("receives_ssi", period)
+
+
 def ssi_budget(person, period, parameters):
-    receipt = ne_aabd_eligible.formula(person, period)
+    receipt = ssi_receipt(person, period)
     # A float32 sum just above the federal limit can wrongly suppress
     # computed SSI. Recover the state route for an otherwise payable single.
     year = period.this_year
@@ -113,9 +119,7 @@ class ne_aabd_eligible(Variable):
     )
 
     def formula(person, period):
-        # The SSI budgeting route uses reported or computed
-        # SSI receipt.
-        return (person("ssi", period) > 0) | person("receives_ssi", period)
+        return ssi_receipt(person, period)
 
     def formula_2021_01_01(person, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.aabd.resource_limit
