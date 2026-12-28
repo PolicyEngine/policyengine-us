@@ -14,7 +14,9 @@ class oh_owf_payment_standard(Variable):
         size = spm_unit("spm_unit_size", period.this_year)
         size = max_(
             size
-            - spm_unit.sum(~spm_unit.members("oh_owf_in_assistance_group", period)),
+            - spm_unit.sum(
+                ~spm_unit.members("oh_owf_in_assistance_group", period)
+            ).astype(int),
             0,
         )
         p = parameters(period).gov.states.oh.odjfs.owf.payment_standard
