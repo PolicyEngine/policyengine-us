@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.dss.tfa.income._income import (
+    ANNUAL_CENTS,
+    guideline,
+    threshold,
+)
 
 
 class ct_tfa_need_standard(Variable):
@@ -12,7 +17,8 @@ class ct_tfa_need_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.dss.tfa.payment
-        fpg = spm_unit("ct_tfa_fpg", period)
-
-        need_standard = p.need_standard_rate * fpg
-        return np.ceil(need_standard) if p.round_standards else need_standard
+        # Without a dated regional need table retain the fractional proxy.
+        line = threshold(
+            guideline(spm_unit, period), p.need_standard_rate, p.round_standards
+        )
+        return line / ANNUAL_CENTS
