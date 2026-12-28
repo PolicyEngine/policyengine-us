@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.period_branch import drop_recomputed_values
+from policyengine_us.tools.period_branch import (
+    drop_recomputed_values,
+    temporary_override_branch,
+)
 from policyengine_us.tools.pinned_tbs import get_pre_arpa_eitc_tbs
 from policyengine_us.variables.gov.irs.credits.earned_income.eitc import (
     election_earnings,
@@ -13,7 +16,14 @@ from policyengine_us.variables.gov.irs.credits.earned_income.eitc_reduction impo
 from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_recomputed_federal_agi import (
     get_ny_recomputed_branch,
     ny_earned_income_with_addition,
+    own_earned_income,
 )
+
+
+def own_if_left_out(stored, own):
+    """An entry in one family sets the others in the same run to zero, so
+    zero counts as left out, as in ny_earned_income_with_addition."""
+    return where(stored > 0, stored, max_(0, own).astype(stored.dtype))
 
 
 def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
@@ -34,10 +44,24 @@ def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
         election_year = parameters(period).gov.irs.credits.eitc.election_year
         current = tax_unit("eitc_earned_income", period)
         prior = election_earnings(tax_unit, period, election_year)
+        if has_input_for_period(simulation, "eitc_earned_income", period):
+            current = own_if_left_out(current, own_earned_income(tax_unit, period))
+        if has_input_for_period(simulation, "eitc_earned_income", election_year):
+            # The same filers as in election_earnings.
+            dependent = tax_unit.members("is_tax_unit_dependent", period)
+            with temporary_override_branch(
+                simulation,
+                "ny_eitc_election",
+                election_year,
+                {"is_tax_unit_dependent": dependent},
+            ) as branch:
+                prior = own_if_left_out(
+                    prior, own_earned_income(branch.tax_unit, election_year)
+                )
         maximum = tax_unit("eitc_maximum", period)
         credit = min_(
-            tax_unit("eitc_phased_in", period),
-            max_(0, maximum - tax_unit("eitc_reduction", period)),
+            phase_in(tax_unit, period, current),
+            max_(0, maximum - phase_out(tax_unit, period, current)),
         )
         alternative = min_(
             phase_in(tax_unit, period, prior),

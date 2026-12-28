@@ -4,6 +4,18 @@ from policyengine_us.variables.gov.irs.credits.earned_income.eitc_earned_income 
 )
 
 
+def own_earned_income(tax_unit, period):
+    """The return's own federal earned income, as in eitc_earned_income before
+    its floor at zero. An entry of eitc_earned_income does not change it."""
+    return (
+        earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
+        - tax_unit_non_dep_sum("inmate_pay", tax_unit, period)
+        - tax_unit_non_dep_sum(
+            "eitc_excluded_medicaid_waiver_payments", tax_unit, period
+        )
+    )
+
+
 def ny_earned_income_with_addition(tax_unit, period):
     """
     The 2021 New York child credit uses this calculation alone. The state
@@ -26,14 +38,7 @@ def ny_earned_income_with_addition(tax_unit, period):
     """
     federal = tax_unit("eitc_earned_income", period)
     addition = tax_unit("ny_dependent_care_addback", period)
-    # As in eitc_earned_income, before its floor at zero.
-    own = (
-        earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
-        - tax_unit_non_dep_sum("inmate_pay", tax_unit, period)
-        - tax_unit_non_dep_sum(
-            "eitc_excluded_medicaid_waiver_payments", tax_unit, period
-        )
-    )
+    own = own_earned_income(tax_unit, period)
     elected = np.zeros(tax_unit.count, dtype=bool)
     if has_input_for_period(tax_unit.simulation, "eitc_earned_income", period):
         elected = federal > max_(own, 0) + 1
