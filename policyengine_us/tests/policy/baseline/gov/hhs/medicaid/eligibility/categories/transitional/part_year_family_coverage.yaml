@@ -265,7 +265,7 @@
   output:
     lifeline: 111
 
-- name: Arkansas keeps the expansion rate when regular FMAP is missing
+- name: Arkansas blends four months of family Medicaid with eight expansion months
   period: 2016
   absolute_error_margin: 0.01
   input:
@@ -279,7 +279,8 @@
   output:
     people:
       p0_0:
-        medicaid_federal_cost: 3659.60
+        # 3,659.60 x (4/12 x 0.7000 + 8/12 x 1.00) = 3,293.64.
+        medicaid_federal_cost: 3293.64
 
 - name: Rhode Island retains full state-funded postpartum coverage
   period: 2026
