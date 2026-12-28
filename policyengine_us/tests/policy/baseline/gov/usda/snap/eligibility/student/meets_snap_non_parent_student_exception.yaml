@@ -1229,7 +1229,8 @@
       2026-12: [false, false, false, false, false, true]
     # Only the first family falls from the three-person maximum to
     # the two-person maximum in December (20 CAR 502-909(a)).
-    snap: [785 * 9 + 808 * 2 + 562, 785 * 9 + 808 * 3]
+    # 785 x 9 + 808 x 2 + 562 and 785 x 9 + 808 x 3.
+    snap: [9243, 9489]
 
 - name: Arkansas counts only the student aunt entered as a TEA member
   period: 2025
@@ -1264,4 +1265,5 @@
       2025-01: [false, false, true, false, false, false]
     # Both grants are $162 a month. The deduction covers the grant,
     # leaving the three-person maximum for one family and two for the other.
-    snap: [768 * 9 + 785 * 3, 536 * 9 + 546 * 3]
+    # 768 x 9 + 785 x 3 and 536 x 9 + 546 x 3.
+    snap: [9267, 6462]
