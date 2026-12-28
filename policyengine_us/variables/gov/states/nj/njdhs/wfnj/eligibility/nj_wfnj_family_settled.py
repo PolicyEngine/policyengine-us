@@ -1,11 +1,13 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
     MIN_YEARS_OLDER,
+    entered_for,
     hours_from_profit,
     known_couple,
     may_be_parent,
     parents_by_count,
     support_paid,
+    yearly,
     yearly_profit,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -21,29 +23,14 @@ MIDDLE_SCHOOL_AGE = 10
 REQUIRED_AGE = 6
 LEAVING_AGE = 16
 ADULT_AGE = 18
+# Pay below a cent a month can't move a monthly grant, so school and hours don't matter.
+LEAST_YEARLY_PAY = 0.01 * MONTHS_IN_YEAR
 
 
 def no_own_children(person, year):
     """An entered zero can identify a stepparent even when a child names them."""
     name = "own_children_in_household"
-    sim = person.simulation
-    if not has_input_for_period(sim, name, year):
-        return person.filled_array(False)
-    zero = person(name, year) == 0
-    # A sparse situation fills every omitted row with the same zero.
-    situation = getattr(sim, "situation_input", None) or getattr(
-        sim, "_ltss_builder_input", None
-    )
-    people = (situation or {}).get("people", {})
-    if not people:
-        return zero
-    entered = []
-    for row in people.values():
-        value = row.get(name)
-        if isinstance(value, dict):
-            value = value.get(str(year), value.get(year.start.year))
-        entered.append(value is not None)
-    return zero & np.resize(entered, person.count)
+    return entered_for(person, name, year) & (person(name, year) == 0)
 
 
 class nj_wfnj_family_settled(Variable):
@@ -58,15 +45,16 @@ class nj_wfnj_family_settled(Variable):
     the pupils' exemption, support paid, the income of a parent on SSI and the
     exemption of a veteran's child apply only where this is true.
 
-    The entries have to show three things:
+    The entries have to show four things:
 
     - Who the family is. The SPM unit is one or two parents and their children.
       The children's parent ids name them, or own_children_in_household of a
       parent covers everybody in the home who has no ids and is at least 12
       years younger, apart from the spouse. Spouses at least 12 years apart
       also need a child whose ids name both. Ids can also name a stepparent, so
-      a count of zero leaves the grant unchanged unless an id names another
-      parent at home. For married adults,
+      a count of zero for an adult whom an id names leaves the grant unchanged
+      unless an id names another parent at home. Other zeros settle nothing,
+      because a program can fill them in for blank entries. For married adults,
       each spouse needs the count, without stepchildren. Without
       these entries, one adult or a couple with children is enough if neither
       gets SSI and the rules can only raise the grant. Each child also has to be on
@@ -79,15 +67,16 @@ class nj_wfnj_family_settled(Variable):
     - The weekly hours of every earner in the months when they matter, February to
       July. Where somebody here pays support, wages without hours leave every month
       open, and so does self-employment that isn't enough to show them.
-    - The school of a child of 10 or older who earns money:
-      is_in_secondary_school or nj_wfnj_is_middle_school_student. If
-      is_full_time_student is entered for somebody, it has to be true for the pupil.
-      Entered for one child, is_in_k12_school is false for all people without an
-      entry. So it shows a school leaver only if it is false for everybody in the
-      unit, the child who earns is at least 16, and nobody else in the unit is under
-      6, or 16 or 17, because false can be meant for that other child.
+    - School for earners of 10 or older. At 16 or 17 a dependent who isn't a
+      parent is presumed full-time unless their own is_in_k12_school or
+      is_full_time_student is false. A false on full-time school settles
+      the earnings rule even when another child could have left school.
+      A K-12 false alone shows a school leaver only if nobody else in the
+      unit is in K-12 by that entry, under 6, or 16 or 17.
+    - A part-time student of 18 identified by nj_wfnj_part_time_student
+      is left out of every settled family, regardless of parent entries.
 
-    Positive pay entered for even one month counts for the whole calendar year
+    Pay of a cent or more entered for even one month counts for the whole calendar year
     when checking school and the hours of a family that pays support. If either
     is missing, the family keeps its previous grant in every month of that year.
 
@@ -220,36 +209,57 @@ class nj_wfnj_family_settled(Variable):
         no_hours = (wages <= 0) | (entered <= 0)
         # A positive entry in any month can leave school or hours open all year.
         pay = "tanf_gross_earned_income"
-        earns = (wages > 0) | (profit > 0) | (person(pay, period) > 0)
+        earns = (
+            (np.round(wages.astype(np.float64), 2) >= LEAST_YEARLY_PAY)
+            | (profit >= LEAST_YEARLY_PAY)
+            | (yearly(person(pay, period)) >= LEAST_YEARLY_PAY)
+        )
         for month_period in year.get_subperiods(MONTH):
             if has_input_for_period(person.simulation, pay, month_period):
-                earns = earns | (person(pay, month_period) > 0)
+                monthly_pay = yearly(person(pay, month_period))
+                earns = earns | (monthly_pay >= LEAST_YEARLY_PAY)
         exempt = person("nj_wfnj_exempt_student_earner", period)
         hours_unknown = (
             (hours_matter | (pays_support & no_hours)) & earns & ~exempt & ~known
         )
 
-        # False on school can be meant for another child whom the law doesn't
-        # require to be in school.
+        # Only an entry of their own shows that somebody left school. Data without
+        # such rows can't show whom false is meant for. It can be another child whom
+        # the law doesn't require to be in school.
         old_enough_to_leave = age >= LEAVING_AGE
         may_be_out = (age < REQUIRED_AGE) | (old_enough_to_leave & (age < ADULT_AGE))
         others_may_be_out = person.spm_unit.sum(may_be_out) > may_be_out
         left_school = (
             old_enough_to_leave
+            & entered_for(person, "is_in_k12_school", year)
             & ~others_may_be_out
             & ~person.spm_unit.any(person("is_in_k12_school", year))
+        )
+        # A part-time pupil and a school leaver both have countable pay.
+        part_time_teen = (
+            old_enough_to_leave
+            & (age < ADULT_AGE)
+            & ~person("is_parent", year)
+            & entered_for(person, "is_full_time_student", year)
+            & ~person("is_full_time_student", year)
         )
         school_unknown = (
             child
             & earns
             & ~exempt
             & ~left_school
+            & ~part_time_teen
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
+        # Keep the family open all year if the newly countable pay lacks hours.
+        hours_unknown = hours_unknown | (part_time_teen & earns & ~left_school & ~known)
+        part_time_student = person("nj_wfnj_part_time_student", period)
         # A stepparent can be the only adult named by the child.
-        lone_stepparent = spm_unit.any(~child & zero_children) & ~spm_unit.any(
+        lone_stepparent = spm_unit.any(child & adult_named) & ~spm_unit.any(
             child & other_parent
         )
         parent_unclear = parent_unclear | lone_stepparent
         settled = (may_lower | may_raise) & ~parent_unclear
-        return settled & ~spm_unit.any(hours_unknown | school_unknown)
+        # The pay of somebody outside the unit doesn't matter.
+        unclear = ~part_time_student & (hours_unknown | school_unknown)
+        return settled & ~spm_unit.any(unclear)

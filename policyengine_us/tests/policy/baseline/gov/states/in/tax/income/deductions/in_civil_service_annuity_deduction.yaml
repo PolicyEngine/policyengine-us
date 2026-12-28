@@ -286,3 +286,140 @@
   output:
     # $10,000 - $1,200 - $1,000. The other return retains the $16,000 cap.
     in_civil_service_annuity_deduction: [7_800, 16_000]
+
+- name: An inherited pension entered for 2024 grows with the pension until 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow:
+        age: 60
+        is_surviving_spouse: true
+        taxable_public_pension_income:
+          2024: 12_000
+        taxable_federal_pension_income:
+          2024: 12_000
+        in_civil_service_survivor_annuity:
+          2024: 12_000
+    tax_units:
+      return:
+        members: [widow]
+    households:
+      home:
+        members: [widow]
+        state_code: IN
+  output:
+    # Taxable pensions per head in 2024: $1,522.5 billion / 346.588 million.
+    # In 2026: $1,981.4 billion / 352.304 million.
+    in_civil_service_annuity_deduction: 15_363.57
+
+- name: An inherited pension entered for 2025 grows with the pension until 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow:
+        age: 60
+        is_surviving_spouse: true
+        taxable_public_pension_income:
+          2025: 14_000
+        taxable_federal_pension_income:
+          2025: 14_000
+        in_civil_service_survivor_annuity:
+          2025: 14_000
+    tax_units:
+      return:
+        members: [widow]
+    households:
+      home:
+        members: [widow]
+        state_code: IN
+  output:
+    # Taxable pensions per head in 2025: $1,818.9 billion / 349.806 million.
+    # In 2026: $1,981.4 billion / 352.304 million.
+    in_civil_service_annuity_deduction: 15_142.62
+
+- name: The default of -1 for everybody in the home equals no entry.
+  period: 2026
+  input:
+    people:
+      remarried:
+        age: 61
+        is_surviving_spouse: true
+        taxable_public_pension_income: 12_000
+        taxable_federal_pension_income: 12_000
+        in_civil_service_survivor_annuity: -1
+      spouse:
+        age: 63
+        taxable_public_pension_income: 9_000
+        taxable_federal_pension_income: 9_000
+        in_civil_service_survivor_annuity: -1
+      never_widowed:
+        age: 60
+        taxable_public_pension_income: 10_000
+        taxable_federal_pension_income: 10_000
+        in_civil_service_survivor_annuity: -1
+    tax_units:
+      couple:
+        members: [remarried, spouse]
+      single:
+        members: [never_widowed]
+    households:
+      home:
+        members: [remarried, spouse, never_widowed]
+        state_code: IN
+  output:
+    # $12,000 counts as inherited, $9,000 is deductible from age 62.
+    in_civil_service_annuity_deduction: [21_000, 0]
+
+- name: The inherited part of a pension entered for 2024 keeps its share in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow:
+        age: 60
+        is_surviving_spouse: true
+        taxable_public_pension_income:
+          2024: 14_000
+        taxable_federal_pension_income:
+          2024: 14_000
+        in_civil_service_survivor_annuity:
+          2024: 5_000
+    tax_units:
+      return:
+        members: [widow]
+    households:
+      home:
+        members: [widow]
+        state_code: IN
+  output:
+    # Taxable pensions per head in 2024: $1,522.5 billion / 346.588 million.
+    # In 2026: $1,981.4 billion / 352.304 million.
+    in_civil_service_annuity_deduction: 6_401.49
+
+- name: The inherited part of a pension entered for 2026 keeps its share in 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow:
+        age: 60
+        is_surviving_spouse: true
+        taxable_public_pension_income:
+          2026: 18_000
+        taxable_federal_pension_income:
+          2026: 18_000
+        in_civil_service_survivor_annuity:
+          2026: 8_000
+    tax_units:
+      return:
+        members: [widow]
+    households:
+      home:
+        members: [widow]
+        state_code: IN
+  output:
+    # Taxable pensions per head in 2026: $1,981.4 billion / 352.304 million.
+    # In 2030: $2,121.0 billion / 358.624 million.
+    in_civil_service_annuity_deduction: 8_412.73

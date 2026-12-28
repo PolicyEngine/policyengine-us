@@ -78,3 +78,168 @@
     state_code: IL
   output:
     il_ccap_countable_income: 1_000
+
+- name: Illinois counts a retiree's military pension and exempts a widow's federal survivor annuity.
+  period: 2026-01
+  input:
+    people:
+      widow:
+        age: 35
+        employment_income: 24_000
+        military_retirement_pay_survivors: 9_600
+      first_child:
+        age: 4
+      retiree:
+        age: 45
+        employment_income: 24_000
+        military_retirement_pay: 9_600
+      second_child:
+        age: 4
+    tax_units:
+      first:
+        members: [widow, first_child]
+      second:
+        members: [retiree, second_child]
+    spm_units:
+      first:
+        members: [widow, first_child]
+      second:
+        members: [retiree, second_child]
+    households:
+      first:
+        members: [widow, first_child]
+        state_code: IL
+      second:
+        members: [retiree, second_child]
+        state_code: IL
+  output:
+    # 01.02.03(27) excludes survivor benefits, 01.02.02(5) counts pensions.
+    # 24,000 / 12 = 2,000 and (24,000 + 9,600) / 12 = 2,800.
+    il_ccap_countable_income: [2_000, 2_800]
+
+- name: A grandfather filing separately has no countable pension.
+  period: 2026-11
+  input:
+    people:
+      mother:
+        age: {2026: 25}
+        employment_income: {2026: 24_000}
+      child:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+      grandfather:
+        age: {2026: 45}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 24_000}
+    tax_units:
+      claimant:
+        members: [mother, child]
+      separate:
+        members: [grandfather]
+    spm_units:
+      family:
+        members: [mother, child, grandfather]
+    households:
+      home:
+        members: [mother, child, grandfather]
+        state_code: {2026: IL}
+  output:
+    il_ccap_countable_income: 2_000
+
+- name: A grandfather's wages still count but his pension does not.
+  period: 2026-07
+  input:
+    people:
+      mother:
+        age: {2026: 25}
+        employment_income: {2026: 24_000}
+      child:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+      grandfather:
+        age: {2026: 45}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 6_000}
+        military_retirement_pay: {2026: 24_000}
+    tax_units:
+      claimant:
+        members: [mother, child]
+      separate:
+        members: [grandfather]
+    spm_units:
+      family:
+        members: [mother, child, grandfather]
+    households:
+      home:
+        members: [mother, child, grandfather]
+        state_code: {2026: IL}
+  output:
+    il_ccap_countable_income: 2_500
+
+- name: The mother's parent link does not make her father the infant's parent.
+  period: 2026-11
+  input:
+    people:
+      mother:
+        age: {2026: 25}
+        employment_income: {2026: 24_000}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 3}
+      child:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      grandfather:
+        age: {2026: 45}
+        person_id: {2026: 3}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 24_000}
+    tax_units:
+      claimant:
+        members: [mother, child]
+      separate:
+        members: [grandfather]
+    spm_units:
+      family:
+        members: [mother, child, grandfather]
+    households:
+      home:
+        members: [mother, child, grandfather]
+        state_code: {2026: IL}
+  output:
+    il_ccap_countable_income: 2_000
+
+- name: A separately filing father linked to the infant has a countable pension.
+  period: 2026-11
+  input:
+    people:
+      mother:
+        age: {2026: 25}
+        employment_income: {2026: 24_000}
+        person_id: {2026: 1}
+      child:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 3}
+      father:
+        age: {2026: 45}
+        person_id: {2026: 3}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 24_000}
+    tax_units:
+      claimant:
+        members: [mother, child]
+      separate:
+        members: [father]
+    spm_units:
+      family:
+        members: [mother, child, father]
+    households:
+      home:
+        members: [mother, child, father]
+        state_code: {2026: IL}
+  output:
+    il_ccap_countable_income: 4_000

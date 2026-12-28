@@ -21,4 +21,5 @@ class ny_tanf_eligible(Variable):
             & immigration_eligible
             & income_eligible
             & asset_eligible
+            & ~spm_unit("ny_safety_net_assistance_replaces_family_assistance", period)
         )

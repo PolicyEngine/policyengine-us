@@ -19,5 +19,17 @@ class co_tanf(Variable):
                 "co_tanf_countable_gross_unearned_income",
             ],
         )
+        # A supplied total is also the unearned-income amount for payment.
+        simulation = spm_unit.simulation
+        holder = simulation.get_holder("co_tanf_countable_gross_unearned_income")
+        if period not in holder.get_input_periods(simulation.branch_name):
+            exempt_months = sum(
+                parameters(
+                    month
+                ).gov.states.co.cdhs.tanf.income.child_support.exclude_from_grant
+                for month in period.get_subperiods(MONTH)
+            )
+            child_support = spm_unit("co_tanf_countable_child_support", period)
+            income = income - child_support * (exempt_months / MONTHS_IN_YEAR)
         benefit = max_(grant_standard - income, 0)
         return min_(benefit, grant_standard)
