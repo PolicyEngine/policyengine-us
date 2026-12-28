@@ -16,9 +16,12 @@ class wy_power_eligible(Variable):
         qualifying_person = spm_unit.members(
             "is_person_demographic_tanf_eligible", period
         )
+        # Per Section 503: the parent of a child on SSI stays eligible, though
+        # Section 507 leaves the child out of the unit
+        parent = spm_unit.members("wy_power_parent_of_ssi_child", period)
         demographic_eligible = where(
             spm_unit.any(~member),
-            spm_unit.any(member & qualifying_person),
+            spm_unit.any(member & (qualifying_person | parent)),
             demographic_eligible,
         )
         # Per Section 606: Must meet citizenship/alien status requirements
