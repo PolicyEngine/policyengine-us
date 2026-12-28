@@ -1,0 +1,95 @@
+- name: Blind facility resident under SNC age gains SAB in July 2018
+  period: 2018
+  input:
+    state_code: MO
+    age: 20
+    is_blind: true
+    ssi_countable_resources: 2_500
+    ssi: {2018-06: 0, 2018-07: 0}
+    mo_ssp_living_arrangement: {2018-06: RCF_LEVEL_I, 2018-07: RCF_LEVEL_I}
+    mo_snc_facility_base_charge: {2018-06: 1000, 2018-07: 1000}
+  output:
+    mo_sab_eligible: {2018-06: false, 2018-07: true}
+    mo_snc_eligible: {2018-06: false, 2018-07: false}
+    mo_ssp: {2018-06: 0, 2018-07: 750}
+
+- name: Only a separation for care retains the couple resource test
+  period: 2026-07
+  input:
+    people:
+      resident:
+        age: {2026: 20}
+        is_blind: {2026: true}
+        ssi: 0
+        ssi_countable_resources: {2026: 7000}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_ssp_separated_for_nonmedical_reasons: true
+      spouse:
+        age: {2026: 25}
+        ssi_countable_resources: {2026: 0}
+      patient:
+        age: {2026: 19}
+        is_blind: {2026: true}
+        ssi: 0
+        ssi_countable_resources: {2026: 7000}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+      partner:
+        age: {2026: 25}
+        ssi_countable_resources: {2026: 0}
+    marital_units:
+      first: {members: [resident, spouse]}
+      second: {members: [patient, partner]}
+    households:
+      facility: {members: [resident], state_code: {2026: MO}}
+      home: {members: [spouse], state_code: {2026: MO}}
+      nursing_home: {members: [patient], state_code: {2026: MO}}
+      community: {members: [partner], state_code: {2026: MO}}
+  output:
+    mo_sab_eligible: [false, false, true, false]
+    mo_ssp: [0, 0, 949, 0]
+
+- name: July 2018 SAB individual and combined limits include exact cents
+  period: 2018-07
+  input:
+    people:
+      below: &applicant
+        age: {2018: 18}
+        is_blind: {2018: true}
+        mo_ssp_living_arrangement: SAB
+        ssi_countable_resources: {2018: 2999.99}
+      at:
+        <<: *applicant
+        ssi_countable_resources: {2018: 3000}
+      above:
+        <<: *applicant
+        ssi_countable_resources: {2018: 3000.01}
+      first: &married
+        <<: *applicant
+        ssi_countable_resources: {2018: 1234.56}
+      first_spouse:
+        age: {2018: 30}
+        ssi_countable_resources: {2018: 4765.43}
+      second: *married
+      second_spouse:
+        age: {2018: 30}
+        ssi_countable_resources: {2018: 4765.44}
+      third: *married
+      third_spouse:
+        age: {2018: 30}
+        ssi_countable_resources: {2018: 4765.45}
+    marital_units:
+      a: {members: [below]}
+      b: {members: [at]}
+      c: {members: [above]}
+      d: {members: [first, first_spouse]}
+      e: {members: [second, second_spouse]}
+      f: {members: [third, third_spouse]}
+    households:
+      a: {members: [below], state_code: {2018: MO}}
+      b: {members: [at], state_code: {2018: MO}}
+      c: {members: [above], state_code: {2018: MO}}
+      d: {members: [first, first_spouse], state_code: {2018: MO}}
+      e: {members: [second, second_spouse], state_code: {2018: MO}}
+      f: {members: [third, third_spouse], state_code: {2018: MO}}
+  output:
+    mo_sab_eligible: [true, true, false, true, false, true, false, false, false]

@@ -95,7 +95,7 @@ MS:
 MT:
   2015-10-01: .inf
 NE:
-  2015-10-01: 25_000 # For liquid assets (not modeled).
+  2015-10-01: 25_000 # Cash and deposit accounts only (ne/countable_resources.yaml).
 NV:
   2015-10-01: .inf
 NH:

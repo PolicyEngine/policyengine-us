@@ -91,6 +91,7 @@ values:
     # DC benefits
     - dc_ossp
     - dc_gac
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -202,6 +203,7 @@ values:
     # DC benefits
     - dc_ossp
     - dc_gac
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -313,6 +315,7 @@ values:
     # DC benefits
     - dc_ossp
     - dc_gac
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -424,6 +427,7 @@ values:
     # DC benefits
     - dc_ossp
     - dc_gac
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -451,3 +455,5 @@ metadata:
   reference:
     - title: Code of the District of Columbia § 4-205.52(a)
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(a)
+    - title: TANF, POWER, or GAC
+      href: https://oah.dc.gov/page/tanf-power-or-gac

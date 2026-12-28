@@ -23,7 +23,8 @@ class eitc_relevant_investment_income(Variable):
         "and passive estate and trust income (Schedule E line 34a column (d) "
         "less line 34b column (c)), less "
         "eitc_passive_income_also_in_earned_income, then floors the result at "
-        "zero. All rental and farm rental income is treated as passive: the "
+        "zero. Rental income is passive except for nonpassive_rental_income. "
+        "All farm rental income is treated as passive: the "
         "model has no input for a real estate professional's nonpassive farm "
         "rental, whose loss Form 4835 says is not subject to the passive "
         "activity loss limitations. The estate and trust amount is "
@@ -46,12 +47,12 @@ class eitc_relevant_investment_income(Variable):
         "and the (E) basket on lines 11-12 takes the rental real estate on "
         "Schedule E line 26, which section 469(c)(2) treats as a passive "
         "activity. The model reads rental_income as that Schedule E rental "
-        "real estate, so it is in the passive basket: a rental real estate "
+        "real estate. A passive rental real estate "
         "loss offsets other passive income but not estate and trust "
-        "royalties. The model has no input for personal property rents, "
-        "which belong in the (C) basket, or for rental real estate that is "
-        "not a passive activity (marked NPA on Worksheet 1), which is not "
-        "investment income at all. The model has no input for royalties "
+        "royalties. Nonpassive rental income or loss (marked NPA on "
+        "Worksheet 1) is excluded from investment income. The model has "
+        "no input for personal property rents, which belong in the (C) "
+        "basket. The model has no input for royalties "
         "received directly (Schedule E Part I), so the (C) basket holds only "
         "estate and trust royalties."
     )
@@ -106,9 +107,9 @@ class eitc_relevant_investment_income(Variable):
             * max_(0, person("non_sch_d_capital_gains", period))
         )
         capital_gains = filer_gains + distributions
-        # Worksheet 1 lines 11-13. The model's undifferentiated rental input is
-        # treated as passive rental income, consistently with its NIIT income
-        # mapping. Farm rental income (Form 4835, Schedule E line 40, which
+        # Worksheet 1 lines 11-13. Rental income defaults to passive unless
+        # the filer reports a nonpassive portion.
+        # Farm rental income (Form 4835, Schedule E line 40, which
         # lines 11 and 12 name) is treated as passive in the same way; Form
         # 4835 is for rental activities under the passive activity rules,
         # and the model has no input for a real estate professional's
@@ -141,6 +142,12 @@ class eitc_relevant_investment_income(Variable):
         ) - tax_unit_non_dep_add(
             tax_unit, period, ["eitc_passive_income_also_in_earned_income"]
         )
+        # Pub. L. 104-193 §909(c) generally added passive activities in 1996.
+        # Remove signed NPA amounts before flooring the combined passive income.
+        if period.start.year >= 1996:
+            passive_income = passive_income - tax_unit_non_dep_sum(
+                "nonpassive_rental_income", tax_unit, period
+            )
         # Section 32(i)(2)(C): rents and royalties not derived in the ordinary
         # course of a trade or business, net of their allocable deductions.
         # A beneficiary's box 5 royalties keep that character (sections
@@ -152,10 +159,9 @@ class eitc_relevant_investment_income(Variable):
         # the IRS's reading. Worksheet 1 puts personal property rents
         # (Schedule 1 line 8l) on lines 8-10 with royalties, and Schedule E
         # line 26 rental real estate on the passive lines 11-12 (section
-        # 469(c)(2)). rental_income is that rental real estate and stays in
-        # the passive basket above. The model has no input for personal
-        # property rents or for nonpassive (NPA) rental real estate, which
-        # Worksheet 1 leaves out, or for royalties received directly.
+        # 469(c)(2)), excluding nonpassive amounts under section 469(c)(7).
+        # The model has no input for personal property rents or royalties
+        # received directly.
         nonbusiness_royalties = tax_unit_non_dep_add(
             tax_unit, period, ["estate_royalty_income"]
         )

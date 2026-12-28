@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
+    ssi_living_arrangement_amount,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -19,6 +22,7 @@ class mn_msa_person(Variable):
         "https://www.revisor.mn.gov/statutes/cite/256D.44",
         "https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=2",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4",
+        "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-072688.pdf#page=666",
     )
 
     def formula(person, period, parameters):
@@ -32,14 +36,14 @@ class mn_msa_person(Variable):
         # ssi_earned_income already excludes salary-reduction premiums.
         # The SSI track substitutes the federal SSI FBR for the recipient's
         # post-disregard SSI payment so MSA tops up against the FBR rather
-        # than the federal payment. FLA-D recipients are exempt from the $20
+        # than the federal payment. CM 0022.12.01: "Do not make any adjustments
+        # due to other income the client may have (SSA has already adjusted the
+        # SSI payment)." FLA-D recipients are exempt from the $20
         # general disregard. Couples are computed using only the two spouses then
         # split 50/50 to avoid wasting disregards on asymmetric income.
         arrangement = person("mn_msa_payment_category", period)
         LA = arrangement.possible_values
-        is_couple = (arrangement == LA.COUPLE_LIVING_ALONE) | (
-            arrangement == LA.COUPLE_LIVING_WITH_OTHERS
-        )
+        is_couple = LA.is_couple(arrangement)
         is_medicaid_facility = arrangement == LA.MEDICAID_FACILITY
         standard = person("mn_msa_assistance_standard", period)
         special_needs = person("mn_msa_special_needs_total", period)
@@ -52,7 +56,22 @@ class mn_msa_person(Variable):
         special_needs_share = special_needs / max_(couple_special_needs, 1)
         ssi = person("ssi", period)
         receives_ssi = ssi > 0
-        ssi_fbr = person("ssi_amount_if_eligible", period)
+        # Somebody with an ineligible spouse is on the individual FBR (Combined
+        # Manual 0020.21 and 0029.06.03). While SSI deems that spouse's income,
+        # ssi_amount_if_eligible holds the couple rate instead.
+        # While the arrangement is unsettled, that rate and the recipient's other
+        # income still count, so that the aid stays as it was (unsettled_amounts).
+        unsettled = person("mn_msa_living_arrangement", period) == LA.UNSETTLED
+        ssi_fbr = where(
+            person("is_ssi_spousal_deeming_applies_monthly", period) & ~unsettled,
+            ssi_living_arrangement_amount(
+                person,
+                period,
+                parameters,
+                parameters(period).gov.ssa.ssi.amount.individual,
+            ),
+            person("ssi_amount_if_eligible", period),
+        )
         p = parameters(period).gov.ssa.ssi.income.exclusions
         # Net income uses SSI's income exclusions (Minn. Stat. 256D.435 subd.
         # 4a), so interest and dividends stay out, as in
@@ -69,11 +88,12 @@ class mn_msa_person(Variable):
         )
         disregard = where(is_medicaid_facility, 0, p.general)
 
-        # SSI track: aggregate FBR + unearned for the two spouses,
-        # apply $20 once, then split supplement 50/50.
+        # § 256D.435 subds. 1 and 5. The FBR, less the disregard, replaces an
+        # SSI recipient's own other income. When only one spouse gets SSI, the
+        # other spouse's unearned income still counts.
+        spouse_unearned = where(receives_ssi, 0, raw_unearned)
         couple_ssi_countable = max_(
-            _ssi_couple_total(person, period.this_year, ssi_fbr)
-            + _ssi_couple_total(person, period.this_year, raw_unearned)
+            _ssi_couple_total(person, period.this_year, ssi_fbr + spouse_unearned)
             - disregard,
             0,
         )
@@ -82,7 +102,9 @@ class mn_msa_person(Variable):
             + max_(couple_special_needs - max_(couple_ssi_countable - standard, 0), 0)
             * special_needs_share
         )
-        individual_ssi_countable = max_(ssi_fbr + raw_unearned - disregard, 0)
+        individual_ssi_countable = max_(
+            ssi_fbr + where(unsettled, raw_unearned, 0) - disregard, 0
+        )
         individual_ssi_supplement = max_(need_standard - individual_ssi_countable, 0)
         ssi_track = where(is_couple, couple_ssi_supplement, individual_ssi_supplement)
 

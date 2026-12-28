@@ -29,14 +29,7 @@ KNOWN = {
         ("is_adult_for_medicaid_nfc", "receives_ssi"),
         ("is_ssi_recipient_for_medicaid", "receives_ssi"),
         ("ks_tanf_is_assistance_unit_member", "receives_ssi"),
-        ("nc_tanf_countable_earned_income", "receives_ssi"),
-        ("nc_tanf_countable_gross_unearned_income", "receives_ssi"),
-        ("nc_tanf_countable_resources", "receives_ssi"),
-        ("nc_tanf_household_size", "receives_ssi"),
-    },
-    "SSI counts in the application month, October for fuel and June for cooling": {
-        ("va_eap_disabled", "receives_ssi"),
-        ("va_eap_income_eligible", "receives_ssi"),
+        ("nc_tanf_ssi_recipient", "receives_ssi"),
     },
     "A mistake: the law counts prison in any part of the calendar year": {
         ("ok_stc_exemptions", "is_incarcerated"),
@@ -68,7 +61,6 @@ KNOWN = {
         ("nm_cdcc_eligible", "receives_tanf"),
         ("pa_ccw_eligible_child", "is_in_foster_care"),
         ("receives_medicaid_long_term_care_services", "is_in_medicaid_facility"),
-        ("tx_ceap_eligible", "is_snap_eligible"),
     },
 }
 

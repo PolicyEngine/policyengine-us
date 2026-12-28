@@ -7,25 +7,30 @@ class oh_owf_income_eligible(Variable):
     label = "Ohio OWF income eligibility"
     definition_period = MONTH
     defined_for = StateCode.OH
-    reference = "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20"
+    reference = (
+        "https://codes.ohio.gov/ohio-revised-code/section-5107.10",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20",
+    )
 
     def formula(spm_unit, period, parameters):
-        # Check enrollment status
         enrolled = spm_unit("is_tanf_enrolled", period)
+        received_recently = spm_unit("oh_owf_received_tanf_recently", period)
 
-        # Initial eligibility test: gross income < 50% FPL (new applicants)
+        # The initial test compares gross income with 50% of the poverty guideline.
         initial_eligible = spm_unit("oh_owf_initial_income_eligible", period)
 
         # Ongoing eligibility test: countable income < payment standard
         countable_income = spm_unit("oh_owf_countable_income", period)
         payment_standard = spm_unit("oh_owf_payment_standard", period)
-        ongoing_eligible = countable_income < payment_standard
+        # Compare whole cents in double precision, because float error at equality
+        # could leave a family eligible.
+        ongoing_eligible = np.round(countable_income.astype(np.float64), 2) < np.round(
+            payment_standard.astype(np.float64), 2
+        )
 
-        # Per ORC 5107.10(D):
-        # - New applicants: must pass both initial (50% FPL) and ongoing tests
-        # - Enrolled recipients: only need to pass ongoing test
+        # Current recipients and recent reapplicants use the continuing test.
         return where(
-            enrolled,
+            enrolled | received_recently,
             ongoing_eligible,
             initial_eligible & ongoing_eligible,
         )
