@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
+    exceeds_snap_gross_limit,
+)
 
 
 class meets_tanf_non_cash_gross_income_test(Variable):
@@ -15,4 +18,6 @@ class meets_tanf_non_cash_gross_income_test(Variable):
         # eligibility screen as well.
         gross_income = spm_unit("snap_gross_test_income", period)
         limit = spm_unit("tanf_non_cash_gross_income_limit", period)
-        return gross_income <= limit
+        return ~exceeds_snap_gross_limit(
+            spm_unit, period, parameters, gross_income, limit
+        )

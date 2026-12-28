@@ -12,7 +12,7 @@ class chip_federal_cost(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1397ee#b"
+    reference = "https://uscode.house.gov/us/usc/t42/s1397ee/#b"
     defined_for = "chip_enrolled"
 
     def formula(person, period, parameters):

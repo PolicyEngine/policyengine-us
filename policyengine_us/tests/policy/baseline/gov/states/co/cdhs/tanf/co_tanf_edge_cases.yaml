@@ -95,6 +95,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 10
@@ -106,6 +107,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 11
@@ -175,6 +177,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     co_tanf_grant_standard: 5_592
     co_tanf_countable_earned_income_grant_standard: 5_592
@@ -187,6 +190,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     co_tanf_grant_standard: 5_592
     co_tanf_countable_earned_income_grant_standard: 5_593
@@ -249,6 +253,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 10
@@ -261,6 +266,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 12
@@ -275,6 +281,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 0
     co_tanf_count_children: 10
@@ -286,6 +293,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 0
     co_tanf_count_children: 11
@@ -376,6 +384,7 @@
   period: 2014
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 10
@@ -387,6 +396,7 @@
   period: 2014
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 11
@@ -400,6 +410,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 2
     co_tanf_count_children: 10
@@ -438,6 +449,7 @@
   period: 2023
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 0
     co_tanf_count_children: 10
@@ -449,6 +461,7 @@
   period: 2023
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 0
     co_tanf_count_children: 11
@@ -462,6 +475,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     co_tanf_grant_standard: 5_592
     co_tanf_countable_earned_income_grant_standard: 5_591

@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.wi.dcf.works.eligibility._wi_works_family import (
-    parents_of,
-    resident_parents,
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
+    dependent_children,
+    has_linked_child,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
@@ -13,6 +13,12 @@ class wi_works_custodial_parent(Variable):
     entity = Person
     label = "Wisconsin Works custodial parent"
     definition_period = MONTH
+    documentation = (
+        "Without parent IDs or another custodial parent, a head or spouse "
+        "claiming a child in the home can apply. Set this flag false for a "
+        "noncustodial claimant. With IDs, report custody on each child using "
+        "wi_works_parent_1_has_custody and wi_works_parent_2_has_custody."
+    )
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/145",
         "https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/141",
@@ -21,10 +27,11 @@ class wi_works_custodial_parent(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        dependent = person("wi_works_dependent_child", year)
-        custodial = parents_of(dependent, resident_parents(person, year, dependent))
+        children = dependent_children(person, period, parameters)
+        custodial = has_linked_child(person, year, children)
+        # Without links, require a dependent child in the same SPM unit.
         return where(
-            household_has_parent_ids(person, year),
+            household_has_parent_ids(person, period.this_year),
             custodial,
-            person("is_parent", year),
+            person("is_parent", year) & person.spm_unit.any(children),
         )

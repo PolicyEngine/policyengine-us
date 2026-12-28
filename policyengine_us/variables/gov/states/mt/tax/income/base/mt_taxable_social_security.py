@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.tax.income.subtractions.mt_subtractions import (
+    mt_subtractions_for_separate_return,
+)
 
 
 class mt_taxable_social_security(Variable):
@@ -7,7 +10,10 @@ class mt_taxable_social_security(Variable):
     label = "Montana taxable social security benefits"
     defined_for = StateCode.MT
     definition_period = YEAR
-    reference = "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=6"
+    reference = (
+        "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=6",
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=5",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mt.tax.income.social_security.amount
@@ -39,9 +45,9 @@ class mt_taxable_social_security(Variable):
         # Line 8 - Montana subtractions + ald
         # Subtractions Schedule line 35 includes the partial pension, annuity,
         # and IRA income exemption (line 34).
-        subtractions = person("mt_subtractions", period) + person(
-            "mt_pension_exemption_indiv", period
-        )
+        subtractions = mt_subtractions_for_separate_return(
+            person, period, parameters
+        ) + person("mt_pension_exemption_indiv", period)
         increased_subtractions = subtractions + ald_less_student_loan
         # line 9: line 6 -line 8, if line 8 >= line 6, return 0
         income_reduced_by_subtractions = max_(
@@ -95,3 +101,6 @@ class mt_taxable_social_security(Variable):
         adjusted_taxable_amount = social_security * p_irs.additional.excess
         # line 20
         return min_(adjusted_taxable_amount, adjusted_tax_amount)
+
+    def formula_2024(person, period, parameters):
+        return person("taxable_social_security", period)

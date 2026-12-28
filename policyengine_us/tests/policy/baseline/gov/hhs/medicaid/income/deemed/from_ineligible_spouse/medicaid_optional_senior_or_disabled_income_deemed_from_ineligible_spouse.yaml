@@ -363,7 +363,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 60
-        taxable_interest_income: 8_000
+        taxable_pension_income: 8_000
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -382,7 +382,7 @@
 # AHCCCS MA611 A budgets the customer and spouse together and, in step 4, subtracts a
 # child allocation "for each of the customer's children and the customer's spouse's
 # children living in the home". The child's allocation is 12 x 497 = 5,964, so the
-# spouse's 6,000 of interest leaves 36: 16,000 + 36 - 240 = 15,796, within the
+# spouse's 6,000 of pension leaves 36: 16,000 + 36 - 240 = 15,796, within the
 # two-person 21,640. With no allocation, 16,000 + 6,000 - 240 = 21,760 would be above it.
 - name: Case 7, Arizona subtracts a child allocation from spouse income budgeted together.
   period: 2026
@@ -396,7 +396,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 6_000
+        taxable_pension_income: 6_000
       person3:
         is_tax_unit_dependent: true
         age: 10
@@ -415,3 +415,99 @@
     medicaid_optional_senior_or_disabled_countable_income: [15_796, 0, 0]
     medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640, 15_960]
     is_optional_senior_or_disabled_income_eligible: [true, true, true]
+
+# Connecticut deems a spouse's income as in AABD (UPM 5020.75 C), from "the deemor's
+# gross unearned income" (UPM 5020.70), and counts interest as unearned income (UPM
+# 5050.21 A.1). Couple, monthly: 1,200 + 5 - 1,124 + (2,000 - 65) / 2 = 1,048.50.
+# Alone: 1,200 - 562 = 638. Deemed: 410.50, or 4,926 a year. Without the spouse's $60
+# of interest it would be 4,866.
+- name: Case 8, Connecticut counts an ineligible spouse's interest.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        social_security_retirement: 14_400
+      person2:
+        age: 60
+        ssi_earned_income: 24_000
+        taxable_interest_income: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    medicaid_senior_or_disabled_unearned_income: [14_400, 60]
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [4_926, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [12_582, 0]
+
+# Case 2's couple, with $120 of interest on the spouse's savings. Missouri considers
+# the couple's gross income (DSS Manual § 0805.015.05) and lists interest income as
+# unearned income (§ 0805.015.30).
+- name: Case 9, Missouri's gross spouse income includes interest.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_unearned_income: 17_400
+      person2:
+        age: 60
+        ssi_earned_income: 4_800
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_joint: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # Couple budget, monthly: (400 - 65) x 0.5 + 1,450 + 10 - 20 = 1,607.50,
+    # rounded down to 1,607. Alone: 1,430. Deemed: 177.
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [2_124, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [19_284, 0]
+
+# Virginia applies "the methods of the SSI program" to income (12VAC30-40-100 E to G),
+# and SSI leaves an ineligible spouse's interest out of deeming (20 CFR
+# 416.1161(a)(26)). The spouse's $750 a month of pension is above the $497 difference
+# between the couple and individual SSI rates, so it is deemed: 9,000 a year, without
+# the $120 of interest. Countable income: 12,240 + 9,000 - 240 = 21,000.
+- name: Case 10, Virginia leaves an ineligible spouse's interest out of deemed income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 12_240
+      person2:
+        age: 60
+        taxable_private_pension_income: 9_000
+        taxable_interest_income: 120
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    medicaid_senior_or_disabled_unearned_income: [12_240, 9_000]
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [9_000, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [21_000, 0]

@@ -435,3 +435,80 @@
     medicaid_household_income: 148_224.12
   output:
     is_older_child_for_medicaid_fc: false
+
+- name: A child with survivor benefits alone adds nothing to Medicaid household income.
+  # Half the benefits, $6,000, is below $25,000. Gross income is zero.
+  # Only the parent's $40,000 counts under 42 CFR 435.603(d)(2)(i).
+  # The income level for both is 40,000 / (15,650 + 5,500) = 1.891253.
+  period: 2025
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+        own_children_in_household: 1
+      child:
+        age: 12
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+    families:
+      family:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+  output:
+    medicaid_person_is_required_to_file: [true, false]
+    medicaid_magi_person: [40_000, 12_000]
+    medicaid_household_income_member: [40_000, 0]
+    medicaid_household_income: [40_000, 40_000]
+    medicaid_income_level: [1.891253, 1.891253]
+    tax_unit_medicaid_income_level: 1.891253
+
+- name: A child who must file adds all their survivor benefits to Medicaid household income.
+  # Interest of $2,000 exceeds $1,350. The child's combined income of
+  # $2,000 + $6,000 is below $25,000, so all $12,000 of benefits are untaxed.
+  # (40,000 + 2,000 + 12,000) / (15,650 + 5,500) = 54,000 / 21,150 = 2.553191.
+  period: 2025
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+        own_children_in_household: 1
+      child:
+        age: 12
+        social_security_survivors: 12_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+    families:
+      family:
+        members: [parent, child]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+  output:
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi_person: [40_000, 14_000]
+    medicaid_household_income_member: [40_000, 14_000]
+    medicaid_household_income: [54_000, 54_000]
+    medicaid_income_level: [2.553191, 2.553191]
+    tax_unit_medicaid_income_level: 2.553191

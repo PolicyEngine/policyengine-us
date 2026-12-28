@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
+    dependent_children,
+)
 from policyengine_us.variables.gov.states.wi.dcf.works.eligibility._wi_works_family import (
-    child_age_eligible,
     resident_parents,
 )
 
@@ -14,6 +16,6 @@ class wi_works_dependent_child(Variable):
     defined_for = StateCode.WI
 
     def formula(person, period, parameters):
-        child_age = child_age_eligible(person, period, parameters)
+        child_age = dependent_children(person, period, parameters)
         first, second = resident_parents(person, period, child_age)
         return child_age & ((first >= 0) | (second >= 0))

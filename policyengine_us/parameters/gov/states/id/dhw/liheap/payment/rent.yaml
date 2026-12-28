@@ -6,6 +6,8 @@ description: Idaho provides this base benefit to households without a specific h
 # (effective July 1, 2026) requires costs incurred "either directly or as a
 # designated portion of their rent", so the category stays ineligible.
 # This rule does not exclude all renters or all subsidized households.
+# Renters who pay heat as a designated portion of rent are eligible and
+# receive the fuel and area amount (id_liheap_heat_designated_in_rent).
 values:
   2024-10-01: 75
   2025-10-01: 0

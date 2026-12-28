@@ -147,7 +147,6 @@
         parent_1_id: {2026: 1}
         is_in_secondary_school: {2026: true}
         is_full_time_student: {2026: true}
-        wi_works_completes_secondary_school_before_19: {2026: true}
         tanf_gross_earned_income: 400
         ssi: 200
     tax_units:
@@ -177,7 +176,6 @@
         parent_1_id: {2026: 1}
         is_in_secondary_school: {2026: true}
         is_full_time_student: {2026: false}
-        wi_works_completes_secondary_school_before_19: {2026: true}
     tax_units:
       parent: {members: [parent]}
       child: {members: [child]}
@@ -206,7 +204,7 @@
         parent_1_id: {2026: 1}
         is_in_secondary_school: {2026: true}
         is_full_time_student: {2026: true}
-        wi_works_completes_secondary_school_before_19: {2026: false}
+        wi_works_expected_to_finish_school: {2026: false}
     spm_units:
       unit: {members: [parent, child]}
     households:
@@ -254,3 +252,66 @@
   output:
     # $1,000 in earnings and $0 in unearned income.
     wi_works_countable_income: 1_000
+
+- name: A resident parent without custody counts as a nonmarital coparent.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 33}
+        person_id: {2026: 1}
+      coparent:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        tanf_gross_earned_income: 3_000
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+        wi_works_parent_2_has_custody: {2026: false}
+    marital_units:
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+    spm_units:
+      unit: {members: [parent, coparent, child]}
+    households:
+      home:
+        members: [parent, coparent, child]
+        state_code: {2026: WI}
+  output:
+    # Wis. Stat. 49.141(1)(i) sets no custody test for a nonmarital coparent.
+    # $3,000 exceeds $27,320 × 115% ÷ 12 = $2,618.17 for three.
+    wi_works_custodial_parent: [true, false, false]
+    wi_works_group_member: {2026: [true, true, true]}
+    wi_works_countable_income: 3_000
+    wi_works_income_eligible: false
+    wi_works: 0
+
+- name: A child in another person's custody does not raise the income limit.
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 33}
+        person_id: {2026: 1}
+        tanf_gross_earned_income: {2026-02: 2_300, 2026-03: 2_050}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 1}
+      visiting_child:
+        age: {2026: 5}
+        parent_1_id: {2026: 1}
+        wi_works_parent_1_has_custody: {2026: false}
+    spm_units:
+      unit: {members: [parent, child, visiting_child]}
+    households:
+      home:
+        members: [parent, child, visiting_child]
+        state_code: {2026: WI}
+  output:
+    # The group is the parent and the older child. $2,300 exceeds
+    # $21,640 × 115% ÷ 12 = $2,073.83… for two, and $2,050 does not.
+    wi_works_group_member: {2026: [true, true, false]}
+    wi_works_income_eligible: {2026-02: false, 2026-03: true}
+    wi_works: {2026-02: 0, 2026-03: 653}

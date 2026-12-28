@@ -7,7 +7,7 @@ class is_emergency_medicaid_eligible(Variable):
     label = "Eligible for Emergency Medicaid"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396b#v_2",
+        "https://uscode.house.gov/us/usc/t42/s1396b/#v-2",
         "https://www.law.cornell.edu/cfr/text/42/435.406",
     )
 

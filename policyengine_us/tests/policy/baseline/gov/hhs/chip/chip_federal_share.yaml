@@ -58,3 +58,81 @@
     is_chip_eligible: true
   output:
     chip_federal_share: 0
+
+# A child in the CHIP child category who fails the federal immigration test is
+# covered through a state route, which the state funds alone (8 U.S.C. 1611).
+# The test reads no particular status: a DACA child gets no match either.
+- name: Case 8, DACA child in the CHIP child category has no federal share.
+  period: 2025
+  input:
+    state_code: CO
+    age: 10
+    immigration_status: DACA
+    chip_category: CHILD
+  output:
+    chip_enrolled: true
+    is_federal_chip_immigration_status_eligible: false
+    chip_federal_share: 0
+
+# The unborn-child route covers the child, so it keeps the match whatever the
+# parent's status. Colorado: FMAP 50% + 30% of 50% = 65%.
+- name: Case 9, undocumented pregnant person in the unborn-child category keeps the federal share.
+  period: 2025
+  input:
+    state_code: CO
+    age: 30
+    immigration_status: UNDOCUMENTED
+    chip_category: PREGNANT_FCEP
+  output:
+    chip_enrolled: true
+    is_federal_chip_immigration_status_eligible: false
+    chip_federal_share: 0.65
+
+# Maine covers a child under 21 whatever the child's immigration status, with
+# state funds: 22 M.R.S. 3174-FFF(1) provides "state-funded medical assistance
+# through the MaineCare program and the children's health insurance program".
+# In model year 2023 Maine still has a separate CHIP income band, from 162% to
+# 213% of the poverty guideline. Each parent works full time at Maine's 2023
+# minimum wage: $13.80 x 2,080 hours = $28,704.
+- name: Case 10, Maine undocumented child in the separate CHIP band has no federal share and the citizen sibling keeps the match in 2023.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income: 28_704
+      person2:
+        age: 33
+        immigration_status: UNDOCUMENTED
+        employment_income: 28_704
+      person3:
+        age: 12
+        immigration_status: UNDOCUMENTED
+        takes_up_chip_if_eligible: true
+      person4:
+        age: 7
+        takes_up_chip_if_eligible: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+      marital_unit3:
+        members: [person4]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: ME
+  output:
+    # $57,408 / $30,000 (2023 guideline for 4) = 1.914: both children are above
+    # the Medicaid limit of 162% and below the CHIP limit of 213%.
+    chip_category: [NONE, NONE, CHILD, CHILD]
+    chip_enrolled: [false, false, true, true]
+    is_federal_chip_immigration_status_eligible: [false, false, false, true]
+    # Citizen child: FMAP 63.29% + 30% of 36.71% = 74.30%. Undocumented
+    # child: 0.
+    chip_federal_share: [0, 0, 0, 0.743]

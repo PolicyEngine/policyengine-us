@@ -7,17 +7,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def child_age_eligible(person, year, parameters):
-    p = parameters(year).gov.states.wi.dcf.works.dependent_child
-    age = person("age", year)
-    older_student = (
-        person("is_in_secondary_school", year)
-        & person("is_full_time_student", year)
-        & person("wi_works_completes_secondary_school_before_19", year)
-    )
-    return (age < p.age_limit) | ((age < p.student_age_limit) & older_student)
-
-
 def resident_parents(person, year, can_be_dependent):
     """Parent rows for the W-2 group modeled within each SPM unit."""
     first, second = co_resident_parent_indices(person, year)
@@ -58,6 +47,15 @@ def resident_parents(person, year, can_be_dependent):
         first = np.where(better, other, first)
         rank = np.where(better, candidate_rank, rank)
     return first, second
+
+
+def custodial_parents(person, year, parents):
+    """Keep the parents who have custody of each child."""
+    first, second = parents
+    return (
+        np.where(person("wi_works_parent_1_has_custody", year), first, -1),
+        np.where(person("wi_works_parent_2_has_custody", year), second, -1),
+    )
 
 
 def parents_of(children, parents):

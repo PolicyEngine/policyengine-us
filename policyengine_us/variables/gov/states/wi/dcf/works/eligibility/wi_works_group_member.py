@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wi.dcf.works.eligibility._wi_works_family import (
     children_of,
+    custodial_parents,
     parents_of,
     resident_parents,
 )
@@ -22,8 +23,11 @@ class wi_works_group_member(Variable):
     def formula(person, period, parameters):
         dependent = person("wi_works_dependent_child", period)
         parents = resident_parents(person, period, dependent)
+        # Wis. Stat. 49.141(1)(i) and (s): children come in through a parent with
+        # custody. A resident nonmarital coparent needs no custody.
+        with_custody = custodial_parents(person, period, parents)
         adult = person("is_adult", period)
-        custodial = parents_of(dependent, parents)
+        custodial = parents_of(dependent, with_custody)
         parent = parents_of(np.ones(person.count, dtype=bool), parents)
         # Pick a custodial parent, another parent, or the oldest member, in
         # that order. The last two cases let a single person use the financial
@@ -43,8 +47,8 @@ class wi_works_group_member(Variable):
         )
         # Inferred marital units can pair adults without a reported spouse.
         spouse = spouse & ~children_of(first, parents) & ~parents_of(first, parents)
-        coparent = parents_of(dependent & children_of(first, parents), parents)
+        coparent = parents_of(dependent & children_of(first, with_custody), parents)
         applicants = first | spouse | coparent
-        children = dependent & children_of(applicants, parents)
-        grandchildren = dependent & children_of(children, parents)
+        children = dependent & children_of(applicants, with_custody)
+        grandchildren = dependent & children_of(children, with_custody)
         return applicants | children | grandchildren
