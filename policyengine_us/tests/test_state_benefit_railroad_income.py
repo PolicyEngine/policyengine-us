@@ -848,6 +848,13 @@ FEDERAL_GAPS = {
     "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
+    # Head of household status can rest on the gross income test for a qualifying
+    # relative (IRC 152(d)(1)(B)), which reads the gross income list and the
+    # relative's taxable Social Security. IRC 86(d)(4) counts the tier 1 share there
+    # too. PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    "filing_status": "Filing status: a relative's gross income decides head of household",
+    # The limit differs by filing_status and holds no income itself.
+    "gov.irs.ald.loss.capital.max": "Capital loss limit by filing status: IL SCRETD",
     # Under IRC 36B(d)(2)(B)(iii), taxpayers add their untaxed Social Security
     # benefits to AGI, including the untaxed Social Security-equivalent share of
     # tier 1. On main, these inputs omit the railroad amounts.
