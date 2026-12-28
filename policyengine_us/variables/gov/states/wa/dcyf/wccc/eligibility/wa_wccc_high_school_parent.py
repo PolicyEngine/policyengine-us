@@ -53,13 +53,16 @@ class wa_wccc_high_school_parent(Variable):
             (spouse >= 0) & parent[spouse] & (age[spouse] - age < PARENT_AGE_GAP)
         )
         # A claim can identify a second parent even when the first is known.
-        missing_parent = (person("parent_1_id", year) == 0) | (
-            person("parent_2_id", year) == 0
-        )
-        child = person("wa_wccc_eligible_child", period)
-        claiming_head = person("is_tax_unit_head", year) & person.tax_unit.any(
-            child & missing_parent
-        )
+        claiming_head = False
+        if period.start.year >= FIRST_MODELED_YEAR:
+            # The age limits for eligible children have no value before then.
+            missing_parent = (person("parent_1_id", year) == 0) | (
+                person("parent_2_id", year) == 0
+            )
+            child = person("wa_wccc_eligible_child", period)
+            claiming_head = person("is_tax_unit_head", year) & person.tax_unit.any(
+                child & missing_parent
+            )
         caregiver = caregiver | spouse_of_parent | claiming_head
         equivalency = ~k12 & secondary & (age <= p.equivalency_age_limit)
         return caregiver & (high_school | equivalency)
