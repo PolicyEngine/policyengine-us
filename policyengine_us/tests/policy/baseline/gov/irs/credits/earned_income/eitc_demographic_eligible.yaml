@@ -596,3 +596,87 @@
     # The first and second cases above in one run.
     eitc_demographic_eligible: [false, true]
     eitc: [0, 1_700]
+
+# IRC 32(c)(1)(A)(ii)(I), 2021 Pub. 596 Rule 14, and Rev. Proc. 2021-23 §4.01.
+- name: Only the California couple meets the main home test at $27,370
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 30, employment_income: 27_370}
+      spouse: {age: 30}
+      ca_head: {age: 30, employment_income: 27_370}
+      ca_spouse: {age: 30}
+    tax_units:
+      pr: {members: [head, spouse]}
+      ca: {members: [ca_head, ca_spouse]}
+    households:
+      pr_home: {members: [head, spouse], state_code: PR}
+      ca_home: {members: [ca_head, ca_spouse], state_code: CA}
+  output:
+    # PR fails Rule 14. CA gets 1,502 - 0.153 × (27,370 - 17,560) = 1.07.
+    eitc: [0, 1.07]
+
+- name: Full-year Puerto Rico residents cannot receive the maximum childless credit
+  period: 2021
+  input:
+    people:
+      head: {age: 30, employment_income: 10_000}
+      spouse: {age: 30}
+    tax_units:
+      t: {members: [head, spouse]}
+    households:
+      h: {members: [head, spouse], state_code: PR}
+  output:
+    # Rule 14 excludes the entire min(10,000 × 0.153, 1,502) = 1,502.
+    eitc: 0
+
+- name: A couple who moved to Puerto Rico after more than half the year in a state qualifies
+  period: 2021
+  input:
+    people:
+      head: {age: 30, employment_income: 10_000}
+      spouse: {age: 30}
+    tax_units:
+      t:
+        members: [head, spouse]
+        main_home_in_us_more_than_half_year: true
+    households:
+      h: {members: [head, spouse], state_code: PR}
+  output:
+    # Below the joint phase-out start, min(10,000 × 0.153, 1,502) = 1,502.
+    eitc: 1_502
+
+- name: Exactly half the year in a state is insufficient even with a current state address
+  period: 2021
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 10_000
+    main_home_in_us_more_than_half_year: false
+  output:
+    # Rule 14 requires more than half, so no part of the $1,502 is allowed.
+    eitc: 0
+
+- name: The childless main home test does not apply to a Puerto Rico parent with a qualifying child
+  period: 2021
+  input:
+    people:
+      parent: {age: 30, employment_income: 10_000}
+      child: {age: 7}
+    tax_units:
+      t: {members: [parent, child]}
+    households:
+      h: {members: [parent, child], state_code: PR}
+  output:
+    # IRC 32(b)(1), one child below the phase-out and cap, 10,000 × 0.34.
+    eitc_child_count: 1
+    eitc: 3_400
+
+- name: Other territories fail the childless residence test while DC qualifies
+  period: 2022
+  input:
+    age: [30, 30, 30, 30]
+    state_code: [GU, MP, VI, DC]
+  output:
+    eitc_demographic_eligible: [false, false, false, true]
