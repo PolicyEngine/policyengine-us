@@ -1,0 +1,239 @@
+# HHS's 2016 poverty guidelines (81 FR 4036, page 1 of the PDF) aren't a first
+# person plus equal steps: 11,880, 16,020, 20,160, 24,300, 28,440, 32,580,
+# 36,730 and 40,890 for one to eight people, then 4,160 for each more.
+# 11,880 + 4,160 x (size - 1) is 20 to 110 dollars a year too high from two
+# people on. SNAP uses the 48-state figures in Guam and the Virgin Islands.
+
+- name: Guam's guideline for October 2016 is HHS's table divided by 12, for one to nine people
+  period: 2016-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2016: [GU, GU, GU, GU, GU, GU, GU, GU, GU]
+    snap_unit_size: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  output:
+    # The last one is (40,890 + 4,160) / 12.
+    tanf_non_cash_fpg: [990, 1_335, 1_680, 2_025, 2_370, 2_715, 3_060.83, 3_407.50, 3_754.17]
+
+- name: The states, Alaska, Hawaii and the Virgin Islands use the same table in October 2016
+  period: 2016-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2016: [CA, TX, NY, VI, HI, HI, AK, AK]
+    snap_unit_size: [3, 3, 3, 3, 2, 8, 2, 8]
+  output:
+    # 20,160 / 12. Hawaii: 18,430 / 12 and 47,010 / 12. Alaska: 20,020 / 12
+    # and 51,120 / 12.
+    tanf_non_cash_fpg: [1_680, 1_680, 1_680, 1_680, 1_535.83, 3_917.50, 1_668.33, 4_260]
+
+- name: Each state uses the 2016 table in the months its own schedule sets
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GU, ME, OR]
+    snap_unit_size:
+      2016-01: [3, 3, 3]
+      2016-03: [3, 3, 3]
+      2016-09: [3, 3, 3]
+      2016-10: [3, 3, 3]
+  output:
+    # 2015: 20,090 / 12 = 1,674.17. 2016: 20,160 / 12 = 1,680. Guam changes in
+    # October, Maine in January and Oregon in March.
+    tanf_non_cash_fpg:
+      2016-01: [1_674.17, 1_680, 1_674.17]
+      2016-03: [1_674.17, 1_680, 1_680]
+      2016-09: [1_674.17, 1_680, 1_680]
+      2016-10: [1_680, 1_680, 1_680]
+
+- name: The 2017 guidelines, with equal steps again, replace the table
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GU, ME, OR]
+    snap_unit_size:
+      2017-01: [3, 3, 3]
+      2017-03: [3, 3, 3]
+      2017-09: [3, 3, 3]
+      2017-10: [3, 3, 3]
+  output:
+    # 2017: (12,060 + 2 x 4,180) / 12 = 1,701.67.
+    tanf_non_cash_fpg:
+      2017-01: [1_680, 1_701.67, 1_680]
+      2017-03: [1_680, 1_701.67, 1_701.67]
+      2017-09: [1_680, 1_701.67, 1_701.67]
+      2017-10: [1_701.67, 1_701.67, 1_701.67]
+
+- name: A Guam parent with two children and $2,775 a month gets no SNAP in October 2016
+  # The limit is 165% of 1,680 = 2,772. The federal gross limit is 2,184.
+  period: 2016-10
+  input:
+    people:
+      parent: {age: {2016: 36}, employment_income: {2016: 33_300}, weekly_hours_worked_before_lsr: {2016: 40}}
+      older: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      younger: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2016: 0}
+        snap_utility_allowance: 0
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2016: GU}
+        household_vehicles_value: {2016: 0}
+  output:
+    tanf_non_cash_gross_income_limit: 2_772
+    is_snap_eligible: false
+    snap: 0
+
+- name: The same Guam family gets no SNAP in September 2017, the last month on the 2016 guidelines
+  period: 2017-09
+  input:
+    people:
+      parent: {age: {2017: 36}, employment_income: {2017: 33_300}, weekly_hours_worked_before_lsr: {2017: 40}}
+      older: {age: {2017: 9}, is_tax_unit_dependent: {2017: true}}
+      younger: {age: {2017: 5}, is_tax_unit_dependent: {2017: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2017: 0}
+        snap_utility_allowance: 0
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2017: GU}
+        household_vehicles_value: {2017: 0}
+  output:
+    tanf_non_cash_gross_income_limit: 2_772
+    snap: 0
+
+- name: A Guam parent with two children exactly at the limit of $2,772 keeps SNAP
+  # 33,264 / 12 = 2,772.
+  period: 2016-10
+  input:
+    people:
+      parent: {age: {2016: 36}, employment_income: {2016: 33_264}, weekly_hours_worked_before_lsr: {2016: 40}}
+      older: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      younger: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2016: 0}
+        snap_utility_allowance: 0
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2016: GU}
+        household_vehicles_value: {2016: 0}
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # 2,772 x 80% = 2,217.60. Less 315 is 1,902.60, so 1,903.
+    # 30% is 570.90, so 571. 753 - 571.
+    snap: 182
+
+- name: A Virgin Islands parent with two children and $2,185 a month gets no SNAP in October 2016
+  # The limit is 130% of 1,680 = 2,184.
+  period: 2016-10
+  input:
+    people:
+      parent: {age: {2016: 36}, employment_income: {2016: 26_220}, weekly_hours_worked_before_lsr: {2016: 40}}
+      older: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      younger: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2016: 0}
+        snap_utility_allowance: 0
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2016: VI}
+        household_vehicles_value: {2016: 0}
+  output:
+    tanf_non_cash_gross_income_limit: 2_184
+    snap: 0
+
+- name: A California parent with two children and $3,365 a month gets no SNAP in October 2016
+  # The limit is 200% of 1,680 = 3,360.
+  period: 2016-10
+  input:
+    people:
+      parent: {age: {2016: 36}, employment_income: {2016: 40_380}, weekly_hours_worked_before_lsr: {2016: 40}}
+      older: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      younger: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2016: 18_000}
+        childcare_expenses: {2016: 12_000}
+        tanf: 0
+        snap_utility_allowance: 0
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2016: CA}
+        household_vehicles_value: {2016: 0}
+  output:
+    tanf_non_cash_gross_income_limit: 3_360
+    snap: 0
+
+- name: A California parent with two children exactly at the limit of $3,360 keeps SNAP
+  # 40,320 / 12 = 3,360.
+  period: 2016-10
+  input:
+    people:
+      parent: {age: {2016: 36}, employment_income: {2016: 40_320}, weekly_hours_worked_before_lsr: {2016: 40}}
+      older: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      younger: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2016: 18_000}
+        childcare_expenses: {2016: 12_000}
+        tanf: 0
+        snap_utility_allowance: 0
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2016: CA}
+        household_vehicles_value: {2016: 0}
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # 3,360 - 672 - 157 - 1,000 = 1,531. Rent of 1,500 less 765.50 is over the
+    # 517 cap. Net 1,014. 30% is 304.20, so 305. 511 - 305.
+    snap: 206
+
+- name: A Guam family that enters only ages and wages gets no SNAP at $2,775 a month
+  period: 2016-10
+  input:
+    people:
+      parent: {age: {2016: 36}, employment_income: {2016: 33_300}}
+      older: {age: {2016: 9}}
+      younger: {age: {2016: 5}}
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2016: GU}
+  output:
+    tanf_non_cash_gross_income_limit: 2_772
+    meets_tanf_non_cash_gross_income_test: false
+    snap: 0
