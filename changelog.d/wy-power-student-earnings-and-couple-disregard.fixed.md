@@ -1,0 +1,1 @@
+Wyoming POWER now excludes earnings of dependent full-time students under 18 living with a caretaker relative, except minor parents. Unmarried parents and other eligible workers in one unit each deduct up to $600 of their own monthly earnings. Married couples keep their shared $1,200 disregard. Changes in POWER grants can affect SNAP benefits.
