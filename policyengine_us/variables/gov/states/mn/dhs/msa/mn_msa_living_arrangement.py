@@ -106,6 +106,8 @@ class mn_msa_living_arrangement(Variable):
         "or displaced (mn_msa_is_displaced_by_disaster for either member "
         "of a qualifying couple), unless their federal SSI "
         "living arrangement is another person's household. "
+        "A homeless child also counts as living alone when parental income "
+        "alone prevents an SSI payment. "
         "Since January 2018 the state also treats a person in a shared home "
         "as living alone if they are a separate household: somebody who 'Is "
         "subject to an individual written lease or rental agreement', "
@@ -189,7 +191,8 @@ class mn_msa_living_arrangement(Variable):
             # reduced rate (arrangement B) still means living with others,
             # below. A spouse's SSI counts only for a couple in the community.
             # Displacement applies to the guests, not their hosts.
-            own_ssi = (person("ssi", period) > 0) & ~in_medicaid_facility
+            ssi = person("ssi", period)
+            own_ssi = (ssi > 0) & ~in_medicaid_facility
             receives_ssi = where(
                 both_qualify,
                 _ssi_couple_total(person, period.this_year, own_ssi.astype(int)) > 0,
@@ -202,7 +205,24 @@ class mn_msa_living_arrangement(Variable):
                 _ssi_couple_total(person, period.this_year, displaced.astype(int)) > 0,
                 displaced,
             )
-            shares_home = shares_home & ~((homeless | displaced) & receives_ssi)
+            # SI 01310.140 B.1.b excludes parental deeming without a residence.
+            # Only restore the arrangement here. SSI itself is unchanged.
+            deemed = person(
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
+            )
+            child_without_ssi = (
+                homeless
+                & ~in_medicaid_facility
+                & (person("age", period.this_year) < 18)
+                & (ssi == 0)
+                & person("is_ssi_eligible", period)
+                & person("takes_up_ssi_if_eligible", period.this_year)
+                & (deemed > 0)
+                & (person("uncapped_ssi", period) + deemed > 0)
+            )
+            shares_home = shares_home & ~(
+                ((homeless | displaced) & receives_ssi) | child_without_ssi
+            )
         in_anothers_home = (
             federal_arrangement
             == federal_arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
