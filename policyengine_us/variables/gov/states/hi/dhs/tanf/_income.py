@@ -1,16 +1,28 @@
 from policyengine_us.model_api import add, max_, min_, np
 
 
+def _whole_monthly_dollars(amount):
+    # Recover annual cents before flooring the monthly amount (HAR 17-676-50).
+    return np.floor(np.round(amount * 1_200) / 1_200)
+
+
 def whole_dollar_income(person, period, parameters, kind):
     """A person's monthly TANF income with each source rounded down."""
     total = person(f"tanf_gross_{kind}_income", period).astype(np.float64)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
-    # Taking the cents of every source off the total also rounds a total that
-    # is entered directly. The source lists start in July 2010.
+    # Before July 2010 only the total is available.
+    source_total = np.zeros_like(total)
+    whole_sources = np.zeros_like(total)
     for source in getattr(sources, kind, None) or []:
-        amount = np.round(add(person, period, [source]).astype(np.float64), 2)
-        total -= amount - np.floor(amount)
-    return np.floor(np.round(total, 2))
+        amount = add(person, period, [source]).astype(np.float64)
+        source_total += amount
+        whole_sources += _whole_monthly_dollars(amount)
+    # A separately entered total supersedes its components.
+    return np.where(
+        np.abs(total - source_total) >= 0.005,
+        _whole_monthly_dollars(total),
+        whole_sources,
+    )
 
 
 def after_earned_income_disregard(gross, deductions, rate):
