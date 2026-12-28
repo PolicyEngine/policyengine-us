@@ -287,7 +287,8 @@ def support_receivers(person, period, p):
     that ids fill rules everybody else out, and so do ids that show another relative.
 
     Somebody on the person's return whose two ids name parents who live elsewhere is in
-    the person's care. Those parents can pay the support, whatever the count is.
+    the person's care. So is a dependent on SSI with no parent shown in the home.
+    Either can receive support even when ids account for all the own children.
     """
     year = period.this_year
     row = np.arange(person.count)
@@ -302,6 +303,11 @@ def support_receivers(person, period, p):
     all_named = (own_children > 0) & (own_children <= linked)
     without_parent = ~lives_with_linked_parent(person, period)
     parents_elsewhere = parents_live_elsewhere(person, period)
+    ssi_dependent = (
+        without_parent
+        & receives_ssi(person, period)
+        & ~person("is_tax_unit_head_or_spouse", year)
+    )
     spouses = possible_spouses(person, period)
 
     def kinds(member):
@@ -327,7 +333,7 @@ def support_receivers(person, period, p):
         comes_in = more | ((own_children == 0) & without_parent[member])
         in_care = (
             young_member(person, period, p, member)
-            & parents_elsewhere[member]
+            & (parents_elsewhere[member] | ssi_dependent[member])
             & (tax_unit[member] == tax_unit)
         )
         yield member, is_shown | in_care | (elsewhere & comes_in)
