@@ -306,3 +306,464 @@
     # A keeps 30,000 less 10,000 SALT. B has 60,000 - 50,000
     # below the federal standard deduction and takes DC's 15,000.
     dc_deduction_joint: [20_000, 15_000]
+
+- name: Entered SALT and interest exceed the net business total
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    partnership_s_corp_income: 50000
+    w2_wages_from_qualified_business: 30000
+    qualified_dividend_income: 598600
+    taxable_interest_income: 10000
+    investment_interest_expense: 20000
+    salt_deduction: 10000
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 20000
+  output:
+    # 199A cap = 20% x (60000 - 20000) = 8000. Deduct 10000 - 2/37 x (18000 - 8000).
+    # Tax = 42775 + 9.75% x (658600 - 9459.46 - 500000).
+    dc_deduction_joint: 9459.46
+    dc_income_tax_before_credits: 57316.2
+
+- name: Net business total with 5000 disallowed
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    partnership_s_corp_income: 50000
+    w2_wages_from_qualified_business: 30000
+    qualified_dividend_income: 603600
+    taxable_interest_income: 10000
+    investment_interest_expense: 15000
+    salt_deduction: 10000
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 20000
+  output:
+    # 199A cap = 8000. Deduct 10000 - 2/37 x (23000 - 8000).
+    # Tax = 42775 + 9.75% x (663600 - 9189.19 - 500000).
+    dc_deduction_joint: 9189.19
+    dc_income_tax_before_credits: 57830.05
+
+- name: Net total limits the section 68 reduction
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 855000
+    taxable_interest_income: 26000
+    investment_interest_expense: 36000
+    salt_deduction: 10000
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 36000
+  output:
+    # 26000 allowed less 2/37 x min(36000, 881000 - 640600).
+    # Tax = 42775 + 9.75% x (881000 - 24054.05 - 500000).
+    dc_deduction_joint: 24054.05
+    dc_income_tax_before_credits: 77577.23
+
+- name: Gifts explain a net subtotal above interest
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    deductible_mortgage_interest: 25000
+    investment_interest_expense: 10000
+    tax_unit_itemizes: true
+    itemized_deductions_less_salt: 45000
+    charitable_cash_donations: 20000
+  output:
+    # 25000 mortgage + 20000 gifts already excludes 10000.
+    # Tax = 2200 + 6.5% x (100000 - 45000 - 40000).
+    dc_deduction_joint: 45000
+    dc_income_tax_before_credits: 3175
+
+- name: Gross subtotal rounded to whole dollars
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    deductible_mortgage_interest: 25000.4
+    investment_interest_expense: 30000.4
+    tax_unit_itemizes: true
+    itemized_deductions_less_salt: 55000
+  output:
+    # 55000 is only 0.80 short. Subtract 30000.40.
+    # Tax = 3500 + 8.5% x (100000 - 24999.6 - 60000).
+    dc_deduction_joint: 24999.6
+    dc_income_tax_before_credits: 4775.03
+
+- name: Gross subtotal with float32 storage loss
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    deductible_mortgage_interest: 20000.05
+    investment_interest_expense: 280000.05
+    tax_unit_itemizes: true
+    itemized_deductions_less_salt: 300000.1
+  output:
+    # 300000.10 - 280000.05 leaves the mortgage.
+    # Tax = 3500 + 8.5% x (100000 - 20000.05 - 60000).
+    dc_deduction_joint: 20000.05
+    dc_income_tax_before_credits: 5200
+
+- name: Rounded total falls below the standard deduction after correction
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    taxable_interest_income: 5000
+    investment_interest_expense: 41000.4
+    total_itemized_taxable_income_deductions: 41000
+  output:
+    # 41000 - 36000.40 < 15750 so DC allows 15000.
+    # Tax = 3500 + 8.5% x (105000 - 15000 - 60000).
+    dc_deduction_joint: 15000
+    dc_income_tax_before_credits: 6050
+
+- name: Infer itemization from a net total with SALT
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 130000
+    taxable_interest_income: 10000
+    investment_interest_expense: 20000
+    salt_deduction: 10000
+    total_itemized_taxable_income_deductions: 20000
+  output:
+    # 20000 > 15750. DC allows 20000 - 10000 SALT.
+    # Tax = 3500 + 8.5% x (140000 - 10000 - 60000).
+    dc_deduction_joint: 10000
+    dc_income_tax_before_credits: 9450
+
+- name: Explicit standard election overrides the same net total
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 130000
+    taxable_interest_income: 10000
+    investment_interest_expense: 20000
+    salt_deduction: 10000
+    total_itemized_taxable_income_deductions: 20000
+    tax_unit_itemizes: false
+  output:
+    # The federal election requires the DC standard deduction of 15000.
+    # Tax = 3500 + 8.5% x (140000 - 15000 - 60000).
+    dc_deduction_joint: 15000
+    dc_income_tax_before_credits: 9025
+
+- name: Small disallowance caps the rounding margin
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    deductible_mortgage_interest: 25000
+    investment_interest_expense: 3
+    tax_unit_itemizes: true
+    itemized_deductions_less_salt: 25000
+  output:
+    # 25003 - 25000 exceeds half of 3. Keep the mortgage.
+    # Tax = 3500 + 8.5% x (100000 - 25000 - 60000).
+    dc_deduction_joint: 25000
+    dc_income_tax_before_credits: 4775
+
+- name: Mortgage subtotal 54994.99
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    deductible_mortgage_interest: 25000
+    investment_interest_expense: 30000
+    tax_unit_itemizes: true
+    itemized_deductions_less_salt: 54994.99
+  output:
+    # 55000 - 54994.99 > 5. Keep the subtotal.
+    # Tax = 2200 + 6.5% x (100000 - 54994.99 - 40000).
+    dc_deduction_joint: 54994.99
+    dc_income_tax_before_credits: 2525.33
+
+- name: Mortgage subtotal 54995
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    deductible_mortgage_interest: 25000
+    investment_interest_expense: 30000
+    tax_unit_itemizes: true
+    itemized_deductions_less_salt: 54995
+  output:
+    # 54995 is within 5 of 55000. Subtract 30000.
+    # Tax = 3500 + 8.5% x (100000 - 24995 - 60000).
+    dc_deduction_joint: 24995
+    dc_income_tax_before_credits: 4775.425
+
+- name: Mortgage subtotal 54995.01
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    deductible_mortgage_interest: 25000
+    investment_interest_expense: 30000
+    tax_unit_itemizes: true
+    itemized_deductions_less_salt: 54995.01
+  output:
+    # 54995.01 is within 5 of 55000. Subtract 30000.
+    # Tax = 3500 + 8.5% x (100000 - 24995.01 - 60000).
+    dc_deduction_joint: 24995.01
+    dc_income_tax_before_credits: 4775.42
+
+- name: Business total 29994.99
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    partnership_s_corp_income: 50000
+    w2_wages_from_qualified_business: 30000
+    qualified_dividend_income: 598600
+    taxable_interest_income: 10000
+    investment_interest_expense: 20000
+    salt_deduction: 10000
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 29994.99
+  output:
+    # Use 29994.99 for T. Deduct 10000 - 2/37 x (18000 - 20% x (60000 - T)).
+    # Tax = 42775 + 9.75% x (658600 - 9351.41 - 500000).
+    dc_deduction_joint: 9351.41
+    dc_income_tax_before_credits: 57326.74
+
+- name: Business total 29995
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    partnership_s_corp_income: 50000
+    w2_wages_from_qualified_business: 30000
+    qualified_dividend_income: 598600
+    taxable_interest_income: 10000
+    investment_interest_expense: 20000
+    salt_deduction: 10000
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 29995
+  output:
+    # Use 19995 for T. Deduct 10000 - 2/37 x (18000 - 20% x (60000 - T)).
+    # Tax = 42775 + 9.75% x (658600 - 9459.51 - 500000).
+    dc_deduction_joint: 9459.51
+    dc_income_tax_before_credits: 57316.2
+
+- name: Business total 29995.01
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    partnership_s_corp_income: 50000
+    w2_wages_from_qualified_business: 30000
+    qualified_dividend_income: 598600
+    taxable_interest_income: 10000
+    investment_interest_expense: 20000
+    salt_deduction: 10000
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 29995.01
+  output:
+    # Use 19995.01 for T. Deduct 10000 - 2/37 x (18000 - 20% x (60000 - T)).
+    # Tax = 42775 + 9.75% x (658600 - 9459.51 - 500000).
+    dc_deduction_joint: 9459.51
+    dc_income_tax_before_credits: 57316.2
+
+- name: Allowed interest entered directly
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    partnership_s_corp_income: 50000
+    w2_wages_from_qualified_business: 30000
+    qualified_dividend_income: 598600
+    taxable_interest_income: 10000
+    investment_interest_expense: 20000
+    salt_deduction: 10000
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 20000
+    interest_deduction: 10000
+  output:
+    # No adjustment. Deduct 10000 - 2/37 x (18000 - 8000).
+    # Tax = 42775 + 9.75% x (658600 - 9459.46 - 500000).
+    dc_deduction_joint: 9459.46
+    dc_income_tax_before_credits: 57316.2
+
+- name: Modeled SALT cannot explain an entered total
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    partnership_s_corp_income: 50000
+    w2_wages_from_qualified_business: 30000
+    qualified_dividend_income: 598600
+    taxable_interest_income: 10000
+    investment_interest_expense: 20000
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 20000
+  output:
+    # T = 20000 - 10000. Deduct 10000 - 2/37 x (18000 - 10000).
+    # Tax = 42775 + 9.75% x (658600 - 9567.57 - 500000).
+    dc_deduction_joint: 9567.57
+    dc_income_tax_before_credits: 57305.66
+
+- name: Gross subtotal includes gifts and all interest
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    deductible_mortgage_interest: 25000
+    investment_interest_expense: 10000
+    tax_unit_itemizes: true
+    itemized_deductions_less_salt: 55000
+    charitable_cash_donations: 20000
+  output:
+    # 55000 - 10000 = 25000 mortgage + 20000 gifts.
+    # Tax = 2200 + 6.5% x (100000 - 45000 - 40000).
+    dc_deduction_joint: 45000
+    dc_income_tax_before_credits: 3175
+
+- name: No investment interest to remove
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100000
+    deductible_mortgage_interest: 25000
+    itemized_deductions_less_salt: 25000
+    tax_unit_itemizes: true
+  output:
+    # Only the 25000 mortgage is deductible.
+    # Tax = 3500 + 8.5% x (100000 - 25000 - 60000).
+    dc_deduction_joint: 25000
+    dc_income_tax_before_credits: 4775
+
+- name: Entered SALT changes only its own household's itemization
+  period: 2025
+  input:
+    people:
+      a:
+        age: 41
+        employment_income: 130_000
+        taxable_interest_income: 10_000
+        investment_interest_expense: 20_000
+      b:
+        age: 41
+        employment_income: 130_000
+        taxable_interest_income: 10_000
+        investment_interest_expense: 20_000
+    tax_units:
+      first:
+        members: [a]
+        total_itemized_taxable_income_deductions: 20_000
+      second:
+        members: [b]
+        total_itemized_taxable_income_deductions: 20_000
+        salt_deduction: 10_000
+    households:
+      home_a:
+        members: [a]
+        state_code: DC
+      home_b:
+        members: [b]
+        state_code: DC
+  output:
+    # A's corrected 10,000 is below 15,750. B's net 20,000 exceeds it.
+    # Tax = 3,500 + 8.5% x (140,000 - deduction - 60,000).
+    dc_deduction_joint: [15_000, 10_000]
+    dc_income_tax_before_credits: [9_025, 9_450]
+
+- name: Separate DC filers share the mortgage after excluding investment interest
+  period: 2025
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        employment_income: 50_000
+        deductible_mortgage_interest: 25_000
+        investment_interest_expense: 30_000
+      spouse:
+        age: 42
+        is_tax_unit_spouse: true
+        employment_income: 50_000
+    tax_units:
+      couple:
+        members: [head, spouse]
+        tax_unit_itemizes: true
+        salt_deduction: 10_000
+        itemized_deductions_less_salt: 25_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: DC
+  output:
+    # Only the mortgage remains. Equal shares give 37,500 taxable each.
+    # Tax = 2 x (400 + 6% x (37,500 - 10,000)).
+    dc_deduction_joint: 25_000
+    dc_deduction_separate: 25_000
+    dc_income_tax_before_credits: 4_100
+
+- name: Four float32 steps cover an eight dollar shortfall
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100_000
+    deductible_mortgage_interest: 25_000
+    investment_interest_expense: 16_975_000
+    itemized_deductions_less_salt: 16_999_992
+    tax_unit_itemizes: true
+  output:
+    # At 17,000,000 each step is 2. Subtract 16,975,000 at the 8 limit.
+    # Tax = 3,500 + 8.5% x (100,000 - 24,992 - 60,000).
+    dc_deduction_joint: 24_992
+    dc_income_tax_before_credits: 4_775.68
+
+- name: Five float32 steps exceed the rounding margin
+  period: 2025
+  input:
+    state_code: DC
+    age: 41
+    employment_income: 100_000
+    deductible_mortgage_interest: 25_000
+    investment_interest_expense: 16_975_000
+    itemized_deductions_less_salt: 16_999_990
+    tax_unit_itemizes: true
+  output:
+    # 17,000,000 - 16,999,990 > 8. The retained subtotal exceeds income.
+    dc_deduction_joint: 16_999_990
+    dc_income_tax_before_credits: 0
