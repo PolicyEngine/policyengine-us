@@ -25,15 +25,17 @@ class ne_refundable_ctc_eligible_child(Variable):
         # 392 NAC 2-004(H) covers the first two provider types, so check
         # attendance for each child in the subsidized unit.
         paid_expenses = person.tax_unit("tax_unit_childcare_expenses", period) > 0
-        subsidized = person.spm_unit("ne_child_care_subsidies", period) > 0
-        attended = np.any(
-            [
-                person("ne_child_care_subsidy_in_care", month)
-                for month in period.get_subperiods(MONTH)
-            ],
-            axis=0,
-        )
+        qualifying_care = paid_expenses
+        # The credit applies from tax year 2024 (77-7203(1)).
+        if period.start.year >= 2024:
+            subsidized = person.spm_unit("ne_child_care_subsidies", period) > 0
+            attended = np.any(
+                [
+                    person("ne_child_care_subsidy_in_care", month)
+                    for month in period.get_subperiods(MONTH)
+                ],
+                axis=0,
+            )
+            qualifying_care = paid_expenses | (subsidized & attended)
         income_eligible = person.tax_unit("ne_refundable_ctc_income_eligible", period)
-        return age_eligible_dependent & (
-            paid_expenses | (subsidized & attended) | income_eligible
-        )
+        return age_eligible_dependent & (qualifying_care | income_eligible)
