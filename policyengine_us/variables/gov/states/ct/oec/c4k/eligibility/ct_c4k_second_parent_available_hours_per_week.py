@@ -1,10 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.oec.c4k.eligibility._entries_by_month import (
+    set_entry_by_month,
+)
 
 
 class ct_c4k_second_parent_available_hours_per_week(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
+    set_input = set_entry_by_month
     quantity_type = QuantityType.STOCK
     defined_for = StateCode.CT
     label = "Weekly hours the second parent can cover for Connecticut Care 4 Kids"

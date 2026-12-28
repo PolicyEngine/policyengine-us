@@ -1,10 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.oec.c4k.eligibility._entries_by_month import (
+    set_entry_by_month,
+)
 
 
 class ct_c4k_preserve_certified_care(Variable):
     value_type = bool
     entity = Person
     definition_period = MONTH
+    set_input = set_entry_by_month
     defined_for = StateCode.CT
     label = "Keep this child's certified Connecticut Care 4 Kids hours"
     reference = (
