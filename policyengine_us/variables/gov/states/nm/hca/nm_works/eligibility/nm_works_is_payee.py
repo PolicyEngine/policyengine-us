@@ -16,6 +16,6 @@ class nm_works_is_payee(Variable):
     def formula(person, period, parameters):
         spm_unit = person.spm_unit
         is_head = person("is_household_head", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         candidate = is_head | ~spm_unit.any(is_head)
         return person.get_rank(spm_unit, -age, condition=candidate) == 0

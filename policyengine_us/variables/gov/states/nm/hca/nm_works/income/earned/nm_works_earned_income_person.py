@@ -15,7 +15,7 @@ class nm_works_earned_income_person(Variable):
 
     def formula_2007_11_15(person, period, parameters):
         p = parameters(period).gov.states.nm.hca.nm_works.income
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_payee = person("nm_works_is_payee", period)
         exempt = (age < p.child_earned_income_exclusion_age) & ~is_payee
         gross_earned = person("tanf_gross_earned_income", period)
