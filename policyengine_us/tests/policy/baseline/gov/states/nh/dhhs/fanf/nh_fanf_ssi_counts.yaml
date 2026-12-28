@@ -290,7 +290,8 @@
         state_code: NH
   output:
     nh_fanf_ssi_counts:
-      2026-03: [false, false, false]
+      # The child names the mother. Only her $0 SSI counts, so $1,366 remains.
+      2026-03: [true, false, false]
     nh_fanf:
       2026-03: 1366
       2026: 16392
@@ -328,7 +329,9 @@
         state_code: NH
   output:
     nh_fanf_ssi_counts:
-      2026-03: [false, false, false]
+      # One own child covers the mother’s one younger member, but not the
+      # grandmother’s two. The mother contributes $0, leaving $1,366.
+      2026-03: [true, false, false]
     nh_fanf:
       2026-03: 1366
       2026: 16392
