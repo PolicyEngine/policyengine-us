@@ -938,7 +938,7 @@
       separate_return:
         members: [parent, child]
         filing_status: SINGLE
-        ca_files_separately: true
+        ca_separate_return: PARTNER_TAKES_STANDARD
         ca_federal_agi: -1_500
     households:
       home: {members: [parent, child], state_code: CA}
@@ -960,7 +960,7 @@
       separate_return:
         members: [parent, child]
         filing_status: SINGLE
-        ca_files_separately: true
+        ca_separate_return: PARTNER_TAKES_STANDARD
     households:
       home: {members: [parent, child], state_code: CA}
   output:

@@ -17,9 +17,11 @@ class ca_itemizes(Variable):
         standard = tax_unit("ca_standard_deduction", period)
         filing_status = tax_unit("ca_filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
-        spouse_itemizes = tax_unit("ca_separate_filer_itemizes", period)
-        # When the partner's method is unknown, compare available deductions.
-        known_method = separate & (
-            tax_unit("ca_files_separately", period) | spouse_itemizes
+        entry = tax_unit("ca_separate_return", period)
+        methods = entry.possible_values
+        return select(
+            [separate & (entry == methods.PARTNER_ITEMIZES),
+             separate & (entry == methods.PARTNER_TAKES_STANDARD)],
+            [True, False],
+            default=itemized > standard,
         )
-        return where(known_method, spouse_itemizes, itemized > standard)

@@ -19,8 +19,7 @@ class ca_filing_status(Variable):
 
     def formula(tax_unit, period, parameters):
         federal_status = tax_unit("filing_status", period)
-        separate_ca_return = tax_unit("ca_files_separately", period) | tax_unit(
-            "ca_separate_filer_itemizes", period
-        )
+        entry = tax_unit("ca_separate_return", period)
+        separate_ca_return = entry != entry.possible_values.NOT_ENTERED
         separate = separate_ca_return & (federal_status != FilingStatus.JOINT)
         return where(separate, FilingStatus.SEPARATE.index, federal_status)

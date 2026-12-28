@@ -56,7 +56,7 @@
   input:
     state_code: CA
     filing_status: SEPARATE
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 452_203
     ca_agi: 452_203
     ca_itemized_deductions_pre_limitation: 17_000
@@ -77,7 +77,7 @@
   input:
     state_code: CA
     filing_status: SINGLE
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 452_203
     ca_agi: 452_203
     ca_itemized_deductions_pre_limitation: 17_000
@@ -133,7 +133,7 @@
   input:
     state_code: CA
     filing_status: HEAD_OF_HOUSEHOLD
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 450_310
     ca_agi: 450_310
     ca_itemized_deductions_pre_limitation: 8_000
@@ -154,7 +154,7 @@
   input:
     state_code: CA
     filing_status: SURVIVING_SPOUSE
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 450_310
     ca_agi: 450_310
     ca_itemized_deductions_pre_limitation: 8_000
@@ -175,7 +175,7 @@
   input:
     state_code: CA
     filing_status: JOINT
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 554_411
     ca_agi: 554_411
     ca_itemized_deductions_pre_limitation: 8_000
@@ -195,7 +195,7 @@
   input:
     state_code: CA
     filing_status: SEPARATE
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 452_203
     ca_agi: 452_203
     ca_itemized_deductions_pre_limitation: 17_706
@@ -214,7 +214,7 @@
   input:
     state_code: CA
     filing_status: SINGLE
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 252_203
     ca_federal_agi: 253_703
     ca_itemized_deductions_pre_limitation: 8_000
@@ -234,7 +234,7 @@
   input:
     state_code: CA
     filing_status: SINGLE
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 252_203
     ca_federal_agi: 253_703
     ca_additions: 10_000
@@ -252,7 +252,7 @@
   input:
     state_code: CA
     filing_status: HEAD_OF_HOUSEHOLD
-    ca_files_separately: true
+    ca_separate_return: PARTNER_TAKES_STANDARD
     ca_separate_filer_itemizes: false
     adjusted_gross_income: 378_310
     ca_agi: 378_310
@@ -273,7 +273,7 @@
   input:
     state_code: CA
     filing_status: SINGLE
-    ca_files_separately: true
+    ca_separate_return: PARTNER_TAKES_STANDARD
     ca_separate_filer_itemizes: false
     adjusted_gross_income: 300_000
     ca_agi: 300_000
@@ -292,7 +292,7 @@
   input:
     state_code: CA
     filing_status: HEAD_OF_HOUSEHOLD
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 252_203
     ca_agi: 252_203
     ca_itemized_deductions_pre_limitation: 8_000
@@ -309,7 +309,7 @@
   input:
     state_code: CA
     filing_status: SEPARATE
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: -1_000
     ca_agi: -1_000
     ca_itemized_deductions_pre_limitation: 0
@@ -336,8 +336,8 @@
       tax_unit:
         members: [person1, person2]
         filing_status: JOINT
-        ca_files_separately: true
-        ca_separate_filer_itemizes: true
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        ca_separate_return: PARTNER_ITEMIZES
         adjusted_gross_income: 554_411
         ca_agi: 554_411
         ca_itemized_deductions_pre_limitation: 20_000

@@ -323,7 +323,7 @@
     state_code: CA
     age: 40
     filing_status: HEAD_OF_HOUSEHOLD
-    ca_files_separately: true
+    ca_separate_return: PARTNER_TAKES_STANDARD
     gov.contrib.states.ca.ab2591.in_effect: true
   output:
     ca_standard_deduction: 16_427

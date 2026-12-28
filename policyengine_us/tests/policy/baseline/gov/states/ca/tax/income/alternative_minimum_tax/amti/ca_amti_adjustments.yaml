@@ -47,7 +47,7 @@
   input:
     state_code: CA
     filing_status: SEPARATE
-    ca_files_separately: true
+    ca_separate_return: PARTNER_TAKES_STANDARD
     adjusted_gross_income: 200_000
     ca_itemized_deductions_pre_limitation: 12_000
     ca_investment_interest_deduction: 500
@@ -64,7 +64,7 @@
   input:
     state_code: CA
     filing_status: SEPARATE
-    ca_files_separately: true
+    ca_separate_return: PARTNER_TAKES_STANDARD
     adjusted_gross_income: 200_000
     ca_itemized_deductions_pre_limitation: 12_000
     ca_schedule_e_investment_interest_adjustment: -125

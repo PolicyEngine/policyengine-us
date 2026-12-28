@@ -153,7 +153,7 @@
     state_code: CA
     age: 40
     filing_status: HEAD_OF_HOUSEHOLD
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 300_000
     real_estate_taxes: 150_000
   output:

@@ -488,7 +488,7 @@
     state_code: CA
     age: 40
     filing_status: HEAD_OF_HOUSEHOLD
-    ca_files_separately: true
+    ca_separate_return: PARTNER_TAKES_STANDARD
     adjusted_gross_income: 60_000
     rent: 12_000
   output:

@@ -450,7 +450,7 @@
     state_code: CA
     age: 40
     filing_status: SINGLE
-    ca_files_separately: true
+    ca_separate_return: PARTNER_TAKES_STANDARD
     adjusted_gross_income: 252_203
     ca_federal_agi: 253_703
   output:

@@ -302,9 +302,38 @@
     state_code: CA
     age: 40
     filing_status: HEAD_OF_HOUSEHOLD
-    ca_files_separately: true
+    ca_separate_return: PARTNER_TAKES_STANDARD
     adjusted_gross_income: 155_706
   output:
     ca_filing_status: SEPARATE
     ca_taxable_income: 150_000
     ca_income_tax_before_credits: 10_388.64
+
+# Schedule CA reduces $12,000 by 6% of ($300,000 - $252,203).
+- name: Unknown partner method leaves the larger California deduction available
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 300_000
+    filing_status: SINGLE
+    ca_separate_return: PARTNER_METHOD_UNKNOWN
+    ca_charitable_deduction: 12_000
+  output:
+    ca_deductions: 9_132.18
+    ca_income_tax: 23_489.34
+
+- name: Partner taking the standard deduction requires the same method
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 300_000
+    filing_status: SINGLE
+    ca_separate_return: PARTNER_TAKES_STANDARD
+    ca_charitable_deduction: 12_000
+  output:
+    ca_deductions: 5_706
+    ca_income_tax: 23_807.98

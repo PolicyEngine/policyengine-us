@@ -58,7 +58,7 @@
     state_code: CA
     age: 40
     filing_status: SINGLE
-    ca_separate_filer_itemizes: true
+    ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 493_588
     ca_agi: 493_588
     ca_charitable_deduction: 8_000

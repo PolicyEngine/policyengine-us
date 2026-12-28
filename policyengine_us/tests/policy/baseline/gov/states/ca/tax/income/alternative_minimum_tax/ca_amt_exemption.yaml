@@ -230,7 +230,7 @@
     state_code: CA
     age: 40
     filing_status: HEAD_OF_HOUSEHOLD
-    ca_files_separately: true
+    ca_separate_return: PARTNER_TAKES_STANDARD
     ca_pre_exemption_amti: 231_868
   output:
     ca_standard_deduction: 5_706
