@@ -48,6 +48,18 @@ class ny_pension_exclusion(Variable):
                 person("taxable_in_state_and_federal_public_pension_income", period), 0
             )
             pension_income = pension_income + max_(total_pension - public_pension, 0)
+        # IT-201 line 29 only allows qualifying payments received after reaching
+        # the minimum age. Ignore carried-over early payments after that year.
+        nonqualifying = max_(
+            person("ny_pension_exclusion_nonqualifying_income", period), 0
+        )
+        early_payments = max_(
+            person("ny_pension_income_before_exclusion_age", period), 0
+        )
+        age = person("age", period)
+        transition_year = age < p.min_age + 1
+        ineligible = nonqualifying + transition_year * early_payments
+        pension_income = pension_income - min_(ineligible, max_(pension_income, 0))
         # Without a share we do not know the remaining allowance or which
         # payments followed the decedent's qualifying birthday. Keep the
         # ordinary age test on all income for that person.
@@ -67,7 +79,7 @@ class ny_pension_exclusion(Variable):
         inherited_income = where(
             share >= 0, min_(inherited, max_(pension_income, 0)), 0
         )
-        of_age = person("age", period) >= p.min_age
+        of_age = age >= p.min_age
         exclusion = of_age * (pension_income - inherited_income) + min_(
             inherited_income, max_(share, 0) * p.cap
         )
