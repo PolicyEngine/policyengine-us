@@ -1,3 +1,12 @@
+## [2.289.4] - 2026-12-28
+
+### Fixed
+
+- When two tax returns each list one spouse of a married couple as a dependent, put the spouses in each other's Medicaid household, and take each claimant for a parent of the spouse they claim, not of the other, unless the entries show otherwise. With nothing entered about parents, a claimant of a spouse of 19 or older who isn't a qualifying child counts as the parent only if at least 12 years older. A claimant who doesn't expect to file no longer belongs to the household of a spouse of 19 or older. The income of a dependent of 19 or older on a parent's filed return no longer counts if they need not file.
+- Count taxable dependent care benefits toward the credit’s earnings limit while keeping them out of the exclusion limit. They count where `dependent_care_assistance_qualified_expenses` is above zero or `taxable_dependent_care_benefits_reported` is entered. For a parent in 2021 with $6,000 in wages including $3,000 in benefits, a $2,000 farm loss, two children and $6,000 in care costs, the credit rises from $500 to $1,500. Preserve entered adjusted earnings when adding farm or partnership earnings. With $2,500 entered, $300 in farm profit and $3,000 in care for one child, the 2021 credit rises from $150 to $1,400. Take excluded dependent care benefits off Arkansas’s care costs and its $3,000 or $6,000 limit, as form AR2441 does. Date the $5,000 cap on the exclusion from 1987, so that Arkansas’s federal amount with care benefits no longer stops before 2015.
+- Correct D.C. child care subsidies when other children explain a parent count, the count shows a parent of only some of the children in care, a dependent is a parent, or a teen filer cannot be another parent, also if a parent ID names somebody who lives elsewhere. In 2026, ten days a month of toddler care can change by $11,838 and school-age care by $4,408.80. The activity test and the waivers still cover the whole family: one parent without activity stops the subsidy for every child in care, also for another parent's child, and the waiver of a dependent teen or disabled parent now also pays for another parent's child. An unnamed teen father and an unrelated filer can still look alike and receive the same $11,838. Clarify the modeled eight-hour threshold for New Mexico wrap-around care.
+
+
 ## [2.289.3] - 2026-12-28
 
 ### Fixed
