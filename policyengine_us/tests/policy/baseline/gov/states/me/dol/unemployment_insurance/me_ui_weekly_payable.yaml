@@ -1,0 +1,135 @@
+- name: Earnings at disregard do not reduce WBA
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 20_000
+    me_ui_gross_weekly_earnings: 123
+  output:
+    # $400 - max($123 - $123, 0) = $400.
+    me_ui_weekly_payable: 400
+- name: Earnings above disregard reduce WBA
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 20_000
+    me_ui_gross_weekly_earnings: 200
+  output:
+    # $400 - ($200 - $123) = $323.
+    me_ui_weekly_payable: 323
+- name: Earnings just below the excess earnings cap keep the allowance
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        me_ui_gross_weekly_earnings: 522
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # $522 < $400 + $123; $400 - ($522 - $123) = $1, plus 2 * $25 = $51.
+    me_ui_weekly_payable: [51, 0, 0]
+- name: Excess earnings leave nothing payable, including the allowance
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        me_ui_gross_weekly_earnings: 523
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # $523 >= $400 + $123, so the week is not partial unemployment: $0.
+    me_ui_weekly_payable: [0, 0, 0]
+- name: June 2026 disregard and excess earnings cap of $128
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        me_ui_gross_weekly_earnings: 527
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # Period 2027 reads the June 2026 values: WBA $400, disregard and cap $128.
+    # $527 < $400 + $128; $400 - ($527 - $128) = $1, plus 2 * $25 = $51.
+    me_ui_weekly_payable: [51, 0, 0]
+- name: Excess earnings at the June 2026 cap leave nothing payable
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        me_ui_gross_weekly_earnings: 528
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # $528 >= $400 + $128, so the week is not partial unemployment: $0.
+    me_ui_weekly_payable: [0, 0, 0]

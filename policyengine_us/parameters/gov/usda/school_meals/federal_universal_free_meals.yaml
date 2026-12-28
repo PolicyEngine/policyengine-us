@@ -1,0 +1,37 @@
+description: The Department of Agriculture provides breakfast and lunch at no cost to all students regardless of household income through nationwide COVID-19 waivers under the National School Lunch Program and Summer Food Service Program if this is true.
+# Under section 2202(a) of the Families First Coronavirus Response Act, the
+# Summer Food Service Program and the Seamless Summer Option served free meals
+# to all children without eligibility determinations from May 6, 2020 through
+# school year 2020-21. In school year 2021-22, school food authorities in
+# states that opted in could run the Seamless Summer Option through June 30,
+# 2022. After June 30, 2022, the waivers applied only to summer meal sites.
+# The model reads this value on January 1, so calendar 2021 and 2022 get the
+# free tier and calendar 2020 and 2023 do not. It assumes every school used
+# the waivers. Not modeled: Summer Food Service Program reimbursement rates
+# for Seamless Summer Option meals in school year 2021-22, and Pandemic EBT.
+values:
+  0000-01-01: false
+  2020-05-06: true
+  2022-07-01: false
+
+metadata:
+  unit: bool
+  period: year
+  label: Federal universal free school meals
+  reference:
+    - title: Families First Coronavirus Response Act, Public Law 116-127, Section 2202(a)
+      href: https://www.govinfo.gov/content/pkg/PLAW-116publ127/pdf/PLAW-116publ127.pdf#page=9
+    - title: Extending Government Funding and Delivering Emergency Assistance Act, Public Law 117-43, Division D, Section 3102
+      href: https://www.govinfo.gov/content/pkg/PLAW-117publ43/pdf/PLAW-117publ43.pdf#page=38
+    - title: Keep Kids Fed Act of 2022, Public Law 117-158, Section 2(b)
+      href: https://www.govinfo.gov/content/pkg/PLAW-117publ158/pdf/PLAW-117publ158.pdf#page=2
+    - title: CRS R46681, USDA Nutrition Assistance Programs, Response to the COVID-19 Pandemic (area eligibility waiver)
+      href: https://www.congress.gov/crs_external_products/R/PDF/R46681/R46681.12.pdf#page=26
+    - title: "USDA FNS COVID-19: Child Nutrition Response #32, Nationwide Waiver to Extend Area Eligibility Waivers through August 31, 2020 (June 10, 2020)"
+      href: https://web.archive.org/web/20211009161355/https://www.fns.usda.gov/cn/covid-19-child-nutrition-response-32
+    - title: "USDA FNS COVID-19: Child Nutrition Response #59, Nationwide Waiver to Allow Summer Food Service Program and Seamless Summer Option Operations through School Year 2020-2021, Extension (October 9, 2020)"
+      href: https://web.archive.org/web/20220117023349/https://www.fns.usda.gov/cn/covid-19-child-nutrition-response-59
+    - title: "USDA FNS COVID-19: Child Nutrition Response #60, Nationwide Waiver to Extend Area Eligibility Waivers, Extension 3 (October 9, 2020)"
+      href: https://web.archive.org/web/20210605175648/https://www.fns.usda.gov/cn/covid-19-response-60
+    - title: "USDA FNS COVID-19: Child Nutrition Response #85, Nationwide Waiver to Allow the Seamless Summer Option through School Year 2021-2022 (April 20, 2021)"
+      href: https://web.archive.org/web/20211217185818/https://www.fns.usda.gov/cn/covid-19-child-nutrition-response-85

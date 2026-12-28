@@ -1,0 +1,55 @@
+# Montana adds back state income tax deducted on the federal Schedule A
+# (Form 2 instructions, Worksheet B). A filer who deducted sales taxes
+# instead adds back nothing. Montana has no state sales tax, so the IRS
+# tables give a Montana filer no state amount; these filers instead have
+# receipts for sales tax paid on purchases in other states.
+# MCA 15-30-2120; 26 U.S.C. 164(b)(5)(A).
+
+- name: Case 1, income taxes exceed sales taxes on receipts, so the state income tax is added back.
+  period: 2024
+  input:
+    state_code: MT
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 20_000
+    standard_deduction: 14_600
+    state_withheld_income_tax: 1_500
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    actual_state_and_local_sales_tax: 800
+    real_estate_taxes: 0
+    mt_federal_itemized_personal_property_taxes: 0
+  output:
+    # Sales taxes: max(0 + 0 + 0 table amount, 800 on receipts) = 800.
+    state_and_local_sales_tax: 800
+    # Federal SALT: max(1,500 income tax, 800 sales tax) = 1,500.
+    salt_deduction: 1_500
+    # min(1,500 state income tax, 1,500 SALT - 0 other taxes,
+    # 20,000 itemized - 14,600 standard = 5,400).
+    mt_state_income_tax_itemized_add_back: 1_500
+
+- name: Case 2, sales taxes on receipts exceed income taxes, so nothing is added back.
+  period: 2024
+  input:
+    state_code: MT
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 20_000
+    standard_deduction: 14_600
+    state_withheld_income_tax: 1_500
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    actual_state_and_local_sales_tax: 1_800
+    real_estate_taxes: 0
+    mt_federal_itemized_personal_property_taxes: 0
+  output:
+    # Sales taxes: max(0 + 0 + 0 table amount, 1,800 on receipts) = 1,800,
+    # more than the 1,500 income tax.
+    state_and_local_sales_tax: 1_800
+    salt_deduction: 1_800
+    # The federal return deducted sales taxes, so no state income tax.
+    mt_state_income_tax_itemized_add_back: 0

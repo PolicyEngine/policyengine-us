@@ -15,7 +15,7 @@ brackets:
       2009-02-09: 2  # PRESCHOOL
   - threshold:
       2009-02-09: 60
-      2025-07-13: 72
+      2024-06-30: 72
     amount:
       2009-02-09: 3  # SCHOOL_AGE
 
@@ -28,5 +28,7 @@ metadata:
   reference:
     - title: CCFAP Regulations Section I B 1
       href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=3
+    - title: DCF memo, CCFAP Rule Revision under Act 76 (eff. 6/30/2024), Section I B 1
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/Memo-Act-76-CCFAP-Rule-Revision.pdf#page=5
     - title: CCFAP Capped State Rates Important Definitions (July 13, 2025)
       href: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD-Guidance-CCFAP-Capped-Rates.pdf#page=1

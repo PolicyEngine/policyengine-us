@@ -1,0 +1,48 @@
+description: The first calendar month of early Medicaid community engagement enforcement in the year, or zero when early enforcement does not apply.
+metadata:
+  unit: month
+  period: year
+  label: First month of early Medicaid community engagement enforcement
+  breakdown:
+    - [application, renewal]
+    - state_code
+  reference:
+    - title: Public Law 119-21, Section 71119(a)
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+    - title: CMS-approved Nebraska State Plan Amendment NE-26-0002
+      href: https://www.medicaid.gov/medicaid/spa/downloads/NE-26-0002.pdf#page=8
+    - title: Nebraska DHHS Medicaid Work Requirements Frequently Asked Questions
+      href: https://dhhs.ne.gov/Documents/MLTC-WR-Requirements-FAQ.pdf#page=2
+    - title: CMS companion letter for Montana State Plan Amendment MT-26-0008
+      href: https://www.medicaid.gov/medicaid/spa/downloads/MT-26-0008.pdf#page=3
+    - title: "Iowa HHS Community Engagement Requirements Provider FAQ #page 1-2"
+      href: https://hhs.iowa.gov/media/19817/download?inline=#page=1
+
+application:
+  NE:
+    0000-01-01: 0
+    2026-01-01: 5
+    2027-01-01: 0
+  MT:
+    # The CMS companion letter protects eligibility through September.
+    0000-01-01: 0
+    2026-01-01: 10
+    2027-01-01: 0
+  IA:
+    0000-01-01: 0
+    2026-01-01: 12
+    2027-01-01: 0
+renewal:
+  NE:
+    # The first covered renewal cohort has coverage ending July 31.
+    0000-01-01: 0
+    2026-01-01: 7
+    2027-01-01: 0
+  MT:
+    # This date applies to renewals initiated on or after October 1.
+    0000-01-01: 0
+    2026-01-01: 10
+    2027-01-01: 0
+  IA:
+    # Iowa's renewal phase starts in 2027.
+    0000-01-01: 0

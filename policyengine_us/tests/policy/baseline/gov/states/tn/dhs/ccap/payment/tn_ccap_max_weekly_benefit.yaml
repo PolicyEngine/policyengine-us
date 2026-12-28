@@ -3,13 +3,13 @@
 #   * (1 + infant/toddler differential) * (1 + disability differential),
 # halved and rounded up for part-time care; $0 if not in care (hours == 0).
 # Only eligible children get a rate (defined_for tn_ccap_eligible_child), so the
-# parent's value is 0. Base State Rates are unchanged across both eras.
+# parent's value is 0. Base State Rates change on 2026-10-01.
 # Era differences (all verified against the rate charts):
 #   QRIS bonus: +15%/+20% before 2026-01-01, then +5%/+10%.
 #   Toddler differential: +15% before 2025-10-01, then 0.
 # Currency output, margin 0.01. Output arrays are [parent, child].
 
-# ---- Current era (2026-01): QRIS +5%/+10%, no toddler differential ----
+# ---- January 2026: QRIS +5%/+10%, no toddler differential ----
 
 - name: Case 1, center Top Tier preschool state rate full-time.
   period: 2026-01
@@ -531,3 +531,99 @@
         county_str: DAVIDSON_COUNTY_TN
   output:
     tn_ccap_max_weekly_benefit: [0, 95]
+
+# ---- October 2026: new weekly state rates for licensed providers ----
+# https://www.tn.gov/content/dam/tn/human-services/documents/Reimbursement_Rate_Chart.pdf#page=1
+
+- name: Case 21, October 2026 rate increase for Top Tier providers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 35
+        tn_ccap_provider_type:
+          2026-09: CHILD_CARE_CENTER
+          2026-10: CHILD_CARE_CENTER
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 35
+        tn_ccap_provider_type:
+          2026-09: GROUP_HOME
+          2026-10: GROUP_HOME
+        tn_ccap_qris_tier:
+          2026-09: QRIS_80_89
+          2026-10: QRIS_80_89
+      person4:
+        age: 2
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 35
+        tn_ccap_provider_type:
+          2026-09: FAMILY_HOME
+          2026-10: FAMILY_HOME
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    # Through Sep 2026 (prior rates): center preschool 208, group preschool QRIS
+    # 80-89 193, family toddler 180. Oct 2026 chart: 239, 203, 188.
+    tn_ccap_max_weekly_benefit:
+      2026-09: [0, 208, 193, 180]
+      2026-10: [0, 239, 203, 188]
+
+- name: Case 22, October 2026 rate increase for Lower Tier providers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 1
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 35
+        tn_ccap_provider_type:
+          2026-09: CHILD_CARE_CENTER
+          2026-10: CHILD_CARE_CENTER
+      person3:
+        age: 2
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 35
+        tn_ccap_provider_type:
+          2026-09: GROUP_HOME
+          2026-10: GROUP_HOME
+      person4:
+        age: 8
+        immigration_status: CITIZEN
+        is_in_k12_school: true
+        childcare_hours_per_week: 35
+        tn_ccap_provider_type:
+          2026-09: FAMILY_HOME
+          2026-10: FAMILY_HOME
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TN
+        county_str: CANNON_COUNTY_TN
+  output:
+    # Through Sep 2026 (prior rates): center infant 170 * 1.15 = 195.50,
+    # group toddler 140, family School In 79.
+    # Oct 2026 chart: 195 * 1.15 = 224.25, 150, 90.
+    tn_ccap_max_weekly_benefit:
+      2026-09: [0, 195.50, 140, 79]
+      2026-10: [0, 224.25, 150, 90]

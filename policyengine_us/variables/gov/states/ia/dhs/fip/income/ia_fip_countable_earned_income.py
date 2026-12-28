@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    budget_income,
+)
 
 
 class ia_fip_countable_earned_income(Variable):
@@ -14,6 +17,11 @@ class ia_fip_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip.income
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        gross_earned = spm_unit("ia_fip_nonexempt_earned_income", period)
         earned_income_after_deduction = gross_earned * (1 - p.earned_income_deduction)
         return earned_income_after_deduction * (1 - p.work_incentive_disregard)
+
+    def formula_2010_07_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ia.dhs.fip
+        earned, _ = budget_income(spm_unit, period, p, p.payment_standard)
+        return earned * (1 - p.income.work_incentive_disregard)

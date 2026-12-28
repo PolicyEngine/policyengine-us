@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_like_amount,
 )
@@ -28,7 +29,7 @@ class il_eitc(Variable):
             return tax_unit("eitc", period) * p.match
         person = tax_unit.members
         age = person("age", period)
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # Same qualifying-child test as the federal eitc_child_count, with an
         # ITIN accepted in place of a Social Security number.

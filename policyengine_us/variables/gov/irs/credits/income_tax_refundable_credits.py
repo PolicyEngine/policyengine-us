@@ -8,3 +8,4 @@ class income_tax_refundable_credits(Variable):
     label = "federal refundable income tax credits"
     unit = USD
     adds = "gov.irs.credits.refundable"
+    subtracts = ["refundable_credits_denied_by_immigration_status"]
