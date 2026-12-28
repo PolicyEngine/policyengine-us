@@ -148,15 +148,15 @@
   period: 2026-10
   input:
     people:
-      adult: {age: 42, person_id: 1, employment_income_before_lsr: {"2026": 18000}}
+      adult: {age: {"2026": 42}, person_id: {"2026": 1}, employment_income_before_lsr: {"2026": 18000}}
       worker:
-        age: 32
-        employment_income_before_lsr: 0
-      child: {age: 1}
+        age: {"2026": 32}
+        employment_income_before_lsr: {"2026": 0}
+      child: {age: {"2026": 1}}
     spm_units:
       unit: {members: [adult, worker, child]}
     households:
-      home: {members: [adult, worker, child], state_code: WY}
+      home: {members: [adult, worker, child], state_code: {"2026": WY}}
   output:
     # 939 - (1,500 - 1,200).
     wy_power: 639
