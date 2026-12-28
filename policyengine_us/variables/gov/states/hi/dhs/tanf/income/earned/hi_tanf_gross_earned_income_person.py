@@ -18,7 +18,8 @@ class hi_tanf_gross_earned_income_person(Variable):
     defined_for = StateCode.HI
     documentation = (
         "Leaves out the earnings of a child who studies full time, or part time "
-        "while not employed full time. A parent who heads the unit isn't a child."
+        "while not employed full time. At 18, secondary enrollment counts as "
+        "full time unless marked part time. A parent who heads the unit isn't a child."
     )
 
     def formula(person, period, parameters):
@@ -33,11 +34,13 @@ class hi_tanf_gross_earned_income_person(Variable):
         dependent_at_18 = (
             (age >= 18) & (age < 19) & person("hi_tanf_lives_with_relative", period)
         )
+        # At 18 the child test already requires full-time secondary study.
+        full_time_at_18 = dependent_at_18 & person("hi_tanf_child_eligible", period)
         student = (minor & (full_time | in_school)) | (dependent_at_18 & secondary)
         works_full_time = (
             person("weekly_hours_worked_before_lsr", year) >= p.full_time_weekly_hours
         ) | (person("monthly_hours_worked", year) >= p.full_time_monthly_hours)
-        exempt = student & (full_time | ~works_full_time)
+        exempt = full_time_at_18 | (student & (full_time | ~works_full_time))
         counted = person("hi_tanf_unit_member", period) | person(
             "hi_tanf_deeming_spouse", period
         )

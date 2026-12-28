@@ -130,6 +130,7 @@
     spm_units:
       unit:
         members: [parent, child]
+        hi_tanf_full_months_received: 0
     households:
       household:
         members: [parent, child]
@@ -349,6 +350,7 @@
         age: 18
         is_full_time_student: false
         is_in_secondary_school: true
+        hi_tanf_part_time_secondary_student: true
         weekly_hours_worked_before_lsr: 32
         employment_income_before_lsr:
           2026: 9000
@@ -486,6 +488,7 @@
     spm_units:
       unit:
         members: [parent, child, child2, child3, child4, child5, child6, child7, child8, child9, child10]
+        hi_tanf_full_months_received: 0
   output:
     # Annual need 38,640 + 3 × 3,910 = 50,370, or floor(50,370 / 12) = 4,197.
     # Full standard floor(4,197 × .62) = 2,602; 2,500 passes and pays 102.
@@ -504,7 +507,7 @@
       recipient: {age: {2010: 35}, tanf_gross_unearned_income: 486, tanf_gross_earned_income: 0}
       child_b: *child
     spm_units:
-      a: {members: [applicant, child_a], is_tanf_enrolled: false}
+      a: {members: [applicant, child_a], is_tanf_enrolled: false, hi_tanf_full_months_received: 0}
       b: {members: [recipient, child_b], is_tanf_enrolled: true}
     families:
       a: {members: [applicant, child_a]}
@@ -589,7 +592,7 @@
       parent: {age: 40}
       student: {age: 18.5, is_in_secondary_school: true, is_full_time_student: true}
     spm_units:
-      a: {members: [mother, infant], is_tanf_enrolled: false}
+      a: {members: [mother, infant], is_tanf_enrolled: false, hi_tanf_full_months_received: 0}
       b: {members: [parent, student], is_tanf_enrolled: true}
     families:
       a: {members: [mother, infant]}
@@ -719,7 +722,7 @@
       c: {members: [wife, husband]}
     spm_units:
       a: {members: [mother, infant]}
-      b: {members: [young_mother, young_infant, grandmother]}
+      b: {members: [young_mother, young_infant, grandmother], hi_tanf_full_months_received: 0}
       c: {members: [wife, husband]}
     households:
       a: {members: [mother, infant], state_code: HI}
