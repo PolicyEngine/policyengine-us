@@ -1,7 +1,10 @@
 # Tests for ut_ccap (SPMUnit, MONTH, USD).
 # R986-700-713: each child's care is paid at the lower of the child's
-# billed child care expenses (the SPM unit total split evenly across
-# children) and that child's monthly payment cap; the summed
+# billed child care expenses and that child's monthly payment cap. A
+# child's own entered charge counts as entered. Otherwise the SPM unit's
+# total is split evenly across the children with hours of care, or across
+# all children when none has hours, and a child with an entered charge of
+# 0 takes no share. The summed
 # per-child amounts are reduced by the Table 4 copayment, floored at
 # zero. When the copayment exceeds the cost of care the family receives
 # nothing (R986-700-707(3)).

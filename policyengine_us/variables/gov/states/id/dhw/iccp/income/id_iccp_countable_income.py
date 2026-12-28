@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.id.dhw.iccp.eligibility.id_iccp_family_size import (
+    iccp_family_member,
+)
 
 
 class id_iccp_countable_income(Variable):
@@ -52,7 +55,8 @@ class id_iccp_countable_income(Variable):
             & ~in_foster_care
             & ~eligible_child
         )
-        count_income = ~(spm_unit.project(foster_only) & foster_parent)
+        member = iccp_family_member(person, period, parameters)
+        count_income = member & ~(spm_unit.project(foster_only) & foster_parent)
         count_earnings = child_earnings_counted & count_income
         earned_income = spm_unit.sum(where(count_earnings, earned_per_person, 0))
         # IDAPA 16.06.12.075.03.a deducts a standard 50% of gross
@@ -78,7 +82,9 @@ class id_iccp_countable_income(Variable):
         # A licensed foster parent's payments stay deducted when their income
         # is left out. Section 073 doesn't tie the deduction to the payer's
         # income. This is our reading; we know of no published ruling on it.
-        deductions = add(spm_unit, period, p.income.deductions)
+        deductions = spm_unit.sum(
+            where(member, add(person, period, p.income.deductions), 0)
+        )
         return max_(
             earned_income - self_employment_deduction + unearned_income - deductions,
             0,
