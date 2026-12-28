@@ -14,11 +14,14 @@ class ut_fep_received_cash_assistance(Variable):
     entity = Person
     label = "Received a Utah DWS financial assistance payment in the month"
     documentation = (
-        "The second income test looks at the four months before. Without an entry, "
-        "reported TANF receipt (receives_tanf) counts, and "
-        "a month of the same year counts if the model itself pays the family for "
-        "it, and a month of the year before counts as unpaid. So for a family that "
-        "was paid at the end of the year before, enter those months."
+        "For each of the four preceding months, RECEIVED or NOT_RECEIVED "
+        "decides for this person. A blank counts as paid if the family reports "
+        "receives_tanf or is_tanf_enrolled for that month or at any time this "
+        "year through the test month. A model payment also counts within this "
+        "year. For a blank in the prior year, this person's RECEIVED this year "
+        "through the test month also counts. Use the same months for all "
+        "families because monthly entries can displace another family's annual "
+        "entry from that month on."
     )
     definition_period = MONTH
     reference = "https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=211"
