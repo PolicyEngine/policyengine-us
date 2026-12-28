@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -104,6 +107,18 @@ class md_paa_imputed_federal_ssi(Variable):
             where(deeming, min_(couple_ssi, individual_ssi), individual_ssi), 0
         )
         reports_ssi = person("receives_ssi", period)
+        # COMAR 07.03.07.09. When receipt alone establishes the category,
+        # use a supplied payment (including zero) or the prospective rate.
+        payment = monthly_input(person, period, "ssi")
+        receipt_only = (
+            meets_ssi_immigration_test
+            & ~person("is_ssi_aged_blind_disabled", period.this_year)
+            & ~ssdi_only
+            & (reports_ssi | (person("ssi", period) > 0))
+        )
+        imputed_ssi = where(
+            receipt_only, reported_ssi if payment is None else payment, imputed_ssi
+        )
         # A qualifying railroad annuity can establish PAA eligibility before
         # the recipient meets SSI's age, blindness, or disability test.
         meets_ssi_category = (
