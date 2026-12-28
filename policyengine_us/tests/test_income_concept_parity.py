@@ -578,10 +578,14 @@ RULED_READS = {
 # check whether the simulation holds the two variables it sets there,
 # md_famli_employer_pickup and employment_income, and which Social Security
 # sources are inputs. wa_rca, wa_sfa and wa_tanf loop over TANF's earned and
-# unearned income sources to add up the income that lowers the grant. The scan
-# cannot see which variables these reads reach, so a formula that starts to
-# read by a computed name needs a reading first.
+# unearned income sources to add up the income that lowers the grant. ak_ssp
+# passes the names ssi_earned_income, ssi_unearned_income and
+# ssi_blind_or_disabled_working_student_exclusion_monthly to helpers that read
+# them for one or both spouses, to work out the income that lowers the payment.
+# The scan cannot see which variables these reads reach, so a formula that
+# starts to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
+    "ak_ssp",
     "capital_gains_behavioral_response",
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
