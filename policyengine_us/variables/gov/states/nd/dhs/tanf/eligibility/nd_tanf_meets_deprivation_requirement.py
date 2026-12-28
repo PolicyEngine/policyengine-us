@@ -167,7 +167,16 @@ class nd_tanf_meets_deprivation_requirement(Variable):
             person("is_adult", year)
             & (over_youngest >= MIN_YEARS_BETWEEN_PARENT_AND_CHILD),
         )
-        unclear = person.tax_unit.any(shown | other_parent) | (~adults & several)
+        # Each spouse can have a deprived child from before (400-19-45-05).
+        own = where(is_caretaker, person("own_children_in_household", year), 0)
+        separate_children = (person.tax_unit.sum(own > 0) == 2) & (
+            person.tax_unit.sum(own) == person.tax_unit.sum(without_ids)
+        )
+        unclear = (
+            person.tax_unit.any(shown | other_parent)
+            | (~adults & several)
+            | separate_children
+        )
         able_couple = able_couple & ~(person.tax_unit.any(without_ids) & unclear)
         entered_as_parent = any_(person, year, ["is_parent", "is_mother", "is_father"])
         young_parent = person.tax_unit.any(~is_caretaker & entered_as_parent)
