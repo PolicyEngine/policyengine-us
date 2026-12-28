@@ -222,3 +222,70 @@
   output:
     # 10,374 - 12 * (700 - 600).
     wy_power: 9174
+
+- name: A secondary student's wages share the June 2015 allowance.
+  period: 2015-06
+  input:
+    people:
+      parent: {age: {2015: 40}, person_id: {2015: 1}}
+      student:
+        age: {2015: 18}
+        parent_1_id: {2015: 1}
+        is_in_secondary_school: {2015: true}
+        employment_income_before_lsr: {2015: 6_000}
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2015: WY}}
+  output:
+    # Table II, column C, less 500 - 200 = 300.
+    wy_power: 297
+
+- name: A secondary student's wages share the July 2015 allowance.
+  period: 2015-07
+  input:
+    people:
+      parent: {age: {2015: 40}, person_id: {2015: 1}}
+      student:
+        age: {2015: 18}
+        parent_1_id: {2015: 1}
+        is_in_secondary_school: {2015: true}
+        employment_income_before_lsr: {2015: 6_000}
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2015: WY}}
+  output:
+    # Table II, column C, less zero because 500 is below 600.
+    wy_power: 613
+
+- name: An older secondary student does not prevent sharing after the parent leaves the unit on SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1, ssi: 2_400}
+      worker:
+        age: 16
+        parent_1_id: 1
+        is_full_time_student: false
+        employment_income_before_lsr: 3_600
+      sibling: {age: 18, parent_1_id: 1, is_in_secondary_school: true}
+    spm_units:
+      unit: {members: [parent, worker, sibling], receives_housing_assistance: true}
+    households:
+      home: {members: [parent, worker, sibling], state_code: WY}
+  output:
+    # 300 is below 600. Two members on column B get 6 * (541 + 563).
+    wy_power: 6_624
+
+- name: A parent and child with default income and shelter inputs get the full standard.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 7}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # Table II, column C, 6 * (847 + 882).
+    wy_power: 10_374

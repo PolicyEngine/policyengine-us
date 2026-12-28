@@ -19,4 +19,8 @@ class wy_power_has_qualifying_married_couple(Variable):
         person = spm_unit.members
         spouse = person("ssi_co_resident_spouse_index", period.this_year)
         unit = spm_unit.members_entity_id
-        return spm_unit.any((spouse >= 0) & (unit[spouse] == unit))
+        # A spouse on SSI is outside the assistance unit (Section 507).
+        member = person("wy_power_unit_member", period)
+        return spm_unit.any(
+            member & (spouse >= 0) & (unit[spouse] == unit) & member[spouse]
+        )

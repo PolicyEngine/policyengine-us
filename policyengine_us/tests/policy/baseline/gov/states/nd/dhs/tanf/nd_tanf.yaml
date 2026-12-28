@@ -1169,3 +1169,103 @@
     # ordered the payment. If not, it is $739 - $292 = $447. The model has no entry for
     # the court order.
     nd_tanf: [547, 547]
+
+- name: Beside a stepparent whom an entry shows, a missing parent id leaves nothing open.
+  period: 2026
+  input:
+    people:
+      # 1: her child has only her id. 2: the same family already gets TANF.
+      mother1: &pays_218 {age: 30, person_id: 1, employment_income_before_lsr: 9_600, child_support_expense: 2_616}
+      stepfather1: &entered_stepfather
+        age: 32
+        person_id: 2
+        nd_tanf_is_stepparent: &all_year {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child1: &one_id {age: 8, person_id: 3, parent_1_id: 1}
+      mother2: *pays_218
+      stepfather2: *entered_stepfather
+      child2: *one_id
+      # 3: a child of both without ids beside hers with two.
+      mother3: *pays_218
+      stepfather3: *entered_stepfather
+      child3: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      common3: {age: 2, person_id: 4, nd_tanf_is_left_out_child: *all_year}
+      # 4: nobody has an id.
+      mother4: *pays_218
+      stepfather4: *entered_stepfather
+      child4: {age: 8, person_id: 3}
+    spm_units:
+      her_id_alone: {members: [mother1, stepfather1, child1]}
+      already_on_tanf: {members: [mother2, stepfather2, child2], is_tanf_enrolled: *all_year}
+      common_child_is_left_out: {members: [mother3, stepfather3, child3, common3]}
+      no_ids: {members: [mother4, stepfather4, child4]}
+    tax_units:
+      return_1: {members: [mother1, stepfather1, child1]}
+      return_2: {members: [mother2, stepfather2, child2]}
+      return_3: {members: [mother3, stepfather3, child3, common3]}
+      return_4: {members: [mother4, stepfather4, child4]}
+    households:
+      home_1: {members: [mother1, stepfather1, child1], state_code: ND}
+      home_2: {members: [mother2, stepfather2, child2], state_code: ND}
+      home_3: {members: [mother3, stepfather3, child3, common3], state_code: ND}
+      home_4: {members: [mother4, stepfather4, child4], state_code: ND}
+  output:
+    # A stepparent without an eligible child of his own isn't an eligible caretaker
+    # (400-19-45-05). She deducts the $218 that she pays (400-19-55-30-05).
+    # ($800 - $216) * 50% = $292 of her wages counts until June, 65% from July and 75%
+    # from October: $739 - ($292 - $218) = $665, then $577 and $519.
+    nd_tanf:
+      2026-04: [665, 665, 665, 665]
+      2026-08: [577, 577, 577, 577]
+      2026-11: [519, 519, 519, 519]
+      2026: [7_278, 7_278, 7_278, 7_278]
+
+- name: Beside an entered stepparent the ids show the child of both.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 30}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 9_600}, child_support_expense: {2026: 2_616}}
+      stepfather: {age: {2026: 32}, person_id: {2026: 2}, nd_tanf_is_stepparent: &in_every_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      hers: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      common: {age: {2026: 2}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    spm_units:
+      already_on_tanf: {members: [mother, stepfather, hers, common], is_tanf_enrolled: *in_every_month}
+    tax_units:
+      return_1: {members: [mother, stepfather, hers, common]}
+    households:
+      home: {members: [mother, stepfather, hers, common], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_left_out_child: [false, false, false, true]
+    # The mother and her child, as above.
+    nd_tanf: 665
+
+- name: A second adult on SSI stays out whoever the child's father is.
+  period: 2026-04
+  input:
+    people:
+      mother1: &earns_800_pays_100 {age: {2026: 30}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 9_600}, child_support_expense: {2026: 1_200}}
+      husband1: &second_adult_on_ssi {age: {2026: 32}, person_id: {2026: 2}, ssi: 500}
+      child1: &her_id_alone {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      mother2: *earns_800_pays_100
+      partner2: *second_adult_on_ssi
+      child2: *her_id_alone
+      # 3: nothing shows which of the two is the child's parent.
+      mother3: *earns_800_pays_100
+      husband3: *second_adult_on_ssi
+      child3: {age: {2026: 8}, person_id: {2026: 3}}
+    spm_units:
+      husband_on_ssi: {members: [mother1, husband1, child1]}
+      partner_on_ssi: {members: [mother2, partner2, child2]}
+      no_ids: {members: [mother3, husband3, child3]}
+    tax_units:
+      return_1: {members: [mother1, husband1, child1]}
+      return_2: {members: [mother2, child2]}
+      return_3: {members: [partner2]}
+      return_4: {members: [mother3, husband3, child3]}
+    households:
+      home_1: {members: [mother1, husband1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, partner2, child2], state_code: {2026: ND}}
+      home_3: {members: [mother3, husband3, child3], state_code: {2026: ND}}
+  output:
+    # The child is deprived both times: the father lives elsewhere or gets SSI.
+    # 1 and 2: $739 - (($800 - $216) * 50% - $100) = $547. 3: nothing comes off: $447.
+    nd_tanf: [547, 547, 447]

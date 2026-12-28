@@ -1052,6 +1052,22 @@ reason = "The formula from 2018 adds the income limits to the earlier formula's 
 until = "The tests that both formulas share move into a function of their own."
 
 [[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_us/tools/social_security/stage1_gate.py"
+function = "stores_data_year_input"
+finding = "holder.get_array(period, branch_name)"
+reason = "The function asks whether an entry, for any period, holds something other than its default. policyengine.org's API stores the default of every blank entry, so only the stored values tell the two apart. No amount is taken from them."
+until = "Core lets a formula ask whether an input holds something other than its default, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/tools/social_security/stage1_gate.py"
+function = "stores_data_year_input"
+finding = "holder.variable"
+reason = "The function compares stored entries with the input's own default, which only the variable's definition gives."
+until = "Core lets a formula ask whether an input holds something other than its default, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/variables/household/expense/childcare/childcare_expenses.py"
 function = "reported_childcare_expenses"
@@ -1090,6 +1106,14 @@ function = "or_erdc.formula"
 finding = "application.set_input('or_erdc_filing_group_member', period, selected)"
 reason = "It says in the temporary copy who belongs to the family that is being paid. The simulation itself keeps its own members."
 until = "The program has an entity of its own for a filing group, or core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_deduction_joint.py"
+function = "dc_itemizes"
+finding = "federal_return.calculate('tax_unit_itemizes', period)"
+reason = "D.C. follows the federal choice to itemize, and the model's federal deduction counts all investment interest paid. The choice has to be made again with only the interest that Form 4952 allows. That needs a second calculation in which only this interest differs, and a formula's own calls can't read it."
+until = "The federal interest deduction has the limit of 26 U.S.C. 163(d), or core gives a formula a call of its own for this, or this row says why the read must stay."
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
