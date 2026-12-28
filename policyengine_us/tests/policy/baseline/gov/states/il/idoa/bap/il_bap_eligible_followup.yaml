@@ -434,3 +434,235 @@
   output:
     il_bap_eligible: [true, false]
     il_cta_benefit: [900, 0]
+
+# Under 320 ILCS 25/3.05–3.06 and 4(a-5), $40,000 is below $44,533
+# but above $33,562. CTA pays 12 × $75 or 12 × ($75 - $35).
+- name: Single senior with no resident or support entry
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 40000}
+      child: {age: 12, social_security: 6000}
+    households:
+      home: {members: [senior, child], state_code: IL}
+  output:
+    il_bap_eligible: [true, false]
+    il_cta_benefit: [900, 0]
+
+- name: Single senior with stored defaults for residence and support
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 40000}
+      child: {age: 12, social_security: 6000, is_il_bap_qualified_additional_resident: false, il_bap_support_share: NOT_STATED}
+    households:
+      home: {members: [senior, child], state_code: IL}
+  output:
+    il_bap_eligible: [true, false]
+    il_cta_benefit: [900, 0]
+
+- name: Only the senior providing more than half of the child's support gets the higher limit
+  period: 2026
+  input:
+    people:
+      first: {age: 70, employment_income: 40000}
+      child: {age: 12, social_security: 6000, il_bap_support_share: MORE_THAN_HALF}
+      second: {age: 70, employment_income: 40000}
+      other: {age: 12, social_security: 6000, il_bap_support_share: HALF_OR_LESS}
+    tax_units:
+      first: {members: [first, child]}
+      second: {members: [second, other]}
+    families:
+      first: {members: [first, child]}
+      second: {members: [second, other]}
+    spm_units:
+      first: {members: [first, child]}
+      second: {members: [second, other]}
+    households:
+      first: {members: [first, child], state_code: IL}
+      second: {members: [second, other], state_code: IL}
+  output:
+    il_bap_eligible: [true, false, false, false]
+    il_cta_benefit: [900, 0, 480, 0]
+
+# $31,000 + $16,000 falls between $44,533 and $55,500.
+- name: Married seniors with no support entry
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 31000}
+      spouse: {age: 68, employment_income: 16000}
+      child: {age: 12, social_security: 9000}
+    households:
+      home: {members: [senior, spouse, child], state_code: IL}
+  output:
+    il_bap_eligible: [true, true, false]
+    il_cta_benefit: [900, 900, 0]
+
+- name: Married seniors provide half or less of child support together
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 31000}
+      spouse: {age: 68, employment_income: 16000, il_bap_support_share: HALF_OR_LESS}
+      child: {age: 12, social_security: 9000, il_bap_support_share: HALF_OR_LESS}
+    households:
+      home: {members: [senior, spouse, child], state_code: IL}
+  output:
+    il_bap_eligible: [false, false, false]
+    il_cta_benefit: [480, 480, 0]
+
+- name: Separate teenage filer with half support cannot raise the alternative limit
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 38000}
+      teen: {age: 17, employment_income: 15000, il_bap_support_share: HALF_OR_LESS}
+    tax_units:
+      first: {members: [senior]}
+      second: {members: [teen]}
+    households:
+      home: {members: [senior, teen], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [480, 0]
+
+- name: Separate teenage filer declared a qualified resident overrides conflicting share
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 38000}
+      teen: {age: 17, employment_income: 15000, il_bap_support_share: HALF_OR_LESS, is_il_bap_qualified_additional_resident: true}
+    tax_units:
+      first: {members: [senior]}
+      second: {members: [teen]}
+    households:
+      home: {members: [senior, teen], state_code: IL}
+  output:
+    il_bap_eligible: [true, false]
+    il_cta_benefit: [900, 0]
+
+- name: Half support excludes a potential claimant from the senior's alternative test alone
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 38000}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, il_bap_support_share: HALF_OR_LESS}
+    households:
+      home: {members: [senior, adult], state_code: IL}
+  output:
+    il_bap_eligible: [false, true]
+    il_cta_benefit: [480, 900]
+
+# 320 ILCS 25/3.07 and 4(a-5). The second household has no AGI
+# entry, so its dependent must still count $34,000 in wages.
+- name: A dependent's entered AGI applies only to that person
+  period: 2026
+  input:
+    people:
+      first: {age: 55}
+      child: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, adjusted_gross_income_person: 34000}
+      second: {age: 55}
+      other: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, employment_income: 34000}
+    tax_units:
+      first: {members: [first, child]}
+      second: {members: [second, other]}
+    families:
+      first: {members: [first, child]}
+      second: {members: [second, other]}
+    spm_units:
+      first: {members: [first, child]}
+      second: {members: [second, other]}
+    households:
+      first: {members: [first, child], state_code: IL}
+      second: {members: [second, other], state_code: IL}
+  output:
+    il_bap_eligible: [false, false, false, false]
+    il_cta_benefit: [0, 480, 0, 480]
+
+- name: Disabled dependent with calculated wages and no AGI entry
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, employment_income: 34000}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [0, 480]
+
+- name: Disabled dependent with entered AGI one cent below the limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, adjusted_gross_income_person: 33561.99}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    il_bap_eligible: [false, true]
+    il_cta_benefit: [0, 900]
+
+- name: Disabled dependent with entered AGI at the limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, adjusted_gross_income_person: 33562}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [0, 480]
+
+- name: Disabled dependent with entered AGI one cent above the limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, adjusted_gross_income_person: 33562.01}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [0, 480]
+
+- name: Disabled dependent with income of $30000 + $1000 + $3000 - $1000 + $561.99
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, adjusted_gross_income_person: 30000, railroad_benefits: 1000, social_security: 3000, taxable_social_security: 1000, tax_exempt_interest_income: 561.99}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    il_bap_eligible: [false, true]
+    il_cta_benefit: [0, 900]
+
+- name: Benefits and exempt interest bring entered AGI exactly to the limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, adjusted_gross_income_person: 30000, railroad_benefits: 1000, social_security: 3000, taxable_social_security: 1000, tax_exempt_interest_income: 562}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [0, 480]
+
+- name: More than half support alone does not qualify an adult on another return
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 38000}
+      adult: {age: 30, il_bap_support_share: MORE_THAN_HALF}
+    tax_units:
+      first: {members: [senior]}
+      second: {members: [adult]}
+    households:
+      home: {members: [senior, adult], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [480, 0]
