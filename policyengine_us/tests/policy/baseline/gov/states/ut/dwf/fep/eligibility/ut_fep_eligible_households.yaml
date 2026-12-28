@@ -127,7 +127,7 @@
           "2024": false
           "2025": true
         ut_fep_school_completion_verified:
-          2024-01: VERIFIED
+          2024-01: NOT_VERIFIED
           2025-01: NOT_VERIFIED
           2025-02: VERIFIED
     spm_units:
