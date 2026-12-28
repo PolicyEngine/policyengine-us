@@ -8,6 +8,12 @@ class pa_property_tax_or_rent_rebate_countable_rent(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.PA
+    documentation = (
+        "Schedule D excludes rent paid during the claimant's cash public "
+        "assistance months, which exclude SSI and Pennsylvania's SSP. "
+        "The model spreads annual rent evenly unless the claimant enters "
+        "pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months."
+    )
     reference = (
         # Taxpayer Relief Act, section 1304(c)(2)
         "https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2006/1/0001..HTM",
@@ -29,8 +35,16 @@ class pa_property_tax_or_rent_rebate_countable_rent(Variable):
         claimant_eligible = person(
             "pa_property_tax_or_rent_rebate_claimant_eligible", period
         )
-        # Either qualifying spouse can claim. Only the claimant's months count.
-        claimant_months = tax_unit.min(where(claimant_eligible, months, MONTHS_IN_YEAR))
-        # Spread annual rent evenly across months for Schedule D.
-        rent = add(tax_unit, period, ["rent"])
-        return rent * (MONTHS_IN_YEAR - claimant_months) / MONTHS_IN_YEAR
+        rent = tax_unit.project(add(tax_unit, period, ["rent"]))
+        assistance_rent = person(
+            "pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months",
+            period,
+        )
+        countable_rent = where(
+            assistance_rent >= 0,
+            max_(0, rent - assistance_rent),
+            rent * (MONTHS_IN_YEAR - months) / MONTHS_IN_YEAR,
+        )
+        # Either qualifying spouse may claim under section 1305(d)(2).
+        can_claim = claimant_eligible & (months < MONTHS_IN_YEAR)
+        return tax_unit.max(where(can_claim, countable_rent, 0))

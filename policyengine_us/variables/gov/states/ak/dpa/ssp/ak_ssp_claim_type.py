@@ -42,9 +42,13 @@ class ak_ssp_claim_type(Variable):
         one_eligible_couple = (
             ~joint_claim & is_eligible_individual & has_spouse & ~spouse_is_eligible
         )
+        # 7 AAC 40.240(c)(3) separates spouses for a full month in care.
+        arrangement = person("ssi_federal_living_arrangement", period)
+        medical = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+        separated = medical != medical[partner]
         couple_both_eligible = joint_claim & shared_living_arrangement
         return select(
-            [couple_both_eligible, one_eligible_couple],
+            [couple_both_eligible & ~separated, one_eligible_couple & ~separated],
             [
                 AKSSPClaimType.COUPLE_BOTH_ELIGIBLE,
                 AKSSPClaimType.COUPLE_ONE_ELIGIBLE,

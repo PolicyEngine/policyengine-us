@@ -1,1 +1,0 @@
-Apply the Massachusetts State Supplement's $1 minimum only to positive payments, including when a spouse's income is deemed. Calculate the deemed payment using the couple standard and cap it at the individual payment.

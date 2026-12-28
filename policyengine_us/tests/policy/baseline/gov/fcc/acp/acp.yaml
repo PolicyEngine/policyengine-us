@@ -49,8 +49,10 @@
       2024-11: [false, false, false, false]
   output:
     # FCC DA 24-23 para. 21 froze enrollment February 8. Only January
-    # precedes the freeze here, so only that home gets $30 x 12.
-    acp: [360, 0, 0, 0]
+    # precedes the freeze here, so only that home gets the discount. Its bill
+    # is $720 / 12 = $60 a month, so January-April pay 4 x $30 and May $14
+    # (FCC DA 24-342). FCC DOC-399712A1 ends ACP June 1.
+    acp: [134, 0, 0, 0]
 
 - name: Neither March nor October WIC allows new ACP enrollment
   period: 2024
@@ -128,7 +130,8 @@
     employment_income: 30_119
     broadband_cost: 720
   output:
-    acp: 360
+    # 4 x $30 + $14.
+    acp: 134
 
 - name: Entered Lifeline without any listed program still qualifies
   period: 2024
@@ -139,7 +142,8 @@
     broadband_cost: 720
     lifeline: 1
   output:
-    acp: 360
+    # ($720 - $1) / 12 = $59.92 a month: 4 x $30 + $14.
+    acp: 134
 
 - name: October WIC alone qualifies in 2022 when ACP ran all year
   period: 2022
