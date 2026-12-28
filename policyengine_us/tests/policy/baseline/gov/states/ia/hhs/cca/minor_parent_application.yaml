@@ -547,11 +547,11 @@
   output:
     # Nothing shows whose child he reports. So everyone stays on one application:
     # (24_000 + 12_000 + 18_000) / 12 = 4_500.
-    # The fee for four people at 4_500 is level T: 4.70 x 43.33 = 203.67.
-    # 9_600 / 12 - 203.67 = 596.33
+    # Through June, 54,000 exceeds 160% x (15,960 + 3 x 5,680) = 52,800.
+    # The single application gets no aid.
     ia_cca_minor_parent_is_known: false
     ia_cca_in_minor_parent_family: [false, false, false, false]
-    ia_cca: 596.33
+    ia_cca: 0
 
 - name: A teen father whom the baby's ids name joins the mother's application.
   period: 2027-01
@@ -979,9 +979,10 @@
   output:
     # Nothing shows whose child she reports. So everyone stays on one application:
     # (24_000 + 12_000 + 18_000) / 12 = 4_500.
-    # 9_600 / 12 - 4.70 x 43.33 = 596.33
+    # Through June, 54,000 exceeds 160% x (15,960 + 3 x 5,680) = 52,800.
+    # The single application gets no aid.
     ia_cca_minor_parent_is_known: false
-    ia_cca: 596.33
+    ia_cca: 0
 
 - name: A teen parent who reports two children with one linked leaves the family open.
   period: 2027-01
