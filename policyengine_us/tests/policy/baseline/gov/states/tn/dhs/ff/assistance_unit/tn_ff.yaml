@@ -1,0 +1,958 @@
+- name: SSI parent with 1 dependent(s), $970 Social Security and $0 child support.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        is_disabled: true
+        receives_ssi: true
+        social_security: 11640
+        child_support_received: 0
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 344
+
+- name: SSI parent with 2 dependent(s), $970 Social Security and $0 child support.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+        is_disabled: true
+        receives_ssi: true
+        social_security: 11640
+        child_support_received: 0
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 443
+
+- name: SSI parent with 1 dependent(s), $0 Social Security and $0 child support.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        is_disabled: true
+        receives_ssi: true
+        social_security: 0
+        child_support_received: 0
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 344
+
+- name: SSI parent with 1 dependent(s), $800 Social Security and $300 child support.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        is_disabled: true
+        receives_ssi: true
+        social_security: 9600
+        child_support_received: 3600
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 344
+
+- name: SSI parent with 1 dependent(s), $800 Social Security and $700 child support.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        is_disabled: true
+        receives_ssi: true
+        social_security: 9600
+        child_support_received: 8400
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 276
+
+- name: Ineligible immigrant parent earning $1257.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        tanf_gross_earned_income: 1257
+        immigration_status: UNDOCUMENTED
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 244
+
+- name: Ineligible immigrant parent earning $1376.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        tanf_gross_earned_income: 1376
+        immigration_status: UNDOCUMENTED
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 244
+
+- name: Ineligible immigrant parent earning $1900.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        tanf_gross_earned_income: 1900
+        immigration_status: UNDOCUMENTED
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 202
+
+- name: Ineligible immigrant parent earning $2093.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        tanf_gross_earned_income: 2093
+        immigration_status: UNDOCUMENTED
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 0
+
+- name: Ineligible immigrant parent earning $0.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        immigration_status: UNDOCUMENTED
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 244
+
+- name: Ineligible immigrant parent earning $2092.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        tanf_gross_earned_income: 2092
+        immigration_status: UNDOCUMENTED
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 10
+
+- name: Both parents receive the deeming work expense.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+        tanf_gross_earned_income: 1200
+        immigration_status: UNDOCUMENTED
+      p2:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+        tanf_gross_earned_income: 1200
+        immigration_status: UNDOCUMENTED
+      p3:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p4:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3, p4]
+    households:
+      group1:
+        members: [p1, p2, p3, p4]
+        state_code: TN
+  output:
+    tn_ff: 343
+
+- name: Only the excluded parent has deemed earnings.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+        tanf_gross_earned_income: 1000
+      p2:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+        tanf_gross_earned_income: 1500
+        immigration_status: UNDOCUMENTED
+      p3:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p4:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3, p4]
+    households:
+      group1:
+        members: [p1, p2, p3, p4]
+        state_code: TN
+  output:
+    tn_ff: 387
+
+- name: Child-only grant with nonparticipating relative earning $0.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        tn_ff_is_assistance_unit_member: false
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 344
+
+- name: Child-only grant with nonparticipating relative earning $2000.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        tanf_gross_earned_income: 2000
+        tn_ff_is_assistance_unit_member: false
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 344
+
+- name: Older relative participates.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 65
+        takes_up_ssi_if_eligible: false
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 443
+
+- name: Sanctioned parent.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+        tn_ff_is_assistance_unit_member: false
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 244
+
+- name: Two grown children.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 3
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 20
+        takes_up_ssi_if_eligible: false
+      p4:
+        age: 22
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3, p4]
+    households:
+      group1:
+        members: [p1, p2, p3, p4]
+        state_code: TN
+  output:
+    tn_ff: 443
+
+- name: One grown child and two minors.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 3
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 8
+        takes_up_ssi_if_eligible: false
+      p4:
+        age: 20
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3, p4]
+    households:
+      group1:
+        members: [p1, p2, p3, p4]
+        state_code: TN
+  output:
+    tn_ff: 487
+
+- name: Grown child earns wages.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+      p2:
+        age: 8
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 20
+        takes_up_ssi_if_eligible: false
+        tanf_gross_earned_income: 1500
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 343
+
+- name: Unidentified adult earns wages.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+      p2:
+        age: 8
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 20
+        takes_up_ssi_if_eligible: false
+        tanf_gross_earned_income: 1500
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 299
+
+- name: Child counts apply within each family.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+      p2:
+        age: 8
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 20
+        takes_up_ssi_if_eligible: false
+        tanf_gross_earned_income: 1500
+      p4:
+        age: 40
+        takes_up_ssi_if_eligible: false
+      p5:
+        age: 8
+        takes_up_ssi_if_eligible: false
+      p6:
+        age: 20
+        takes_up_ssi_if_eligible: false
+        tanf_gross_earned_income: 1500
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+      group2:
+        members: [p4, p5, p6]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+      group2:
+        members: [p4, p5, p6]
+        state_code: TN
+  output:
+    tn_ff: [343, 299]
+
+- name: Two children do not account for the other adult.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+      p2:
+        age: 42
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p4:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3, p4]
+    households:
+      group1:
+        members: [p1, p2, p3, p4]
+        state_code: TN
+  output:
+    tn_ff: 438
+
+- name: Grandmother receives a pension.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        person_id: 1
+        parent_2_id: 3
+      p2:
+        age: 8
+        takes_up_ssi_if_eligible: false
+        person_id: 2
+        parent_1_id: 1
+      p3:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        person_id: 3
+        pension_income: 18000
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 343
+
+- name: Grandmother beside an ineligible immigrant parent.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        person_id: 1
+        parent_2_id: 3
+        immigration_status: UNDOCUMENTED
+      p2:
+        age: 8
+        takes_up_ssi_if_eligible: false
+        person_id: 2
+        parent_1_id: 1
+      p3:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        person_id: 3
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 244
+
+- name: Working adult child linked by second parent ID.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        person_id: 1
+      p2:
+        age: 8
+        takes_up_ssi_if_eligible: false
+        person_id: 2
+        parent_1_id: 1
+      p3:
+        age: 20
+        takes_up_ssi_if_eligible: false
+        tanf_gross_earned_income: 1500
+        person_id: 3
+        parent_2_id: 1
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 343
+
+- name: Only child lacks status with parent aged 65.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 0
+
+- name: Only child lacks status with parent aged 35.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 0
+
+- name: Only child receives SSI.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 1
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+        receives_ssi: true
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: TN
+  output:
+    tn_ff: 244
+
+- name: Pregnant woman alone.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 30
+        takes_up_ssi_if_eligible: false
+        is_pregnant: true
+    spm_units:
+      group1:
+        members: [p1]
+    households:
+      group1:
+        members: [p1]
+        state_code: TN
+  output:
+    tn_ff: 244
+
+- name: Student earnings and sibling without status.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+      p2:
+        age: 17
+        takes_up_ssi_if_eligible: false
+        tanf_gross_earned_income: 1610.01
+        is_in_secondary_school: true
+      p3:
+        age: 5
+        takes_up_ssi_if_eligible: false
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 443
+
+- name: Student earns $900 in gross income test.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+        tanf_gross_earned_income: 1000
+      p2:
+        age: 17
+        takes_up_ssi_if_eligible: false
+        tanf_gross_earned_income: 900
+        is_full_time_student: true
+      p3:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 387
+
+- name: Student earns $2900 in gross income test.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+      p2:
+        age: 17
+        takes_up_ssi_if_eligible: false
+        tanf_gross_earned_income: 2900
+        is_full_time_student: true
+      p3:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 0
+
+- name: Caretaker turns 65 in December.
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+        monthly_age: {'2026-01': 64, '2026-02': 64, '2026-03': 64, '2026-04': 64, '2026-05': 64, '2026-06': 64, '2026-07': 64, '2026-08': 64, '2026-09': 64, '2026-10': 64, '2026-11': 64, '2026-12': 65}
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 4744
+
+- name: Older parent and grown child in 2017.
+  period: 2017-01
+  input:
+    people:
+      p1:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+      p2:
+        age: 6
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 20
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 192
+
+- name: One parent and two children.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 387
+
+- name: Two parents and two children.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 35
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+        tanf_gross_earned_income: 1500
+      p2:
+        age: 40
+        takes_up_ssi_if_eligible: false
+        own_children_in_household: 2
+      p3:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p4:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3, p4]
+    households:
+      group1:
+        members: [p1, p2, p3, p4]
+        state_code: TN
+  output:
+    tn_ff: 438
+
+- name: Older caretaker and two children.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age: 70
+        takes_up_ssi_if_eligible: false
+      p2:
+        age: 5
+        takes_up_ssi_if_eligible: false
+      p3:
+        age: 8
+        takes_up_ssi_if_eligible: false
+    spm_units:
+      group1:
+        members: [p1, p2, p3]
+    households:
+      group1:
+        members: [p1, p2, p3]
+        state_code: TN
+  output:
+    tn_ff: 487

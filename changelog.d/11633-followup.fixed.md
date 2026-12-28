@@ -1,0 +1,1 @@
+Correct Tennessee Families First grants for families with excluded relatives, SSI recipients, parents without qualifying status, and working students. Require a qualifying member or a child receiving SSI, use monthly caretaker ages for higher grants, and restore payment standards before July 2010.

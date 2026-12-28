@@ -1,0 +1,79 @@
+- name: Two people in 2008-12.
+  period: 2008-12
+  input:
+    people:
+      p1:
+        age: {2008: 35}
+        takes_up_ssi_if_eligible: {2008: false}
+      p2:
+        age: {2008: 5}
+        takes_up_ssi_if_eligible: {2008: false}
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: {2008: TN}
+  output:
+    tn_ff_payment_standard: 142
+
+- name: Two people in 2009-12.
+  period: 2009-12
+  input:
+    people:
+      p1:
+        age: {2009: 35}
+        takes_up_ssi_if_eligible: {2009: false}
+      p2:
+        age: {2009: 5}
+        takes_up_ssi_if_eligible: {2009: false}
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: {2009: TN}
+  output:
+    tn_ff_payment_standard: 142
+
+- name: Two people in 2010-06.
+  period: 2010-06
+  input:
+    people:
+      p1:
+        age: {2010: 35}
+        takes_up_ssi_if_eligible: {2010: false}
+      p2:
+        age: {2010: 5}
+        takes_up_ssi_if_eligible: {2010: false}
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: {2010: TN}
+  output:
+    tn_ff_payment_standard: 142
+
+- name: Two people in 2010-07.
+  period: 2010-07
+  input:
+    people:
+      p1:
+        age: {2010: 35}
+        takes_up_ssi_if_eligible: {2010: false}
+      p2:
+        age: {2010: 5}
+        takes_up_ssi_if_eligible: {2010: false}
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: {2010: TN}
+  output:
+    tn_ff_payment_standard: 142
