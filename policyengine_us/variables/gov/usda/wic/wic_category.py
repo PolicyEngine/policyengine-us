@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 def wic_pregnancy_month(person, period, *, history=False):
@@ -7,13 +8,20 @@ def wic_pregnancy_month(person, period, *, history=False):
     dated = end != np.datetime64("1970-01-01")
     month = np.datetime64(period.start.date).astype("datetime64[M]")
     months_since = (month - end.astype("datetime64[M]")).astype(int)
-    positive = person("current_pregnancy_month", period) > 0
+    available = (
+        (period.start.year - FIRST_MODELED_YEAR) * MONTHS_IN_YEAR + period.start.month
+    )
+    positive = (
+        person("current_pregnancy_month", period) > 0
+        if available > 0
+        else np.zeros_like(dated)
+    )
     if not history:
         return positive & (~dated | (months_since <= 0))
 
     # Keep the most recent positive month for each person, across years.
     last_positive = 0
-    for offset in range(MONTHS_IN_YEAR, 0, -1):
+    for offset in range(min(MONTHS_IN_YEAR, available - 1), 0, -1):
         prior = person("current_pregnancy_month", period.offset(-offset, "month"))
         last_positive = where(prior > 0, offset, last_positive)
     inferred = ~dated & ~positive & (last_positive > 0)
