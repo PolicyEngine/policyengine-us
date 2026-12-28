@@ -394,6 +394,12 @@
     households:
       worker1: {members: [worker1, student1, child1], state_code: WA, county_str: KING_COUNTY_WA}
       worker2: {members: [worker2, student2, child2], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker1: {members: [worker1]}
+      student1: {members: [student1]}
+      child1: {members: [child1]}
+      worker2: {members: [worker2, student2]}
+      child2: {members: [child2]}
   output:
     wa_wccc: [0, 9000]
 
@@ -410,6 +416,9 @@
       worker: {members: [worker, student, child]}
     households:
       worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
   output:
     wa_wccc: 9000
 
@@ -432,6 +441,9 @@
       worker: {members: [worker, student, child]}
     households:
       worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
   output:
     wa_wccc: 9000
 
