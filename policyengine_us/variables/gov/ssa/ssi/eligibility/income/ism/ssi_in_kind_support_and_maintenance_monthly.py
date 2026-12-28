@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_month import (
     SSIInKindSupportMonth,
+    _support_periods,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_larger,
@@ -56,9 +57,6 @@ def ssi_own_shelter_support_value(person, period):
         == SSIInKindSupportMonth.SECOND_MONTH_BEFORE
     )
     if np.any(second_month):
-        actual = where(
-            second_month,
-            person("ssi_shelter_support_value", period.offset(-2, "month")),
-            actual,
-        )
+        for month, selected in _support_periods(person, period, second_month):
+            actual = where(selected, person("ssi_shelter_support_value", month), actual)
     return actual

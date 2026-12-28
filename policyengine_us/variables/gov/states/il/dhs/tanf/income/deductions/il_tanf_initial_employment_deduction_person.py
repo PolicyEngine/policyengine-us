@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_payment_level_for_
 from policyengine_us.variables.gov.states.il.dhs.tanf.income.earned.il_tanf_countable_gross_earned_income import (
     il_tanf_budgeted_earnings,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class il_tanf_initial_employment_deduction_person(Variable):
@@ -46,14 +49,35 @@ class il_tanf_initial_employment_deduction_person(Variable):
             & person("il_tanf_payment_eligible_requirements", period)
             & ~payment_eligible_parent
         )
-        spouse_fpg = il_tanf_monthly_fpg(person, period, parameters, 1, update_month=3)
+        # WAG 08-01-02-b (Barnes and Canyon): only the spouse's own
+        # ineligible minor children increase the spouse's deduction.
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        outside_child = (
+            person("is_tax_unit_dependent", period)
+            & (person("age_in_month", period) < tanf.age_threshold.minor_child)
+            & ~person("il_tanf_payment_eligible_child", period)
+            & ~receives_ssi
+        )
+        units = person.spm_unit.reference_entity.members_entity_id
+        spouse_size = np.ones(person.count, dtype=int)
+        for parent in co_resident_parent_indices(person, period):
+            linked = outside_child & (parent >= 0) & (units[parent] == units)
+            spouse_size += np.bincount(parent[linked], minlength=person.count)
+
+        spouse_fpg = il_tanf_monthly_fpg(
+            person, period, parameters, spouse_size, update_month=3
+        )
         if tanf.payment_level.regional_in_effect:
             spouse_payment_level = il_tanf_regional_with_adult_payment_level(
-                person.spm_unit, period, tanf.payment_level.regional, 1
+                person.spm_unit, period, tanf.payment_level.regional, spouse_size
             )
         else:
-            published_payment = tanf.payment_level.initial_eligibility_amount.calc(1)
-            spouse_payment_fpg = il_tanf_monthly_fpg(person, period, parameters, 1)
+            published_payment = tanf.payment_level.initial_eligibility_amount.calc(
+                spouse_size
+            )
+            spouse_payment_fpg = il_tanf_monthly_fpg(
+                person, period, parameters, spouse_size
+            )
             spouse_payment_level = where(
                 published_payment > 0,
                 published_payment,
@@ -61,7 +85,7 @@ class il_tanf_initial_employment_deduction_person(Variable):
             )
         fpg = where(excluded_spouse, spouse_fpg, fpg)
         payment_level = where(excluded_spouse, spouse_payment_level, payment_level)
-        published_amount = p.amount.calc(where(excluded_spouse, 1, unit_size))
+        published_amount = p.amount.calc(where(excluded_spouse, spouse_size, unit_size))
         initial_employment_deduction = where(
             published_amount > 0,
             published_amount,

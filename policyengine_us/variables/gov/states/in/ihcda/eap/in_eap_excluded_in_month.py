@@ -28,5 +28,7 @@ class in_eap_excluded_in_month(Variable):
             "ssi_lives_in_medical_treatment_facility",
         ]
         in_facility = add(person, period, facilities) > 0
-        foster_child = person("is_in_foster_care", period)
+        resident = person("in_eap_resident_type", period.this_year)
+        unstated = resident == resident.possible_values.NOT_STATED
+        foster_child = unstated & person("is_in_foster_care", period)
         return group_home | where(adult, in_facility, foster_child)

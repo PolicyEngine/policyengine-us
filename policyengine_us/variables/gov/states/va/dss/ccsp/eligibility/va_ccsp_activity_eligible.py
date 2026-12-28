@@ -16,7 +16,10 @@ class va_ccsp_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.va.dss.ccsp.activity
         person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        member = person("va_ccsp_family_member", period.this_year)
+        is_head_or_spouse = member & person(
+            "is_tax_unit_head_or_spouse", period.this_year
+        )
         hours_worked = person("weekly_hours_worked", period.this_year)
         is_in_school = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)

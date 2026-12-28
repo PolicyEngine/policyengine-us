@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_month import (
     SSIInKindSupportMonth,
+    _counted_food,
+    _support_periods,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_larger,
@@ -63,18 +65,6 @@ def ssi_own_support_counts(person, period, parameters):
     receives_food = person("ssi_receives_food_from_others", support_period)
     support_month = person("ssi_in_kind_support_month", period.this_year)
     second_month = support_month == SSIInKindSupportMonth.SECOND_MONTH_BEFORE
-    if np.any(second_month):
-        receives_food = where(
-            second_month,
-            person("ssi_receives_food_from_others", income_period),
-            receives_food,
-        )
-        receives_shelter = where(
-            second_month,
-            person("ssi_receives_outside_shelter_support", income_period)
-            | person("ssi_receives_shelter_from_others_in_household", income_period),
-            receives_shelter,
-        )
     receives_counted_food = receives_food & food_counts
     # Read the day-specific flag only in the transition month, so
     # earlier payments do not cache inputs before the model starts.
@@ -85,15 +75,22 @@ def ssi_own_support_counts(person, period, parameters):
         receives_counted_food = receives_counted_food & ~food_only_after_exclusion
     payment_month = support_month == SSIInKindSupportMonth.PAYMENT_MONTH
     if np.any(payment_month):
-        counts_this_month = bool(p_food_counts(period.start))
-        food_this_month = (
-            person("ssi_receives_food_from_others", period) & counts_this_month
-        )
-        if counts_this_month and not p_food_counts(period.stop):
-            food_this_month = food_this_month & ~person(
-                "ssi_food_from_others_only_on_or_after_food_exclusion", period
-            )
         receives_counted_food = where(
-            payment_month, food_this_month, receives_counted_food
+            payment_month,
+            _counted_food(person, period, p_food_counts),
+            receives_counted_food,
         )
+    if np.any(second_month):
+        for month, selected in _support_periods(person, period, second_month):
+            receives_counted_food = where(
+                selected,
+                _counted_food(person, month, p_food_counts),
+                receives_counted_food,
+            )
+            receives_shelter = where(
+                selected,
+                person("ssi_receives_outside_shelter_support", month)
+                | person("ssi_receives_shelter_from_others_in_household", month),
+                receives_shelter,
+            )
     return is_own_household & (receives_shelter | receives_counted_food)

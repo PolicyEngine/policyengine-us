@@ -15,7 +15,10 @@ class co_ccap_eligible(Variable):
         "redetermination limit, and only a new review or input restores it. "
         "Once a family reports co_ccap_child_has_authorized_care for a month, that "
         "input tracks its case instead. A later month without authorized care is a "
-        "new application, or a closed case if both review flags are false."
+        "new application, or a closed case if both review flags are false. "
+        "An application or redetermination reported for a month before 2015 has no "
+        "effect, because the income limits start in January 2015. Report an approval "
+        "from before then as an eligibility input."
     )
     reference = (
         # 8 CCR 1403-1 3.114 and 3.125(Q), PDF pages 60-61, 90-91
@@ -85,6 +88,11 @@ class co_ccap_eligible(Variable):
                 authorized = spm_unit(authorization, month) > 0
                 has_decision = has_decision | authorized
                 eligible = where(has_decision, authorized, eligible)
+                continue
+
+            # Before the first modeled year there are no limits to decide an
+            # application or redetermination with, so it leaves the case as it is.
+            if month.start.year < FIRST_MODELED_YEAR:
                 continue
 
             in_entry = month in reported[entry] and spm_unit(entry, month)
