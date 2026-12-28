@@ -1,6 +1,69 @@
 from policyengine_us.model_api import *
 
 
+REQUIREMENT = "tip_income_deduction_occupation_requirement_met"
+
+
+def employer_is_excluded(person, period):
+    """Whether the person entered that a specified service employer paid the tips.
+
+    The person's own entry of true for the occupation requirement claims the
+    relief of Notice 2025-69, which accepts these tips for now.
+    """
+    claims_relief = requirement_entered(person, period) & person(REQUIREMENT, period)
+    return person("tipped_employer_is_sstb", period) & ~claims_relief
+
+
+def requirement_entered(person, period):
+    return has_input_for_period(person.simulation, REQUIREMENT, period)
+
+
+def own_business_tips(person, period, tips):
+    """Tips from the person's own businesses, before their income limit.
+
+    With no reported split, assign as much as possible to wages first.
+    """
+    reported = person("self_employment_tip_income", period)
+    has_business = person("is_self_employed", period) | np.any(
+        [
+            person(source, period) != 0
+            for source in (
+                "self_employment_income",
+                "sstb_self_employment_income",
+                "farm_operations_income",
+                "partnership_income",
+                "s_corp_income",
+                "partnership_s_corp_income",
+                "partnership_self_employment_net_earnings",
+            )
+        ],
+        axis=0,
+    )
+    wages = max_(0, person("employment_income", period))
+    return where(
+        reported >= 0,
+        min_(reported, tips),
+        where(has_business, max_(0, tips - wages), 0),
+    )
+
+
+def tips_outside_excluded_employer(person, period):
+    """All tips, or only those from own businesses if the employer is excluded.
+
+    26 U.S.C. 224(d)(2)(B) leaves out an employee's tips if the employer's
+    trade is a specified service trade or business. Each spouse has an entry.
+    """
+    tips = person("tip_income", period)
+    business_tips = own_business_tips(person, period, tips)
+    # Without the split, the entered amount still shows tips from a business.
+    split = person("self_employment_tip_income", period) >= 0
+    after_limits = person("reported_qualified_business_tips", period)
+    business_tips = where(
+        split, business_tips, max_(business_tips, min_(after_limits, tips))
+    )
+    return where(employer_is_excluded(person, period), business_tips, tips)
+
+
 def limit_self_employment_tips(person, period, tips):
     # Keep profits separate so a loss cannot use up another business's tips.
     schedule_c = person("self_employment_income", period)
@@ -47,27 +110,11 @@ def limit_self_employment_tips(person, period, tips):
         max_(0, profit - deductions),
     )
 
-    # With no reported split, assign as much as possible to wages first.
-    has_business = person("is_self_employed", period) | np.any(
-        [
-            amount != 0
-            for amount in (
-                schedule_c,
-                sstb,
-                farm,
-                partnership,
-                s_corp,
-                combined,
-                earnings,
-            )
-        ],
-        axis=0,
-    )
-    wages = max_(0, person("employment_income", period))
+    # The tips left beside an excluded employer all come from own businesses.
     business_tips = where(
-        reported >= 0,
-        min_(reported, tips),
-        where(has_business, max_(0, tips - wages), 0),
+        employer_is_excluded(person, period),
+        tips,
+        own_business_tips(person, period, tips),
     )
     limited_tips = tips - max_(0, business_tips - net_income)
     # Without the split, the entry shows how many business tips count, but not
@@ -82,9 +129,9 @@ def qualified_tips(person, period, parameters):
     tips. Profit from the person's own specified service business therefore
     does not identify the employer. Use the occupation group only for the
     employee portion when the requirement has not been entered.
+    tipped_employer_is_sstb takes that portion out.
     """
-    requirement = "tip_income_deduction_occupation_requirement_met"
-    tips = person("tip_income", period)
+    tips = tips_outside_excluded_employer(person, period)
     reported = person("self_employment_tip_income", period)
     after_limits = person("reported_qualified_business_tips", period)
     employee_tips = where(reported >= 0, max_(0, tips - reported), 0)
@@ -98,10 +145,10 @@ def qualified_tips(person, period, parameters):
         (code > 0)
         & (person("sstb_self_employment_income", period) > 0)
         & ~person("business_is_sstb", period)
-        & (not has_input_for_period(person.simulation, requirement, period))
+        & (not requirement_entered(person, period))
     )
     return where(
-        person(requirement, period),
+        person(REQUIREMENT, period),
         tips,
         (employee_tips + other_business_tips) * only_own_business_is_sstb,
     )
@@ -115,7 +162,7 @@ def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     if not parameters(period).gov.irs.deductions.tip_income.in_effect:
         return 0
     person = tax_unit.members
-    tip_income = person("tip_income", period)
+    tip_income = tips_outside_excluded_employer(person, period)
     filing_status = tax_unit("filing_status", period)
     p = parameters(period).gov.irs.deductions.tip_income
     start = p.phase_out.start[filing_status]

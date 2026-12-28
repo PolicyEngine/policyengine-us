@@ -12,6 +12,14 @@ class pre_subsidy_childcare_expenses(Variable):
     value_type = float
     entity = Person
     label = "Pre subsidy child care expenses"
+    documentation = (
+        "Enter the charge for each child's care on that child, not on the "
+        "parent who pays, before subsidies. Individual charges "
+        "determine whose care counts for care credits and on which return. "
+        "With only an SPM unit total, or with a charge entered on an adult "
+        "who pays, the model cannot distinguish the children "
+        "and treats the whole bill as care for the qualifying children."
+    )
     definition_period = YEAR
     # Keep omitted entries numerically zero but distinct from reported free care.
     default_value = -0.0
@@ -73,3 +81,43 @@ def get_childcare_bill(spm_unit, period, minors_only=False):
         restored = restore_vt_pooled_bill(spm_unit, period, bill, minors_only)
         bill = where(in_vermont, restored, bill)
     return bill
+
+
+def childcare_charge_allocation(tax_unit, period):
+    """Return which bills support a ceiling, an exact split, and the unassigned amount."""
+    person = tax_unit.members
+    name = "pre_subsidy_childcare_expenses"
+    if not has_input_for_period(person.simulation, name, period):
+        return False, False, 0
+
+    # The input array spans all households. Require a positive entry here,
+    # and keep the old calculation if provider prices changed the bill.
+    spm_unit = tax_unit.spm_unit
+    charge = person(name, period).astype(np.float64)
+    entered = np.rint(spm_unit.sum(charge) * 100)
+    total = np.rint(
+        spm_unit("spm_unit_pre_subsidy_childcare_expenses", period).astype(np.float64)
+        * 100
+    )
+    bill = get_childcare_bill(spm_unit, period, minors_only=True)
+    gross = np.rint(bill.astype(np.float64) * 100)
+    # Nobody pays for the child care of a filer, or of another adult who can
+    # care for themselves. A charge entered for one names who pays, not whose
+    # care it is, so it settles nothing.
+    payer = person("is_tax_unit_head_or_spouse", period) | ~(
+        person("is_child", period) | person("is_incapable_of_self_care", period)
+    )
+    names_payer = spm_unit.any((charge > 0) & payer)
+    usable = (
+        spm_unit.any(charge > 0)
+        & ~names_payer
+        & ((gross == entered) | (gross == total))
+    )
+    paid = np.rint(spm_unit("childcare_expenses", period).astype(np.float64) * 100)
+    exact = (
+        usable
+        & (total <= entered)
+        & (paid == entered)
+        & spm_unit.any(person("is_child", period))
+    )
+    return usable, exact, max_(total - entered, 0) / 100
