@@ -17,14 +17,11 @@ class me_tanf_countable_workers_compensation(Variable):
         year = period.this_year
         annual_compensation = person("workers_compensation", year)
         # One-time amounts and withholding apply only to the reported month.
-        lump_sums = sum(
-            max_(person("me_tanf_workers_compensation_lump_sum", month), 0)
-            if has_input_for_period(
-                person.simulation, "me_tanf_workers_compensation_lump_sum", month
-            )
-            else 0
-            for month in year.get_subperiods(MONTH)
-        )
+        lump_sum = "me_tanf_workers_compensation_lump_sum"
+        lump_sums = 0
+        for month in year.get_subperiods(MONTH):
+            if has_input_for_period(person.simulation, lump_sum, month):
+                lump_sums = lump_sums + max_(person(lump_sum, month), 0)
         monthly_regular = (annual_compensation - lump_sums) / MONTHS_IN_YEAR
         withholding = 0
         if has_input_for_period(
