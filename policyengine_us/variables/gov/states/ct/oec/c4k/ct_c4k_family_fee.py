@@ -22,28 +22,57 @@ class ct_c4k_family_fee(Variable):
 
     def formula(spm_unit, period, parameters):
         scale = parameters(period).gov.states.ct.oec.c4k.family_fee.rate
-        return assessed_family_fee(spm_unit, period, scale)
+        return assessed_family_fee(spm_unit, period, period, scale, legacy=True)
 
     def formula_2024_10_01(spm_unit, period, parameters):
         # The fee scale applies in the payment month, including the January
         # 2025 change for all families. The assessment fixes income and SMI.
         scale = parameters(period).gov.states.ct.oec.c4k.family_fee.rate
-        fee = assessed_family_fee(spm_unit, period, scale)
+        fee = assessed_family_fee(spm_unit, period, period, scale)
         assessment_dates = spm_unit("ct_c4k_family_fee_assessment_date", period)
         assessment_months = assessment_dates.astype("datetime64[M]")
         current_month = np.datetime64(period.start.date, "M")
-        for month in np.unique(assessment_months[assessment_months < current_month]):
-            assessed_fee = assessed_family_fee(
-                spm_unit, parse_period(str(month)), scale
+        # An undated family keeps September's standard unless it could
+        # only qualify as a new applicant under the October limits.
+        if period.start.month >= 10:
+            september = parse_period(f"{period.start.year}-09")
+            share = parameters(september).gov.states.ct.oec.c4k.income.initial_limit_smi
+            limit = monthly_smi_threshold_cents(
+                spm_unit("ct_c4k_smi", september), share
             )
+            enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
+            income = spm_unit("ct_c4k_countable_income", period)
+            keep_prior = (assessment_months > current_month) & (
+                enrolled | (income_cents(income) < limit)
+            )
+            fee = where(
+                keep_prior, assessed_family_fee(spm_unit, period, september, scale), fee
+            )
+
+        for month in np.unique(assessment_months[assessment_months < current_month]):
+            assessment = parse_period(str(month))
+            standard = assessment
+            # The October 2023 chart first appears in January 2024 in the model.
+            if date(2023, 10, 1) <= assessment.start.date < date(2024, 1, 1):
+                standard = parse_period("2024-01")
+            assessed_fee = assessed_family_fee(spm_unit, assessment, standard, scale)
+            if assessment.start.year < period.start.year:
+                # Prior-year wages can be missing. Keep a genuine unearned-only
+                # assessment when any countable income was supplied.
+                missing = spm_unit("ct_c4k_countable_income", assessment) == 0
+                assessed_fee = where(
+                    missing,
+                    assessed_family_fee(spm_unit, period, standard, scale),
+                    assessed_fee,
+                )
             fee = where(assessment_months == month, assessed_fee, fee)
         return fee
 
 
-def assessed_family_fee(spm_unit, period, scale):
+def assessed_family_fee(spm_unit, period, standard, scale, legacy=False):
     countable_income = spm_unit("ct_c4k_countable_income", period)
-    annual_smi = spm_unit("ct_c4k_smi", period)
-    if period.start.date < date(2024, 10, 1):
+    annual_smi = spm_unit("ct_c4k_smi", standard)
+    if legacy:
         smi = annual_smi / MONTHS_IN_YEAR
         smi_ratio = np.divide(
             countable_income,

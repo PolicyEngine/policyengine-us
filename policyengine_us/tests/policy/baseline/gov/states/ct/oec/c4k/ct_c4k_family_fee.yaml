@@ -394,6 +394,7 @@
         members: [parent, preschooler, teen1, teen2]
     spm_units:
       family:
+        ct_c4k_family_fee_assessment_date: {"2026-10": "2026-10-01"}
         members: [parent, preschooler, teen1, teen2]
         ct_tfa_eligible: false
         spm_unit_pre_subsidy_childcare_expenses: {'2026': 24_000}
@@ -478,7 +479,9 @@
       child2: {age: {"2024": 10}}
       child3: {age: {"2024": 12}}
     spm_units:
-      family: {members: [parent, child1, child2, child3]}
+      family:
+        members: [parent, child1, child2, child3]
+        ct_c4k_family_fee_assessment_date: {"2024-10": "2024-10-01"}
     households:
       home: {members: [parent, child1, child2, child3], state_code: {"2024": CT}}
   output:

@@ -10,16 +10,16 @@ class ct_c4k_family_fee_assessment_date(Variable):
         "Effective date of the current Connecticut Care 4 Kids family fee assessment"
     )
     documentation = (
-        "Supply the effective date of the latest application, redetermination, "
-        "or fee reassessment after a verified ongoing income decrease. The "
-        "assessment month's income and SMI determine the bracket under the "
-        "payment month's fee scale. With "
-        "no assessment date the model uses the current month."
+        "Enter the effective date of the latest application, redetermination, "
+        "or reassessment after an ongoing income decrease for each covered month. "
+        "From October 2024, a missing or future date uses current income and, "
+        "in October through December, September's standard unless the family "
+        "could only enter under the October limit. If the prior assessment "
+        "year has no countable income in that month, current income is used "
+        "with the assessment standard."
     )
+    default_value = date.max
     reference = (
         "https://www.ctoec.org/forms-documents/c4k-annual-state-median-incomes-transmittal-fy-2025.pdf#page=2",
         "https://www.ctoec.org/care-4-kids-regulations/#parent-fee",
     )
-
-    def formula(spm_unit, period, parameters):
-        return spm_unit.filled_array(period.start.date, dtype="datetime64[D]")
