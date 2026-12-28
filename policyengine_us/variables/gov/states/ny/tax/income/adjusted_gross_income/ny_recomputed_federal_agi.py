@@ -6,7 +6,9 @@ from policyengine_us.variables.gov.irs.credits.earned_income.eitc_earned_income 
 
 def ny_earned_income_with_addition(tax_unit, period):
     """
-    Earned income for New York's 2021 earned income and child credits.
+    The 2021 New York child credit uses this calculation alone. The state
+    and city earned income credits first check the federal election and
+    use this calculation when the federal comparison selects no election.
 
     Form IT-215-I (Worksheet A, line 3) and Form IT-213-I (Worksheet C, line
     4a, and line 2 of the Line 11 worksheet) add A-022, the dependent care
@@ -15,8 +17,9 @@ def ny_earned_income_with_addition(tax_unit, period):
 
     Elected 2019 earnings get no addition. That choice exists only if 2021
     earnings are lower, so an entered amount counts as 2019 earnings only if it
-    is more than a dollar above the return's own 2021 earnings. A smaller
-    entry is 2021 earnings. Zero counts as left out: an entry in one family
+    is more than a dollar above the return's own 2021 earnings. This dollar
+    margin is a model assumption, not part of the instructions. Smaller
+    entries count as 2021 earnings. Zero counts as left out: an entry in one family
     sets the others in the same run to zero.
 
     Tax units without the addition keep their federal earned income.

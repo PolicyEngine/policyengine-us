@@ -1,6 +1,15 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.period_branch import drop_recomputed_values
 from policyengine_us.tools.pinned_tbs import get_pre_arpa_eitc_tbs
+from policyengine_us.variables.gov.irs.credits.earned_income.eitc import (
+    election_earnings,
+)
+from policyengine_us.variables.gov.irs.credits.earned_income.eitc_phased_in import (
+    phase_in,
+)
+from policyengine_us.variables.gov.irs.credits.earned_income.eitc_reduction import (
+    phase_out,
+)
 from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_recomputed_federal_agi import (
     get_ny_recomputed_branch,
     ny_earned_income_with_addition,
@@ -19,10 +28,25 @@ def ny_pre_arpa_federal_eitc(tax_unit, period):
         overrides["adjusted_gross_income"] = tax_unit(
             "ny_recomputed_federal_agi", period
         )
-        # IT-215-I, caution for lines 6 and 8: elected 2019 earnings
-        # (supplied by the caller) bypass all Worksheet A adjustments.
-        overrides["eitc_earned_income"] = ny_earned_income_with_addition(
-            tax_unit, period
+        # IT-215-I, caution for lines 6 and 8: elected earnings bypass
+        # Worksheet A. Compare federal credits before the branch changes
+        # AGI, earnings and the applicable federal rules.
+        parameters = simulation.tax_benefit_system.parameters(period)
+        election_year = parameters.gov.irs.credits.eitc.election_year
+        current = tax_unit("eitc_earned_income", period)
+        prior = election_earnings(tax_unit, period, election_year)
+        maximum = tax_unit("eitc_maximum", period)
+        credit = min_(
+            tax_unit("eitc_phased_in", period),
+            max_(0, maximum - tax_unit("eitc_reduction", period)),
+        )
+        alternative = min_(
+            phase_in(tax_unit, period, prior),
+            max_(0, maximum - phase_out(tax_unit, period, prior)),
+        )
+        elected = (addback > 0) & (prior > current) & (alternative >= credit + 0.01)
+        overrides["eitc_earned_income"] = where(
+            elected, prior, ny_earned_income_with_addition(tax_unit, period)
         )
     branch = get_override_branch(simulation, "ny_pre_arpa_eitc", period, overrides)
     branch.tax_benefit_system = get_pre_arpa_eitc_tbs(simulation.tax_benefit_system)
