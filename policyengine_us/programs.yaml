@@ -1548,7 +1548,7 @@ programs:
         variable: la_liheap_cooling
         parameter_prefix: gov.states.la.lhc.liheap
         verified_years: "2026"
-        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with a positive electric bill, reported cooling costs or utilities included in rent. Subsidized households still need positive total energy cost, and their bill counts alone only with a positive utility allowance below the electric bill, or with any positive allowance when every adult is 60 or older. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
+        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with a positive electric bill, reported cooling costs or utilities included in rent. Subsidized households still need positive total energy cost, and their bill counts alone only with a positive utility allowance that is below the electric bill when no counted member is 60 or older, or with any positive allowance when every adult is 60 or older. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
       - state: MD
         status: partial
         name: Maryland MEAP

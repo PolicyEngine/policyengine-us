@@ -37,8 +37,10 @@ class la_liheap_cooling_eligible(Variable):
         # Section 4.1 C.1 (page 46) compares the allowance with the bill of the
         # same utility, so other fuel bills do not help to pass. It exempts
         # applicants aged 60 or older. The model does not know who applies, so
-        # when adults on both sides of 60 live together, the bill does not
-        # count alone (issue 13431).
+        # when a counted member is 60 or older and another adult is younger,
+        # the bill does not count alone (issue 13431). An older member whose
+        # immigration status is not eligible cannot give the exemption, so the
+        # allowance is compared with the bill there.
         p = parameters(period).gov.states.la.lhc.liheap
         person = spm_unit.members
         age = person("age", period)
