@@ -1,0 +1,217 @@
+# WAC 388-478-0020 sets the standards and 388-450-0170 the earnings disregard.
+# The model pays TANF when a citizen child qualifies. No payment table covers 2012.
+- name: A DACA parent with two citizen children in January 2026
+  period: 2026-01
+  input:
+    people:
+      parent: &parent2026 {age: {2026: 30}, immigration_status: {2026: DACA}}
+      son: &child2026 {age: {2026: 8}, immigration_status: {2026: CITIZEN}}
+      daughter: {<<: *child2026, age: {2026: 6}}
+    spm_units:
+      parent_unit: {members: [parent, son, daughter]}
+    households:
+      parent_unit: {members: [parent, son, daughter], state_code: {2026: WA}}
+  output:
+    # The citizen children qualify the unit for TANF. $706 - $0 = $706, SFA $0.
+    wa_sfa_immigration_status_eligible: [true, false, false]
+    wa_sfa: 0
+    wa_tanf: 706
+
+- name: A DACA parent earning $800 a month with two citizen children in January 2026
+  period: 2026-01
+  input:
+    people:
+      worker: {<<: *parent2026, employment_income_before_lsr: {2026: 9_600}}
+      boy: *child2026
+      girl: {<<: *child2026, age: {2026: 6}, ssi: 0}
+    spm_units:
+      worker_unit: {members: [worker, boy, girl]}
+    households:
+      worker_unit: {members: [worker, boy, girl], state_code: {2026: WA}}
+  output:
+    # TANF pays $706 - ($800 - $500) / 2 = $556, leaving SFA $0.
+    wa_sfa_immigration_status_eligible: [true, false, false]
+    wa_sfa: 0
+    wa_tanf: 556
+
+- name: DACA and undocumented parents with a citizen child in January 2026
+  period: 2026-01
+  input:
+    people:
+      mother: *parent2026
+      father: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child: *child2026
+    spm_units:
+      mother_unit: {members: [mother, father, child]}
+    households:
+      mother_unit: {members: [mother, father, child], state_code: {2026: WA}}
+  output:
+    # Only the mother meets the SFA status test. The citizen child routes the unit to TANF, so SFA is $0.
+    wa_sfa_immigration_status_eligible: [true, false, false]
+    wa_sfa: 0
+
+- name: A DACA adult without children in January 2026
+  period: 2026-01
+  input:
+    people:
+      adult: *parent2026
+    spm_units:
+      adult_unit: {members: [adult]}
+    households:
+      adult_unit: {members: [adult], state_code: {2026: WA}}
+  output:
+    # No child or pregnancy, so no grant.
+    wa_sfa_immigration_status_eligible: [true]
+    wa_sfa: 0
+    wa_tanf: 0
+
+- name: A pregnant DACA adult in January 2026
+  period: 2026-01
+  input:
+    people:
+      applicant: {<<: *parent2026, is_pregnant: {2026: true}}
+    spm_units:
+      applicant_unit: {members: [applicant]}
+    households:
+      applicant_unit: {members: [applicant], state_code: {2026: WA}}
+  output:
+    # Pregnancy qualifies the unit. SFA pays the one-person standard of $450 less $0.
+    wa_sfa_immigration_status_eligible: [true]
+    wa_sfa: 450
+    wa_tanf: 0
+
+- name: Separate Washington homes together in January 2026
+  period: 2026-01
+  input:
+    people:
+      parent: *parent2026
+      son: *child2026
+      daughter: {<<: *child2026, age: {2026: 6}}
+      worker: {<<: *parent2026, employment_income_before_lsr: {2026: 9_600}}
+      boy: *child2026
+      girl: {<<: *child2026, age: {2026: 6}, ssi: 0}
+      mother: *parent2026
+      father: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child: *child2026
+      adult: *parent2026
+      applicant: {<<: *parent2026, is_pregnant: {2026: true}}
+    spm_units:
+      parent_unit: {members: [parent, son, daughter]}
+      worker_unit: {members: [worker, boy, girl]}
+      mother_unit: {members: [mother, father, child]}
+      adult_unit: {members: [adult]}
+      applicant_unit: {members: [applicant]}
+    households:
+      parent_unit: {members: [parent, son, daughter], state_code: {2026: WA}}
+      worker_unit: {members: [worker, boy, girl], state_code: {2026: WA}}
+      mother_unit: {members: [mother, father, child], state_code: {2026: WA}}
+      adult_unit: {members: [adult], state_code: {2026: WA}}
+      applicant_unit: {members: [applicant], state_code: {2026: WA}}
+  output:
+    # Only pregnancy pays SFA ($450 - $0). Entering zero SSI in the wage case leaves the other homes unchanged.
+    wa_sfa_immigration_status_eligible: [true, false, false, true, false, false, true, false, false, true, true]
+    wa_sfa: [0, 0, 0, 0, 450]
+
+- name: A DACA parent with two citizen children in January 2012
+  period: 2012-01
+  input:
+    people:
+      parent: &parent2012 {age: {2012: 30}, immigration_status: {2012: DACA}}
+      son: &child2012 {age: {2012: 8}, immigration_status: {2012: CITIZEN}}
+      daughter: {<<: *child2012, age: {2012: 6}}
+    spm_units:
+      parent_unit: {members: [parent, son, daughter]}
+    households:
+      parent_unit: {members: [parent, son, daughter], state_code: {2012: WA}}
+  output:
+    # Before June 15, 2012, DACA adds zero eligible people. No other member qualifies for SFA.
+    wa_sfa_immigration_status_eligible: [false, false, false]
+
+- name: A DACA parent earning $800 a month with two citizen children in January 2012
+  period: 2012-01
+  input:
+    people:
+      worker: {<<: *parent2012, employment_income_before_lsr: {2012: 9_600}}
+      boy: *child2012
+      girl: {<<: *child2012, age: {2012: 6}, ssi: 0}
+    spm_units:
+      worker_unit: {members: [worker, boy, girl]}
+    households:
+      worker_unit: {members: [worker, boy, girl], state_code: {2012: WA}}
+  output:
+    # Before June 15, 2012, DACA adds zero eligible people. No other member qualifies for SFA.
+    wa_sfa_immigration_status_eligible: [false, false, false]
+
+- name: DACA and undocumented parents with a citizen child in January 2012
+  period: 2012-01
+  input:
+    people:
+      mother: *parent2012
+      father: {age: {2012: 32}, immigration_status: {2012: UNDOCUMENTED}}
+      child: *child2012
+    spm_units:
+      mother_unit: {members: [mother, father, child]}
+    households:
+      mother_unit: {members: [mother, father, child], state_code: {2012: WA}}
+  output:
+    # Before June 15, 2012, DACA adds zero eligible people. No other member qualifies for SFA.
+    wa_sfa_immigration_status_eligible: [false, false, false]
+
+- name: A DACA adult without children in January 2012
+  period: 2012-01
+  input:
+    people:
+      adult: *parent2012
+    spm_units:
+      adult_unit: {members: [adult]}
+    households:
+      adult_unit: {members: [adult], state_code: {2012: WA}}
+  output:
+    # Before June 15, 2012, DACA adds zero eligible people. No other member qualifies for SFA.
+    wa_sfa_immigration_status_eligible: [false]
+
+- name: Separate Washington homes together in January 2012
+  period: 2012-01
+  input:
+    people:
+      parent: *parent2012
+      son: *child2012
+      daughter: {<<: *child2012, age: {2012: 6}}
+      worker: {<<: *parent2012, employment_income_before_lsr: {2012: 9_600}}
+      boy: *child2012
+      girl: {<<: *child2012, age: {2012: 6}, ssi: 0}
+      mother: *parent2012
+      father: {age: {2012: 32}, immigration_status: {2012: UNDOCUMENTED}}
+      child: *child2012
+      adult: *parent2012
+    spm_units:
+      parent_unit: {members: [parent, son, daughter]}
+      worker_unit: {members: [worker, boy, girl]}
+      mother_unit: {members: [mother, father, child]}
+      adult_unit: {members: [adult]}
+    households:
+      parent_unit: {members: [parent, son, daughter], state_code: {2012: WA}}
+      worker_unit: {members: [worker, boy, girl], state_code: {2012: WA}}
+      mother_unit: {members: [mother, father, child], state_code: {2012: WA}}
+      adult_unit: {members: [adult], state_code: {2012: WA}}
+  output:
+    # Zero eligible people in each home before DACA began.
+    wa_sfa_immigration_status_eligible: [false, false, false, false, false, false, false, false, false, false]
+
+- name: June 2012 begins before DACA
+  period: 2012-06
+  input:
+    state_code: {2012: WA}
+    immigration_status: {2012: DACA}
+  output:
+    # On June 1 the June 15 addition is not yet in force.
+    wa_sfa_immigration_status_eligible: false
+
+- name: July 2012 is the first full month after DACA began
+  period: 2012-07
+  input:
+    state_code: {2012: WA}
+    immigration_status: {2012: DACA}
+  output:
+    # One listed nonqualified status and no TANF status.
+    wa_sfa_immigration_status_eligible: true

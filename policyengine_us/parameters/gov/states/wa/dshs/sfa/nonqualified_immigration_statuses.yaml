@@ -9,12 +9,19 @@ values:
   0000-01-01: []
   2011-08-29:
     - TPS
+  2012-06-15:
+    - TPS
+    - DACA
 
 metadata:
   unit: list
   period: month
   label: Washington SFA eligible nonqualified immigration statuses
   reference:
+    - title: Washington DSHS - Definitions, Deferred Action for Childhood Arrivals
+      href: https://www.dshs.wa.gov/definitions
+    - title: DHS - Exercising Prosecutorial Discretion with Respect to Individuals Who Came to the United States as Children
+      href: https://www.dhs.gov/xlibrary/assets/s1-exercising-prosecutorial-discretion-individuals-who-came-to-us-as-children.pdf
     - title: WAC 388-424-0001(3)(b) - Citizenship and immigration status definitions
       href: https://app.leg.wa.gov/wac/default.aspx?cite=388-424-0001&pdf=true#page=2
     - title: WAC 388-424-0015(1)(b) - Immigrant eligibility restrictions for the SFA, ABD cash, and PWA programs
