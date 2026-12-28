@@ -1779,3 +1779,164 @@
       2027-01: 300
   output:
     ca_premium_subsidy: 135.828
+
+- name: Household 1 of 2027, a parent and one child with the benchmark plan
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 35, employment_income: 40_000}
+      b: {age: 8}
+    tax_units:
+      unit: {members: [a, b], slcsp: 7_200}
+    households:
+      home: {members: [a, b], state_code: CA}
+  output:
+    used_aca_ptc: 4_804.00
+    ca_premium_subsidy: 601.44
+
+- name: Household 2 of 2027, a parent and two children with the benchmark plan
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 35, employment_income: 50_000}
+      b: {age: 5}
+      c: {age: 8}
+    tax_units:
+      unit: {members: [a, b, c], slcsp: 7_200}
+    households:
+      home: {members: [a, b, c], state_code: CA}
+  output:
+    used_aca_ptc: 4_230.00
+    ca_premium_subsidy: 751.60
+
+- name: Household 3 of 2027, a couple with the benchmark plan
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 40_000}
+      b: {age: 40}
+    tax_units:
+      unit: {members: [a, b], slcsp: 14_400}
+    households:
+      home: {members: [a, b], state_code: CA}
+  output:
+    used_aca_ptc: 12_004.00
+    ca_premium_subsidy: 601.44
+
+- name: Household 4 of 2027, a couple with a plan of $900 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 40_000}
+      b: {age: 40}
+    tax_units:
+      unit: {members: [a, b], slcsp: 14_400, selected_marketplace_plan_benchmark_ratio: 0.75}
+    households:
+      home: {members: [a, b], state_code: CA}
+  output:
+    used_aca_ptc: 10_800
+    ca_premium_subsidy: 0
+
+- name: Household 5 of 2027, a parent, a child and a grandparent with Medicare, plan of $500 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 45, employment_income: 45_000}
+      b: {age: 10}
+      c: {age: 68}
+    tax_units:
+      unit: {members: [a, b, c], slcsp: 7_680, selected_marketplace_plan_benchmark_ratio: 0.78125}
+    households:
+      home: {members: [a, b, c], state_code: CA}
+  output:
+    used_aca_ptc: 5_434.50
+    ca_premium_subsidy: 565.50
+
+- name: Household 6 of 2027, one adult with the benchmark plan
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 31_920}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 6_091.824
+    ca_premium_subsidy: 478.80
+
+- name: Household 7 of 2027, one adult with a plan of $520 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 31_920}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256, selected_marketplace_plan_benchmark_ratio: 0.75581395}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 6_091.824
+    ca_premium_subsidy: 148.176
+
+- name: Household 8 of 2027, one adult with a plan of $450 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 31_920}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256, selected_marketplace_plan_benchmark_ratio: 0.65406977}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 5_400
+    ca_premium_subsidy: 0
+
+- name: Household 9 of 2027, one adult at 150% of the poverty line
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 23_940}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 7_226.58
+    ca_premium_subsidy: 1_029.42
+
+- name: Household 10 of 2027, one adult one cent above 150% of the poverty line
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 23_940.01}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 7_226.58
+    ca_premium_subsidy: 359.10
+
+- name: Household 11 of 2027, one adult at 250% of the poverty line with a plan of $380 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 39_900}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256, selected_marketplace_plan_benchmark_ratio: 0.55232558}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 4_560
+    ca_premium_subsidy: 0

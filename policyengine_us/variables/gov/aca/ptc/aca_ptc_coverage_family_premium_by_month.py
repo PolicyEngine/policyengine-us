@@ -22,7 +22,10 @@ class aca_ptc_coverage_family_premium_by_month(Variable):
     documentation = (
         "The enrolled premium for the coverage family. Supply the family's "
         "premium directly when policies are priced separately. A monthly "
-        "selected-plan premium overrides one-twelfth of an annual plan quote. "
+        "selected-plan premium overrides the monthly part of an annual plan "
+        "quote. An annual premium pays for the months outside reported family "
+        "Medicaid. A supplied aca_ptc_coverage_family_premium above zero is "
+        "the family's premium for the year. "
         "Allocate a modeled shared policy using the families' benchmarks. "
         "When the model has no plan price, use the coverage-family benchmark."
     )
@@ -37,6 +40,15 @@ class aca_ptc_coverage_family_premium_by_month(Variable):
                 return supplied
 
         year = period.this_year
+        share = tax_unit("marketplace_share_of_year_outside_family_medicaid", year)
+        marketplace_months = max_(1, MONTHS_IN_YEAR * share)
+        annual_family_premium = "aca_ptc_coverage_family_premium"
+        if has_input_for_period(simulation, annual_family_premium, year):
+            # Zero can also be a tax unit that left the premium out.
+            annual = tax_unit(annual_family_premium, year)
+            supplied = where(
+                (supplied < 0) & (annual > 0), annual / marketplace_months, supplied
+            )
         monthly_name = "monthly_selected_marketplace_plan_premium_proxy"
         annual_name = "selected_marketplace_plan_premium_proxy"
         monthly = tax_unit.filled_array(-1.0)
@@ -47,7 +59,7 @@ class aca_ptc_coverage_family_premium_by_month(Variable):
             annual = tax_unit(annual_name, year)
             has_annual = annual >= 0
             use_annual = has_annual & ~has_monthly
-            monthly = where(use_annual, annual / MONTHS_IN_YEAR, monthly)
+            monthly = where(use_annual, annual / marketplace_months, monthly)
             has_quote = has_monthly | has_annual
         else:
             has_quote = has_monthly

@@ -803,3 +803,70 @@
     premium_tax_credit_in_force: 295
     marketplace_net_premium: 5
     ca_premium_subsidy: 5
+
+- name: Outside California a cheaper plan still limits only the credit used
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    state_code: TX
+    gov.contrib.aca.minimum_premium.in_effect: true
+    is_aca_ptc_eligible: true
+    is_aca_marketplace_enrollee: true
+    slcsp: 6_000
+    aca_magi: 20_000
+    aca_required_contribution_percentage: 0
+    tax_unit_is_filer: true
+    selected_marketplace_plan_premium_proxy: 3_000
+  output:
+    aca_ptc: 5_940  # min(6,000, max(6,000, 3,000) - 60)
+    used_aca_ptc: 2_940  # min(5,940, 3,000 - 60)
+    marketplace_net_premium: 60  # 3,000 - 2,940
+
+- name: Six Marketplace months halve California's credit and minimum premium
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    state_code: CA
+    age: 40
+    is_medicaid_eligible: false
+    medicaid_transitional_coverage_months: 6
+    is_aca_ptc_eligible: true
+    is_aca_marketplace_enrollee: true
+    slcsp: 6_000
+    selected_marketplace_plan_premium_proxy: 3_000
+    aca_magi: 20_000
+    aca_required_contribution_percentage: 0
+    tax_unit_is_filer: true
+  output:
+    # The premium covers six months: 3,000 / 6 = 500 a month.
+    # 12 * min(500, 500 - 5) = 5,940, and six of these months are 2,970.
+    aca_ptc: 5_940
+    used_aca_ptc: 2_970
+    marketplace_net_premium: 30
+
+- name: California and Texas in one run with the minimum premium, neither buys at full price
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      a: &minimum_enrollee {age: 40, is_aca_ptc_eligible: true, is_aca_marketplace_enrollee: true}
+      b: *minimum_enrollee
+    tax_units:
+      a:
+        <<: &minimum_adult {tax_unit_is_filer: true, slcsp: 6_000, aca_magi: 20_000, aca_required_contribution_percentage: 0, takes_up_unsubsidized_aca_marketplace: false}
+        members: [a]
+      b:
+        <<: *minimum_adult
+        members: [b]
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: TX}
+  output:
+    # 12 * (500 - 5) = 5,940 in both states.
+    assigned_aca_ptc: [5_940, 5_940]
+    used_aca_ptc: [5_940, 5_940]

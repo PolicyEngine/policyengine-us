@@ -64,6 +64,15 @@ def monthly_values(tax_unit, months, name):
     return np.stack([tax_unit(name, month) for month in months])
 
 
+def creditable_premiums(tax_unit, months):
+    """Return the enrolled premiums of the months that have a benchmark plan."""
+    return where(
+        monthly_values(tax_unit, months, "aca_ptc_slcsp") > 0,
+        monthly_values(tax_unit, months, "aca_ptc_coverage_family_premium_by_month"),
+        0,
+    ).astype(np.float64)
+
+
 def applied_aca_ptc_by_month(tax_unit, period):
     """Allocate the annual federal award across coverage months.
 
@@ -76,11 +85,7 @@ def applied_aca_ptc_by_month(tax_unit, period):
     estimates = monthly_values(
         tax_unit, months, "aca_ptc_before_filing_gate_by_month"
     ).astype(np.float64)
-    capacity = where(
-        monthly_values(tax_unit, months, "aca_ptc_slcsp") > 0,
-        monthly_values(tax_unit, months, "aca_ptc_coverage_family_premium_by_month"),
-        0,
-    ).astype(np.float64)
+    capacity = creditable_premiums(tax_unit, months)
     remaining = min_(credit, capacity.sum(axis=0))
     applied = np.zeros_like(estimates)
     for _ in months:
@@ -100,9 +105,18 @@ def applied_aca_ptc_by_month(tax_unit, period):
 
 
 def paid_coverage_month_credit(tax_unit, period):
-    """Return the monthly credits of a tax unit that takes up coverage."""
+    """Return the credits for the Marketplace months of a unit that takes up coverage.
+
+    Reported months of family Medicaid have no dates. They limit how many
+    months the credit pays for, so a month that already has no premium isn't
+    taken off a second time.
+    """
     applied = applied_aca_ptc_by_month(tax_unit, period).sum(axis=0)
-    return applied * tax_unit("effective_takes_up_aca", period)
+    premiums = creditable_premiums(tax_unit, period.get_subperiods(MONTH))
+    premium_months = max_(1, (premiums > 0).sum(axis=0))
+    share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+    paid = min_(1, MONTHS_IN_YEAR * share / premium_months)
+    return applied * paid * tax_unit("effective_takes_up_aca", period)
 
 
 def used_coverage_month_credit(tax_unit, period, parameters, annual_formula):
