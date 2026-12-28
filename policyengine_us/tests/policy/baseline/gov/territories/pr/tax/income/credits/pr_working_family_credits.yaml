@@ -150,7 +150,7 @@
     pr_earned_income_credit: 500.65
     household_refundable_state_tax_credits: 500.65
 
-- name: Childless residents aged 30 and 22 qualify only for the local credit
+- name: Childless residents aged 40 and 22 qualify only for the local credit
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -246,8 +246,9 @@
   output:
     eitc: 0
     refundable_ctc: 3000
-    pr_earned_income_credit: 0
-    household_refundable_state_tax_credits: 0
+    # 33.98% of $10,000 is $3,398, below the $3,500 maximum.
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
 
 - name: Payroll tax exceeds the phase-in on 20000 of taxable federal pay
   period: 2025
@@ -278,7 +279,7 @@
     pr_earned_income_credit: 3103.62
     household_refundable_state_tax_credits: 3103.62
 
-- name: Payroll route opens before local credit parameters start
+- name: Payroll route and local two-child maximum in 2022
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -300,8 +301,9 @@
   output:
     eitc: 0
     refundable_ctc: 1530
-    pr_earned_income_credit: 0
-    household_refundable_state_tax_credits: 0
+    # 40% of $20,000 is $8,000, capped at $5,684 for two children.
+    pr_earned_income_credit: 5684
+    household_refundable_state_tax_credits: 5684
 
 - name: Local wages a cent below, at and a cent above the federal threshold
   period: 2025
@@ -528,7 +530,7 @@
     pr_earned_income_credit: [6576, 6576, 6576]
     household_refundable_state_tax_credits: [6576, 6576, 6576]
 
-- name: Puerto Rico credit enters household credits in 2023
+- name: Puerto Rico credit is included in household credits in 2023
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -552,3 +554,337 @@
     refundable_ctc: 1530
     pr_earned_income_credit: 6072
     household_refundable_state_tax_credits: 6072
+
+- name: 2021 private wages of 10000 for one filer with 1 qualifying child
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 3000
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
+
+- name: 2021 private wages of 20000 for one filer with 2 qualifying children
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, child1, child2]
+    households:
+      home1:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 6000
+    pr_earned_income_credit: 5500
+    household_refundable_state_tax_credits: 5500
+
+- name: 2021 private wages of 12000 for one filer with 0 qualifying children
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 12000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 0
+    pr_earned_income_credit: 1500
+    household_refundable_state_tax_credits: 1500
+
+- name: 2021 private wages of 25000 for one filer with 3 qualifying children
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 25000
+      child1:
+        age: 9
+      child2:
+        age: 8
+      child3:
+        age: 7
+    tax_units:
+      unit1:
+        members: [head, child1, child2, child3]
+    households:
+      home1:
+        members: [head, child1, child2, child3]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 9000
+    pr_earned_income_credit: 5131.6
+    household_refundable_state_tax_credits: 5131.6
+
+- name: 2021 private wages of 30000 for joint filers with 2 qualifying children
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30000
+      spouse:
+        age: 40
+      child2:
+        age: 9
+      child3:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, spouse, child2, child3]
+    households:
+      home1:
+        members: [head, spouse, child2, child3]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 6000
+    pr_earned_income_credit: 3781
+    household_refundable_state_tax_credits: 3781
+
+- name: 2022 private wages of 10000 for one filer with 1 qualifying child
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 765
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
+
+- name: 2022 private wages of 20000 for one filer with 2 qualifying children
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, child1, child2]
+    households:
+      home1:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1530
+    pr_earned_income_credit: 5684
+    household_refundable_state_tax_credits: 5684
+
+- name: 2022 private wages of 12000 for one filer with 0 qualifying children
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 12000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 0
+    pr_earned_income_credit: 1517
+    household_refundable_state_tax_credits: 1517
+
+- name: 2022 private wages of 30000 for joint filers with 2 qualifying children
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30000
+      spouse:
+        age: 40
+      child2:
+        age: 9
+      child3:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, spouse, child2, child3]
+    households:
+      home1:
+        members: [head, spouse, child2, child3]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 2295
+    pr_earned_income_credit: 4236.6
+    household_refundable_state_tax_credits: 4236.6
+
+- name: Two-child phase-out starts above 21000
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20999.99
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 21000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+      head_3:
+        age: 40
+        employment_income: 21000.01
+      child1_3:
+        age: 9
+      child2_3:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head_1, child1_1, child2_1]
+      unit2:
+        members: [head_2, child1_2, child2_2]
+      unit3:
+        members: [head_3, child1_3, child2_3]
+    households:
+      home1:
+        members: [head_1, child1_1, child2_1]
+        state_code: PR
+      home2:
+        members: [head_2, child1_2, child2_2]
+        state_code: PR
+      home3:
+        members: [head_3, child1_3, child2_3]
+        state_code: PR
+  output:
+    eitc: [0, 0, 0]
+    pr_earned_income_credit: [5500, 5500, 5499.9966]
+    household_refundable_state_tax_credits: [5500, 5500, 5499.9966]
+
+- name: Puerto Rico and Texas before the 2021 expansion
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20000
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 20000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head_1, child1_1, child2_1]
+      unit2:
+        members: [head_2, child1_2, child2_2]
+    households:
+      home1:
+        members: [head_1, child1_1, child2_1]
+        state_code: PR
+      home2:
+        members: [head_2, child1_2, child2_2]
+        state_code: TX
+  output:
+    eitc: [0, 5778.898]
+    pr_earned_income_credit: [0, 0]
+    household_refundable_state_tax_credits: [0, 0]
+
+- name: A retiree in another household does not affect a working parent
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 10000
+      child1_1:
+        age: 9
+      head_2:
+        age: 70
+        social_security_retirement: 15800
+    tax_units:
+      unit1:
+        members: [head_1, child1_1]
+      unit2:
+        members: [head_2]
+    households:
+      home1:
+        members: [head_1, child1_1]
+        state_code: PR
+      home2:
+        members: [head_2]
+        state_code: PR
+  output:
+    eitc: [0, 0]
+    refundable_ctc: [3000, 0]
+    pr_earned_income_credit: [3398, 0]
+    household_refundable_state_tax_credits: [3398, 0]
