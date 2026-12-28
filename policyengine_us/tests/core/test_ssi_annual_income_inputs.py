@@ -53,6 +53,7 @@ def make_small_system(parameters):
         "is_full_time_student",
         "is_full_time_college_student",
         "is_in_k12_school",
+        "is_in_secondary_school",
         "is_ssi_eligible",
         "person_id",
         "is_tax_unit_head_or_spouse",
