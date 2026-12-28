@@ -1,0 +1,51 @@
+Source: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=186
+Pages 186-186, fetched 2026-12-25, text extracted with pdftotext -layout (poppler).
+PDF SHA256: 07e6bc6757e41761d480c255a99cde82d68d455798d4f32f22266b9b8f1e8c44
+
+Volume II                                                                 OMTL-625
+Supplemental Nutrition Assistance Program                                 R. 5/15/23
+
+MS 5498               NON-HEATING AND NON-COOLING COSTS/                         (1)
+                            BASIC UTILITY ALLOWANCE
+
+A.   The Basic Utility Allowance (BUA) is a standard utility amount budgeted monthly
+     for households who DO NOT incur heating or cooling costs. To be entitled for the
+     BUA, the household must be billed for at least two of the following utility
+     expenses:
+
+     1.   Electricity (non-heating/non-cooling);
+
+     2.   Water;
+
+     3.   Garbage or trash;
+
+     4.   Cooking fuel;
+
+     5.   Telephone;
+
+     6.   Excess utility cost for non-heating/non-cooling expenses for households
+          which live in public or private housing; or
+
+     7.   Sewage; or
+
+     [8. Internet.]
+
+B.   [The BUA amount for ALL households is $294.]
+
+C.   Households entitled to the BUA, must use the BUA and are not allowed to use
+     actual utility expenses.
+
+D.   Households using the BUA are not allowed a separate utility deduction for a
+     telephone.
+
+E.   [Households whose only utility expense is for a telephone, are only allowed the
+     telephone standard of $46.]
+
+F.   If a household reports a change of address, entitlement to the BUA ends and
+     should be re-evaluated.
+
+     Refer to MS 6765 for further procedures regarding acting on a reported change
+     of address.
+
+NOTE: The telephone expense must be verified whether it is part of the BUA
+deduction or for the Telephone Standard Deduction.

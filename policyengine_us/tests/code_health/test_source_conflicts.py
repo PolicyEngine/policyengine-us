@@ -140,6 +140,7 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/variables/gov/states/ar/tax/income/deductions/standard/ar_standard_deduction_joint.py": 1,
     "policyengine_us/variables/gov/states/ar/tax/income/low_income/ar_low_income_tax_joint.py": 1,
     "policyengine_us/variables/gov/states/az/tax/income/credits/az_increased_excise_tax_credit.py": 1,
+    "policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_energy_assistance_helpers.py": 1,
     "policyengine_us/variables/gov/states/ca/tax/income/credits/ca_renter_credit.py": 1,
     "policyengine_us/variables/gov/states/ca/tax/income/credits/earned_income/ca_eitc_eligible.py": 1,
     "policyengine_us/parameters/gov/states/ca/tax/income/credits/renter/income_cap.yaml": 1,

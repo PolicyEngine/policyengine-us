@@ -314,10 +314,10 @@
         state_code: SD
         household_other_real_estate_equity: 5_000
   output:
-    # The grandparent can't be in the assistance unit, ARSD 67:10:01:05(5):
-    # $6,990. The table for a child without a parent, 67:10:05:05, would give
-    # 6 x $389 + 6 x $414 = $4,818. The model doesn't have it yet.
-    sd_tanf: 6_990
+    # The grandparent can't be in the assistance unit, ARSD 67:10:01:05(5). The
+    # table for a child without a parent, 67:10:05:05, gives
+    # 6 x $389 + 6 x $414 = $4,818.
+    sd_tanf: 4_818
 
 - name: A child whose parent lives elsewhere has a relative as caretaker
   period: 2026
@@ -492,8 +492,10 @@
         state_code: SD
         household_other_real_estate_equity: 5_000
   output:
-    # The second family has no entry and $5,000 of property: $0, as alone.
-    sd_tanf: [6_990, 0]
+    # The first family gets the table for a child without a parent,
+    # 6 x $389 + 6 x $414 = $4,818. The second family has no entry and $5,000
+    # of property: $0, as alone.
+    sd_tanf: [4_818, 0]
 
 - name: Unmarried parents' property counts without ids on one return
   period: 2026
