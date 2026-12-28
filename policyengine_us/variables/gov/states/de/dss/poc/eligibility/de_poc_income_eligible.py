@@ -5,6 +5,8 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     countable_sources,
     entered_values,
     income_period,
+    monthly_fpg,
+    outside_adults,
 )
 
 
@@ -60,13 +62,22 @@ class de_poc_income_eligible(Variable):
         fpl_rate = where(
             enrolled, p.fpl_rate.redetermination, p.fpl_rate.initial_eligibility
         )
-        fpl_limit = spm_unit("spm_unit_fpg", period) * fpl_rate
-        smi_limit = spm_unit("hhs_smi", period) * p.smi_rate
+        excluded = outside_adults(spm_unit, period, p.countable_income)
+        fpl_limit = monthly_fpg(spm_unit, period, parameters, excluded) * fpl_rate
+        median = spm_unit("hhs_smi", period)
+        if np.any(excluded):
+            year = period.this_year
+            size = spm_unit("spm_unit_size", year) - excluded
+            state = spm_unit.household("state_code_str", year)
+            adjusted = smi(size, state, year, parameters).astype(np.float32)
+            median = where(excluded > 0, adjusted / MONTHS_IN_YEAR, median)
+        smi_limit = median * p.smi_rate
         return countable_income <= min_(fpl_limit, smi_limit)
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.de.dss.poc.income
-        size = spm_unit("spm_unit_size", period.this_year)
+        excluded = outside_adults(spm_unit, period, p.countable_income)
+        size = spm_unit("spm_unit_size", period.this_year) - excluded
 
         # The October income table uses the poverty guidelines for that year
         # through September. Round the base and per-person increment separately.

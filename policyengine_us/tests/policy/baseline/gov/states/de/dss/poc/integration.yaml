@@ -673,6 +673,7 @@
         social_security_survivors: 1_200
       adult_student:
         age: 18
+        de_poc_is_outside_family: true
         is_tax_unit_dependent: true
         is_full_time_student: true
         employment_income: 12_000

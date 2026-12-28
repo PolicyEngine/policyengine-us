@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
@@ -18,6 +19,26 @@ class de_poc_countable_income(Variable):
         return monthly_income(spm_unit, period, parameters)
 
 
+def outside_adults(spm_unit, period, p):
+    person = spm_unit.members
+    adult = (
+        person("age_in_month", period) >= p.student_earned_income_exclusion.age_limit
+    )
+    return spm_unit.sum(adult & person("de_poc_is_outside_family", period.this_year))
+
+
+def monthly_fpg(spm_unit, period, parameters, excluded):
+    guideline = spm_unit("spm_unit_fpg", period)
+    if not np.any(excluded):
+        return guideline
+    year = period.this_year
+    size = spm_unit("spm_unit_size", year) - excluded
+    group = spm_unit.household("state_group_str", year)
+    # Match the annual variable's storage precision before converting to months.
+    adjusted = fpg(size, group, year, parameters).astype(np.float32)
+    return where(excluded > 0, adjusted / MONTHS_IN_YEAR, guideline)
+
+
 def countable_sources(spm_unit, period, p):
     """Yield each income source and the people whose amounts count."""
     person = spm_unit.members
@@ -29,14 +50,7 @@ def countable_sources(spm_unit, period, p):
         | person("de_poc_has_other_student_enrollment", year)
     )
     minor = person("age_in_month", period) < p.student_earned_income_exclusion.age_limit
-    # DSSM 11003.9.2–3. Use tax dependency to identify adult children.
-    # Without tax units, Core can infer a single return across households.
-    # Only infer dependency within the filer's own family budget.
-    unit = spm_unit.members_entity_id
-    filer_unit = person.tax_unit.max(where(person("is_tax_unit_head", year), unit, -1))
-    dependent = person("is_tax_unit_dependent", year)
-    same_budget = (unit == filer_unit) | reported(person, "is_tax_unit_dependent", year)
-    included = minor | ~(dependent & same_budget)
+    included = minor | ~person("de_poc_is_outside_family", year)
     referred = person("de_poc_dfs_referred_child", period)
     ordinary = person("de_poc_eligible_child", period) & ~referred
     # A mixed household still needs the ordinary child's income test.

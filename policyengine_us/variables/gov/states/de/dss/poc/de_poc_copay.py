@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     monthly_income,
+    monthly_fpg,
+    outside_adults,
     income_period,
     reported,
 )
@@ -94,7 +96,9 @@ def _current_fee(spm_unit, period, parameters, countable_income=None):
     p = parameters(period).gov.states.de.dss.poc.copay
     if countable_income is None:
         countable_income = spm_unit("de_poc_countable_income", period)
-    fpg = spm_unit("spm_unit_fpg", period)
+    income = parameters(period).gov.states.de.dss.poc.income
+    excluded = outside_adults(spm_unit, period, income.countable_income)
+    fpg = monthly_fpg(spm_unit, period, parameters, excluded)
     fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
     # DSSM 11004.7(2)(C) waives the family's copayment.
     dfs_waiver = spm_unit.any(
