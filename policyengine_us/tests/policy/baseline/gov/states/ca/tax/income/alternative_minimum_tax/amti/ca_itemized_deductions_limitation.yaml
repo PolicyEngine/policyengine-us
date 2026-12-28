@@ -216,7 +216,7 @@
     filing_status: SINGLE
     ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 252_203
-    ca_federal_agi: 253_703
+    ca_federal_agi_adjustment: 1_500
     ca_itemized_deductions_pre_limitation: 8_000
   output:
     # The pro forma loss cap changes AGI by 3,000 - 1,500 = 1,500.
@@ -236,7 +236,7 @@
     filing_status: SINGLE
     ca_separate_return: PARTNER_ITEMIZES
     adjusted_gross_income: 252_203
-    ca_federal_agi: 253_703
+    ca_federal_agi_adjustment: 1_500
     ca_additions: 10_000
     ca_subtractions: 1_000
     ca_itemized_deductions_pre_limitation: 8_000

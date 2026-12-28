@@ -139,6 +139,6 @@
     filing_status: SINGLE
     ca_separate_return: PARTNER_TAKES_STANDARD
     adjusted_gross_income: 252_203
-    ca_federal_agi: 253_703
+    ca_federal_agi_adjustment: 1_500
   output:
     ca_exemptions: 141

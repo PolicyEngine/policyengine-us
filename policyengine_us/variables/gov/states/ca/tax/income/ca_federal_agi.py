@@ -9,14 +9,12 @@ class ca_federal_agi(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "For a registered domestic partner with a recalculated federal AGI, "
-        "supply the amount from the California RDP Adjustments Worksheet or "
-        "pro forma federal return. Otherwise, use the actual federal AGI."
+        "Calculated from actual federal AGI. Enter any signed difference in "
+        "ca_federal_agi_adjustment instead of entering ca_federal_agi directly."
     )
     reference = (
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FAM&sectionNum=297.5",
         "https://www.ftb.ca.gov/forms/2025/2025-540-instructions.html",
     )
 
-    def formula(tax_unit, period, parameters):
-        return tax_unit("adjusted_gross_income", period)
+    adds = ["adjusted_gross_income", "ca_federal_agi_adjustment"]

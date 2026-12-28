@@ -337,3 +337,28 @@
   output:
     ca_deductions: 5_706
     ca_income_tax: 23_807.98
+
+- name: Recalculated income on one return leaves another household's wages intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 40, employment_income: 252_203}
+      worker: {age: 30, employment_income: 300_000}
+    tax_units:
+      adjusted:
+        members: [partner]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_ITEMIZES
+        ca_federal_agi_adjustment: 1_500
+        ca_itemized_deductions_pre_limitation: 8_000
+      ordinary:
+        members: [worker]
+        filing_status: SINGLE
+    households:
+      first: {members: [partner], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    ca_agi: [253_703, 300_000]
+    tax_units:
+      ordinary: {ca_income_tax: 23_774.98}

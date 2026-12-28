@@ -939,7 +939,7 @@
         members: [parent, child]
         filing_status: SINGLE
         ca_separate_return: PARTNER_TAKES_STANDARD
-        ca_federal_agi: -1_500
+        ca_federal_agi_adjustment: 1_500
     households:
       home: {members: [parent, child], state_code: CA}
   output:
