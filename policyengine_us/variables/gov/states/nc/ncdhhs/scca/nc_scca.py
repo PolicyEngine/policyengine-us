@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nc.ncdhhs.scca._payment import (
     nc_scca_payment_after_fee,
 )
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    itemizes_childcare_charges,
+    reports_childcare_charge,
+)
 
 
 class nc_scca(Variable):
@@ -19,8 +23,24 @@ class nc_scca(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
+        year = period.this_year
         market_rate = person("nc_scca_market_rate", period)
-        bill = person("pre_subsidy_childcare_expenses", period)
+        covered = person("nc_scca_child_care_covered", period)
+        # A bill entered for one child stays with that child. The rest of the
+        # family's bill belongs to the other children whose care is covered, in
+        # proportion to their rates, so it is paid up to the sum of those rates.
+        # An entered 0 means free care only beside another child's own bill.
+        has_own_bill = reports_childcare_charge(person, year) & spm_unit.project(
+            itemizes_childcare_charges(spm_unit, year)
+        )
+        own_bill = where(
+            has_own_bill, person("pre_subsidy_childcare_expenses", year), 0
+        )
+        family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        rest = max_(family_bill - spm_unit.sum(own_bill), 0)
+        weight = market_rate * (covered & ~has_own_bill)
+        rest_per_weight = rest / max_(spm_unit.sum(weight), 1)
+        bill = (own_bill + spm_unit.project(rest_per_weight) * weight) / MONTHS_IN_YEAR
         payment = nc_scca_payment_after_fee(
             spm_unit, period, min_(max_(bill, 0), market_rate)
         )

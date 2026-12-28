@@ -176,7 +176,7 @@
     households:
       home: {members: [worker, preschooler, idle, teen], state_code: NC, county_str: WAKE_COUNTY_NC}
   output:
-    # Each child's $3,000 / 2 share exceeds its rate. $1,256 - $250 + $455 = $1,461.
+    # The $3,000 bill exceeds both rates together. $1,256 - $250 + $455 = $1,461.
     nc_scca_parent_fee: 250
     nc_scca_maximum_payment: 1_461
     nc_scca: 1_461
@@ -240,3 +240,131 @@
     nc_scca_entry_eligible: true
     # The agency retains its income assessment. $1,000 - ($15,000 / 12 x 10%) = $875.
     nc_scca: 875
+
+- name: A 15-year-old takes no part of the family's bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child: {age: 3}
+      teen: {age: 15}
+    spm_units:
+      family: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child, teen], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Only the 3-year-old can get care. min($1,000, $1,256) - $250 = $750.
+    nc_scca: 750
+
+- name: A family bill below both rates together is paid in full
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child: {age: 3}
+      pupil: {age: 7}
+    spm_units:
+      family: {members: [parent, child, pupil], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child, pupil], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # min($1,000, $1,256 + $455) - $250 = $750.
+    nc_scca: 750
+
+- name: A family bill above both rates together is paid up to their sum
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child: {age: 3}
+      pupil: {age: 7}
+    spm_units:
+      family: {members: [parent, child, pupil], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      home: {members: [parent, child, pupil], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # min($2,000, $1,256 + $455) - $250 = $1,461.
+    nc_scca: 1_461
+
+- name: A 7-year-old above the school-age income limit takes no part of the family's bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 40_000}
+      child: {age: 3}
+      pupil: {age: 7}
+    spm_units:
+      family: {members: [parent, child, pupil], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child, pupil], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_child_care_covered: [false, true, false]
+    # min($1,000, $1,256) - $333 = $667.
+    nc_scca: 667
+
+- name: The rest of the family's bill belongs to the covered child without a bill of their own
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child: {age: 3, pre_subsidy_childcare_expenses: 6_000}
+      pupil: {age: 7}
+    spm_units:
+      family: {members: [parent, child, pupil], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child, pupil], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # $500 for the 3-year-old. The other $500 is the 7-year-old's, up to $455.
+    # $500 + $455 - $250 = $705.
+    nc_scca: 705
+
+- name: An entered 0 beside another child's bill is free care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child: {age: 3, pre_subsidy_childcare_expenses: 0}
+      pupil: {age: 7, pre_subsidy_childcare_expenses: 4_800}
+    spm_units:
+      family: {members: [parent, child, pupil], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+    households:
+      home: {members: [parent, child, pupil], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # min($400, $455) - $250 = $150.
+    nc_scca: 150
+
+- name: An entered 0 without any bill per child leaves the family's bill whole
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child: {age: 3, pre_subsidy_childcare_expenses: 0}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # min($1,000, $1,256) - $250 = $750, as without the entry.
+    nc_scca: 750
+
+- name: Another home's bill per child leaves this home's family bill whole
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 30, employment_income: 30_000}
+      child1: {age: 3, pre_subsidy_childcare_expenses: 6_000}
+      parent2: {age: 30, employment_income: 30_000}
+      child2: {age: 3}
+      teen2: {age: 15}
+    tax_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2, teen2]}
+    spm_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2, teen2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      first: {members: [parent1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      second: {members: [parent2, child2, teen2], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # $6,000 / 12 - $250 = $250, and min($12,000 / 12, $1,256) - $250 = $750.
+    nc_scca: [250, 750]
