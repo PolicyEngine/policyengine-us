@@ -186,17 +186,19 @@ class ak_ui(Variable):
     with zero paid, the model assumes the waiting week was served last year
     if at least two weeks are entered. With just one week it pays nothing.
 
-    Amounts for 2027. A claim filed before January 3, 2027 keeps its original
-    amounts. The model uses 2026's weekly benefit, allowance and maximum for
-    start days -6 through -1, 1 and 2, and for earlier starts with positive
-    benefits already paid or a repeat claim with no earlier amount entered.
-    A blank or zero start day gets the new amounts even for an older claim.
+    Amounts for 2009 and 2027. Claims filed before January 1, 2009 or
+    January 3, 2027 keep their original schedule in the transition year
+    (Alaska Labor release 08-87 and HB 302). The model uses the prior
+    weekly benefit, allowance and maximum for start days -6 through -1
+    and earlier starts with positive payments or a repeat claim with no
+    earlier amount entered. In 2027 only, days 1 and 2 also qualify.
+    A blank or zero start day gets the new amounts.
 
-    For other claims starting on day -7 or earlier, zero or missing payments
-    leave the waiting week or remaining balance uncertain. The weekly variables
-    and maximum still show 2027 amounts. The annual estimate deducts a waiting
-    week at those rates but cannot exceed either the 2026 maximum or the
-    2026 payment after earnings for every week entered.
+    For other starts on day -7 or earlier with no payments entered, the
+    waiting week and remaining balance are uncertain. Weekly amounts and
+    the maximum use the new schedule. The annual estimate deducts a waiting
+    week at those rates and cannot exceed the original maximum or the
+    original payment after earnings for all weeks entered.
 
     The 2027 benefit table and dependent allowance take effect only if the U.S.
     Secretary of Labor approves them, or finds approval unnecessary, by July 1,
@@ -210,17 +212,27 @@ class ak_ui(Variable):
     before the standard base period; non-monetary eligibility and
     disqualifications, other than the test for a later benefit year; pension,
     severance, and workers' compensation offsets; Extended Benefits, training
-    extensions, work sharing; infirm adult dependents; custody and support
-    tests; mid-year dependent changes, including a later application for the
+    extensions, work sharing; infirm adult dependents; independent checks of lawful custody
+    or more than half of support; mid-year dependent changes, including a later application for the
     allowance, which the model pays for every payable week; the original
     amounts for undated claims filed before January 3, 2027; and
     the yearly increase in the maximum benefit after 2027 (HB 302, section 12).
 
-    Dependent approximation: the head and the spouse each count every
-    tax-unit dependent under 18. The law limits dependents to the claimant's
-    unmarried child, stepchild, legally adopted child, or legal ward, so the
-    model also counts dependent grandchildren, siblings, or other relatives
-    without a court-ordered guardianship, and does not test marital status.
+    Qualifying children. Give each person a unique nonzero person_id and
+    each child the parent_1_id and parent_2_id of their parents. A child
+    under 18 counts for each named parent in the home, even on another
+    return. Without ids, the head and spouse count dependents under 18 on
+    their return only. If the ids establish that neither filer is a parent
+    and a parent lives in the home, the child does not count for the filers.
+
+    For a grandchild, sibling or other relative on the return, enter only
+    the qualifying children in ak_ui_qualifying_children, or 0 if none
+    qualify. Such relatives need court-ordered guardianship to count as
+    legal wards. Leave -1 to use the estimate. The model does not check
+    whether a child is married. An entered ak_ui_dependent_allowance
+    replaces the weekly amount. Old claims keep $24 per child. For the
+    annual limit with uncertain payments, only a positive allowance
+    overrides that rate. Use a child count of 0 to specify none.
 
     Microsimulation limitation: wage, quarter, weekly-earnings, claimed-week
     and claim-history inputs default to zero or false and are not imputed, so
