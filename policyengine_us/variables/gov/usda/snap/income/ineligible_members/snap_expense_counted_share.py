@@ -9,12 +9,9 @@ class snap_expense_counted_share(Variable):
         "Bills that name no payer, such as a mortgage or child care, count at "
         "the shares of the members in share_of_spm_unit_bills_paid. The part "
         "that isn't entered for anyone is assumed to be paid evenly per capita. "
-        "What an ineligible student pays doesn't count. "
         "Without any entry, all of a bill counts if every member who doesn't "
         "count in full is a child who can't be the payer, and only the eligible "
-        "members' shares count in Texas if a prorated member has the only income. "
-        "All bills are split evenly if snap_calculated_tanf_splits_bills_evenly is "
-        "true."
+        "members' shares count in Texas if a prorated member has the only income."
     )
     definition_period = MONTH
     unit = "/1"
@@ -24,14 +21,22 @@ class snap_expense_counted_share(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        # Each payer's per capita portion counts at that member's share:
+        # ineligible students are nonhousehold members whose payments
+        # are not the household's expense (273.11(d)(1));
+        # the portion paid by prorated members is divided evenly among
+        # household members with all but the ineligible members' shares
+        # counted (273.11(c)(2)(iii)); and expenses of members sanctioned
+        # under 273.11(c)(1) continue to count in their entirety.
         # snap_counted_housing_cost counts rent and property tax by payer.
         person = spm_unit.members
-        # An ineligible student isn't a household member, so what the student
-        # pays, from income or from savings, isn't the household's expense
-        # (273.11(d)(1)).
-        student = person("is_snap_ineligible_student", period)
-        share = person("snap_payer_counted_share", period) * ~student
-        even_split = spm_unit("snap_evenly_split_bill_share", period)
+        share = person("snap_payer_counted_share", period)
+        size = spm_unit("spm_unit_size", period.this_year)
+        # Subtract the uncounted portion of each member's per capita
+        # payment rather than summing counted shares directly, so a
+        # spm_unit_size exceeding the modeled member count leaves the
+        # share at one.
+        even_split = max_(1 - spm_unit.sum(1 - share) / max_(size, 1), 0)
         paid = person("share_of_spm_unit_bills_paid", period.this_year)
         entered = spm_unit.sum(paid)
         payer_is_known = spm_unit("snap_shared_bill_payer_is_known", period)
@@ -46,6 +51,4 @@ class snap_expense_counted_share(Variable):
         )
         counted = spm_unit.sum(paid * share) + max_(1 - entered, 0) * not_entered
         # Entries that add up to more than one are scaled down.
-        by_payer = counted / max_(entered, 1)
-        split_evenly = spm_unit("snap_calculated_tanf_splits_bills_evenly", period)
-        return where(split_evenly, even_split, by_payer)
+        return counted / max_(entered, 1)

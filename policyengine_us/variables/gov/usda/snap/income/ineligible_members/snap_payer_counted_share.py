@@ -10,9 +10,8 @@ class snap_payer_counted_share(Variable):
         "A bill counts at the same share as the income of the member who pays "
         "it: in full for most members, all but the ineligible members' shares "
         "for a prorated member and not at all for an ineligible student. In "
-        "Texas a prorated member pays every bill of the household if no other "
-        "household member has income. The variables that add up the bills leave out "
-        "what an ineligible student pays, whatever this share is."
+        "Texas a prorated member pays every bill if no other household member "
+        "has income."
     )
     unit = "/1"
     reference = (
@@ -28,8 +27,7 @@ class snap_payer_counted_share(Variable):
             "snap_prorated_members_pay_all_bills", period
         )
         # An ineligible student is not a household member. A student with
-        # income can pay a bill that isn't the household's. A student without
-        # income has the share here that the prorated member's bills have.
+        # income can pay a bill that isn't the household's.
         student = person("is_snap_ineligible_student", period)
         has_income = person("snap_own_income_person", period) > 0
         fraction = person.spm_unit("snap_prorated_income_fraction", period)

@@ -1,1 +1,1 @@
-In Texas, SNAP no longer counts a bill that an ineligible student without income pays. If the model calculates a household's TANF and a noncitizen who can't get federal assistance pays a bill, SNAP splits the household's bills evenly again in most states, because that TANF is too large there, and Indiana, Kansas and Maine count this member's part of the bills in full.
+The inputs for a household's bills now say whom to enter them for in SNAP when a member is ineligible: the person who pays them or is billed for them, an ineligible student or child included.

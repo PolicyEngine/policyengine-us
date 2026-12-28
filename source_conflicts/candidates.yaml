@@ -27415,7 +27415,7 @@ candidates:
     - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
     prs: []
   state: unreviewed
-  note: No statute is supplied. PolicyEngine follows the federal regulation in Washington, as in the other states that prorate. Both texts count rent in full if an eligible member pays it, and they divide rent that an ineligible member with income pays. If the model calculates the household's TANF and an ineligible noncitizen pays a cost, it splits the costs evenly among all members, because that TANF is too large. A capture of the state's text is source_conflicts/sources/us-wa/wac-388-450-0140-2024.txt.
+  note: No statute is supplied. PolicyEngine follows the federal regulation in Washington, as in the other states that prorate. Both texts count rent in full if an eligible member pays it, and they divide rent that an ineligible member with income pays. A capture of the state's text is source_conflicts/sources/us-wa/wac-388-450-0140-2024.txt.
 - id: us-wa:ui-new-employer-minimum-rate
   program: unemployment-insurance
   years:
