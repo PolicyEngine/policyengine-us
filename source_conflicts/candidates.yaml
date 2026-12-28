@@ -2561,7 +2561,7 @@ candidates:
     citation: "California All-County Letter 99-64, proration examples 3 and 4 #page 34 and 35"
     url: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl99/99-64.PDF#page=34
   readings:
-    federal-regulation: 'Only the costs "either paid by or billed to the ineligible members" are divided among all members, so what an eligible member pays counts in full.'
+    federal-regulation: 'Only the costs "either paid by or billed to the ineligible members" are divided among all members.'
     state-proration: 'MPP 63-502.373(b): if ineligible noncitizens "pay part or all of the deductible expenses, the expenses (excluding the utility allowance) will be prorated among all members". MPP 63-502.375(a)(2): "If one ineligible noncitizen contributes or has income, count all ineligible noncitizens."'
     state-net-amount: 'MPP 63-503.442(c)(3): if the ineligible member shares the costs, "deduct the excluded member''s contribution from the applicable expense and the net amount is the Food Stamp household''s allowable deduction."'
   example: A citizen parent and an undocumented parent, both with wages, live with their citizen child. Each pays $450 of a $900 rent. The federal rule counts $750, MPP 63-502.375 counts $600 and MPP 63-503.442(c)(3) counts $450. PolicyEngine counts $750.
@@ -2572,7 +2572,7 @@ candidates:
     - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
     prs: []
   state: unreviewed
-  note: No statute is supplied. PolicyEngine follows the federal regulation in California, as in the other states that prorate. California's own sections differ from each other. All the texts count the rent in full when the ineligible noncitizen has no income and pays nothing. A capture of the texts is source_conflicts/sources/us-ca/mpp-63-502-373-375-and-63-503-442-2006.txt.
+  note: No statute is supplied. PolicyEngine follows the federal regulation in California, as in the other states that prorate. California's own sections differ from each other. All the texts count the rent in full when the ineligible noncitizen has no income, pays nothing and is not billed for the rent. A capture of the texts is source_conflicts/sources/us-ca/mpp-63-502-373-375-and-63-503-442-2006.txt.
 - id: us-ca:ssp-blind-couple-food-allowance
   program: ssi-ssp
   years:
@@ -27415,7 +27415,7 @@ candidates:
     - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
     prs: []
   state: unreviewed
-  note: No statute is supplied. PolicyEngine follows the federal regulation in Washington, as in the other states that prorate. Both texts count rent in full if an eligible member pays it, and they divide rent that an ineligible member with income pays. A capture of the state's text is source_conflicts/sources/us-wa/wac-388-450-0140-2024.txt.
+  note: No statute is supplied. PolicyEngine follows the federal regulation in Washington, as in the other states that prorate. Both texts count rent in full if an eligible member pays it and no part is billed to the ineligible member, and they divide rent that an ineligible member with income pays. A capture of the state's text is source_conflicts/sources/us-wa/wac-388-450-0140-2024.txt.
 - id: us-wa:ui-new-employer-minimum-rate
   program: unemployment-insurance
   years:
