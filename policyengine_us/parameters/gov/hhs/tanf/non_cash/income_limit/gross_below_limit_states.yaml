@@ -1,12 +1,16 @@
 description: These states limit broad-based categorical eligibility to households with gross income below the limit, and leave out a household exactly at it, under the Supplemental Nutrition Assistance Program.
-# In the other states a household exactly at the limit passes. Their wording wasn't
-# checked, except Florida's: its manual (2610.0104.03) denies income "equal to" the
-# limit too, and the model doesn't apply that.
+# In the other states a household exactly at the limit passes.
 values:
   2014-01-01:
     # "The countable income (see OAR 461-140-0010) is less than 200 percent of the
     # federal poverty level". Every version since January 1, 2014 says "less than",
     # with 185 percent before 2022.
+    - OR
+  2024-03-01:
+    # Florida's February 28, 2024 manual requires BBCE units to "meet the 200%
+    # gross income limits" (2610.0103). "If the gross income is equal to or
+    # exceeds the gross income limit, the assistance group is ineligible."
+    - FL
     - OR
 metadata:
   unit: list
@@ -19,3 +23,5 @@ metadata:
       href: https://ch461rules.odhs.oregon.gov/historical/461-135-0505_history.pdf#page=50
     - title: Oregon Programs Eligibility Notebook, Broad Based Categorical Eligibility, July 2026
       href: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=212
+    - title: Florida DCF ESS Program Policy Manual, 2610.0103 and 2610.0104.03, February 28, 2024
+      href: https://ffic.myflfamilies.com/manual/2600.pdf#page=8

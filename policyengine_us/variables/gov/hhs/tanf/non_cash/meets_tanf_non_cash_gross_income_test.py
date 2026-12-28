@@ -40,9 +40,9 @@ class meets_tanf_non_cash_gross_income_test(Variable):
         # The limit is the state's own, so 7 USC 2014(c), which lets income equal
         # to a federal limit pass, doesn't apply. Some states need less than the
         # whole-dollar limit that they print. Between the exact percentage and a
-        # limit rounded up, the first test still decides. Above eight people it
-        # decides alone: Oregon adds a rounded-up amount for each more, $947 in 2026,
-        # so the limit that it prints is above the exact percentage.
+        # limit rounded up, the first test still decides. Above eight people in
+        # Florida and Oregon, only the first test applies to all-eligible homes.
+        # Oregon adds a rounded-up amount for each extra person ($947 in 2026).
         p = parameters(period).gov.hhs.tanf.non_cash.income_limit
         state = spm_unit.household("state_code_str", period)
         snap_limit = parameters(period).gov.usda.snap.income.limit
@@ -51,8 +51,8 @@ class meets_tanf_non_cash_gross_income_test(Variable):
         needs_less = (
             np.isin(state, p.gross_below_limit_states)
             & (size <= snap_limit.increment_household_size_threshold)
-            # Before 2022 Oregon's rule didn't say how an ineligible member counts, so
-            # the first test decides alone there too.
+            # With an ineligible member, keep the first test alone in Florida
+            # and in Oregon before 2022, when its rule didn't specify how to count them.
             & ~has_ineligible_member
         )
         # Since 2022 Oregon compares "countable income without proration" with the limit
