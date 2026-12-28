@@ -619,10 +619,10 @@
       family: {members: [mother, husband, grown, hers], state_code: ND}
       other: {members: [other_mother, other_child], state_code: ND}
   output:
-    # The other family's entry sets this family's monthly support to zero, so
-    # 12 x $739 is paid instead of 12 x $739 - 9 x $50 = $8,418. The child
-    # stays in the grant. The other family gets 11 x $739 + $689.
-    nd_tanf: [8_868, 8_818]
+    # The other family's entry sets this family's support for April to zero, so
+    # 12 x $739 - 8 x $50 = $8,468 is paid instead of 12 x $739 - 9 x $50 =
+    # $8,418. The child stays in the grant. The other family gets 11 x $739 + $689.
+    nd_tanf: [8_468, 8_818]
 
 - name: A mother of fourteen to sixteen who reports a child can be the baby's mother
   period: 2026
