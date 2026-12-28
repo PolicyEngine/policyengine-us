@@ -236,7 +236,7 @@
   input:
     people:
       mother: {age: 30, person_id: 1}
-      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
       child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
     spm_units:
       family: {members: [mother, husband, child]}
@@ -253,7 +253,7 @@
   input:
     people:
       mother_lower: {age: 30, person_id: 1}
-      husband_lower: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, employment_income_before_lsr: 12000}
+      husband_lower: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month, employment_income_before_lsr: 12000}
       child_lower: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
       mother_higher: {age: 30, person_id: 1}
       husband_higher: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month, employment_income_before_lsr: 14400}
@@ -276,7 +276,7 @@
   input:
     people:
       mother: {age: 30, person_id: 1}
-      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month}
       child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
       younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
     spm_units:
@@ -294,7 +294,7 @@
   input:
     people:
       mother: {age: 30, person_id: 1}
-      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month}
       child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
       younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2, nd_tanf_is_left_out_child: *each_month}
     spm_units:
@@ -312,7 +312,7 @@
   input:
     people:
       mother: {age: 30, person_id: 1}
-      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month}
       child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
       younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
     spm_units:
@@ -330,7 +330,7 @@
   input:
     people:
       mother: {age: 30, person_id: 1}
-      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month}
       child: {age: 8, person_id: 3}
       younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
     spm_units:
@@ -405,7 +405,7 @@
       spouse_couple: {age: 32}
       child_couple: {age: 8}
       mother_step: {age: 30, person_id: 1, rent: 7200}
-      husband_step: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, employment_income_before_lsr: 12000}
+      husband_step: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month, employment_income_before_lsr: 12000}
       child_step: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
     spm_units:
       single: {members: [parent_single, child_single]}
