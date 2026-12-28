@@ -1,0 +1,416 @@
+# ARSD 67:10:04:02-04, 08 and 67:10:01:05(5). Payment rates under 67:10:05:03.
+# In 2026 two people receive 6 * (564 + 601) independently or 6 * (389 + 414)
+# in shared living. The 2025 waiver covers 6 * 627. The March report leaves
+# the second family only January and February, 2 * 564.
+- name: Case 1, Housemate owns all the equity.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+      housemate:
+        age: 42
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_reported_real_estate_equity: 0
+        sd_tanf_is_shared_living: true
+      other:
+        members: [housemate]
+    households:
+      home:
+        members: [adult, child, housemate]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: [4818, 0]
+
+- name: Case 2, Each unit reports half.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+      housemate:
+        age: 42
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_reported_real_estate_equity: 2500
+        sd_tanf_is_shared_living: true
+      other:
+        members: [housemate]
+        sd_tanf_reported_real_estate_equity: 2500
+    households:
+      home:
+        members: [adult, child, housemate]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: [0, 0]
+
+- name: Case 3, Equal shares without reports.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+      housemate:
+        age: 42
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_is_shared_living: true
+      other:
+        members: [housemate]
+    households:
+      home:
+        members: [adult, child, housemate]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: [0, 0]
+
+- name: Case 4, Applicant owns all the equity.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+      housemate:
+        age: 42
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_reported_real_estate_equity: 3000
+        sd_tanf_is_shared_living: true
+      other:
+        members: [housemate]
+    households:
+      home:
+        members: [adult, child, housemate]
+        state_code: SD
+        household_other_real_estate_equity: 3000
+  output:
+    sd_tanf: [0, 0]
+
+- name: Case 5, Unavailable property or federal trust land.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_reported_real_estate_equity: 0
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 6990
+
+- name: Case 6, Available vacation home without a report.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 0
+
+- name: Case 7, No report for independent family.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 0
+
+- name: Case 8, Sale waiver ends in June.
+  period: 2025
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_reported_real_estate_equity: {"2025-01": 0, "2025-07": 5000}
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 3762
+
+- name: Case 9, At the inclusive resource limit.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_reported_real_estate_equity: 2000
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 6990
+
+- name: Case 10, One cent above the limit.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_reported_real_estate_equity: 2000.01
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 0
+
+- name: Case 11, Negative reports retain equal shares.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+      child:
+        age: 9
+      housemate:
+        age: 42
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_reported_real_estate_equity: -1
+        sd_tanf_is_shared_living: true
+      other:
+        members: [housemate]
+        sd_tanf_reported_real_estate_equity: -1
+    households:
+      home:
+        members: [adult, child, housemate]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: [0, 0]
+
+- name: Case 12, Grandparent raising a child.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 69
+        is_grandparent_raising_grandchild: true
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 6990
+
+- name: Case 13, Only named parent lives elsewhere.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 69
+        person_id: 1
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 9
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 6990
+
+- name: Case 14, Age alone cannot identify a grandparent.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 69
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 0
+
+- name: Case 15, Mother present with marked grandmother.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+        person_id: 1
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+      grandmother:
+        age: 66
+        person_id: 3
+        is_grandparent_raising_grandchild: true
+    spm_units:
+      family:
+        members: [adult, child, grandmother]
+    households:
+      home:
+        members: [adult, child, grandmother]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 0
+
+- name: Case 16, Reported child equity takes precedence.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 69
+        is_grandparent_raising_grandchild: true
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [adult, child]
+        sd_tanf_reported_real_estate_equity: 5000
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: 0
+
+- name: Case 17, Grandparent flag affects only its own unit.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 69
+        is_grandparent_raising_grandchild: true
+      child:
+        age: 9
+      second:
+        age: 34
+      other_child:
+        age: 9
+    spm_units:
+      one:
+        members: [first, child]
+      two:
+        members: [second, other_child]
+    households:
+      one:
+        members: [first, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+      two:
+        members: [second, other_child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+  output:
+    sd_tanf: [6990, 0]
+
+- name: Case 18, January zero survives another family reporting in March.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 34
+      child:
+        age: 9
+      second:
+        age: 34
+      other_child:
+        age: 9
+    spm_units:
+      one:
+        members: [first, child]
+        sd_tanf_reported_real_estate_equity: {"2026-01": 0, "2026-03": -1}
+      two:
+        members: [second, other_child]
+        sd_tanf_reported_real_estate_equity: {"2026-03": 3000}
+    households:
+      one:
+        members: [first, child]
+        state_code: SD
+        household_other_real_estate_equity: 5000
+      two:
+        members: [second, other_child]
+        state_code: SD
+        household_other_real_estate_equity: 0
+  output:
+    sd_tanf: [6990, 1128]
