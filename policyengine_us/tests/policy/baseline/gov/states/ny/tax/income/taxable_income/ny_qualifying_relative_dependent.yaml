@@ -1,0 +1,67 @@
+- name: Only the disabled parent with qualifying workshop wages passes in New York
+  period: 2023
+  input:
+    people:
+      first: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      workshop:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 4_700
+        sheltered_workshop_pay: 4_700
+      second: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      ordinary:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 4_700
+    tax_units:
+      first_unit: {members: [first, workshop]}
+      second_unit: {members: [second, ordinary]}
+    households:
+      first_home: {members: [first, workshop], state_code: NY}
+      second_home: {members: [second, ordinary], state_code: NY}
+  output:
+    # IRC 152(d)(4) leaves 4,700 - 4,700 = 0 or 4,700 - 0 = 4,700.
+    # Only the first is below 4,700. NY Tax Law 616(a) gives $1,000 each.
+    dependent_gross_income: [0, 4_700, 0, 4_700]
+    ny_qualifying_relative_dependent: [false, true, false, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    ny_exemptions: [1_000, 0]
+
+- name: New York excludes workshop wages after recomputing taxable Social Security
+  period: 2020
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      parent: &parent_2020
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 4_000
+        sheltered_workshop_pay: 50.01
+        social_security_retirement: 30_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 300
+      at: {<<: *parent_2020, sheltered_workshop_pay: 50}
+      above: {<<: *parent_2020, sheltered_workshop_pay: 49.99}
+    marital_units:
+      filer_unit: {members: [filer]}
+      parent_unit: {members: [parent]}
+      at_unit: {members: [at]}
+      above_unit: {members: [above]}
+    tax_units:
+      unit: {members: [filer, parent, at, above]}
+    households:
+      home: {members: [filer, parent, at, above], state_code: NY}
+  output:
+    # IRC 86: federal gross = 4,000 + (4,000 - 300 + 6,700 + 15,000 - 25,000) / 2.
+    dependent_gross_income: [0, 4_200, 4_200, 4_200]
+    is_qualifying_relative_dependent: [false, true, true, true]
+    # NY Tax Law 607(a) restores 300 / 2. Subtracting workshop pay from
+    # 4,350 leaves 4,299.99, 4,300 and 4,300.01. Only the first passes.
+    ny_qualifying_relative_dependent: [false, true, false, false]
+    ny_exemptions: 1_000
