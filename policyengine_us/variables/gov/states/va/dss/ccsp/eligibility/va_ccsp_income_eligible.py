@@ -53,8 +53,12 @@ class va_ccsp_income_eligible(Variable):
         # The young-child route applies before kindergarten.
         person = spm_unit.members
         age = person("age", period.this_year)
-        started_school = p.young_child_excludes_kindergarten & person(
-            "is_in_k12_school", period.this_year
+        start = person("va_ccsp_kindergarten_start_month", period.this_year)
+        current_month = period.start.year * 100 + period.start.month
+        started_school = p.young_child_excludes_kindergarten & where(
+            start != 0,
+            start <= current_month,
+            person("is_in_k12_school", period.this_year),
         )
         has_young_child = spm_unit.any(
             (age < p.young_child_age_threshold) & ~started_school
