@@ -11,8 +11,8 @@ full-time and part-time rate in the eight tables clears these floors with no
 rounding allowance, and so does every school-age blended rate in BCY 2020,
 BCY 2021, revised BCY 2024 and BCY 2025. In the October 2016 table, two South
 Texas TSR rates clear their floor only because we raise them to it in
-rates.yaml. Every blended rate but one follows the school-year formula in
-WD Letter 02-20 from its own part-time and full-time rates, so after rounding
+rates.yaml. Every blended rate but one follows the school-year weights inferred
+from the published part-time and full-time rates, so after rounding
 to the cent some fall under a cent short of a floor or star gap. We count 30
 such shortfalls in the October 2016 table, 4 in WD 12-18, 56 in BCY 2022 and 63
 in BCY 2023. In the August 29, 2023 original of the BCY 2024 table, TWC printed
@@ -53,7 +53,7 @@ import datetime
 import operator
 from decimal import ROUND_HALF_UP, Decimal
 from functools import reduce
-from itertools import chain
+from itertools import chain, pairwise
 from pathlib import Path
 
 import pytest
@@ -251,13 +251,13 @@ TREE = load_parameter_file(str(RATES), name="rates")
 
 def _with(cell, **changes):
     region, provider_type, rating, age, schedule = cell
-    fields = dict(
-        region=region,
-        provider_type=provider_type,
-        rating=rating,
-        age=age,
-        schedule=schedule,
-    )
+    fields = {
+        "region": region,
+        "provider_type": provider_type,
+        "rating": rating,
+        "age": age,
+        "schedule": schedule,
+    }
     fields.update(changes)
     return tuple(fields.values())
 
@@ -287,8 +287,7 @@ def _tsr_ages(year):
 
 
 def _school_year_blend(full_time, part_time):
-    # WD Letter 02-20: the part-day rate for 175 days plus the full-day rate
-    # for 30 days, divided by the 205 days of the school year.
+    # We infer 175 part days and 30 full days from TWC's published blends.
     return ((part_time * 175 + full_time * 30) / 205).quantize(CENT, ROUND_HALF_UP)
 
 
@@ -444,7 +443,7 @@ def test_blended_rates_follow_school_year_formula(year):
     assert off == BLENDED_OFF_FORMULA.get(year, set())
 
 
-@pytest.mark.parametrize("earlier, later", list(zip(YEARS, YEARS[1:])))
+@pytest.mark.parametrize("earlier, later", list(pairwise(YEARS)))
 def test_rates_never_fall(earlier, later):
     falls = {cell for cell, values in CELLS.items() if values[later] < values[earlier]}
     assert falls == FALLS.get(later, set())

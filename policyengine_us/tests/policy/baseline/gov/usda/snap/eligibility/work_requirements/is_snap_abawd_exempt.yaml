@@ -1135,9 +1135,10 @@
 # Cases 55 and 56 (age 52) and Cases 58 and 59 (veteran) test September and
 # October 2030, the months on either side of the sunset. A one-person unit
 # with no income receives the one-person maximum allotment, uprated from the
-# FY2027 $306 by the SNAP uprating index:
-#   FY2030 (September 2030): 306 * 358.747 / 333.952 = 328.72
-#   FY2031 (October 2030):   306 * 366.868 / 333.952 = 336.16
+# FY2027 $306 by the SNAP uprating index and rounded down to a whole dollar
+# (7 CFR 273.10(e)(4)(ii)):
+#   FY2030 (September 2030): 306 * 358.747 / 333.952 = 328.72, so 328
+#   FY2031 (October 2030):   306 * 366.868 / 333.952 = 336.16, so 336
 - name: Case 55, counterfactual without HR1 keeps the final FRA threshold in 2030-09.
   period: 2030-09
   input:
@@ -1172,7 +1173,7 @@
     is_subject_to_snap_abawd: false
     meets_snap_abawd_work_requirements: true
     # FY2031 one-person maximum allotment.
-    snap: 336.16
+    snap: 336
 
 - name: Case 57, counterfactual without HR1 applies the pre-FRA completed-age bracket after the FRA sunset in 2031-01.
   period: 2031-01
@@ -1203,7 +1204,7 @@
   output:
     is_snap_abawd_exempt: true
     # FY2030 one-person maximum allotment.
-    snap: 328.72
+    snap: 328
 
 - name: Case 59, counterfactual without HR1 ends the veteran exception from the FRA sunset in 2030-10.
   period: 2030-10

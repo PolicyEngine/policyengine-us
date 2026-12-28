@@ -477,8 +477,8 @@
     # Federal benefits: $0, $0, $1, $29, $30 and $31.
     snap_allotment_before_eligibility: [0, 0, 30, 30, 30, 31]
 
-- name: A projected maximum's leftover cents are not a federal benefit.
-  # $808 uprated to December 2027 is $828.87. Benefits are paid in whole
+- name: A maximum's leftover cents are not a federal benefit.
+  # A reform can set a maximum with cents. Benefits are paid in whole
   # dollars, so a contribution of $828 leaves no benefit to top up.
   period: 2027-12
   absolute_error_margin: 0.01

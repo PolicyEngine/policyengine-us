@@ -81,7 +81,8 @@ def create_aca_ptc_minimum_premium() -> Reform:
             # 1.36B-3(d)(1) and (f)), which leave out an enrollee who can be
             # claimed on another return.
             plan_cost = tax_unit("aca_ptc_slcsp", period)
-            income = tax_unit("aca_magi", period)
+            # Form 8962 line 3: "If the total is less than zero, enter -0-".
+            income = max_(0, tax_unit("aca_magi", period))
             applicable_figure = tax_unit("aca_required_contribution_percentage", period)
             credit = max_(0, plan_cost - income * applicable_figure)
             enrolled_premium = max_(

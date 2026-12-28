@@ -1,0 +1,34 @@
+from policyengine_us.model_api import *
+
+
+class pell_grant_uses_second_preceding_tax_year(Variable):
+    entity = TaxUnit
+    value_type = bool
+    definition_period = YEAR
+    default_value = False
+    label = "Pell Grant uses the tax data entered for the second preceding tax year"
+    documentation = (
+        "Enter true for the award year (2024 for 2024-25) when the tax unit's "
+        "income, ages, tax-unit roles and other tax inputs are also entered "
+        "for the year two years before (2022). Once entered, it also applies to "
+        "later years unless false is entered for them. The law uses that year's income "
+        "and taxes (20 U.S.C. 1070a(a)(2)(A) and 1087vv(a)). False, the default, "
+        "uses the award year's tax data in place of that year's. With true, "
+        "an income entered for an earlier year but not for that one carries "
+        "forward, and the model can index it. Anything entered for neither "
+        "reads as its default: an "
+        "income left out counts as zero and can give a maximum grant, and an "
+        "age left out counts as 40, which can turn a student claimed by their "
+        "parents into a filer. Family size and marital status stay those of "
+        "the award year. pell_grant_dependent_income_tax_paid is an amount "
+        "that the user enters for the award year; enter the tax of the right "
+        "tax year. Awards before 2024-25 use the Expected Family Contribution "
+        "and don't read this input. With true, the "
+        "worksheet steps are in whole dollars, as in the Department of "
+        "Education's guide, unless pell_grant_worksheet_in_whole_dollars is "
+        "false."
+    )
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/20/1070a#a_2_A",
+        "https://www.law.cornell.edu/uscode/text/20/1087vv#a",
+    )

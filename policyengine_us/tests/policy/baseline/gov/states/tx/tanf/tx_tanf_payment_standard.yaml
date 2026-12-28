@@ -59,3 +59,151 @@
         state_code: TX
   output:
     tx_tanf_payment_standard: 182
+
+- name: Case 4, October 2026 non-caretaker grants, sizes 1 to 16.
+  period: 2026-10
+  input:
+    people:
+      person: {}
+    spm_units:
+      spm_unit:
+        members: [person]
+        tx_tanf_caretaker_type: NON_CARETAKER
+    households:
+      household:
+        members: [person]
+        state_code: {2026: TX}
+    axes:
+      - - name: tx_tanf_assistance_unit_size
+          period: 2026-10
+          min: 1
+          max: 16
+          count: 16
+  output:
+    # MEPD and TW Bulletin 26-16, "TANF Maximum Grants (Effective Oct. 1, 2026)",
+    # PDF pages 2-3:
+    # https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-and-twh-bulletin-26-16.pdf#page=2
+    # "Non-caretaker Cases" column. Size 16: $1,121 + $89 = $1,210.
+    tx_tanf_payment_standard: [132, 191, 267, 319, 409, 442, 551, 605, 694, 748, 837, 890, 979, 1_033, 1_121, 1_210]
+
+- name: Case 5, October 2026 caretaker without second parent grants, sizes 1 to 16.
+  period: 2026-10
+  input:
+    people:
+      person: {}
+    spm_units:
+      spm_unit:
+        members: [person]
+        tx_tanf_caretaker_type: CARETAKER_WITHOUT_SECOND_PARENT
+    households:
+      household:
+        members: [person]
+        state_code: {2026: TX}
+    axes:
+      - - name: tx_tanf_assistance_unit_size
+          period: 2026-10
+          min: 1
+          max: 16
+          count: 16
+  output:
+    # Bulletin 26-16, same table.
+    # "Caretaker Cases Without Second Parent" column. Size 16: $1,215 + $89 = $1,304.
+    tx_tanf_payment_standard: [162, 336, 388, 466, 517, 595, 646, 735, 788, 877, 930, 1_019, 1_073, 1_162, 1_215, 1_304]
+
+- name: Case 6, October 2026 caretaker with second parent grants, sizes 2 to 16.
+  period: 2026-10
+  input:
+    people:
+      person: {}
+    spm_units:
+      spm_unit:
+        members: [person]
+        tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
+    households:
+      household:
+        members: [person]
+        state_code: {2026: TX}
+    axes:
+      - - name: tx_tanf_assistance_unit_size
+          period: 2026-10
+          min: 2
+          max: 16
+          count: 15
+  output:
+    # Bulletin 26-16, same table.
+    # "Caretaker Cases with Second Parent" column. Size 16: $1,249 + $89 = $1,338.
+    tx_tanf_payment_standard: [257, 425, 477, 553, 606, 680, 733, 822, 875, 964, 1_018, 1_107, 1_160, 1_249, 1_338]
+
+- name: Case 7, October 2025 non-caretaker grants still apply in September 2026, sizes 1 to 16.
+  period: 2026-09
+  input:
+    people:
+      person: {}
+    spm_units:
+      spm_unit:
+        members: [person]
+        tx_tanf_caretaker_type: NON_CARETAKER
+    households:
+      household:
+        members: [person]
+        state_code: {2026: TX}
+    axes:
+      - - name: tx_tanf_assistance_unit_size
+          period: 2026-09
+          min: 1
+          max: 16
+          count: 16
+  output:
+    # MEPD and TW Bulletin 25-15, "TANF Maximum Grants (Effective Oct. 1, 2025)",
+    # PDF page 2:
+    # https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-and-twh-bulletin-25-15.pdf#page=2
+    # "Non-caretaker Cases" column. Size 16: $1,104 + $88 = $1,192.
+    tx_tanf_payment_standard: [130, 188, 263, 314, 403, 435, 543, 596, 684, 737, 824, 877, 965, 1_017, 1_104, 1_192]
+
+- name: Case 8, October 2025 caretaker without second parent grants still apply in September 2026, sizes 1 to 16.
+  period: 2026-09
+  input:
+    people:
+      person: {}
+    spm_units:
+      spm_unit:
+        members: [person]
+        tx_tanf_caretaker_type: CARETAKER_WITHOUT_SECOND_PARENT
+    households:
+      household:
+        members: [person]
+        state_code: {2026: TX}
+    axes:
+      - - name: tx_tanf_assistance_unit_size
+          period: 2026-09
+          min: 1
+          max: 16
+          count: 16
+  output:
+    # Bulletin 25-15, same table.
+    # "Caretaker Cases Without Second Parent" column. Size 16: $1,197 + $88 = $1,285.
+    tx_tanf_payment_standard: [159, 331, 382, 459, 510, 586, 636, 724, 776, 864, 916, 1_004, 1_057, 1_144, 1_197, 1_285]
+
+- name: Case 9, October 2025 caretaker with second parent grants still apply in September 2026, sizes 2 to 16.
+  period: 2026-09
+  input:
+    people:
+      person: {}
+    spm_units:
+      spm_unit:
+        members: [person]
+        tx_tanf_caretaker_type: CARETAKER_WITH_SECOND_PARENT
+    households:
+      household:
+        members: [person]
+        state_code: {2026: TX}
+    axes:
+      - - name: tx_tanf_assistance_unit_size
+          period: 2026-09
+          min: 2
+          max: 16
+          count: 15
+  output:
+    # Bulletin 25-15, same table.
+    # "Caretaker Cases with Second Parent" column. Size 16: $1,230 + $88 = $1,318.
+    tx_tanf_payment_standard: [253, 418, 470, 545, 597, 670, 722, 810, 862, 950, 1_003, 1_090, 1_143, 1_230, 1_318]

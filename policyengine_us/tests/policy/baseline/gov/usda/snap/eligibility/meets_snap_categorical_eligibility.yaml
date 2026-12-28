@@ -300,3 +300,102 @@
         state_code: TN
   output:
     meets_snap_categorical_eligibility: true
+
+- name: A Georgia work sanction bars categorical eligibility only for the head's unit
+  period: 2026-01
+  input:
+    people:
+      sanctioned_head:
+        age: 45
+        is_household_head: true
+        is_snap_work_registration_noncompliant: true
+      spouse: {age: 65, social_security_retirement: 32_400, pre_subsidy_rent: 18_000}
+      child: {age: 14}
+      sanctioned_spouse: {age: 45, is_snap_work_registration_noncompliant: true}
+      head:
+        age: 65
+        is_household_head: true
+        social_security_retirement: 32_400
+        pre_subsidy_rent: 18_000
+      other_child: {age: 14}
+    tax_units:
+      first: {members: [sanctioned_head, spouse, child]}
+      second: {members: [sanctioned_spouse, head, other_child]}
+    spm_units:
+      first: {members: [sanctioned_head, spouse, child], snap_assets: 6_000}
+      second: {members: [sanctioned_spouse, head, other_child], snap_assets: 6_000}
+    households:
+      first: {members: [sanctioned_head, spouse, child], state_code: GA}
+      second: {members: [sanctioned_spouse, head, other_child], state_code: GA}
+  output:
+    meets_snap_asset_test: [false, false]
+    meets_snap_categorical_eligibility: [false, true]
+    snap: [0, 24]
+
+# A member sanctioned under the general work requirements leaves the SNAP unit
+# while their income still counts in full. Each unit below has one sanctioned
+# adult without income and one adult earning $24,000 a year, so it has one
+# SNAP member and $2,000 of monthly gross income.
+# January 2026 uses the 2025 poverty guideline of $15,650 for one person.
+# Pennsylvania confers broad-based categorical eligibility up to 200% of it
+# ($2,608.33 a month, unrounded) with no asset or net income test. The federal
+# gross limit for one person is $1,696 (130% of the guideline, rounded up).
+- name: A Pennsylvania work sanction bars categorical eligibility only for the head's unit.
+  period: 2026-01
+  input:
+    people:
+      # First unit: the head is sanctioned. At 45, not disabled, not working,
+      # and with no child under six or incapacitated member in the unit, the
+      # head has no exemption from the general work requirements.
+      person1:
+        age: 45
+        is_household_head: true
+        is_snap_work_registration_noncompliant: true
+        employment_income_before_lsr: 0
+      # $24,000 / 52 = $461.54 a week, above 30 hours at the $7.25 federal
+      # minimum wage ($217.50), so the earner is exempt from work registration
+      # and from the time limit for adults without dependents.
+      person2:
+        age: 43
+        is_household_head: false
+        is_snap_work_registration_noncompliant: false
+        employment_income_before_lsr: 24_000
+      # Second unit: the same couple, but the earner is the head.
+      person3:
+        age: 45
+        is_household_head: false
+        is_snap_work_registration_noncompliant: true
+        employment_income_before_lsr: 0
+      person4:
+        age: 43
+        is_household_head: true
+        is_snap_work_registration_noncompliant: false
+        employment_income_before_lsr: 24_000
+    families:
+      family1: {members: [person1, person2]}
+      family2: {members: [person3, person4]}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4]}
+    spm_units:
+      spm_unit1: {members: [person1, person2]}
+      spm_unit2: {members: [person3, person4]}
+    households:
+      household1: {members: [person1, person2], state_code: PA}
+      household2: {members: [person3, person4], state_code: PA}
+  output:
+    # Only the two sanctioned members fail the general work requirements.
+    meets_snap_general_work_requirements: [false, true, false, true]
+    # Each unit of two loses its sanctioned member.
+    snap_unit_size: [1, 1]
+    # $2,000 is within $2,608.33.
+    is_tanf_non_cash_eligible: [true, true]
+    # The first unit's head is its sanctioned member; the second unit's head
+    # is the earner.
+    meets_snap_categorical_eligibility: [false, true]
+    # $2,000 is above $1,696, so each unit depends on categorical eligibility.
+    meets_snap_gross_income_test: [false, false]
+    is_snap_eligible: [false, true]
