@@ -4,7 +4,7 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_
 )
 
 
-def yearly_income(spm_unit, period, sources, total, *parts):
+def yearly_income(spm_unit, period, sources, total, *parts, pension=None):
     """The assistance unit's income for the year, to the cent.
 
     One cent can decide a whole dollar of the grant, and adding in single
@@ -22,6 +22,11 @@ def yearly_income(spm_unit, period, sources, total, *parts):
     amounts = sum(
         np.round(add(person, period, [source]).astype(float), 2) for source in sources
     )
+    if pension is not None:
+        # Match ca_tanf_other_unearned_income, retaining cents and leaving
+        # directly entered totals above untouched.
+        include = ~person.spm_unit("ca_tanf_has_other_adult", period)
+        amounts += where(include, np.round(add(person, period, pension).astype(float), 2), 0)
     return np.round(spm_unit.sum(amounts * is_member), 2)
 
 
@@ -31,7 +36,7 @@ def recipient_income(spm_unit, period, p, earned):
         spm_unit, period, p.sources.db_unearned, "ca_tanf_db_unearned_income"
     )
     other_unearned = yearly_income(
-        spm_unit, period, p.sources.other_unearned, "ca_tanf_other_unearned_income"
+        spm_unit, period, p.sources.other_unearned, "ca_tanf_other_unearned_income", pension=p.sources.pension
     )
 
     # Flat exclusion only applies to disability-based unearned income and earned income.
