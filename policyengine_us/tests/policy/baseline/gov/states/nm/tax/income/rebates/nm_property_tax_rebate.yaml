@@ -485,36 +485,37 @@
     # maximum liability is $55: ($6,000 * 0.06 - $55) / 2 = $152.50, up to $125.
     nm_property_tax_rebate: [125, 0]
 
-- name: Two separate filers entered as not cohabitating do not share a rebate
+- name: Entries that only repeat the defaults don't keep two separate filers apart
   period: 2025
   input:
     people:
-      parent:
-        age: 88
-        tax_unit_role_input: HEAD
-        rent: 6_000
-      dependent:
-        age: 22
-        tax_unit_role_input: DEPENDENT
-      adult_child:
+      person1:
         age: 65
-        tax_unit_role_input: HEAD
+        tax_unit_role_input: UNSPECIFIED
+        parent_1_id: 0
+        parent_2_id: 0
+        rent: 6_000
+      person2:
+        age: 65
+        tax_unit_role_input: UNSPECIFIED
+        parent_1_id: 0
+        parent_2_id: 0
     tax_units:
       tax_unit1:
-        members: [parent, dependent]
+        members: [person1]
         filing_status: SEPARATE
         cohabitating_spouses: false
         nm_modified_gross_income: 8_000
       tax_unit2:
-        members: [adult_child]
+        members: [person2]
         filing_status: SEPARATE
         cohabitating_spouses: false
         nm_modified_gross_income: 8_000
     households:
       household:
-        members: [parent, dependent, adult_child]
+        members: [person1, person2]
         state_code: NM
   output:
-    # Each has a spouse elsewhere, so each return stands alone. At $8,000 the
-    # maximum liability is $55: ($6,000 * 0.06 - $55) / 2 = $152.50, up to $125.
-    nm_property_tax_rebate: [125, 0]
+    # Some callers enter the default of every input that a household leaves out.
+    # NMSA 7-2-18(E): at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]
