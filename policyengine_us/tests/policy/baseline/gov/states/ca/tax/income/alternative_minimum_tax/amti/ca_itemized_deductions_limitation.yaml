@@ -334,7 +334,6 @@
       tax_unit:
         members: [person1, person2]
         filing_status: JOINT
-        ca_separate_return: PARTNER_TAKES_STANDARD
         ca_separate_return: PARTNER_ITEMIZES
         adjusted_gross_income: 554_411
         ca_agi: 554_411
