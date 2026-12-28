@@ -72,11 +72,8 @@ class nj_wfnj_family_settled(Variable):
       is_full_time_student is false.
       A K-12 false alone shows a school leaver only if nobody else in the
       unit is in K-12 by that entry, under 6, or 16 or 17.
-    - Whether a student of 18 goes to school full-time. If false is entered for them on
-      is_full_time_student, they aren't a child (nj_wfnj_part_time_student). They are
-      left out of the unit if ids or a parent's count show whose children everybody
-      is, or if the pay of another pupil is exempt. Otherwise the family keeps its
-      previous grant.
+    - A part-time student of 18 identified by nj_wfnj_part_time_student
+      is left out of every settled family, regardless of parent entries.
 
     Pay of a cent or more entered for even one month counts for the whole calendar year
     when checking school and the hours of a family that pays support. If either
@@ -244,12 +241,7 @@ class nj_wfnj_family_settled(Variable):
             & ~left_school
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
-        # A student of 18 is a child only in full-time school. Leaving them out can lower
-        # the grant, so the entries have to show the parents. A pupil with pay loses more
-        # without the exemption than the family does without the student.
         part_time_student = person("nj_wfnj_part_time_student", period)
-        pupil_earns = spm_unit.any(earns & exempt)
-        left_out = part_time_student & spm_unit.project(may_lower | pupil_earns)
         # A stepparent can be the only adult named by the child.
         lone_stepparent = spm_unit.any(child & adult_named) & ~spm_unit.any(
             child & other_parent
@@ -257,5 +249,5 @@ class nj_wfnj_family_settled(Variable):
         parent_unclear = parent_unclear | lone_stepparent
         settled = (may_lower | may_raise) & ~parent_unclear
         # The pay of somebody outside the unit doesn't matter.
-        unclear = where(part_time_student, ~left_out, hours_unknown | school_unknown)
+        unclear = ~part_time_student & (hours_unknown | school_unknown)
         return settled & ~spm_unit.any(unclear)
