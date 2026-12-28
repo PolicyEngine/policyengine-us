@@ -88,6 +88,7 @@ class TaxUnits:
     def __call__(self, variable, period):
         return {
             "ny_agi": self.incomes,
+            "ny_dependent_care_addback": np.zeros_like(self.incomes),
             "eitc": np.ones(self.count, dtype=self.incomes.dtype),
             "charitable_contributions_ald": np.zeros(
                 self.count, dtype=self.incomes.dtype
