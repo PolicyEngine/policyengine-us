@@ -31,12 +31,15 @@ class medicaid_household_income(Variable):
         "(parent_1_id, parent_2_id), the non-filer household is the members "
         "medicaid_household_size counts, and every member's amount is added "
         "signed. Without links, the non-filer household's parents and "
-        "siblings are read from the whole family, and those relatives' "
+        "siblings are read from the whole family, except that a filer who "
+        "claims a dependent's spouse on another return isn't that dependent's "
+        "parent. Those relatives' "
         "amounts are added only when positive (each child's, and each "
         "couple's parents' netted), so a relative outside the household "
         "cannot lower its income. The applicant's own amount and their spouse's "
-        "(the other head or spouse of a joint return, or a cohabiting spouse "
-        "filing separately) are added signed and excluded from the relatives' "
+        "(the other head or spouse of a joint return, a cohabiting spouse "
+        "filing separately, or a dependent's spouse whom another return "
+        "claims) are added signed and excluded from the relatives' "
         "groups. In a child-age applicant's household, a parent who is also "
         "child-age is counted only as a parent. Unmarried co-resident parents "
         "are each counted only when positive."
@@ -135,13 +138,10 @@ class medicaid_household_income(Variable):
             claimant_tax_household_income,
             tax_household_income,
         )
-        # With parent links in the household, add a tax dependent's
-        # co-resident spouse, whom medicaid_household_size adds.
-        tax_route_income = where(
-            has_parent_ids,
-            tax_route_income
-            + medicaid_tax_dependent_spouse_sum(person, period, member_income),
-            tax_route_income,
+        # Add a tax dependent's co-resident spouse, whom
+        # medicaid_household_size adds.
+        tax_route_income = tax_route_income + medicaid_tax_dependent_spouse_sum(
+            person, period, member_income
         )
         household_income = where(
             non_filer_rules, non_filer_household_income, tax_route_income
