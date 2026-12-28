@@ -8,12 +8,18 @@ class ok_tanf_adult_outside_case(Variable):
     documentation = (
         "Enter true for an adult known to be outside this case, such as a "
         "grandparent living with the child's parent or a stepparent who "
-        "cannot join the case. This adult's income and resources then count "
-        "as zero. Oklahoma counts part of a stepparent's income, so leave a "
-        "stepparent with full-time pay unset. Leave a parent excluded for "
-        "immigration status unset too, because Oklahoma still counts that "
-        "parent's resources. Leave other people unset so their SSI and SSP "
-        "exclusions still apply."
+        "cannot join the case. This adult's resources then count as zero, and "
+        "so does the income, except the part that Oklahoma counts of a "
+        "stepparent's or another member's spouse's income "
+        "(ok_tanf_income_from_outside_case). The spouse is the other person "
+        "in the member's marital unit. Without marital units, the model can "
+        "take the two oldest adults on a tax return for a couple, so give a "
+        "grandparent or an aunt a tax unit of their own. Leave these people "
+        "unset, because Oklahoma counts income or resources of theirs that "
+        "the model would leave out: a stepparent if the parent gets SSI, the "
+        "parents of a parent under 18, a parent excluded for immigration "
+        "status, and before October 2025 a parent's unmarried partner. Leave "
+        "other people unset so their SSI and SSP exclusions still apply."
     )
     definition_period = MONTH
     reference = (
