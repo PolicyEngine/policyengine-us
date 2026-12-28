@@ -1165,3 +1165,284 @@
        true, false, false,
        true, false, false]
     basic_health_program: [6_098.34, 6_098.34, 6_098.34]
+
+- name: A loss on a claimed student's own return lowers the family's income for Basic Health
+  # 26 CFR 1.36B-1(e)(1): household income is "the sum of" the parents' modified AGI and
+  # that of a student who must file. Three people: $27,320 x 2 = $54,640.
+  # Capital loss: $2,000 of interest - $3,000 = -$1,000 for the student.
+  # Family: $55,000 - $1,000 = $54,000. At the limit: $55,640 - $1,000 = $54,640.
+  # Business loss: $18,000 of wages - $19,000 = -$1,000, and $55,000 - $1,000 = $54,000.
+  # So all three families have Basic Health.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      family_parent1: {age: 40, is_tax_unit_head: true, employment_income: 55_000, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_parent2: {age: 38, is_tax_unit_spouse: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      family_student: {age: 20, is_tax_unit_head: true, is_full_time_student: true, taxable_interest_income: 2_000, short_term_capital_gains: -3_000, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_limit_parent1: {age: 40, is_tax_unit_head: true, employment_income: 55_640, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_limit_parent2: {age: 38, is_tax_unit_spouse: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_limit_student: {age: 20, is_tax_unit_head: true, is_full_time_student: true, taxable_interest_income: 2_000, short_term_capital_gains: -3_000, medicaid_claiming_tax_unit_id: 3, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      business_parent1: {age: 40, is_tax_unit_head: true, employment_income: 55_000, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      business_parent2: {age: 38, is_tax_unit_spouse: true, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      business_student: {age: 20, is_tax_unit_head: true, is_full_time_student: true, employment_income: 18_000, self_employment_income: -19_000, medicaid_claiming_tax_unit_id: 5, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      family_return1: {members: [family_parent1, family_parent2], tax_unit_id: 1}
+      family_return2: {members: [family_student], tax_unit_id: 2}
+      at_limit_return1: {members: [at_limit_parent1, at_limit_parent2], tax_unit_id: 3}
+      at_limit_return2: {members: [at_limit_student], tax_unit_id: 4}
+      business_return1: {members: [business_parent1, business_parent2], tax_unit_id: 5}
+      business_return2: {members: [business_student], tax_unit_id: 6}
+    marital_units:
+      family_couple: {members: [family_parent1, family_parent2]}
+      family_student_alone: {members: [family_student]}
+      at_limit_couple: {members: [at_limit_parent1, at_limit_parent2]}
+      at_limit_student_alone: {members: [at_limit_student]}
+      business_couple: {members: [business_parent1, business_parent2]}
+      business_student_alone: {members: [business_student]}
+    spm_units:
+      family_spm_unit: {members: [family_parent1, family_parent2, family_student]}
+      at_limit_spm_unit: {members: [at_limit_parent1, at_limit_parent2, at_limit_student]}
+      business_spm_unit: {members: [business_parent1, business_parent2, business_student]}
+    families:
+      family_family: {members: [family_parent1, family_parent2, family_student]}
+      at_limit_family: {members: [at_limit_parent1, at_limit_parent2, at_limit_student]}
+      business_family: {members: [business_parent1, business_parent2, business_student]}
+    households:
+      family_household: {members: [family_parent1, family_parent2, family_student], state_code: OR}
+      at_limit_household: {members: [at_limit_parent1, at_limit_parent2, at_limit_student], state_code: OR}
+      business_household: {members: [business_parent1, business_parent2, business_student], state_code: OR}
+  output:
+    # One line per family.
+    medicaid_magi_person:
+      [55_000, 0, -1_000,
+       55_640, 0, -1_000,
+       55_000, 0, -1_000]
+    is_basic_health_program_eligible:
+      [true, true, true,
+       true, true, true,
+       true, true, true]
+    basic_health_program: [11_510.20, 0, 11_409.99, 0, 11_510.20, 0]
+
+- name: A dependent's own capital loss lowers the family's income for Basic Health
+  # The student must file (interest of $2,000), and 26 USC 1211(b) allows the loss.
+  # Three people: $27,320 x 2 = $54,640. Family incomes, in the order below:
+  # $52,640.00 + $2,000 - $0.05 = $54,639.95. $52,640.03: $54,639.98.
+  # $52,640.05: $54,640.00, exactly the limit. $52,640.06: $54,640.01, one cent over.
+  # $52,640.03 with a loss of $0.11: $54,639.92.
+  # $58,000.00 with a loss of $500: $59,500. The parents expect a child, whom Medicaid
+  # counts and the tax return doesn't (26 CFR 1.36B-1(d)). So the limit stays $54,640.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      lower_parent1: {age: 40, is_tax_unit_head: true, employment_income: 52_640, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      lower_parent2: {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      lower_student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2_000, short_term_capital_gains: -0.05, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_parent1: {age: 40, is_tax_unit_head: true, employment_income: 52_640.03, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_parent2: {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      below_student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2_000, short_term_capital_gains: -0.05, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_limit_parent1: {age: 40, is_tax_unit_head: true, employment_income: 52_640.05, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_limit_parent2: {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_limit_student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2_000, short_term_capital_gains: -0.05, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_parent1: {age: 40, is_tax_unit_head: true, employment_income: 52_640.06, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_parent2: {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2_000, short_term_capital_gains: -0.05, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      larger_loss_parent1: {age: 40, is_tax_unit_head: true, employment_income: 52_640.03, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      larger_loss_parent2: {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      larger_loss_student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2_000, short_term_capital_gains: -0.11, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      expecting_parent1: {age: 40, is_tax_unit_head: true, employment_income: 58_000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      expecting_parent2: {age: 38, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      expecting_student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2_000, short_term_capital_gains: -500, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      lower_return: {members: [lower_parent1, lower_parent2, lower_student]}
+      below_return: {members: [below_parent1, below_parent2, below_student]}
+      at_limit_return: {members: [at_limit_parent1, at_limit_parent2, at_limit_student]}
+      above_return: {members: [above_parent1, above_parent2, above_student]}
+      larger_loss_return: {members: [larger_loss_parent1, larger_loss_parent2, larger_loss_student]}
+      expecting_return: {members: [expecting_parent1, expecting_parent2, expecting_student]}
+    marital_units:
+      lower_couple: {members: [lower_parent1, lower_parent2]}
+      lower_student_alone: {members: [lower_student]}
+      below_couple: {members: [below_parent1, below_parent2]}
+      below_student_alone: {members: [below_student]}
+      at_limit_couple: {members: [at_limit_parent1, at_limit_parent2]}
+      at_limit_student_alone: {members: [at_limit_student]}
+      above_couple: {members: [above_parent1, above_parent2]}
+      above_student_alone: {members: [above_student]}
+      larger_loss_couple: {members: [larger_loss_parent1, larger_loss_parent2]}
+      larger_loss_student_alone: {members: [larger_loss_student]}
+      expecting_couple: {members: [expecting_parent1, expecting_parent2]}
+      expecting_student_alone: {members: [expecting_student]}
+    spm_units:
+      lower_spm_unit: {members: [lower_parent1, lower_parent2, lower_student]}
+      below_spm_unit: {members: [below_parent1, below_parent2, below_student]}
+      at_limit_spm_unit: {members: [at_limit_parent1, at_limit_parent2, at_limit_student]}
+      above_spm_unit: {members: [above_parent1, above_parent2, above_student]}
+      larger_loss_spm_unit: {members: [larger_loss_parent1, larger_loss_parent2, larger_loss_student]}
+      expecting_spm_unit: {members: [expecting_parent1, expecting_parent2, expecting_student]}
+    families:
+      lower_family: {members: [lower_parent1, lower_parent2, lower_student]}
+      below_family: {members: [below_parent1, below_parent2, below_student]}
+      at_limit_family: {members: [at_limit_parent1, at_limit_parent2, at_limit_student]}
+      above_family: {members: [above_parent1, above_parent2, above_student]}
+      larger_loss_family: {members: [larger_loss_parent1, larger_loss_parent2, larger_loss_student]}
+      expecting_family: {members: [expecting_parent1, expecting_parent2, expecting_student]}
+    households:
+      lower_household: {members: [lower_parent1, lower_parent2, lower_student], state_code: OR}
+      below_household: {members: [below_parent1, below_parent2, below_student], state_code: OR}
+      at_limit_household: {members: [at_limit_parent1, at_limit_parent2, at_limit_student], state_code: OR}
+      above_household: {members: [above_parent1, above_parent2, above_student], state_code: OR}
+      larger_loss_household: {members: [larger_loss_parent1, larger_loss_parent2, larger_loss_student], state_code: OR}
+      expecting_household: {members: [expecting_parent1, expecting_parent2, expecting_student], state_code: OR}
+  output:
+    # One line per family.
+    is_basic_health_program_eligible:
+      [true, true, true,
+       true, true, true,
+       true, true, true,
+       false, false, false,
+       true, true, true,
+       false, false, false]
+    basic_health_program: [16_482.27, 16_482.27, 16_482.27, 0, 16_482.27, 0]
+
+- name: A claimed teen brings only their own income to a parent's family for Basic Health
+  # The teen is in the mother's tax unit, and the father claims them.
+  # The father and the teen are two people: above $28,781.20, up to $21,640 x 2 = $43,280.
+  # The mother has $125,000: $25,000 + $18,000 = $43,000. $26,000 + $18,000 = $44,000.
+  # The mother has $0.05 of interest: $25,280 + $18,000 = $43,280, exactly the limit.
+  period: 2026
+  input:
+    people:
+      inside_mother: {age: 45, is_tax_unit_head: true, employment_income: 125_000, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      inside_teen: {age: 17, is_tax_unit_dependent: true, employment_income: 18_000, medicaid_claiming_tax_unit_id: 2, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      inside_father: {age: 46, is_tax_unit_head: true, employment_income: 25_000, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_mother: {age: 45, is_tax_unit_head: true, employment_income: 125_000, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_teen: {age: 17, is_tax_unit_dependent: true, employment_income: 18_000, medicaid_claiming_tax_unit_id: 4, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      above_father: {age: 46, is_tax_unit_head: true, employment_income: 26_000, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_limit_mother: {age: 45, is_tax_unit_head: true, taxable_interest_income: 0.05, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_limit_teen: {age: 17, is_tax_unit_dependent: true, employment_income: 18_000, medicaid_claiming_tax_unit_id: 6, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_limit_father: {age: 46, is_tax_unit_head: true, employment_income: 25_280, medicaid_claiming_tax_unit_id: 0, claimed_as_dependent_on_another_return: false, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      inside_return1: {members: [inside_mother, inside_teen], tax_unit_id: 1}
+      inside_return2: {members: [inside_father], tax_unit_id: 2}
+      above_return1: {members: [above_mother, above_teen], tax_unit_id: 3}
+      above_return2: {members: [above_father], tax_unit_id: 4}
+      at_limit_return1: {members: [at_limit_mother, at_limit_teen], tax_unit_id: 5}
+      at_limit_return2: {members: [at_limit_father], tax_unit_id: 6}
+    marital_units:
+      inside_mother_alone: {members: [inside_mother]}
+      inside_teen_alone: {members: [inside_teen]}
+      inside_father_alone: {members: [inside_father]}
+      above_mother_alone: {members: [above_mother]}
+      above_teen_alone: {members: [above_teen]}
+      above_father_alone: {members: [above_father]}
+      at_limit_mother_alone: {members: [at_limit_mother]}
+      at_limit_teen_alone: {members: [at_limit_teen]}
+      at_limit_father_alone: {members: [at_limit_father]}
+    spm_units:
+      inside_spm_unit: {members: [inside_mother, inside_teen, inside_father]}
+      above_spm_unit: {members: [above_mother, above_teen, above_father]}
+      at_limit_spm_unit: {members: [at_limit_mother, at_limit_teen, at_limit_father]}
+    families:
+      inside_family: {members: [inside_mother, inside_teen, inside_father]}
+      above_family: {members: [above_mother, above_teen, above_father]}
+      at_limit_family: {members: [at_limit_mother, at_limit_teen, at_limit_father]}
+    households:
+      inside_household: {members: [inside_mother, inside_teen, inside_father], state_code: OR}
+      above_household: {members: [above_mother, above_teen, above_father], state_code: OR}
+      at_limit_household: {members: [at_limit_mother, at_limit_teen, at_limit_father], state_code: OR}
+  output:
+    # One line per family.
+    is_basic_health_program_eligible:
+      [false, false, true,
+       false, false, false,
+       false, false, true]
+
+- name: Income from abroad that section 911 excludes counts for Basic Health
+  # 26 CFR 1.36B-1(e)(2)(i) adds amounts "excluded from gross income under section 911".
+  # One person: $15,960 x 2 = $31,920. At: $20,000 + $11,920. Above: one cent more.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      at_worker: {age: 40, is_tax_unit_head: true, employment_income: 20_000}
+      above_worker: {age: 40, is_tax_unit_head: true, employment_income: 20_000}
+    tax_units:
+      at_return: {members: [at_worker], section_911_excluded_income: 11_920}
+      above_return: {members: [above_worker], section_911_excluded_income: 11_920.01}
+    marital_units:
+      at_worker_alone: {members: [at_worker]}
+      above_worker_alone: {members: [above_worker]}
+    spm_units:
+      at_spm_unit: {members: [at_worker]}
+      above_spm_unit: {members: [above_worker]}
+    families:
+      at_family: {members: [at_worker]}
+      above_family: {members: [above_worker]}
+    households:
+      at_household: {members: [at_worker], state_code: OR}
+      above_household: {members: [above_worker], state_code: OR}
+  output:
+    aca_magi: [31_920, 31_920.01]
+    is_basic_health_program_eligible: [true, false]
+
+- name: Family leave premiums that a Maryland employer pays count as wages for Basic Health
+  # A worker who lives in DC and works in Maryland. Maryland's premiums start in 2027.
+  # This case enters one for 2026, so that it has that year's poverty line.
+  # One person: $15,960 x 2 = $31,920. At: $31,820 + $100. Above: one cent more.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      at_worker: {age: 40, is_tax_unit_head: true, employment_income: 31_820, md_famli_employer_pickup: 100}
+      above_worker: {age: 40, is_tax_unit_head: true, employment_income: 31_820, md_famli_employer_pickup: 100.01}
+    tax_units:
+      at_return: {members: [at_worker]}
+      above_return: {members: [above_worker]}
+    marital_units:
+      at_worker_alone: {members: [at_worker]}
+      above_worker_alone: {members: [above_worker]}
+    spm_units:
+      at_spm_unit: {members: [at_worker]}
+      above_spm_unit: {members: [above_worker]}
+    families:
+      at_family: {members: [at_worker]}
+      above_family: {members: [above_worker]}
+    households:
+      at_household: {members: [at_worker], state_code: DC}
+      above_household: {members: [above_worker], state_code: DC}
+  output:
+    aca_magi: [31_920, 31_920.01]
+    is_basic_health_program_eligible: [true, false]
+
+- name: A reform without capital gains in gross income doesn't deduct capital losses for Basic Health
+  # Two people: $21,640 x 2 = $43,280. Only the wages count, not the loss of $1,000.
+  # At: $43,280.00. Above: one cent more.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, taxable_interest_income, dividend_income]
+    people:
+      at_spouse1: {age: 40, is_tax_unit_head: true, employment_income: 43_280, long_term_capital_gains: -1_000}
+      at_spouse2: {age: 38, is_tax_unit_spouse: true}
+      above_spouse1: {age: 40, is_tax_unit_head: true, employment_income: 43_280.01, long_term_capital_gains: -1_000}
+      above_spouse2: {age: 38, is_tax_unit_spouse: true}
+    tax_units:
+      at_return: {members: [at_spouse1, at_spouse2]}
+      above_return: {members: [above_spouse1, above_spouse2]}
+    marital_units:
+      at_couple: {members: [at_spouse1, at_spouse2]}
+      above_couple: {members: [above_spouse1, above_spouse2]}
+    spm_units:
+      at_spm_unit: {members: [at_spouse1, at_spouse2]}
+      above_spm_unit: {members: [above_spouse1, above_spouse2]}
+    families:
+      at_family: {members: [at_spouse1, at_spouse2]}
+      above_family: {members: [above_spouse1, above_spouse2]}
+    households:
+      at_household: {members: [at_spouse1, at_spouse2], state_code: OR}
+      above_household: {members: [above_spouse1, above_spouse2], state_code: OR}
+  output:
+    aca_magi: [43_280, 43_280.01]
+    is_basic_health_program_eligible: [true, true, false, false]
