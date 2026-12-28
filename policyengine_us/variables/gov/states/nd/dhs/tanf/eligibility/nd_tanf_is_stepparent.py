@@ -177,7 +177,11 @@ class nd_tanf_is_stepparent(Variable):
     documentation = (
         "The spouse of a parent, without an eligible child of their own at home. "
         "Parent ids show this, or this entry. If an eligible child has no id, only an "
-        "entry shows a stepparent. A spouse whom an eligible child names isn't one. A "
+        "entry shows a stepparent. A true entry for the month overrides an id "
+        "naming that spouse alongside a parent at home, unless the child is "
+        "entered as left out or another child at home names the same parent "
+        "without naming that spouse. The ids also stand if another child has "
+        "no parent ids and isn't entered as left out. A "
         "spouse whom only a left-out child of both names is one "
         "(nd_tanf_is_left_out_child). If a child's ids name only one of "
         "two parents at home, the other one counts as a stepparent, so enter both. "
