@@ -1355,50 +1355,6 @@
     # entry is $803 - ($459 - $160) = $504, the child's rate alone.
     dc_tanf: [504, 504]
 
-- name: Case 40, one total for the savings of a pregnant woman and her husband on SSI.
-  period: 2026-09
-  absolute_error_margin: 0.01
-  input:
-    people:
-      woman_1: {age: {2026: 30}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, is_pregnant: {2026: true}}
-      husband_on_ssi_1: {age: {2026: 66}, ssi: {2026: 9_600}}
-      woman_2: {age: {2026: 30}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, is_pregnant: {2026: true}}
-      husband_on_ssi_2: {age: {2026: 66}, ssi: {2026: 9_600}}
-      woman_3: {age: {2026: 30}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, is_pregnant: {2026: true}}
-      husband_on_ssi_3: {age: {2026: 66}, ssi: {2026: 9_600}}
-      woman_4: {age: {2026: 30}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, is_pregnant: {2026: true}}
-      husband_on_ssi_4: {age: {2026: 66}, ssi: {2026: 9_600}, bank_account_assets: {2026: 1_500}}
-      woman_5: {age: {2026: 30}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, is_pregnant: {2026: true}}
-      husband_on_ssi_5: {age: {2026: 66}, ssi: {2026: 9_600}, bank_account_assets: {2026: 499.99}}
-      woman_6: {age: {2026: 30}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 1_920}, is_pregnant: {2026: true}}
-      husband_on_ssi_6: {age: {2026: 66}, ssi: {2026: 9_600}}
-    spm_units:
-      unit: {members: [woman_1, husband_on_ssi_1], is_tanf_enrolled: {2026-09: false}, spm_unit_cash_assets: {2026: 3_000}}
-      unit_2: {members: [woman_2, husband_on_ssi_2], is_tanf_enrolled: {2026-09: false}, spm_unit_cash_assets: {2026: 3_000.01}}
-      unit_3: {members: [woman_3, husband_on_ssi_3], is_tanf_enrolled: {2026-09: false}, spm_unit_cash_assets: {2026: 3_500}}
-      unit_4: {members: [woman_4, husband_on_ssi_4], is_tanf_enrolled: {2026-09: false}, spm_unit_cash_assets: {2026: 3_500}}
-      unit_5: {members: [woman_5, husband_on_ssi_5], is_tanf_enrolled: {2026-09: false}, spm_unit_cash_assets: {2026: 3_500}}
-      unit_6: {members: [woman_6, husband_on_ssi_6], is_tanf_enrolled: {2026-09: false}, spm_unit_cash_assets: {2026: 4_500.01}}
-    tax_units:
-      tax_unit: {members: [woman_1, husband_on_ssi_1]}
-      tax_unit_2: {members: [woman_2, husband_on_ssi_2]}
-      tax_unit_3: {members: [woman_3, husband_on_ssi_3]}
-      tax_unit_4: {members: [woman_4, husband_on_ssi_4]}
-      tax_unit_5: {members: [woman_5, husband_on_ssi_5]}
-      tax_unit_6: {members: [woman_6, husband_on_ssi_6]}
-    households:
-      home: {members: [woman_1, husband_on_ssi_1], state_code: {2026: DC}}
-      home_2: {members: [woman_2, husband_on_ssi_2], state_code: {2026: DC}}
-      home_3: {members: [woman_3, husband_on_ssi_3], state_code: {2026: DC}}
-      home_4: {members: [woman_4, husband_on_ssi_4], state_code: {2026: DC}}
-      home_5: {members: [woman_5, husband_on_ssi_5], state_code: {2026: DC}}
-      home_6: {members: [woman_6, husband_on_ssi_6], state_code: {2026: DC}}
-  output:
-    # The woman alone is the unit: $504, if she has $3,000 or less (D.C. Code 4-217.05(a)(2)).
-    # Nothing says how much of a larger total is her husband's. So he stays in the unit, with the
-    # limit of $4,500 for his age: $629. Once his accounts are listed, the rest is hers.
-    dc_tanf: [504, 629, 629, 504, 0, 0]
-
 - name: Case 41, a working adult who is 50 years older than the child looks like a grandparent.
   period: 2026-09
   absolute_error_margin: 0.01

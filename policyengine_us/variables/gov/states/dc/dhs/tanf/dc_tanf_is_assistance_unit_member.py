@@ -224,10 +224,8 @@ class dc_tanf_is_assistance_unit_member(Variable):
         several = (home.sum(related_child) > 1) & (
             (returns > 1) | home.any((other_adult & old_enough) | entered)
         )
-        pregnant = person("is_pregnant", year) & ~receives_ssi
-        two_families = (several & ~one_family) | home.any(
-            pregnant & other_adult & ~parent
-        )
+        pregnant = person("is_pregnant", year) & other_adult & ~parent & ~receives_ssi
+        two_families = (several & ~one_family) | home.any(pregnant)
         work = p.work_requirement
         exempt_age = work.work_exempted.elderly_age_threshold
         few_hours = (
@@ -293,11 +291,9 @@ class dc_tanf_is_assistance_unit_member(Variable):
             | support_unknown
             | savings_unknown
             | savings_count
+            | pooled_unknown
             | home.any(relative)
             | two_families
             | sanction_unknown
         )
-        # A pregnant woman without a child at home has the same question of savings.
-        with_child = home.any(child | (pregnant & ~outside))
-        unsettled = unsettled | (with_child & pooled_unknown)
         return (~receives_ssi & ~stranger | unsettled) & ~gac_child

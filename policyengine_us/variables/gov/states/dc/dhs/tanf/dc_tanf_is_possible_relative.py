@@ -41,6 +41,4 @@ class dc_tanf_is_possible_relative(Variable):
             & ~receives_ssi
             & home.any(related_child & ~receives_ssi)
         )
-        # Without a child at home, a pregnant woman is the unit.
-        expecting = person("is_pregnant", period.this_year) & ~home.any(child)
-        return ~child & ~parent & ~expecting & (~caretaker | grandparent)
+        return ~child & ~parent & (~caretaker | grandparent)
