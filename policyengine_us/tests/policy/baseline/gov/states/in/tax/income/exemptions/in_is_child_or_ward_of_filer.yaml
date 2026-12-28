@@ -167,3 +167,51 @@
         state_code: IN
   output:
     in_additional_exemptions: 0
+
+- name: Case 8, a separate filer claims the child of a co-resident spouse.
+  period: 2026
+  input:
+    people:
+      stepparent:
+        person_id: 1
+        age: 40
+        employment_income: 48_000
+        tax_unit_role_input: HEAD
+      parent:
+        person_id: 2
+        age: 37
+        employment_income: 22_000
+        tax_unit_role_input: HEAD
+      child:
+        person_id: 3
+        age: 9
+        parent_1_id: 2
+        parent_2_id: 4
+        tax_unit_role_input: DEPENDENT
+    marital_units:
+      couple:
+        members: [stepparent, parent]
+      minor:
+        members: [child]
+    tax_units:
+      a:
+        members: [stepparent, child]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+      b:
+        members: [parent]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+    households:
+      home:
+        members: [stepparent, parent, child]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+        household_vehicles_value: 0
+  output:
+    # ($48,000 - $2,000 - $1,500) and ($22,000 - $1,000) at 4.97%.
+    in_additional_exemptions: [1_500, 0]
+    in_agi: [44_500, 21_000]
+    in_agi_tax: [1_312.75, 619.50]
+    in_county_tax: [898.90, 424.20]
+    in_income_tax: [1_312.75, 619.50]

@@ -1,0 +1,143 @@
+# Section 507 leaves SSI recipients and their income out of the unit, and code S
+# sets the supplied-shelter amounts. Table II: one person $298 from July 2025 and
+# $310 from July 2026, two people $541 and $563.
+# W.S. 42-2-202(d)(iii) leaves out a full-time student's wages, and
+# W.S. 42-2-103(e)(iv) gives $600 to each recipient or $1,200 to a married couple.
+
+- name: Married parents, one on SSI, with a working full-time student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 10_800}
+      spouse: {age: 41, employment_income_before_lsr: 8_400, ssi: 2_400}
+      student: {age: 16, employment_income_before_lsr: 6_000}
+    tax_units:
+      joint: {members: [parent, spouse, student]}
+    spm_units:
+      unit: {members: [parent, spouse, student]}
+    households:
+      household: {members: [parent, spouse, student], state_code: WY}
+  output:
+    wy_power_has_qualifying_married_couple: {2026-07: false}
+    # Neither the spouse's $700 nor the student's $500 counts: 900 - 600 = 300.
+    wy_power_countable_income: {2026-07: 300}
+    # 541 - 300 = 241 and 563 - 300 = 263, 6 * 241 + 6 * 263 = 3,024
+    wy_power: {2026-06: 241, 2026-07: 263, 2026: 3_024}
+
+- name: A parent on SSI is still the caretaker relative of a working student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 4_800, ssi: 2_400}
+      student: {age: 16, employment_income_before_lsr: 10_800}
+    spm_units:
+      unit: {members: [parent, student]}
+    households:
+      household: {members: [parent, student], state_code: WY}
+  output:
+    wy_power_student_earnings_exempt: {2026-07: [false, true]}
+    # The student alone is the unit and has no countable income.
+    # 6 * 298 + 6 * 310 = 3,648
+    wy_power: {2026-06: 298, 2026-07: 310, 2026: 3_648}
+
+- name: Working unmarried parents, one on SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 12_000}
+      partner: {age: 41, employment_income_before_lsr: 6_000, ssi: 2_400}
+      child: {age: 8}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [partner]}
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      household: {members: [parent, partner, child], state_code: WY}
+  output:
+    # 1,000 - 600 = 400. 541 - 400 = 141 and 563 - 400 = 163.
+    wy_power_countable_income: {2026-07: 400}
+    # 6 * 141 + 6 * 163 = 1,824
+    wy_power: {2026-06: 141, 2026-07: 163, 2026: 1_824}
+
+- name: Married parents of a child on SSI keep the couple's $1,200
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 40}, employment_income_before_lsr: {2026: 18_000}}
+      spouse: {age: {2026: 41}}
+      child: {age: {2026: 8}, ssi: {2026: 2_400}}
+    tax_units:
+      joint: {members: [parent, spouse, child]}
+    spm_units:
+      unit: {members: [parent, spouse, child]}
+    households:
+      household: {members: [parent, spouse, child], state_code: {2026: WY}}
+  output:
+    wy_power_has_qualifying_married_couple: true
+    # 563 - (1,500 - 1,200) = 263
+    wy_power: 263
+
+- name: Part-time student and sibling whose parent receives SSI
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}, ssi: {2026: 2_400}}
+      worker:
+        age: {2026: 16}
+        parent_1_id: {2026: 1}
+        is_full_time_student: {2026: false}
+        employment_income_before_lsr: {2026: 8_400}
+      sibling: {age: {2026: 10}, parent_1_id: {2026: 1}}
+    spm_units:
+      unit: {members: [parent, worker, sibling]}
+    households:
+      household: {members: [parent, worker, sibling], state_code: {2026: WY}}
+  output:
+    # The worker is a recipient, and no parent is left in the unit.
+    # 563 - (700 - 600) = 463
+    wy_power_countable_earned_income: 100
+    wy_power: 463
+
+- name: Part-time student whose parent is in the unit has no $600 of their own
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 8_400}}
+      worker:
+        age: {2026: 16}
+        parent_1_id: {2026: 1}
+        is_full_time_student: {2026: false}
+        employment_income_before_lsr: {2026: 2_400}
+      sibling: {age: {2026: 10}, parent_1_id: {2026: 1}, ssi: {2026: 2_400}}
+    spm_units:
+      unit: {members: [parent, worker, sibling]}
+    households:
+      household: {members: [parent, worker, sibling], state_code: {2026: WY}}
+  output:
+    # 700 + 200 - 600 = 300, and 563 - 300 = 263.
+    wy_power_countable_earned_income: 300
+    wy_power: 263
+
+- name: Working unmarried parents before and after July 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 6_000}
+      partner: {age: 41, employment_income_before_lsr: 1_200}
+      child: {age: 8}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [partner]}
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      household: {members: [parent, partner, child], state_code: WY}
+  output:
+    # Through June $200 each: (500 - 200) + (100 - 100) = 300, 635 - 300 = 335.
+    # From July $600 each: nothing counts, 652.
+    wy_power: {2015-06: 335, 2015-07: 652, 2015: 5_922}  # 6 * 335 + 6 * 652

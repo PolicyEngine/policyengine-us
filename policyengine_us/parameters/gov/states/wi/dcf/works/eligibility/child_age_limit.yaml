@@ -1,0 +1,17 @@
+description: Wisconsin Works requires a dependent child to be younger than this age.
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: year
+  label: Wisconsin Works dependent child age limit
+  reference:
+    - title: Wisconsin Statutes 49.141(1)(c)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/141/1/c
+    - title: 1995 Wisconsin Act 289, section 84
+      href: https://docs.legis.wisconsin.gov/1995/related/acts/289.pdf#page=18
+
+non_student:
+  1997-09-01: 18
+
+student:
+  1997-09-01: 19
