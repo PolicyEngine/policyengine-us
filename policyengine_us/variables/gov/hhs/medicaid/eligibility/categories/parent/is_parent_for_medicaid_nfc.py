@@ -17,7 +17,8 @@ class is_parent_for_medicaid_nfc(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hhs.medicaid.eligibility.categories.parent
+        categories = parameters(period).gov.hhs.medicaid.eligibility.categories
+        p = categories.parent
         state = person.household("state_code_str", period)
         is_caretaker = person("is_medicaid_caretaker_of_dependent_child", period)
         requires_deprivation = p.requires_deprivation[state].astype(bool)
@@ -28,7 +29,10 @@ class is_parent_for_medicaid_nfc(Variable):
         needs_enrollment = (state == "HI") & p.dependent_child.hi_requires_enrollment
         needs_eligibility = state == "MT"
         restricted = needs_enrollment | needs_eligibility
-        if not (qualifies & restricted).any():
+        # A child's own coverage can't be worked out before the first year of the
+        # list of covered categories, so the group then stays without this test.
+        has_child_coverage = hasattr(categories, "covered")
+        if not has_child_coverage or not (qualifies & restricted).any():
             return qualifies
 
         # Both coverage variables evaluate the parent group for everyone.
