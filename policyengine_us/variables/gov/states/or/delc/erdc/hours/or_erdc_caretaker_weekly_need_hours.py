@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -16,7 +17,6 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        is_caretaker = person("or_erdc_caretaker", period)
         # OAR 414-175-0023(5) sets hours from the caretaker's allowable child
         # care need. We proxy that need with work hours before labor supply
         # responses (avoiding a circular dependency), and with the fewest school
@@ -46,6 +46,11 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
             return lowest_hours(work_hours, counted & ~(several & unable_to_care))
 
         filer_hours = lowest_able_hours(filer)
+        # The age limits have no value before the first modeled year, so the
+        # caretakers of an eligible child can't be told.
+        if period.start.year < FIRST_MODELED_YEAR:
+            return filer_hours
+        is_caretaker = person("or_erdc_caretaker", period)
 
         # The same guide also counts class hours (p. 435) and study time
         # (p. 438). It adds study time to the need before the need is rounded up

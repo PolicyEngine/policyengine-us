@@ -64,7 +64,8 @@ def tips_outside_excluded_employer(person, period):
     return where(employer_is_excluded(person, period), business_tips, tips)
 
 
-def limit_self_employment_tips(person, period, tips):
+def self_employment_tip_amounts(person, period, tips):
+    """Return total tips after the business limit and the business part."""
     # Keep profits separate so a loss cannot use up another business's tips.
     schedule_c = person("self_employment_income", period)
     sstb = person("sstb_self_employment_income", period)
@@ -119,7 +120,15 @@ def limit_self_employment_tips(person, period, tips):
     limited_tips = tips - max_(0, business_tips - net_income)
     # Without the split, the entry shows how many business tips count, but not
     # whether a job paid the others. So it can raise the result, not lower it.
-    return max_(limited_tips, min_(after_limits, tips))
+    counted = min_(business_tips, net_income)
+    # Without a split, an explicit after-limit amount also identifies
+    # business tips that wages alone would hide.
+    counted = where(reported >= 0, counted, max_(counted, min_(after_limits, tips)))
+    return max_(limited_tips, min_(after_limits, tips)), max_(0, counted)
+
+
+def limit_self_employment_tips(person, period, tips):
+    return self_employment_tip_amounts(person, period, tips)[0]
 
 
 def qualified_tips(person, period, parameters):
