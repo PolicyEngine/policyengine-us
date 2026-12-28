@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.hhs.hhs_smi import smi_size_factor
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    PARENT_AGE_GAP,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -36,6 +39,22 @@ def ccap_family(person, period, parameters):
     add_second = shared & named[first]
     named[first[add_first]] = True
     named[second[add_second]] = True
+
+    # A zero ID is unknown. An unmatched nonzero ID names an absent parent.
+    incomplete = child & settled & (
+        ((first >= 0) & adult[first] & (person("parent_2_id", year) == 0))
+        | ((second >= 0) & adult[second] & (person("parent_1_id", year) == 0))
+    )
+    own = person("own_children_in_household", year)
+    if np.any(incomplete) and np.any(own > 0):
+        age = person("age", year)
+        younger = np.zeros(person.count, dtype=int)
+        candidate = np.zeros(person.count, dtype=bool)
+        for member in group_member_indices(person.household):
+            gap = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+            younger += gap
+            candidate |= gap & incomplete[member] & (unit == unit[member])
+        named |= adult & candidate & (own >= younger) & (own >= 1)
 
     spouse = _ssi_spouse_index(person, year)
     partner = (spouse >= 0) & (unit[spouse] == unit) & named[spouse]
