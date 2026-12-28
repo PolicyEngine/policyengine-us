@@ -22,6 +22,11 @@ def nyc_eitc_formula():
     """Load production functions without constructing the package's global model."""
     variables = Path(__file__).resolve().parents[1] / "variables/gov"
     namespace = {"np": np, "max_": np.maximum, "where": np.where}
+
+    def unexpected_pre_arpa(tax_unit, period):
+        pytest.fail("New York uses the current federal credit from 2022")
+
+    namespace["ny_pre_arpa_federal_eitc"] = unexpected_pre_arpa
     for path, class_name, function_name in (
         (
             variables
@@ -66,6 +71,10 @@ def worksheet_parameters():
             ("gov", "local", "ny", "nyc", "tax", "income", "credits", "eitc")
         ):
             node = SimpleNamespace(**{name: node})
+        state = SimpleNamespace(decoupled=False)
+        for name in reversed(("ny", "tax", "income", "credits", "eitc")):
+            state = SimpleNamespace(**{name: state})
+        node.gov.states = state
         return node
 
     return parameters
@@ -157,17 +166,3 @@ def test_nyc_eitc_worksheet_rate_invariants(
     np.testing.assert_allclose(
         actual * 10_000, np.rint(actual * 10_000), rtol=0, atol=1e-9
     )
-
-
-def test_nyc_eitc_rounding_starts_in_2022(nyc_eitc_formula, worksheet_parameters):
-    """Keep earlier formula behavior when callers supply the current schedule."""
-    schedule = worksheet_parameters(periods.period("2022"))
-
-    def frozen_parameters(period):
-        return schedule
-
-    units = TaxUnits([21_000], np.float64)
-    before = nyc_eitc_formula(units, periods.period("2021"), frozen_parameters)
-    after = nyc_eitc_formula(units, periods.period("2022"), frozen_parameters)
-    np.testing.assert_allclose(before, [0.17998], rtol=0, atol=1e-12)
-    np.testing.assert_allclose(after, [0.18], rtol=0, atol=1e-12)

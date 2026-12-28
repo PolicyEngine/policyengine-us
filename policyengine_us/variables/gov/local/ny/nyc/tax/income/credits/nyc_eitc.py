@@ -55,12 +55,11 @@ class nyc_eitc(Variable):
         pct_point_reduction_if_applicable = p.percent_reduction * excess
         pct_point_reduction = where(threshold > 0, pct_point_reduction_if_applicable, 0)
 
-        # From 2022, filers round the reduction with halves up at worksheet line 4.
+        # Worksheet line 4 rounds halves up. Earlier schedules have no
+        # reduction, so rounding zero leaves their flat rate unchanged.
         # Protect exact halves from floating-point error before taking the floor.
-        pct_point_reduction = where(
-            period.start.year >= 2022,
-            np.floor(np.nextafter(pct_point_reduction * 10_000, np.inf) + 0.5) / 10_000,
-            pct_point_reduction,
+        pct_point_reduction = (
+            np.floor(np.nextafter(pct_point_reduction * 10_000, np.inf) + 0.5) / 10_000
         )
 
         # Percentage is nonnegative because the last bracket is a flat 10%.

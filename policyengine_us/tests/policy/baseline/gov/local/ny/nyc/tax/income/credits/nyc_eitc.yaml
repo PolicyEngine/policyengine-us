@@ -637,3 +637,38 @@
     # Worksheet C: 1,000 x (.30 - .0000) = 300.
     #              1,000 x (.30 - .0500) = 250.
     nyc_eitc: [300, 250]
+
+- name: 2021 NYC EIC uses the flat rate for a parent earning $21,000
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 21_000}
+      child: {age: 5}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+        in_nyc: true
+  output:
+    # IT-215-I Worksheet C: 5% x ($3,618 - 15.98% x ($21,000 - $19,520)).
+    nyc_eitc: 169.07
+
+- name: NYC EIC rounds one tax unit's reduction without changing another's flat rate
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 30}
+      second: {age: 40}
+    tax_units:
+      in_band: {members: [first], ny_agi: 21_000, eitc: 1_000}
+      outside_band: {members: [second], ny_agi: 18_000, eitc: 1_000}
+    households:
+      first_home: {members: [first], state_code: NY, in_nyc: true}
+      second_home: {members: [second], state_code: NY, in_nyc: true}
+  output:
+    # $1,000 x (.20 - .0200) and $1,000 x .20.
+    nyc_eitc: [180, 200]
