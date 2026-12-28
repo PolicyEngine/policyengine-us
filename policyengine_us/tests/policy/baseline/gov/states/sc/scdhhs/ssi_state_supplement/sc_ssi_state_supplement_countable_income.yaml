@@ -225,3 +225,66 @@
   output:
     # $21,648 - $11,928 - $2,400 = $7,320.
     sc_ssi_state_supplement: [7_320]
+
+- name: Two residents who both enter their countable income for the month
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi_countable_income_monthly: 200
+        ssi: 0
+      second:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi_countable_income_monthly: 1_480
+        ssi: 0
+    households:
+      household:
+        members: [first, second]
+        state_code: SC
+  output:
+    # $1,804 - $200 = $1,604, limited to the ordinary $810 cap. $1,804 - $1,480 = $324.
+    sc_ssi_state_supplement_countable_income: [200, 1_480]
+    sc_ssi_state_supplement: [810, 324]
+
+- name: A month's entry takes precedence when everyone enters the year's income
+  period: 2026-01
+  input:
+    people:
+      monthly:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi_countable_income_monthly: 1_480
+        ssi_countable_income: 2_400
+        ssi: 0
+      annual:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi_countable_income: 14_400
+        ssi: 0
+    households:
+      household:
+        members: [monthly, annual]
+        state_code: SC
+  output:
+    # The first counts $1,480, not $2,400 / 12. The second counts $14,400 / 12 = $1,200.
+    # $1,804 - $1,480 = $324. $1,804 - $1,200 = $604.
+    sc_ssi_state_supplement_countable_income: [1_480, 1_200]
+    sc_ssi_state_supplement: [324, 604]
+
+- name: Abolishing SSI countable income also clears the OSS budget
+  period: 2026-01
+  input:
+    gov.abolitions.ssi_countable_income: true
+    age: 70
+    is_in_residential_care_facility: true
+    state_code: SC
+    pension_income: 18_000
+    ssi: 0
+  output:
+    # Without the switch, $18,000 / 12 - $20 = $1,480 counts and OSS pays $324.
+    # With it nothing counts, and OSS pays the ordinary $810 cap.
+    sc_ssi_state_supplement_countable_income: 0
+    sc_ssi_state_supplement: 810
