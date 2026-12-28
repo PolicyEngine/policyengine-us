@@ -1305,8 +1305,8 @@
     ne_child_care_subsidy_rate_unit: [FULL_DAY, HOUR]
     ne_child_care_subsidy_eligible_child: [false, true]
     ne_child_care_subsidy_provider_eligible: [false, true]
-    # Title 392, 2-014.01(A) and 2-014.02(A). With no hours the in-home
-    # rate is $0, so the reimbursement falls back to the $100 monthly bill.
+    # With no hours, $100 is below the 60-hour maximum for a special need:
+    # $13.50 x 60 x 52 / 12 x 1.25 = $4,387.50.
     ne_child_care_subsidy: 100
 
 - name: The same household with 20 weekly hours reported is paid the same.
