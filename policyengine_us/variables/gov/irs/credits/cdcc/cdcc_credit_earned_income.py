@@ -18,9 +18,13 @@ class cdcc_credit_earned_income(Variable):
     def formula(person, period, parameters):
         # Form 2441 lines 4 and 5 include taxable compensation from line
         # 26. Only lines 18 and 19 disregard all care benefits (IRC 129(e)(2)).
-        return care_earnings(
-            person, period, person("taxable_dependent_care_benefits", period)
-        )
+        taxable = person("taxable_dependent_care_benefits", period)
+        # Without qualified expenses the model excludes nothing, so the taxable
+        # amount is a stand-in and not compensation that the filer reports.
+        known = (
+            person.tax_unit("dependent_care_assistance_qualified_expenses", period) > 0
+        ) | (person("taxable_dependent_care_benefits_reported", period) >= 0)
+        return care_earnings(person, period, where(known, taxable, 0))
 
 
 def credit_earnings_by_role(tax_unit, period):

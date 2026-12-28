@@ -13,7 +13,9 @@ def care_earnings(person, period, taxable_benefits=0):
     changed = (farm != 0) | (partnership != 0) | (taxable_benefits != 0)
     recover_losses = changed & (adjusted <= 0)
     base = adjusted
-    if recover_losses.any():
+    # The self-employment tax rates start in 2013. Earlier adjusted earnings
+    # are always an entry, so an entered zero stays.
+    if recover_losses.any() and period.start.year >= 2013:
         base = where(
             recover_losses, adjusted_earnings_before_floor(person, period), adjusted
         )
@@ -25,7 +27,13 @@ def care_earnings(person, period, taxable_benefits=0):
 class cdcc_earned_income(Variable):
     value_type = float
     entity = Person
-    label = "Earned income for the dependent care exclusion"
+    label = "Earned income for dependent care limits, without taxable care benefits"
+    documentation = (
+        "Limits the IRC 129 exclusion. Colorado's low-income credit, New York's "
+        "credit through 2025, Oregon's credit, Idaho's deduction and Wisconsin's "
+        "subtraction also take their earnings limit from it. The federal credit "
+        "takes cdcc_credit_earned_income, which adds taxable care benefits."
+    )
     unit = USD
     definition_period = YEAR
     reference = (
