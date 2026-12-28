@@ -18,9 +18,9 @@ class la_general_relief_spouse_case(Variable):
         spm_unit_id = spm_unit.members_entity_id
         tax_unit_id = person.tax_unit.reference_entity.members_entity_id
 
-        def eligible_members_share_spm_unit(group):
-            return group.max(where(eligible, spm_unit_id, -np.inf)) == group.min(
-                where(eligible, spm_unit_id, np.inf)
+        def eligible_members_share_spm_unit(group, members=eligible):
+            return group.max(where(members, spm_unit_id, -np.inf)) == group.min(
+                where(members, spm_unit_id, np.inf)
             )
 
         def has_eligible_couple(group):
@@ -41,21 +41,26 @@ class la_general_relief_spouse_case(Variable):
             & ~marital_unit.any(separated)
         )
         # A caller can say a family is married without grouping the spouses.
-        # If everyone who files is eligible, so is the couple. This doesn't apply
+        # Only nonseparated heads can be spouses. This fallback does not apply
         # when someone has the spouse role, since their partner may live elsewhere.
         family = person.family
         head = person("is_tax_unit_head", period)
         spouse = person("is_tax_unit_spouse", period)
+        candidate = head & ~separated
         whole_family_eligible = (
             married_family
-            & (family.sum(eligible) >= 2)
-            & (family.sum(eligible) == family.sum(head))
-            & ~family.any(spouse | separated)
-            & eligible_members_share_spm_unit(family)
+            & (family.sum(candidate) >= 2)
+            & ~family.any(candidate & ~eligible)
+            & ~family.any(spouse)
+            & eligible_members_share_spm_unit(family, candidate)
         )
         # Read each couple only in the SPM unit where they live. Relatives in
         # the same tax unit or family can live elsewhere.
         return spm_unit.any(
             eligible
-            & (spouses_on_one_return | spouses_on_two_returns | whole_family_eligible)
+            & (
+                spouses_on_one_return
+                | spouses_on_two_returns
+                | (candidate & whole_family_eligible)
+            )
         )

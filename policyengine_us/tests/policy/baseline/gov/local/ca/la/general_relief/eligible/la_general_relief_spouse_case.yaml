@@ -496,3 +496,83 @@
     la_general_relief_eligible: [false, false]
     la_general_relief_base_amount: [0, 0]
     la_general_relief: [0, 0]
+
+- name: Applicant parents and their separated adult child all file alone
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+        is_separated: {2026: true}
+    families:
+      family:
+        members: [head, spouse, adult_child]
+        is_married: {2026: true}
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: false}
+        la_general_relief_net_income: {2026: 3_600} # $300 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # Only the parents are nonseparated heads. $300 is below the $375 applicant limit.
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 375
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 375
+    la_general_relief: 375
+
+- name: Recipient parents and their separated adult child all file alone
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+        is_separated: {2026: true}
+    families:
+      family:
+        members: [head, spouse, adult_child]
+        is_married: {2026: true}
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # Only the parents are nonseparated heads. $375 * (774 - 680) / (774 - 201) = $61.52.
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 775
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 61.52
+    la_general_relief: 61.52
