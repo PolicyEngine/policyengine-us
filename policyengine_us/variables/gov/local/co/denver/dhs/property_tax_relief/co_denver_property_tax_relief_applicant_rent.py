@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._applicant import (
+    qualifies_by_age_or_disability,
+)
 
 
 class co_denver_property_tax_relief_applicant_rent(Variable):
@@ -19,8 +22,8 @@ class co_denver_property_tax_relief_applicant_rent(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        elderly_or_disabled = person("is_co_denver_dhs_elderly_disabled", period)
-        qualifies = person.marital_unit.any(elderly_or_disabled)
+        p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
+        qualifies = qualifies_by_age_or_disability(person, period, p.adult_age)
         # A negative amount isn't a payment, so it can't offset someone else's.
         paid = max_(person("rent", period), 0)
         return spm_unit.sum(paid * qualifies)

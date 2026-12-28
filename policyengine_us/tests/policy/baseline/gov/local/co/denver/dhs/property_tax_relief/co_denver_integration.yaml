@@ -891,3 +891,63 @@
     # 372 + 628 x (31,296 - 20,000) / 31,296 = 598.67, rounded to 599.
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 599
+
+- name: Case 28, a married couple on separate returns qualifies through the older spouse for rent.
+  period: 2025
+  input:
+    people:
+      payer:
+        age: 48
+        rent: 5_400
+      partner:
+        age: 70
+    families:
+      couple:
+        members: [payer, partner]
+        is_married: true
+    tax_units:
+      first:
+        members: [payer]
+      second:
+        members: [partner]
+    spm_units:
+      unit:
+        members: [payer, partner]
+        co_denver_property_tax_relief_income: 0
+    households:
+      home:
+        members: [payer, partner]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief: 1_000
+
+- name: Case 29, a married couple on separate returns qualifies through the older spouse for property taxes.
+  period: 2025
+  input:
+    people:
+      payer:
+        age: 48
+        real_estate_taxes: 2_400
+      partner:
+        age: 70
+    families:
+      couple:
+        members: [payer, partner]
+        is_married: true
+    tax_units:
+      first:
+        members: [payer]
+      second:
+        members: [partner]
+    spm_units:
+      unit:
+        members: [payer, partner]
+        co_denver_property_tax_relief_income: 0
+    households:
+      home:
+        members: [payer, partner]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief: 1_800

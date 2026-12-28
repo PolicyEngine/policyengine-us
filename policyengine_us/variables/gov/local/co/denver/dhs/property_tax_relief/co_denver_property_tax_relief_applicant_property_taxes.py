@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._applicant import (
+    qualifies_by_age_or_disability,
+)
 
 
 class co_denver_property_tax_relief_applicant_property_taxes(Variable):
@@ -23,14 +26,13 @@ class co_denver_property_tax_relief_applicant_property_taxes(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
         person = spm_unit.members
-        elderly_or_disabled = person("is_co_denver_dhs_elderly_disabled", period)
         adult = person("age", period) >= p.adult_age
         minor_dependent = person("is_tax_unit_dependent", period) & ~adult
         # The guidelines ask for a minor dependent in the home, not in the owner's
         # own family, so look at the whole household.
-        qualifies = person.marital_unit.any(elderly_or_disabled) | person.household.any(
-            minor_dependent
-        )
+        qualifies = qualifies_by_age_or_disability(
+            person, period, p.adult_age
+        ) | person.household.any(minor_dependent)
         if p.surviving_spouse_eligible:
             survivor = person("is_surviving_spouse", period)
             sole_adult = adult & (person.household.sum(adult) == 1)
