@@ -1,0 +1,114 @@
+- name: SSI excludes the parent's Social Security and leaves a child-only grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true, social_security_retirement: 3_600}
+      child: {age: 7}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    oh_owf_countable_income: 0
+    oh_owf: 382
+
+- name: The only child has positive SSI and the parent still qualifies
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 7, ssi: 100}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    oh_owf: 382
+
+- name: No members remain after excluding SSI recipients
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true}
+      child: {age: 7, receives_ssi: true}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    oh_owf_payment_standard: 0
+    oh_owf: 0
+
+- name: An ordinary family with wages and rent keeps the full two-person calculation
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 9_600, rent: 6_000}
+      child: {age: 7}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # 521 - (800 - 250) / 2
+    oh_owf: 246
+
+- name: A linked adult sibling and their wages are excluded
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      older: {age: 20, person_id: 3, parent_2_id: 1, employment_income_before_lsr: 10_800}
+    spm_units:
+      family: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: OH}
+  output:
+    # 12 x 521, no wages left
+    oh_owf: 6252
+
+- name: A sibling aged eighteen remains in the group
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      older: {age: 18, person_id: 3, parent_2_id: 1, employment_income_before_lsr: 10_800}
+    spm_units:
+      family: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: OH}
+  output:
+    # 12 x (640 - (900 - 250) / 2)
+    oh_owf: 3780
+
+- name: A missing minor parent link preserves the group
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, person_id: 2}
+      older: {age: 20, person_id: 3, parent_2_id: 1, employment_income_before_lsr: 10_800}
+    spm_units:
+      family: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: OH}
+  output:
+    # 12 x (640 - (900 - 250) / 2)
+    oh_owf: 3780
+
+- name: An adult child who parents the minor remains in the group
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, person_id: 2, parent_2_id: 3}
+      older: {age: 20, person_id: 3, parent_2_id: 1, employment_income_before_lsr: 10_800}
+    spm_units:
+      family: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: OH}
+  output:
+    # 12 x (640 - (900 - 250) / 2)
+    oh_owf: 3780
