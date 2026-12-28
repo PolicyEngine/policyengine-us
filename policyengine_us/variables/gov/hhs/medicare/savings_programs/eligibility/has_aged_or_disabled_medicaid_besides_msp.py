@@ -37,3 +37,16 @@ class has_aged_or_disabled_medicaid_besides_msp(Variable):
         return eligible & person(
             "is_federal_medicaid_immigration_status_eligible", period
         )
+
+
+def other_medicaid_buy_in(person, period, all_groups):
+    """Return state payment eligibility and the other-Medicaid QI exclusion."""
+    eligible = person("has_aged_or_disabled_medicaid_besides_msp", period)
+    take_up = person("takes_up_medicaid_if_eligible", period)
+    if not has_input_for_period(person.simulation, "medicaid_enrolled", period):
+        return eligible & all_groups & take_up, eligible
+    enrolled = person("medicaid_enrolled", period)
+    # A missing entry also reads as false. Preserve federal coverage when
+    # this happens in an all-group state unless take-up was declined.
+    exclude_qi = eligible & (~all_groups | enrolled | ~take_up)
+    return eligible & all_groups & enrolled, exclude_qi

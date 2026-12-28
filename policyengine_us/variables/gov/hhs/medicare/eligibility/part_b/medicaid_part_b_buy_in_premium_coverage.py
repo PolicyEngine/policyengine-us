@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
+    other_medicaid_buy_in,
+)
 
 
 class medicaid_part_b_buy_in_premium_coverage(Variable):
@@ -32,6 +35,9 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "senior or disabled Medicaid, medically needy eligibility without "
         "the standard premium, and the Pennsylvania supplement group. "
         "SSI alone still counts month by month. "
+        "An annual enrollment input overrides take-up. A missing entry "
+        "then reads as false too, so in all-group states a false entry "
+        "preserves prior QI coverage unless take-up is also false. "
         "In the 23 narrower states we omit deemed SSI groups under 42 CFR "
         "407.42(b)(1)(ii), including 1619(b) and disabled adult children. "
         "The federal and state shares under 42 CFR 431.625(d) are outside "
@@ -69,8 +75,6 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
         if not np.any(all_groups):
             return coverage
-        enrolled = person("has_aged_or_disabled_medicaid_besides_msp", period) & person(
-            "takes_up_medicaid_if_eligible", period
-        )
-        annual = where(all_groups & enrolled, person("base_part_b_premium", period), 0)
+        enrolled, _ = other_medicaid_buy_in(person, period, all_groups)
+        annual = where(enrolled, person("base_part_b_premium", period), 0)
         return max_(coverage, annual)

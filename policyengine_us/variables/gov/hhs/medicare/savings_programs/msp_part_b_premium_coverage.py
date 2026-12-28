@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
+    other_medicaid_buy_in,
+)
 
 
 class msp_part_b_premium_coverage(Variable):
@@ -30,9 +33,12 @@ class msp_part_b_premium_coverage(Variable):
     def formula_1998_01_01(person, period, parameters):
         state = person.household("state_code_str", period)
         income = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
-        excludes_qi = person(
-            "has_aged_or_disabled_medicaid_besides_msp", period
-        ) & ~income.state_limit_covers_qi_band[state].astype(bool)
+        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
+        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
+        _, excludes_qi = other_medicaid_buy_in(person, period, all_groups)
+        excludes_qi = excludes_qi & ~income.state_limit_covers_qi_band[state].astype(
+            bool
+        )
         enrolled = person("medicare_enrolled", period)
         monthly_standard_premium = (
             person("base_part_b_premium", period) / MONTHS_IN_YEAR
