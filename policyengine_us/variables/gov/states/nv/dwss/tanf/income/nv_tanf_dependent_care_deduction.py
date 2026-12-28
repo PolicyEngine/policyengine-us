@@ -16,7 +16,7 @@ class nv_tanf_dependent_care_deduction(Variable):
     def formula_2020_12_31(spm_unit, period, parameters):
         nv = parameters(period).gov.states.nv
         person = spm_unit.members
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         disabled = person("is_disabled", period.this_year)
         dependent_child = person("nv_tanf_is_dependent_child", period)
         eligible_child = dependent_child & (

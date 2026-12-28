@@ -19,7 +19,7 @@ class nv_tanf_is_dependent_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         year = period.this_year
         secondary_school = person("is_in_secondary_school", year) | person(
             "is_in_k12_school", year
