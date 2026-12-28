@@ -4,7 +4,9 @@ from policyengine_us.variables.household.expense.retirement._ira_supplied_contri
 )
 
 
-def elective_deferral_scales(person, period, parameters, allowance, *, use_actual=False):
+def elective_deferral_scales(
+    person, period, parameters, allowance, *, use_actual=False
+):
     """Calculate the shared, pretax and Roth scales and resulting 403(b) deferrals."""
     t401 = max_(person("traditional_401k_contributions_desired", period), 0)
     t403 = max_(person("traditional_403b_contributions_desired", period), 0)
@@ -25,8 +27,13 @@ def elective_deferral_scales(person, period, parameters, allowance, *, use_actua
     p = parameters(period).gov.irs.gross_income.retirement_contributions
     regular = getattr(p.limit, "401k")
     pretax_limit = regular + where(covered_403, allowance, 0)
-    pretax = min_(shared, min_(pretax_limit / max_(capped_401 + capped_403, 1),
-                               regular / max_(capped_401, 1)))
+    pretax = min_(
+        shared,
+        min_(
+            pretax_limit / max_(capped_401 + capped_403, 1),
+            regular / max_(capped_401, 1),
+        ),
+    )
 
     # The trial must calculate pretax amounts locally to avoid a cycle.
     # The final Roth calculation respects supplied actual contributions.

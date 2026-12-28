@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.expense.retirement._elective_deferral_scales import elective_deferral_scales
+from policyengine_us.variables.household.expense.retirement._elective_deferral_scales import (
+    elective_deferral_scales,
+)
 
 
 class roth_elective_deferral_contribution_scale(Variable):
@@ -21,4 +23,6 @@ class roth_elective_deferral_contribution_scale(Variable):
 
     def formula_2026(person, period, parameters):
         allowance = person("k403b_usable_long_service_catch_up_allowance", period)
-        return elective_deferral_scales(person, period, parameters, allowance, use_actual=True)[2]
+        return elective_deferral_scales(
+            person, period, parameters, allowance, use_actual=True
+        )[2]

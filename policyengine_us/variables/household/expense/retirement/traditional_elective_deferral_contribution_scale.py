@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.expense.retirement._elective_deferral_scales import elective_deferral_scales
+from policyengine_us.variables.household.expense.retirement._elective_deferral_scales import (
+    elective_deferral_scales,
+)
 
 
 class traditional_elective_deferral_contribution_scale(Variable):
