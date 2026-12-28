@@ -716,3 +716,84 @@
     # Missouri 9 × 538 + 3 × 556. Wisconsin $653 monthly, 9 × 651 + 3 × 677.
     tanf: [2808, 7836]
     snap: [6510, 7890]
+
+- name: Child aged 5 with 3 student(s) aged 20 and spouse wages of $899.99 per month in 2016
+  period: 2016
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      spouse: {age: 39, person_id: 3, employment_income: 10799.88}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      student1: {age: 20, person_id: 4, is_full_time_student: true, is_full_time_college_student: true, parent_1_id: 3}
+      student2: {age: 20, person_id: 5, is_full_time_student: true, is_full_time_college_student: true, parent_1_id: 3}
+      student3: {age: 20, person_id: 6, is_full_time_student: true, is_full_time_college_student: true, parent_1_id: 3}
+    tax_units:
+      family: {members: [mother, spouse, child]}
+      student1: {members: [student1]}
+      student2: {members: [student2]}
+      student3: {members: [student3]}
+    marital_units:
+      mother: {members: [mother, spouse]}
+      child: {members: [child]}
+      student1: {members: [student1]}
+      student2: {members: [student2]}
+      student3: {members: [student3]}
+    spm_units:
+      unit: {members: [mother, spouse, child, student1, student2, student3]}
+    households:
+      home: {members: [mother, spouse, child, student1, student2, student3], state_code: MO}
+  output:
+    # $234 monthly grant. Four people, 12 × 413.
+    tanf: 2808
+    snap: 4956
+
+- name: Child aged 5 with 3 student(s) aged 20 and spouse wages of $899.99 per month in 2024
+  period: 2024
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      spouse: {age: 39, person_id: 3, employment_income: 10799.88}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      student1: {age: 20, person_id: 4, is_full_time_student: true, is_full_time_college_student: true, parent_1_id: 3}
+      student2: {age: 20, person_id: 5, is_full_time_student: true, is_full_time_college_student: true, parent_1_id: 3}
+      student3: {age: 20, person_id: 6, is_full_time_student: true, is_full_time_college_student: true, parent_1_id: 3}
+    tax_units:
+      family: {members: [mother, spouse, child]}
+      student1: {members: [student1]}
+      student2: {members: [student2]}
+      student3: {members: [student3]}
+    marital_units:
+      mother: {members: [mother, spouse]}
+      child: {members: [child]}
+      student1: {members: [student1]}
+      student2: {members: [student2]}
+      student3: {members: [student3]}
+    spm_units:
+      unit: {members: [mother, spouse, child, student1, student2, student3]}
+    households:
+      home: {members: [mother, spouse, child, student1, student2, student3], state_code: MO}
+  output:
+    # $234 monthly grant. Four people, 9 × 749 + 3 × 753.
+    tanf: 2808
+    snap: 9000
+
+- name: Two student parents share one child care claim in 2024
+  period: 2024
+  input:
+    people:
+      mother: {age: 35, person_id: 1, is_full_time_student: true, is_full_time_college_student: true}
+      spouse: {age: 39, person_id: 3, is_full_time_student: true, is_full_time_college_student: true}
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+    tax_units:
+      family: {members: [mother, spouse, child]}
+    marital_units:
+      mother: {members: [mother, spouse]}
+      child: {members: [child]}
+    spm_units:
+      unit: {members: [mother, spouse, child], takes_up_tanf_if_eligible: false}
+    households:
+      home: {members: [mother, spouse, child], state_code: MO}
+  output:
+    # Two people at the maximum, 9 × 535 + 3 × 536.
+    tanf: 0
+    snap: 6423
