@@ -92,7 +92,8 @@ class itemized_medical_expenses(Variable):
         dependent_paid_expenses = tax_unit(
             "tax_unit_dependent_paid_other_medical_expenses", period
         )
-        filer_paid_other_expenses = other_expenses - dependent_paid_expenses
+        # Without recorded bills there is nothing to take off.
+        filer_paid_other_expenses = max_(other_expenses - dependent_paid_expenses, 0)
         return (
             premiums
             - excluded_premiums
