@@ -1,6 +1,6 @@
 description: Oklahoma applies the temporary TANF earned income disregard for this many consecutive months.
 values:
-  1996-10-01: 0
+  0000-01-01: 0
   2020-07-01: 3
 metadata:
   unit: month

@@ -185,3 +185,25 @@
     ok_tanf_temporary_disregard_eligible: false
     ok_tanf_countable_income: 390
     ok_tanf: 0
+
+- name: Earnings entered for years before the disregard existed don't stop the calculation
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        employment_income_before_lsr: {1996: 0, 2026: 7_200}
+        weekly_hours_worked_before_lsr: {2026: 22}
+      child:
+        age: {2026: 2}
+    tax_units: {filers: {members: [parent, child]}}
+    families: {family: {members: [parent, child]}}
+    marital_units: {adult: {members: [parent]}, minor: {members: [child]}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_tanf: {2026: true}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # ($600 - $240) / 2 = $180, and $225 - $180 = $45 a month.
+    ok_tanf: 540
