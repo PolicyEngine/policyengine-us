@@ -1,9 +1,47 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
+    household_member_indices,
     linked_child_count,
     possible_parent,
 )
+
+# A modeling choice, not a rule: someone less than this many years younger is not
+# taken for a person's child.
+PARENT_AGE_GAP = 15
+
+
+def count_may_mean_others(person, year, child):
+    """Whether a person's own child count may mean nobody in ``child``.
+
+    The count then isn't larger than the number of other people whom it may mean:
+    the person's dependents without parent ids who are young enough. If one of
+    these people, or such an adult with another tax return, reports a child, a
+    grandparent may live here. Such adults are then in the number too, and an
+    is_parent entry without a count may mean only them.
+    """
+    count = person("own_children_in_household", year)
+    linked = linked_child_count(person, year)
+    reported_parent = person("is_parent", year) | (count > 0) | (linked > 0)
+    other = ~child & ~has_parent_ids(person, year)
+    age = person("age", year)
+    dependent = person("is_tax_unit_dependent", year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    dependents = person.filled_array(0)
+    other_filers = person.filled_array(0)
+    young_parent = person.filled_array(False)
+    for member in household_member_indices(person):
+        young_enough = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+        candidate = young_enough & other[member]
+        same_return = tax_unit[member] == tax_unit
+        own_dependent = candidate & dependent[member] & same_return
+        other_filer = candidate & ~dependent[member] & ~same_return
+        dependents += own_dependent
+        other_filers += other_filer
+        young_parent |= (own_dependent | other_filer) & reported_parent[member]
+    others = dependents + where(young_parent, other_filers, 0)
+    unnamed = count - linked
+    return where(unnamed > 0, unnamed <= others, young_parent)
 
 
 class ma_ccfa_countable_income_person(Variable):
@@ -45,7 +83,9 @@ class ma_ccfa_countable_income_person(Variable):
         child = where(person.spm_unit.any(in_care), in_care, child)
         child_without_ids = child & ~has_parent_ids(person, year)
         is_childs_parent = (linked_child_count(person, year, child) > 0) | (
-            possible_parent(person, year) & (person.tax_unit.sum(child_without_ids) > 0)
+            possible_parent(person, year)
+            & ~count_may_mean_others(person, year, child)
+            & (person.tax_unit.sum(child_without_ids) > 0)
         )
         parent_lottery = where(is_childs_parent, lottery, 0)
         if p.only_parent_income_in_effect:

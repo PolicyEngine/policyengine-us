@@ -516,3 +516,158 @@
     households: {home: {members: [parent, child, daughter, grandchild], state_code: {2023: MA}}}
   output:
     ma_ccfa_countable_income_person: {2023-09: [3_000, 0, 500, 0], 2023-10: [3_000, 0, 0, 0]}
+
+- name: A grandparent's child count of 1 means the child's parent
+  # Everybody files one return, without parent ids. The wages of $48,000 / 12
+  # count. The grandparent's prize adds $0, the young parent's $12,000 / 12.
+  # The fee is ($4,000 - $2,221) * 6.7% = $119.19 in the first home and
+  # ($5,000 - $2,221) * 8.05% = $223.71 in the second, of $1,100 each.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent_1:
+        age: 45
+        own_children_in_household: 1
+        employment_income_before_lsr: 48_000
+        weekly_hours_worked_before_lsr: 30
+        ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}
+      young_parent_1: {age: 20, own_children_in_household: 1, is_full_time_student: true, is_tax_unit_dependent: true}
+      child_1: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      grandparent_2:
+        age: 45
+        own_children_in_household: 1
+        employment_income_before_lsr: 48_000
+        weekly_hours_worked_before_lsr: 30
+      young_parent_2:
+        age: 20
+        own_children_in_household: 1
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}
+      child_2: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+    tax_units:
+      home_1: {members: [grandparent_1, young_parent_1, child_1]}
+      home_2: {members: [grandparent_2, young_parent_2, child_2]}
+    spm_units:
+      home_1:
+        members: [grandparent_1, young_parent_1, child_1]
+        spm_unit_pre_subsidy_childcare_expenses: 13_200
+        ma_ccfa_authorization_date: "2026-01-12"
+      home_2:
+        members: [grandparent_2, young_parent_2, child_2]
+        spm_unit_pre_subsidy_childcare_expenses: 13_200
+        ma_ccfa_authorization_date: "2026-01-12"
+    households:
+      home_1: {members: [grandparent_1, young_parent_1, child_1], state_code: MA}
+      home_2: {members: [grandparent_2, young_parent_2, child_2], state_code: MA}
+  output:
+    ma_ccfa_countable_income: [4_000, 5_000]
+    ma_ccfa: [980.81, 876.29]
+
+- name: A caregiver's child count means other people than the child in care
+  # Nobody here is a parent of the child in care: home 1, a count of 2 for the
+  # teenager and the child's parent; home 2, a count of 1 for the child's
+  # parent, who files alone; home 3, a count of 1 for the child's parent, who
+  # enters nothing; home 4, a count of 1 for the caregiver's own teenager;
+  # home 5, a count of 2 for the child's parent and an uncle who files alone.
+  # Nobody has wages, so the income is $0.
+  period: 2026-01
+  input:
+    people:
+      grandparent_1: {age: 48, own_children_in_household: 2, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      teenager_1: {age: 15, is_tax_unit_dependent: true}
+      parent_1: {age: 20, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child_1: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      grandparent_2: {age: 60, own_children_in_household: 1, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      child_2: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      parent_2: {age: 30, own_children_in_household: 1}
+      grandparent_3: {age: 45, own_children_in_household: 1, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      parent_3: {age: 20, is_tax_unit_dependent: true}
+      child_3: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      aunt_4: {age: 50, own_children_in_household: 1, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      teenager_4: {age: 15, is_tax_unit_dependent: true}
+      child_4: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      grandparent_5: {age: 50, own_children_in_household: 2, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      parent_5: {age: 20, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child_5: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      uncle_5: {age: 26}
+    tax_units:
+      home_1: {members: [grandparent_1, teenager_1, parent_1, child_1]}
+      grandparent_2: {members: [grandparent_2, child_2]}
+      parent_2: {members: [parent_2]}
+      home_3: {members: [grandparent_3, parent_3, child_3]}
+      home_4: {members: [aunt_4, teenager_4, child_4]}
+      home_5: {members: [grandparent_5, parent_5, child_5]}
+      uncle_5: {members: [uncle_5]}
+    spm_units:
+      home_1: {members: [grandparent_1, teenager_1, parent_1, child_1], ma_ccfa_authorization_date: "2026-01-12"}
+      home_2: {members: [grandparent_2, child_2, parent_2], ma_ccfa_authorization_date: "2026-01-12"}
+      home_3: {members: [grandparent_3, parent_3, child_3], ma_ccfa_authorization_date: "2026-01-12"}
+      home_4: {members: [aunt_4, teenager_4, child_4], ma_ccfa_authorization_date: "2026-01-12"}
+      home_5: {members: [grandparent_5, parent_5, child_5, uncle_5], ma_ccfa_authorization_date: "2026-01-12"}
+    households:
+      home_1: {members: [grandparent_1, teenager_1, parent_1, child_1], state_code: MA}
+      home_2: {members: [grandparent_2, child_2, parent_2], state_code: MA}
+      home_3: {members: [grandparent_3, parent_3, child_3], state_code: MA}
+      home_4: {members: [aunt_4, teenager_4, child_4], state_code: MA}
+      home_5: {members: [grandparent_5, parent_5, child_5, uncle_5], state_code: MA}
+  output:
+    ma_ccfa_lottery_income: [1_000, 0, 0, 0, 1_000, 0, 0, 1_000, 0, 0, 1_000, 0, 0, 1_000, 0, 0, 0]
+    ma_ccfa_countable_income: [0, 0, 0, 0, 0]
+
+- name: A parent's child count still brings in the prize next to other children and adults
+  # Each prize adds $12,000 / 12 = $1,000: a parent of two, an unmarried parent
+  # who claims the other parent, a parent with a child in care who also claims
+  # a daughter of 20 and her child in care, and a parent whose brother files alone.
+  period: 2026-01
+  input:
+    people:
+      parent_1: {age: 40, own_children_in_household: 2, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      child_1: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      teenager_1: {age: 15, is_tax_unit_dependent: true}
+      parent_2: {age: 35, own_children_in_household: 1, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      partner_2: {age: 33, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child_2: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      parent_3: {age: 42, own_children_in_household: 2, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      daughter_3: {age: 20, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child_3: {age: 4, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      grandchild_3: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      parent_4: {age: 38, own_children_in_household: 1, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      child_4: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      brother_4: {age: 22}
+    tax_units:
+      home_1: {members: [parent_1, child_1, teenager_1]}
+      home_2: {members: [parent_2, partner_2, child_2]}
+      home_3: {members: [parent_3, daughter_3, child_3, grandchild_3]}
+      home_4: {members: [parent_4, child_4]}
+      brother_4: {members: [brother_4]}
+    spm_units:
+      home_1: {members: [parent_1, child_1, teenager_1], ma_ccfa_authorization_date: "2026-01-12"}
+      home_2: {members: [parent_2, partner_2, child_2], ma_ccfa_authorization_date: "2026-01-12"}
+      home_3: {members: [parent_3, daughter_3, child_3, grandchild_3], ma_ccfa_authorization_date: "2026-01-12"}
+      home_4: {members: [parent_4, child_4, brother_4], ma_ccfa_authorization_date: "2026-01-12"}
+    households:
+      home_1: {members: [parent_1, child_1, teenager_1], state_code: MA}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: MA}
+      home_3: {members: [parent_3, daughter_3, child_3, grandchild_3], state_code: MA}
+      home_4: {members: [parent_4, child_4, brother_4], state_code: MA}
+  output:
+    ma_ccfa_countable_income: [1_000, 1_000, 1_000, 1_000]
+
+- name: Two generations with is_parent entries and no child counts
+  # The entry of the 45-year-old may mean the 20-year-old, so only the young
+  # parent's prize counts: $2,400 / 12 = $200.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 45, is_parent: true, ma_ccfa_lottery_lump_sum: {"2026-01-05": 12_000}}
+      young_parent: {age: 20, is_parent: true, is_tax_unit_dependent: true, ma_ccfa_lottery_lump_sum: {"2026-01-05": 2_400}}
+      child: {age: 3, is_tax_unit_dependent: true}
+    tax_units: {family: {members: [grandparent, young_parent, child]}}
+    spm_units:
+      family: {members: [grandparent, young_parent, child], ma_ccfa_authorization_date: "2026-01-12"}
+    households: {home: {members: [grandparent, young_parent, child], state_code: MA}}
+  output:
+    ma_ccfa_countable_income_person: [0, 200, 0]
+    ma_ccfa_countable_income: 200
