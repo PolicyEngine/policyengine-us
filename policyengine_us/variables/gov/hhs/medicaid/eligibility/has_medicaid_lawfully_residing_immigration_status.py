@@ -10,7 +10,7 @@ class has_medicaid_lawfully_residing_immigration_status(Variable):
         "https://downloads.cms.gov/cmsgov/archived-downloads/smdl/downloads/sho10006.pdf#page=3",
     )
 
-    def formula(person, period, parameters):
+    def formula_2009_04_01(person, period, parameters):
         p = parameters(period).gov.hhs.medicaid.eligibility.lawfully_residing
         status = person("immigration_status", period)
         listed_status = np.isin(status.decode_to_str(), p.immigration_statuses)

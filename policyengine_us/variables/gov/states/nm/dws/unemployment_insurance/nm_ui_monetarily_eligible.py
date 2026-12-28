@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.dws.unemployment_insurance._calculated_weekly_amount import (
+    nm_ui_calculated_weekly_amount,
+)
 
 
 class nm_ui_monetarily_eligible(Variable):
@@ -19,9 +22,7 @@ class nm_ui_monetarily_eligible(Variable):
         quarters = person("nm_ui_quarters_with_wages", period)
         has_wage_quarters = quarters >= p.eligibility.quarters_with_wages
         high_quarter_wages = person("nm_ui_high_quarter_wages", period)
-        computed_wba = (
-            high_quarter_wages / p.wba.weeks_per_quarter * p.wba.high_quarter_rate
-        )
+        computed_wba = nm_ui_calculated_weekly_amount(high_quarter_wages, p.wba)
         # NMSA § 51-1-4(B)(1): "No benefit as so computed may be less than"
         # the minimum. DWS reads the minimum as a bar to eligibility: it pairs
         # each year's minimum WBA with a minimum qualifying wage equal to the

@@ -62,3 +62,29 @@
   output:
     # min($425, $489 - $488.5) = min($425, $0.5) = $0.5
     me_tanf: 0.5
+
+- name: Case 6, a family of three with no countable income gets the October 2025 maximum.
+  period: 2025-10
+  input:
+    spm_unit_size: {2025: 3}
+    state_code: {2025: ME}
+    me_tanf_eligible: true
+    me_tanf_countable_income: 0
+  output:
+    # Need $1,052 and maximum $917:
+    # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2
+    # min($917, $1,052 - $0) = $917
+    me_tanf: 917
+
+- name: Case 7, a family of three with $500 of countable income under the October 2026 need.
+  period: 2026-10
+  input:
+    spm_unit_size: {2026: 3}
+    state_code: {2026: ME}
+    me_tanf_eligible: true
+    me_tanf_countable_income: 500
+  output:
+    # Need $1,078 and maximum $943:
+    # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-08/TANF%20127A%20Rule%20Pages%20%28Clean%29.pdf#page=4
+    # min($943, $1,078 - $500) = min($943, $578) = $578
+    me_tanf: 578

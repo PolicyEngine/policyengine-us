@@ -73,12 +73,14 @@ values:
     # State and local cash assistance: Colorado Old Age Pension,
     # Massachusetts Emergency Aid to the Elderly, Disabled and Children,
     # Washington State Family Assistance and Refugee Cash Assistance, and
-    # District of Columbia General Assistance for Children.
+    # District of Columbia General Assistance for Children and Program on
+    # Work, Employment, and Responsibility (POWER).
     - co_oap
     - ma_eaedc
     - wa_sfa
     - wa_rca
     - dc_gac
+    - dc_power
 
 metadata:
   unit: list
@@ -99,3 +101,5 @@ metadata:
       href: https://www.law.cornell.edu/uscode/text/42/1786
     - title: 42 U.S. Code § 1396a(a)(10)(E) - Medicare cost-sharing for qualified Medicare beneficiaries
       href: https://www.law.cornell.edu/uscode/text/42/1396a#a_10_E
+    - title: Code of the District of Columbia § 4-205.52(a) - TANF, POWER and GAC payments less income
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(a)

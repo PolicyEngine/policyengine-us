@@ -16,6 +16,7 @@ class is_aca_ptc_immigration_status_eligible(Variable):
     reference = (
         "https://www.govinfo.gov/content/pkg/FR-2025-06-25/pdf/2025-11606.pdf#page=120",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol1/pdf/CFR-2025-title26-vol1-sec1-36B-1.pdf",
+        # Public Law 119-21, section 71301(a), (b) and (e), from 2027. PDF pages 251-252
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=251",
     )
 
@@ -37,8 +38,3 @@ class is_aca_ptc_immigration_status_eligible(Variable):
         return ~ineligible_immigration_status & person(
             "meets_aca_pending_asylum_requirements", period
         )
-
-    def formula_2027(person, period, parameters):
-        p = parameters(period).gov.aca
-        status = person("immigration_status", period).decode_to_str()
-        return np.isin(status, p.eligible_immigration_statuses)

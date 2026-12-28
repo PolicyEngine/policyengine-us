@@ -24,13 +24,13 @@ class fl_sr_copay_waived(Variable):
         p = parameters(period).gov.states.fl.doe.sr.copay.waiver
         person = spm_unit.members
 
-        # (i)-(ii) Income at or below 150% FPL. spm_unit_fpg is YEAR-defined;
-        # the bare monthly period auto-divides it to a monthly value, matching
-        # the monthly countable income (no annualization needed).
-        countable_income = max_(spm_unit("fl_sr_countable_income", period), 0)
-        monthly_fpg = spm_unit("spm_unit_fpg", period)
-        income_fpl_ratio = where(monthly_fpg > 0, countable_income / monthly_fpg, 0)
-        low_income = income_fpl_ratio <= p.income_fpl_limit
+        # (i)-(ii) Income at or below 150% FPL. Compare annual amounts: a twelfth
+        # of the guideline stored in 32 bits can fall below the true twelfth,
+        # which would put income exactly at the limit above it.
+        annual_income = spm_unit("fl_sr_countable_income", period) * MONTHS_IN_YEAR
+        annual_fpg = spm_unit("spm_unit_fpg", period.this_year).astype(np.float64)
+        excess = annual_income - annual_fpg * p.income_fpl_limit
+        low_income = np.round(excess, 6) <= 0
 
         # (iii) Family experiencing homelessness.
         homeless = spm_unit.household("is_homeless", period.this_year)

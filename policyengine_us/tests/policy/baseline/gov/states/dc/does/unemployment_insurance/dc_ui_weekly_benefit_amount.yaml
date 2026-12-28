@@ -24,3 +24,14 @@
   period: 2026
   input: {state_code: DC, dc_ui_high_quarter_wages: 2_000, dc_ui_base_period_wages: 2_964, dc_ui_quarters_with_wages: 2}
   output: {dc_ui_weekly_benefit_amount: 74}
+- name: Wages with cents exactly at the multiple are not reduced
+  # $2,000.26 * 1.5 = $3,000.39, so there is no shortfall. Dollars stored in single
+  # precision left a sliver of one, which cost $1. floor($2,000.26 / 26) = $76.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 2_000.26, dc_ui_base_period_wages: 3_000.39, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_weekly_benefit_amount: 76}
+- name: Wages one cent below the multiple lose one dollar
+  # A shortfall of $0.01 is within the $35 limit for the $1 reduction: $76 - $1 = $75.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 2_000.26, dc_ui_base_period_wages: 3_000.38, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_weekly_benefit_amount: 75}

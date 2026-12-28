@@ -90,20 +90,25 @@ class medicaid_person_is_required_to_file(Variable):
         dependent_standard_deduction = limited_basic + additional_deduction
         spouse_itemizes = married & person.tax_unit("separate_filer_itemizes", period)
 
+        # Each income less its limit, to the cent: a stored total can be a
+        # fraction of a cent off.
+        unearned_excess = np.round(
+            unearned_income - (standard.dependent.amount + additional_deduction), 2
+        )
+        gross_excess = np.round(gross_income - dependent_standard_deduction, 2)
+        earned_excess = np.round(
+            earned_income - (regular_standard_deduction + additional_deduction), 2
+        )
+        itemizing_spouse_excess = np.round(
+            gross_income - filing_requirement.dependent.spouse_itemizes_threshold, 2
+        )
+
         # Section 6012(a)(1)(C)(i) retains both strict comparisons.
-        over_limit = (
-            unearned_income > standard.dependent.amount + additional_deduction
-        ) | (gross_income > dependent_standard_deduction)
+        over_limit = (unearned_excess > 0) | (gross_excess > 0)
         required = (
-            (
-                spouse_itemizes
-                & (
-                    gross_income
-                    >= filing_requirement.dependent.spouse_itemizes_threshold
-                )
-            )
+            (spouse_itemizes & (itemizing_spouse_excess >= 0))
             | over_limit
-            | (earned_income > (regular_standard_deduction + additional_deduction))
+            | (earned_excess > 0)
         )
 
         # A default marital unit can pair a parent with a child, so a filer in
@@ -138,11 +143,12 @@ class medicaid_person_is_required_to_file(Variable):
         # age raises the basic threshold. Without the joint-return exception,
         # a return is required even at zero gross income.
         basic_threshold = limited_basic + aged * addition
+        basic_excess = np.round(gross_income - basic_threshold, 2)
         return where(
             dependent,
             spouse_files_separately
             | spouse_is_claimed
-            | (gross_income >= basic_threshold)
+            | (basic_excess >= 0)
             | over_limit,
             required,
         )
