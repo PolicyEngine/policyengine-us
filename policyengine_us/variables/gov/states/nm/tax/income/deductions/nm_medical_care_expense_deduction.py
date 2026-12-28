@@ -42,9 +42,8 @@ class nm_medical_care_expense_deduction(Variable):
             "medical_expense_deduction", period
         )
         # A supplied federal deduction can exceed the expenses on record.
-        expenses = max_(
-            0, tax_unit("itemized_medical_expenses", period) - federal_deduction
-        )
+        medical_expenses = tax_unit("itemized_medical_expenses", period)
+        expenses = max_(0, medical_expenses - federal_deduction)
         # The federal amount leaves out the premiums of filers whom the model
         # marks as dependents, such as a spouse under 18. The deduction is for
         # what the filers pay "for you, your spouse, or a dependent" (PIT-1
@@ -52,24 +51,34 @@ class nm_medical_care_expense_deduction(Variable):
         if not has_input_for_period(
             tax_unit.simulation, "itemized_medical_expenses", period
         ):
-            expenses = expenses + premiums_of_marked_filers(
-                tax_unit, period, parameters
-            )
+            marked_premiums = premiums_of_marked_filers(tax_unit, period, parameters)
+            medical_expenses = medical_expenses + marked_premiums
+            expenses = expenses + marked_premiums
+        # Some care doesn't count here, such as cosmetic surgery or a visit to
+        # a physician without a New Mexico license (7-2-37(C)(4) and (5)). An
+        # entry comes off that person's own care, never below zero.
+        person = tax_unit.members
+        care = person("other_medical_expenses", period)
+        not_counted = min_(
+            max_(person("nm_medical_expenses_not_counted", period), 0), max_(care, 0)
+        )
+        # No source says which expenses the federal deduction took first, so
+        # it counts as taking the care that New Mexico leaves out first.
+        counted = max_(0, medical_expenses - tax_unit.sum(not_counted))
         # At an AGI of zero or less, count only the filers' own care. Insurance
         # counts "if the insurance or other amount is paid from income included
         # in the taxpayer's adjusted gross income" (7-2-37(C)(4)(d)), and the
         # input does not say who paid for a dependent's care. Filers whom the
         # model marks as dependents count too, unless the model's AGI leaves
         # out income of theirs.
-        person = tax_unit.members
         marked, _ = filers_marked_as_dependents(tax_unit, period, parameters)
         if not has_input_for_period(
             tax_unit.simulation, "adjusted_gross_income", period
         ):
             marked = marked & (person("dependent_gross_income", period) == 0)
         filer = ~person("is_tax_unit_dependent", period) | marked
-        own_care = tax_unit.sum(filer * person("other_medical_expenses", period))
-        expenses = where(agi > 0, expenses, min_(expenses, own_care))
+        own_care = tax_unit.sum(filer * (care - not_counted))
+        expenses = min_(expenses, where(agi > 0, counted, own_care))
         # The first rate is for an AGI "not over" its limit, so also for zero
         # and a loss. The brackets start over 0, so look those up at $1.
         rate_agi = max_(agi, 1)
