@@ -2,6 +2,9 @@
 
 import numpy as np
 
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    dependent_uses_separate_loss_limit,
+)
 from policyengine_us.model_api import add, max_, min_, tax_unit_non_dep_add, where
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
@@ -112,7 +115,7 @@ def tax_family_income(tax_unit, period, parameters, side):
     # the yearly limit.
     limits = irs.ald.loss.capital.max
     limit = where(
-        person("dependent_lives_with_spouse", period),
+        dependent_uses_separate_loss_limit(person, period),
         limits["SEPARATE"],
         limits["SINGLE"],
     )

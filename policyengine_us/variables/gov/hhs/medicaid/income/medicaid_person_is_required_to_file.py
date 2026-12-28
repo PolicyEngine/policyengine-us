@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    dependent_uses_separate_loss_limit,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
     magi_dependents,
 )
@@ -50,8 +53,8 @@ def own_joint_and_apart_taxable_benefits(person, period, parameters, dependent):
         if "non_sch_d_capital_gains" in sources:
             net_gains += max_(0, person("non_sch_d_capital_gains", period))
         net_gains = np.round(net_gains, 2)
-        lives_with_spouse = person("dependent_lives_with_spouse", period)
-        own_limit = where(lives_with_spouse, limit.SEPARATE, limit.SINGLE)
+        separate_limit = dependent_uses_separate_loss_limit(person, period)
+        own_limit = where(separate_limit, limit.SEPARATE, limit.SINGLE)
         couple_modified_agi += max_(couple.sum(net_gains), -limit.JOINT)
         couple_modified_agi -= couple.sum(max_(net_gains, -own_limit))
     p = irs.social_security.taxability
@@ -279,7 +282,7 @@ class medicaid_person_is_required_to_file(Variable):
                     claimed
                     & in_other_tax_unit
                     & person("is_tax_unit_head", period)
-                    & (person.tax_unit("head_spouse_count", period) == 1)
+                    & (person.tax_unit.sum(person("is_tax_unit_head", period)) == 1)
                     & (person.tax_unit("filing_status", period) != FilingStatus.JOINT)
                     & person.tax_unit("tax_unit_is_filer", period)
                 )
