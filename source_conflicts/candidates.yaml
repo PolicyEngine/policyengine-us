@@ -97,6 +97,82 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10836
   state: open
   note: PolicyEngine pays $900 in every placement from January 2022 through June 2026, as ACL 21-123 directs. From July 2026 it pays $1,429 in group homes and short-term residential therapeutic programs. ACL 26-44 lists that amount for short-term residential therapeutic programs and no amount for group homes. PolicyEngine applies it to group homes as an interpretation of subdivision (d)(2). PolicyEngine has recorded no ruling.
+- id: us-ak:apa-income-eligibility-and-payment-standards
+  program: ak_ssp
+  years:
+    from: 2020
+    type: calendar
+  question: Does Alaska test Adult Public Assistance income eligibility at the income standard under 7 AAC 40.310 or at the lower cash payment standard?
+  sources:
+  - kind: regulation
+    citation: Alaska Administrative Code, 7 AAC 40.310(a) and (c), PDF page 824
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=824
+  - kind: guidance
+    citation: Alaska Division of Public Assistance, Assistance Programs, January 12, 2026, page 4
+    url: https://health.alaska.gov/media/lorb0pgw/dpa-program-descriptions-0126.pdf#page=4
+  - kind: guidance
+    citation: Alaska DPA APA Manual Change 57, December 2019, January 2020 alignment
+      http://dpaweb.hss.state.ak.us/manuals/apa/transmittals/previous_transmittals/memo_mc__57_(12_19).htm
+    url: null
+  - kind: guidance
+    citation: Alaska DPA APA Manual 451-1, Income eligibility
+      http://dpaweb.hss.state.ak.us/manuals/apa/451/451-1_income_eligibility.htm
+    url: null
+  - kind: guidance
+    citation: Alaska Medicaid Manual Addendum 1, Expanded Refused Cash Income Limits
+      http://dpaweb.hss.state.ak.us/manuals/adltc/addenda/addendum_1.htm
+    url: null
+  - kind: regulation
+    citation: 7 AAC 40.370(b) and 40.395(a), minimum payment and assisted living
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=829
+  - kind: guidance
+    citation: Alaska DPA APA Manual 452-5 C–D, assisted living and personal needs
+      http://dpaweb.hss.state.ak.us/manuals/apa/452/452-5_computation_of_benefits.htm
+    url: null
+  readings:
+    statute: The regulation applies a separate, inclusive monthly income eligibility limit and increases that limit by the Social Security cost-of-living adjustment each January. The 2026 limits for independent applicants are $1,845 for an individual and $2,732 for a couple with both spouses eligible.
+    other: DPA aligned need and payment standards in January 2020 for independent living and the household of another, for individuals and couples with one or both eligible. The higher independent endpoints remain relevant to Medicaid. DPA uses separate assisted living standards, while 7 AAC 40.395 specifies $100 for an assisted living recipient of SSI.
+  example: In 2027 an individual in another household with $1,056 countable exceeds DPA's $1,054 cash limit but falls below $1,580 under the regulation. The alternatives pay $0 and the $1 minimum.
+  note: No ruling. Above both limits the applicant fails either test. Between them the model retains the prior eligibility flag and zero payment. Assisted living retains the prior calculation.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_eligible.py
+    prs: []
+  state: unreviewed
+- id: us-ak:apa-ineligible-spouse-income
+  program: ak_ssp
+  question: Does small spousal income count when the applicant's own income is outside SSI standards?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 40.060(a), application for SSI
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.060&secEnd=7.40.060
+  - kind: regulation
+    citation: 7 AAC 40.330(b)(2), available income of an ineligible spouse
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.330&secEnd=7.40.330
+  - kind: regulation
+    citation: 20 CFR 416.1163(d)(1), spousal deeming threshold
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-1163.pdf
+  - kind: manual
+    citation: Alaska DPA APA Manual 460-2 A, financial responsibility
+      http://dpaweb.hss.state.ak.us/manuals/apa/460/460-2_financial_responsibility.htm
+    url: null
+  - kind: manual
+    citation: Alaska DPA APA Manual 460-3, SSI and APA deeming
+      http://dpaweb.hss.state.ak.us/manuals/apa/460/460-3_ssi_and_apa_deeming.htm
+    url: null
+  readings:
+    statute: For applicants outside SSI income standards the regulation incorporates the federal rule. No income is deemed when remaining spousal income does not exceed the difference between the couple and individual rates.
+    other: The manual combines the spouses' available income without stating this exception.
+  example: In January 2026 monthly pensions of $1,320 and $200 give $1,300 countable and a $215 payment under the regulation, compared with $1,500 and $15 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11627
+  state: ruled
+  note: The model follows the Alaska regulation and applies the payment cap in 7 AAC 40.370(f).
 - id: us-ak:ccap-developmental-disability-verification
   program: child-care-assistance
   years:
@@ -2114,6 +2190,38 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-03: follow plan 2.3 and guide 3.3. PE-US applies guide 1.6 only to a subsidized household with
     neither a bill nor heat in rent.'
+- id: us-ca:wdp-spousal-deeming-at-threshold
+  program: medicaid
+  years:
+    from: 2000
+    type: calendar
+    note: The program started on April 1, 2000. The form opened is the May 2007 edition.
+  question: In California's 250% Working Disabled Program, does spousal deeming apply when the spouse's remaining income is exactly the couple rate less the individual rate?
+  sources:
+  - kind: statute
+    citation: California Welfare and Institutions Code section 14007.9(a)(1) and (b)(1), as added by Assembly Bill 155 (Statutes of 1999, Chapter 820)
+    url: https://www.leginfo.ca.gov/pub/99-00/bill/asm/ab_0151-0200/ab_155_bill_19991010_chaptered.html
+  - kind: regulation
+    citation: 20 CFR 416.1163(d)(1)
+    url: https://www.ecfr.gov/current/title-20/section-416.1163#p-416.1163(d)
+  - kind: form
+    citation: DHCS MC 338 (05/07), section III, line 6
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=2
+  - kind: instructions
+    citation: DHCS MC 338 (05/07) Instructions, section III, line 6
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820instr.pdf#page=2
+  readings:
+    statute: The two-person limit applies "if the deeming of spousal income applies to the individual". Under the SSI regulation there is no income to deem when the spouse's remaining income is "not more than" the difference between the two rates.
+    other: The form stops deeming only if the remaining income "is less than" the difference. Its instructions apply deeming if the income "equals or is greater than" it.
+  example: In 2026 the difference is $5,964 a year. A worker with $85,000 of wages whose spouse has a $5,964 pension is over the one-person limit under the regulation, with $41,990 against $39,900. Under the form the couple has $47,834 against the two-person limit of $54,100 and the worker qualifies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13039
+  state: unreviewed
+  note: The two readings differ only at exactly the difference.
 - id: us-ca:premium-subsidy-150-fpl-boundary
   program: california-premium-subsidy
   years:
@@ -2588,6 +2696,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12090
   state: ruled
   note: The statute doesn't say whether base-period wages above the multiple qualify. The code treats the multiple as a floor, as EDD does, matching the "not less than" amounts beside it in subdivision (a); a literal reading would turn a claimant away for earning more.
+- id: us-ca:wdp-income-at-ssi-ssp-level
+  program: medicaid
+  years:
+    from: 2000
+    type: calendar
+    note: The program started on April 1, 2000. The letter is of March 16, 2000. The editions of the forms are May 2007 for MC 338 A and January 2001 for MC 338 B.
+  question: Does a worker whose countable income equals the SSI/SSP payment level pass the SSI/SSP test of California's 250% Working Disabled Program?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(A)(ii)(XIII)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: guidance
+    citation: Department of Health Services All County Welfare Directors Letter 00-16, Procedures, section VI.B.5(ii), page 8 (PDF page 14)
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c00-16.pdf#page=14
+  - kind: form
+    citation: DHCS MC 338 A (05/07), part III, line 10
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820A.pdf#page=1
+  - kind: form
+    citation: DHS MC 338 B (1/01), section III, line 18, in All County Welfare Directors Letter 01-26 (PDF page 9)
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c01-26.pdf#page=9
+  readings:
+    statute: The worker must be a person who but for earnings "would be considered to be receiving supplemental security income". Income equal to the level leaves nothing to pay. Both forms also pass only income that "is less than" the level.
+    other: The letter says that income "must be equal to or less than the SSI/SSP payment level". The same page also tells counties to check whether income "is less than the SSI/SSP payment standard".
+  example: In 2026 a single worker with a pension of $15,047.28 has $14,807.28 after the $240 exclusion, exactly the level for one. The forms refuse the worker and the letter's second sentence accepts the worker.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13039
+  state: unreviewed
+  note: The two readings differ only at exactly the level.
 - id: us-co:abd-spouse-income-ssi-defined-group
   program: medicaid
   years:
@@ -2615,6 +2755,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Counts both spouses' income under the express rule. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-co:ccap-arapahoe-entry-income-ceiling
+  program: child-care-assistance
+  question: Does a household at exactly the Arapahoe County CCAP entry income limit meet the county income test?
+  years:
+    from: 2025
+    type: calendar
+  sources:
+  - kind: regulation
+    citation: 8 CCR 1403-1 section 3.103(VV), December 2025 edition (PDF page 6)
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=6
+  - kind: regulation
+    citation: 8 CCR 1403-1 section 3.103(YY), August 2026 edition (PDF page 10)
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=10
+  - kind: guidance
+    citation: Arapahoe County CCAP Income Guide, effective October 1, 2025
+    url: https://files.arapahoeco.gov/your_county/county_departments/human_services/food_financial_and_medical_benefits/child_care_assistance.php
+  readings:
+    regulation: The entry level is the amount above which a household fails the county income test. Income at that amount passes.
+    other: Arapahoe County's guide says income at intake must be below 225% of the federal poverty guideline.
+  example: A two-person Arapahoe household at the published limit of $3,965.63 in January 2026 passes under the state rule and fails under the county guide.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/co/ccap/entry/co_ccap_fpg_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11444
+  state: ruled
 - id: us-co:ccap-parent-fee-income-share
   program: child-care-assistance
   years:
@@ -3295,6 +3462,33 @@ candidates:
     coverage family''s benchmark (aca_ptc_slcsp.py) less the federal credit. The regulation text is the amended
     version linked from the Division of Insurance''s adoption notice of September 29, 2025, effective November 30, 2025; its Section 2 sets standards
     for "including payments to carriers pursuant to" 10-16-1205(1)(b)(II).'
+- id: us-dc:ccsp-age-termination-during-approved-period
+  program: child-care-subsidy
+  years:
+    from: 2024
+    type: program
+    note: The current DC manual was published October 1, 2024.
+  question: If adding a sibling extends approval past the child's 14th birthday (20th for a child with a disability),
+    does care end at the birthday or at redetermination?
+  sources:
+  - kind: regulation
+    citation: 45 CFR 98.21(a)(1)(ii)(F) and (a)(5)
+    url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.21
+  - kind: manual
+    citation: DC Child Care Subsidy Program Policy Manual, sections 6.1 and 10.1, PDF pages 30 and 37
+    url: https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=30
+  readings:
+    regulation: A change in age does not end care between determinations, including in an extended eligibility period.
+    manual: Care ends immediately at age 14, or 20 for a child with a disability.
+  example: A child turns 14 before the family's extended redetermination. The model ends age eligibility at 14 under the
+    DC manual. Reading the federal rule to cover the extended period keeps the child eligible until redetermination.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/ccsp/eligibility/dc_ccsp_child_age_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11415
+  state: open
 - id: us-co:ptc-rebate-income-limit-boundary
   program: property-tax-relief
   years:
@@ -3913,6 +4107,50 @@ candidates:
     no DC source settles years before 2023 and that setting it to false applies the DC-law reading. The October
     2026 ruling chose the childless schedule; verify ARPA's effect before identifying a statutory departure and
     establish any pre-2021 conflict separately.
+- id: us-dc:eitc-with-children-2025-rate
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does the TY2025 DC EITC for filers with qualifying children match 100% of the federal credit under the
+    emergency and temporary acts in force through the filing season, or 85% under the permanent (B-2) as codified
+    after the temporary law expired?
+  sources:
+  - kind: statute
+    citation: D.C. Code §47-1806.04(f)(1)(B-2), permanent text, 85% for taxable years beginning after December 31,
+      2024
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1806.04#(f)(1)
+  - kind: statute
+    citation: D.C. Act 26-214 §2(i) (emergency, December 3, 2025 to March 3, 2026)
+    url: https://code.dccouncil.gov/us/dc/council/acts/26-214
+  - kind: statute
+    citation: D.C. Law 26-89 §2(i) (temporary, February 12 to September 25, 2026)
+    url: https://code.dccouncil.gov/us/dc/council/laws/26-89
+  - kind: guidance
+    citation: D.C. Attorney General opinion on decoupling, retroactivity and validity, February 24, 2026
+    url: https://oag.dc.gov/sites/default/files/2026-02/AG-Opinion-Decoupling-Retroactivity-and-Validity-.pdf
+  - kind: guidance
+    citation: OTR EITC FAQs, percent of federal EIC by tax year
+    url: https://otr.cfo.dc.gov/page/eitc-faqs
+  - kind: instructions
+    citation: 2025 D-40 booklet, line 27d, PDF p.43
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=43
+  readings:
+    statute: The emergency act applied as of January 1, 2025, and held at the close of 2025, and the temporary law
+      held through the filing season, so TY2025 is 100%.
+    other: The permanent text, once the temporary law expired, gives 85% for every year after 2024.
+  example: Head of household, $10,000 wages, one child, TY2025, federal EITC $3,400. `dc_eitc` is $3,400 at 100%
+    and $2,890 at 85%.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/dc/tax/income/credits/eitc/with_children/match.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10638
+  state: ruled
+  note: Historical question resolved by D.C. Law 26-189 §§ 7112(i) and 7113. The permanent text now
+    gives 100% for 2025, matching OTR's FAQ and the 2025 D-40 booklet. See PR 12059.
 - id: us-dc:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -10131,6 +10369,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11894
   state: ruled
   note: 'Ruled 2026-12-09: 19. PE-US follows the statute: the age limit is 19.'
+- id: us-wi:works-work-authorized-residents
+  program: wisconsin-works
+  years:
+    from: 2023
+    type: calendar
+  question: Does a lawfully residing applicant authorized to work qualify when the desk guide omits that status?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 49.145(2)(c)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/145
+  - kind: regulation
+    citation: Wis. Admin. Code DCF 101.09(2)(c)14
+    url: https://docs.legis.wisconsin.gov/code/admin_code/dcf/101_199/101/09/2/c
+  - kind: guidance
+    citation: Wisconsin DCF, Noncitizen Eligibility Documentation, June 2023
+    url: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/Noncitizen_Eligibility_Documentation.pdf
+  readings:
+    statute: Section 49.145(2)(c) delegates the definition to the department by rule. Item 14 includes “An alien who is lawfully residing in the United States and authorized to work by the immigration and naturalization service.”
+    other: The June 2023 guide says “if their immigration status is one of those listed below” and omits both item 14 and Temporary Protected Status.
+  example: In February 2026 a jobless parent with Temporary Protected Status and a five-year-old citizen child receives $653 under the rule and $0 under the guide.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/dcf/works/wi_works_immigration_status_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11568
+  state: unreviewed
 - id: us-wv:medicaid-medically-needy-child-age
   program: medicaid
   years:
@@ -12502,7 +12767,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction.py
+    - policyengine_us/variables/gov/states/me/tax/income/adjusted_gross_income/me_529_plan_subtraction_agi_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13113
   state: unreviewed
@@ -13492,6 +13757,58 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11427
   state: ruled
+- id: us-mn:msa-shared-standard-increase
+  program: msa
+  years:
+    from: 2012
+    type: calendar
+  question: When SSI rises, do the Minnesota Supplemental Aid standards for people living with others rise by the whole
+    increase in whole dollars, or by two thirds of it in dollars and cents?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.44 subd. 1
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards (01/2026)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2025 (01/2025)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-072688.pdf#page=636
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2024 (04/2024)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-066306.pdf#page=17
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Family Assistance (January 2022), MSA standards for 2021
+    url: https://www.house.mn.gov/hrd/pubs/famasst.pdf#page=43
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Supplemental Aid (October 2024), MSA standards for 2024
+    url: https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=6
+  readings:
+    statute: The state standards "must increase by an amount equal to the dollar value, rounded up to the nearest dollar,
+      of any cost of living increases in the Supplemental Security Income program." Subdivision 1 names no smaller
+      increase for people living with others and rounds the increase to whole dollars.
+    other: From 2021 to 2026 the published shared standards rose by two thirds of the SSI increase, without rounding. The
+      couple standard rose from $858 to $1,058, by $200, while the SSI couple rate rose by $300. The individual standard
+      rose from $622 to $755.33 while the individual rate rose by $200. DHS lists $721.33 and $1,007.34 for 2024,
+      $737.33 and $1,030.67 for 2025, and $755.33 and $1,058 for 2026. The couple standard rose by $23.33 and then by
+      $27.33 while the SSI couple rate rose by $35 and then by $41, so DHS does not round the increase up to a whole
+      dollar. House Research's list for 2024 drops the cents, $721 and $1,007.
+  example: In January 2027 the SSI couple rate rises by $53. The standard for a couple living with others goes from $1,058
+    to $1,093.33 with two thirds of it, to $1,094 with two thirds rounded up, and to $1,111 with the whole increase. The
+    individual rate rises by $35. The standard for one person living with others goes from $755.33 to $778.67, to $779.33
+    or to $790.33 in the same three ways.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mn/dhs/msa/assistance_standard/amount.yaml
+    prs: []
+  state: unreviewed
+  note: The model uses the published 2011, 2019, 2024 and 2026 standards, and for 2024 House Research's whole dollars.
+    Its other shared standards, for 2012 to 2018, 2020 to 2023, 2025 and 2027, follow the same two thirds, and the 2027
+    ones are an estimate until the state's list is out. DHS's list for 2025 agrees with the model's amounts. House
+    Research's lists for 2012, 2015, 2018 and 2021 agree with them in whole dollars. A person in another
+    person's household gets two thirds of the full SSI rate, so two thirds is also the dollar increase in that person's
+    SSI. No source read gives that as the reason.
 - id: us-mn:paid-leave-small-employer-average-wage
   program: paid-family-medical-leave
   years:
@@ -14409,6 +14726,45 @@ candidates:
     tax_exempt_retirement_distributions (tax-exempt IRA, 401(k), SEP and 403(b) distributions) in full too. Under the
     instructions' reading the contribution basis of a Roth distribution, or the nondeductible basis of a traditional
     IRA distribution, would be left out. No input separates basis from earnings.
+- id: us-mo:sab-historical-maximum
+  program: supplemental-aid-to-the-blind
+  years:
+    from: 2011
+    to: 2017
+    type: calendar
+  question: Which published figures set the Missouri SAB maximum in January 2011, state fiscal year 2016, and July 2017?
+  sources:
+  - kind: guidance
+    citation: SSA State Assistance Programs for SSI Recipients, January 2011, Missouri, Table 1 note b
+    url: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html
+  - kind: instructions
+    citation: Missouri DSS IM-44 (2010), Supplemental Aid to the Blind and Blind Pension Adjustments
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_10/im44_10.html
+  - kind: instructions
+    citation: Missouri DSS IM-61 (2015), Discussion
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_15/im061_15.html
+  - kind: instructions
+    citation: Missouri DSS IM-37 (2016), Discussion
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_16/im037_16.html
+  - kind: instructions
+    citation: Missouri DSS IM-68 (2017), Discussion
+    url: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_17/im068_17.html
+  - kind: guidance
+    citation: Missouri DSS FY 2018 Family Support Division Governor's Recommendations, PDF page 213
+    url: https://oa.mo.gov/sites/default/files/FY_2018_DSS_Family_Support_Division_Budget_Gov_Rec.pdf#page=213
+  readings:
+    other: SSA Table 1 reports a combined $510 maximum in January 2011. IM-37 names $711 as the prior rate.
+      The FY 2018 rate increase request describes $610 as the requested SAB maximum.
+    dss: Missouri DSS case instructions use $686 from July 2010, $718 for state fiscal year 2016, and $738 from July 2017.
+  example: For a July 2017 blind RCF I resident with no income and a $1,000 base charge, the $738 SAB maximum exceeds
+    the $156 SNC grant. Adding the $50 personal needs allowance gives $788.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mo/dss/ssp/sab/maximum_payment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11538
+  state: unreviewed
 - id: us-mo:property-tax-credit-rounding
   program: property-tax-credit
   years:
@@ -15306,6 +15662,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the regulation. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-mt:active-duty-pay-entry-from-montana
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does regular active-duty pay qualify when a Montana resident entered active duty from another state?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(3)(c)(i)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2024 Montana Form 2 instructions, PDF pages 10 and 25, Schedule I line 14
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=10
+  - kind: instructions
+    citation: 2025 Montana Form 2 instructions, PDF pages 8 and 24, Schedule I line 12
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=8
+  readings:
+    statute: Regular armed forces salary qualifies for Montana residents who entered active duty from Montana.
+    other: The resident servicemember guidance exempts active-duty basic, special, and incentive pay without an entry location condition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/mt_qualifying_military_pay_share.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11348
+  state: ruled
 - id: us-mt:age-65-subtraction-2026-indexed-amount
   program: income-tax
   years:
@@ -17292,6 +17674,30 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify whether the still-listed ruling applies during these years despite its obsolete tax base.
+- id: us-ne:child-care-subsidy-redetermination-equality
+  program: child-care-subsidy
+  years:
+    from: 2026
+    type: calendar
+  question: Does Nebraska renew transitional child care assistance at exactly 200 percent of the federal poverty level?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 68-1206(2)(b)(i)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1206
+  - kind: guidance
+    citation: Nebraska DHHS Title 392 Child Care Subsidy guidance, Redetermination (PDF page 6)
+    url: https://dhhs.ne.gov/Guidance%20Docs/Title%20392%20-%20Child%20Care%20Subsidy.pdf#page=6
+  readings:
+    statute: Income must be below 200 percent of the federal poverty level at redetermination.
+    other: DHHS reauthorizes assistance if income does not exceed 200 percent of the federal poverty level.
+  example: In October 2026 a family of four with countable monthly income of $5,500 fails under the statute and qualifies under the guidance if it meets the other requirements.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/dhhs/child_care_subsidy/eligibility/ne_child_care_subsidy_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11574
+  state: ruled
 - id: us-ne:snap-bbce-net-income-test
   program: snap
   years:
@@ -19137,13 +19543,13 @@ candidates:
     statute: No statute supplied; the regulation's relatives presumption counts the SSI child's size and vulnerability.
     other: The manual excludes Code C SSI children from household membership.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_household_size.py
     - policyengine_us/variables/gov/states/ny/otda/heap/eligibility/ny_heap_is_excluded_person.py
     prs: []
-  state: unreviewed
-  note: PE-US follows the manual; resolve the regulation-manual hierarchy without assuming a statute ruling.
+  state: ruled
+  note: PE-US follows 18 NYCRR 393.4(b) over the manual because the regulation counts relatives and lists no SSI exception.
 - id: us-ny:heap-income-limits-for-large-households
   program: liheap
   years:
@@ -20064,6 +20470,31 @@ candidates:
   note: 'PE-US follows the application: from July 2026 the poverty-guideline limit applies through size 7, and the
     comment records the plan''s size 9 (eligibility/maximum_fpg_household_size.yaml, oh_liheap_income_limit.py).
     Verify the final plan text and the size-8 limit under each source.'
+- id: us-oh:pfcc-annual-profit-monthly-cents
+  program: publicly-funded-child-care
+  years:
+    from: 2026
+    type: calendar
+  question: Does Ohio drop cents after allocating annual self-employment and farm profit to months?
+  sources:
+  - kind: regulation
+    citation: Ohio Administrative Code 5180:6-1-03(M)(2)(b), page 10
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf#page=10
+  - kind: regulation
+    citation: Ohio Administrative Code 5180:6-1-03(J)(2), page 7
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf#page=7
+  readings:
+    allocation: An annual estimate allocated equally under (M)(2)(b) counts as an exact twelfth because it is not received monthly.
+    monthly: Applying (J)(2) to the resulting monthly amount drops all cents after allocation.
+  example: In October 2026 a family of four with two toddlers and $33,006 annual profit counts $2,750.50 and pays $202 under the first reading. Dropping cents gives $2,750 and a zero copayment.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/oh/dcy/ccap/eligibility/oh_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11596
+  state: unreviewed
+  note: The model keeps the exact twelfth pending review.
 - id: us-oh:heap-general-assistance-income
   program: liheap
   years:
@@ -24803,6 +25234,44 @@ candidates:
   state: unreviewed
   note: The model keeps the SSI student exclusion for non-SSI applicants (NOTE in va_ag_countable_income.py). No
     test covers it.
+- id: us-va:ccsp-medicaid-wic-initial-limit
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: At initial application, must a Virginia CCSP family receiving Medicaid or WIC with no child
+    age five or younger before kindergarten also meet a 250% federal poverty guideline limit?
+  sources:
+  - kind: statute
+    citation: Code of Virginia section 22.1-289.08:2
+    url: https://law.lis.virginia.gov/vacode/title22.1/chapter14.1/section22.1-289.08:2/
+  - kind: regulation
+    citation: 8VAC20-790-40(F)(1) and (3)
+    url: https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/
+  - kind: manual
+    citation: Proposed VDOE Child Care Subsidy Program guidance, Verifications for Recipients of Medicaid and WIC, PDF pages 72 and 74
+    url: https://townhall.virginia.gov/L/GetFile.cfm?File=C%3A%5CTownHall%5Cdocroot%5CGuidanceDocs_Proposed%5C201%5CGDoc_DOE_8298_20250805.pdf#page=72
+  - kind: guidance
+    citation: HHS 2026 poverty guidelines for the 48 contiguous states and the District of Columbia
+    url: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines
+  readings:
+    statute: Medicaid or WIC satisfies the state income test. The regulation also sets a maximum of 85% of state median income.
+    other: The proposed manual applies 250% of the federal poverty guideline at intake except for families
+      with a child age five or younger before kindergarten. It applies 85% of state median income to those
+      families and at redetermination.
+  example: In October 2026 a parent and a six-year-old receiving Medicaid have $82,952.248 in annual income.
+    This equals $143,516 x 68% x 85%, so they pass under the statute and regulation. They exceed the proposed
+    $21,640 x 250% = $54,100 limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/ccsp/eligibility/va_ccsp_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11572
+  state: ruled
+  note: The statute grants categorical income eligibility. The proposed manual cannot add a separate state
+    income test. Both readings retain the 85% ceiling. The example uses the model's October HHS table.
 - id: us-va:claim-of-right-credit-gap-fill
   program: income-tax
   years:
@@ -25520,9 +25989,10 @@ candidates:
     charges such a family the full state rate collects the whole share. No department example states what the family
     owes when the state's payment exceeds tuition, and the test of that case follows section IV A. The August memo
     replaces the January 2026 guidance. Page 2 also directs programs to apply the family share and payment to tuition
-    for all enrolled children at the same program when the family includes a preschooler enrolled in UPK. When a
-    household enters each child's charge, the model takes each payment off that child's own bill, since no input says
-    which children share a program. When it enters one bill for the unit, the model takes the payments off that bill
+    for all enrolled children at the same program when the family includes a preschooler enrolled in UPK. From 2026,
+    when a household itemizes charges after UPK payments, the model combines bills and payments for children marked
+    vt_ccfap_shares_upk_program in the same SPM unit. Other children keep separate balances. When the household
+    enters one bill for the unit, the model takes the payments off that bill
     together, apart from a payment for a child in reported free care.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
@@ -26145,6 +26615,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11610
   state: ruled
   note: PolicyEngine applies the statutory limits and combines the two lower preschool income bands when estimating application eligibility as space is available.
+- id: us-wa:wccc-copay-at-exactly-25-percent
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Effective October 1, 2026.
+  question: Is a family at exactly 25 percent of state median income charged a copay?
+  sources:
+  - kind: statute
+    citation: RCW 43.216.804(3)
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.804
+  - kind: instructions
+    citation: DCYF Copay Calculation Table, October 1, 2026, page 1, family size 12
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/copay_calculation_table.pdf#page=1
+  readings:
+    statute: The first paid band starts at or above 25 percent.
+    other: The table includes $4,588 in the zero copay column for a family of twelve.
+  example: For twelve people, $146,816 times 1.50 divided by 12 gives $18,352 monthly. At $4,588 the share is exactly 25 percent and the statutory copay is $104.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/copay/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11622
+  state: unreviewed
+  note: The scale includes the threshold in the band it starts.
 - id: us-wa:eceap-2024-basic-food-start
   program: eceap
   years:
@@ -27977,6 +28473,95 @@ candidates:
     disregard and child support paid, and the copay schedules'' comment records the chart''s "Monthly Gross Income"
     header (wy_ccap_income_eligible.py, wy_ccap_countable_income.py, wy_ccap_copay.py, copay/full_day.yaml, copay/part_day.yaml).
     Establish whether the chart header denotes a different calculation.'
+- id: us-wy:power-unmarried-earners-disregard
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wyoming POWER allow one $600 disregard per unmarried assistance unit or one per eligible worker?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-103(e)(iv), PDF p. 10
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(v)(A), (vii)(B)(II), PDF pp. 46, 49
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §906.B.1
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §1101.A.2, E.3 and F.3
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-1100-extended-menu/
+  readings:
+    other: Read the statute's $600 as one disregard against the unmarried unit's total earnings.
+    statute: Read the statute's $600 as a separate disregard against each eligible worker's own earnings.
+  example: Two unmarried parents in one unit earn $1,000 and $500 per month. The unit-level reading leaves $900
+    in countable earnings. The per-worker reading leaves $400.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_earned_income_disregard.py
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_countable_earned_income.py
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_individual_disregard_eligible.py
+    prs: []
+  state: unreviewed
+  note: The statute specifies an amount per recipient and §906.B.1 specifies each eligible worker.
+    The single budget subtraction in §1101.E–F can deduct the sum allowed across workers.
+- id: us-wy:power-married-couple-child-in-common
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Do married applicants or recipients need a child in common for Wyoming POWER's couple earnings disregard?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-103(e)(iv), PDF p. 10
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(v)(B), PDF p. 46
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §906.B.2
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  readings:
+    statute: Allow the couple disregard to any married couple in one assistance unit.
+    other: Allow the couple disregard when both spouses and a common child are in the assistance unit.
+  example: A blended family without a common child has one worker who earns $1,600. The broader reading leaves
+    $400 in countable earnings. The child-in-common reading leaves $1,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_has_qualifying_married_couple.py
+    prs: []
+  state: unreviewed
+  note: Section 906.B.2 adds a common-child condition that W.S. 42-2-103(e)(iv) does not impose.
+- id: us-wy:power-student-earnings-school-type
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Does the Wyoming POWER student earnings exclusion extend to students enrolled full time only in college?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-202(d)(iii), PDF p. 25
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=25
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(vii)(B)(I), PDF p. 49
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §901, Wages, dependent child
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  readings:
+    statute: Exclude the earnings of any otherwise qualifying full-time student.
+    other: Exclude the earnings of otherwise qualifying full-time high school students.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_student_earnings_exempt.py
+    prs: []
+  state: unreviewed
+  note: The statute refers to a dependent student without specifying the school level. The rule's payment test
+    and the manual specify high school.
 - id: us-wy:lieap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -28357,10 +28942,12 @@ candidates:
   pe_us:
     follows: conflicting-source
     code:
+    - policyengine_us/tests/policy/baseline/household/expense/retirement/elective_deferral_limit.yaml
     - policyengine_us/variables/household/expense/retirement/elective_deferral_limit.py
     - policyengine_us/variables/household/expense/retirement/self_employed_pension_contribution_limit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10121
+    - https://github.com/PolicyEngine/policyengine-us/pull/11305
   state: unreviewed
   note: elective_deferral_limit adds k401_catch_up_limit to the section 402(g)(1)(B) amount in every year, and the
     self-employed plan limit adds the same catch-up room to its maximum. The regulation binds unless it flatly
@@ -31193,6 +31780,75 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11130
   state: open
   note: PolicyEngine follows the regulation. Before pull request 11130 the model passed every undocumented Massachusetts resident at every age. No source read for this candidate names a federal law that requires the coverage, or says whether Massachusetts claims federal match for it. A regulation that flatly contradicts its statute goes to the project lead (CONTRIBUTING.md, "Source conflicts").
+- id: us-ut:ccap-participation-tier-starts
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: What weekly hours start each Utah Child Care Assistance participation tier from October 2026?
+  sources:
+  - kind: manual
+    citation: Utah DWS Eligibility Policy Manual section 620-1, needs test
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+  - kind: guidance
+    citation: Utah DWS Table 5, October 2026, weekly and monthly participation ranges
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+  - kind: guidance
+    citation: Utah DWS Table 13, October 2026, weekly and monthly participation ranges
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_13_-_Special_Needs_CC_Monthly_Tiered_Participation_Maximum.htm
+  readings:
+    manual-weekly: Section 620-1 starts the higher weekly tiers at 15, 23, and 32 hours for all providers.
+    converted-monthly: Using the section 620-1 multiplier of 4.3 and Table 5 monthly starts, 15 and 23 weekly hours are 64.5 and 98.9 monthly hours, below 64.7 and 99.4. At 32 weekly hours, 137.6 is also below the 138.4 monthly start. Table 13's licensed-center monthly ranges overlap at 98.4 to 99.3 hours.
+    table-weekly: Table 5 starts tier 2 at 15.1 for FFN and commercial preschool and at 15 otherwise. Tier 3 starts at 23 for licensed centers and 23.1 otherwise. Tier 4 starts at 32. Table 13 starts the higher weekly tiers at 15, 23, and 32.
+  example: In October 2026 a two-year-old in home-based care at exactly 15 weekly hours has a $254 cap.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/participation_hours.yaml
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/rates/ut_ccap_market_rate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11498
+  state: unreviewed
+  note: Table 5 leaves exactly 15 and 23 weekly hours unassigned in some rows. Section 620-1 fills those gaps and Table 13 agrees. The model starts the tiers at 15, 23 and 32 hours for every provider.
+- id: us-ut:ccap-participation-unit-cost
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+  question: Does the participation limit use exact approved hours at the regulatory unit cost or the agency's published tier schedule?
+  sources:
+  - kind: regulation
+    citation: Utah Administrative Code R986-700-713(3), filing 57546, PDF page 67
+    url: https://rules.utah.gov/wp-content/uploads/b20251101.pdf#page=67
+  - kind: regulation
+    citation: 45 CFR 98.45(m)(3)(i)
+    url: https://www.ecfr.gov/current/title-45/section-98.45
+  - kind: guidance
+    citation: Utah CCDF State Plan FFY 2025-2027, sections 4.3.3 and 4.4.2, PDF pages 62 and 64
+    url: https://jobs.utah.gov/occ/ccdfplan.pdf#page=62
+  - kind: manual
+    citation: Utah DWS Eligibility Policy Manual section 620-1, Participation Maximum
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+  - kind: guidance
+    citation: Utah DWS Tables 5 and 13, monthly participation maximums
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+  - kind: guidance
+    citation: Utah DWS Table 7, October 2026, computer hourly rate
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables%2c_Appendicies%2c_and_Charts/Tables%2c_Appendicies%2c_and_Charts/Table_7_-_Child_Care_Computer_Hourly_Rate_per_Participation_Unit.htm
+  readings:
+    regulation: Multiply the actual approved monthly hours by the maximum monthly local market rate divided by 137.6.
+    published-tiers: Section 620-1 instructs the eligibility system to select the tier for the approved hours and multiply a fixed participation unit by an hourly rate. Tables 5 and 13 publish the monthly results. Table 7's October 2026 hourly amount also differs from the regulatory divisor.
+  example: At 20 approved weekly hours the October 2026 standard licensed-center cap for a three-year-old is $516 in Table 5. The regulation's formula gives 20 times 4.3 times $900 divided by 137.6, or $562.50 before dropping cents. Its hourly rate rounded to cents is $6.54 versus $5.19 in Table 7.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/rates/ut_ccap_market_rate.py
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/participation_maximum.yaml
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/rates/special_needs_maximum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11498
+  state: unreviewed
+  note: The federal rule requires part-time and full-time rates instead of hourly payments unless the state demonstrates an exception. Utah's State Plan identifies the third limit as the part-time or full-time tier. The model uses the published tier amounts subject to the market and provider limits.
 - id: us-mn:mfip-dependent-care-deduction-order
   program: mfip
   years:
@@ -31785,6 +32441,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. Rounding shelter expenses down drops the allowance below the federal statutory minimum MMMNA.
+- id: us-oh:pfcc-october-2026-copayment-band-maxima
+  program: publicly-funded-child-care
+  years:
+    from: 2026
+    type: calendar
+  question: Which copayment applies at the nine October 2026 desk-aid endpoints one dollar above the calculated band maximum?
+  sources:
+  - kind: regulation
+    citation: Ohio Administrative Code 5180:6-1-05(B)(3)-(5), pages 1-2
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-05_20260801.pdf
+  - kind: guidance
+    citation: Ohio DCY Procedure Letter 45, pages 4-5
+    url: https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners%20and%20Providers/Rules%20and%20Resources/2026/PL_45.pdf
+  readings:
+    regulation: Multiplying the annual guideline by the band percentage, dividing by twelve and rounding up gives $4,587 and $7,711 at 110% and $9,174 and $15,422 at 220% for sizes 7 and 13. At 270% the maxima for sizes 2, 6, 13, 14 and 15 are $4,869, $9,981, $18,927, $20,205 and $21,483.
+    guidance: The corresponding printed maxima are $4,588 and $7,712 at 110%, $9,175 and $15,423 at 220%, and $4,870, $9,982, $18,928, $20,206 and $21,484 at 270%.
+  example: At $4,588 for seven people the model uses the 115% band ($369 monthly) and the desk aid uses 110% ($337 monthly).
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/oh/dcy/ccap/oh_ccap_copay.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11596
+  state: unreviewed
 - id: us-oh:medicaid-ltss-csra-snapshot-date
   program: medicaid-ltss
   years:
@@ -32056,6 +32736,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11745
   state: ruled
   note: Statute-first rule applies. Indiana's binding regulation (405 IAC 2-1.1-5(a)) incorporates 42 U.S.C. section 1382a and 20 C.F.R. Part 416 Subpart K, so net self-employment losses offset wages rather than being floored at $0 under PM 3400 page 14. See us-in:medicaid-ltss-positive-self-employment-nese-floor and us-ga:medicaid-ltss-positive-self-employment-nese-floor for the separate positive-SE 0.9235 NESE $400-threshold conflict.
+- id: us-in:rcap-resource-maximum
+  program: ssi-state-supplement
+  years: {from: 2014, to: 2026, type: program, note: Beginning June 2014}
+  question: Does the Medicaid resource maximum itself qualify at RCAP admission?
+  sources:
+  - kind: statute
+    citation: IC 12-10-6-2.1(d)
+    url: https://openindianalaw.org/code/12-10-6-2.1
+  - kind: regulation
+    citation: 405 IAC 2-3-14(c)
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14
+  - kind: manual
+    citation: FSSA RCAP Provider Guide FAQ 5(b)
+    url: https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=11
+  readings:
+    statute: Savings may reach the Medicaid allowance. The regulation disqualifies a balance that exceeds it.
+    other: The guide requires less than the limit at admission.
+  example: An individual with exactly $2,000 qualifies under the Medicaid maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ssp/in_ssp_rcap_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11636
+  state: unreviewed
 - id: us-in:medicaid-ltss-positive-self-employment-nese-floor
   program: medicaid-ltss
   years:
@@ -39044,6 +39749,85 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11419
   state: ruled
+- id: us-mt:tanf-relative-with-option-to-join
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Does a relative who may join a child's Montana TANF case count when a parent is at home, or when the relative chooses to stay out?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.103(22)(b), definition of the filing unit
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.103
+  - kind: regulation
+    citation: ARM 37.78.402(2), income that counts
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.402
+  - kind: manual
+    citation: Montana TANF 201-1, effective July 1, 2021, pages 1 and 3
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF201107012021.pdf#page=3
+  readings:
+    regulation: The filing unit holds everybody with the option of being included, "such as grandparents of the child, whether or not they choose to be included". All available income of its members counts unless another provision excludes it.
+    manual: The required members are the parents, a parent's spouse and minor siblings. For a caretaker relative who isn't the parent and stays out, the financial and non-financial requirements "do not apply".
+  example: A grandmother with $700 a month raises two grandchildren whose parents live elsewhere. If she stays out, the children get $575 by the manual. By the rule her $700 counts and exceeds the limit, so they get $0. A grandmother without income lives with her daughter on SSI and the daughter's child, who has $400. By the rule she can join, and the grant is $575 less $400, or $175. By the manual the case is the child alone, and $400 exceeds the limit of $365.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/assistance_unit/_mt_tanf_case.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13258
+  state: open
+  note: The model follows the manual where parent ids place a relative beside a paid parent, and for a married couple of relatives. In the two families of the example, a home with enough paid hours keeps the grant that counts everybody in it. mt_tanf.yaml has both families of the example, the first with a grown son.
+- id: us-mt:tanf-pregnant-woman-with-ineligible-child
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Can a pregnant woman get Montana TANF on her own if a child who isn't eligible lives with her?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.206(2)(e)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.206
+  - kind: manual
+    citation: Montana TANF 201-1, effective July 1, 2021, page 4
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF201107012021.pdf#page=4
+  readings:
+    regulation: The grant is for pregnant women "who have no other eligible children living with them".
+    manual: It is for a pregnant woman "with no other natural/adoptive/step-children living with her".
+  example: A woman without income is in month six. Her only child has no qualified immigration status. By the rule she gets $425 a month. By the manual she has no case of her own.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_demographic_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13258
+  state: unreviewed
+  note: The model follows the rule, which ranks above the manual. mt_tanf.yaml has this example.
+- id: us-mt:tanf-care-costs-of-a-child-outside-the-case
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Do care costs come off the earnings for a child who lives in the home but is left out of the Montana TANF case for a reason other than SSI?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.406(2)(c)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.406
+  - kind: manual
+    citation: Montana TANF 602-1, effective January 1, 2018, page 2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/tanf602-1jan012018.pdf#page=2
+  readings:
+    regulation: The costs count for a member of the case, or for somebody who would be a member except for receiving SSI.
+    manual: They count for somebody who receives TANF cash benefits "or would be except they are excluded pursuant to federal regulations".
+  example: A mother earns $1,125 and pays $400 for the care of her child and a foster child. With both costs her countable income is $293.75 and the grant $281.25. With $200 it is $493.75, which exceeds the limit of $493.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income/deductions/mt_tanf_dependent_care_deduction.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/assistance_unit/_mt_tanf_case.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13258
+  state: unreviewed
+  note: The deduction covers every child in the home. A family with too few paid hours gets no grant if the grant is more than twice the one with the smaller deduction. mt_tanf.yaml has this example.
 - id: us-mt:ui-requalifying-new-job
   program: unemployment-insurance
   years:
@@ -39696,10 +40480,45 @@ candidates:
     code:
     - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_gross_income_test.py
     - policyengine_us/variables/gov/usda/snap/eligibility/meets_snap_net_income_test.py
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_below_limit_states.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: ruled
-  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. The model lets income exactly at that limit pass too, so that one test applies in every state.
+  note: Follows the federal statute in every state. The code already compared this way. It was found while checking the states' rounding rules. The statute doesn't cover Oregon's 200 percent limit, which is the state's own. There income has to be below the limit, as the state's rule says. Whether income that rounds up to the limit is below it is us-or:snap-bbce-limit-rounded-income.
+- id: us-or:snap-bbce-limit-rounded-income
+  program: snap
+  years:
+    from: 2014
+    type: calendar
+  question: Oregon's broad-based categorical eligibility for SNAP needs countable income below 200 percent of the poverty guideline. Is a household below it if its actual income is up to 50 cents a month under the limit and rounds to it, or if its actual income is at the limit and its several incomes, each rounded, add up to less?
+  sources:
+  - kind: regulation
+    citation: Oregon OAR 461-135-0505(2)(a)(C)(ii), effective April 8, 2025 (PDF page 3)
+    url: https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf#page=3
+  - kind: regulation
+    citation: Oregon OAR 461-155-0180(6), version effective November 12, 2026
+    url: https://ch461rules.odhs.oregon.gov/rules/461-155-0180.pdf
+  - kind: regulation
+    citation: Oregon OAR 461-160-0060(3)(a), effective July 1, 2023
+    url: https://ch461rules.odhs.oregon.gov/rules/461-160-0060.pdf#page=1
+  - kind: manual
+    citation: Oregon Programs Eligibility Notebook, July 2026, SNAP benefit calculation (PDF pages 271 and 274)
+    url: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=271
+  readings:
+    actual: The categorical eligibility rule needs countable income that "is less than 200 percent of the federal poverty level" and doesn't mention rounding. The rounding rule is titled "Use of Rounding in Calculating Benefit Amount", and the notebook says "The 200 percent categorical eligibility income test is not part of this calculation." Several incomes that add up to the limit are then not below it.
+    rounded: The rounding rule applies "when income and deductions are calculated". The notebook's budget calls its first line, the income that the system rounds, "The amount used to compare to BBCE." Income that rounds to the limit is then not below it. The notebook says "add all pay from the same income source before rounding", so each source rounds by itself, and several incomes that add up to the limit can round to less.
+  example: A family of four with $65,995.20 of wages in 2026 has $5,499.60 a month from March. That is below the $5,500 limit, and rounds to $5,500. A person of 63 with $1,300.49 of wages, $1,000.49 of Social Security and $359.02 of pension a month has $2,660, the limit for one person from March 2026. Rounded one by one, the three are $1,300, $1,000 and $359, or $2,659.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_below_limit_states.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_limit_to_nearest_dollar_states.yaml
+    - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
+    - policyengine_us/variables/gov/usda/snap/income/gross/snap_gross_income_helpers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12825
+  state: open
+  note: The model compares the lower of rounded and actual income with the limit, so this family passes, and so does the person of 63, who gets $24 a month with rent of $1,200 and $0 if actual income counts. One income at the limit, or one that only rounds down to it, fails under both readings, and so do two. With three incomes, a household can be up to about 47 cents a month over the limit and pass, and with each further income about 49 cents more. OAR 461-155-0180 prints the limit in whole dollars. Where it rounds the exact percentage up, as for three people in 2026 ($4,553.33, printed as $4,554), actual income of $4,553.50 to $4,553.99 is below the printed limit and rounds to it. The model still denies that household, as it did before. Above eight people the rule adds a rounded amount for each more, so its limit is above the exact percentage, and the model lets income up to the exact percentage pass. For eleven people in 2026 the rule's limit is $12,128 and the exact percentage is $12,126.67. The model still denies income of $12,127, which is below the rule's limit under both readings. A household with an ineligible member is compared with the printed limit alone, so it passes with either income.
 - id: us-oh:snap-deduction-rounding
   program: snap
   years:
@@ -40081,6 +40900,84 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
   note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+- id: us-wa:wccc-ffn-hourly-rate
+  program: wccc
+  years:
+    from: 2025
+    type: calendar
+  question: Which hourly rate applies per child for in-home or relative care from July 1, 2025?
+  sources:
+  - kind: statute
+    citation: Washington ESSB 5167, section 236(4)(b)(ii)(A), printed page 296
+    url: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5167-S.SL.pdf#page=297
+  - kind: regulation
+    citation: WAC 110-15-0240(1)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0240
+  - kind: guidance
+    citation: DCYF family, friend and neighbor rates effective July 1, 2025, page 1
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/FFN-Rate-July-2025.pdf#page=1
+  readings:
+    statute: The enacted budget funds an additional $0.50 per child-hour from July 1, 2025. DCYF publishes $4.50 per hour.
+    other: The regulation lists a maximum of $4.00 per child-hour beginning July 1, 2024.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wa/dcyf/wccc/rates/in_home_relative.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11623
+  state: unreviewed
+- id: us-wa:wccc-family-home-preschool-age
+  program: wccc
+  years:
+    from: 2025
+    type: calendar
+  question: Which family-home rate covers a six-year-old outside school?
+  sources:
+  - kind: regulation
+    citation: WAC 110-15-0003, preschool age
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0003
+  - kind: regulation
+    citation: WAC 110-15-0205(2)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0205
+  - kind: guidance
+    citation: DCYF licensed family-home rates effective July 1, 2025, page 1
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/LFH-Base-Rates-July-2025.pdf#page=1
+  readings:
+    regulation: Preschool extends through age six outside kindergarten or elementary school.
+    other: The DCYF preschool heading ends at five and its school-age heading requires attendance, leaving an unenrolled six-year-old unclassified.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/wccc/payment/wa_wccc_family_home_age_group.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11623
+  state: unreviewed
+- id: us-il:aabd-2026-grant-adjustment
+  program: aabd
+  years:
+    from: 2026
+    type: calendar
+  question: Which monthly grant adjustment applies to Illinois AABD community budgets from January 2026?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) and (b), August 2025 source note
+    url: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: guidance
+    citation: "IDHS MR #26.02, Grant Adjustment Increase"
+    url: https://www.dhs.state.il.us/page.aspx?item=174668
+  readings:
+    regulation: The published August 2025 text lists $788.90.
+    other: IDHS implemented $816.90 on January 1, 2026.
+  example: With a $57.25 personal allowance and no shelter or utility costs, monthly need is $846.15 or $874.15. For spouses with $902.15 and $800 of countable income, diversion leaves $0 or $46.15 of cash.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/aabd/payment/grant_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11458
+    - https://github.com/PolicyEngine/policyengine-us/pull/10086
+  state: unreviewed
+  note: The model carries the 2025 rate forward. The review of PR 11458 reports both amounts. Verify the current regulation and implementation date before resolving the difference.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
@@ -40307,3 +41204,26 @@ candidates:
     prs: []
   state: unreviewed
   note: PolicyEngine follows the manual where the rule is silent. The condition accompanied the 40% deduction from August 1, 2012. Since August 1, 2025, only the manual states the 40% deduction and its condition.
+
+- id: us-mo:snc-allowance-zero-rounded-grant
+  program: supplemental-nursing-care
+  question: Does an eligible resident receive the allowance when rounding leaves no base grant?
+  sources:
+  - kind: statute
+    citation: RSMo § 208.030(5), eligibility for personal needs allowance
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=208.030
+  - kind: manual
+    citation: Missouri DSS SNC Manual § 0615.010.00, personal needs allowance
+    url: https://dssmanuals.mo.gov/supplemental-nursing-care/0615-000-00/0615-010-00/
+  readings:
+    statute: Eligibility for nursing care assistance qualifies the resident for the allowance.
+    other: Requiring receipt of a nursing home cash payment could exclude a zero rounded grant.
+  example: In July 2026 a $500.49 charge and $500 income leave $0 after rounding. Eligibility gives $50 total,
+    while requiring a positive base payment gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/dss/ssp/mo_ssp_personal_needs_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11538
+  state: unreviewed

@@ -9,7 +9,10 @@ class wy_power_earned_income_disregard(Variable):
     definition_period = MONTH
     reference = (
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=10",
-        "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/",
+        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/",
+    )
+    documentation = (
+        "Monthly limit per eligible worker or jointly for a qualifying couple."
     )
     defined_for = StateCode.WY
 
@@ -17,7 +20,5 @@ class wy_power_earned_income_disregard(Variable):
         p = parameters(period).gov.states.wy.dfs.power.income.disregard
         # Per W.S. 42-2-103(e)(iv): $600 for any one recipient,
         # $1,200 for married couples. Until June 2015: $200 and $400
-        member = spm_unit.members("wy_power_unit_member", period)
-        adult = spm_unit.members("is_tax_unit_head_or_spouse", period.this_year)
-        is_married = spm_unit.sum(member & adult) > 1
-        return where(is_married, p.married_couple, p.individual)
+        has_married_couple = spm_unit("wy_power_has_qualifying_married_couple", period)
+        return where(has_married_couple, p.married_couple, p.individual)

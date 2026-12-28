@@ -1,0 +1,2219 @@
+- name: Child support on the parent keeps a child on SSI in the case until it is entered on the children.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent: {age: 35, person_id: 1, child_support_received: 6_840}
+      home_1_older: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_younger:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_parent: {age: 35, person_id: 4}
+      home_2_older:
+        age: 8
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        child_support_received: 6_840
+      home_2_younger:
+        age: 5
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_3_parent: {age: 35, person_id: 7}
+      home_3_older:
+        age: 8
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        child_support_received: 3_420
+      home_3_younger:
+        age: 5
+        person_id: 9
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 3_420
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_parent, home_2_older, home_2_younger]}
+      home_3_return: {members: [home_3_parent, home_3_older, home_3_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_older, home_3_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_older, home_2_younger], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_older, home_3_younger], state_code: MS}
+  output:
+    # Home 1: the $570 can be for either child, so everybody counts:
+    # 0.60 * ($581 - $570) = $6.60, below $10.
+    # Home 2: it is for the child of 8 alone, above the $460 need for two.
+    # Home 3: for both, so $285 counts: floor(0.60 * ($460 - $285)) = $105.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf_assistance_unit_size: [3, 2, 2]
+    ms_tanf: [0, 0, 105]
+
+- name: The amount of the child support doesn't decide whether the case is open.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent: {age: 35, person_id: 1, child_support_received: 5319.96}
+      home_1_older: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_younger:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_parent: {age: 35, person_id: 4, child_support_received: 5320.08}
+      home_2_older: {age: 8, person_id: 5, parent_1_id: 4, is_tax_unit_dependent: true}
+      home_2_younger:
+        age: 5
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_parent, home_2_older, home_2_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_older, home_2_younger], state_code: MS}
+  output:
+    # Both homes: the support can be for either child, so everybody counts:
+    # floor(0.60 * ($581 - $443.33)) = $82 and floor(0.60 * ($581 - $443.34)) = $82.
+    ms_tanf_case_is_unsettled: [true, true]
+    ms_tanf: [82, 82]
+
+- name: Child support on a parent with three children on SSI leaves no grant until it is entered on the children.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent: {age: 36, person_id: 1, child_support_received: 5_520}
+      home_1_oldest: {age: 12, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_second:
+        age: 9
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        survivor_benefits: 1_800
+      home_1_third:
+        age: 7
+        person_id: 4
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        survivor_benefits: 1_800
+      home_1_youngest:
+        age: 4
+        person_id: 5
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        survivor_benefits: 1_800
+      home_2_parent: {age: 36, person_id: 6}
+      home_2_oldest:
+        age: 12
+        person_id: 7
+        parent_1_id: 6
+        is_tax_unit_dependent: true
+        child_support_received: 5_520
+      home_2_second:
+        age: 9
+        person_id: 8
+        parent_1_id: 6
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        survivor_benefits: 1_800
+      home_2_third:
+        age: 7
+        person_id: 9
+        parent_1_id: 6
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        survivor_benefits: 1_800
+      home_2_youngest:
+        age: 4
+        person_id: 10
+        parent_1_id: 6
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        survivor_benefits: 1_800
+      home_3_parent: {age: 36, person_id: 11}
+      home_3_oldest:
+        age: 12
+        person_id: 12
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+        child_support_received: 1_380
+      home_3_second:
+        age: 9
+        person_id: 13
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        survivor_benefits: 1_800
+        child_support_received: 1_380
+      home_3_third:
+        age: 7
+        person_id: 14
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        survivor_benefits: 1_800
+        child_support_received: 1_380
+      home_3_youngest:
+        age: 4
+        person_id: 15
+        parent_1_id: 11
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        survivor_benefits: 1_800
+        child_support_received: 1_380
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_oldest, home_1_second, home_1_third, home_1_youngest]}
+      home_2_return: {members: [home_2_parent, home_2_oldest, home_2_second, home_2_third, home_2_youngest]}
+      home_3_return: {members: [home_3_parent, home_3_oldest, home_3_second, home_3_third, home_3_youngest]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_oldest, home_1_second, home_1_third, home_1_youngest], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_oldest, home_2_second, home_2_third, home_2_youngest], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_oldest, home_3_second, home_3_third, home_3_youngest], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_oldest, home_1_second, home_1_third, home_1_youngest], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_oldest, home_2_second, home_2_third, home_2_youngest], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_oldest, home_3_second, home_3_third, home_3_youngest], state_code: MS}
+  output:
+    # Home 1: everybody counts. $460 + 3 * $150 = $910, above the $823 need for five.
+    # Home 2: the support is for the child of 12 alone, equal to the $460 need for two.
+    # Home 3: only the part of the child of 12 counts: floor(0.60 * ($460 - $115)) = $207.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf: [0, 0, 207]
+
+- name: Child support of a mother of 19 with a baby on SSI is settled on the baby or as her own.
+  period: 2026-01
+  input:
+    people:
+      home_1_grandmother: {age: 42, person_id: 1}
+      home_1_mother:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        child_support_received: 7_200
+      home_1_baby:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_grandmother: {age: 42, person_id: 4}
+      home_2_mother: {age: 19, person_id: 5, parent_1_id: 4, is_tax_unit_dependent: true}
+      home_2_baby:
+        age: 1
+        person_id: 6
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 7_200
+      home_3_grandmother: {age: 42, person_id: 7}
+      home_3_mother:
+        age: 19
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        financial_assistance: 7_200
+      home_3_baby:
+        age: 1
+        person_id: 9
+        parent_1_id: 8
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    tax_units:
+      home_1_return: {members: [home_1_grandmother, home_1_mother, home_1_baby]}
+      home_2_return: {members: [home_2_grandmother, home_2_mother, home_2_baby]}
+      home_3_return: {members: [home_3_grandmother, home_3_mother, home_3_baby]}
+    spm_units:
+      home_1_unit: {members: [home_1_grandmother, home_1_mother, home_1_baby], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_grandmother, home_2_mother, home_2_baby], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_grandmother, home_3_mother, home_3_baby], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_grandmother, home_1_mother, home_1_baby], state_code: MS}
+      home_2: {members: [home_2_grandmother, home_2_mother, home_2_baby], state_code: MS}
+      home_3: {members: [home_3_grandmother, home_3_mother, home_3_baby], state_code: MS}
+  output:
+    # Home 1: the $600 can be for the mother or for the baby. Everybody counts, and
+    # $600 is above the $581 need for three.
+    # Home 2: it is for the baby, so none counts: min(floor(0.60 * $339), $200) = $200.
+    # Home 3: it is the mother's own, above the $339 need for one.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf: [0, 200, 0]
+
+- name: Child support of a grandmother outside the case brings her in when it can be for a baby on SSI.
+  period: 2026-01
+  input:
+    people:
+      home_1_grandmother: {age: 42, person_id: 1, child_support_received: 4_800}
+      home_1_mother: {age: 19, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_baby:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_grandmother: {age: 42, person_id: 4}
+      home_2_mother: {age: 19, person_id: 5, parent_1_id: 4, is_tax_unit_dependent: true}
+      home_2_baby:
+        age: 1
+        person_id: 6
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 4_800
+      home_3_grandmother: {age: 42, person_id: 7}
+      home_3_mother:
+        age: 19
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        financial_assistance: 4_800
+      home_3_baby:
+        age: 1
+        person_id: 9
+        parent_1_id: 8
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    tax_units:
+      home_1_return: {members: [home_1_grandmother, home_1_mother, home_1_baby]}
+      home_2_return: {members: [home_2_grandmother, home_2_mother, home_2_baby]}
+      home_3_return: {members: [home_3_grandmother, home_3_mother, home_3_baby]}
+    spm_units:
+      home_1_unit: {members: [home_1_grandmother, home_1_mother, home_1_baby], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_grandmother, home_2_mother, home_2_baby], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_grandmother, home_3_mother, home_3_baby], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_grandmother, home_1_mother, home_1_baby], state_code: MS}
+      home_2: {members: [home_2_grandmother, home_2_mother, home_2_baby], state_code: MS}
+      home_3: {members: [home_3_grandmother, home_3_mother, home_3_baby], state_code: MS}
+  output:
+    # Home 1: the $400 can be for the daughter of 19 or for the baby. Everybody
+    # counts: floor(0.60 * ($581 - $400)) = $108.
+    # Home 2: it is for the baby, so none counts: min(floor(0.60 * $339), $200) = $200.
+    # Home 3: it is the daughter's own, above the $339 need for one.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf_assistance_unit_size: [3, 1, 1]
+    ms_tanf: [108, 200, 0]
+
+- name: Child support on an undocumented parent counts in part while one child is undocumented and another isn't.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, child_support_received: 3_600}
+      home_1_older:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_1_younger: {age: 4, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_parent: {age: 35, person_id: 4, immigration_status: UNDOCUMENTED}
+      home_2_older:
+        age: 9
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+        child_support_received: 1_800
+      home_2_younger:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        child_support_received: 1_800
+      home_3_parent: {age: 35, person_id: 7, immigration_status: UNDOCUMENTED}
+      home_3_older:
+        age: 9
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+        child_support_received: 3_600
+      home_3_younger: {age: 4, person_id: 9, parent_1_id: 7, is_tax_unit_dependent: true}
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_parent, home_2_older, home_2_younger]}
+      home_3_return: {members: [home_3_parent, home_3_older, home_3_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_older, home_3_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_older, home_2_younger], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_older, home_3_younger], state_code: MS}
+  output:
+    # Home 1: one person of three is in the case, so a third of the $300 counts:
+    # floor(0.60 * ($339 - $100)) = $143.
+    # Home 2: $150 + $150 / 3 = $200, and floor(0.60 * ($339 - $200)) = $83.
+    # Home 3: all of it is for the undocumented child, and a third counts.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf_countable_income: [100, 200, 100]
+    ms_tanf: [143, 83, 143]
+
+- name: An unrelated man next to a mother on SSI keeps her in the case until the child has both parent ids.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother:
+        age: 40
+        person_id: 1
+        is_disabled: true
+        ssi: 700
+        employment_income_before_lsr: 10_800
+      home_1_man:
+        age: 38
+        person_id: 2
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 14_400
+      home_1_child: {age: 6, person_id: 3, is_tax_unit_dependent: true}
+      home_2_mother:
+        age: 40
+        person_id: 4
+        is_disabled: true
+        ssi: 700
+        employment_income_before_lsr: 10_800
+      home_2_man:
+        age: 38
+        person_id: 5
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 14_400
+      home_2_child: {age: 6, person_id: 6, parent_1_id: 4, parent_2_id: 5, is_tax_unit_dependent: true}
+      home_3_mother:
+        age: 40
+        person_id: 7
+        is_disabled: true
+        ssi: 700
+        employment_income_before_lsr: 10_800
+      home_3_man:
+        age: 38
+        person_id: 8
+        is_related_to_head_or_spouse: false
+        employment_income_before_lsr: 14_400
+      home_3_child: {age: 6, person_id: 9, parent_1_id: 7, parent_2_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_child]}
+      home_1_return_2: {members: [home_1_man]}
+      home_2_return_1: {members: [home_2_mother, home_2_child]}
+      home_2_return_2: {members: [home_2_man]}
+      home_3_return_1: {members: [home_3_mother, home_3_child]}
+      home_3_return_2: {members: [home_3_man]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_man, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_man, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_man, home_3_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_man, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_man, home_2_child], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_man, home_3_child], state_code: MS}
+  output:
+    # Home 1: he can be the father or a roommate. The mother's $900 - $90 = $810
+    # counts, above the $460 need for two.
+    # Home 2: he is the father, and his $1,200 - $90 = $1,110 is above the need.
+    # Home 3: the father lives elsewhere: min(floor(0.60 * $339), $200) = $200.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf: [0, 0, 200]
+
+- name: A grandmother with a grown child and a child of 2 on SSI needs the parent ids and the support on the child.
+  period: 2026-01
+  input:
+    people:
+      home_1_grandmother: {age: 41, child_support_received: 7_200}
+      home_1_grown_child: {age: 19, is_tax_unit_dependent: true, is_disabled: true, ssi: 700}
+      home_1_child: {age: 2, is_tax_unit_dependent: true, is_disabled: true, ssi: 700}
+      home_2_grandmother: {age: 41, person_id: 4, child_support_received: 7_200}
+      home_2_grown_child:
+        age: 19
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_child:
+        age: 2
+        person_id: 6
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_3_grandmother: {age: 41, person_id: 7}
+      home_3_grown_child:
+        age: 19
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_3_child:
+        age: 2
+        person_id: 9
+        parent_1_id: 99
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 7_200
+    tax_units:
+      home_1_return: {members: [home_1_grandmother, home_1_grown_child, home_1_child]}
+      home_2_return: {members: [home_2_grandmother, home_2_grown_child, home_2_child]}
+      home_3_return: {members: [home_3_grandmother, home_3_grown_child, home_3_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_grandmother, home_1_grown_child, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_grandmother, home_2_grown_child, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_grandmother, home_3_grown_child, home_3_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_grandmother, home_1_grown_child, home_1_child], state_code: MS}
+      home_2: {members: [home_2_grandmother, home_2_grown_child, home_2_child], state_code: MS}
+      home_3: {members: [home_3_grandmother, home_3_grown_child, home_3_child], state_code: MS}
+  output:
+    # Home 1: everybody counts, and $600 is above the $581 need for three.
+    # Home 2: the grown child is the child's parent, but the $600 can be for either,
+    # so everybody counts here, too.
+    # Home 3: the parent lives elsewhere, and the $600 is for the child on SSI. The
+    # grandmother is paid alone: min(floor(0.60 * $339), $200) = $200.
+    ms_tanf_case_is_unsettled: [true, true, false]
+    ms_tanf: [0, 0, 200]
+
+- name: Three households in one run get the same grants as alone.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent: {age: 36, person_id: 1, is_disabled: true, ssi: 700, child_support_received: 3_600}
+      home_1_child: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_parent: {age: 36, person_id: 3, is_disabled: true, ssi: 700}
+      home_2_child:
+        age: 8
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        child_support_received: 3_600
+      home_3_parent: {age: 36, person_id: 5, is_disabled: true, ssi: 700}
+      home_3_child: {age: 8, person_id: 6, parent_1_id: 5, is_tax_unit_dependent: true}
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_child]}
+      home_2_return: {members: [home_2_parent, home_2_child]}
+      home_3_return: {members: [home_3_parent, home_3_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_child], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_child], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_child], state_code: MS}
+  output:
+    # Only the child is in the case, and the support can only be for the child.
+    # Homes 1 and 2: floor(0.60 * ($339 - $300)) = $23.
+    # Home 3: min(floor(0.60 * $339), $200) = $200.
+    ms_tanf_case_is_unsettled: [false, false, false]
+    ms_tanf: [23, 23, 200]
+
+- name: Child support of a grandmother can be for her grandchild or for her own son of 19.
+  period: 2026-01
+  input:
+    people:
+      home_1_grandmother: {age: 50, person_id: 1, child_support_received: 8_400}
+      home_1_mother: {age: 24, person_id: 2, parent_1_id: 1}
+      home_1_child: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+      home_1_son: {age: 19, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_grandmother: {age: 50, person_id: 5}
+      home_2_mother: {age: 24, person_id: 6, parent_1_id: 5}
+      home_2_child:
+        age: 1
+        person_id: 7
+        parent_1_id: 6
+        is_tax_unit_dependent: true
+        child_support_received: 8_400
+      home_2_son: {age: 19, person_id: 8, parent_1_id: 5, is_tax_unit_dependent: true}
+      home_3_grandmother: {age: 50, person_id: 9}
+      home_3_mother: {age: 24, person_id: 10, parent_1_id: 9}
+      home_3_child: {age: 1, person_id: 11, parent_1_id: 10, is_tax_unit_dependent: true}
+      home_3_son:
+        age: 19
+        person_id: 12
+        parent_1_id: 9
+        is_tax_unit_dependent: true
+        child_support_received: 8_400
+    tax_units:
+      home_1_return: {members: [home_1_grandmother, home_1_mother, home_1_child, home_1_son]}
+      home_2_return: {members: [home_2_grandmother, home_2_mother, home_2_child, home_2_son]}
+      home_3_return: {members: [home_3_grandmother, home_3_mother, home_3_child, home_3_son]}
+    spm_units:
+      home_1_unit: {members: [home_1_grandmother, home_1_mother, home_1_child, home_1_son], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_grandmother, home_2_mother, home_2_child, home_2_son], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_grandmother, home_3_mother, home_3_child, home_3_son], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_grandmother, home_1_mother, home_1_child, home_1_son], state_code: MS}
+      home_2: {members: [home_2_grandmother, home_2_mother, home_2_child, home_2_son], state_code: MS}
+      home_3: {members: [home_3_grandmother, home_3_mother, home_3_child, home_3_son], state_code: MS}
+  output:
+    # Home 1: everybody counts. 0.60 * ($702 - $700) = $1.20 is below $10.
+    # Home 2: it is for the grandchild, above the $460 need for two.
+    # Home 3: it is the son's own, and he isn't in the case:
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf: [0, 0, 236]
+
+- name: Child support of a grandmother outside the case counts in full when everybody it can be for is in the case.
+  period: 2026-01
+  input:
+    people:
+      home_1_grandmother: {age: 50, person_id: 1, child_support_received: 3_600}
+      home_1_mother: {age: 24, person_id: 2, parent_1_id: 1}
+      home_1_child: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+    tax_units:
+      home_1_return: {members: [home_1_grandmother, home_1_mother, home_1_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_grandmother, home_1_mother, home_1_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_grandmother, home_1_mother, home_1_child], state_code: MS}
+  output:
+    # The mother and the child are in the case: floor(0.60 * ($460 - $300)) = $96.
+    ms_tanf_case_is_unsettled: false
+    ms_tanf_assistance_unit_size: 2
+    ms_tanf: 96
+
+- name: Child support of a grandmother can be for an undocumented grandchild.
+  period: 2026-01
+  input:
+    people:
+      home_1_grandmother: {age: 50, person_id: 1, child_support_received: 6_840}
+      home_1_mother: {age: 24, person_id: 2, parent_1_id: 1}
+      home_1_older: {age: 5, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+      home_1_younger:
+        age: 3
+        person_id: 4
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_2_grandmother: {age: 50, person_id: 5}
+      home_2_mother: {age: 24, person_id: 6, parent_1_id: 5}
+      home_2_older:
+        age: 5
+        person_id: 7
+        parent_1_id: 6
+        is_tax_unit_dependent: true
+        child_support_received: 6_840
+      home_2_younger:
+        age: 3
+        person_id: 8
+        parent_1_id: 6
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_3_grandmother: {age: 50, person_id: 9}
+      home_3_mother: {age: 24, person_id: 10, parent_1_id: 9}
+      home_3_older: {age: 5, person_id: 11, parent_1_id: 10, is_tax_unit_dependent: true}
+      home_3_younger:
+        age: 3
+        person_id: 12
+        parent_1_id: 10
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+        child_support_received: 6_840
+    tax_units:
+      home_1_return: {members: [home_1_grandmother, home_1_mother, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_grandmother, home_2_mother, home_2_older, home_2_younger]}
+      home_3_return: {members: [home_3_grandmother, home_3_mother, home_3_older, home_3_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_grandmother, home_1_mother, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_grandmother, home_2_mother, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_grandmother, home_3_mother, home_3_older, home_3_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_grandmother, home_1_mother, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_grandmother, home_2_mother, home_2_older, home_2_younger], state_code: MS}
+      home_3: {members: [home_3_grandmother, home_3_mother, home_3_older, home_3_younger], state_code: MS}
+  output:
+    # Home 1: everybody counts like the grandmother's other income:
+    # 0.60 * ($581 - $570) = $6.60 is below $10.
+    # Home 2: it is for the child of 5, above the $460 need for two.
+    # Home 3: it is the undocumented child's income, and two-thirds count:
+    # floor(0.60 * ($460 - $380)) = $48.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf: [0, 0, 48]
+
+- name: Child support of a parent on SSI can be for an undocumented child.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent: {age: 40, person_id: 1, is_disabled: true, ssi: 700, child_support_received: 5_400}
+      home_1_older: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_younger:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_2_parent: {age: 40, person_id: 4, is_disabled: true, ssi: 700}
+      home_2_older:
+        age: 8
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        child_support_received: 5_400
+      home_2_younger:
+        age: 5
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_3_parent: {age: 40, person_id: 7, is_disabled: true, ssi: 700}
+      home_3_older: {age: 8, person_id: 8, parent_1_id: 7, is_tax_unit_dependent: true}
+      home_3_younger:
+        age: 5
+        person_id: 9
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+        child_support_received: 5_400
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_parent, home_2_older, home_2_younger]}
+      home_3_return: {members: [home_3_parent, home_3_older, home_3_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_older, home_3_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_older, home_2_younger], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_older, home_3_younger], state_code: MS}
+  output:
+    # Home 1: the parent counts, too: 0.60 * ($460 - $450) = $6 is below $10.
+    # Home 2: it is for the child of 8, above the $339 need for one.
+    # Home 3: it is the undocumented child's income, and half counts:
+    # floor(0.60 * ($339 - $225)) = $68.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf: [0, 0, 68]
+
+- name: The wages of a parent count next to child support that can be for a child on SSI.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent:
+        age: 36
+        person_id: 1
+        employment_income_before_lsr: 3_240
+        child_support_received: 4_800
+      home_1_older: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_younger:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_parent: {age: 36, person_id: 4, employment_income_before_lsr: 3_240}
+      home_2_older:
+        age: 8
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        child_support_received: 4_800
+      home_2_younger:
+        age: 5
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_3_parent: {age: 36, person_id: 7, employment_income_before_lsr: 3_240}
+      home_3_older:
+        age: 8
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        child_support_received: 2_400
+      home_3_younger:
+        age: 5
+        person_id: 9
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 2_400
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_parent, home_2_older, home_2_younger]}
+      home_3_return: {members: [home_3_parent, home_3_older, home_3_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_older, home_3_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_older, home_2_younger], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_older, home_3_younger], state_code: MS}
+  output:
+    # $270 - $90 = $180 of the wages counts.
+    # Home 1: everybody counts. 0.60 * ($581 - $180 - $400) = $0.60 is below $10.
+    # Home 2: $180 + $400 is above the $460 need for two.
+    # Home 3: floor(0.60 * ($460 - $180 - $200)) = $48.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf: [0, 0, 48]
+
+- name: Every relative's income counts as usual in an open case.
+  period: 2026-01
+  input:
+    people:
+      home_1_grandmother:
+        age: 50
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+        child_support_received: 720
+      home_1_mother: {age: 27, person_id: 2, parent_1_id: 1, child_support_received: 5_400}
+      home_1_older: {age: 8, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+      home_1_younger:
+        age: 5
+        person_id: 4
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    tax_units:
+      home_1_return: {members: [home_1_grandmother, home_1_mother, home_1_older, home_1_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_grandmother, home_1_mother, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_grandmother, home_1_mother, home_1_older, home_1_younger], state_code: MS}
+  output:
+    # The mother's $450 can be for either child, so her child on SSI counts. Three of the
+    # four are in the case, so three quarters of the undocumented grandmother's $60 count:
+    # floor(0.60 * ($581 - $450 - $45)) = $51.
+    ms_tanf_case_is_unsettled: true
+    ms_tanf_income_share: [0.75, 1, 1, 1]
+    ms_tanf_countable_income: 495
+    ms_tanf: 51
+
+- name: Two sets of children keep the grandmother on SSI in the case.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 42, person_id: 1, is_disabled: true, ssi: 700}
+      home_1_child: {age: 7, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_daughter: {age: 24, person_id: 3, parent_1_id: 1}
+      home_1_grandchild: {age: 1, person_id: 4, parent_1_id: 3, is_tax_unit_dependent: true}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_child, home_1_daughter, home_1_grandchild]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_child, home_1_daughter, home_1_grandchild], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_child, home_1_daughter, home_1_grandchild], state_code: MS}
+  output:
+    # The manual makes two cases: the child of 7, and the daughter with her child. They get
+    # $200 + $236 = $436. The model makes one case, so everybody counts:
+    # min(floor(0.60 * $702), $284) = $284.
+    ms_tanf_case_is_unsettled: true
+    ms_tanf: 284
+
+- name: Without parent ids, one adult or a couple are the parents.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 40, is_disabled: true, ssi: 700}
+      home_1_husband: {age: 42, employment_income_before_lsr: 3_600}
+      home_1_child: {age: 6, is_tax_unit_dependent: true}
+      home_2_mother: {age: 40, is_disabled: true, ssi: 700}
+      home_2_grandmother: {age: 62, employment_income_before_lsr: 3_600}
+      home_2_child: {age: 6, is_tax_unit_dependent: true}
+      home_3_mother: {age: 40, is_disabled: true, ssi: 700}
+      home_3_child: {age: 6, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_husband]}
+      home_1_marital_2: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_mother]}
+      home_2_marital_2: {members: [home_2_grandmother]}
+      home_2_marital_3: {members: [home_2_child]}
+      home_3_marital_1: {members: [home_3_mother]}
+      home_3_marital_2: {members: [home_3_child]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_husband, home_1_child]}
+      home_2_return: {members: [home_2_mother, home_2_grandmother, home_2_child]}
+      home_3_return: {members: [home_3_mother, home_3_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_husband, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_grandmother, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_husband, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_grandmother, home_2_child], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_child], state_code: MS}
+  output:
+    # Of the $300 of wages, $210 counts.
+    # Home 1: the husband and the child are in the case: floor(0.60 * ($460 - $210)) = $150.
+    # Home 2: either woman can be the child's parent, so everybody counts:
+    # floor(0.60 * ($581 - $210)) = $222. If the mother on SSI is the parent, only the
+    # child is in the case by law, for $200.
+    # Home 3: min(floor(0.60 * $339), $200) = $200.
+    ms_tanf_case_is_unsettled: [false, true, false]
+    ms_tanf: [150, 222, 200]
+
+- name: A mother on SSI and her husband are the two parents without parent ids.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 48, is_disabled: true, ssi: 700}
+      home_1_husband: {age: 53, employment_income_before_lsr: 5_172}
+      home_1_child: {age: 6, is_tax_unit_dependent: true}
+      home_2_mother: {age: 48, person_id: 4, is_disabled: true, ssi: 700}
+      home_2_husband: {age: 53, person_id: 5, employment_income_before_lsr: 5_172}
+      home_2_child: {age: 6, person_id: 6, parent_1_id: 4, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_husband]}
+      home_1_marital_2: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_mother, home_2_husband]}
+      home_2_marital_2: {members: [home_2_child]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_husband, home_1_child]}
+      home_2_return: {members: [home_2_mother, home_2_husband, home_2_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_husband, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_husband, home_2_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_husband, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_husband, home_2_child], state_code: MS}
+  output:
+    # Of the husband's $431, $341 counts.
+    # Home 1: he and the child are in the case: floor(0.60 * ($460 - $341)) = $71. That is
+    # right for a father. For a stepfather, it is $200 by law, and the ids can show it.
+    # Home 2: the ids name only the mother, so he can be a stepfather. Everybody
+    # counts: floor(0.60 * ($581 - $341)) = $144.
+    ms_tanf_case_is_unsettled: [false, true]
+    ms_tanf: [71, 144]
+
+- name: An aunt who raises two children alone counts like a parent.
+  period: 2026-01
+  input:
+    people:
+      home_1_aunt: {age: 35, employment_income_before_lsr: 5_400}
+      home_1_niece: {age: 11, is_tax_unit_dependent: true}
+      home_1_nephew: {age: 15, is_tax_unit_dependent: true, is_disabled: true, ssi: 700}
+    tax_units:
+      home_1_return: {members: [home_1_aunt, home_1_niece, home_1_nephew]}
+    spm_units:
+      home_1_unit: {members: [home_1_aunt, home_1_niece, home_1_nephew], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_aunt, home_1_niece, home_1_nephew], state_code: MS}
+  output:
+    # Of her $450 of wages, $360 counts: floor(0.60 * ($460 - $360)) = $60. That is right
+    # for a parent. By law, an aunt can stay out of the case. See the next case.
+    ms_tanf_case_is_unsettled: false
+    ms_tanf: 60
+
+- name: An aunt who stays out of the case is entered as outside it.
+  period: 2026-01
+  input:
+    people:
+      home_1_aunt: {age: 35, employment_income_before_lsr: 5_400, ms_tanf_is_assistance_unit_member: false}
+      home_1_niece: {age: 11, is_tax_unit_dependent: true, ms_tanf_is_assistance_unit_member: true}
+      home_1_nephew:
+        age: 15
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        ms_tanf_is_assistance_unit_member: false
+    tax_units:
+      home_1_return: {members: [home_1_aunt, home_1_niece, home_1_nephew]}
+    spm_units:
+      home_1_unit: {members: [home_1_aunt, home_1_niece, home_1_nephew], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_aunt, home_1_niece, home_1_nephew], state_code: MS}
+  output:
+    # Only the niece is in the case: min(floor(0.60 * $339), $200) = $200.
+    ms_tanf: 200
+
+- name: A mother of 17 on SSI who lives alone with her baby is paid for the baby.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother:
+        age: 17
+        person_id: 1
+        is_disabled: true
+        ssi: 700
+        employment_income_before_lsr: 5_112
+        is_tax_unit_head: true
+      home_1_baby: {age: 1, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_baby]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_baby], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_baby], state_code: MS}
+  output:
+    # min(floor(0.60 * $339), $200) = $200. By law, a parent under 18 must live with a
+    # parent or another adult relative, except for good cause. No entry shows the cause.
+    ms_tanf_case_is_unsettled: false
+    ms_tanf: 200
+
+- name: An undocumented adult who raises a child alone counts like a parent.
+  period: 2026-01
+  input:
+    people:
+      home_1_adult:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 3_600
+        child_support_received: 2_400
+      home_1_child: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      home_1_return: {members: [home_1_adult, home_1_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_adult, home_1_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_adult, home_1_child], state_code: MS}
+  output:
+    # The $200 is the child's. Half of the $300 of wages counts, less $90:
+    # floor(0.60 * ($339 - $200 - $60)) = $47. That is right for a parent. The wages of an
+    # aunt wouldn't count: floor(0.60 * ($339 - $200)) = $83.
+    ms_tanf_case_is_unsettled: false
+    ms_tanf_countable_income: 260
+    ms_tanf: 47
+
+- name: Child support of a parent on SSI can be for a child on SSI.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent: {age: 34, person_id: 1, is_disabled: true, ssi: 700, child_support_received: 6_840}
+      home_1_older: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_younger:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_parent: {age: 34, person_id: 4, is_disabled: true, ssi: 700}
+      home_2_older:
+        age: 8
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        child_support_received: 6_840
+      home_2_younger:
+        age: 5
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_3_parent: {age: 34, person_id: 7, is_disabled: true, ssi: 700}
+      home_3_older:
+        age: 8
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        child_support_received: 3_420
+      home_3_younger:
+        age: 5
+        person_id: 9
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 3_420
+      home_4_parent: {age: 34, person_id: 10, is_disabled: true, ssi: 700}
+      home_4_older: {age: 8, person_id: 11, parent_1_id: 10, is_tax_unit_dependent: true}
+      home_4_younger:
+        age: 5
+        person_id: 12
+        parent_1_id: 10
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 6_840
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_parent, home_2_older, home_2_younger]}
+      home_3_return: {members: [home_3_parent, home_3_older, home_3_younger]}
+      home_4_return: {members: [home_4_parent, home_4_older, home_4_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_older, home_3_younger], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_parent, home_4_older, home_4_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_older, home_2_younger], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_older, home_3_younger], state_code: MS}
+      home_4: {members: [home_4_parent, home_4_older, home_4_younger], state_code: MS}
+  output:
+    # Home 1: everybody counts: 0.60 * ($581 - $570) = $6.60 is below $10.
+    # In the other homes, only the child of 8 is in the case.
+    # Home 2: $570 is above the $339 need for one.
+    # Home 3: floor(0.60 * ($339 - $285)) = $32.
+    # Home 4: none of it counts: min(floor(0.60 * $339), $200) = $200.
+    ms_tanf_case_is_unsettled: [true, false, false, false]
+    ms_tanf: [0, 0, 32, 200]
+
+- name: A small amount of child support isn't split between a child in the case and a child on SSI.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent: {age: 34, person_id: 1, child_support_received: 2251.92}
+      home_1_older: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_younger:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_parent: {age: 34, person_id: 4}
+      home_2_older:
+        age: 8
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        child_support_received: 2251.92
+      home_2_younger:
+        age: 5
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_3_parent: {age: 34, person_id: 7}
+      home_3_older: {age: 8, person_id: 8, parent_1_id: 7, is_tax_unit_dependent: true}
+      home_3_younger:
+        age: 5
+        person_id: 9
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 2251.92
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_parent, home_2_older, home_2_younger]}
+      home_3_return: {members: [home_3_parent, home_3_older, home_3_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_older, home_3_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_older, home_2_younger], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_older, home_3_younger], state_code: MS}
+  output:
+    # Home 1: everybody counts: floor(0.60 * ($581 - $187.66)) = $236.
+    # Home 2: floor(0.60 * ($460 - $187.66)) = $163.
+    # Home 3: none of it counts: min(floor(0.60 * $460), $236) = $236.
+    ms_tanf_case_is_unsettled: [true, false, false]
+    ms_tanf: [236, 163, 236]
+
+- name: Twelve kinds of families in one run.
+  period: 2026-01
+  input:
+    people:
+      home_1_parent: {age: 34, person_id: 1, is_disabled: true, ssi: 700, employment_income_before_lsr: 3_000}
+      home_1_child: {age: 8, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_parent: {age: 34, person_id: 3, is_disabled: true, ssi: 700, employment_income_before_lsr: 6_000}
+      home_2_child: {age: 8, person_id: 4, parent_1_id: 3, is_tax_unit_dependent: true}
+      home_3_parent: {age: 34, person_id: 5, employment_income_before_lsr: 3_000}
+      home_3_child:
+        age: 8
+        person_id: 6
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_4_parent: {age: 34, person_id: 7}
+      home_4_child:
+        age: 8
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 3_600
+      home_5_grandmother: {age: 62, person_id: 9}
+      home_5_parent: {age: 34, person_id: 10, parent_1_id: 9}
+      home_5_child: {age: 8, person_id: 11, parent_1_id: 10, is_tax_unit_dependent: true}
+      home_6_grandmother: {age: 62, person_id: 12}
+      home_6_parent: {age: 34, person_id: 13, parent_1_id: 12, employment_income_before_lsr: 3_000}
+      home_6_child: {age: 8, person_id: 14, parent_1_id: 13, is_tax_unit_dependent: true}
+      home_7_grandmother: {age: 62, person_id: 15}
+      home_7_parent: {age: 34, person_id: 16, parent_1_id: 15, employment_income_before_lsr: 6_399.96}
+      home_7_child: {age: 8, person_id: 17, parent_1_id: 16, is_tax_unit_dependent: true}
+      home_8_grandmother: {age: 62, person_id: 18}
+      home_8_parent: {age: 34, person_id: 19, parent_1_id: 18, employment_income_before_lsr: 6_400.08}
+      home_8_child: {age: 8, person_id: 20, parent_1_id: 19, is_tax_unit_dependent: true}
+      home_9_parent: {age: 40, person_id: 21}
+      home_9_older: {age: 18, person_id: 22, parent_1_id: 21, is_tax_unit_dependent: true}
+      home_9_younger: {age: 8, person_id: 23, parent_1_id: 21, is_tax_unit_dependent: true}
+      home_10_parent: {age: 40, person_id: 24}
+      home_10_child:
+        age: 18
+        person_id: 25
+        parent_1_id: 24
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      home_11_parent:
+        age: 34
+        person_id: 26
+        immigration_status: UNDOCUMENTED
+        child_support_received: 3_600
+      home_11_child: {age: 8, person_id: 27, parent_1_id: 26, is_tax_unit_dependent: true}
+      home_12_parent: {age: 34, person_id: 28, is_disabled: true}
+      home_12_other: {age: 36, person_id: 29, is_related_to_head_or_spouse: false}
+      home_12_older: {age: 8, person_id: 30, parent_1_id: 28, parent_2_id: 29, is_tax_unit_dependent: true}
+      home_12_younger: {age: 5, person_id: 31, parent_1_id: 28, parent_2_id: 29, is_tax_unit_dependent: true}
+    tax_units:
+      home_1_return: {members: [home_1_parent, home_1_child]}
+      home_2_return: {members: [home_2_parent, home_2_child]}
+      home_3_return: {members: [home_3_parent, home_3_child]}
+      home_4_return: {members: [home_4_parent, home_4_child]}
+      home_5_return: {members: [home_5_grandmother, home_5_parent, home_5_child]}
+      home_6_return: {members: [home_6_grandmother, home_6_parent, home_6_child]}
+      home_7_return: {members: [home_7_grandmother, home_7_parent, home_7_child]}
+      home_8_return: {members: [home_8_grandmother, home_8_parent, home_8_child]}
+      home_9_return: {members: [home_9_parent, home_9_older, home_9_younger]}
+      home_10_return: {members: [home_10_parent, home_10_child]}
+      home_11_return: {members: [home_11_parent, home_11_child]}
+      home_12_return_1: {members: [home_12_parent, home_12_older, home_12_younger]}
+      home_12_return_2: {members: [home_12_other]}
+    spm_units:
+      home_1_unit: {members: [home_1_parent, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_parent, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_parent, home_3_child], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_parent, home_4_child], spm_unit_cash_assets: 0}
+      home_5_unit: {members: [home_5_grandmother, home_5_parent, home_5_child], spm_unit_cash_assets: 0}
+      home_6_unit: {members: [home_6_grandmother, home_6_parent, home_6_child], spm_unit_cash_assets: 0}
+      home_7_unit: {members: [home_7_grandmother, home_7_parent, home_7_child], spm_unit_cash_assets: 0}
+      home_8_unit: {members: [home_8_grandmother, home_8_parent, home_8_child], spm_unit_cash_assets: 0}
+      home_9_unit: {members: [home_9_parent, home_9_older, home_9_younger], spm_unit_cash_assets: 0}
+      home_10_unit: {members: [home_10_parent, home_10_child], spm_unit_cash_assets: 0}
+      home_11_unit: {members: [home_11_parent, home_11_child], spm_unit_cash_assets: 0}
+      home_12_unit: {members: [home_12_parent, home_12_other, home_12_older, home_12_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_parent, home_1_child], state_code: MS}
+      home_2: {members: [home_2_parent, home_2_child], state_code: MS}
+      home_3: {members: [home_3_parent, home_3_child], state_code: MS}
+      home_4: {members: [home_4_parent, home_4_child], state_code: MS}
+      home_5: {members: [home_5_grandmother, home_5_parent, home_5_child], state_code: MS}
+      home_6: {members: [home_6_grandmother, home_6_parent, home_6_child], state_code: MS}
+      home_7: {members: [home_7_grandmother, home_7_parent, home_7_child], state_code: MS}
+      home_8: {members: [home_8_grandmother, home_8_parent, home_8_child], state_code: MS}
+      home_9: {members: [home_9_parent, home_9_older, home_9_younger], state_code: MS}
+      home_10: {members: [home_10_parent, home_10_child], state_code: MS}
+      home_11: {members: [home_11_parent, home_11_child], state_code: MS}
+      home_12: {members: [home_12_parent, home_12_other, home_12_older, home_12_younger], state_code: MS}
+  output:
+    # Homes 1 and 2: a parent on SSI with wages. Only the child counts: $200.
+    # Home 3: a parent with $250 and an only child on SSI: floor(0.60 * ($339 - $160)) = $107.
+    # Home 4: child support of the only child, who is on SSI, doesn't count: $200.
+    # Homes 5 to 8: a grandmother next to the parent stays out of the case.
+    # Home 6: floor(0.60 * ($460 - $160)) = $180.
+    # Homes 7 and 8: 0.60 * ($460 - $443.33) = $10.00 is paid, and $9.996 isn't.
+    # Home 9: a child of 18 is outside the case, which leaves two people: $236.
+    # Home 10: an only child of 18 in high school doesn't qualify the parent.
+    # Home 11: an undocumented parent: floor(0.60 * ($339 - $300)) = $23.
+    # Home 12: unmarried parents, one of them disabled, and two children: $284.
+    ms_tanf_case_is_unsettled: [false, false, false, false, false, false, false, false, false, false, false, false]
+    ms_tanf: [200, 200, 107, 200, 236, 180, 10, 0, 236, 0, 23, 284]
+
+- name: Child support that a caretaker on SSI is paid for a citizen and an undocumented child.
+  period: 2026-01
+  input:
+    people:
+      home_1_caretaker: {age: 35, person_id: 1, is_disabled: true, ssi: 700, child_support_received: 3_600}
+      home_1_older:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_1_younger: {age: 4, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_caretaker: {age: 35, person_id: 4, is_disabled: true, ssi: 700}
+      home_2_older:
+        age: 9
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+        child_support_received: 1_800
+      home_2_younger:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        child_support_received: 1_800
+    tax_units:
+      home_1_return: {members: [home_1_caretaker, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_caretaker, home_2_older, home_2_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_caretaker, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_caretaker, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_caretaker, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_caretaker, home_2_older, home_2_younger], state_code: MS}
+  output:
+    # Home 1: the support can be for either child, so the caretaker on SSI counts:
+    # floor(0.60 * ($460 - $300)) = $96.
+    # Home 2: $150 and half of the undocumented child's $150 count:
+    # floor(0.60 * ($339 - $225)) = $68.
+    ms_tanf_case_is_unsettled: [true, false]
+    ms_tanf: [96, 68]
+
+- name: Child support that a caretaker on SSI is paid for a citizen and an undocumented child in 2017.
+  period: 2017-01
+  input:
+    people:
+      home_1_caretaker: {age: 35, person_id: 1, is_disabled: true, ssi: 700, child_support_received: 3_600}
+      home_1_older:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_1_younger: {age: 4, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_caretaker: {age: 35, person_id: 4, is_disabled: true, ssi: 700}
+      home_2_older:
+        age: 9
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+        child_support_received: 1_800
+      home_2_younger:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        child_support_received: 1_800
+    tax_units:
+      home_1_return: {members: [home_1_caretaker, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_caretaker, home_2_older, home_2_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_caretaker, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_caretaker, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_caretaker, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_caretaker, home_2_older, home_2_younger], state_code: MS}
+  output:
+    # Home 1: the $300 is above the $293 need for two.
+    # Home 2: $150 + $75 = $225 is above the $218 need for one.
+    ms_tanf_case_is_unsettled: [true, false]
+    ms_tanf: [0, 0]
+
+- name: A husband whom the ids don't name keeps a grown daughter in the case.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 43, person_id: 1}
+      home_1_husband: {age: 45, person_id: 2, employment_income_before_lsr: 3_600}
+      home_1_child: {age: 6, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_daughter: {age: 20, person_id: 4, parent_1_id: 1}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_husband]}
+      home_1_marital_2: {members: [home_1_child]}
+      home_1_marital_3: {members: [home_1_daughter]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_husband, home_1_child]}
+      home_1_return_2: {members: [home_1_daughter]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_husband, home_1_child, home_1_daughter], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_husband, home_1_child, home_1_daughter], state_code: MS}
+  output:
+    # He can be the child's father or a stepfather, so every relative counts.
+    # Of his $300 of wages, $210 counts: min(floor(0.60 * ($702 - $210)), $284) = $284.
+    ms_tanf_case_is_unsettled: [true]
+    ms_tanf_assistance_unit_size: 4
+    ms_tanf: [284]
+
+- name: A husband whom the ids don't name keeps a grown daughter in the case in 2017.
+  period: 2017-01
+  input:
+    people:
+      home_1_mother: {age: 43, person_id: 1}
+      home_1_husband: {age: 45, person_id: 2, employment_income_before_lsr: 3_600}
+      home_1_child: {age: 6, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_daughter: {age: 20, person_id: 4, parent_1_id: 1}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_husband]}
+      home_1_marital_2: {members: [home_1_child]}
+      home_1_marital_3: {members: [home_1_daughter]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_husband, home_1_child]}
+      home_1_return_2: {members: [home_1_daughter]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_husband, home_1_child, home_1_daughter], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_husband, home_1_child, home_1_daughter], state_code: MS}
+  output:
+    # He can be the child's father or a stepfather, so every relative counts.
+    # Of his $300 of wages, $210 counts: floor(0.60 * ($443 - $210)) = $139.
+    ms_tanf_case_is_unsettled: [true]
+    ms_tanf_assistance_unit_size: 4
+    ms_tanf: [139]
+
+- name: Six kinds of families whose entries leave the answer open.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 36, person_id: 1}
+      home_1_man: {age: 38, person_id: 2, employment_income_before_lsr: 15_600}
+      home_1_older: {age: 8, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_1_younger: {age: 5, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_mother: {age: 40, person_id: 5}
+      home_2_husband: {age: 42, person_id: 6, weekly_hours_worked_before_lsr: 24}
+      home_2_child: {age: 8, person_id: 7, parent_1_id: 5, parent_2_id: 6, is_tax_unit_dependent: true}
+      home_2_grown: {age: 19, person_id: 8, parent_1_id: 5, is_tax_unit_dependent: true}
+      home_3_grandmother: {age: 42, person_id: 9, child_support_received: 2_964}
+      home_3_daughter: {age: 19, person_id: 10, parent_1_id: 9, is_disabled: true, ssi: 700}
+      home_3_baby: {age: 1, person_id: 11, parent_1_id: 10, is_tax_unit_dependent: true}
+      home_4_grandmother: {age: 42, person_id: 12}
+      home_4_daughter:
+        age: 19
+        person_id: 13
+        parent_1_id: 12
+        is_disabled: true
+        ssi: 700
+        child_support_received: 2_964
+      home_4_baby: {age: 1, person_id: 14, parent_1_id: 13, is_tax_unit_dependent: true}
+      home_5_parent: {age: 35, person_id: 15, child_support_received: 3_600}
+      home_5_older: {age: 8, person_id: 16, parent_1_id: 15, is_tax_unit_dependent: true}
+      home_5_younger:
+        age: 5
+        person_id: 17
+        parent_1_id: 15
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_6_grandmother: {age: 45, person_id: 18, child_support_received: 3_600}
+      home_6_daughter:
+        age: 17
+        person_id: 19
+        parent_1_id: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_6_baby: {age: 1, person_id: 20, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_man]}
+      home_1_marital_3: {members: [home_1_older]}
+      home_1_marital_4: {members: [home_1_younger]}
+      home_2_marital_1: {members: [home_2_mother, home_2_husband]}
+      home_2_marital_2: {members: [home_2_child]}
+      home_2_marital_3: {members: [home_2_grown]}
+      home_3_marital_1: {members: [home_3_grandmother]}
+      home_3_marital_2: {members: [home_3_daughter]}
+      home_3_marital_3: {members: [home_3_baby]}
+      home_4_marital_1: {members: [home_4_grandmother]}
+      home_4_marital_2: {members: [home_4_daughter]}
+      home_4_marital_3: {members: [home_4_baby]}
+      home_5_marital_1: {members: [home_5_parent]}
+      home_5_marital_2: {members: [home_5_older]}
+      home_5_marital_3: {members: [home_5_younger]}
+      home_6_marital_1: {members: [home_6_grandmother]}
+      home_6_marital_2: {members: [home_6_daughter]}
+      home_6_marital_3: {members: [home_6_baby]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_older, home_1_younger]}
+      home_1_return_2: {members: [home_1_man]}
+      home_2_return: {members: [home_2_mother, home_2_husband, home_2_child, home_2_grown]}
+      home_3_return: {members: [home_3_grandmother, home_3_daughter, home_3_baby]}
+      home_4_return: {members: [home_4_grandmother, home_4_daughter, home_4_baby]}
+      home_5_return: {members: [home_5_parent, home_5_older, home_5_younger]}
+      home_6_return: {members: [home_6_grandmother, home_6_daughter, home_6_baby]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_man, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_husband, home_2_child, home_2_grown], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_grandmother, home_3_daughter, home_3_baby], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_grandmother, home_4_daughter, home_4_baby], spm_unit_cash_assets: 0}
+      home_5_unit: {members: [home_5_parent, home_5_older, home_5_younger], spm_unit_cash_assets: 0}
+      home_6_unit: {members: [home_6_grandmother, home_6_daughter, home_6_baby], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_man, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_husband, home_2_child, home_2_grown], state_code: MS}
+      home_3: {members: [home_3_grandmother, home_3_daughter, home_3_baby], state_code: MS}
+      home_4: {members: [home_4_grandmother, home_4_daughter, home_4_baby], state_code: MS}
+      home_5: {members: [home_5_parent, home_5_older, home_5_younger], state_code: MS}
+      home_6: {members: [home_6_grandmother, home_6_daughter, home_6_baby], state_code: MS}
+  output:
+    # Home 1: the man can be the father. $1,300 - $90 = $1,210 is above the need.
+    # Home 2: the husband can be a stepfather, and the model doesn't test the hours:
+    # min(floor(0.60 * $702), $284) = $284.
+    # Homes 3 and 4: the $247 can be for the daughter on SSI or for the baby:
+    # floor(0.60 * ($581 - $247)) = $200.
+    # Home 5: the $300 can be for either child: floor(0.60 * ($581 - $300)) = $168.
+    # Home 6: it can be for the daughter on SSI or for the baby: $168.
+    ms_tanf_case_is_unsettled: [true, true, true, true, true, true]
+    ms_tanf: [0, 284, 200, 200, 168, 168]
+
+- name: Child support of a daughter of 17 on SSI can be for a baby without parent ids in 2022.
+  period: 2022-01
+  input:
+    people:
+      home_1_grandmother: {age: 45, person_id: 1, is_disabled: true, ssi: 700}
+      home_1_daughter:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 3_600
+      home_1_baby: {age: 1, person_id: 3, is_tax_unit_dependent: true}
+      home_2_grandmother: {age: 45, person_id: 4, is_disabled: true, ssi: 700, child_support_received: 3_600}
+      home_2_daughter:
+        age: 17
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_2_baby: {age: 1, person_id: 6, is_tax_unit_dependent: true}
+      home_3_grandmother: {age: 45, person_id: 7, is_disabled: true, ssi: 700}
+      home_3_daughter:
+        age: 17
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_3_baby: {age: 1, person_id: 9, is_tax_unit_dependent: true, child_support_received: 3_600}
+    tax_units:
+      home_1_return: {members: [home_1_grandmother, home_1_daughter, home_1_baby]}
+      home_2_return: {members: [home_2_grandmother, home_2_daughter, home_2_baby]}
+      home_3_return: {members: [home_3_grandmother, home_3_daughter, home_3_baby]}
+    spm_units:
+      home_1_unit: {members: [home_1_grandmother, home_1_daughter, home_1_baby], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_grandmother, home_2_daughter, home_2_baby], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_grandmother, home_3_daughter, home_3_baby], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_grandmother, home_1_daughter, home_1_baby], state_code: MS}
+      home_2: {members: [home_2_grandmother, home_2_daughter, home_2_baby], state_code: MS}
+      home_3: {members: [home_3_grandmother, home_3_daughter, home_3_baby], state_code: MS}
+  output:
+    # Homes 1 and 2: the $300 can be for the daughter or for the baby, so everybody
+    # counts: floor(0.60 * ($368 - $300)) = $40.
+    # Home 3: it is for the baby, above the $218 need for one.
+    ms_tanf_case_is_unsettled: [true, true, false]
+    ms_tanf: [40, 40, 0]
+
+- name: Two parents without ids keep every relative in the case when the main earner has 100 hours or more.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 38}
+      home_1_father: {age: 40, employment_income_before_lsr: 9_048, weekly_hours_worked_before_lsr: 24}
+      home_1_son: {age: 18, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800}
+      home_1_older: {age: 10, is_tax_unit_dependent: true}
+      home_1_younger: {age: 8, is_tax_unit_dependent: true}
+      home_2_mother: {age: 38}
+      home_2_father: {age: 40, self_employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 26.1}
+      home_2_son: {age: 18, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800}
+      home_2_older: {age: 10, is_tax_unit_dependent: true}
+      home_2_younger: {age: 8, is_tax_unit_dependent: true}
+      home_3_mother: {age: 38}
+      home_3_father: {age: 40, employment_income_before_lsr: 9_048, weekly_hours_worked_before_lsr: 24}
+      home_3_son: {age: 18, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800}
+      home_3_older: {age: 10, is_tax_unit_dependent: true}
+      home_3_younger: {age: 8, is_tax_unit_dependent: true}
+      home_4_mother: {age: 38}
+      home_4_father: {age: 40, weekly_hours_worked_before_lsr: 24}
+      home_4_son: {age: 18, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800}
+      home_4_older: {age: 10, is_tax_unit_dependent: true}
+      home_4_younger: {age: 8, is_tax_unit_dependent: true}
+      home_5_mother: {age: 38}
+      home_5_father: {age: 40, employment_income_before_lsr: 9_048, weekly_hours_worked_before_lsr: 23}
+      home_5_son: {age: 18, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800}
+      home_5_older: {age: 10, is_tax_unit_dependent: true}
+      home_5_younger: {age: 8, is_tax_unit_dependent: true}
+      home_6_mother: {age: 38}
+      home_6_father: {age: 40, employment_income_before_lsr: 9_048}
+      home_6_son: {age: 18, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800}
+      home_6_older: {age: 10, is_tax_unit_dependent: true}
+      home_6_younger: {age: 8, is_tax_unit_dependent: true}
+      home_7_mother: {age: 38}
+      home_7_father: {age: 40, employment_income_before_lsr: 9_048, weekly_hours_worked_before_lsr: 24}
+      home_7_older: {age: 10, is_tax_unit_dependent: true}
+      home_7_younger: {age: 8, is_tax_unit_dependent: true}
+      home_8_mother: {age: 38, is_disabled: true, ssi: 0}
+      home_8_father: {age: 40, employment_income_before_lsr: 9_048, weekly_hours_worked_before_lsr: 24}
+      home_8_son: {age: 18, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800}
+      home_8_older: {age: 10, is_tax_unit_dependent: true}
+      home_8_younger: {age: 8, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_father]}
+      home_1_marital_2: {members: [home_1_son]}
+      home_1_marital_3: {members: [home_1_older]}
+      home_1_marital_4: {members: [home_1_younger]}
+      home_2_marital_1: {members: [home_2_mother, home_2_father]}
+      home_2_marital_2: {members: [home_2_son]}
+      home_2_marital_3: {members: [home_2_older]}
+      home_2_marital_4: {members: [home_2_younger]}
+      home_3_marital_1: {members: [home_3_mother]}
+      home_3_marital_2: {members: [home_3_father]}
+      home_3_marital_3: {members: [home_3_son]}
+      home_3_marital_4: {members: [home_3_older]}
+      home_3_marital_5: {members: [home_3_younger]}
+      home_4_marital_1: {members: [home_4_mother, home_4_father]}
+      home_4_marital_2: {members: [home_4_son]}
+      home_4_marital_3: {members: [home_4_older]}
+      home_4_marital_4: {members: [home_4_younger]}
+      home_5_marital_1: {members: [home_5_mother, home_5_father]}
+      home_5_marital_2: {members: [home_5_son]}
+      home_5_marital_3: {members: [home_5_older]}
+      home_5_marital_4: {members: [home_5_younger]}
+      home_6_marital_1: {members: [home_6_mother, home_6_father]}
+      home_6_marital_2: {members: [home_6_son]}
+      home_6_marital_3: {members: [home_6_older]}
+      home_6_marital_4: {members: [home_6_younger]}
+      home_7_marital_1: {members: [home_7_mother, home_7_father]}
+      home_7_marital_2: {members: [home_7_older]}
+      home_7_marital_3: {members: [home_7_younger]}
+      home_8_marital_1: {members: [home_8_mother, home_8_father]}
+      home_8_marital_2: {members: [home_8_son]}
+      home_8_marital_3: {members: [home_8_older]}
+      home_8_marital_4: {members: [home_8_younger]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_father, home_1_son, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_mother, home_2_father, home_2_son, home_2_older, home_2_younger]}
+      home_3_return_1: {members: [home_3_mother, home_3_son, home_3_older, home_3_younger]}
+      home_3_return_2: {members: [home_3_father]}
+      home_4_return: {members: [home_4_mother, home_4_father, home_4_son, home_4_older, home_4_younger]}
+      home_5_return: {members: [home_5_mother, home_5_father, home_5_son, home_5_older, home_5_younger]}
+      home_6_return: {members: [home_6_mother, home_6_father, home_6_son, home_6_older, home_6_younger]}
+      home_7_return: {members: [home_7_mother, home_7_father, home_7_older, home_7_younger]}
+      home_8_return: {members: [home_8_mother, home_8_father, home_8_son, home_8_older, home_8_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_son, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_son, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_father, home_3_son, home_3_older, home_3_younger], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_mother, home_4_father, home_4_son, home_4_older, home_4_younger], spm_unit_cash_assets: 0}
+      home_5_unit: {members: [home_5_mother, home_5_father, home_5_son, home_5_older, home_5_younger], spm_unit_cash_assets: 0}
+      home_6_unit: {members: [home_6_mother, home_6_father, home_6_son, home_6_older, home_6_younger], spm_unit_cash_assets: 0}
+      home_7_unit: {members: [home_7_mother, home_7_father, home_7_older, home_7_younger], spm_unit_cash_assets: 0}
+      home_8_unit: {members: [home_8_mother, home_8_father, home_8_son, home_8_older, home_8_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_son, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_son, home_2_older, home_2_younger], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_father, home_3_son, home_3_older, home_3_younger], state_code: MS}
+      home_4: {members: [home_4_mother, home_4_father, home_4_son, home_4_older, home_4_younger], state_code: MS}
+      home_5: {members: [home_5_mother, home_5_father, home_5_son, home_5_older, home_5_younger], state_code: MS}
+      home_6: {members: [home_6_mother, home_6_father, home_6_son, home_6_older, home_6_younger], state_code: MS}
+      home_7: {members: [home_7_mother, home_7_father, home_7_older, home_7_younger], state_code: MS}
+      home_8: {members: [home_8_mother, home_8_father, home_8_son, home_8_older, home_8_younger], state_code: MS}
+  output:
+    # A son of 18 earns $900, except in home 7. By law, parents who can both work get nothing if
+    # the main earner works 100 hours a month or more (page 229 of the PDF).
+    # Homes 1 to 3: the father has $754 of wages for 104 hours, a business that leaves $300 for
+    # 113 hours, or the same wages without being married. The son's $810 counts.
+    # Home 4: 104 hours without earnings. They can come from an earlier job or from a business
+    # at a loss. $823 - $810 leaves less than the smallest payment of $10.
+    # Home 5: 99.7 hours. The son leaves the case: floor(0.60 * ($702 - $664)) = $22.
+    # Home 6: nobody entered the hours. The case isn't open, although the law gives $0 for 100
+    # hours or more.
+    # Home 7: everybody is in the case either way. The model pays $22, and the law $0.
+    # Home 8: the mother can't work, so the hours don't matter.
+    ms_tanf_case_is_unsettled: [true, true, true, true, false, false, true, false]
+    ms_tanf: [0, 0, 0, 0, 22, 22, 22, 22]
+
+- name: A grown child's ids don't show that an adult isn't the parent of the younger child.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 43, person_id: 1}
+      home_1_father:
+        age: 45
+        person_id: 2
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 24
+      home_1_daughter: {age: 20, person_id: 3, parent_1_id: 2, parent_2_id: 1, is_tax_unit_dependent: true}
+      home_1_child: {age: 6, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+      home_2_mother: {age: 43, person_id: 5}
+      home_2_father:
+        age: 45
+        person_id: 6
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 24
+      home_2_daughter: {age: 20, person_id: 7, parent_1_id: 6, parent_2_id: 5, is_tax_unit_dependent: true}
+      home_2_child: {age: 6, person_id: 8, parent_1_id: 5, parent_2_id: 6, is_tax_unit_dependent: true}
+      home_3_mother: {age: 43, person_id: 9}
+      home_3_father:
+        age: 45
+        person_id: 10
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 24
+      home_3_daughter: {age: 20, person_id: 11, parent_1_id: 10, parent_2_id: 9, is_tax_unit_dependent: true}
+      home_3_child: {age: 6, person_id: 12, parent_1_id: 9, parent_2_id: 1_012, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_father]}
+      home_1_marital_3: {members: [home_1_daughter]}
+      home_1_marital_4: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_mother]}
+      home_2_marital_2: {members: [home_2_father]}
+      home_2_marital_3: {members: [home_2_daughter]}
+      home_2_marital_4: {members: [home_2_child]}
+      home_3_marital_1: {members: [home_3_mother]}
+      home_3_marital_2: {members: [home_3_father]}
+      home_3_marital_3: {members: [home_3_daughter]}
+      home_3_marital_4: {members: [home_3_child]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_daughter, home_1_child]}
+      home_1_return_2: {members: [home_1_father]}
+      home_2_return_1: {members: [home_2_mother, home_2_daughter, home_2_child]}
+      home_2_return_2: {members: [home_2_father]}
+      home_3_return_1: {members: [home_3_mother, home_3_daughter, home_3_child]}
+      home_3_return_2: {members: [home_3_father]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_daughter, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_father, home_3_daughter, home_3_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_daughter, home_2_child], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_father, home_3_daughter, home_3_child], state_code: MS}
+  output:
+    # The daughter of 20 names both adults. One of them earns $800, and $710 counts.
+    # Home 1: the child of 6 names only the mother. By law, the grant is $0 if the father is the
+    # child's father, too, and $236 if he isn't. So the case is open, and everybody counts: $710
+    # is above the $702 need for four.
+    # Home 2: the child names both.
+    # Home 3: the child names a father who lives elsewhere. The mother and the child are the case:
+    # min(floor(0.60 * $460), $236) = $236.
+    ms_tanf_case_is_unsettled: [true, true, false]
+    ms_tanf_assistance_unit_size: [4, 4, 2]
+    ms_tanf: [0, 0, 236]
+
+- name: Two parents without ids keep every relative in the case when the parent with the lower earnings has 100 hours or more.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 38, self_employment_income_before_lsr: 1_200, weekly_hours_worked_before_lsr: 26.1}
+      home_1_father: {age: 40, employment_income_before_lsr: 9_048, weekly_hours_worked_before_lsr: 23}
+      home_1_son: {age: 18, is_tax_unit_dependent: true, employment_income_before_lsr: 10_800}
+      home_1_older: {age: 10, is_tax_unit_dependent: true}
+      home_1_younger: {age: 8, is_tax_unit_dependent: true}
+      home_2_mother: {age: 38, self_employment_income_before_lsr: 1_200, weekly_hours_worked_before_lsr: 26.1}
+      home_2_father: {age: 40, employment_income_before_lsr: 9_048, weekly_hours_worked_before_lsr: 23}
+      home_2_older: {age: 10, is_tax_unit_dependent: true}
+      home_2_younger: {age: 8, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_father]}
+      home_1_marital_2: {members: [home_1_son]}
+      home_1_marital_3: {members: [home_1_older]}
+      home_1_marital_4: {members: [home_1_younger]}
+      home_2_marital_1: {members: [home_2_mother, home_2_father]}
+      home_2_marital_2: {members: [home_2_older]}
+      home_2_marital_3: {members: [home_2_younger]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_father, home_1_son, home_1_older, home_1_younger]}
+      home_2_return: {members: [home_2_mother, home_2_father, home_2_older, home_2_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_son, home_1_older, home_1_younger], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_father, home_2_older, home_2_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_son, home_1_older, home_1_younger], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_father, home_2_older, home_2_younger], state_code: MS}
+  output:
+    # The father earns $754 in 99.7 hours, and the mother's business leaves $100 for 113 hours.
+    # By law, the grant is $0 if she earned more in the 24 months before the application, and $16
+    # if he did (page 228 of the PDF). The model doesn't read the pay of those months.
+    # Home 1: a son of 18 earns $900, and his $810 counts with the $664 and the $10.
+    # Home 2: floor(0.60 * ($702 - $674)) = $16.
+    ms_tanf_case_is_unsettled: [true, true]
+    ms_tanf: [0, 16]
+
+- name: Two children without an adult keep the wages of the one on SSI in the case.
+  period: 2026-01
+  input:
+    people:
+      home_1_brother: {age: 17, person_id: 1, is_disabled: true, ssi: 700, employment_income_before_lsr: 5_400}
+      home_1_child: {age: 6, person_id: 2, parent_1_id: 1_002, parent_2_id: 1_002, is_tax_unit_dependent: true}
+      home_2_brother: {age: 17, person_id: 3, is_disabled: true, ssi: 700, child_support_received: 3_600}
+      home_2_sister: {age: 14, person_id: 4, parent_1_id: 1_004, parent_2_id: 1_004, is_tax_unit_dependent: true}
+      home_3_brother: {age: 17, person_id: 5, is_disabled: true, ssi: 700}
+      home_3_child: {age: 6, person_id: 6, parent_1_id: 1_006, parent_2_id: 1_006, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_brother]}
+      home_1_marital_2: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_brother]}
+      home_2_marital_2: {members: [home_2_sister]}
+      home_3_marital_1: {members: [home_3_brother]}
+      home_3_marital_2: {members: [home_3_child]}
+    tax_units:
+      home_1_return: {members: [home_1_brother, home_1_child]}
+      home_2_return: {members: [home_2_brother, home_2_sister]}
+      home_3_return: {members: [home_3_brother, home_3_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_brother, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_brother, home_2_sister], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_brother, home_3_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_brother, home_1_child], state_code: MS}
+      home_2: {members: [home_2_brother, home_2_sister], state_code: MS}
+      home_3: {members: [home_3_brother, home_3_child], state_code: MS}
+  output:
+    # By law, there is no grant: without a parent, a child must live with another adult relative
+    # (page 259 of the PDF). If only the child of 6 counted, the grant would be $200.
+    # Home 1: the brother's $450 of wages count, less $90: floor(0.60 * ($460 - $360)) = $60.
+    # Home 2: his $300 of support counts: floor(0.60 * ($460 - $300)) = $96.
+    # Home 3: he has no income, so the case isn't open, and only the child counts:
+    # min(floor(0.60 * $339), $200) = $200. With both, it would be $236.
+    ms_tanf_case_is_unsettled: [true, true, false]
+    ms_tanf: [60, 96, 200]
+
+- name: A couple with a child each keeps a child on SSI in the case.
+  period: 2026-01
+  input:
+    people:
+      home_1_father: {age: 38, person_id: 1}
+      home_1_mother: {age: 36, person_id: 2, employment_income_before_lsr: 4_680}
+      home_1_his_child:
+        age: 10
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 1_003
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_1_her_child: {age: 8, person_id: 4, parent_1_id: 2, parent_2_id: 1_004, is_tax_unit_dependent: true}
+      home_2_father: {age: 41, person_id: 5, is_disabled: true, ssi: 700}
+      home_2_mother: {age: 40, person_id: 6}
+      home_2_his_child:
+        age: 7
+        person_id: 7
+        parent_1_id: 5
+        parent_2_id: 1_007
+        is_tax_unit_dependent: true
+        child_support_received: 2_400
+      home_2_her_child:
+        age: 9
+        person_id: 8
+        parent_1_id: 6
+        parent_2_id: 1_008
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_3_father: {age: 41, person_id: 9, is_disabled: true, ssi: 700}
+      home_3_mother: {age: 40, person_id: 10}
+      home_3_his_child:
+        age: 7
+        person_id: 11
+        parent_1_id: 9
+        parent_2_id: 1_011
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+      home_3_her_child: {age: 9, person_id: 12, parent_1_id: 10, parent_2_id: 1_012, is_tax_unit_dependent: true}
+      home_4_father: {age: 41, person_id: 13, is_disabled: true, ssi: 700, child_support_received: 2_400}
+      home_4_mother: {age: 40, person_id: 14}
+      home_4_his_child: {age: 7, person_id: 15, parent_1_id: 13, parent_2_id: 1_015, is_tax_unit_dependent: true}
+      home_4_her_child:
+        age: 9
+        person_id: 16
+        parent_1_id: 14
+        parent_2_id: 1_016
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    marital_units:
+      home_1_marital_1: {members: [home_1_father, home_1_mother]}
+      home_1_marital_2: {members: [home_1_his_child]}
+      home_1_marital_3: {members: [home_1_her_child]}
+      home_2_marital_1: {members: [home_2_father, home_2_mother]}
+      home_2_marital_2: {members: [home_2_his_child]}
+      home_2_marital_3: {members: [home_2_her_child]}
+      home_3_marital_1: {members: [home_3_father, home_3_mother]}
+      home_3_marital_2: {members: [home_3_his_child]}
+      home_3_marital_3: {members: [home_3_her_child]}
+      home_4_marital_1: {members: [home_4_father, home_4_mother]}
+      home_4_marital_2: {members: [home_4_his_child]}
+      home_4_marital_3: {members: [home_4_her_child]}
+    tax_units:
+      home_1_return: {members: [home_1_father, home_1_mother, home_1_his_child, home_1_her_child]}
+      home_2_return: {members: [home_2_father, home_2_mother, home_2_his_child, home_2_her_child]}
+      home_3_return: {members: [home_3_father, home_3_mother, home_3_his_child, home_3_her_child]}
+      home_4_return: {members: [home_4_father, home_4_mother, home_4_his_child, home_4_her_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_father, home_1_mother, home_1_his_child, home_1_her_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_father, home_2_mother, home_2_his_child, home_2_her_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_father, home_3_mother, home_3_his_child, home_3_her_child], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_father, home_4_mother, home_4_his_child, home_4_her_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_father, home_1_mother, home_1_his_child, home_1_her_child], state_code: MS}
+      home_2: {members: [home_2_father, home_2_mother, home_2_his_child, home_2_her_child], state_code: MS}
+      home_3: {members: [home_3_father, home_3_mother, home_3_his_child, home_3_her_child], state_code: MS}
+      home_4: {members: [home_4_father, home_4_mother, home_4_his_child, home_4_her_child], state_code: MS}
+  output:
+    # By law, two parents without a common child make two cases (pages 456 and 457 of the PDF).
+    # Home 1: $300 of the mother's $390 counts, and everybody is in the case:
+    # floor(0.60 * ($702 - $300)) = $241. By law, it's $200 for the father and
+    # floor(0.60 * ($460 - $300)) = $96 for the mother and her child, together $296.
+    # Home 2: the $200 is for the father's child: min(floor(0.60 * ($702 - $200)), $284) = $284.
+    # By law, it's floor(0.60 * ($339 - $200)) = $83 for that child and $200 for the mother,
+    # together $283.
+    # Home 3: the father and his child are both on SSI, so there is one case:
+    # min(floor(0.60 * $460), $236) = $236.
+    # Home 4: like home 2, with the $200 entered on the father.
+    ms_tanf_case_is_unsettled: [true, true, false, true]
+    ms_tanf: [241, 284, 236, 284]
+
+- name: Compare payable amounts for a child with a stepparent and a mother on SSI.
+  period: 2017-01
+  input:
+    people:
+      h1_mother: {age: 35, person_id: 1, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2376}
+      h1_stepfather: {age: 37, person_id: 2, is_related_to_head_or_spouse: true, employment_income_before_lsr: 1992}
+      h1_child: {age: 6, person_id: 3, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99}
+    marital_units:
+      h1_mother: {members: [h1_mother, h1_stepfather]}
+      h1_child: {members: [h1_child]}
+    tax_units:
+      h1_0: {members: [h1_mother, h1_stepfather, h1_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], state_code: MS}
+  output:
+    # The child's maximum is $110. With both adults, floor(0.60 * ($368 - $108 - $76)) = $110.
+    ms_tanf: 110
+
+- name: Compare payable amounts for a child with a stepparent and a mother on SSI.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 35, person_id: 1, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2580}
+      h1_stepfather: {age: 37, person_id: 2, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h1_child: {age: 6, person_id: 3, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99}
+      h2_mother: {age: 35, person_id: 6, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h2_stepfather: {age: 37, person_id: 7, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2531.88}
+      h2_child: {age: 6, person_id: 8, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 6, parent_2_id: 99}
+      h3_mother: {age: 35, person_id: 11, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h3_stepfather: {age: 37, person_id: 12, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2532}
+      h3_child: {age: 6, person_id: 13, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 99}
+      h4_mother: {age: 35, person_id: 16, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h4_stepfather: {age: 37, person_id: 17, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2532.12}
+      h4_child: {age: 6, person_id: 18, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 16, parent_2_id: 99}
+      h5_mother: {age: 35, person_id: 21, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h5_stepfather: {age: 37, person_id: 22, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h5_child: {age: 6, person_id: 23, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 99}
+      h6_mother: {age: 35, person_id: 26, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 0}
+      h6_stepfather: {age: 37, person_id: 27, is_related_to_head_or_spouse: true, employment_income_before_lsr: 3360}
+      h6_child: {age: 6, person_id: 28, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 26, parent_2_id: 99}
+      h7_mother: {age: 35, person_id: 31, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2580}
+      h7_stepfather: {age: 37, person_id: 32, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h7_child: {age: 6, person_id: 33, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 31, parent_2_id: 99, child_support_received: 3600}
+      h8_mother: {age: 35, person_id: 36, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2580, child_support_received: 3600}
+      h8_stepfather: {age: 37, person_id: 37, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h8_child: {age: 6, person_id: 38, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 36, parent_2_id: 99}
+    marital_units:
+      h1_mother: {members: [h1_mother, h1_stepfather]}
+      h1_child: {members: [h1_child]}
+      h2_mother: {members: [h2_mother, h2_stepfather]}
+      h2_child: {members: [h2_child]}
+      h3_mother: {members: [h3_mother, h3_stepfather]}
+      h3_child: {members: [h3_child]}
+      h4_mother: {members: [h4_mother, h4_stepfather]}
+      h4_child: {members: [h4_child]}
+      h5_mother: {members: [h5_mother, h5_stepfather]}
+      h5_child: {members: [h5_child]}
+      h6_mother: {members: [h6_mother, h6_stepfather]}
+      h6_child: {members: [h6_child]}
+      h7_mother: {members: [h7_mother, h7_stepfather]}
+      h7_child: {members: [h7_child]}
+      h8_mother: {members: [h8_mother, h8_stepfather]}
+      h8_child: {members: [h8_child]}
+    tax_units:
+      h1_0: {members: [h1_mother, h1_stepfather, h1_child]}
+      h2_0: {members: [h2_mother, h2_stepfather, h2_child]}
+      h3_0: {members: [h3_mother, h3_stepfather, h3_child]}
+      h4_0: {members: [h4_mother, h4_stepfather, h4_child]}
+      h5_0: {members: [h5_mother, h5_stepfather, h5_child]}
+      h6_0: {members: [h6_mother, h6_stepfather, h6_child]}
+      h7_0: {members: [h7_mother, h7_stepfather, h7_child]}
+      h8_0: {members: [h8_mother, h8_stepfather, h8_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_stepfather, h2_child], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_stepfather, h3_child], spm_unit_cash_assets: 0}
+      h4: {members: [h4_mother, h4_stepfather, h4_child], spm_unit_cash_assets: 0}
+      h5: {members: [h5_mother, h5_stepfather, h5_child], spm_unit_cash_assets: 0}
+      h6: {members: [h6_mother, h6_stepfather, h6_child], spm_unit_cash_assets: 0}
+      h7: {members: [h7_mother, h7_stepfather, h7_child], spm_unit_cash_assets: 0}
+      h8: {members: [h8_mother, h8_stepfather, h8_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_stepfather, h2_child], state_code: MS}
+      h3: {members: [h3_mother, h3_stepfather, h3_child], state_code: MS}
+      h4: {members: [h4_mother, h4_stepfather, h4_child], state_code: MS}
+      h5: {members: [h5_mother, h5_stepfather, h5_child], state_code: MS}
+      h6: {members: [h6_mother, h6_stepfather, h6_child], state_code: MS}
+      h7: {members: [h7_mother, h7_stepfather, h7_child], state_code: MS}
+      h8: {members: [h8_mother, h8_stepfather, h8_child], state_code: MS}
+  output:
+    # The one-person maximum is $200. With no wages for the mother, the
+    # two-person grant falls through $200 before the three-person grant.
+    # With $300 support, $22 is nearer to floor(0.60 * ($339 - $300)) = $23 than $20.
+    ms_tanf: [200, 203, 203, 203, 202, 200, 22, 22]
+
+- name: The minimum payment applies before comparing a stepparent's grants.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 35, person_id: 1, is_related_to_head_or_spouse: true, is_disabled: true, ssi: 700, employment_income_before_lsr: 2580}
+      h1_stepfather: {age: 37, person_id: 2, is_related_to_head_or_spouse: true, employment_income_before_lsr: 2544}
+      h1_child: {age: 6, person_id: 3, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99, child_support_received: 3840}
+    marital_units:
+      h1_mother: {members: [h1_mother, h1_stepfather]}
+      h1_child: {members: [h1_child]}
+    tax_units:
+      h1_0: {members: [h1_mother, h1_stepfather, h1_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_stepfather, h1_child], state_code: MS}
+  output:
+    # Earlier: floor(0.60 * ($581 - $125 - $122 - $320)) = $8, paid as $0.
+    # Revised: floor(0.60 * ($460 - $122 - $320)) = $10, nearer the child's
+    # floor(0.60 * ($339 - $320)) = $11.
+    ms_tanf: 10
+
+- name: A stepparent can keep everybody in the case when the earlier grant is nearer.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 48, person_id: 1, is_disabled: true, ssi: 700}
+      home_1_stepfather: {age: 53, person_id: 2, employment_income_before_lsr: 5_172}
+      home_1_child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 1_003, is_tax_unit_dependent: true}
+      home_2_mother: {age: 45, person_id: 4}
+      home_2_stepfather: {age: 51, person_id: 5, employment_income_before_lsr: 6_732}
+      home_2_daughter: {age: 18, person_id: 6, parent_1_id: 4, parent_2_id: 5, is_tax_unit_dependent: true}
+      home_2_child: {age: 6, person_id: 7, parent_1_id: 4, parent_2_id: 1_007, is_tax_unit_dependent: true}
+      home_3_mother: {age: 45, person_id: 8}
+      home_3_stepfather: {age: 51, person_id: 9}
+      home_3_daughter: {age: 18, person_id: 10, parent_1_id: 8, parent_2_id: 9, is_tax_unit_dependent: true}
+      home_3_child: {age: 6, person_id: 11, parent_1_id: 8, parent_2_id: 1_011, is_tax_unit_dependent: true}
+      home_4_mother: {age: 35, person_id: 12, is_disabled: true, ssi: 700, employment_income_before_lsr: 11_436}
+      home_4_stepfather: {age: 39, person_id: 13, employment_income_before_lsr: 3_576}
+      home_4_child:
+        age: 12
+        person_id: 14
+        parent_1_id: 12
+        parent_2_id: 1_014
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother, home_1_stepfather]}
+      home_1_marital_2: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_mother, home_2_stepfather]}
+      home_2_marital_2: {members: [home_2_daughter]}
+      home_2_marital_3: {members: [home_2_child]}
+      home_3_marital_1: {members: [home_3_mother, home_3_stepfather]}
+      home_3_marital_2: {members: [home_3_daughter]}
+      home_3_marital_3: {members: [home_3_child]}
+      home_4_marital_1: {members: [home_4_mother, home_4_stepfather]}
+      home_4_marital_2: {members: [home_4_child]}
+    tax_units:
+      home_1_return: {members: [home_1_mother, home_1_stepfather, home_1_child]}
+      home_2_return: {members: [home_2_mother, home_2_stepfather, home_2_daughter, home_2_child]}
+      home_3_return: {members: [home_3_mother, home_3_stepfather, home_3_daughter, home_3_child]}
+      home_4_return: {members: [home_4_mother, home_4_stepfather, home_4_child]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_stepfather, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_mother, home_2_stepfather, home_2_daughter, home_2_child], spm_unit_cash_assets: 0}
+      home_3_unit: {members: [home_3_mother, home_3_stepfather, home_3_daughter, home_3_child], spm_unit_cash_assets: 0}
+      home_4_unit: {members: [home_4_mother, home_4_stepfather, home_4_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_stepfather, home_1_child], state_code: MS}
+      home_2: {members: [home_2_mother, home_2_stepfather, home_2_daughter, home_2_child], state_code: MS}
+      home_3: {members: [home_3_mother, home_3_stepfather, home_3_daughter, home_3_child], state_code: MS}
+      home_4: {members: [home_4_mother, home_4_stepfather, home_4_child], state_code: MS}
+  output:
+    # The child's ids say that the father lives elsewhere. By law, the stepfather isn't in the
+    # case, and only his income above his own need of $339 counts (pages 263 and 474 of the PDF).
+    # Home 1: $341 of his $431 counts, and the mother on SSI is in the case:
+    # floor(0.60 * ($581 - $341)) = $144. By law, it's $200 for the child.
+    # Home 2: $471 of his $561 counts, and the daughter of 18 is in the case:
+    # floor(0.60 * ($702 - $471)) = $138. By law, it's floor(0.60 * ($460 - $132)) = $196.
+    # Home 3: nobody has income, so the case isn't open. The daughter is left out:
+    # min(floor(0.60 * $581), $260) = $260. With her, it would be $284. By law, it's $236.
+    # Home 4: the mother and the child are on SSI, so there is no case by law. The stepfather's
+    # $298 alone would leave $78. With the mother's $953, the income is above the need.
+    ms_tanf_case_is_unsettled: [true, true, false, true]
+    ms_tanf: [144, 138, 260, 0]
+
+- name: A pregnancy and an undocumented child cannot qualify the parents.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 32, person_id: 1, is_related_to_head_or_spouse: true, is_pregnant: true, employment_income_before_lsr: 0}
+      h1_father: {age: 33, person_id: 2, is_related_to_head_or_spouse: false, weekly_hours_worked: 13.846154, employment_income_before_lsr: 2544}
+      h1_child: {age: 2, person_id: 3, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 2, immigration_status: UNDOCUMENTED}
+      h2_mother: {age: 32, person_id: 6, is_related_to_head_or_spouse: true, is_pregnant: true, employment_income_before_lsr: 0}
+      h2_father: {age: 33, person_id: 7, is_related_to_head_or_spouse: false, weekly_hours_worked: 13.846154, employment_income_before_lsr: 2532.12}
+      h2_child: {age: 2, person_id: 8, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, parent_1_id: 6, parent_2_id: 7, immigration_status: UNDOCUMENTED}
+    marital_units:
+      h1_mother: {members: [h1_mother]}
+      h1_father: {members: [h1_father]}
+      h1_child: {members: [h1_child]}
+      h2_mother: {members: [h2_mother]}
+      h2_father: {members: [h2_father]}
+      h2_child: {members: [h2_child]}
+    tax_units:
+      h1_0: {members: [h1_mother, h1_child]}
+      h1_1: {members: [h1_father]}
+      h2_0: {members: [h2_mother, h2_child]}
+      h2_1: {members: [h2_father]}
+    spm_units:
+      h1: {members: [h1_mother, h1_father, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_father, h2_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_father, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_father, h2_child], state_code: MS}
+  output:
+    # Page 192 requires a child in the case or on SSI at either wage.
+    ms_tanf: [0, 0]
+
+- name: Pregnancy does not qualify either parent of an undocumented child.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 28, person_id: 1, is_pregnant: true}
+      home_1_father: {age: 30, person_id: 2, is_related_to_head_or_spouse: false}
+      home_1_child:
+        age: 2
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      home_2_father: {age: 30, person_id: 4}
+      home_2_mother: {age: 28, person_id: 5, is_pregnant: true, is_related_to_head_or_spouse: false}
+      home_2_child:
+        age: 2
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 5
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_father]}
+      home_1_marital_3: {members: [home_1_child]}
+      home_2_marital_1: {members: [home_2_father]}
+      home_2_marital_2: {members: [home_2_mother]}
+      home_2_marital_3: {members: [home_2_child]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_child]}
+      home_1_return_2: {members: [home_1_father]}
+      home_2_return_1: {members: [home_2_father, home_2_child]}
+      home_2_return_2: {members: [home_2_mother]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_child], spm_unit_cash_assets: 0}
+      home_2_unit: {members: [home_2_father, home_2_mother, home_2_child], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_child], state_code: MS}
+      home_2: {members: [home_2_father, home_2_mother, home_2_child], state_code: MS}
+  output:
+    # By law, an adult belongs to a case as the parent of a child who is in it or on SSI (page
+    # 192 of the PDF). Neither child is eligible or on SSI, so both grants are $0.
+    ms_tanf_case_is_unsettled: [false, false]
+    ms_tanf: [0, 0]
+
+- name: A daughter of 17 with a baby, both of her parents and no hours.
+  period: 2026-01
+  input:
+    people:
+      home_1_mother: {age: 45, person_id: 1}
+      home_1_father: {age: 47, person_id: 2, employment_income_before_lsr: 6_600, is_related_to_head_or_spouse: false}
+      home_1_daughter: {age: 17, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      home_1_baby: {age: 1, person_id: 4, parent_1_id: 3, parent_2_id: 1_004, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_mother]}
+      home_1_marital_2: {members: [home_1_father]}
+      home_1_marital_3: {members: [home_1_daughter]}
+      home_1_marital_4: {members: [home_1_baby]}
+    tax_units:
+      home_1_return_1: {members: [home_1_mother, home_1_daughter, home_1_baby]}
+      home_1_return_2: {members: [home_1_father]}
+    spm_units:
+      home_1_unit: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_baby], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_mother, home_1_father, home_1_daughter, home_1_baby], state_code: MS}
+  output:
+    # Of the father's $550, $460 counts: floor(0.60 * ($702 - $460)) = $145. That is right if he
+    # works less than 100 hours a month. From 100 hours on, the daughter and her baby are a case
+    # of their own by law, and his income above his and the mother's need of $460 counts there
+    # (page 473 of the PDF): $236. Nobody entered the hours, so the entries don't show it.
+    ms_tanf_case_is_unsettled: false
+    ms_tanf: 145
+
+- name: A couple with a child each keeps a child on SSI in the case, also if the child has income.
+  period: 2026-01
+  input:
+    people:
+      home_1_father: {age: 36, person_id: 1}
+      home_1_mother: {age: 32, person_id: 2}
+      home_1_his_child:
+        age: 6
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 1_003
+        is_tax_unit_dependent: true
+        is_disabled: true
+        ssi: 700
+        child_support_received: 2_832
+      home_1_her_older: {age: 9, person_id: 4, parent_1_id: 2, parent_2_id: 1_004, is_tax_unit_dependent: true}
+      home_1_her_younger: {age: 8, person_id: 5, parent_1_id: 2, parent_2_id: 1_005, is_tax_unit_dependent: true}
+    marital_units:
+      home_1_marital_1: {members: [home_1_father, home_1_mother]}
+      home_1_marital_2: {members: [home_1_his_child]}
+      home_1_marital_3: {members: [home_1_her_older]}
+      home_1_marital_4: {members: [home_1_her_younger]}
+    tax_units:
+      home_1_return: {members: [home_1_father, home_1_mother, home_1_his_child, home_1_her_older, home_1_her_younger]}
+    spm_units:
+      home_1_unit: {members: [home_1_father, home_1_mother, home_1_his_child, home_1_her_older, home_1_her_younger], spm_unit_cash_assets: 0}
+    households:
+      home_1: {members: [home_1_father, home_1_mother, home_1_his_child, home_1_her_older, home_1_her_younger], state_code: MS}
+  output:
+    # The child on SSI is paid $236 of support. Everybody is in the case:
+    # min(floor(0.60 * ($823 - $236)), $308) = $308. Without that child, it would be $284.
+    # By law, it's $200 for the father and $260 for the mother and her children, together $460.
+    ms_tanf_case_is_unsettled: true
+    ms_tanf: 308
