@@ -526,7 +526,7 @@
     # $241 if it is for the child on SSI.
     fl_tca: [0, 95, 0, 180, 0, 0, 0, 41, 95]
 
-- name: Children who share an SPM unit without an adult keep the grant from before
+- name: Children who share an SPM unit without an adult keep a grant for everybody in it
   period: 2026-04
   input:
     people:
@@ -576,13 +576,13 @@
     # In each home, the first amount is the parent's and the second the children's.
     # a: by law $241 for the parent and the sister of 10. The model has one group for
     # an SPM unit, so nobody is left out: $241 for the two children.
-    # b, c: both children get SSI. By law the parent gets $180. The children keep $241,
-    # as before, also with parent ids.
+    # b, c: both children get SSI. By law the parent gets $180. The children keep $241
+    # for the two of them, also with parent ids.
     # d: everybody in the home gets SSI, so nobody is left to pay for.
     # e: the mother of 17 has no other home, and her baby on SSI is left out: $180.
     fl_tca: [0, 241, 0, 241, 0, 241, 0, 0, 180]
 
-- name: A child and a young parent in two SPM units keep the grants from before
+- name: A child and a young parent in two SPM units keep grants for everybody in them
   period: 2026-04
   input:
     people:

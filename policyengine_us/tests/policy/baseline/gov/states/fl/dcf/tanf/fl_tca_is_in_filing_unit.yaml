@@ -55,7 +55,7 @@
     # only if "the mother or legal father does not live in the home". Only the
     # income of the filing unit counts (rule 65A-4.208(1)).
     # a: $2,400 / 12 = $200 in support can be the mother's own or the child's, so
-    # nobody is left out: $303 - $200 - $1,200 / 12 = $3 is below the $10 minimum.
+    # all income counts: $200 + $1,200 / 12 = $300 is above the $241 for two.
     # b: $180 - $0 = $180.
     # c: mother and child, $241 - $0 = $241.
     # d: the same. The grandmother's $12,000 / 12 = $1,000 doesn't count.
@@ -100,8 +100,8 @@
     # b: a couple of 50 and 25 with a child of 2: $303 for three. If the older
     # one is the grandmother, the right amount is $241.
     # c: the daughter of 19 can be the baby's mother or sister. The support would
-    # drop out of the income, so nobody is left out: $303 - $300 = $3 is below
-    # the $10 minimum. The mother of 19 with parent ids in the case above gets $0.
+    # drop out of the income, so all income counts: $300 is above the $180 for
+    # the one of 45. The mother of 19 with parent ids in the case above gets $0.
     # d: the ids of the family in c show two sisters on SSI, and the support is
     # the older one's own: $180 for the parent.
     fl_tca: [241, 303, 0, 180]
@@ -329,13 +329,14 @@
       b: {members: [grandmother_b, mother_b, child_b], state_code: {2026: FL}}
       c: {members: [parent_c, daughter_c, child_c], state_code: {2026: FL}}
   output:
-    # The one on SSI has $1,200 / 12 = $100 in survivor benefits.
-    # a: the entries fit b and c, so nobody is left out: $303 - $100 = $203.
+    # The one on SSI has $1,200 / 12 = $100 in survivor benefits and isn't in the
+    # size.
+    # a: the entries fit b and c, so all income counts: $241 - $100 = $141.
     # b: the ids show the mother, but not whose the benefit is. If it is her own,
-    # $180 is right, and if it is for the child, $80. So nobody is left out: $203.
+    # $180 is right, and if it is for the child, $80. So all income counts: $141.
     # c: parent and child, $241. The daughter's benefits don't count.
     fl_tca_is_in_filing_unit: [true, true, true, true, true, true, true, false, true]
-    fl_tca: [203, 203, 241]
+    fl_tca: [141, 141, 241]
 
 - name: Nobody is left out if an adult has a benefit that can be for a child on SSI
   period: 2026-04
@@ -370,13 +371,13 @@
       c: {members: [parent_c, other_parent_c, child_c], state_code: {2026: FL}}
   output:
     # $2,400 / 12 = $200. The benefit can be the adult's own or for the child on
-    # SSI. So nobody is left out: $303 - $200 = $103.
+    # SSI. The child isn't in the size, but all income counts: $241 - $200 = $41.
     # a and c: for two parents, $241 - $200 = $41 is right if it is the parent's
     # own, and $241 if it is the child's.
     # b: only one of the two is marked. If the other one isn't a parent, the right
     # amount is $180 for one person.
     fl_tca_is_in_filing_unit: [true, true, true, true, true, true, true, true, true]
-    fl_tca: [103, 103, 103]
+    fl_tca: [41, 41, 41]
 
 - name: Nobody is left out if the minor children can belong to two families
   period: 2026-04
@@ -413,7 +414,7 @@
     # families with $241 each, or $482. The model pays $426 for five people, and
     # $364 without the grandmother.
     # b: the daughter on SSI can be the mother of the child of 1. Then the rules
-    # give $241 and $180, or $421. The model pays $364 for four people.
+    # give $241 and $180, or $421. The model pays $303 for the three without SSI.
     # c: the ids of the family in b show one family: $303 for three.
     fl_tca_is_in_filing_unit: [true, true, true, true, true, true, true, true, true, true, false, true, true]
     spm_units:
@@ -434,8 +435,8 @@
       a: {members: [parent, child, ssi_child], state_code: {2026: FL}}
   output:
     # The model still counts a parent who is an ineligible noncitizen. By the
-    # rules only the child of 8 is in the group: $180. $303 - $1,200 / 12 = $203
-    # for all three is closer to that than $241 for two.
+    # rules only the child of 8 is in the group: $180. With all
+    # income, $241 - $1,200 / 12 = $141 is closer to that than $241.
     fl_tca_is_in_filing_unit: [true, true, true]
 
 - name: An entry for everybody settles who is in the group
@@ -548,9 +549,9 @@
     # $2,400 / 12 = $200. The child on SSI isn't in the group.
     # a: if both are the child's parents, $241 - $200 = $41 is right. If only the
     # older one is, the right amount is $180. The entries fit both families, so
-    # nobody is left out: $303 - $200 = $103.
-    # b: the id names one parent. The other can still be the second parent: $103.
-    fl_tca: [103, 103]
+    # all income counts: $241 - $200 = $41.
+    # b: the id names one parent. The other can still be the second parent: $41.
+    fl_tca: [41, 41]
 
 - name: Two adults of similar age on two tax returns are the parents only if an entry shows it
   period: 2026-04
@@ -576,11 +577,11 @@
   output:
     # $2,400 / 12 = $200. The child on SSI isn't in the group of two parents.
     # a: two returns can also show a partner who isn't the child's parent. Then
-    # $180 is right, and for two parents $241 - $200 = $41. So nobody is left
-    # out: $303 - $200 = $103.
+    # $180 is right, and for two parents $241 - $200 = $41. So all income
+    # counts: $41.
     # b: the child counts show two parents, but the benefit can be for the child
-    # on SSI. Then $241 is right. So nobody is left out: $103.
-    fl_tca: [103, 103]
+    # on SSI. Then $241 is right. So all income counts: $41.
+    fl_tca: [41, 41]
 
 - name: The only adult who can be the child's parent is taken for it
   period: 2026-04
@@ -662,13 +663,14 @@
   output:
     # $2,880 / 12 = $240.
     # a: the one of 44 is marked as a parent, but only of the one of 22. The child
-    # of 4 can be her own or her grandchild, so nobody is left out: $303 - $240 =
-    # $63.
+    # of 4 can be her own or her grandchild, so all income counts: $241 - $240 =
+    # $1 is below the $10 minimum.
     # b: the child's id shows a grandmother, but the benefit can be the child's.
-    # Then the right amount is $0, and $180 if it is the mother's own: $63.
+    # Then the right amount is $0, and $180 if it is the mother's own.
+    # All income counts: $0.
     # c: disability benefits are the mother's own. The child is alone in the group:
     # $180.
-    fl_tca: [63, 63, 180]
+    fl_tca: [0, 0, 180]
 
 - name: Nobody is left out if wages can be those of somebody who is not a parent
   period: 2026-04
@@ -691,10 +693,11 @@
       b: {members: [parent_b, other_parent_b, child_b], state_code: {2026: FL}}
   output:
     # $3,600 / 12 = $300 in wages, of which ($300 - $200) / 2 = $50 counts.
-    # a: the child of 3 can be the grandchild of the one of 45. So nobody is left
-    # out: $303 - $50 = $253.
+    # a: the child of 3 can be the grandchild of the one of 45. So the wages
+    # count: $241 - $50 = $191. $180 for the one of 24 is right in that family.
     # b: the ids show two parents of a child on SSI: $241 - $50 = $191.
-    fl_tca: [253, 191]
+    fl_tca_is_in_filing_unit: [true, true, true, true, true, false]
+    fl_tca: [191, 191]
 
 - name: Nobody is left out if a pregnant adult may not be a parent of the child on SSI
   period: 2026-04
@@ -718,10 +721,11 @@
   output:
     # The one of 20 was 12 at the child's birth and isn't taken for a parent.
     # a: in the ninth month the pregnancy qualifies her (section 414.095(2)(b)5),
-    # and no entry shows how she belongs to the family. So nobody is left out: $303
-    # for three.
+    # and no entry shows how she belongs to the family. So only the child on SSI
+    # isn't in the size: $241 for two.
     # b: nobody has income, so only the child on SSI is out: $241 for two.
-    fl_tca: [303, 241]
+    fl_tca_is_in_filing_unit: [true, true, true, true, true, false]
+    fl_tca: [241, 241]
 
 - name: Parent ids that name one parent for all minor children show one family
   period: 2026-04
@@ -767,10 +771,11 @@
     # a: two parents of a child on SSI: $241 - $50 = $191. If only the one of 37 is
     # a parent, $180 is right.
     # b: on two returns, the one of 29 may not be a parent. Then $180 is right. So
-    # nobody is left out: $303 - $50 = $253.
-    fl_tca: [191, 253]
+    # all income counts: $191.
+    fl_tca_is_in_filing_unit: [true, true, false, true, true, true]
+    fl_tca: [191, 191]
 
-- name: Wages of a student of 19 and child support in the home keep everybody in the group
+- name: Wages of a student of 19 and child support in the home keep all income in the count
   period: 2026-04
   input:
     people:
@@ -830,18 +835,18 @@
     # Nobody is marked as a parent in a to d and f. If the student is the father, his
     # $700 - $90 = $610 is above the $241 for two and the $303 for three. If he isn't,
     # the parent gets $180 alone, or $241 with the second child.
-    # a: nobody is left out: $303 - $3,720 / 12 = $310 leaves nothing. $0 is right if
-    # he is the father.
-    # b: $303 - $250 = $53.
-    # c: $364 - $364 = $0.
-    # d: without support, the child on SSI is left out: $241. With everybody in the
-    # group it would be $303, further from both right amounts.
+    # The child on SSI isn't in the size.
+    # a: the support counts: $3,720 / 12 = $310 is above $241. $0 is right if he is the
+    # father.
+    # b: $3,000 / 12 = $250 is above $241 too: $0.
+    # c: $4,368 / 12 = $364 is above the $303 for three: $0.
+    # d: without support, $241 for two.
     # e: the entries show both parents. The student's wages count: $0.
     # f: without wages, the two are taken for the parents: $241.
     # g: the wages of somebody on SSI don't count: $241 - $2,400 / 12 = $41.
-    fl_tca: [0, 53, 0, 241, 0, 241, 41]
+    fl_tca: [0, 0, 0, 241, 0, 241, 41]
 
-- name: Wages of a married student of 19 on another tax return keep everybody in the group beside support
+- name: Wages of a married student of 19 on another tax return keep support for a child on SSI in the count
   period: 2026-04
   input:
     people:
@@ -861,9 +866,9 @@
   output:
     # By law the student's $6,120 / 12 = $510, less $90, is above the $241 for two: $0.
     # The model doesn't count these wages, because the student files alone. If the
-    # child on SSI left with the support, the grant would be $241. So nobody is left
-    # out: $303 - $3,516 / 12 = $10.
-    fl_tca: 10
+    # support for the child on SSI didn't count either, the grant would be $241. So it
+    # counts: $3,516 / 12 = $293 is above $241.
+    fl_tca: 0
 
 - name: Wages of a student parent on SSI do not count while the entries fit two families
   period: 2026-04
@@ -879,11 +884,11 @@
     households:
       a: {members: [parent, student, child], state_code: {2026: FL}}
   output:
-    # The $1,200 / 12 = $100 can be for the student or for the child, so nobody is left
-    # out: $303 - $100 = $203. By law, $241 or $141, without the wages in both cases.
-    fl_tca: 203
+    # The $1,200 / 12 = $100 can be for the student or for the child, so it counts:
+    # $241 - $100 = $141. By law, $241 or $141, without the wages in both cases.
+    fl_tca: 141
 
-- name: Wages of a student parent count although support keeps everybody in the group
+- name: Wages of a student parent count although support can be for either child
   period: 2026-04
   input:
     people:
@@ -898,9 +903,9 @@
     households:
       a: {members: [adult, student, child, second], state_code: {2026: FL}}
   output:
-    # The $2,280 / 12 = $190 in support can be for either child, so nobody is left out.
+    # The $2,280 / 12 = $190 in support can be for either child, so it counts.
     # The student's $4,320 / 12 = $360, less $90, is $270. With the $190 that is above
-    # the $364 for four: $0. That is right if the support is for the child of 2. If it
+    # the $303 for three: $0. That is right if the support is for the child of 2. If it
     # is for the child on SSI, $303 - ($360 - $200) / 2 = $223 is right.
     fl_tca: 0
 
@@ -1036,9 +1041,9 @@
     # because the student gets SSI (DCF 2220.0409). $744 / 12 = $62.
     # a to c on one tax return, d to f on two: the $62 is entered on the student. If it
     # is the student's own, $241 for the parent and the child is right. If it is the
-    # child's, $241 - $62 = $179 is. So nobody is left out: $303 - $62 = $241.
+    # child's, $241 - $62 = $179 is. So it counts: $179.
     # g to l: the same six homes with the $62 entered on the child: $179.
-    fl_tca: [241, 241, 241, 241, 241, 241, 179, 179, 179, 179, 179, 179]
+    fl_tca: [179, 179, 179, 179, 179, 179, 179, 179, 179, 179, 179, 179]
 
 - name: Entries for each person show that a survivor benefit is the student parent's own
   period: 2026-04
@@ -1116,16 +1121,17 @@
       e: {members: [mother_e, baby_e], state_code: {2026: FL}}
   output:
     # Each student gets SSI, earns $500 and has $62 in survivor benefits a month. The
-    # benefit can be for the small child or the sister, so nobody is left out.
-    # a: married to the parent. Without the wages, $303 - $62 = $241. By law, $241 if
+    # benefit can be for the small child or the sister, so it counts. The
+    # student isn't in the size.
+    # a: married to the parent. Without the wages, $241 - $62 = $179. By law, $241 if
     # the benefit is the student's own and $179 if it is the child's.
-    # b: the only adult, on another tax return than the sister of 16: $241 - $62 = $179.
+    # b: the only adult, on another tax return than the sister of 16: $180 - $62 = $118.
     # By law, $180 or $118 for the sister alone.
-    # c: in the ninth month of pregnancy, beside a parent of 44: $303 - $62 = $241.
+    # c: in the ninth month of pregnancy, beside a parent of 44: $241 - $62 = $179.
     # d, e: a marked parent of 19, and a mother of 17 without an adult. Their wages of
     # $500 - $90 = $410 still count, as before: $0. By law, $241 or $179 for d and $180
     # or $118 for e.
-    fl_tca: [241, 179, 241, 0, 0]
+    fl_tca: [179, 118, 179, 0, 0]
 
 - name: Entries for each person show a partner or sister who is not a parent
   period: 2026-04
@@ -1194,9 +1200,9 @@
       a: {members: [adult, student, child], state_code: {2026: FL}}
   output:
     # If the one of 23 is the other parent, $241 for two is right. If she is the
-    # student's sister, $95 for the student alone is (rule 65A-4.220(2)(a)). So nobody
-    # is left out: $303 - $1,200 / 12 = $203.
-    fl_tca: 203
+    # student's sister, $95 for the student alone is (rule 65A-4.220(2)(a)). So the
+    # child's support counts: $241 - $1,200 / 12 = $141 is between the two.
+    fl_tca: 141
 
 - name: Support for a child on SSI decides whether an only adult can be the student parent's sister
   period: 2026-04
@@ -1290,21 +1296,23 @@
       m: {members: [adult_m, student_m, child_m], state_code: {2026: FL}}
   output:
     # $241 for two is right if the adult is the other parent, and $95 for the student
-    # alone if she is a sister (rule 65A-4.220(2)(a)). With everybody in the group, the
-    # grant is $303 less the support. From $62 a month on, that can be nearer to the $95.
-    # a, b: no support, and $732 / 12 = $61: the child on SSI is left out.
-    # c, d, e: $303 - $756 / 12 = $240, $303 - $240 = $63 and $303 - $241 = $62.
-    # f: the grant is as before, without the student's wages: $303 - $150 = $153.
-    # g, h: the same without a mark, or with the support on the adult: $303 - $100.
-    # i: without rent, $198 - $100 = $98.
+    # alone if she is a sister (rule 65A-4.220(2)(a)). The child on SSI isn't in the
+    # size. The child's support counts from $303 - $241 = $62 a month on, which is what
+    # a third person would add. Then the grant is $241 less the support, as before.
+    # a, b: no support, and $732 / 12 = $61, which doesn't count.
+    # c: $241 - $756 / 12 = $178. d, e: $241 - $240 = $1 is below the $10 minimum, and
+    # $241 - $241 = $0.
+    # f: without the student's wages, $241 - $150 = $91.
+    # g, h: the same without a mark, or with the support on the adult: $241 - $100.
+    # i: without rent, $158 - $100 = $58.
     # j: the ids name both parents: $241.
     # k: the one of 31 is 13 years older and can be the student's own parent: $241.
-    # l: $4,800 / 12 = $400 is above $303: $0, as before. If the adult is the other
+    # l: $4,800 / 12 = $400 is above $241: $0, as before. If the adult is the other
     # parent, $241 - ($300 - $200) / 2 = $191 is right. If the adult is a sister,
     # $300 - $90 = $210 is above the $95 for the student alone, and $0 is right.
     # m: the student turns 19 this month and files the child's return. The wages of
     # $700 count, as before: $0.
-    fl_tca: [241, 241, 240, 63, 62, 153, 203, 203, 98, 241, 241, 0, 0]
+    fl_tca: [241, 241, 178, 0, 0, 91, 141, 141, 58, 241, 241, 0, 0]
 
 - name: A benefit of a child on SSI and an only adult on SSI can decide the grant beside a student parent too
   period: 2026-04
@@ -1332,14 +1340,14 @@
       b: {members: [adult_b, student_b, child_b], state_code: {2026: FL}}
       c: {members: [adult_c, student_c, child_c], state_code: {2026: FL}}
   output:
-    # a: by law $241, or $95 if the adult is the student's sister. With everybody in the
-    # group: $303 - $1,200 / 12 = $203.
+    # a: by law $241, or $95 if the adult is the student's sister. The child's benefit
+    # counts: $241 - $1,200 / 12 = $141.
     # b, c: by law $180 for the student, or $95 beside a sister. Two people on SSI add
-    # $303 - $180 = $123 to the standard. $2,400 / 12 = $200 is more: $303 - $200 = $103.
-    # $1,200 / 12 = $100 is less, so they are left out: $180.
-    fl_tca: [203, 103, 180]
+    # $303 - $180 = $123 to the standard. $2,400 / 12 = $200 is more, so it counts,
+    # and it is above $180: $0. $1,200 / 12 = $100 is less and doesn't count: $180.
+    fl_tca: [141, 0, 180]
 
-- name: A student with wages who can be a small child's parent keeps everybody in until an entry settles it
+- name: Wages of a student who can be a small child's parent stay out until an entry settles it
   period: 2026-04
   input:
     people:
@@ -1375,10 +1383,12 @@
   output:
     # a: the student of 17 can be the brother of the child of 2, and then the wages
     # don't count ($241 for two). Or he is the father, beside the other parent. Then
-    # his $700 - $90 = $610 is above $241. So nobody is left out: $303 for three.
+    # his $700 - $90 = $610 is above $241. The parent on SSI isn't in the size, and
+    # the wages stay out: $241.
     # b: the id names the student's own parent: $241.
     # c: he was 12 at the birth of the child of 5, so he can't be the father: $241.
-    fl_tca: [303, 241, 241]
+    fl_tca_is_in_filing_unit: [true, true, true, false, true, true, false, true, true]
+    fl_tca: [241, 241, 241]
 
 # Rule 65A-4.207(2), F.A.C., adds the month of the 18th birthday. The entries of the
 # families below fit more than one family.
@@ -1531,11 +1541,12 @@
     # her and the child, whoever the partner is.
     # b: $180 - $100 = $80. By law, $241 - $100 = $141.
     # c: without a partner the entries are clear: $141.
-    # d: the sister of 9 is a minor child in every month: $364 - $100 = $264.
+    # d: the sister of 9 is a minor child in every month. Without the partner on
+    # SSI, $303 - $100 = $203.
     # e: $4,320 / 12 = $360 in wages, less $90, is $270. That is above the $180 for one
     # and the $241 for two, but below the $303 for three if the partner is a parent.
     # f: the ids name both parents: $303 - ($360 - $200) / 2 = $223.
-    fl_tca: [0, 80, 141, 264, 0, 223]
+    fl_tca: [0, 80, 141, 203, 0, 223]
 
 - name: In a month that only a birthday adds, a pregnant parent on SSI keeps the grant for one beside a partner
   period: 2026-04
@@ -1565,7 +1576,7 @@
     # b: the ids name both parents: $241.
     fl_tca: [180, 241]
 
-- name: The months before the birthday month keep the grant of everybody in the home
+- name: The months before the birthday month keep the income of everybody in the home
   period: 2026
   input:
     people:
@@ -1597,9 +1608,11 @@
       b: {members: [parent_b, child_b], state_code: {2026: FL}}
       c: {members: [parent_c, child_c, sister_c], state_code: {2026: FL}}
   output:
-    # a: in March the entries fit two families, so nobody is left out: $241 - $190 -
-    # $30 = $21. By law the grant is $0, as in the case above. Only the birthday
-    # makes anybody a minor child in April, so there is no grant.
+    # a: in March the entries fit two families, so all income counts: $190 + $30 is
+    # above the $180 for the child. By law the grant is $0 too, as in the case above.
+    # Only the birthday makes anybody a minor child in April, so there is no grant.
     # b: the entries are clear: $180 - $100 = $80 through April.
-    # c: the sister of 9 is a minor child in every month: $303 - $220 = $83.
-    fl_tca: {2026-03: [21, 80, 83], 2026-04: [0, 80, 83], 2026-05: [0, 0, 83]}
+    # c: the sister of 9 is a minor child in every month: $241 - $220 = $21
+    # through April. From May on, the one of 18 isn't in the size, and $220 is above
+    # the $180 for the sister. That is right if the support is for her.
+    fl_tca: {2026-03: [0, 80, 21], 2026-04: [0, 80, 21], 2026-05: [0, 0, 0]}

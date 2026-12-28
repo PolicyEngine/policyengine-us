@@ -49,7 +49,8 @@ class fl_tca_is_in_filing_unit(Variable):
     pregnancy. Everybody else in the SPM unit stays in, because the model can't
     tell which other adults are parents.
     In five cases the entries also fit a family with another grant, and nobody
-    is left out:
+    is left out. Then everybody's income counts. An SSI recipient and a grown
+    child still don't count in fl_tca_assistance_group_size. The five cases are:
     - Support is entered on somebody who can get it for others, and it can be
       for a child who stays or for one who is left out. Enter it on each child
       it is for. If a student of 19, or a grown child on SSI, has support of

@@ -5,7 +5,6 @@ from policyengine_us.model_api import (
     add,
     has_input_for_period,
     max_,
-    min_,
     select,
     where,
 )
@@ -17,6 +16,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     household_member_indices,
+    is_parent_of_child_in_spm_unit,
     linked_child_count,
 )
 
@@ -48,7 +48,7 @@ def is_payee_by_mark_or_return(person, period, parameters):
 
     ``fl_tca_is_payee`` finds more students, because their wages count by law. The
     wages of an SSI recipient never do (DCF 2220.0409), so this narrower rule holds
-    for a student on SSI who is still in the group. A person under the age limit is
+    for a student on SSI whose income still counts. A person under the age limit is
     a payee here only if everybody in the SPM unit is under it.
     """
     year = period.this_year
@@ -94,12 +94,18 @@ def payment_standard(spm_unit, period, parameters, size):
     # reports a subsidy or tenant obligation for this specific month.
     # The period checks prevent carryover. Other families keep the -1
     # default, so one family's report cannot override another's rent.
-    tenant_rent = spm_unit.sum(cents(spm_unit.members("pre_subsidy_rent", year)))
+    gross_rent = spm_unit.sum(cents(spm_unit.members("pre_subsidy_rent", year)))
+    tenant_rent = gross_rent
     if has_input_for_period(simulation, "fl_tca_housing_subsidy", period):
         subsidy = spm_unit("fl_tca_housing_subsidy", period)
         tenant_rent = where(
             subsidy >= 0, tenant_rent - cents(subsidy) * MONTHS_IN_YEAR, tenant_rent
         )
+    # Entered rent is already net of subsidy. Never request calculated
+    # rent here, since it depends on housing assistance.
+    if has_input_for_period(simulation, "rent", year):
+        reported_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
+        tenant_rent = where(gross_rent == 0, reported_rent, tenant_rent)
     if has_input_for_period(simulation, "fl_tca_tenant_rent", period):
         rent = spm_unit("fl_tca_tenant_rent", period)
         tenant_rent = where(rent >= 0, cents(rent) * MONTHS_IN_YEAR, tenant_rent)
@@ -113,7 +119,13 @@ def payment_standard(spm_unit, period, parameters, size):
     )
     purchased_shelter = max_(tenant_rent, 0) + mortgage
     tenure = spm_unit.household("tenure_type", year)
-    has_mortgage = tenure == tenure.possible_values.OWNED_WITH_MORTGAGE
+    unit_tenure = spm_unit("spm_unit_tenure_type", year)
+    balance = spm_unit.members.tax_unit("first_home_mortgage_balance", year)
+    has_mortgage = (
+        (tenure == tenure.possible_values.OWNED_WITH_MORTGAGE)
+        | (unit_tenure == unit_tenure.possible_values.OWNER_WITH_MORTGAGE)
+        | spm_unit.any(balance > 0)
+    )
 
     # Credits cannot cancel another cost or another member's taxes.
     taxes = cents(spm_unit.members("real_estate_taxes", year))
@@ -129,23 +141,27 @@ def payment_standard(spm_unit, period, parameters, size):
     )
 
     # Cap the size at max in parameter table
-    capped_size = min_(size, p.max_family_size)
+    # Appendix A-5 starts at one. An empty group gets no payment.
+    capped_size = np.clip(size, 1, p.max_family_size)
 
     # Determine payment standard based on shelter tier
     threshold = np.floor(p.shelter_cost_threshold * MONTHS_IN_YEAR * 100)
-    shelter_status = spm_unit("fl_tca_shelter_status", period)
-    statuses = shelter_status.possible_values
-    housed = where(
-        shelter_status == statuses.UNSPECIFIED,
-        ~spm_unit.household("is_homeless", year),
-        shelter_status == statuses.HOUSED,
-    )
+    housed = ~spm_unit.household("is_homeless", year)
+    if has_input_for_period(simulation, "fl_tca_shelter_status", period):
+        shelter_status = spm_unit("fl_tca_shelter_status", period)
+        statuses = shelter_status.possible_values
+        housed = where(
+            shelter_status == statuses.UNSPECIFIED,
+            housed,
+            shelter_status == statuses.HOUSED,
+        )
     zero_shelter = housed & (annual_shelter == 0)
     low_shelter = housed & (annual_shelter > 0) & (annual_shelter <= threshold)
 
     return select(
-        [zero_shelter, low_shelter],
+        [size == 0, zero_shelter, low_shelter],
         [
+            0,
             p.payment_standard.zero_shelter[capped_size],
             p.payment_standard.low_shelter[capped_size],
         ],
@@ -229,6 +245,51 @@ def young_family_is_split(person, period, parameters):
     split[rows] = in_other_unit
     young_parent[rows] = is_young
     return household.any(split) & household.any(young_parent)
+
+
+def is_grown_child(person, period, parameters):
+    """Whether an entry shows a child of somebody in the SPM unit past the age limit.
+
+    DCF 2220.0404.01 has the age limits. A parent id or ``is_child_of_tax_head``
+    shows the child. Age alone can't tell a grown child from a second parent. A parent
+    of a minor child isn't one, even beside their own parent, and neither is somebody
+    who qualifies because of pregnancy.
+    """
+    year = period.this_year
+    minor_child = person("fl_tca_minor_child", period)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    child = person("is_child_of_tax_head", year)
+    for row in co_resident_parent_indices(person, period):
+        child = child | ((row >= 0) & (unit[row] == unit))
+    return (
+        child
+        & ~minor_child
+        & reached_age_limit(person, period, parameters)
+        & ~is_parent_of_child_in_spm_unit(person, year, minor_child)
+        & ~person("fl_tca_pregnancy_eligible", period)
+    )
+
+
+def is_outside_group(person, period, parameters):
+    """Whether a person doesn't count in the size of the group.
+
+    That is everybody whom fl_tca_is_in_filing_unit leaves out. If it leaves nobody
+    out because the entries fit two families, everybody's income counts, but an SSI
+    recipient (DCF 2220.0409) and a grown child still aren't in the group. They count
+    in two cases: an entry of fl_tca_is_in_filing_unit says so, or the family has
+    several SPM units. Then the model can't count a parent in another unit, and the
+    person holds that place.
+    """
+    outside = ~person("fl_tca_is_in_filing_unit", period)
+    if has_input_for_period(person.simulation, "fl_tca_is_in_filing_unit", period):
+        return outside
+    several_units = person.household.any(
+        is_child_in_own_unit(person, period, parameters)
+    ) | young_family_is_split(person, period, parameters)
+    never_in_group = gets_ssi(person, period) | is_grown_child(
+        person, period, parameters
+    )
+    return outside | (never_in_group & ~several_units)
 
 
 def can_live_with_own_parent(person, period):
@@ -365,11 +426,12 @@ def can_be_sibling_of_student_parent(person, period, parameters):
     A minor child in high school can be the parent of a smaller child on SSI. Then
     the only adult, who is less than ``YOUNGEST_PARENT_AGE`` years older, can be the
     other parent or the student's brother or sister. Nobody names or marks the adult.
-    It decides the grant if the income of the child on SSI, and the support for that
-    child, is at least what the people on SSI add to the payment standard. With less,
-    the grant without them is nearer to the right one in both families: a student parent
+    The model asks that only if the income of the child on SSI, and the support for
+    that child, is at least what the people on SSI would add to the payment standard.
+    Then all income counts, which can be nearer to the right grant: a student parent
     who lives with a relative gets the standard without shelter costs (rule
-    65A-4.220(2)(a)).
+    65A-4.220(2)(a)). With less, the model takes the adult for the other parent and
+    leaves that income out.
     """
     spm_unit = person.spm_unit
     age = person("age", period.this_year)

@@ -125,9 +125,10 @@
     # parts. The child of 8 is alone in the group.
     # a: $180 - $1,800 / 12 = $30. b: $180 - $600 / 12 = $130.
     # c and d: the same families with all of the support entered on the parent.
-    # The entries don't say which child it is for, so nobody is left out.
-    # c: $303 - $300 = $3 is below the $10 minimum. d: $303 - $100 = $203.
-    fl_tca: [30, 130, 0, 203]
+    # The entries don't say which child it is for, so all of it counts.
+    # The SSI recipients aren't in the size.
+    # c: $300 is above the $180 for the child of 8. d: $241 - $100 = $141.
+    fl_tca: [30, 130, 0, 141]
 
 - name: Child support entered on a child or on a parent without SSI
   period: 2026-04
@@ -216,8 +217,8 @@
     # c: only the support of the child of 8 counts: $241 - $744 / 12 = $179.
     # d: $241 - $1,200 / 12 = $141.
     # f: the family of d with all of the support entered on the parent. It can be
-    # for either child, so nobody is left out: $303 - $2,400 / 12 = $103.
-    fl_tca: [180, 180, 179, 141, 180, 103]
+    # for either child, so it counts: $241 - $2,400 / 12 = $41.
+    fl_tca: [180, 180, 179, 141, 180, 41]
 
 - name: Support entered on a grown child on SSI is that child's own if parent ids show it
   period: 2026-04
@@ -249,11 +250,11 @@
     # Section 743.07(2) allows support past 18 for a person whose incapacity began
     # before. $3,600 / 12 = $300.
     # a and c: without parent ids, the entries fit a mother who gets support for
-    # the child too, so nobody is left out. a: $303 - $300 = $3 is below the $10
-    # minimum. c: $303 - $960 / 12 = $223.
+    # the child too, so the support counts. a: $300 is above the $241 for two.
+    # c: $241 - $960 / 12 = $161.
     # b: the ids show two siblings. The support is the daughter's income (DCF
     # 1820.0700), and she is outside the unit: $241 - $0 = $241.
-    fl_tca: [0, 241, 223]
+    fl_tca: [0, 241, 161]
 
 - name: Support entered on a grown mother on SSI counts for her small child
   period: 2026-04
@@ -277,8 +278,7 @@
   output:
     # The support is the income of the child it is for (DCF 1820.0700). $3,600 /
     # 12 = $300 is above the $180 for the child alone. Without parent ids it can
-    # also be the daughter's own, so nobody is left out: $303 - $300 = $3 is
-    # below the $10 minimum.
+    # also be the daughter's own, so it counts and is above the $241 for two.
     fl_tca: [0, 0]
 
 - name: Support entered on a student of 19 counts for the minor children without parent ids
@@ -370,7 +370,7 @@
       b: {members: [mother_of_two, girl, brother], state_code: {2026: FL}}
   output:
     # $3,600 / 12 = $300. a: the support can be the baby's or the mother's own. So
-    # nobody is left out: $303 - $300 = $3 is below the $10 minimum.
+    # it counts and is above the $241 for two.
     # b: the support is the girl's own, and she is outside the unit: $241.
     fl_tca: [0, 241]
 
@@ -430,9 +430,9 @@
     spm_units:
       # Half of the support is for each child (DCF 1820.0112): $241 - $155 = $86.
       a: {fl_tca_assistance_group_size: 2, fl_tca: 86}
-      # The entry on the parent fits a and c, so nobody is left out, and $310 is
-      # above the $303 for three.
-      b: {fl_tca_assistance_group_size: 3, fl_tca: 0}
+      # The entry on the parent fits a and c, so all of it counts, and $310 is
+      # above the $241 for two.
+      b: {fl_tca_assistance_group_size: 2, fl_tca: 0}
       # All of the support is for the child of 8, and $310 is above $241.
       c: {fl_tca_assistance_group_size: 2, fl_tca: 0}
 
@@ -481,9 +481,10 @@
     spm_units:
       # A third of the support is for each of the three: $241 - $100 = $141.
       a: {fl_tca_assistance_group_size: 2, fl_tca: 141}
-      # The entry on the parent fits a and c, so nobody is left out. $300 and the
-      # brother's $100 are above the $364 for four.
-      b: {fl_tca_assistance_group_size: 4, fl_tca: 0}
+      # The entry on the parent fits a and c, so all income counts. $300 and the
+      # brother's $100 are above the $303 for three. No parent id shows that he is
+      # a grown child, so he is in the size.
+      b: {fl_tca_assistance_group_size: 3, fl_tca: 0}
       # All of the support is for the child without SSI: $300 is above $241.
       c: {fl_tca_assistance_group_size: 2, fl_tca: 0}
 
@@ -525,9 +526,9 @@
       # Two parents of a child on SSI. The support is for that child, so it
       # doesn't count: $241 - ($300 - $200) / 2 = $191.
       a: {fl_tca_assistance_group_size: 2, fl_tca: 191}
-      # Without ids the entries fit a and c, so nobody is left out, and $500 is
-      # above the $303 for three.
-      b: {fl_tca_assistance_group_size: 3, fl_tca: 0}
+      # Without ids the entries fit a and c, so all income counts, and $500 is
+      # above the $241 for two.
+      b: {fl_tca_assistance_group_size: 2, fl_tca: 0}
       # The ids show a son of 19, who isn't in the group. $300 - $90 = $210 is
       # above the $180 for one person.
       c: {fl_tca_assistance_group_size: 1, fl_tca: 0}
@@ -566,11 +567,11 @@
       c: {members: [parent_c, sister_c, baby_c], state_code: {2026: FL}}
   output:
     # $2,400 / 12 = $200. The girl on SSI is outside the group in c.
-    # a: the entries fit b and c, so nobody is left out: $303 - $200 = $103.
+    # a: the entries fit b and c, so the support counts: $241 - $200 = $41.
     # b: she is marked as a parent. If the support is the baby's, $241 - $200 =
-    # $41 is right, and if it is her own, $241. So nobody is left out: $103.
+    # $41 is right, and if it is her own, $241. So it counts: $41.
     # c: the ids show the baby's sister, so the support is her own: $241.
-    fl_tca: [103, 103, 241]
+    fl_tca: [41, 41, 241]
 
 - name: Support entered on a parent can be for an older brother of 19 without SSI
   period: 2026-04
@@ -608,7 +609,7 @@
     # c: it is the brother's own: $241 - $0 = $241.
     fl_tca: [103, 41, 241]
 
-- name: Support for a grown daughter on SSI or for her child keeps everybody in until the child has it
+- name: Support for a grown daughter on SSI or for her child keeps all income in until the child has it
   period: 2026-04
   input:
     people:
@@ -656,12 +657,13 @@
     # whose incapacity began before.
     # a: the child is alone in the group: $180.
     # b and c: the entry fits support for the daughter, which doesn't count ($180),
-    # and for her child ($235 is above $180). So nobody is left out: $303 - $235 =
-    # $68.
+    # and for her child ($235 is above $180). So it counts: $241 - $235 = $6 is
+    # below the $10 minimum.
     # d: the support is the child's, and $235 is above $180.
     # e: the ids show two parents, not a grown daughter beside her own parent. The
     # support is the child's: $180 - $1,200 / 12 = $80.
-    fl_tca: [180, 68, 68, 0, 80]
+    fl_tca_is_in_filing_unit: [false, false, true, true, true, true, true, true, true, false, false, true, false, false, true]
+    fl_tca: [180, 0, 0, 0, 80]
 
 - name: A benefit on the only parent, who is on SSI, can be for the child
   period: 2026-04
@@ -705,11 +707,11 @@
     # $3,600 / 12 = $300. Benefits belong to the person they are for (DCF
     # 1820.0903).
     # a: if the benefit is the parent's own, $180 is right, and if it is for the
-    # child of 8, $0. So nobody is left out, and $300 is above the $241 for two.
+    # child of 8, $0. So it counts, and $300 is above the $180 for one.
     # b: the benefit is the child's, and $300 is above $180.
     # c: beside a second adult, $241 is right if the benefit is the own benefit of
-    # the parent on SSI, and $0 if it is for the child. So nobody is left out: $303 -
-    # $300 = $3 is below the $10 minimum.
+    # the parent on SSI, and $0 if it is for the child. So it counts, and $300
+    # is above the $241 for two.
     # d and e: the same as a with survivor and with veterans benefits.
     # f: retirement benefits are the grandmother's own: $180 for the child.
     fl_tca: [0, 0, 0, 0, 0, 180]
@@ -796,10 +798,11 @@
   output:
     # $2,400 / 12 = $200. The sibling of 21 isn't in the group.
     # a: if the support is the sibling's own, $241 for two is right. If it is for
-    # the child of 9, the right amount is $241 - $200 = $41. So nobody is left out:
-    # $303 - $200 = $103.
+    # the child of 9, the right amount is $241 - $200 = $41. So the support
+    # counts: $41.
     # b: the support is the child's: $41.
-    fl_tca: [103, 41]
+    fl_tca_is_in_filing_unit: [true, true, true, true, true, false]
+    fl_tca: [41, 41]
 
 - name: Support entered on a grown sibling on SSI is taken for the sibling's own
   period: 2026-04
@@ -855,12 +858,12 @@
   output:
     # $2,880 / 12 = $240.
     # a: if the benefit is the parent's own, $303 - $240 = $63 is right. If it is
-    # for the child on SSI, the right amount is $303. So nobody is left out: $364 -
-    # $240 = $124.
+    # for the child on SSI, the right amount is $303. So the benefit
+    # counts: $63.
     # b: the benefit is that child's, so it doesn't count: $303.
-    fl_tca: [124, 303]
+    fl_tca: [63, 303]
 
-- name: Support for a grown daughter or for her child on SSI keeps everybody in until the child has it
+- name: Support for a grown daughter or for her child on SSI keeps all income in until the child has it
   period: 2026-04
   input:
     people:
@@ -888,8 +891,8 @@
   output:
     # $3,720 / 12 = $310. The mother of 19 is alone in the group in b and c.
     # a: if the support is for the child on SSI, it doesn't count, and $180 is
-    # right. If it is for the daughter in high school, it is above $180. So nobody
-    # is left out, and $310 is above the $303 for three.
+    # right. If it is for the daughter in high school, it is above $180. So it
+    # counts, and $310 is above the $241 for two.
     # b: the support is the child's: $180.
     # c: the model takes a mother's entry for her child: $180. If it is her own,
     # the right amount is $0.
@@ -917,11 +920,11 @@
       b: {members: [grandmother_b, mother_b, child_b], state_code: {2026: FL}}
   output:
     # $1,200 / 12 = $100. The support can be the mother's own ($180 for the child)
-    # or the child's ($180 - $100 = $80), so nobody is left out.
-    # a: the ages show that the one of 50 can be her parent: $303 - $100 = $203.
-    # b: her parent id names the grandmother, who is in another SPM unit: $241 -
-    # $100 = $141.
-    fl_tca: [203, 141, 0]
+    # or the child's ($180 - $100 = $80), so it counts. The SSI
+    # recipients aren't in the size: $80.
+    # a: the ages show that the one of 50 can be her parent.
+    # b: her parent id names the grandmother, who is in another SPM unit.
+    fl_tca: [80, 80, 0]
 
 - name: A student mother of 19 on SSI can have support of her own beside a parent in the home
   period: 2026-04
@@ -954,11 +957,12 @@
   output:
     # The mother files the child's return. Nobody marks her as a parent.
     # a: $2,400 / 12 = $200. The support can be the mother's own or the child's, so
-    # nobody is left out: $303 - $200 = $103. By law, $180 or $0 for the child alone.
-    # b: the one of 45 gets SSI too: $303 - $2,772 / 12 = $72. By law, $180 or $0.
+    # it counts: $241 - $200 = $41. By law, $180 or $0 for the child alone.
+    # b: the one of 45 gets SSI too. $2,772 / 12 = $231 is above the $180 for the
+    # child: $0. By law, $180 or $0.
     # c: the support is entered on the child, and parent ids show that the one of 45 is
     # the grandmother. $200 is above the $180 for the child alone: $0.
-    fl_tca: [103, 72, 0]
+    fl_tca: [41, 0, 0]
 
 - name: Entries for each person show that the support is the student mother's own
   period: 2026-04
@@ -1013,11 +1017,14 @@
   output:
     # $1,488 / 12 = $124. The grown child is outside the group in b, c and d.
     # a: the support can be for the child of 8 (b), for both (c) or for the grown
-    # child ($241). So nobody is left out: $303 - $124 = $179.
-    # b: $241 - $124 = $117. c: half is for each (DCF 1820.0112): $241 - $62 = $179.
+    # child ($241). So it counts: $241 - $124 = $117.
+    # b: $241 - $124 = $117. c: if half is for each, $241 - $62 = $179 is right. But an
+    # entry on a grown child without SSI can also be for the child of 8. Then all of it
+    # counts: $117.
     # d: beside a grown child on SSI the model takes the support for the child of
     # 8: $117. If it is for the grown child, the right amount is $241.
-    fl_tca: [179, 117, 179, 117]
+    fl_tca_is_in_filing_unit: [true, true, true, true, true, false, true, true, true, true, true, false]
+    fl_tca: [117, 117, 117, 117]
 
 - name: A small child's support counts for everybody until an id shows the parent
   period: 2026-04
@@ -1041,10 +1048,11 @@
   output:
     # $2,772 / 12 = $231.
     # a: the one on SSI can be the child's parent. Then the one of 52 is outside
-    # too, and $231 is above the $180 for the child. So nobody is left out: $303 -
-    # $231 = $72.
+    # too, and $231 is above the $180 for the child. So the support counts: $241 -
+    # $231 = $10.
     # b: the ids show the parent: $241 - $231 = $10.
-    fl_tca: [72, 10]
+    fl_tca_is_in_filing_unit: [true, true, true, true, false, true]
+    fl_tca: [10, 10]
 
 - name: A benefit for a student of 19 that is entered on the parent counts as the parent's
   period: 2026-04
@@ -1098,7 +1106,8 @@
   output:
     # $2,400 / 12 = $200.
     # a: if the benefit is the mother's own, $241 for the grandmother and the baby
-    # is right. If it is for the baby, $241 - $200 = $41 is. So nobody is left out:
-    # $303 - $200 = $103.
+    # is right. If it is for the baby, $241 - $200 = $41 is. So the benefit
+    # counts: $41.
     # b: the benefit is the baby's: $41.
-    fl_tca: [103, 41]
+    fl_tca_is_in_filing_unit: [true, true, true, true, false, true]
+    fl_tca: [41, 41]

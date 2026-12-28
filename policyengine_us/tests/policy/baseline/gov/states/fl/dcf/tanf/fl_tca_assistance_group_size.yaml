@@ -267,8 +267,10 @@
     # c: 19 - 6 = 13, so the student can still be the parent.
     # d: 19 - 7 = 12, so the student is an older child and outside the group.
     # e: both ids name the parent, so the two are siblings: $241.
-    # f: the child has no parent id, so the child can be the student's.
-    fl_tca_assistance_group_size: [3, 3, 3, 2, 2, 3]
+    # f: the child has no parent id, so the child can be the student's, and the
+    # benefits count. The parent id shows a grown child of the one of 45, who isn't
+    # in the size (DCF 2220.0404.01). Both families have two people.
+    fl_tca_assistance_group_size: [3, 3, 3, 2, 2, 2]
     fl_tca: [0, 303, 0, 241, 241, 0]
 
 - name: A married student of 19 with a parent id stays in the group on a separate return
@@ -328,3 +330,145 @@
     # people are left: $241 - $0 = $241.
     fl_tca_assistance_group_size: 2
     fl_tca: 241
+
+# DCF 2220.0409 and Appendix A-5.
+- name: A homeless child counts with a nonrecipient parent and alone with a parent on SSI.
+  period: 2026
+  input:
+    people:
+      a: {age: 35, receives_ssi: {2026-04: true}}
+      ac: {age: 8}
+      b: {age: 35}
+      bc: {age: 8}
+      c: {age: 35, ssi: {2026-04: 100}}
+      cc: {age: 8, ssi: {2026-04: 100}}
+    spm_units:
+      first: {members: [a, ac]}
+      second: {members: [b, bc]}
+      third: {members: [c, cc]}
+    households:
+      first: {members: [a, ac], state_code: FL, is_homeless: true}
+      second: {members: [b, bc], state_code: FL, is_homeless: true}
+      third: {members: [c, cc], state_code: FL, is_homeless: true}
+  output:
+    fl_tca_assistance_group_size: {2026-04: [1, 2, 0]}
+    fl_tca_payment_standard: {2026-04: [180, 241, 0]}
+    fl_tca_gross_income_eligible: {2026-04: [true, true, false]}
+    fl_tca: {2026-04: [180, 241, 0]}
+
+- name: The one-person income limit applies on both sides of the April update.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: {2026-03: 100, 2026-04: 100}}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        fl_tca_gross_income: {2026-03: 2_450, 2026-04: 2_450}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # 185% of $15,650 / 12 < $2,450 < 185% of $15,960 / 12.
+    fl_tca_gross_income_eligible: {2026-03: false, 2026-04: true}
+
+# DCF 2220.0404.01 and Florida Statutes 414.0252.
+- name: An adult daughter is excluded but a second adult without a child relationship stays in the group.
+  period: 2026
+  input:
+    people:
+      a: {age: 45, person_id: 101}
+      ac: {age: 8, person_id: 102}
+      daughter: {age: 20, person_id: 103, parent_1_id: 101}
+      b: {age: 45, person_id: 104}
+      bc: {age: 8, person_id: 105}
+      other: {age: 20, person_id: 106}
+    spm_units:
+      first: {members: [a, ac, daughter]}
+      second: {members: [b, bc, other]}
+    households:
+      first: {members: [a, ac, daughter], state_code: FL, is_homeless: true}
+      second: {members: [b, bc, other], state_code: FL, is_homeless: true}
+  output:
+    fl_tca_assistance_group_size: {2026-04: [2, 3]}
+    fl_tca: {2026-04: [241, 303]}
+
+- name: An eighteen-year-old son counts only while attending secondary school full time.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      child: {age: 8}
+      son:
+        age: 18
+        is_child_of_tax_head: true
+        fl_tca_is_full_time_high_school_student: {2026-04: true, 2026-05: false}
+    spm_units:
+      family: {members: [parent, child, son]}
+    households:
+      home: {members: [parent, child, son], state_code: FL, is_homeless: true}
+  output:
+    fl_tca_assistance_group_size: {2026-04: 3, 2026-05: 2}
+    fl_tca_payment_standard: {2026-04: 303, 2026-05: 241}
+
+# Rule 65A-4.208(5)(a), DCF 2220.0409 and 2220.0414.03, Appendix A-5.
+- name: The wages of a parent on SSI and of a grown child whom parent ids show do not count
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 35}, ssi: 400, employment_income_before_lsr: {2026: 3_864}}
+      child_a: {age: {2026: 8}}
+      parent_b: &linked_parent {age: {2026: 45}, person_id: {2026: 1}}
+      child_b: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      grown_b: &grown_child_with_wages
+        age: {2026: 20}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        employment_income_before_lsr: {2026: 3_984}
+      parent_c: *linked_parent
+      child_c: {age: {2026: 8}, person_id: {2026: 2}}
+      grown_c: *grown_child_with_wages
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b, grown_b]}
+      c: {members: [parent_c, child_c, grown_c]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b, grown_b]}
+      c: {members: [parent_c, child_c, grown_c]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: FL}, is_homeless: {2026: true}}
+      b: {members: [parent_b, child_b, grown_b], state_code: {2026: FL}, is_homeless: {2026: true}}
+      c: {members: [parent_c, child_c, grown_c], state_code: {2026: FL}, is_homeless: {2026: true}}
+  output:
+    # a: the child alone. The parent's $3,864 / 12 = $322 doesn't count: $180.
+    # b: the parent and the child of 8. The grown child's $3,984 / 12 = $332 doesn't
+    # count: $241.
+    # c: the child of 8 has no parent id, so the grown child's wages still count:
+    # $332 - $90 = $242 is above the $241 for two. By law $241.
+    fl_tca_assistance_group_size: [1, 2, 2]
+    fl_tca: [180, 241, 0]
+
+- name: An SSI recipient is outside the size of the group although a benefit can be for the child
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 35}, ssi: 400, survivor_benefits: {2026: 960}}
+      child_a: &aged_8 {age: {2026: 8}}
+      parent_b: {age: {2026: 35}, ssi: 400, social_security_disability: {2026: 960}}
+      child_b: *aged_8
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: FL}, is_homeless: {2026: true}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}, is_homeless: {2026: true}}
+  output:
+    # a: the benefit of $960 / 12 = $80 can be the child's, so it counts: $180 - $80 =
+    # $100 for the child alone. If it is the parent's own, $180 is right.
+    # b: disability benefits are the parent's own: $180.
+    fl_tca_assistance_group_size: [1, 1]
+    fl_tca: [100, 180]
