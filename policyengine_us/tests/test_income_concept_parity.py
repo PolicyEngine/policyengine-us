@@ -451,7 +451,6 @@ FORMULA_READS = {
     "mt_ssp": SPLITS,
     "nd_tanf": SUPPORT_PAID,
     "ne_aabd": f"{OFFSET}, {SPLITS}, {INCOME_TEST} and {RECEIPT}",
-    "ne_adc": OFFSET,
     "nh_ssp": SPLITS,
     "nj_ssp": SPLITS,
     "nv_oss": SPLITS,

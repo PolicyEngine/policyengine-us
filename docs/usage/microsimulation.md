@@ -275,18 +275,42 @@ defaults. A null value leaves a gap. An explicit false settles only that flag.
   as a spouse and nobody in the unit has a specified `tax_unit_role_input`.
   This skips an adult without pay who is alone in a unit and lives with a
   couple whose head and spouse flags are both true, because they may be the
-  couple's relative.
+  couple's relative. For this check, any nonzero pay entered through the
+  year counts, even if the adult's pay has since ended.
 - If anyone supplies `is_tax_unit_dependent`, a child under 18 missing that
   flag becomes a dependent if someone else in the unit is an adult, a head
   or explicitly marked as a nondependent, and isn't marked as a dependent.
   This skips people entered as a head or a spouse and people with a
   specified `tax_unit_role_input`. It also skips a minor with wages or
   self-employment or farm income, who may file, unless their head and spouse
-  flags are both false. Enter false for a minor who files alone, and true for
-  each adult dependent and each minor with pay who is a dependent.
-- Both rules skip a couple with a spouse under 18: two members of a unit who
-  share a supplied two-person marital unit, and a unit with a JOINT
-  `filing_status` input but fewer than two adults. Enter their roles.
+  flags are both false. For people under 18, each kind of pay uses the
+  latest year entered through this year. A $0 entry ends earlier pay unless
+  another entry for that kind
+  in the same year is nonzero.
+- Identify a spouse under 18 with `is_tax_unit_spouse: true` or a supplied
+  two-person marital unit. A `JOINT` return with fewer than two adults also
+  suppresses completion. With an adult dependent on a joint return, a person
+  under 18 without role entries becomes a dependent, so enter the spouse flag
+  for a spouse. If fewer than two adults on a joint return aren't marked as
+  dependents, a $0 entry doesn't end earlier pay.
+- `cohabitating_spouses` does not identify a spouse under 18. Enter
+  `is_tax_unit_head: true` and `is_tax_unit_spouse: true` for the couple and
+  `is_tax_unit_dependent: true` for each dependent.
+
+The model leaves the dependent flag blank in three more cases.
+
+- The child is claimed on another return and
+  `eitc_child_lived_with_taxpayer_more_than_half_year` is false.
+- `is_related_to_head_or_spouse` is false and either
+  `lived_with_tax_filer_all_year` or the half-year test is false.
+- The child is unrelated and the entered
+  `share_of_care_and_support_costs_paid_by_tax_filer` is above zero and at
+  most 0.5, unless `is_claimed_under_multiple_support_agreement` is true.
+
+Enter `is_tax_unit_dependent: false` for any other reason a child isn't this
+filer's dependent. Enter true for adult dependents and dependents with pay.
+Monthly ages alone cannot settle the yearly role of a child turning 18.
+For a dependent turning 18, enter `age` and `is_tax_unit_dependent: true`.
 
 An `is_child` input overrides the age test. Age 18 is the model's cutoff for
 inferring these roles. [26 USC 152(c)](https://www.law.cornell.edu/uscode/text/26/152)

@@ -589,6 +589,9 @@ NO_RAILROAD_INCOME = {
         "gov.ssa.ssi.income.sources.unearned, which holds railroad_benefits."
     ),
     # Reads the disability benefit only to infer that a parent is incapacitated.
+    _STATE_CODE + "nc/ncdhhs/scca/entry/"
+    "nc_scca_child_caretaker_need_eligible.py": SIGNAL,
+    # Reads the disability benefit only to infer that a parent is incapacitated.
     _STATE_CODE + "nd/dhs/tanf/eligibility/"
     "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
@@ -865,7 +868,15 @@ FEDERAL_GAPS = {
     # untaxed Social Security-equivalent amount to the MAGI additions list.
     "medicaid_magi": "MAGI: Colorado CHP+, Healthy Michigan, Montana HELP",
     "medicaid_magi_person": "Person MAGI: IL FPP",
-    "dependent_tax_exempt_social_security": "Dependent's untaxed benefits: IL FPP",
+    "dependent_adjusted_gross_income": (
+        "WA property tax exemption: RCW 84.36.383(7)(g) counts untaxed "
+        "railroad benefits too, but the model has no separate amount for them."
+    ),
+    "dependent_tax_exempt_social_security": (
+        "Dependent's untaxed benefits: IL FPP and WA property tax exemption. "
+        "RCW 84.36.383(7)(g) counts untaxed railroad benefits too, "
+        "but the model has no separate amount for them."
+    ),
     # IL FPP reads the list to see which additions medicaid_magi_person divides.
     "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",

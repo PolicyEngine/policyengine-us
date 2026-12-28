@@ -28,9 +28,19 @@ class oh_owf_income_eligible(Variable):
             payment_standard.astype(np.float64), 2
         )
 
-        # Current recipients and recent reapplicants use the continuing test.
+        # Check the date recorded in each earlier month. Another unit may
+        # have supplied a new date since this group qualified.
+        admitted = spm_unit.filled_array(False)
+        for offset in range(1, period.start.month):
+            earlier = period.offset(-offset)
+            applied = spm_unit("oh_owf_application_date", earlier)
+            in_month = applied.astype("datetime64[M]") == np.datetime64(
+                earlier.start.date, "M"
+            )
+            if np.any(in_month):
+                admitted |= in_month & spm_unit("oh_owf_eligible", earlier)
         return where(
-            enrolled | received_recently,
+            enrolled | received_recently | admitted,
             ongoing_eligible,
             initial_eligible & ongoing_eligible,
         )
