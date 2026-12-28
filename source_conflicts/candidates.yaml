@@ -4200,16 +4200,18 @@ candidates:
     citation: D.C. Code § 4-205.10(a) and (b)
     url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.10
   - kind: manual
-    citation: D.C. DHS ESA Policy Manual, PDF pages 320, 323, and 328
+    citation: D.C. DHS ESA Policy Manual, PDF pages 259, 299, 320, 323, and 328
     url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=323
   readings:
-    statute: GAC follows the TANF gross screen. Count the child's earnings before applying the separate student disregard.
-    other: The ESA manual generally excludes a GAC child's earnings when determining eligibility and benefits, except for married children.
-  example: An otherwise eligible unmarried child with $505 in monthly wages and no other income fails the statutory $504 gross screen in January 2026. The manual's approach yields a $504 grant.
+    statute: Section 4-205.05a(c) could import the TANF gross test in § 4-205.10(a) before the student disregards.
+    other: The agency applies the student disregards to eligibility and payment alike, testing countable income only.
+  example: In January 2026 an unmarried full-time pupil earning $505 a month with no other income receives $504 under the manual and $0 under the gross test.
+  note: The order is ambiguous. Section 4-205.05a(e) disregards student earnings without a limit. A prior gross test would rarely let (f) help a single child, since even 130 hours at $4 yields $520.
   pe_us:
-    follows: statute
+    follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_income_eligible.py
+    - policyengine_us/variables/gov/states/dc/dhs/gac/income/dc_gac_earned_income_after_disregard_person.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11421
   state: ruled

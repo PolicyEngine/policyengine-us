@@ -285,12 +285,11 @@
       unknown: {members: [adult_unknown, child_unknown], state_code: DC}
   output:
     # 30 × 52 / 12 = 130 hours. Floor($437 × 1.08) = $471. Floor($471 - $269.55) = $201.
-    dc_gac_need_standard: [450, 450, 450, 450, 450, 450]
     dc_gac_standard_payment: [471, 471, 471, 471, 471, 471]
     dc_gac_countable_income: [0, 269.55, 269.55, 269.55, 0, 0]
     dc_gac: [471, 201, 201, 201, 471, 471]
 
-- name: The gross screen precedes the part-time pupil deduction
+- name: Part-time pupils keep the deduction above the payment level
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -347,9 +346,9 @@
       above: {members: [adult_above, child_above], state_code: DC}
       over: {members: [adult_over, child_over], state_code: DC}
   output:
-    # $503.99 and $504 pass and leave $46 after rounding. $504.01 and $505 fail.
-    dc_gac_income_eligible: [true, true, false, false]
-    dc_gac: [46, 46, 0, 0]
+    # Floor($504 - (wages × 0.9235 - $7.50)) gives $46 through $504.01 and $45 at $505.
+    dc_gac_income_eligible: [true, true, true, true]
+    dc_gac: [46, 46, 46, 45]
 
 - name: Recurring compensation and railroad pensions count despite rental losses
   period: 2026-01
@@ -402,7 +401,7 @@
     dc_gac_countable_income: [100, 0, 100, 100]
     dc_gac: [404, 504, 404, 404]
 
-- name: Full-time students face the January 2024 need standard before disregard
+- name: Full-time pupil earnings are disregarded on both sides of $450
   period: 2024-01
   absolute_error_margin: 0.001
   input:
@@ -441,6 +440,6 @@
       at_limit: {members: [adult_at_limit, child_at_limit], state_code: DC}
       above: {members: [adult_above, child_above], state_code: DC}
   output:
-    # $449.99 and $450 pass the $450 screen and pay $437. $450.01 fails.
-    dc_gac_income_eligible: [true, true, false]
-    dc_gac: [437, 437, 0]
+    # All three have $0 countable income. Floor($437 × 1.08) - $0 = $471.
+    dc_gac_income_eligible: [true, true, true]
+    dc_gac: [471, 471, 471]
