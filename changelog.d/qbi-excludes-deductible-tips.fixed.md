@@ -1,0 +1,1 @@
+From 2025 through 2028, deductible business tips no longer count as federal qualified business income, which can raise federal tax. Filers who also earn wages should enter `self_employment_tip_income` to identify their business tips.
