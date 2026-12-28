@@ -558,6 +558,10 @@ NO_RAILROAD_INCOME = {
     # Schedule IQD, item (b): "Social Security Disability Income assistance or
     # Supplemental Security Income".
     _STATE_CODE + "ga/psc/iqd/ga_power_iqd_eligible.py": SIGNAL,
+    # POMS SI 02005.010 B.2 counts a rise at once in January and February for
+    # Title II benefits. The payment counts railroad benefits by month, through
+    # SSI's list of unearned income.
+    _STATE_CODE + "hi/dhs/oss/_hi_oss_budget_month.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "il/hfs/hbwd/eligibility/il_hbwd_disability_eligible.py": SIGNAL,
     # 89 Ill. Adm. Code 120.73(d) leaves "the annual Retirement Survivors
     # Disability Insurance (RSDI) Cost of Living Adjustment (COLA)" out of SLIB
@@ -578,6 +582,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "ms/dhs/tanf/eligibility/"
     "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
+    # Reads the disability benefit only to infer that a parent is incapacitated.
+    _STATE_CODE + "nc/ncdhhs/scca/entry/"
+    "nc_scca_child_caretaker_need_eligible.py": SIGNAL,
     # Reads the disability benefit only to infer that a parent is incapacitated.
     _STATE_CODE + "nd/dhs/tanf/eligibility/"
     "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
@@ -855,7 +862,15 @@ FEDERAL_GAPS = {
     # untaxed Social Security-equivalent amount to the MAGI additions list.
     "medicaid_magi": "MAGI: Colorado CHP+, Healthy Michigan, Montana HELP",
     "medicaid_magi_person": "Person MAGI: IL FPP",
-    "dependent_tax_exempt_social_security": "Dependent's untaxed benefits: IL FPP",
+    "dependent_adjusted_gross_income": (
+        "WA property tax exemption: RCW 84.36.383(7)(g) counts untaxed "
+        "railroad benefits too, but the model has no separate amount for them."
+    ),
+    "dependent_tax_exempt_social_security": (
+        "Dependent's untaxed benefits: IL FPP and WA property tax exemption. "
+        "RCW 84.36.383(7)(g) counts untaxed railroad benefits too, "
+        "but the model has no separate amount for them."
+    ),
     # IL FPP reads the list to see which additions medicaid_magi_person divides.
     "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",
