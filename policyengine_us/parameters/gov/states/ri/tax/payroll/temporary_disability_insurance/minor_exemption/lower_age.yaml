@@ -1,6 +1,6 @@
 description: Rhode Island exempts minors from temporary disability insurance contributions starting at this age.
 values:
-  2015-01-01: 14
+  0000-01-01: 14
 
 metadata:
   unit: year
