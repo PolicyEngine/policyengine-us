@@ -604,3 +604,15 @@ def test_chip_prices_follow_spending_per_enrollee():
             err_msg=str(year),
         )
         previous = current
+
+
+@pytest.mark.parametrize("year, relative", [(2025, 0), (2030, 1e-6)])
+def test_separate_chip_spending_shares_sum_to_total(year, relative):
+    spending = CMS.chip.spending.separate_chip
+    values = spending(f"{year}-01-01")
+    for state in spending.total.children:
+        federal = getattr(values.federal, state)
+        state_share = getattr(values.state, state)
+        total = getattr(values.total, state)
+        tolerance = max(2, abs(total) * relative)
+        assert abs(federal + state_share - total) <= tolerance, state
