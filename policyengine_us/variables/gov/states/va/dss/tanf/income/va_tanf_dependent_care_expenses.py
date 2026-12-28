@@ -12,7 +12,10 @@ class va_tanf_dependent_care_expenses(Variable):
     documentation = (
         "Enter the recipient's qualifying out-of-pocket expenses for the "
         "budget month, including zero if none. Leave unset to use the "
-        "household's existing care expense inputs. If both itemized child "
-        "expenses and total childcare_expenses are supplied, the total "
-        "includes the itemized child expenses."
+        "household's existing care expense inputs. If you enter costs for "
+        "one month or child, enter them for every month and every child. "
+        "Also include all child costs in childcare_expenses, since the "
+        "pooled deduction uses only that total for children. A child "
+        "claimed elsewhere can count with known payer hours if you enter "
+        "each child's costs or the child is the only one in the home."
     )
