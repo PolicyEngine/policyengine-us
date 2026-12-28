@@ -27,7 +27,8 @@ class ne_itemized_deductions(Variable):
         # itemized deductions before any federal disallowance".
         # Form 1040N line 7: federal Schedule A line 17 (line 18 in 2026).
         federal_itemized = tax_unit("itemized_taxable_income_deductions", period)
-        # Remove all income taxes the filer enters on Schedule A line 5a. The
+        # Remove all income taxes the filer enters on Schedule A line 5a. A
+        # reported election says which tax that is. Without one, the
         # model infers that choice from the federal return: the filer enters
         # income taxes if they exceed sales taxes, unless sales taxes give the
         # same federal SALT deduction.
@@ -48,7 +49,14 @@ class ne_itemized_deductions(Variable):
         claims_income_taxes = (income_taxes > sales_taxes) & (
             tax_unit("salt_deduction", period) > salt_if_sales
         )
-        income_taxes_removed = where(claims_income_taxes, income_taxes, 0)
+        line_5a = tax_unit("state_and_local_sales_or_income_tax", period)
+        election = tax_unit("state_and_local_tax_election", period)
+        elections = election.possible_values
+        income_taxes_removed = select(
+            [election == elections.INCOME_TAX, election == elections.SALES_TAX],
+            [max_(line_5a, 0), 0],
+            default=where(claims_income_taxes, income_taxes, 0),
+        )
         # Form 1040N line 9 (line 7 minus line 8) can be negative, but line 10
         # takes the larger of it and the standard deduction, so the floor
         # changes no tax.
