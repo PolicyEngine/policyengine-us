@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_wage_records import nearest_cents
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    nearest_cents,
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class or_ui_monetarily_eligible(Variable):
@@ -28,8 +32,10 @@ class or_ui_monetarily_eligible(Variable):
         bpw = person("or_ui_base_period_wages", period)
         hqw = person("or_ui_high_quarter_wages", period)
         hours = person("or_ui_base_period_hours", period)
-        wage_route = (bpw >= p.eligibility.min_base_period_wages) & (
-            bpw >= p.eligibility.high_quarter_wages_multiplier * hqw
+        wage_route = (bpw >= p.eligibility.min_base_period_wages) & reaches_multiple(
+            whole_cents(bpw),
+            p.eligibility.high_quarter_wages_multiplier,
+            whole_cents(hqw),
         )
         hours_route = hours >= p.eligibility.min_base_period_hours
         prior_benefits = person(

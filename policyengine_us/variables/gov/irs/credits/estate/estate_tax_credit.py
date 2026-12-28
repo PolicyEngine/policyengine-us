@@ -14,8 +14,8 @@ class estate_tax_credit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/2010#c",
-        "https://www.law.cornell.edu/uscode/text/26/2001#c",
+        "https://uscode.house.gov/us/usc/t26/s2010/#c",
+        "https://uscode.house.gov/us/usc/t26/s2001/#c",
         "https://www.irs.gov/pub/irs-prior/i706--2024.pdf#page=9",
     )
     defined_for = "is_deceased"
