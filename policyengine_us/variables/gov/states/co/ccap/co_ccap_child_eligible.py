@@ -14,6 +14,8 @@ class co_ccap_child_eligible(Variable):
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=6",
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=8",
         "https://spl.cde.state.co.us/artemis/huserials/hu62510internet/hu62510202527internet.pdf#page=23",
+        # Pub. L. 118-42, div. G, section 209(f)(3)
+        "https://www.govinfo.gov/content/pkg/PLAW-118publ42/html/PLAW-118publ42.htm",
     )
     definition_period = MONTH
     defined_for = StateCode.CO
@@ -36,9 +38,19 @@ class co_ccap_child_eligible(Variable):
             person("is_tax_unit_dependent", period.this_year),
             custody == custody.possible_values.IN_CUSTODY,
         )
+        # The shared CCDF test reads the federal list as of January 1. A status that
+        # joins the list during the year counts from the next month on, such as
+        # Compact of Free Association residents from March 9, 2024.
+        listed_now = parameters(period).gov.dhs.immigration.qualified_noncitizen_status
+        listed_in_january = parameters(
+            period.this_year
+        ).gov.dhs.immigration.qualified_noncitizen_status
+        status = person("immigration_status", period.this_year).decode_to_str()
+        newly_listed = np.isin(status, listed_now) & ~np.isin(status, listed_in_january)
         status_eligible = where(
             parameters(period).gov.states.co.ccap.child_status_test_in_effect,
             person("is_ccdf_immigration_eligible_child", period.this_year)
+            | newly_listed
             | person("co_ccap_child_has_qualified_noncitizen_status", period.this_year),
             True,
         )

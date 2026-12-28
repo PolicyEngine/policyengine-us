@@ -271,6 +271,9 @@ def minor_spouses_with_joint_amounts(tax_unit, period, parameters):
 
 def filers_not_children(tax_unit, period, parameters):
     """Filers marked as dependents whom no child credit may count as a child."""
+    if period.start.year < FIRST_YEAR:
+        # Nobody is named before then, and the first years lack values below.
+        return tax_unit.members.filled_array(False)
     named, settled = filers_marked_as_dependents(tax_unit, period, parameters)
     only_filers = tax_unit.sum(named) == tax_unit("tax_unit_dependents", period)
     return (named & tax_unit.project(settled | only_filers)) | (

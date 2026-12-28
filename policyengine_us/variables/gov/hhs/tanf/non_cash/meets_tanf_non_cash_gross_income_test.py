@@ -39,22 +39,19 @@ class meets_tanf_non_cash_gross_income_test(Variable):
         )
         # The limit is the state's own, so 7 USC 2014(c), which lets income equal
         # to a federal limit pass, doesn't apply. Some states need less than the
-        # whole-dollar limit that they print. Between the exact percentage and a
-        # limit rounded up, the first test still decides. Above eight people it
-        # decides alone: Oregon adds a rounded-up amount for each more, $947 in 2026,
-        # so the limit that it prints is above the exact percentage.
+        # whole-dollar limit that they print. Up to eight people the first test still
+        # decides between the exact percentage and a limit rounded up. Above eight
+        # the printed limit decides alone: Oregon adds a rounded amount for each more,
+        # $947 in 2026, so its limit can be dollars away from the exact percentage.
         p = parameters(period).gov.hhs.tanf.non_cash.income_limit
         state = spm_unit.household("state_code_str", period)
         snap_limit = parameters(period).gov.usda.snap.income.limit
         size = spm_unit("snap_unit_size", period)
         has_ineligible_member = snap_filing_group_size(spm_unit, period) > size
-        needs_less = (
-            np.isin(state, p.gross_below_limit_states)
-            & (size <= snap_limit.increment_household_size_threshold)
-            # Before 2022 Oregon's rule didn't say how an ineligible member counts, so
-            # the first test decides alone there too.
-            & ~has_ineligible_member
-        )
+        # Before 2022 Oregon's rule didn't say how an ineligible member counts, so the
+        # first test decides alone there.
+        needs_less = np.isin(state, p.gross_below_limit_states) & ~has_ineligible_member
+        above_table = size > snap_limit.increment_household_size_threshold
         # Since 2022 Oregon compares "countable income without proration" with the limit
         # "for the number in the filing group", which includes the ineligible members.
         # The benefit still counts only a part of their income. Those homes were tested
@@ -82,4 +79,5 @@ class meets_tanf_non_cash_gross_income_test(Variable):
         below = is_below_gross_limit(
             spm_unit, period, parameters, gross_income, limit, share
         )
-        return where(counts_everybody, below, within_limit & (below | ~needs_less))
+        only_printed_limit = counts_everybody | (needs_less & above_table)
+        return where(only_printed_limit, below, within_limit & (below | ~needs_less))
