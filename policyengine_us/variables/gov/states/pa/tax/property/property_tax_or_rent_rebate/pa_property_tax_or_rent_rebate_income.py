@@ -158,7 +158,18 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         business_adjustment = (
             max_(0, business_income - business_while_apart) - countable_business
         )
-        adjustment_while_together = business_adjustment - max_(0, income_while_apart)
+        # PA-1000 line 8 floors each owner's net result after excluding
+        # sales while apart. A loss cannot offset another income category.
+        capital_gains = person("capital_gains", period)
+        sales_while_apart = person(
+            "pa_property_tax_or_rent_rebate_property_sales_while_apart", period
+        )
+        sales_adjustment = max_(0, capital_gains - sales_while_apart) - max_(
+            0, capital_gains
+        )
+        adjustment_while_together = (
+            business_adjustment + sales_adjustment - max_(0, income_while_apart)
+        )
         death_benefits_while_together = max_(
             0,
             death_payments
@@ -192,7 +203,7 @@ class pa_property_tax_or_rent_rebate_income(Variable):
                 # there can't reduce other income. The dependent's gross
                 # income counts gains before losses.
                 - gross_capital_gains(person, period)
-                + max_(0, person("capital_gains", period))
+                + max_(0, capital_gains)
                 # Section 1303 counts "All income from whatever source
                 # derived". The dependent's gross income leaves out these
                 # benefits. A filer's are in adjusted_gross_income.
