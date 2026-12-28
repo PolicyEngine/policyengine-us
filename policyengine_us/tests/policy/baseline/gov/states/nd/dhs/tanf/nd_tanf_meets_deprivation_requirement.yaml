@@ -406,3 +406,150 @@
     # years older than the child, so he can't count as the father: $962. 6: the
     # mother's id shows a stepfather: $739.
     nd_tanf: [962, 962, 0, 0, 962, 739]
+
+- name: Support in any month keeps the grant of a couple without parent ids for the whole year.
+  period: 2026
+  input:
+    people:
+      # 1: a child each, and $300 for her child in April alone.
+      mother1: &mother_of_30 {age: 30, person_id: 1}
+      husband1: &husband_of_32 {age: 32, person_id: 2}
+      hers1: {age: 8, person_id: 3, nd_tanf_child_support_received: &in_april {2026-04: 300}}
+      his1: {age: 10, person_id: 4}
+      # 2: the same with two parent ids for each child.
+      mother2: *mother_of_30
+      husband2: *husband_of_32
+      hers2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 92, nd_tanf_child_support_received: *in_april}
+      his2: {age: 10, person_id: 4, parent_1_id: 2, parent_2_id: 93}
+      # 3: the ids name the couple as the parents of both children.
+      mother3: *mother_of_30
+      father3: *husband_of_32
+      first3: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, nd_tanf_child_support_received: *in_april}
+      second3: {age: 10, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      # 4: no ids, and $300 in every month.
+      mother4: *mother_of_30
+      husband4: *husband_of_32
+      hers4: {age: 8, person_id: 3, nd_tanf_child_support_received: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}}
+      his4: {age: 10, person_id: 4}
+    spm_units:
+      no_ids: {members: [mother1, husband1, hers1, his1]}
+      a_child_each: {members: [mother2, husband2, hers2, his2]}
+      both_are_the_parents: {members: [mother3, father3, first3, second3]}
+      every_month: {members: [mother4, husband4, hers4, his4]}
+    tax_units:
+      return_1: {members: [mother1, husband1, hers1, his1]}
+      return_2: {members: [mother2, husband2, hers2, his2]}
+      return_3: {members: [mother3, father3, first3, second3]}
+      return_4: {members: [mother4, husband4, hers4, his4]}
+    households:
+      home_1: {members: [mother1, husband1, hers1, his1], state_code: ND}
+      home_2: {members: [mother2, husband2, hers2, his2], state_code: ND}
+      home_3: {members: [mother3, father3, first3, second3], state_code: ND}
+      home_4: {members: [mother4, husband4, hers4, his4], state_code: ND}
+  output:
+    # The support shows that her child has a parent elsewhere, in the months without a
+    # payment too. Two caretakers and two children: $1,175. In April the $300 counts: $875.
+    # 1 and 2: 11 x $1,175 + $875 = $13,800. 3: both parents are at home and able.
+    # 4: until March it is open who paid the support out, so it doesn't count.
+    nd_tanf:
+      2026-01: [1_175, 1_175, 0, 1_175]
+      2026-02: [1_175, 1_175, 0, 1_175]
+      2026-03: [1_175, 1_175, 0, 1_175]
+      2026-04: [875, 875, 0, 875]
+      2026-05: [1_175, 1_175, 0, 875]
+      2026-08: [1_175, 1_175, 0, 875]
+      2026-12: [1_175, 1_175, 0, 875]
+      2026: [13_800, 13_800, 0, 11_400]
+
+- name: TANF that the state already pays shows that a couple aren't two able parents.
+  period: 2026
+  input:
+    people:
+      mother1: &wife_of_30 {age: 30, person_id: 1}
+      husband1: &earns_1000 {age: 32, person_id: 2, employment_income_before_lsr: 12_000}
+      child1: &without_ids {age: 8, person_id: 3}
+      mother2: *wife_of_30
+      husband2: *earns_1000
+      child2: *without_ids
+      mother3: *wife_of_30
+      husband3: *earns_1000
+      child3: *without_ids
+    spm_units:
+      on_tanf_from_july: {members: [mother1, husband1, child1], is_tanf_enrolled: {2026-01: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      not_on_tanf: {members: [mother2, husband2, child2], is_tanf_enrolled: {2026-01: false, 2026-07: false}}
+      on_tanf_all_year: {members: [mother3, husband3, child3], is_tanf_enrolled: {2026-01: true, 2026-07: true}}
+    tax_units:
+      return_1: {members: [mother1, husband1, child1]}
+      return_2: {members: [mother2, husband2, child2]}
+      return_3: {members: [mother3, husband3, child3]}
+    households:
+      home_1: {members: [mother1, husband1, child1], state_code: ND}
+      home_2: {members: [mother2, husband2, child2], state_code: ND}
+      home_3: {members: [mother3, husband3, child3], state_code: ND}
+  output:
+    # Nothing shows whether he is a stepfather or an incapacitated father, so the grant
+    # stays as it was in every month: $962 - ($1,000 - $270) * 50% = $597. By law it is
+    # $739 - ($1,000 - $270 - $523) = $532 or $597.
+    nd_tanf:
+      2026-04: [597, 0, 597]
+      2026-08: [487, 0, 487]
+
+- name: Which of two spouses is the stepparent has to be entered beside a left-out child without ids.
+  period: 2026-04
+  input:
+    people:
+      # 1: only the child of both is entered. 2: he is the stepparent. 3: she is.
+      mother1: &has_no_wages {age: {2026: 30}, person_id: {2026: 1}, nd_tanf_is_stepparent: false}
+      husband1: &earns_1200 {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 14_400}, nd_tanf_is_stepparent: false}
+      child1: &older_child {age: {2026: 8}, person_id: {2026: 3}}
+      common1: &child_of_both {age: {2026: 2}, person_id: {2026: 4}, nd_tanf_is_left_out_child: true}
+      mother2: *has_no_wages
+      stepfather2: {<<: *earns_1200, nd_tanf_is_stepparent: true}
+      child2: *older_child
+      common2: *child_of_both
+      stepmother3: {<<: *has_no_wages, nd_tanf_is_stepparent: true}
+      father3: *earns_1200
+      child3: *older_child
+      common3: *child_of_both
+    spm_units:
+      not_entered: {members: [mother1, husband1, child1, common1]}
+      he_is_the_stepparent: {members: [mother2, stepfather2, child2, common2]}
+      she_is_the_stepparent: {members: [stepmother3, father3, child3, common3]}
+    tax_units:
+      return_1: {members: [mother1, husband1, child1, common1]}
+      return_2: {members: [mother2, stepfather2, child2, common2]}
+      return_3: {members: [stepmother3, father3, child3, common3]}
+    households:
+      home_1: {members: [mother1, husband1, child1, common1], state_code: {2026: ND}}
+      home_2: {members: [mother2, stepfather2, child2, common2], state_code: {2026: ND}}
+      home_3: {members: [stepmother3, father3, child3, common3], state_code: {2026: ND}}
+  output:
+    # 2: $739 - ($1,200 - $324 - $739) = $602. 3: $739 - ($1,200 - $324) * 50% = $301.
+    # 1: by law one of the two. The model leaves out the child and keeps both adults:
+    # $962 - $438 = $524.
+    nd_tanf: [524, 602, 301]
+
+- name: Entries of false or zero say nothing about a couple without parent ids.
+  period: 2026-04
+  input:
+    people:
+      mother1: &nothing_shown {age: {2026: 30}, person_id: {2026: 1}, child_support_received: {2026: 0}, is_grandparent_raising_grandchild: {2026: false}, nd_tanf_is_stepparent: false, nd_tanf_is_left_out_child: false, nd_tanf_is_outside_household: false}
+      husband1: {<<: *nothing_shown, person_id: {2026: 2}}
+      child1: {<<: *nothing_shown, age: {2026: 8}, person_id: {2026: 3}}
+      # 2: the husband is incapacitated.
+      mother2: *nothing_shown
+      husband2: {<<: *nothing_shown, person_id: {2026: 2}, is_disabled: {2026: true}}
+      child2: {<<: *nothing_shown, age: {2026: 8}, person_id: {2026: 3}}
+    spm_units:
+      both_able: {members: [mother1, husband1, child1], is_tanf_enrolled: false}
+      one_incapacitated: {members: [mother2, husband2, child2], is_tanf_enrolled: false}
+    tax_units:
+      return_1: {members: [mother1, husband1, child1]}
+      return_2: {members: [mother2, husband2, child2]}
+    households:
+      home_1: {members: [mother1, husband1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, husband2, child2], state_code: {2026: ND}}
+  output:
+    # As without the entries. 1: the couple count as two able parents. 2: two caretakers
+    # and one child: $962.
+    nd_tanf: [0, 962]

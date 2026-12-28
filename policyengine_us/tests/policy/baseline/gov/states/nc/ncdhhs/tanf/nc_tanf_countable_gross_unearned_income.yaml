@@ -52,7 +52,7 @@
   output:
     nc_tanf_countable_gross_unearned_income: 5_000
 
-- name: $1,000 of each unearned income and no child support, $9,000 per year
+- name: $1,000 of each unearned income, $1,000 of rent and no child support, $8,000 per year
   period: 2024
   input:
     state_code: NC
@@ -68,7 +68,8 @@
     child_support_received: 0
     is_tanf_enrolled: false
   output:
-    nc_tanf_countable_gross_unearned_income: 9_000
+    # Eight kinds x $1,000 = $8,000. Rent is earned income, .0408(b)(4).
+    nc_tanf_countable_gross_unearned_income: 8_000
 
 - name: Reported TANF receipt derives enrollment and excludes child support
   period: 2024
