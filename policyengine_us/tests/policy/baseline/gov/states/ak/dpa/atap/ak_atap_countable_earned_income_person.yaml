@@ -447,3 +447,28 @@
   output:
     # Twelve months give ($800 - $150) x 75%. The other adult counts $800 - $90.
     ak_atap_countable_earned_income_person: [487.5, 0, 710, 0]
+
+- name: The first tier applies in December 2013, before the later rates are dated
+  period: 2013-12
+  input:
+    people:
+      adult: {age: {2013: 30}, tanf_gross_earned_income: 800, ak_atap_prior_earnings_months: 5}
+      child: {age: {2013: 8}}
+    spm_units:
+      unit: {members: [adult, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [adult, child], state_code: {2013: AK}}
+  # 7 AAC 45.480(b)(1): five earnings months give ($800 - $150) * 67% = $435.50.
+  output: *tier_one
+
+- name: A payment four months ago counts when one entry covers the unpaid quarter
+  period: 2026-04
+  input:
+    people: *family
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {2025-12: true, "month:2026-01:3": false, 2026-04: false}
+    households: *alaska
+  # December is four months before April. ($800 - $150) * 67% = $435.50.
+  output: *tier_one
