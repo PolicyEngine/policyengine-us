@@ -945,3 +945,46 @@
   output:
     pa_property_tax_or_rent_rebate_income: [51_000, 30_000, 17_000, 30_000, 17_000, 17_000, 17_000]
     pa_property_tax_or_rent_rebate: [0, 0, 460, 0, 460, 0, 460]
+
+- name: Case 29, a joint return takes out a year apart through the spouse's entries.
+  period: 2026
+  # Each spouse has $20,000 of wages, $5,000 of partnership income and $8,000
+  # of death benefits. The first couple lived together all year:
+  # $30,000 + $20,000 + $5,000 + ($8,000 - $5,000) = $58,000, above $50,080,
+  # so no rebate.
+  # The second lived apart all year and enters the spouse's amounts as received
+  # while apart: $30,000, in the $20,031 to $50,080 band: $380.
+  # https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/ptrr/documents/dfo-03.pdf#page=38
+  input:
+    people:
+      claimant: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 30_000, real_estate_taxes: 2_000}
+      spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 20_000
+        partnership_s_corp_income: 5_000
+        pa_property_tax_or_rent_rebate_death_benefits: 8_000
+      apart_claimant: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 30_000, real_estate_taxes: 2_000}
+      apart_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 20_000
+        partnership_s_corp_income: 5_000
+        pa_property_tax_or_rent_rebate_death_benefits: 8_000
+        pa_property_tax_or_rent_rebate_income_while_apart: 20_000
+        pa_property_tax_or_rent_rebate_business_income_while_apart: 5_000
+        pa_property_tax_or_rent_rebate_death_benefits_while_apart: 8_000
+    tax_units:
+      joint: {members: [claimant, spouse], filing_status: JOINT}
+      apart_joint: {members: [apart_claimant, apart_spouse], filing_status: JOINT}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      apart_couple: {members: [apart_claimant, apart_spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+      apart_home: {members: [apart_claimant, apart_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [58_000, 30_000]
+    pa_property_tax_or_rent_rebate: [0, 380]
