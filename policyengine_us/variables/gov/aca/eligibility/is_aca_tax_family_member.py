@@ -46,13 +46,33 @@ class is_aca_tax_family_member(Variable):
 
     def formula(person, period, parameters):
         filer = person("is_aca_filer", period)
-        claimable = person("claimable_as_dependent_on_another_return", period)
-        applicable_taxpayer = person.tax_unit.any(filer & ~claimable)
-        # Claimable elsewhere, and the would-be claimant does not meet the
-        # refund-only filing exception.
-        dependent_elsewhere = person(
-            "is_dependent_elsewhere_without_filing_exception", period
+        claimable, can_claim = aca_filer_claims(person, period)
+        return where(
+            filer, ~claimable, person.tax_unit.reference_entity.project(can_claim)
         )
-        claims_dependents = ~person.tax_unit.any(filer & dependent_elsewhere)
-        dependent_member = applicable_taxpayer & claims_dependents
-        return where(filer, ~claimable, dependent_member)
+
+
+def claimed_in_other_tax_unit(person, period):
+    claiming = person("medicaid_claiming_tax_unit_id", period)
+    positive = claiming > 0
+    if not positive.any():
+        return positive
+    return person("medicaid_has_known_claiming_tax_unit", period) & (
+        claiming != person.tax_unit("tax_unit_id", period)
+    )
+
+
+def aca_filer_claims(person, period):
+    """Identify claimable filers and returns allowed to claim dependents."""
+    filer = person("is_aca_filer", period)
+    claimable = person("claimable_as_dependent_on_another_return", period)
+    elsewhere = person("is_dependent_elsewhere_without_filing_exception", period)
+    linked = filer & claimed_in_other_tax_unit(person, period)
+    if linked.any():
+        claimable = claimable | linked
+        elsewhere = elsewhere | (
+            linked & ~person("dependent_claimant_filing_exception", period)
+        )
+    unit = person.tax_unit.reference_entity
+    can_claim = unit.any(filer & ~claimable) & ~unit.any(filer & elsewhere)
+    return claimable, can_claim

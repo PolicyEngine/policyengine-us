@@ -13,7 +13,7 @@ def filer_social_security_addition(tax_unit, period, dependent):
     return where(tax_unit.any(dependent), max_(0, amount - benefits), amount)
 
 
-def magi_household_income(tax_unit, period, parameters, family=None):
+def magi_household_income(tax_unit, period, parameters, family=None, *, floor=True):
     """Combine the return and required dependents before the zero floor."""
     person = tax_unit.members
     dependent = magi_dependents(person, period)
@@ -53,7 +53,7 @@ def magi_household_income(tax_unit, period, parameters, family=None):
             total = total + tax_unit.sum(
                 required * person("medicaid_magi_person", period)
             )
-    return max_(0, total)
+    return max_(0, total) if floor else total
 
 
 class medicaid_magi(Variable):

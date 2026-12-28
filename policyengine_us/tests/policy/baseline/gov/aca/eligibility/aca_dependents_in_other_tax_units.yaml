@@ -1,0 +1,289 @@
+- name: Parent earns $55000 and linked teen has $5000 of wages in 2026
+  # $55000 / $21150 gives 260% after truncation. $9,600 less $55000 x 8.74% gives $4793.
+  period: 2026
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 55000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 5000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1, slcsp: 9600, tax_unit_is_filer: true}
+      separate: {members: [teen], tax_unit_id: 2, slcsp: 0, tax_unit_is_filer: true}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 55000
+        aca_magi_fraction: 2.6
+        aca_required_contribution_percentage: 0.0874
+        aca_ptc: 4793
+
+- name: Parent earns $65000 and linked teen has $5000 of wages in 2026
+  # $65000 / $21150 gives 307% after truncation. $9,600 less $65000 x 9.96% gives $3126.
+  period: 2026
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 65000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 5000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1, slcsp: 9600, tax_unit_is_filer: true}
+      separate: {members: [teen], tax_unit_id: 2, slcsp: 0, tax_unit_is_filer: true}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 65000
+        aca_magi_fraction: 3.07
+        aca_required_contribution_percentage: 0.0996
+        aca_ptc: 3126
+
+- name: Parent earns $40000 and linked teen has $17000 of wages in 2026
+  # $57000 / $21150 gives 269% after truncation. $9,600 less $57000 x 9.02% gives $4458.6.
+  period: 2026
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1, slcsp: 9600, tax_unit_is_filer: true}
+      separate: {members: [teen], tax_unit_id: 2, slcsp: 0, tax_unit_is_filer: true}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 57000
+        aca_magi_fraction: 2.69
+        aca_required_contribution_percentage: 0.0902
+        aca_ptc: 4458.6
+
+- name: Parent earns $40000 and linked teen has $5000 of wages in 2025
+  # $40000 / $20440 gives 195% after truncation.
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 5000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 40000
+        aca_magi_fraction: 1.95
+        aca_required_contribution_percentage: 0.018
+
+- name: Parent earns $40000 and linked teen has $17000 of wages in 2025
+  # $57000 / $20440 gives 278% after truncation.
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 57000
+        aca_magi_fraction: 2.78
+        aca_required_contribution_percentage: 0.0512
+
+- name: Parent earns $40000 and linked teen has $15750 of wages in 2025
+  # $40000 / $20440 gives 195% after truncation.
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 15750, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 40000
+        aca_magi_fraction: 1.95
+        aca_required_contribution_percentage: 0.018
+
+- name: Parent earns $40000 and linked teen has $15750.01 of wages in 2025
+  # $55750.01 / $20440 gives 272% after truncation.
+  # One float32 step at this income is $0.00390625. Allow that rounding, less than half a cent.
+  relative_error_margin: 0.00000008
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 15750.01, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 55750.01
+        aca_magi_fraction: 2.72
+        aca_required_contribution_percentage: 0.0488
+
+- name: Parent earns $40000 and linked teen has $1350 of interest in 2025
+  # $40000 / $20440 gives 195% after truncation.
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, taxable_interest_income: 1350, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 40000
+        aca_magi_fraction: 1.95
+        aca_required_contribution_percentage: 0.018
+
+- name: Parent earns $40000 and linked teen has $1351 of interest in 2025
+  # $41351 / $20440 gives 202% after truncation.
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, taxable_interest_income: 1351, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 41351
+        aca_magi_fraction: 2.02
+        aca_required_contribution_percentage: 0.0208
+
+- name: Two teens, only one required to file
+  # $57000 / $26650 gives 213% after truncation.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+      sibling: {age: 16, is_tax_unit_head: true, employment_income: 3000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+      other: {members: [sibling], tax_unit_id: 3}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+      second: {members: [sibling]}
+    households:
+      home: {members: [parent, teen, sibling], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 3
+        aca_magi: 57000
+        aca_magi_fraction: 2.13
+        aca_required_contribution_percentage: 0.0708
+
+- name: The parent's loss offsets the linked teen's wages
+  # $7000 / $21150 gives 33% after truncation.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, taxable_interest_income: 2000, self_employment_income: -12000}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    tax_units:
+      claimant:
+        aca_tax_family_size: 2
+        aca_magi: 7000
+        aca_magi_fraction: 0.33
+        aca_required_contribution_percentage: 0.021
+
+- name: A link alone identifies the claiming family and leaves unrelated zero IDs alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000, medicaid_claiming_tax_unit_id: 0}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 1}
+      neighbor: {age: 45, is_tax_unit_head: true, employment_income: 40000, medicaid_claiming_tax_unit_id: 0}
+      other_teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 0}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+      unrelated: {members: [neighbor], tax_unit_id: 3}
+      other: {members: [other_teen], tax_unit_id: 4}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [teen]}
+      third: {members: [neighbor]}
+      fourth: {members: [other_teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+      nearby: {members: [neighbor, other_teen], state_code: TX}
+  output:
+    aca_tax_family_size: [2, 0, 1, 1]
+    aca_magi: [57000, 17000, 40000, 17000]
+    medicaid_magi: [40000, 17000, 40000, 17000]

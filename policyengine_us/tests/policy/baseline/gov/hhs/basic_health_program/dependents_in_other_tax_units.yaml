@@ -1,0 +1,18 @@
+- name: Oregon counts a linked student's required wages once for Basic Health and the credit
+  # $20,000 + $17,000 falls between 133% and 200% of the two-person guideline.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 20000, is_tax_unit_head: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      student: {age: 20, employment_income: 17000, is_full_time_student: true, is_tax_unit_head: true, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [student], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: OR}
+  output:
+    aca_magi: [37000, 17000]
+    is_basic_health_program_eligible: [true, true]
