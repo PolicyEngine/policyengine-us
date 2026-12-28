@@ -1,0 +1,77 @@
+# The yearly limit is April's. Missouri MAGI Appendix A, April 2021 revision
+# (April 1 through June 30, 2021), MHF Adult row, three people: $393 a month.
+# $301 + 5% x $1,830 = $392.50, rounded up to $393.
+# https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
+# Annual ratios use the 2021 HHS guideline of $21,960 for three:
+# https://aspe.hhs.gov/POVERTY/figures-fed-reg.shtml
+
+- name: Missouri parent one dollar a month below the 2021 MHF limit is eligible
+  period: 2021
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34, employment_income: 4_704}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    # $393 * 12 / $21,960. The parent's $392 a month is within it.
+    mo_mhf_parent_income_limit: [0.2147540984, 0.2147540984, 0.2147540984]
+    medicaid_parent_income_limit: [0.2147540984, 0.2147540984, 0.2147540984]
+    is_parent_for_medicaid: [true, false, false]
+
+# Appendix A covers this parent from April to December: $393 through June, then
+# 133% of the guideline for the adult expansion group. In January through March
+# the limit was $392.
+- name: Missouri parent at exactly the 2021 MHF limit is eligible
+  period: 2021
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34, employment_income: 4_716}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    mo_mhf_parent_income_limit: [0.2147540984, 0.2147540984, 0.2147540984]
+    is_parent_for_medicaid: [true, false, false]
+
+- name: Missouri parent one dollar a month above the 2021 MHF limit isn't eligible as a parent
+  period: 2021
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34, employment_income: 4_728}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MO}
+  output:
+    mo_mhf_parent_income_limit: [0.2147540984, 0.2147540984, 0.2147540984]
+    is_parent_for_medicaid: [false, false, false]
+
+# Current Appendix A MHF/MPW MHF row, size 2 is $241/month:
+# https://dssmanuals.mo.gov/wp-content/uploads/2019/03/MAGIappendix-a.pdf#page=1
+- name: Missouri parent income limit remains the frozen dollar schedule in 2026
+  period: 2026
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      parent: {age: 34, employment_income: 2_892}
+      child: {age: 5}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MO}
+  output:
+    # $241 * 12 / $21,640.
+    mo_mhf_parent_income_limit: [0.1336414048, 0.1336414048]
+    is_parent_for_medicaid: [true, false]

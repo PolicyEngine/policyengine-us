@@ -1,0 +1,67 @@
+# 390 × $15.15 = $5,908.50. $5,908.50 ÷ 25 = $236.34, rounding to $236.
+- name: Minimum benefit at the high-quarter eligibility threshold
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 5908.5
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_benefit_amount: 236
+
+# $6,012.50 ÷ 25 = $240.50, rounding to $241.
+- name: Half-dollar tie rounds up
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 6012.5
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_benefit_amount: 241
+
+# $7,987.50 ÷ 25 = $319.50, rounding to $320.
+- name: Highest-quarter wages reach the weekly cap after rounding
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 7987.5
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_benefit_amount: 320
+
+# $12,000 ÷ 25 = $480, capped at $320.
+- name: Weekly benefit is capped above 320 dollars
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        az_ui_high_quarter_wages: 12000
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    people:
+      person1:
+        az_ui_weekly_benefit_amount: 320

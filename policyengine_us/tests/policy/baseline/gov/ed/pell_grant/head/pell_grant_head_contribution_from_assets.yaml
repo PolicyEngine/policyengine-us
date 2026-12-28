@@ -33,3 +33,15 @@
     pell_grant_formula: C
   output:
     pell_grant_contribution_from_assets: 7
+
+- name: The contribution from assets is in whole dollars with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    pell_grant_head_assets: [1_234, 1_234]
+    pell_grant_simplified_formula_applies: [false, false]
+    pell_grant_formula: [A, A]
+    pell_grant_uses_second_preceding_tax_year: [true, false]
+  output:
+    # 1,234 x 12% = 148.08.
+    pell_grant_contribution_from_assets: [148, 148.08]

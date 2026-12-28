@@ -3,6 +3,7 @@ description: Rhode Island provides these regular heating grants for heat-in-rent
 # the Electric cell blank, so its electricity value is 0. Unlisted fuels (coal,
 # solar) and an unknown fuel read the Other cell. Rows H and I print one amount
 # each and go to the household's separate electric account whatever the fuel.
+# The FY2027 chart prints the same amounts as the FY2026 chart.
 
 direct:
   deliverables:
@@ -24,5 +25,7 @@ metadata:
   label: Rhode Island LIHEAP heat-in-rent grant
   propagate_metadata_to_children: true
   reference:
+    - title: Rhode Island FY2027 Grant Amounts, heat-in-rent rows G-I
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/RI_BenefitMatrix_2027.pdf#page=1
     - title: Rhode Island FY2026 Grant Amounts, heat-in-rent rows G-I
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/RI_BenefitMatrix_2026.pdf#page=1

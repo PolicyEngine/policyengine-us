@@ -76,3 +76,13 @@
     # The parents' $240,000 is under the $250,000 joint threshold; the
     # dependent's $20,000 would otherwise add $90.
     additional_medicare_tax: 0
+
+- name: Wages lower the self-employment threshold, as in 26 CFR 1.1401-1(d)(2)(ii) Example 3
+  period: 2025
+  input:
+    filing_status: SINGLE
+    taxable_self_employment_income: 145_000
+    employment_income: 130_000
+  output:
+    # The wages lower the $200,000 threshold to $70,000: (145k - 70k) * 0.9%.
+    additional_medicare_tax: 675

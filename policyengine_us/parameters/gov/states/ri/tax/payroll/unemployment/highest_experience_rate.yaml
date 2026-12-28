@@ -1,0 +1,28 @@
+description: Rhode Island applies the higher unemployment insurance taxable wage base to employers with this experience rate or higher, excluding the Job Development Fund assessment.
+values:
+  # The DLT Statistical and Fiscal Digest lists rates by computation year.
+  # These dates are the January 1 effective dates in the following year.
+  2015-01-01: 0.0979
+  2017-01-01: 0.0959
+  2018-01-01: 0.0949
+  2019-01-01: 0.0941
+  2020-01-01: 0.0919
+  2021-01-01: 0.0959
+  2023-01-01: 0.0949
+  2026-01-01: 0.0919
+
+metadata:
+  period: year
+  unit: /1
+  label: Rhode Island highest unemployment insurance experience rate
+  reference:
+    - title: Rhode Island General Laws Section 28-43-8
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-43/28-43-8.HTM
+    - title: Rhode Island Department of Labor and Training, Statistical and Fiscal Digest, Employment Security Fund Reserve Ratio
+      href: https://dlt.ri.gov/media/13456/download?language=en#page=5
+    - title: Rhode Island Division of Taxation, 2017 First Quarter Newsletter
+      href: https://tax.ri.gov/sites/g/files/xkgbur541/files/newsletter/Rhode-Island-Division-of-Taxation-Newsletter----First-Quarter-2017.pdf#page=7
+    - title: Rhode Island Department of Labor and Training, 2019 Quarterly Tax and Wage Report instructions
+      href: https://dlt.ri.gov/media/16226/download#page=2
+    - title: Rhode Island Department of Labor and Training, 2026 UI and TDI Quick Reference
+      href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2025-12/FINAL%202026%20Quick%20Reference.pdf#page=1

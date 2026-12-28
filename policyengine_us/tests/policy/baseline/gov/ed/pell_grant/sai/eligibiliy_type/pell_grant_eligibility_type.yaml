@@ -45,3 +45,141 @@
         members: [head]
   output:
     pell_grant_eligibility_type: INELIGIBLE
+
+- name: 2022 AGI 99.99 and 2024 AGI 201 using 2022 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 99.99, 2024: 201}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: MAXIMUM
+
+- name: 2022 AGI 100 and 2024 AGI 201 using 2022 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 100, 2024: 201}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: MAXIMUM
+
+- name: 2022 AGI 100.01 and 2024 AGI 201 using 2022 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 100.01, 2024: 201}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: MINIMUM
+
+- name: 2022 AGI 199.99 and 2024 AGI 201 using 2022 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 199.99, 2024: 201}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: MINIMUM
+
+- name: 2022 AGI 200 and 2024 AGI 201 using 2022 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 200, 2024: 201}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: MINIMUM
+
+- name: 2022 AGI 200.01 and 2024 AGI 201 using 2022 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 200.01, 2024: 201}
+    pell_grant_uses_second_preceding_tax_year: true
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: INELIGIBLE
+
+- name: 2022 AGI 99.99 and 2024 AGI 201 using 2024 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 99.99, 2024: 201}
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: INELIGIBLE
+
+- name: 2022 AGI 100 and 2024 AGI 201 using 2024 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 100, 2024: 201}
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: INELIGIBLE
+
+- name: 2022 AGI 100.01 and 2024 AGI 201 using 2024 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 100.01, 2024: 201}
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: INELIGIBLE
+
+- name: 2022 AGI 199.99 and 2024 AGI 201 using 2024 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 199.99, 2024: 201}
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: INELIGIBLE
+
+- name: 2022 AGI 200 and 2024 AGI 201 using 2024 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 200, 2024: 201}
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: INELIGIBLE
+
+- name: 2022 AGI 200.01 and 2024 AGI 201 using 2024 income
+  period: 2024
+  input:
+    pell_grant_max_fpg_percent_limit: 1
+    pell_grant_min_fpg_percent_limit: 2
+    tax_unit_fpg: {2022: 100}
+    adjusted_gross_income: {2022: 200.01, 2024: 201}
+  output:
+    # Inclusive ceilings are 1 x 100 and 2 x 100.
+    pell_grant_eligibility_type: INELIGIBLE

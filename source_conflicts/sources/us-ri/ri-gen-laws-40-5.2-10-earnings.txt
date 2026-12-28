@@ -1,0 +1,6 @@
+Source: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm
+Retrieved: 2026-12-01
+Official HTML SHA-256: 14f0d87cac0a083781c3c3de636b68e9536d50763b3b69e5f000c5f93eca4328
+Excerpt from § 40-5.2-10(g)(2). HTML tags removed and whitespace normalized.
+
+fifty percent (50%) of the gross earnings of the family in excess of five hundred and twenty-five dollars ($525) earned during the month.

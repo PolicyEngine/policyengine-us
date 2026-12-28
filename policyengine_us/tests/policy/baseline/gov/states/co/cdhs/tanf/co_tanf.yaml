@@ -1,6 +1,7 @@
 - name: If ineligible, they get zero.
   period: 2023
   input:
+    state_code: CO
     co_tanf_eligible: false
     co_tanf_grant_standard: 100
     co_tanf_countable_earned_income_grant_standard: 0
@@ -11,6 +12,7 @@
 - name: If eligible, they get difference between grant standard and countable income.
   period: 2023
   input:
+    state_code: CO
     co_tanf_eligible: true
     co_tanf_grant_standard: 100
     co_tanf_countable_earned_income_grant_standard: 0
@@ -21,6 +23,7 @@
 - name: If countable income exceeds grant standard they get 0.
   period: 2023
   input:
+    state_code: CO
     co_tanf_eligible: true
     co_tanf_grant_standard: 100
     co_tanf_countable_earned_income_grant_standard: 90
@@ -34,6 +37,7 @@
   period: 2014
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     co_tanf_grant_standard: 5_000
     co_tanf_countable_earned_income_grant_standard: 2_000
@@ -46,6 +50,7 @@
   period: 2014
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: false
     co_tanf_grant_standard: 5_000
     co_tanf_countable_earned_income_grant_standard: 0
@@ -59,6 +64,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     co_tanf_grant_standard: 7_104
     co_tanf_countable_earned_income_grant_standard: 0
@@ -70,6 +76,7 @@
   period: 2025
   absolute_error_margin: 0.1
   input:
+    state_code: CO
     co_tanf_eligible: true
     co_tanf_grant_standard: 7_104
     co_tanf_countable_earned_income_grant_standard: 5_000
@@ -826,6 +833,7 @@
 - name: Case 21, August 2018 annualized schedule snapshot preserves the earlier grant.
   period: year:2018-08
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 2
@@ -835,6 +843,7 @@
 - name: Case 22, September 2018 annualized schedule snapshot starts the new grant.
   period: year:2018-09
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 2
@@ -844,6 +853,7 @@
 - name: Case 23, 2022-03 annualized schedule snapshot excludes the premature increase.
   period: year:2022-03
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 2
@@ -853,6 +863,7 @@
 - name: Case 24, 2022-06 annualized schedule snapshot excludes the premature increase.
   period: year:2022-06
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 2
@@ -862,6 +873,7 @@
 - name: Case 25, July 2022 annualized schedule snapshot starts the statutory increase.
   period: year:2022-07
   input:
+    state_code: CO
     co_tanf_eligible: true
     spm_unit_count_adults: 1
     co_tanf_count_children: 2
@@ -871,6 +883,7 @@
 - name: Case 26, 2019 all 33 published grant cells and three first additional-child cells.
   period: 2019
   input:
+    state_code: [CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO]
     co_tanf_eligible: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     spm_unit_count_adults: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
     co_tanf_count_children: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
@@ -880,6 +893,7 @@
 - name: Case 27, 2023 all 33 published grant cells and three first additional-child cells.
   period: 2023
   input:
+    state_code: [CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO]
     co_tanf_eligible: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     spm_unit_count_adults: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
     co_tanf_count_children: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
@@ -967,3 +981,88 @@
   output:
     co_tanf_eligible: false
     co_tanf: 0
+
+- name: Case 31, a dependent full-time secondary student's earnings are disregarded.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      student:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income: 1_200
+    spm_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CO
+  output:
+    # Exempt all $100 x 12 in student wages. The grant is $488 x 12.
+    co_tanf_countable_gross_earned_income: 0
+    co_tanf: 5_856
+
+- name: Case 32, two dependent secondary students with exempt earnings.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      older_student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      younger_student:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income: 1_200
+    spm_units:
+      family:
+        members: [parent, older_student, younger_student]
+    households:
+      home:
+        members: [parent, older_student, younger_student]
+        state_code: CO
+  output:
+    # One caretaker and two children: need $421 x 12 and grant $620 x 12.
+    # Exempt all $100 x 12 in student wages, so the family gets the full grant.
+    co_tanf_count_children: 2
+    co_tanf_countable_gross_earned_income: 0
+    co_tanf_need_standard: 5_052
+    co_tanf_grant_standard: 7_440
+    co_tanf: 7_440
+
+- name: Case 33, part-time students who work full time have countable earnings.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 1_200
+      part_time_worker:
+        age: 16
+        is_in_secondary_school: true
+        is_full_time_student: false
+        weekly_hours_worked: 34
+        employment_income: 1_200
+      full_time_worker:
+        age: 17
+        is_in_secondary_school: true
+        is_full_time_student: false
+        weekly_hours_worked: 35
+        employment_income: 1_200
+    spm_units:
+      family:
+        members: [parent, part_time_worker, full_time_worker]
+    households:
+      home:
+        members: [parent, part_time_worker, full_time_worker]
+        state_code: CO
+  output:
+    # $1,200 from the parent + $1,200 from the 35-hour worker. Exempt the
+    # $1,200 from the 34-hour worker.
+    co_tanf_countable_gross_earned_income: 2_400

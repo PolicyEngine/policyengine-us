@@ -5,10 +5,10 @@
   output:
     ok_other_subtractions: 0.0
 
-- name: Case 2, ok_other_subtractions flows into ok_agi_subtractions
+- name: Case 2, ok_other_subtractions flows into ok_subtractions
   period: 2024
   input:
     state_code: OK
     ok_other_subtractions: 1_100
   output:
-    ok_agi_subtractions: 1_100
+    ok_subtractions: 1_100

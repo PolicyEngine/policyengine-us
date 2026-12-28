@@ -75,3 +75,64 @@
         state_code: MT
   output:
     mt_federal_income_tax_deduction_unit: 0
+
+# The 2022 Form 2 instructions (PDF page 23) list the federal income taxes this
+# deduction covers: Form 1040 line 16, AMT (Schedule 2 line 1), net investment
+# income tax and others. The repayment of excess advance premium tax credit,
+# Schedule 2 line 2, is not on the list, so it comes out of the federal tax.
+- name: The repayment of excess advance premium tax credit is not deducted
+  period: 2022
+  input:
+    filing_status: SINGLE
+    income_tax_before_surtax: 2_000
+    excess_advance_ptc_repayment: 500
+    state_code: MT
+  output:
+    # 2,000 + 500.
+    income_tax_before_refundable_credits: 2_500
+    # 2,500 - 500, below the 5,000 cap.
+    mt_federal_income_tax_deduction_unit: 2_000
+
+- name: The same filer without a repayment deducts the same amount
+  period: 2022
+  input:
+    filing_status: SINGLE
+    income_tax_before_surtax: 2_000
+    state_code: MT
+  output:
+    income_tax_before_refundable_credits: 2_000
+    mt_federal_income_tax_deduction_unit: 2_000
+
+- name: The repayment comes out before the cap
+  period: 2022
+  input:
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 5_600
+    excess_advance_ptc_repayment: 500
+    state_code: MT
+  output:
+    # 5,600 - 500 = 5,100, above the 5,000 cap.
+    mt_federal_income_tax_deduction_unit: 5_000
+
+- name: A repayment that takes the federal tax below the cap lowers the deduction
+  period: 2022
+  input:
+    filing_status: SINGLE
+    income_tax_before_refundable_credits: 5_200
+    excess_advance_ptc_repayment: 500
+    state_code: MT
+  output:
+    # 5,200 - 500 = 4,700, below the 5,000 cap.
+    mt_federal_income_tax_deduction_unit: 4_700
+
+- name: Federal credits that used up the repayment leave no deduction, not a negative one
+  period: 2022
+  input:
+    filing_status: SINGLE
+    # A 100 repayment less 100 of nonrefundable credits.
+    income_tax_before_refundable_credits: 0
+    excess_advance_ptc_repayment: 100
+    state_code: MT
+  output:
+    # 0 - 100 is below zero.
+    mt_federal_income_tax_deduction_unit: 0

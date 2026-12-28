@@ -1,0 +1,135 @@
+# The dependents a Maine filer qualifies to claim under section 24 of the Code (36 MRSA
+# 111(1-A), 5213-A, 5219-KK, 5219-SS): Child Tax Credit children and, from 2018, any
+# other dependent with a TIN (IRC 24(e), (h)(4)).
+- name: 2017 counts only the Child Tax Credit child
+  period: 2017
+  input:
+    people:
+      head:
+        age: 45
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+      no_tin:
+        age: 8
+        is_tax_unit_dependent: true
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [head, child, teen, no_tin]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child, teen, no_tin]
+        state_code: ME
+  output:
+    me_section_24_dependent: [false, true, false, false]
+
+- name: 2018 adds the 17-year-old through the credit for other dependents
+  period: 2018
+  input:
+    people:
+      head:
+        age: 45
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+      no_tin:
+        age: 8
+        is_tax_unit_dependent: true
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [head, child, teen, no_tin]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child, teen, no_tin]
+        state_code: ME
+  output:
+    me_section_24_dependent: [false, true, true, false]
+
+- name: 2025 filer who can be claimed as a dependent has no section 24 dependents
+  # IRC 152(b)(1).
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 20
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    me_section_24_dependent: [false, false]
+
+- name: 2026 spouse without a TIN bars the child even if a reform relaxes the federal child credit filer test
+  # IRC 24(e)(2) in the Code as of December 31, 2025. Setting the federal filer test
+  # to true stands in for a reform that drops the other spouse's TIN requirement.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+      spouse:
+        age: 35
+        ssn_card_type: NONE
+        has_tin: false
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        filer_meets_child_ctc_identification_requirements: true
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: ME
+  output:
+    ctc_qualifying_child: [false, false, true]
+    me_section_24_dependent: [false, false, false]
+
+- name: 2026 child without a TIN doesn't count when no card type is entered
+  # IRC 24(e)(1). The card type defaults to a citizen's.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 32_000
+      no_tin:
+        age: 4
+        is_tax_unit_dependent: true
+        has_tin: false
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, no_tin, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, no_tin, child]
+        state_code: ME
+  output:
+    me_section_24_dependent: [false, false, true]
+    me_fairness_credit_qualifying_children: 1

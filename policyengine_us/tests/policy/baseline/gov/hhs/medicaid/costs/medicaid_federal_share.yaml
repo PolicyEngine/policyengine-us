@@ -341,10 +341,11 @@
         age: 22
         immigration_status: CITIZEN
         was_in_foster_care: true
-        medicaid_category: ADULT
+        medicaid_category: FORMER_FOSTER_YOUTH
         medicaid_household_size: 1
         medicaid_income_level: 1
         takes_up_medicaid_if_eligible: true
+        medicaid_cost: 1_000
       person6:
         age: 10
         immigration_status: TPS
@@ -360,9 +361,54 @@
     is_federal_medicaid_immigration_status_eligible: [false, false, false, true, true, true]
     ca_ffyp_eligible: [false, true, false, false, true, false]
     medicaid_enrolled: [true, true, true, true, true, true]
-    medicaid_federal_share: [0, 0, 0, 0.9, 0.9, 0.5]
-    medicaid_federal_cost: [0, 0, 0, 900, 0, 0]
-    medicaid_state_cost: [1_000, 0, 0, 100, 0, 0]
+    medicaid_federal_share: [0, 0, 0, 0.9, 0.5, 0.5]
+    medicaid_federal_cost: [0, 0, 0, 900, 500, 0]
+    medicaid_state_cost: [1_000, 0, 0, 100, 500, 0]
+
+# The mandatory group in 42 CFR 435.150 has no income test, and 42 CFR
+# 435.119(b)(4) excludes its enrollees from the expansion group. For FY2025,
+# California's regular FMAP is 50% (https://www.federalregister.gov/d/2023-25636).
+- name: Federally eligible California former foster youth get the regular FMAP at 100% and 300% FPL.
+  period: 2025
+  input:
+    people:
+      lower_income_citizen:
+        age: 22
+        immigration_status: CITIZEN
+        was_in_foster_care: true
+        medicaid_household_size: 1
+        medicaid_income_level: 1
+        takes_up_medicaid_if_eligible: true
+      higher_income_citizen:
+        age: 22
+        immigration_status: CITIZEN
+        was_in_foster_care: true
+        medicaid_household_size: 1
+        medicaid_income_level: 3
+        takes_up_medicaid_if_eligible: true
+      recent_permanent_resident:
+        age: 22
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        was_in_foster_care: true
+        medicaid_household_size: 1
+        medicaid_income_level: 3
+        takes_up_medicaid_if_eligible: true
+    households:
+      lower_income_household:
+        members: [lower_income_citizen]
+        state_code: CA
+      higher_income_household:
+        members: [higher_income_citizen]
+        state_code: CA
+      recent_permanent_resident_household:
+        members: [recent_permanent_resident]
+        state_code: CA
+  output:
+    medicaid_category: [FORMER_FOSTER_YOUTH, FORMER_FOSTER_YOUTH, NONE]
+    medicaid_group: [NON_EXPANSION_ADULT, NON_EXPANSION_ADULT, NONE]
+    medicaid_enrolled: [true, true, true]
+    medicaid_federal_share: [0.5, 0.5, 0]
 
 # Illinois Health Benefits for Immigrants covers noncitizens who are not
 # eligible for Medicaid because of their immigration status (305 ILCS

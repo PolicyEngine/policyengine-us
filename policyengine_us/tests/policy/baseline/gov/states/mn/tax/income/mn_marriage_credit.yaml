@@ -100,12 +100,8 @@
   output:
     mn_marriage_credit: 313.99
 
-# 2025 test case
-# Joint filers with high equal incomes
-# Maximum marriage credit for 2025: $1,853
-# Actual computed value: 1851.44 (slightly less due to calculation method)
 - name: MN marriage credit 2025 joint high equal income
-  absolute_error_margin: 2
+  absolute_error_margin: 0.01
   period: 2025
   input:
     people:
@@ -128,4 +124,111 @@
         members: [person1, person2]
         state_code: MN
   output:
-    mn_marriage_credit: 1_851.44
+    # The $1,851.44 tax difference reaches the Schedule M1MA line 19 cap.
+    mn_marriage_credit: 1_851
+
+- name: MN marriage credit 2025 below the Schedule M1MA joint income floor
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 38_900
+      person2:
+        age: 40
+        employment_income: 38_900
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # Minn. Stat. § 290.0675, subd. 3. Only the joint calculation taxes
+    # $280 above its first bracket, at 6.80% instead of 5.35%.
+    mn_taxable_income: 47_900
+    mn_marriage_credit: 4.06
+
+- name: MN marriage credit 2026 below the Schedule M1MA joint income floor
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 39_750
+      person2:
+        age: 40
+        employment_income: 39_750
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # The joint calculation taxes $200 at 6.80% instead of 5.35%.
+    mn_taxable_income: 48_900
+    mn_marriage_credit: 2.90
+
+- name: MN marriage credit 2026 below the Schedule M1MA lesser-earner floor
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 48_850
+      person2:
+        age: 40
+        employment_income: 30_990
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # The single calculations tax $15,690 and $33,550. The joint calculation
+    # taxes $540 at 6.80%, and the single calculations tax $240 at that rate.
+    mn_taxable_income: 49_240
+    mn_marriage_credit: 4.35
+
+- name: MN marriage credit 2026 joint high equal income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 300_000
+      person2:
+        age: 40
+        employment_income: 300_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # At the top rate the tax difference equals twice the single bracket
+    # offsets minus the joint bracket offsets. It is below the $1,894 cap.
+    mn_marriage_credit: 1_893.73
