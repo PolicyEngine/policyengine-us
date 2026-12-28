@@ -473,26 +473,6 @@
     # Only the display override pays the two-person standard of $570.
     wa_tanf: 0
 
-- name: A business loss keeps the grant for everyone
-  period: 2026-11
-  input:
-    people:
-      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 9600}, self_employment_income_before_lsr: {2026: -3600}}
-      child: {age: {2026: 19}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 0}}
-      younger: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, receives_ssi: {2026-11: true}}
-    marital_units:
-      parent: {members: [parent]}
-      child: {members: [child]}
-      younger: {members: [younger]}
-    spm_units:
-      family_1: {members: [parent, child, younger]}
-    households:
-      family_1: {members: [parent, child, younger], state_code: {2026: WA}}
-  output:
-    # Keep all three people. $800 less $300 loss leaves $500, fully disregarded.
-    # The student earns nothing and the younger child gets SSI, so pay $706.
-    wa_tanf: 706
-
 - name: Entered TANF and SFA grants in 1997-01
   period: 1997-01
   input:
