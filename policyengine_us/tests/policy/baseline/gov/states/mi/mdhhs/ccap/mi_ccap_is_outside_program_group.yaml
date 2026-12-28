@@ -1623,3 +1623,208 @@
     mi_ccap_program_group_size: {2026-10: 3}
     mi_ccap: {2026-10: 0}
     mi_child_care_subsidies: 4182.75
+
+- name: The mother’s brother leaves with the grandmother
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+        employment_income: 30000
+        weekly_hours_worked_before_lsr: 40
+        parent_1_id: 2
+      grandmother:
+        age: 55
+        person_id: 2
+        employment_income: 6000
+        weekly_hours_worked_before_lsr: 20
+      brother:
+        age: 28
+        person_id: 3
+        employment_income: 27000
+        weekly_hours_worked_before_lsr: 40
+        parent_1_id: 2
+      infant:
+        age: 1
+        person_id: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 18000
+    tax_units:
+      parent_return: {members: [parent, infant]}
+      grandmother_return: {members: [grandmother]}
+      brother_return: {members: [brother]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      grandmother_unit: {members: [grandmother]}
+      brother_unit: {members: [brother]}
+      infant_unit: {members: [infant]}
+    spm_units:
+      unit: {members: [parent, grandmother, brother, infant]}
+    households:
+      home: {members: [parent, grandmother, brother, infant], state_code: MI}
+  output:
+    # 2500 <= 3606 for two, 1394.25 - 32.50. January to March: 5250 <= 5358
+    # for four, the same amount.
+    mi_ccap_is_outside_program_group: {2026-10: [false, true, true, false]}
+    mi_ccap_program_group_size: {2026-10: 2}
+    mi_ccap: {2026-10: 1361.75}
+    mi_child_care_subsidies: 16341
+
+- name: The mother’s brother has no wages and names his mother second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+        employment_income: 48000
+        weekly_hours_worked_before_lsr: 40
+        parent_1_id: 2
+      grandmother:
+        age: 55
+        person_id: 2
+        employment_income: 24000
+        weekly_hours_worked_before_lsr: 40
+      brother:
+        age: 28
+        person_id: 3
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 20
+        parent_2_id: 2
+      infant:
+        age: 1
+        person_id: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 18000
+    tax_units:
+      parent_return: {members: [parent, infant]}
+      grandmother_return: {members: [grandmother]}
+      brother_return: {members: [brother]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      grandmother_unit: {members: [grandmother]}
+      brother_unit: {members: [brother]}
+      infant_unit: {members: [infant]}
+    spm_units:
+      unit: {members: [parent, grandmother, brother, infant]}
+    households:
+      home: {members: [parent, grandmother, brother, infant], state_code: MI}
+  output:
+    # 4000 > 3606 for two. January to March: 6000 > 5358 for four.
+    mi_ccap_is_outside_program_group: {2026-10: [false, true, true, false]}
+    mi_ccap_program_group_size: {2026-10: 2}
+    mi_ccap: {2026-10: 0}
+    mi_child_care_subsidies: 0
+
+- name: The wife of the mother’s brother leaves with him
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+        employment_income: 30000
+        weekly_hours_worked_before_lsr: 40
+        parent_1_id: 2
+      grandmother:
+        age: 55
+        person_id: 2
+        employment_income: 6000
+        weekly_hours_worked_before_lsr: 20
+      brother:
+        age: 28
+        person_id: 3
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+        parent_1_id: 2
+      brothers_wife:
+        age: 27
+        person_id: 4
+        employment_income: 15000
+        weekly_hours_worked_before_lsr: 40
+      infant:
+        age: 1
+        person_id: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 18000
+    tax_units:
+      parent_return: {members: [parent, infant]}
+      grandmother_return: {members: [grandmother]}
+      brother_return: {members: [brother, brothers_wife]}
+    marital_units:
+      brother_unit: {members: [brother, brothers_wife]}
+      parent_unit: {members: [parent]}
+      grandmother_unit: {members: [grandmother]}
+      infant_unit: {members: [infant]}
+    spm_units:
+      unit: {members: [parent, grandmother, brother, brothers_wife, infant]}
+    households:
+      home: {members: [parent, grandmother, brother, brothers_wife, infant], state_code: MI}
+  output:
+    # 2500 <= 3606 for two, 1394.25 - 32.50. January to March: 5250 <= 6276
+    # for five, the same amount.
+    mi_ccap_is_outside_program_group: {2026-10: [false, true, true, true, false]}
+    mi_ccap_program_group_size: {2026-10: 2}
+    mi_ccap: {2026-10: 1361.75}
+    mi_child_care_subsidies: 16341
+
+- name: The grandmother’s husband leaves with her
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+        employment_income: 30000
+        weekly_hours_worked_before_lsr: 40
+        parent_1_id: 2
+      grandmother:
+        age: 55
+        person_id: 2
+        employment_income: 6000
+        weekly_hours_worked_before_lsr: 20
+      grandfather:
+        age: 57
+        person_id: 3
+        employment_income: 27000
+        weekly_hours_worked_before_lsr: 40
+      infant:
+        age: 1
+        person_id: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 18000
+    tax_units:
+      parent_return: {members: [parent, infant]}
+      grandmother_return: {members: [grandmother, grandfather]}
+    marital_units:
+      grandmother_unit: {members: [grandmother, grandfather]}
+      parent_unit: {members: [parent]}
+      infant_unit: {members: [infant]}
+    spm_units:
+      unit: {members: [parent, grandmother, grandfather, infant]}
+    households:
+      home: {members: [parent, grandmother, grandfather, infant], state_code: MI}
+  output:
+    # The mother’s IDs name only the grandmother. 2500 <= 3606 for two,
+    # 1394.25 - 32.50. January to March: 5250 <= 5358 for four.
+    mi_ccap_is_outside_program_group: {2026-10: [false, true, true, false]}
+    mi_ccap_program_group_size: {2026-10: 2}
+    mi_ccap: {2026-10: 1361.75}
+    mi_child_care_subsidies: 16341

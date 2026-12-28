@@ -57,6 +57,16 @@ class mi_ccap_is_outside_program_group(Variable):
             same_unit = (index >= 0) & (unit_id[index] == unit_id)
             relative |= same_unit & parent[index]
             relative[index[parent & same_unit]] = True
+        # So is a relative's grown child, such as the parent's brother or
+        # sister, and the spouse of a relative who isn't needed as a parent.
+        relative |= np.any(
+            [
+                (index >= 0) & (unit_id[index] == unit_id) & relative[index]
+                for index in (first, second)
+            ],
+            axis=0,
+        )
+        relative |= person.marital_unit.any(relative & ~parent)
         outside_relative = (
             ~unit.any(child & ~has_parent) & ~parent & relative & (own <= linked)
         )
