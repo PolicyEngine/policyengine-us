@@ -17,7 +17,8 @@ class wy_power_individual_disregard_eligible(Variable):
         "relatives. Infer applicant status for adults and parents, and "
         "for the sole member of a unit. Treat minors and 18-year-old "
         "secondary students living with their parents in the unit as "
-        "children. Supply eligibility directly when these roles differ."
+        "children unless their own child lives with them. Supply eligibility "
+        "directly when these roles differ."
     )
     defined_for = StateCode.WY
 
@@ -35,4 +36,11 @@ class wy_power_individual_disregard_eligible(Variable):
             | person("is_parent", year)
             | (person.spm_unit.nb_persons() == 1)
         )
-        return applicant & ~(child & with_parent)
+        eligible = applicant & ~(child & with_parent)
+        if period.start < (2015, 7, 1):
+            return eligible
+        # A parent flag alone does not establish that a child lives here.
+        has_child = person("own_children_in_household", year) > 0
+        has_child[first[first >= 0]] = True
+        has_child[second[second >= 0]] = True
+        return eligible | (child & has_child)
