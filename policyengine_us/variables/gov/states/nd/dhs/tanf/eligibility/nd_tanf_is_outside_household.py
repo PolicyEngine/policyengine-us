@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
     may_be_unnamed_parent,
     second_parent_is_open,
@@ -118,6 +119,9 @@ class nd_tanf_is_outside_household(Variable):
     )
 
     def formula(person, period, parameters):
+        if period.start.year < FIRST_MODELED_YEAR:
+            # The ages of the deprivation test have no value before then.
+            return person.filled_array(False)
         return is_outside_by_ids(person, period) & person.spm_unit(
             "nd_tanf_budgets_stepfamily", period
         )

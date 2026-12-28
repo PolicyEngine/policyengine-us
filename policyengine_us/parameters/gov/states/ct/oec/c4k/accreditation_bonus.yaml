@@ -1,13 +1,31 @@
 description: Connecticut provides this percentage increase for accredited providers under the Care 4 Kids program.
-values:
-  2020-01-01: 0.05
-
+# The Office of Early Childhood's 2024 market rate report compares the rates in
+# force from July 1, 2023. No opened source gives the start of the 25% and
+# 12.5%, so the months before keep the 5% of the regulation.
 metadata:
+  propagate_metadata_to_children: true
   unit: /1
   period: year
   label: Connecticut C4K accreditation bonus rate
+  breakdown:
+    - ct_c4k_provider_type
   reference:
     - title: RCSA 17b-749-13(d)(1)
       href: https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_17bSubtitle_17b-749Section_17b-749-13/
     - title: CGA 2020-R-0274
       href: https://www.cga.ct.gov/2020/rpt/pdf/2020-R-0274.pdf#page=1
+    - title: 2024 Connecticut Child Care Market Rate Report
+      href: https://www.ctoec.org/forms-documents/2024-mrs.pdf#page=10
+    - title: Connecticut FFY 2025–2027 CCDF State Plan § 4.3.3
+      href: https://www.ctoec.org/forms-documents/25-27-ccdf-plan.pdf#page=55
+
+CENTER:
+  2020-01-01: 0.05
+  2023-07-01: 0.25
+FAMILY:
+  2020-01-01: 0.05
+  2023-07-01: 0.125
+RELATIVE:
+  2020-01-01: 0.05
+RECREATIONAL:
+  2020-01-01: 0.05

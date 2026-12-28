@@ -23,7 +23,9 @@ class mt_tanf_eligible(Variable):
         "Enter parent_1_id and parent_2_id, own_children_in_household or "
         "current_pregnancy_month to settle it. With enough paid hours, everybody "
         "in a home that stays open counts, and so does everybody in a home with "
-        "two families."
+        "two families. Use is_in_foster_care also for a child in a family "
+        "home for whom foster care is paid, and enter care costs for the "
+        "child or adult who receives the care."
     )
     reference = (
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF706.1.pdf#page=4",
