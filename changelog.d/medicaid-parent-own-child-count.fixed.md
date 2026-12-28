@@ -1,0 +1,1 @@
+Keep a parent in Montana's Medicaid parent group, and in Hawaii's through 2016, when their own child count shows that an eligible child on the other parent's return is theirs too, even if the child's ids name only the other parent.

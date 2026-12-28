@@ -1,8 +1,45 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     has_parent_ids,
     linked_child_count,
 )
+
+
+def counts_partly_named_child(person, period, covered):
+    """Whether a filer's own child count reaches a covered child elsewhere at home.
+
+    A child's ids can name one parent and leave the other out. The filer may be
+    the other parent of such a child on another return if they entered more
+    own_children_in_household than the ids and their own return explain: the
+    people at home whose ids name them, plus the younger dependents on their
+    return who don't name them and have room for another parent.
+    """
+    named_parents = (person("parent_1_id", period) != 0).astype(int) + (
+        person("parent_2_id", period) != 0
+    )
+    partly_named = covered & (named_parents == 1)
+    elsewhere = person.household.sum(partly_named) > person.tax_unit.sum(partly_named)
+    if not np.any(elsewhere):
+        return elsewhere
+    first, second = co_resident_parent_indices(person, period)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    age = person("age", period)
+    filer = person("is_tax_unit_head_or_spouse", period)
+    has_room = (
+        person("is_tax_unit_dependent", period)
+        & (named_parents < 2)
+        & (age < person.tax_unit.max(where(filer, age, 0)))
+    )
+    names_own_filer = ((first >= 0) & (tax_unit[first] == tax_unit)) | (
+        (second >= 0) & (tax_unit[second] == tax_unit)
+    )
+    explained = (
+        linked_child_count(person, period)
+        + person.tax_unit.sum(has_room)
+        - linked_child_count(person, period, has_room & names_own_filer)
+    )
+    return elsewhere & (person("own_children_in_household", period) > explained)
 
 
 class is_parent_for_medicaid_nfc(Variable):
@@ -59,7 +96,9 @@ class is_parent_for_medicaid_nfc(Variable):
         # at home is a caretaker too (paragraph (2) of the definition).
         age_limit = p.dependent_child.age_limit[state]
         covered = eligible & (person("age", period) < age_limit)
-        is_parent = linked_child_count(person, period, covered) > 0
+        is_parent = (linked_child_count(person, period, covered) > 0) | (
+            counts_partly_named_child(person, period, covered)
+        )
         home = person.household.reference_entity.members_entity_id
         couple = person.marital_unit
         couple_at_home = (couple.nb_persons() == 2) & (
