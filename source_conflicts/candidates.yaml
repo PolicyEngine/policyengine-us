@@ -39957,9 +39957,16 @@ candidates:
   - kind: manual
     citation: Illinois DHS WAG 25-03-05, TANF Table of Monthly Allowances (effective October 1, 2026)
     url: https://www.dhs.state.il.us/page.aspx?item=12673
+  - kind: instructions
+    citation: IDHS MR 26.25, New Payment Levels
+    url: https://www.dhs.state.il.us/page.aspx?item=177396
+  - kind: manual
+    citation: IDHS WAG 25-03-02 (3), TANF Payment Levels
+    url: https://www.dhs.state.il.us/page.aspx?item=138862
   readings:
     regulation: 75% of the FY2027 four-person adult-and-child level ($963) rounded to the nearest dollar is $722.
     other: WAG 25-03-05 prints $702 for a four-child child-only unit, $2 below the FY2026 level of $704 and $20 below 75% of $963.
+    release: MR 26.25 and WAG 25-03-02 (3) publish $722, consistent with 75% of the $963 adult-and-child level rounded to the nearest dollar.
   example: In October 2026 a four-child child-only Illinois TANF unit with no countable income receives $702 under WAG 25-03-05 and $722 under the 75% formula.
   pe_us:
     follows: conflicting-source

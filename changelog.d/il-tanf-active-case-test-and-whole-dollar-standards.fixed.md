@@ -1,0 +1,1 @@
+Corrected Illinois TANF budgeting for enrolled families and the first income test for applicants, including whole-dollar wages, the published payment levels and employment deductions, and a one-person deduction for an excluded spouse.
