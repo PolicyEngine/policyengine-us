@@ -33,11 +33,6 @@ def reported_false(person, name, period):
 
 
 def dependent_children(person, period, parameters):
-    limits = parameters.gov.states.wi.dcf.works.eligibility.child_age_limit
-    if limits.non_student(period) is None:
-        # The program and its age limits start in September 1997. The federal
-        # test stands in for earlier months.
-        return person("is_person_demographic_tanf_eligible", period)
     p = parameters(period).gov.states.wi.dcf.works.eligibility.child_age_limit
     year = period.this_year
     age = person("age", year)

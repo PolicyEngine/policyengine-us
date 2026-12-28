@@ -44,10 +44,10 @@ class wi_works_unsubsidized_hours(Variable):
         averaged_hours = usual_hours * min_(weeks, WEEKS_IN_YEAR) / WEEKS_IN_YEAR
         hours = max_(0, where(weeks > 0, averaged_hours, usual_hours))
         custodial = custodial_applicants(person, period, parameters)
-        limits = parameters.gov.states.wi.dcf.works.eligibility.child_age_limit
-        if limits.non_student(period) is None:
-            # Nobody could apply before September 1997, and the immigration
-            # test has no value for 1996. Custody alone decides whose hours count.
+        status = parameters.gov.dhs.immigration.qualified_noncitizen_status
+        if status(period.this_year) is None:
+            # The immigration test has no value for 1996 and earlier years, and
+            # nobody could apply yet. Custody alone decides whose hours count.
             qualified_custodial = custodial
         else:
             qualified_custodial = custodial & qualified_applicants(person, period)
