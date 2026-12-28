@@ -38,6 +38,21 @@ class fl_tca_payment_standard(Variable):
         # rent here, since it depends on housing assistance.
         if has_input_for_period(simulation, "rent", year):
             reported_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
+            # DCF 2420.0342. Allocate only the remaining net rent to
+            # unreported months, allowing one cent of rounding per report.
+            report_count = 0
+            for month in year.get_subperiods(MONTH):
+                if has_input_for_period(simulation, "fl_tca_tenant_rent", month):
+                    amount = spm_unit("fl_tca_tenant_rent", month)
+                    report_count = report_count + (amount >= 0)
+                    reported_rent = reported_rent - max_(cents(amount), 0)
+            remaining_months = max_(MONTHS_IN_YEAR - report_count, 1)
+            # Keep annual cents for the shelter threshold comparison.
+            reported_rent = where(
+                reported_rent > report_count,
+                reported_rent * MONTHS_IN_YEAR / remaining_months,
+                0,
+            )
             tenant_rent = where(gross_rent == 0, reported_rent, tenant_rent)
         if has_input_for_period(simulation, "fl_tca_tenant_rent", period):
             rent = spm_unit("fl_tca_tenant_rent", period)
@@ -75,7 +90,8 @@ class fl_tca_payment_standard(Variable):
 
         # Determine unit size, capped at max in parameter table
         size = spm_unit("fl_tca_assistance_group_size", period)
-        # Appendix A-5 starts at one. An empty group gets no payment.
+        # Appendix A-5 starts at one half. The model tables start at one.
+        # An empty group gets no payment.
         capped_size = np.clip(size, 1, p.max_family_size)
 
         # Determine payment standard based on shelter tier

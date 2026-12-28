@@ -114,8 +114,9 @@ class snap_utility_allowance_type(Variable):
         "has_heating_expense or has_cooling_expense. In Massachusetts and New "
         "York one bill for water, sewer, trash or cooking gas gives the limited "
         "allowance, so a household whose bill the file does not hold can lose "
-        "that too. Supply water_expense, sewage_expense, trash_expense or "
-        "gas_expense."
+        "that too. Supply water_expense, sewage_expense or trash_expense. For "
+        "cooking gas, supply gas_expense and set has_heating_expense to false, "
+        "because a gas bill alone keeps the standard allowance."
     )
     definition_period = MONTH
     reference = (

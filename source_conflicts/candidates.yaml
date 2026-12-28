@@ -31845,7 +31845,8 @@ candidates:
   state: open
   note: The employer is unknown. For workers with specified service profit the model assumes an eligible employer
     only in the 11 occupations listed in employee_occupation_groups.yaml. Elsewhere the deduction stays $0 until
-    true is entered. Enter false for an excluded employer or true to use the relief.
+    true is entered in tip_income_deduction_occupation_requirement_met, which also uses the relief. For an excluded
+    employer, enter tipped_employer_is_sstb as true. Then only tips from the worker's own businesses count.
 - id: us:qualified-tips-partner-statement
   program: federal-income-tax
   years:

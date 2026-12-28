@@ -31,7 +31,7 @@ class ma_dependent_care_credit(Variable):
         # Skip lines 2 and 3, which are done in intermediate steps.
         # Line 4: Smallest of lines 1, 2, 3.
         amount_if_eligible = min_(
-            capped_expenses, tax_unit("min_head_spouse_earned", period)
+            capped_expenses, tax_unit("cdcc_credit_earned_income_limit", period)
         )
         # Skip line 5 for prior-year expenses.
         # The credit imports the IRC 21 rules, including the 21(e)(2)
