@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    countable_sources,
     entered_values,
     income_period,
 )
@@ -22,7 +23,7 @@ def _source_cents(person, source, when):
     return np.rint(amounts * 100)
 
 
-def _within_limit(spm_unit, period, sources, annual_limit):
+def _within_limit(spm_unit, period, p, annual_limit):
     # Remove binary noise in the limit before discarding sub-cent fractions.
     if has_input_for_period(spm_unit.simulation, "de_poc_countable_income", period):
         monthly = spm_unit("de_poc_countable_income", period).astype(np.float64)
@@ -31,9 +32,9 @@ def _within_limit(spm_unit, period, sources, annual_limit):
 
     person = spm_unit.members
     total = np.zeros(person.count, dtype=np.float64)
-    for source in sources:
+    for source, included in countable_sources(spm_unit, period, p):
         when = income_period(person, source, period)
-        cents = _source_cents(person, source, when)
+        cents = where(included, _source_cents(person, source, when), 0)
         total += cents * MONTHS_IN_YEAR if when.unit == MONTH else cents
     return spm_unit.sum(total) <= np.floor(np.round(annual_limit * 100, 8))
 
@@ -96,4 +97,4 @@ class de_poc_income_eligible(Variable):
         income_limit = where(
             during_authorization, smi_limit, min_(annual_fpl_limit, smi_limit)
         )
-        return _within_limit(spm_unit, period, p.countable_income.sources, income_limit)
+        return _within_limit(spm_unit, period, p.countable_income, income_limit)

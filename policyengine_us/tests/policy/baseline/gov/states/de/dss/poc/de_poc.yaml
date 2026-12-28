@@ -526,3 +526,44 @@
     de_poc_age_group: {2026-09: [NONE, NONE], 2026-10: [NONE, SCHOOL_AGE_FULL_TIME]}
     de_poc_maximum_weekly_benefit: [0, 239.40]
     de_poc: {2026-09: 0, 2026-10: 1_037.40}
+
+- name: A student's loss cannot qualify an ordinary sibling for DFS payments.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35, employment_income: {'2026': 63_000}}
+      referred: {age: 8, childcare_hours_per_day: 8, de_poc_has_active_dfs_referral: true,
+                 pre_subsidy_childcare_expenses: {'2026': 1_200}}
+      student: {age: 12, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                self_employment_income: {'2026': -6_000},
+                pre_subsidy_childcare_expenses: {'2026': 6_000}}
+    tax_units: {family: {members: [parent, referred, student]}}
+    spm_units: {family: {members: [parent, referred, student], meets_ccdf_activity_test: true}}
+    households: {home: {members: [parent, referred, student], state_code: DE}}
+  output:
+    # Exclude the student's $6,000 loss. $63,000 / 12 = $5,250 > $5,123.
+    # Only the referred child's $1,200 / 12 = $100 is paid, with no fee.
+    de_poc_countable_income: 5_250
+    de_poc_income_eligible: false
+    de_poc_copay: 0
+    de_poc: 100
+
+- name: A minor student's wages do not put the family over the October application limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: {'2026': 61_476}}
+      child: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8}
+      student: {age: 17, employment_income: {'2026': 6_000}}
+    tax_units: {family: {members: [parent, child, student]}}
+    spm_units: {family: {members: [parent, child, student], meets_ccdf_activity_test: true,
+                         spm_unit_pre_subsidy_childcare_expenses: {'2026': 6_000}}}
+    households: {home: {members: [parent, child, student], state_code: DE}}
+  output:
+    # Exclude the student's wages. $61,476 / 12 = $5,123, exactly the limit.
+    # $6,000 / 12 - $5,123 * 7% = $500 - $358.61 = $141.39.
+    de_poc_countable_income: 5_123
+    de_poc_income_eligible: true
+    de_poc_copay: 358.61
+    de_poc: 141.39
