@@ -11,6 +11,11 @@ class me_ccap_smi(Variable):
     defined_for = StateCode.ME
     reference = "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=12"
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve both calculated SMI and caller-supplied fractional cents.
+        self.dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         year = period.start.year
         month = period.start.month

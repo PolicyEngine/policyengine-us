@@ -20,3 +20,13 @@
     takes_up_chip_if_eligible: true
   output:
     chip_enrolled: false
+
+- name: CHIP-eligible with advance payments for Marketplace coverage - not enrolled
+  period: 2026
+  input:
+    is_chip_eligible: true
+    # 45 CFR 155.305(f)(1)(ii)(B): the Exchange found the person not eligible
+    # for CHIP when it authorized advance payments.
+    aca_advance_ptc_paid_on_eligible_estimate: true
+  output:
+    chip_enrolled: false

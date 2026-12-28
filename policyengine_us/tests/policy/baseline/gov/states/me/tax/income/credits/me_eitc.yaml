@@ -634,3 +634,25 @@
     eitc: 0
     me_pro_forma_childless_eitc: 0
     me_eitc: 0
+
+- name: Form 2555 line 43 alone bars the federal and ME credits for a parent
+  # IRC 32(c)(1)(C) bars anyone claiming section 911 benefits.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 5_000
+      child:
+        age: 5
+    tax_units:
+      unit:
+        members: [head, child]
+        foreign_earned_income_exclusion_gross: 1_000
+    households:
+      household:
+        members: [head, child]
+        state_code: ME
+  output:
+    eitc: 0
+    me_eitc: 0

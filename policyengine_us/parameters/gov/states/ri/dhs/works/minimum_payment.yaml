@@ -1,0 +1,17 @@
+description: Rhode Island issues a monthly Rhode Island Works cash payment only when the grant is at least this amount.
+
+values:
+  0000-01-01: 0
+  2008-07-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Rhode Island Works minimum payment
+  reference:
+    - title: R.I. Gen. Laws § 40-5.2-16 Minimum Payment
+      href: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-16.htm
+    - title: 2008 R.I. Public Laws ch. 100, art. 16, § 1 (enacting § 40-5.2-38(a))
+      href: https://webserver.rilegislature.gov/PublicLaws/law08/law08100-16.htm
+    - title: "218-RICR-20-00-2 §§ 2.3.10(C) and 2.18.5 Minimum Monthly Payment #page 30,131-132"
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=30

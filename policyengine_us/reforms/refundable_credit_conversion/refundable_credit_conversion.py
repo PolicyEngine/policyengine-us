@@ -14,8 +14,22 @@ def create_refundable_credit_conversion() -> Reform:
         the CTC definition)
       * per-tax-unit (household)
       * per-earner earnings subsidy (rate times capped earnings per
-        worker, where earnings follow the EITC convention of wages
-        plus self-employment income)
+        worker, where earnings are wages plus nonfarm business, farm
+        and partnership self-employment earnings)
+
+    The earnings base counts the same kinds of work income as the EITC's
+    main sources (26 U.S.C. 32(c)(2)(A) and 1402(a)), but differs from
+    `eitc_earned_income` in these ways:
+
+      * it is before the deduction for half of self-employment tax
+      * wages are before pre-tax deferrals, such as 401(k) contributions
+      * every tax unit member's earnings count, dependents' included
+      * it leaves out taxable dependent care benefits, disability
+        pensions and strike benefits, which the EITC counts, and it
+        keeps excluded Medicaid waiver payments
+      * a loss nets against the same person's other earnings and each
+        person's total stops at zero, so unlike the EITC, one spouse's
+        loss does not reduce the other's earnings
 
     Each component has a boolean switch that gates whether it fires
     (e.g., `use_taxpayer_credit`); when false, that component
@@ -81,10 +95,20 @@ def create_refundable_credit_conversion() -> Reform:
                 p.credit.per_household if p.credit.use_household_credit else 0
             )
 
-            # Per-earner earnings subsidy. Uses `earned_income` which
-            # follows the EITC convention of wages + self-employment.
+            # Per-earner earnings subsidy. `earned_income` has wages and
+            # nonfarm business income only, so add farm income and a
+            # partner's self-employment earnings (26 U.S.C. 32(c)(2)(A)(ii)
+            # and 1402(a)). Losses net against the person's other earnings.
             if p.earnings_credit.use_earnings_credit:
-                earnings = person("earned_income", period)
+                earnings = add(
+                    person,
+                    period,
+                    [
+                        "earned_income",
+                        "farm_operations_income",
+                        "partnership_self_employment_net_earnings",
+                    ],
+                )
                 capped_earnings = min_(max_(earnings, 0), p.earnings_credit.cap)
                 person_earnings_credit = capped_earnings * p.earnings_credit.rate
                 earnings_credit_amount = tax_unit.sum(person_earnings_credit)
@@ -109,7 +133,9 @@ def create_refundable_credit_conversion() -> Reform:
         def formula(tax_unit, period, parameters):
             base = list(parameters(period).gov.irs.credits.refundable)
             credits = base + ["flat_refundable_credit"]
-            return add(tax_unit, period, credits)
+            return add(tax_unit, period, credits) - tax_unit(
+                "refundable_credits_denied_by_immigration_status", period
+            )
 
     class reform(Reform):
         def apply(self):

@@ -11,6 +11,6 @@ class ma_tafdc_eligible_infant(Variable):
 
     def formula(person, period, parameters):
         # Monthly age is used to determine the age of the infant
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.age_limit
         return age < p.infant

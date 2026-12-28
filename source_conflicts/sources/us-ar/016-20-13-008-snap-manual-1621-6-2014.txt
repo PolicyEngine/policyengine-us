@@ -1,0 +1,47 @@
+Source: https://www.law.cornell.edu/regulations/arkansas/016-20-13-Ark-Code-R-008
+Title, SNAP Certification Manual 1620 (opening and item 1) and 1621.6, and the rule's date, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 4db48b8d6d4ab9408317de5391b9faa4a19a409e4b4c08d6f92c29eebd05318c
+
+016.20.13 Ark. Code R. 008 - Gross Income Pretest
+
+1620 Evaluating Eligibility of Members
+
+SNAP Manual 01/01/14
+
+The county office worker will evaluate each household member listed on the application to determine if that member is eligible to participate in the Supplemental Nutrition Assistance Program. The categories of individuals who are not eligible to participate in the Supplemental Nutrition Assistance Program are listed below.
+
+1. Ineligible Aliens-Undocumented aliens - See SNAP 1621 for details regarding qualified aliens.
+
+Note: Ineligible-Undocumented aliens are those who are unable or unwilling to verify immigration status.
+
+1621.6 Handling the Resources and Income of Ineligible Aliens
+
+SNAP Manual 01/01/14
+
+The resources of ineligible aliens will be counted in their entirety when the household's eligibility is determined.
+
+Households with an ineligible alien who is undocumented (i.e., unable or unwilling to verify immigrations status), as described in SNAP 1620, must meet the gross income pretest to participate in SNAP. Determine the undocumented alien's gross countable income as instructed in SNAP 7500. If the household exceeds the income standard for their household size, deny the application. If the household meets the income standard for their household size, all but a pro rata share of the undocumented alien's income will be counted in the SNAP budget.
+
+The gross income pretest does not apply to households with ineligible documented aliens. The income for ineligible aliens will be prorated across all household members including the ineligible aliens when determining the eligibility.
+
+All but a pro rata share of the alien's income will be counted in the SNAP budget. The following actions will be taken to calculate the pro rata share of income:
+
+1. Determine the alien's gross countable income as instructed in SNAP 7500.
+
+2. Enter the full gross income amount to the automated system.
+
+3. Divide the gross income evenly among all household members including the ineligible alien. (For example, assuming the gross income amount is $500 and there are five members including the ineligible alien, the calculation would be - $500 / 5 = $100 prorated amount.)
+
+4. Multiply the number of eligible members by the prorated amount to determine the amount to be counted in the budget. (For example, if there are four eligible members and the prorated amount is $100, the calculation would be - $100 x 4 = $400 to be counted in the budget.)
+
+5. Enter the amount to be counted in the budget. Enter earned income in the earned income fields and allow the 20% earned income deduction. Enter other income in the appropriate unearned income field.
+
+Medical expenses incurred by an ineligible alien who is age 60 or older and/or an individual with a disability are not allowable. Expenses such as shelter costs, dependent care costs and child support payments will be allowed in their entirety unless the ineligible alien incurs part or all of the expense. If the ineligible alien incurs part or all of any expense, the expense will be prorated or divided evenly among all household members including the ineligible alien. Then, the number of eligible household members will be multiplied by the amount of the pro rata share. Each expense will be prorated individually.
+
+If the household has elected to use the utility standard and the ineligible alien incurs part or all of the expense entitling the household to the standard, the standard will be prorated in the same manner as the other allowable expenses.
+
+Uncapped shelter costs will not be allowed if the disqualified member is the only age 60 or older and/or an individual with a disability household member. Even if the household does remain entitled to uncapped shelter costs, prorated shelter costs must be used to determine the full shelter deduction.
+
+Ineligible aliens are not included when eligibility or SNAP benefit amount is determined.
+
+12/16/2013

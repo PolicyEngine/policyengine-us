@@ -149,3 +149,249 @@
         state_code: OK
   output:
     ok_ccs_income_eligible: false
+
+# Appendix C-4 p. 2, effective October 1, 2026. Larger families use size ten.
+- name: Case 7, each family size qualifies at the last dollar of the highest band.
+  period: 2026-10
+  input:
+    state_code: &states
+      2026: [OK, OK, OK, OK, OK, OK, OK, OK, OK, OK, OK]
+    spm_unit_size: &sizes
+      2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    ok_ccs_countable_income: [3_555, 4_649, 5_743, 6_837, 7_931, 9_025, 9_230, 9_436, 9_641, 9_846, 9_846]
+  output:
+    ok_ccs_income_eligible: [true, true, true, true, true, true, true, true, true, true, true]
+
+- name: Case 8, one dollar above each October 2026 threshold fails.
+  period: 2026-10
+  input:
+    state_code: *states
+    spm_unit_size: *sizes
+    ok_ccs_countable_income: [3_556, 4_650, 5_744, 6_838, 7_932, 9_026, 9_231, 9_437, 9_642, 9_847, 9_847]
+  output:
+    ok_ccs_income_eligible: [false, false, false, false, false, false, false, false, false, false, false]
+
+# From February 1, 2027 (OKDHS notice, September 25, 2026), the limit is 55% of
+# the state median income (SMI) to enter and 70% to renew. The state has printed
+# no dollar limits, so these are calculated. Four-person SMI: $96,528. Size
+# factors (45 CFR 96.85(b)): 0.52, 0.68, 1.16 and 1.44 for sizes 1, 2, 5 and 10.
+# Monthly SMI: $4,182.88, $5,469.92, $9,331.04 and $11,583.36. Limits round to
+# the nearest dollar, as in Appendix C-4: at 85% these give the October 2026
+# limits of $3,555, $4,649, $7,931 and $9,846. Size 11 uses size ten.
+- name: Case 9, a new family qualifies at 55 percent of the median from February 2027.
+  period: 2027-02
+  input:
+    state_code: &states_2027
+      2027: [OK, OK, OK, OK, OK]
+    spm_unit_size: &sizes_2027
+      2027: [1, 2, 5, 10, 11]
+    # 55%: $2,300.58, $3,008.46, $5,132.07 and $6,370.85.
+    ok_ccs_countable_income: [2_301, 3_008, 5_132, 6_371, 6_371]
+  output:
+    ok_ccs_income_eligible: [true, true, true, true, true]
+
+- name: Case 10, a new family one dollar above 55 percent fails from February 2027.
+  period: 2027-02
+  input:
+    state_code: *states_2027
+    spm_unit_size: *sizes_2027
+    ok_ccs_countable_income: [2_302, 3_009, 5_133, 6_372, 6_372]
+  output:
+    ok_ccs_income_eligible: [false, false, false, false, false]
+
+- name: Case 11, a renewing family qualifies at 70 percent of the median from February 2027.
+  period: 2027-02
+  input:
+    state_code: *states_2027
+    spm_unit_size: *sizes_2027
+    ok_ccs_enrolled: [true, true, true, true, true]
+    ok_ccs_certified_assets: [0, 0, 0, 0, 0]
+    # 70%: $2,928.02, $3,828.94, $6,531.73 and $8,108.35.
+    ok_ccs_countable_income: [2_928, 3_829, 6_532, 8_108, 8_108]
+  output:
+    ok_ccs_income_eligible: [true, true, true, true, true]
+
+- name: Case 12, a renewing family one dollar above 70 percent fails from February 2027.
+  period: 2027-02
+  input:
+    state_code: *states_2027
+    spm_unit_size: *sizes_2027
+    ok_ccs_enrolled: [true, true, true, true, true]
+    ok_ccs_certified_assets: [0, 0, 0, 0, 0]
+    ok_ccs_countable_income: [2_929, 3_830, 6_533, 8_109, 8_109]
+  output:
+    ok_ccs_income_eligible: [false, false, false, false, false]
+
+- name: Case 13, new and renewing families share the October 2026 limits in January 2027.
+  period: 2027-01
+  input:
+    state_code: &states_both
+      2027: [OK, OK, OK, OK, OK, OK, OK, OK]
+    spm_unit_size: &sizes_both
+      2027: [1, 2, 5, 10, 1, 2, 5, 10]
+    ok_ccs_enrolled: &enrolled_both [false, false, false, false, true, true, true, true]
+    ok_ccs_countable_income: [3_555, 4_649, 7_931, 9_846, 3_555, 4_649, 7_931, 9_846]
+  output:
+    ok_ccs_income_eligible: [true, true, true, true, true, true, true, true]
+
+- name: Case 14, one dollar above the October 2026 limits fails in January 2027.
+  period: 2027-01
+  input:
+    state_code: *states_both
+    spm_unit_size: *sizes_both
+    ok_ccs_enrolled: *enrolled_both
+    ok_ccs_countable_income: [3_556, 4_650, 7_932, 9_847, 3_556, 4_650, 7_932, 9_847]
+  output:
+    ok_ccs_income_eligible: [false, false, false, false, false, false, false, false]
+
+- name: Case 15, a family approved before February 2027 keeps the October limit until renewal.
+  period: 2027-02
+  input:
+    people:
+      parent_1: {age: {2026: 30, 2027: 31}}
+      child_1: {age: {2026: 3, 2027: 4}}
+      parent_2: {age: {2026: 30, 2027: 31}}
+      child_2: {age: {2026: 3, 2027: 4}}
+    spm_units:
+      at_limit:
+        members: [parent_1, child_1]
+        ok_ccs_enrolled: {2027-10: true}
+        # Approved in October 2026, renews in October 2027.
+        ok_ccs_certified_assets: {2026-10: 0, 2027-10: 0}
+        ok_ccs_activity_eligible: {2026-10: true, 2027-10: true}
+        ok_ccs_countable_income: {2027-02: 4_649, 2027-09: 4_649, 2027-10: 4_649}
+      above_limit:
+        members: [parent_2, child_2]
+        ok_ccs_enrolled: {2027-10: true}
+        ok_ccs_certified_assets: {2026-10: 0, 2027-10: 0}
+        ok_ccs_activity_eligible: {2026-10: true, 2027-10: true}
+        ok_ccs_countable_income: {2027-02: 4_650, 2027-09: 4_650, 2027-10: 3_829}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2026: OK, 2027: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2026: OK, 2027: OK}}
+  output:
+    # Limit for two: $4,649 through September, then 70% or $3,829 at renewal.
+    ok_ccs_income_eligible:
+      2027-02: [true, false]
+      2027-09: [true, false]
+      2027-10: [false, true]
+
+- name: Case 16, a family approved in January 2027 keeps the October limit for twelve months.
+  period: 2027-12
+  input:
+    people:
+      parent: {age: {2027: 31, 2028: 32}}
+      child: {age: {2027: 4, 2028: 5}}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2027-01: 0}
+        ok_ccs_activity_eligible: {2027-01: true}
+        ok_ccs_countable_income: {2027-12: 4_649, 2028-01: 4_649}
+    households:
+      household: {members: [parent, child], state_code: {2027: OK, 2028: OK}}
+  output:
+    # December 2027 is month 12 of the approval. January 2028 is month 13.
+    ok_ccs_income_eligible: {2027-12: true, 2028-01: false}
+
+- name: Case 17, a family approved in February 2027 stays eligible up to 85 percent of the median.
+  period: 2027-05
+  input:
+    people:
+      parent_1: {age: {2027: 31, 2028: 32}}
+      child_1: {age: {2027: 4, 2028: 5}}
+      parent_2: {age: {2027: 31, 2028: 32}}
+      child_2: {age: {2027: 4, 2028: 5}}
+      parent_3: {age: {2027: 31, 2028: 32}}
+      child_3: {age: {2027: 4, 2028: 5}}
+    spm_units:
+      at_limit:
+        members: [parent_1, child_1]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
+        ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_649, 2028-01: 4_649, 2028-02: 4_649}
+      above_limit:
+        members: [parent_2, child_2]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
+        ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_650, 2028-01: 4_650, 2028-02: 3_008}
+      no_approval:
+        members: [parent_3, child_3]
+        ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_000, 2028-01: 4_000, 2028-02: 4_000}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2027: OK, 2028: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2027: OK, 2028: OK}}
+      household_3: {members: [parent_3, child_3], state_code: {2027: OK, 2028: OK}}
+  output:
+    # $2,900 is under the $3,008 to enter. In the later months of the approval
+    # the limit is 85%: $96,528 x 0.68 x 0.85 / 12 = $4,649 (45 CFR 98.21(a)(1)).
+    # The family with no recorded approval is tested against $3,008 every month.
+    # February 2028 is month 13, so each family must qualify again at 55%. The
+    # model projects that limit, so these incomes are far from it.
+    ok_ccs_income_eligible:
+      2027-02: [true, true, true]
+      2027-05: [true, false, false]
+      2028-01: [true, false, false]
+      2028-02: [false, true, false]
+
+- name: Case 18, a family over the limit when it applies or renews stays ineligible afterwards.
+  period: 2027-03
+  input:
+    people:
+      parent_1: {age: {2027: 31}}
+      child_1: {age: {2027: 4}}
+      parent_2: {age: {2026: 30, 2027: 31}}
+      child_2: {age: {2026: 3, 2027: 4}}
+    spm_units:
+      refused:
+        members: [parent_1, child_1]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
+        ok_ccs_countable_income: {2027-02: 4_000, 2027-03: 4_000, 2027-10: 4_000, 2027-11: 3_008}
+      failed_renewal:
+        members: [parent_2, child_2]
+        ok_ccs_enrolled: {2027-10: true}
+        ok_ccs_certified_assets: {2026-10: 0, 2027-10: 0}
+        ok_ccs_activity_eligible: {2026-10: true, 2027-10: true}
+        ok_ccs_countable_income: {2026-10: 4_000, 2027-02: 4_000, 2027-03: 4_000, 2027-10: 4_000, 2027-11: 4_000}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2027: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2026: OK, 2027: OK}}
+  output:
+    # $4,000 is over $3,008 to enter in February and $3,829 to renew in October,
+    # so neither month starts an approval, although $4,000 is under the $4,649
+    # limit within one. The second family's October 2026 approval ($4,000 <=
+    # $4,649) lasts until its renewal. A refused family can enter at $3,008.
+    ok_ccs_income_eligible:
+      2027-02: [false, true]
+      2027-03: [false, true]
+      2027-10: [false, false]
+      2027-11: [true, false]
+
+- name: Case 19, a family approved with no income test keeps the limit within an approval.
+  period: 2027-05
+  input:
+    people:
+      parent_1: {age: {2027: 31}}
+      child_1: {age: {2027: 4}}
+      parent_2: {age: {2027: 31}}
+      child_2: {age: {2027: 4}, ok_ccs_financial_exemption: {2027-02: NONPARENT_CARETAKER, 2027-05: NONE}}
+    spm_units:
+      tanf:
+        members: [parent_1, child_1]
+        is_tanf_enrolled: {2027-02: true, 2027-05: false}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
+        ok_ccs_countable_income: {2027-02: 4_000, 2027-05: 4_000}
+      caretaker:
+        members: [parent_2, child_2]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_activity_eligible: {2027-02: true}
+        ok_ccs_countable_income: {2027-02: 4_000, 2027-05: 4_000}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2027: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2027: OK}}
+  output:
+    # TANF and the caretaker exemption waive the income test in February. Once
+    # they end, $4,000 <= $4,649 for the rest of the approval.
+    ok_ccs_income_eligible: {2027-05: [true, true]}

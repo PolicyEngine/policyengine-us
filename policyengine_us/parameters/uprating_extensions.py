@@ -3,7 +3,7 @@
 import bisect
 import datetime
 import math
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from types import MappingProxyType
 from typing import Dict, Mapping, Optional, Tuple
@@ -728,6 +728,20 @@ def set_mt_tuition_subtraction_cpi(parameters: ParameterNode, end_year: int) -> 
     _set_annual_index(index, values, end_year)
 
 
+def set_ny_itemized_phase_out_cpi(parameters: ParameterNode, end_year: int) -> None:
+    """Fill the pre-TCJA 26 U.S.C. § 68(b)(2) index retained by NY Tax Law § 615(a).
+
+    Tax year Y uses the CPI-U for the 12 months ending August 31 of Y - 1.
+    The 2013 index holds the corresponding calendar year 2012 base.
+    """
+    index = parameters.gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+    values = {
+        year: get_cpi_u_average_for_12_months_ending_august(parameters, year - 1)
+        for year in range(_first_index_year(index), end_year + 1)
+    }
+    _set_annual_index(index, values, end_year)
+
+
 def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     """CPI-U for a month, interpolated toward CBO's projections if unobserved.
 
@@ -790,6 +804,38 @@ def extend_nsa_cpi_u_projections(parameters: ParameterNode) -> None:
         date = instant(value.instant_str)
         if date > last_observation and value.instant_str.endswith("-02-01"):
             nsa.update(start=date, value=value.value)
+
+
+def extend_ri_property_tax_relief(parameters: ParameterNode, end_year: int) -> None:
+    """Apply R.I. Gen. Laws § 44-33-9(1)–(2) starting from the 2022 amounts."""
+    relief = parameters.gov.states.ri.tax.income.credits.property_tax
+    cpi = parameters.gov.bls.cpi.cpi_u
+    # Core's interior thresholds start at the next whole dollar after the
+    # statutory inclusive endpoints. The last threshold is the income ceiling.
+    amounts = [(relief.max_amount, 0)]
+    for scale in (relief.rate.one_person, relief.rate.multiple_people):
+        amounts.extend((bracket.threshold, 1) for bracket in scale.brackets[1:-1])
+        amounts.append((scale.brackets[-1].threshold, 0))
+
+    prior_date = instant("2022-01-01")
+    prior_cpi = Decimal(str(get_projected_cpi_u_for_month(cpi, instant("2021-09-01"))))
+    for year in range(2023, end_year + 1):
+        date = instant(f"{year}-01-01")
+        september = instant(f"{year - 1}-09-01")
+        current_cpi = Decimal(str(get_projected_cpi_u_for_month(cpi, september)))
+        # BLS publishes the September 12-month change to one decimal place.
+        change = (100 * (current_cpi / prior_cpi - 1)).quantize(
+            Decimal("0.1"), rounding=ROUND_HALF_UP
+        )
+        multiplier = 1 + max(change, Decimal(0)) / 100
+        for parameter, offset in amounts:
+            prior_amount = Decimal(str(parameter(prior_date))) - offset
+            rounded = (prior_amount * multiplier / 5).to_integral_value(
+                rounding=ROUND_CEILING
+            ) * 5
+            parameter.update(start=date, value=int(rounded) + offset)
+        prior_date = date
+        prior_cpi = current_cpi
 
 
 def extend_mi_homestead_credit(parameters: ParameterNode, end_year: int) -> None:
@@ -1302,7 +1348,14 @@ def adjust_part_d_lis_resource_limit_for_inflation(
 
 
 def extend_part_d_lis_resource_limits(parameters: ParameterNode, end_year: int) -> None:
-    """Project the CPI-indexed Part D low-income subsidy resource limits.
+    limits = parameters.gov.hhs.medicare.part_d.low_income_subsidy.eligibility.resources.limit
+    extend_medicare_resource_limits(limits, parameters.gov.bls.cpi, end_year)
+
+
+def extend_medicare_resource_limits(
+    limits: ParameterNode, cpi: ParameterNode, end_year: int
+) -> None:
+    """Project the CPI-indexed resource limits for Extra Help or Medicare Savings Programs.
 
     Each year after the last value in the YAML, the individual and couple
     limits each become the previous year's limit raised by the change from
@@ -1316,8 +1369,6 @@ def extend_part_d_lis_resource_limits(parameters: ParameterNode, end_year: int) 
     parameter tree is built: a reform that changes one year's limit does not
     carry through to later years.
     """
-    limits = parameters.gov.hhs.medicare.part_d.low_income_subsidy.eligibility.resources.limit
-    cpi = parameters.gov.bls.cpi
     for limit in (limits.individual, limits.couple):
         first_projected_year = 1 + max(
             int(value.instant_str[:4]) for value in limit.values_list
@@ -2567,8 +2618,8 @@ def extend_medicaid_per_enrollee(
 ) -> None:
     """Project MACPAC/MedPAC per-enrollee Medicaid benchmarks across ``start_year..end_year``.
 
-    Scales the FY 2023 MACPAC Exhibit 22 state and national full-benefit FYE
-    benchmarks, the non-LTSS Medicare dual wraparound parameters, and the
+    Scales the FY 2023 and FY 2024 MACPAC Exhibit 22 state and national
+    full-benefit FYE benchmarks, the non-LTSS Medicare dual wraparound parameters, and the
     institutional LTSS benchmark across every calendar year from ``start_year``
     through ``end_year`` using the same unwinding-bridged CMS NHE medical-cost
     path as :func:`extend_medicaid_totals`:
@@ -2585,7 +2636,8 @@ def extend_medicaid_per_enrollee(
     Dimensionless ratio parameters (``aged_non_institutional_factor``,
     ``disabled_non_institutional_factor``) are
     left unchanged. All existing authored entries (including future or mid-year
-    overrides) are preserved untouched, and all inputs and projected values are
+    overrides) are preserved untouched, so years after the FY 2024 entry grow
+    from it and years before 2023 from FY 2023; all inputs and projected values are
     validated before mutating any parameter. Callers must extend
     ``medicaid_spending_per_enrollee`` (and ``nhe_per_capita`` if bridging past
     2034) through ``max(end_year, earliest_authored_year)`` across all extended
@@ -3063,8 +3115,9 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # same medical-cost path through 2100.
     extend_medicaid_totals(parameters, end_year=END_YEAR)
 
-    # State and national MACPAC FY 2023 per-enrollee Medicaid benchmarks and
-    # MedPAC-MACPAC non-LTSS dual wraparound / institutional LTSS anchors.
+    # State and national MACPAC FY 2023 and FY 2024 per-enrollee Medicaid
+    # benchmarks and MedPAC-MACPAC non-LTSS dual wraparound / institutional LTSS
+    # anchors.
     # Projected across 2013-2100 using the same unwinding-bridged CMS NHE
     # per-enrollee medical-cost path.
     extend_medicaid_per_enrollee(parameters, start_year=2013, end_year=END_YEAR)
@@ -3208,6 +3261,7 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     extend_nsa_cpi_u_projections(parameters)
     extend_vt_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
     extend_wi_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
+    extend_ri_property_tax_relief(parameters, end_year=END_YEAR)
 
     # Louisiana's standard deduction and age-65 retirement income exemption
     # follow R.S. 47:294(B) and 47:44.1(A): the prior year's amount times the
@@ -3223,6 +3277,14 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # 1395w-114(a)(3)(E)(i). Must run after the CPI-U extension above so
     # projected Septembers are available.
     extend_part_d_lis_resource_limits(parameters, end_year=END_YEAR)
+
+    # MSP uses the same September CPI-U adjustment on its own limits
+    # under 42 U.S.C. 1396d(p)(1)(C) and 1395w-114(a)(3)(D).
+    extend_medicare_resource_limits(
+        parameters.gov.hhs.medicare.savings_programs.eligibility.asset,
+        parameters.gov.bls.cpi,
+        end_year=END_YEAR,
+    )
 
     # Federal Medicaid CSRA bounds and MMMNA maximum use cumulative CPI-U
     # since September 1988, rather than chaining annual rounded changes.
@@ -3252,6 +3314,8 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # amounts. Must run after the tax-year CPI projection extension above so
     # projected windows are available.
     set_nyc_income_tax_elimination_credit_cpi(parameters, end_year=END_YEAR)
+
+    set_ny_itemized_phase_out_cpi(parameters, end_year=END_YEAR)
 
     # The Utah taxpayer credit index under Utah Code 59-10-1018(5)(d) and
     # (6)(c) (the 26 U.S.C. 1(f)(4)-(5) CPI-U for the 12 months ending August

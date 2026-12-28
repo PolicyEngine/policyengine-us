@@ -1,9 +1,13 @@
 description: Iowa subtracts these sources from gross income.
 values:
   2021-01-01:
-    - traditional_ira_contributions
+    # Line 16, "the amount claimed on your federal tax return" for payments to an
+    # IRA, Keogh plan, SEP, SIMPLE or qualified plan.
+    - traditional_ira_deduction
+    - self_employed_pension_contribution_ald_person
     - self_employment_tax_ald_person
-    - alimony_expense
+    # Line 20, payments "deductible on your federal tax return".
+    - alimony_expense_ald_person
     - ia_pension_exclusion
     - ia_other_subtractions
 
@@ -14,9 +18,14 @@ metadata:
   reference:
   - title: 2021 IA1040 Iowa Income Tax Return, Lines 16-24
     href: https://revenue.iowa.gov/sites/default/files/2022-01/IA1040%2841-001%29.pdf#page=1
-  - title: 2021 IA1040 Income Tax Return instructions
+  # Iowa net income starts from federal adjusted gross income.
+  - title: Iowa Code 422.7 (2022)
+    href: https://www.legis.iowa.gov/docs/code/2022/422.7.pdf#page=1
+  # Line 16 is on pages 23-24 and line 20 on page 26.
+  - title: "2021 IA1040 Income Tax Return instructions #page 23-24,26"
     href: https://revenue.iowa.gov/media/2650/download?inline#page=23
   - title: 2022 IA1040 Iowa Income Tax Return, Lines 16-24
     href: https://revenue.iowa.gov/sites/default/files/2023-01/2022IA1040%2841001%29.pdf#page=1
-  - title: 2022 IA1040 Income Tax Return instructions
+  # Line 16 is on page 23 and line 20 on page 26.
+  - title: "2022 IA1040 Income Tax Return instructions #page 23,26"
     href: https://revenue.iowa.gov/media/2721/download?inline#page=23

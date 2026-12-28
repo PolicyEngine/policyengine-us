@@ -8,7 +8,7 @@ class pell_grant_dependent_allowances(Variable):
     label = "Pell Grant dependent allowances"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087oo#g_4",
+        "https://uscode.house.gov/us/usc/t20/s1087oo/#g-4",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=14",
     )
 

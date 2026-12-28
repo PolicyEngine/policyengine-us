@@ -20,6 +20,8 @@ class wi_homestead_income(Variable):
         # (pages 11-12), and lines 9d-9j and 11b, nontaxable income added to
         # Wisconsin income (pages 13-14).
         "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-inst.pdf#page=11",
+        # Line 7: the income from line 7 of Form 1.
+        "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=11",
     )
     defined_for = StateCode.WI
 
@@ -48,11 +50,19 @@ class wi_homestead_income(Variable):
         )
         income += min_(net_social_security, 0)
         # Household income starts from Wisconsin adjusted gross income
-        # (71.52(6)), which is net of the medical care insurance subtraction,
-        # and 71.52(6) does not add it back. The sources start from federal
-        # adjusted gross income, so take the subtraction out here (2025
-        # Schedule H instructions, page 12, line 8c and Examples 1 and 2).
-        income = income - tax_unit("wi_medical_care_insurance_subtraction", period)
+        # (71.52(6)), Form 1 line 7 (2026 Schedule H instructions, page 11,
+        # line 7). The sources start from federal adjusted gross income, so
+        # add the Schedule I adjustment (Form 1 line 2) and the Schedule AD
+        # additions, and take out the Schedule SB subtractions that 71.52(6)
+        # does not add back.
+        wi_agi_additions = tax_unit_non_dep_add(
+            tax_unit, period, p.homestead.income.wi_agi_additions
+        )
+        not_added_back = tax_unit_non_dep_add(
+            tax_unit, period, p.homestead.income.wi_agi_subtractions
+        )
+        schedule_i = tax_unit("wi_schedule_i_adjustment", period)
+        income = income + schedule_i + wi_agi_additions - not_added_back
         disqualified_losses = tax_unit("wi_homestead_disqualified_losses", period)
         # The $500 deduction is for each dependent under IRC 152; a return on
         # which the claimant (or, if joint, either spouse) can be claimed as a
