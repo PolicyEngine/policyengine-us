@@ -1,1 +1,1 @@
-Count filer-paid health insurance premiums in Schedule A and New Jersey medical expenses, and preserve supplied medical subtotals in North Dakota and Montana.
+Add an input for other medical bills that dependents paid themselves, leave those bills out of the filers' Schedule A, count them once for North Dakota's renter refund, and count only the filers' premiums in Missouri's premium subtraction.
