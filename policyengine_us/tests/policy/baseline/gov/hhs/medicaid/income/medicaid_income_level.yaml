@@ -183,9 +183,9 @@
     medicaid_income_level: [1.53049, 1.53049]
   absolute_error_margin: 0.00001
 
-# From 2022 California Medicaid rounds the guideline up first. CHIP still
-# rounds once. Two people in 2026: ceil(21,640 / 12) = 1,804, then
-# ceil(1,804 x 2.66) = 4,799/month = 57,588/year. Add $0.12 for $0.01/month.
+# From 2022 California rounds the guideline up first. Two people in 2026:
+# ceil(21,640 / 12) = 1,804, then ceil(1,804 x 2.66) = 4,799/month =
+# 57,588/year. Add $0.12 for $0.01/month.
 
 - name: CA at the published 4,799 monthly limit in 2026.
   period: 2026

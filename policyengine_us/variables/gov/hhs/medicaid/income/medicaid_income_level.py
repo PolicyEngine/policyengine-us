@@ -73,13 +73,17 @@ def medicaid_income_eligible(
     $2,905, while one round-up of 161% gives $2,904:
     https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
 
-    From 2022, California MAGI Medicaid rounds the monthly guideline up
-    before applying the percentage, then rounds the result up. California
-    CHIP rounds only the result. Florida's separate Medicaid schedule
-    applies where available. California's ACWDL
-    26-01 Enclosure 1 gives $4,799 per month for two people at 266% in 2026
-    ($21,640 / 12 rounds up to $1,804, then $1,804 x 2.66 = $4,798.64):
+    From 2022, California rounds the monthly guideline up before applying
+    the percentage, then rounds the result up. Other states' percentage
+    calculations round only the result. Florida's separate Medicaid schedule
+    applies where available. California's ACWDL 26-01 Enclosure 1 gives $4,799
+    per month for two people at 266% in 2026 ($21,640 / 12 rounds up to
+    $1,804, then $1,804 x 2.66 = $4,798.64):
     https://www.dhcs.ca.gov/services/medi-cal-resources/medi-cal-eligibility-division/all-county-welfare-directors-medi-cal-eligibility-division-information-letters/2026-fpl-calculation-chart-monthly-values-enclosure-1/
+    The state's charts set the 322% limit of its two CHIP programs, the Medi-Cal
+    Access Program and the County Children's Health Initiative Program, in the
+    same way: $5,809 for two people in 2026 ($1,804 x 3.22 = $5,808.88):
+    https://www.coveredca.com/pdfs/FPL-chart.pdf#page=1
     """
     program = "chip" if chip else "medicaid"
     income = person(f"{program}_income_level", period)
@@ -92,19 +96,15 @@ def medicaid_income_eligible(
         parameters,
     )
     monthly_limit = annual_fpg * income_limit / MONTHS_IN_YEAR
-    if not chip:
-        state = person.household("state_code_str", period)
-        rules = parameters(period).gov.hhs.medicaid.income
-        rounds_guideline = rules.rounds_monthly_guideline_up[state].astype(bool)
-        monthly_fpg = np.ceil(np.round(annual_fpg / MONTHS_IN_YEAR, 2))
-        monthly_limit = where(
-            rounds_guideline, monthly_fpg * income_limit, monthly_limit
-        )
+    state = person.household("state_code_str", period)
+    rules = parameters(period).gov.hhs.medicaid.income
+    rounds_guideline = rules.rounds_monthly_guideline_up[state].astype(bool)
+    monthly_fpg = np.ceil(np.round(annual_fpg / MONTHS_IN_YEAR, 2))
+    monthly_limit = where(rounds_guideline, monthly_fpg * income_limit, monthly_limit)
     if florida_category is not None:
         # Use the year-end schedule for this annual income test.
         florida = parameters(period.stop).gov.states.fl.dcf.medicaid.income_limits
         if florida.schedule_available:
-            state = person.household("state_code_str", period)
             uses_florida_schedule = (state == "FL") & (
                 household_size >= florida.min_household_size
             )

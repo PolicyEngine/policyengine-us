@@ -12,24 +12,4 @@ class mi_ccap_income_waived(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # BEM 703 p.15-16: five groups qualify without an income test and have
-        # their family contribution waived. We model Children's Protective
-        # Services, Foster Care, FIP/SSI-related, and Homeless. The migrant
-        # farmworker group is not modeled at the moment (no migrant status is
-        # tracked).
-        # CPS: open Children's Protective Services case.
-        protective_services = (
-            add(spm_unit, period, ["receives_or_needs_protective_services"]) > 0
-        )
-        # Foster Care: active MDHHS foster care case for the child.
-        foster_care = add(spm_unit, period, ["is_in_foster_care"]) > 0
-        # FIP-related: child or P/SP receives FIP or SSI. MI FIP is TANF; we
-        # use is_tanf_enrolled (not computed FIP eligibility) to break the
-        # CCAP-TANF circular dependency.
-        receives_ssi = (add(spm_unit, period, ["ssi"]) > 0) | (
-            add(spm_unit, period, ["receives_ssi"]) > 0
-        )
-        fip_related = spm_unit("is_tanf_enrolled", period) | receives_ssi
-        # Homeless under the McKinney-Vento Act (self-attested).
-        homeless = spm_unit.household("is_homeless", period.this_year)
-        return protective_services | foster_care | fip_related | homeless
+        return spm_unit.any(spm_unit.members("mi_ccap_child_income_waived", period))
