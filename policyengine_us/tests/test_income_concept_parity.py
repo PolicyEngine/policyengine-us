@@ -606,6 +606,11 @@ RULED_READS = {
 # ma_state_supplement reads a couple's SSI earned and unearned income, the
 # support they pay, their student exclusions and the deemed amounts through
 # SSI's helpers, to test whether income uses up the payment standard.
+# id_aabd and in_ssp_sapn pass SSI's earned and countable income to helpers
+# that check whether a caller supplied them, and put the state's measure of
+# business income through SSI's budget on a branch, whose helpers check which
+# overridden variables and Social Security sources the simulation holds. The
+# result is the income that lowers the payment.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
@@ -614,6 +619,8 @@ READS_BY_COMPUTED_NAME = {
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "ia_ssa",
+    "id_aabd",
+    "in_ssp_sapn",
     "ma_state_supplement",
     "reduced_price_school_meals",
     "sd_ssp_independent",
