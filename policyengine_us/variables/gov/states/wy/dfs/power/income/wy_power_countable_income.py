@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_unit_member import (
+    _dependent_child,
+    _receives_ssi,
+)
 
 
 class wy_power_countable_income(Variable):
@@ -18,4 +22,17 @@ class wy_power_countable_income(Variable):
         earned = spm_unit("wy_power_countable_earned_income", period)
         member = spm_unit.members("wy_power_unit_member", period)
         unearned = spm_unit.members("wy_power_gross_unearned_income", period)
-        return earned + spm_unit.sum(unearned * member)
+        # Sections 901 and 1101(F)(4): support for a member counts even
+        # when paid to an adult on SSI. With a child on SSI the recipient
+        # alone cannot tell us which child the payment supports.
+        person = spm_unit.members
+        child = _dependent_child(person, period, parameters)
+        ssi = _receives_ssi(person, period)
+        for_member = spm_unit.any(child & member) & ~spm_unit.any(child & ssi)
+        recipient = (person("age", period.this_year) >= 18) & ssi & ~member
+        support = person("child_support_received", period)
+        return (
+            earned
+            + spm_unit.sum(unearned * member)
+            + for_member * spm_unit.sum(support * recipient)
+        )
