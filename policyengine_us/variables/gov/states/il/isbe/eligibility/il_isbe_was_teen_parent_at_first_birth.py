@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    linked_child_count,
     unlinked_parent,
 )
 
@@ -25,7 +26,8 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
 
         # A linked firstborn can be an adult, and their parent can be a dependent.
         oldest_linked_child_age = np.full_like(age, -np.inf)
-        for parent_indices in co_resident_parent_indices(person, period):
+        first, second = co_resident_parent_indices(person, period)
+        for parent_indices in (first, second):
             children = np.flatnonzero(parent_indices >= 0)
             parents = parent_indices[children]
             # A stepchild older than the parent cannot establish a birth age.
@@ -35,9 +37,9 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
         # Estimate only for minors without IDs. A different child's missing
         # or nonresident parent does not settle this child's parentage.
         filer = person("is_tax_unit_head_or_spouse", period)
-        unlinked_child = (
-            person("is_child", period) & ~filer & ~has_parent_ids(person, period)
-        )
+        minor = person("is_child", period) & ~filer
+        has_ids = has_parent_ids(person, period)
+        unlinked_child = minor & ~has_ids
         proxy_age = spm_unit.max(where(unlinked_child, age, -np.inf))
 
         # Never assign a child without IDs to both filers. Among several
@@ -58,6 +60,33 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
             oldest_linked_child_age,
             where(use_proxy, spm_unit.project(proxy_age), -np.inf),
         )
+
+        # IDs that name one absent parent leave the other parent open. The
+        # child is this person's if own_children_in_household covers all the
+        # children. If the unit has no such count and no link, estimate as for
+        # a child without IDs.
+        parent_1 = person("parent_1_id", period)
+        parent_2 = person("parent_2_id", period)
+        names_two = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+        open_child = minor & has_ids & ~names_two & (first < 0) & (second < 0)
+        oldest_open_age = spm_unit.project(
+            spm_unit.max(where(open_child, age, -np.inf))
+        )
+        own_children = person("own_children_in_household", period)
+        linked = linked_child_count(person, period)
+        count_covers_all = own_children >= linked + spm_unit.project(
+            spm_unit.sum(unlinked_child | open_child)
+        )
+        nothing_entered = ~spm_unit.project(
+            spm_unit.any((own_children > 0) | (linked > 0))
+        )
+        counts = (count_covers_all | (nothing_entered & use_proxy)) & (
+            oldest_open_age <= age
+        )
+        oldest_child_age = max_(
+            oldest_child_age, where(counts, oldest_open_age, -np.inf)
+        )
+
         # The interview covers firstborns living elsewhere and supersedes links.
         reported = person("il_isbe_reported_age_at_first_birth", period)
         age_at_first_birth = where(reported >= 0, reported, age - oldest_child_age)

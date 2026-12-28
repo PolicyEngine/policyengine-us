@@ -8,7 +8,14 @@ class il_isbe_reported_age_at_first_birth(Variable):
     definition_period = YEAR
     default_value = -1
     documentation = (
-        "Age reported in the parent interview. A negative value means no response."
+        "Age reported in the parent interview. A negative value means no "
+        "response. The model then estimates it from the oldest child known to "
+        "be the parent's. Enter it when the household can't show the first "
+        "birth: the firstborn lives elsewhere, a child's parent ids name a "
+        "stepparent, an adult stepchild is nearly as old as the stepparent, or "
+        "an older child has no parent ids beside younger children who have "
+        "them. For that last case, own_children_in_household or the older "
+        "child's parent id works too. An entry replaces the estimate."
     )
     reference = (
         "https://www.isbe.net/Documents/PI-sample-parent-interview-form.pdf#page=4"
