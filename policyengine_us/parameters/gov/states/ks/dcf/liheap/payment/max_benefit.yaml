@@ -1,8 +1,8 @@
 description: Kansas provides at most this annual benefit to eligible households under the Low Income Energy Assistance Program.
 # The FY2025 and FY2026 maximums equal or exceed every matrix cell, so they do not
 # bind. The FY2027 maximum limits the 12 carried FY2026 cells above it until Kansas
-# publishes its FY2027 matrix. The plan form says the minimum and maximum benefits
-# must be shown in the payment matrix.
+# publishes its FY2027 matrix. The plan form requires the minimum and maximum
+# benefits to be shown in the payment matrix.
 values:
   2024-10-01: 2_232
   2025-10-01: 4_301
