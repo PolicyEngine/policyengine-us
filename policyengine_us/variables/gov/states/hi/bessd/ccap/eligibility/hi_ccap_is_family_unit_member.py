@@ -17,7 +17,7 @@ class hi_ccap_is_family_unit_member(Variable):
     documentation = (
         "Caretakers and children under 18. The family size counts these people, "
         "and from September 2021 only their income counts. Name both parents "
-        "in parent_1_id and parent_2_id if both live with the child. Adults "
+        "in parent_1_id and parent_2_id, also one who lives elsewhere. Adults "
         "can report all their own children in the home, including grown ones, "
         "in own_children_in_household. An unnamed dependent counts only if "
         "the remaining count covers every minor in the unit with an empty "

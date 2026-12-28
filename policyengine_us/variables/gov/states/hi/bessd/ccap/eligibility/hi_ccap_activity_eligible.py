@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_dependent_parent import (
+    PARENT_AGE_GAP,
+)
 
 
 class hi_ccap_activity_eligible(Variable):
@@ -17,18 +20,32 @@ class hi_ccap_activity_eligible(Variable):
         return activity_eligible(spm_unit, period, filers)
 
     def formula_2021_08_06(spm_unit, period, parameters):
-        caretakers = activity_caretakers(spm_unit, period.this_year)
+        caretakers = activity_caretakers(spm_unit, period.this_year, parameters)
         dependents = dependent_caretakers(spm_unit, period.this_year)
         return activity_eligible(spm_unit, period, caretakers, dependents)
 
 
-def activity_caretakers(spm_unit, year):
+def activity_caretakers(spm_unit, year, parameters):
     # HAR 17-798.3-9(b)(3) and -15(1) test the same caretakers. Keep
     # the original filers if no family member is a head or spouse.
     person = spm_unit.members
     filers = person("is_tax_unit_head_or_spouse", year)
-    caretakers = filers & person("hi_ccap_is_family_unit_member", year)
-    return where(spm_unit.project(spm_unit.any(caretakers)), caretakers, filers)
+    family = person("hi_ccap_is_family_unit_member", year)
+    caretakers = filers & family
+    caretakers = where(spm_unit.project(spm_unit.any(caretakers)), caretakers, filers)
+    # While a child has an empty parent entry, a filer outside the family may
+    # be the second parent. In the Census supplements of 2023 to 2026, an idle
+    # filer less than 15 years from a working parent's age is the second
+    # parent in 924 homes and somebody else in 451. Keep testing that filer.
+    p = parameters(year).gov.states.hi.bessd.ccap.age
+    age = person("age", year)
+    child = age < p.protective_child_limit
+    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    adult = family & ~child
+    unsettled = (spm_unit.sum(adult) == 1) & spm_unit.any(child & open_slot)
+    adult_age = spm_unit.project(spm_unit.max(where(adult, age, 0)))
+    similar_age = abs(age - adult_age) < PARENT_AGE_GAP
+    return caretakers | (filers & spm_unit.project(unsettled) & similar_age)
 
 
 def dependent_caretakers(spm_unit, year):

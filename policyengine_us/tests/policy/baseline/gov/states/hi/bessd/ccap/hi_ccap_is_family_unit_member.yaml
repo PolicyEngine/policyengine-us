@@ -715,6 +715,7 @@
         childcare_hours_per_week: 30
         hi_ccap_provider_category: REGISTERED_FAMILY
         parent_1_id: 1
+        parent_2_id: 99
     tax_units:
       family:
         members: [parent, child]
@@ -756,6 +757,7 @@
         childcare_hours_per_week: 30
         hi_ccap_provider_category: REGISTERED_FAMILY
         parent_1_id: 1
+        parent_2_id: 99
     tax_units:
       family:
         members: [parent, child]
@@ -799,6 +801,7 @@
         childcare_hours_per_week: 30
         hi_ccap_provider_category: REGISTERED_FAMILY
         parent_1_id: 1
+        parent_2_id: 99
     tax_units:
       family:
         members: [parent, child]
@@ -840,6 +843,7 @@
         childcare_hours_per_week: 30
         hi_ccap_provider_category: REGISTERED_FAMILY
         parent_1_id: 1
+        parent_2_id: 99
     tax_units:
       family:
         members: [parent, child]
@@ -857,7 +861,7 @@
   output:
     hi_child_care_subsidies: 4512
 
-- name: Unreported idle second parent looks like an aunt
+- name: Idle second parent near the parent's age is tested without an entry
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -896,7 +900,7 @@
         members: [parent, second, child]
         state_code: HI
   output:
-    hi_child_care_subsidies: 4512
+    hi_child_care_subsidies: 0
 
 - name: Naming the idle second parent restores the activity test
   period: 2026
@@ -1009,6 +1013,7 @@
         childcare_hours_per_week: 30
         hi_ccap_provider_category: REGISTERED_FAMILY
         parent_1_id: 1
+        parent_2_id: 99
     tax_units:
       family:
         members: [parent, child]
@@ -1313,3 +1318,655 @@
         state_code: HI
   output:
     hi_child_care_subsidies: 0
+
+- name: Ten hours worked by an adult near the parent's age cap the hours in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      adult:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 2
+        employment_income_before_lsr: 19200
+        weekly_hours_worked_before_lsr: 10
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [adult]
+    spm_units:
+      family:
+        members: [parent, adult, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, adult, child]
+        state_code: HI
+  output:
+    # By law $0 for a second parent, whose pay counts, and $4,512 for an aunt.
+    hi_child_care_subsidies: 1320
+
+- name: Idle adult near the parent's age is tested in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      adult:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [adult]
+    spm_units:
+      family:
+        members: [parent, adult, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, adult, child]
+        state_code: HI
+  output:
+    # Right for a second parent. For an aunt, name the parent elsewhere.
+    hi_child_care_subsidies: 0
+
+- name: Working adult near a disabled parent's age still supplies the activity
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        is_disabled: true
+        social_security_disability: 24000
+        ssi: 0
+      adult:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 2
+        employment_income_before_lsr: 28800
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [adult]
+    spm_units:
+      family:
+        members: [parent, adult, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, adult, child]
+        state_code: HI
+  output:
+    # By law $2,976 for a second parent, whose pay counts, and $0 for an aunt.
+    hi_child_care_subsidies: 7200
+
+- name: Idle adult of 20 beside a parent of 35
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      second:
+        age: 20
+        tax_unit_role_input: HEAD
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [second]
+    spm_units:
+      family:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 4512
+
+- name: Idle adult of 21 beside a parent of 35
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      second:
+        age: 21
+        tax_unit_role_input: HEAD
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [second]
+    spm_units:
+      family:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 0
+
+- name: Idle adult of 49 beside a parent of 35
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      second:
+        age: 49
+        tax_unit_role_input: HEAD
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [second]
+    spm_units:
+      family:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 0
+
+- name: Idle adult of 50 beside a parent of 35
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      second:
+        age: 50
+        tax_unit_role_input: HEAD
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [second]
+    spm_units:
+      family:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 4512
+
+- name: Idle grandmother of 65 beside a parent of 35
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      second:
+        age: 65
+        tax_unit_role_input: HEAD
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [second]
+    spm_units:
+      family:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 4512
+
+- name: Idle adult beside a parent who reports a child without parent entries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+        own_children_in_household: 1
+      second:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [second]
+    spm_units:
+      family:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 0
+
+- name: Idle adult with zeros entered for the blank parent entries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      second:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 2
+        own_children_in_household: 0
+        parent_1_id: 0
+        parent_2_id: 0
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+        parent_2_id: 0
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [second]
+    spm_units:
+      family:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 0
+
+- name: Pay for earlier work beside an idle adult
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 6000
+      second:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 2
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 1
+    tax_units:
+      family:
+        members: [parent, child]
+      separate:
+        members: [second]
+    spm_units:
+      family:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 0
+
+- name: Idle brother files apart from the working couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 24000
+        weekly_hours_worked_before_lsr: 40
+      second:
+        age: 32
+        tax_unit_role_input: SPOUSE
+        person_id: 2
+        employment_income_before_lsr: 24000
+        weekly_hours_worked_before_lsr: 40
+      brother:
+        age: 30
+        tax_unit_role_input: HEAD
+        person_id: 4
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      family:
+        members: [parent, second, child]
+      elder:
+        members: [brother]
+    spm_units:
+      family:
+        members: [parent, second, brother, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, brother, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 3840
+
+- name: Unnamed adult in the first home and an aunt in the second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 11
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      adult1:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 12
+      child1:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 13
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 11
+      parent2:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 21
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      adult2:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 22
+      child2:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 23
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 21
+        parent_2_id: 99
+    tax_units:
+      family1:
+        members: [parent1, child1]
+      separate1:
+        members: [adult1]
+      family2:
+        members: [parent2, child2]
+      separate2:
+        members: [adult2]
+    spm_units:
+      family1:
+        members: [parent1, adult1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+      family2:
+        members: [parent2, adult2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1:
+        members: [parent1, adult1, child1]
+        state_code: HI
+      home2:
+        members: [parent2, adult2, child2]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: [0, 4512]
+
+- name: Aunt in the first home and an unnamed adult in the second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 11
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      adult1:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 12
+      child1:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 13
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 11
+        parent_2_id: 99
+      parent2:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 21
+        employment_income_before_lsr: 38400
+        weekly_hours_worked_before_lsr: 40
+      adult2:
+        age: 32
+        tax_unit_role_input: HEAD
+        person_id: 22
+      child2:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 23
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        parent_1_id: 21
+    tax_units:
+      family1:
+        members: [parent1, child1]
+      separate1:
+        members: [adult1]
+      family2:
+        members: [parent2, child2]
+      separate2:
+        members: [adult2]
+    spm_units:
+      family1:
+        members: [parent1, adult1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+      family2:
+        members: [parent2, adult2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1:
+        members: [parent1, adult1, child1]
+        state_code: HI
+      home2:
+        members: [parent2, adult2, child2]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: [4512, 0]

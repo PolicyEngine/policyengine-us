@@ -22,7 +22,7 @@ class hi_ccap_authorized_activity_hours(Variable):
         return authorized_hours(spm_unit, period, filers)
 
     def formula_2021_08_06(spm_unit, period, parameters):
-        caretakers = activity_caretakers(spm_unit, period.this_year)
+        caretakers = activity_caretakers(spm_unit, period.this_year, parameters)
         dependents = dependent_caretakers(spm_unit, period.this_year)
         # Study hours are unavailable even when a student also works.
         student = spm_unit.members("is_full_time_student", period.this_year)
