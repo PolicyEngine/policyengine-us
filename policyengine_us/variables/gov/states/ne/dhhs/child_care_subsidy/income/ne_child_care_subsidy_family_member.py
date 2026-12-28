@@ -1,0 +1,57 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+class ne_child_care_subsidy_family_member(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = MONTH
+    label = "Member of the Nebraska Child Care Subsidy applicant family"
+    defined_for = StateCode.NE
+    reference = (
+        # PDF pages 10-11
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=10",
+        "https://dhhs.ne.gov/Documents/Title-392-Complete.pdf#page=8",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.ne.dhhs.child_care_subsidy
+        if not p.count_unborn_children:
+            return person.filled_array(True)
+
+        year = period.this_year
+        spm_unit = person.spm_unit.reference_entity
+        first, second = co_resident_parent_indices(person, year)
+        unit = spm_unit.members_entity_id
+        first_local = (first >= 0) & (unit[first] == unit)
+        second_local = (second >= 0) & (unit[second] == unit)
+
+        # A minor parent in a three-generation family lives with both their
+        # own parent and their child. The links identify these relationships.
+        minor_with_parent = (person("age_in_month", period) < p.adult_age) & (
+            first_local | second_local
+        )
+        through_first = first_local & minor_with_parent[first]
+        through_second = second_local & minor_with_parent[second]
+        parent_rows = np.concatenate((first[through_first], second[through_second]))
+        minor_parent = np.bincount(parent_rows, minlength=person.count) > 0
+        minor_parents = spm_unit.sum(minor_parent)
+        common_child = spm_unit.any(through_first & through_second)
+        separate_family = (minor_parents == 1) | ((minor_parents == 2) & common_child)
+        if not np.any(separate_family):
+            return person.filled_array(True)
+
+        # Both parents of each child belong, even if only one is a minor
+        # living with their own parent (392 NAC 2-006).
+        children = through_first | through_second
+        parents = np.concatenate(
+            (first[children & first_local], second[children & second_local])
+        )
+        family = children | (np.bincount(parents, minlength=person.count) > 0)
+        # One award covers all payable bills in this unit. Keep a common
+        # income test and fee if a child outside this family also has a bill.
+        charge = person("ne_child_care_subsidy_covered_charge", period)
+        outside_bill = spm_unit.any(~family & (charge > 0))
+        return family | spm_unit.project(~separate_family | outside_bill)
