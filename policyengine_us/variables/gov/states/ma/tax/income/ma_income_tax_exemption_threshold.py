@@ -20,8 +20,18 @@ class ma_income_tax_exemption_threshold(Variable):
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
+        # Another return's tax_unit_married entry can hide this marriage
+        # (policyengine-core#810). Keep the original dependent addition
+        # when the listed spouse contradicts the filing status.
+        status = filing_status.possible_values
+        married = (filing_status == status.JOINT) | (filing_status == status.SEPARATE)
+        hidden_marriage = (
+            tax_unit.any(tax_unit.members("is_tax_unit_spouse", period)) & ~married
+        )
         dependents = where(
-            filer_is_dependent, 0, tax_unit("tax_unit_dependents", period)
+            filer_is_dependent & ~hidden_marriage,
+            0,
+            tax_unit("tax_unit_dependents", period),
         )
         tax = parameters(period).gov.states.ma.tax.income
         exempt_status = tax.exempt_status.limit
