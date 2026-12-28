@@ -1,4 +1,5 @@
 from policyengine_us.model_api import add, max_, min_, np
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 
 
 def _whole_monthly_dollars(amount):
@@ -12,23 +13,11 @@ def whole_dollar_income(person, period, parameters, kind):
     total = person(name, period).astype(np.float64)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     # Before July 2010 only the total is available.
-    simulation = person.simulation
-    inputs = simulation.get_holder(name).get_input_periods(simulation.branch_name)
     if not getattr(sources, kind, None):
         return _whole_monthly_dollars(total)
-    if period in inputs or period.this_year in inputs:
-        # Sparse situations may enter the total for just one person.
-        people = (simulation.situation_input or {}).get("people", {})
-        entries = [
-            str(period) in row.get(name, {})
-            or str(period.this_year) in row.get(name, {})
-            for row in people.values()
-        ]
-        if not any(entries) or all(entries):
-            return _whole_monthly_dollars(total)
-        entered = np.resize(entries, total.shape)
-    else:
-        entered = False
+    entered = has_entry(person, name, period)
+    if np.all(entered):
+        return _whole_monthly_dollars(total)
     whole_sources = np.zeros_like(total)
     for source in getattr(sources, kind):
         amount = add(person, period, [source]).astype(np.float64)

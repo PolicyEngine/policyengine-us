@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.states.hi.dhs.tanf._home import has_relative_at_home
 
 # Modeling assumption for units without parent information, not a legal age limit.
@@ -27,17 +28,7 @@ class hi_tanf_independent_minor_parent(Variable):
         adult = age >= 18
         other_adults = has_relative_at_home(person, adult)
         parent = person("is_parent", period.this_year)
-        simulation = person.simulation
-        holder = simulation.get_holder("is_parent")
-        answered = np.zeros_like(parent)
-        if period.this_year in holder.get_input_periods(simulation.branch_name):
-            # A situation can supply an answer for only some people.
-            people = (simulation.situation_input or {}).get("people", {})
-            entries = [
-                str(period.this_year) in row.get("is_parent", {})
-                for row in people.values()
-            ]
-            answered[:] = np.resize(entries, parent.shape) if any(entries) else True
+        answered = has_entry(person, "is_parent", period)
         inferred_parent = (
             ~answered
             & ~person.spm_unit.any(adult | parent)
