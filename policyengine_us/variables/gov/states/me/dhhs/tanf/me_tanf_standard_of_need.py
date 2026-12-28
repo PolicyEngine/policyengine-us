@@ -12,6 +12,7 @@ class me_tanf_standard_of_need(Variable):
     definition_period = MONTH
     reference = (
         "https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=4",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=10",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0500830404BOS",
     )
     defined_for = StateCode.ME
