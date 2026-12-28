@@ -137,6 +137,32 @@ class az_tanf_child_only_payment_member(Variable):
         )
 
 
+def monthly_support(person, period, parameters, support, unearned):
+    """Use an adult's own monthly report when it identifies or caps support."""
+    name = "tanf_gross_unearned_income"
+    reports = person.get_holder(name).get_input_periods(person.simulation.branch_name)
+    if period not in reports or not np.any(support > 0):
+        return support
+
+    # Core fills the other people with zeros when one person reports.
+    reported = person.filled_array(False, dtype=bool)
+    for month in period.this_year.get_subperiods(MONTH):
+        if month in reports:
+            reported |= person(name, month) > 0
+
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources
+    names = getattr(sources, "unearned", ())
+    only_support = support > 0
+    for source in names:
+        if source != "child_support_received":
+            only_support &= person(source, period.this_year) == 0
+
+    # Before the source list starts, only the upper bound is known.
+    capped = min_(support, max_(unearned, 0))
+    amount = where(only_support, max_(unearned, 0), capped) if names else capped
+    return where(reported & (support > 0), amount, support)
+
+
 class az_tanf_countable_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -172,6 +198,7 @@ class az_tanf_countable_income(Variable):
         )
         # Support entered on a different child stays with that child.
         support = where(support_payees(person, period, children), support, 0)
+        support = monthly_support(person, period, parameters, support, unearned)
         counted = where(
             spm_unit.any(children),
             # Support paid to the relative belongs to the applicant children.
