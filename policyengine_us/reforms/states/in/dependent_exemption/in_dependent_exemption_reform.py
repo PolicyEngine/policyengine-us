@@ -24,7 +24,7 @@ def create_in_dependent_exemption() -> Reform:
             is_dependent = (
                 person("is_tax_unit_dependent", period)
                 & ~filer_is_dependent
-                & ~person("in_is_exempt_separate_spouse", period)
+                & ~person("in_is_listed_separate_spouse", period)
             )
 
             # Apply age limit if in effect
@@ -67,7 +67,7 @@ def create_in_dependent_exemption() -> Reform:
             is_dependent = (
                 person("is_tax_unit_dependent", period)
                 & ~filer_is_dependent
-                & ~person("in_is_exempt_separate_spouse", period)
+                & ~person("in_is_listed_separate_spouse", period)
             )
             total_dependents = tax_unit.sum(is_dependent)
             eligible_dependent_exemptions = tax_unit(

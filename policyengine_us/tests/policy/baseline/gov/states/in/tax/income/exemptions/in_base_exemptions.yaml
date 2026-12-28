@@ -234,3 +234,249 @@
     # 1,000 for the filer + 0 for the spouse with nonzero federal AGI.
     in_base_exemptions: 1_000
     in_exemptions: 1_000
+
+- name: Indiana separate filer, listed spouse age 21, AGI 1, children 18.5
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+      child0: {age: 18.5, is_tax_unit_dependent: true, is_full_time_student: false}
+    tax_units:
+      unit:
+        members: [filer, spouse, child0]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 1
+    marital_units:
+      couple: {members: [filer, spouse]}
+      single0: {members: [child0]}
+    households:
+      home: {members: [filer, spouse, child0], state_code: IN}
+  output:
+    in_base_exemptions: 2000
+    in_additional_exemptions: 1500
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 21, AGI 1, children 23.5 and 5
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+      child0: {age: 23.5, is_tax_unit_dependent: true, is_full_time_student: true}
+      child1: {age: 5, is_tax_unit_dependent: true, is_full_time_student: false}
+    tax_units:
+      unit:
+        members: [filer, spouse, child0, child1]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 1
+    marital_units:
+      couple: {members: [filer, spouse]}
+      single0: {members: [child0]}
+      single1: {members: [child1]}
+    households:
+      home: {members: [filer, spouse, child0, child1], state_code: IN}
+  output:
+    in_base_exemptions: 3000
+    in_additional_exemptions: 3000
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 40, AGI 1, children 18.5
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 40, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: false, is_in_k12_nonpublic_school: false}
+      child0: {age: 18.5, is_tax_unit_dependent: true, is_full_time_student: false}
+    tax_units:
+      unit:
+        members: [filer, spouse, child0]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 1
+    marital_units:
+      couple: {members: [filer, spouse]}
+      single0: {members: [child0]}
+    households:
+      home: {members: [filer, spouse, child0], state_code: IN}
+  output:
+    in_base_exemptions: 2000
+    in_additional_exemptions: 1500
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 21, AGI 0, children none
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 0
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 2000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 21, AGI 1, children none
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 1
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 1000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 21, AGI omitted, children none
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 2000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer who is claimable, listed spouse age 21, AGI omitted, children none
+  period: 2025
+  input:
+    people:
+      filer: {age: 20, employment_income: 10_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: true}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 2000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 21, AGI 0.01, children none
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 0.01
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 1000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 21, AGI -0.01, children none
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: -0.01
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 1000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 40, AGI 40000, children none
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 40, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: false, is_in_k12_nonpublic_school: false}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 40000
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 2000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 40, AGI 39999.99, children none
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 40, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: false, is_in_k12_nonpublic_school: false}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 39999.99
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 1000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana separate filer, listed spouse age 40, AGI 40000.01, children none
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 40, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: false, is_in_k12_nonpublic_school: false}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 40000.01
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 1000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0

@@ -21,7 +21,9 @@ class in_nonpublic_school_deduction(Variable):
         # IC 6-3-2-22 limits the deduction to the taxpayer's dependent
         # children. School attendance proxies qualifying education expenses.
         person = tax_unit.members
-        dependent = person("is_tax_unit_dependent", period)
+        dependent = person("is_tax_unit_dependent", period) & ~person(
+            "in_is_listed_separate_spouse", period
+        )
         attends_nonpublic_school = person("is_in_k12_nonpublic_school", period)
         children = tax_unit.sum(dependent & attends_nonpublic_school)
         filer_is_dependent = tax_unit(

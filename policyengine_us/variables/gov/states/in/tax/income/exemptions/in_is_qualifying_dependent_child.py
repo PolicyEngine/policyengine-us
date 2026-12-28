@@ -14,7 +14,9 @@ class in_is_qualifying_dependent_child(Variable):
     defined_for = StateCode.IN
 
     def formula(person, period, parameters):
-        dependent = person("is_tax_unit_dependent", period)
+        dependent = person("is_tax_unit_dependent", period) & ~person(
+            "in_is_listed_separate_spouse", period
+        )
         age = np.floor(person("age", period))
         student = person("is_full_time_student", period)
         max_ages = (

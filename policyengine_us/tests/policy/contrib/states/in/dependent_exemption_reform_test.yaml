@@ -339,3 +339,49 @@
   output:
     # The personal portion is 1,000 + 1,000. The dependent portion is 0.
     in_base_exemptions: 2_000
+
+- name: Indiana reform separate filer, listed spouse age 21, AGI 0, children none
+  period: 2025
+  reforms: policyengine_us.reforms.states.in.dependent_exemption.in_dependent_exemption_reform.in_dependent_exemption_reform
+  input:
+    gov.contrib.states.in.dependent_exemption.in_effect: true
+    gov.contrib.states.in.dependent_exemption.amount: 1_500
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 0
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 2000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0
+
+- name: Indiana reform separate filer, listed spouse age 21, AGI 1, children none
+  period: 2025
+  reforms: policyengine_us.reforms.states.in.dependent_exemption.in_dependent_exemption_reform.in_dependent_exemption_reform
+  input:
+    gov.contrib.states.in.dependent_exemption.in_effect: true
+    gov.contrib.states.in.dependent_exemption.amount: 1_500
+    people:
+      filer: {age: 45, employment_income: 40_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      spouse: {age: 21, is_tax_unit_dependent: true, is_tax_unit_spouse: false, is_full_time_student: true, is_in_k12_nonpublic_school: true}
+    tax_units:
+      unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 1
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    in_base_exemptions: 1000
+    in_additional_exemptions: 0
+    in_nonpublic_school_deduction: 0

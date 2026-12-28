@@ -31,5 +31,11 @@ class in_base_exemptions(Variable):
         # Indiana treats the separate-filer spouse allowance as a personal
         # exemption even when the spouse is listed with dependents.
         spouse_allowances = add(tax_unit, period, ["in_is_exempt_separate_spouse"])
-        exemptions = size - filer_is_dependent * (dependents - spouse_allowances)
+        listed = add(tax_unit, period, ["in_is_listed_separate_spouse"])
+        exemptions = (
+            size
+            - listed
+            + spouse_allowances
+            - filer_is_dependent * (dependents - listed)
+        )
         return exemptions * p.base.amount
