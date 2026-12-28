@@ -26,12 +26,13 @@ class fl_tca_resources_eligible(Variable):
         # Per Florida DCF: Countable assets must be <= $2,000
         p = parameters(period).gov.states.fl.dcf.tanf.resources
         year = period.this_year
-        assets = spm_unit("spm_unit_cash_assets", year)
+        assets = spm_unit("spm_unit_cash_assets", year).astype(float)
         # Parent ids can link a family between SPM units (see family_units).
         families = with_linked_families(spm_unit, period, parameters)
         if families is not spm_unit:
             sources = ["bank_account_assets", "stock_assets", "bond_assets"]
             of_unit = assets - add(spm_unit, year, sources)
             of_people = add(families, year, sources)
-            assets = np.round(add_units_of_family(families, of_unit) + of_people, 2)
-        return assets <= p.asset_limit
+            assets = add_units_of_family(families, of_unit) + of_people
+        # Whole cents in 64 bits, whether or not ids link a family in the calculation.
+        return np.round(assets, 2) <= p.asset_limit

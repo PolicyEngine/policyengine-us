@@ -762,3 +762,83 @@
   output:
     # A parent id of 0 names nobody. $180 for the child of 5 and $95 for the child of 8.
     fl_tca: [180, 95, 180, 95]
+
+- name: Savings count in whole cents
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 36}, bank_account_assets: {2026: 2_000.004}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: {age: {2026: 8}}
+      parent_b: {age: {2026: 36}, bank_account_assets: {2026: 2_000}, pre_subsidy_rent: {2026: 9_600}}
+      child_b: {age: {2026: 8}}
+      parent_c: {age: {2026: 36}, bank_account_assets: {2026: 2_000.01}, pre_subsidy_rent: {2026: 9_600}}
+      child_c: {age: {2026: 8}}
+      parent_d: {age: {2026: 36}, bank_account_assets: {2026: 1_999.99}, pre_subsidy_rent: {2026: 9_600}}
+      child_d: {age: {2026: 8}}
+      parent_e: {age: {2026: 36}, bank_account_assets: {2026: 2_000.005}, pre_subsidy_rent: {2026: 9_600}}
+      child_e: {age: {2026: 8}}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, child_d], state_code: {2026: FL}}
+      e: {members: [parent_e, child_e], state_code: {2026: FL}}
+  output:
+    # Section 414.075(1): the family's resources "may not exceed $2,000". In whole cents,
+    # $2,000.004 is $2,000.00 and $2,000.005 is $2,000.01. $241 a month is $2,892 a year.
+    fl_tca: [241, 241, 0, 241, 0]
+
+- name: A family that ids link elsewhere in the calculation changes nobody else's savings
+  period: 2026-04
+  input:
+    people:
+      parent_x: {age: {2026: 40}, person_id: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      child_x: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      parent_a: {age: {2026: 36}, bank_account_assets: {2026: 2_000.004}, pre_subsidy_rent: {2026: 9_600}}
+      child_a: {age: {2026: 8}}
+      parent_b: {age: {2026: 36}, bank_account_assets: {2026: 2_000}, pre_subsidy_rent: {2026: 9_600}}
+      child_b: {age: {2026: 8}}
+      parent_c: {age: {2026: 36}, bank_account_assets: {2026: 2_000.01}, pre_subsidy_rent: {2026: 9_600}}
+      child_c: {age: {2026: 8}}
+      parent_d: {age: {2026: 36}, bank_account_assets: {2026: 1_999.99}, pre_subsidy_rent: {2026: 9_600}}
+      child_d: {age: {2026: 8}}
+      parent_e: {age: {2026: 36}, bank_account_assets: {2026: 2_000.005}, pre_subsidy_rent: {2026: 9_600}}
+      child_e: {age: {2026: 8}}
+    tax_units:
+      x: {members: [parent_x, child_x]}
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e]}
+    spm_units:
+      x1: {members: [parent_x]}
+      x2: {members: [child_x]}
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e]}
+    households:
+      x: {members: [parent_x, child_x], state_code: {2026: FL}}
+      a: {members: [parent_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, child_d], state_code: {2026: FL}}
+      e: {members: [parent_e, child_e], state_code: {2026: FL}}
+  output:
+    # The same five homes as in the case before, after a parent and a child who have an SPM
+    # unit each, with ids. They get one grant, in the child's SPM unit.
+    fl_tca: [0, 241, 241, 241, 0, 241, 0]
