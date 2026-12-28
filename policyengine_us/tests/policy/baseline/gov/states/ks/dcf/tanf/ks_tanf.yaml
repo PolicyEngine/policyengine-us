@@ -400,13 +400,29 @@
 - name: Annual cents survive the earnings disregard and removal of assigned support
   period: 2026-02
   input:
-    state_code: {2026: KS}
-    ks_tanf_monthly_assistance_unit_size: 11
-    employment_income_before_lsr: {2026: 1_290.25}
-    pension_income: {2026: 9_431.90}
-    child_support_received: {2026: 395.78}
-    is_demographic_tanf_eligible: true
-    ks_tanf_child_earned_income_exempt: false
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 1_290.25}
+        pension_income: {2026: 9_431.90}
+      c1: {age: {2026: 8}, child_support_received: {2026: 395.78}}
+      c2: {age: {2026: 7}}
+      c3: {age: {2026: 6}}
+      c4: {age: {2026: 5}}
+      c5: {age: {2026: 4}}
+      c6: {age: {2026: 3}}
+      c7: {age: {2026: 9}}
+      c8: {age: {2026: 10}}
+      c9: {age: {2026: 11}}
+      c10: {age: {2026: 12}}
+    spm_units:
+      family:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10]
+    households:
+      home:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
     axes:
       - - name: pension_income
           period: 2026
