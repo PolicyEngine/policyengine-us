@@ -1257,7 +1257,7 @@
   output:
     ny_real_property_tax_credit: 0
 
-- name: Case 48, joint filers report a shared home at the limit.
+- name: Case 48, joint filers each report an $85,000 share without a total.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -1283,8 +1283,8 @@
         members: [person1, person2]
         state_code: NY
   output:
-    # The shared home is worth exactly $85,000 and passes the value test.
-    ny_real_property_tax_credit: 375
+    # $85,000 + $85,000 = $170,000, above the $85,000 limit.
+    ny_real_property_tax_credit: 0
 
 - name: Case 49, distinct properties exceed the limit without a reported total.
   period: 2025
@@ -1604,7 +1604,7 @@
     ny_real_property_tax_credit_claimant: [true, true]
     ny_real_property_tax_credit: [0, 70]
 
-- name: New York joint filers report the full value of the same $50,000 home
+- name: New York joint filers report two $50,000 shares without a total
   period: 2025
   input:
     people:
@@ -1625,6 +1625,133 @@
     households:
       home: {members: [head, spouse], state_code: NY}
   output:
-    # One $50,000 home is below $85,000. $500 exceeds $2,000 x 3.5%.
-    # IT-214 Table A gives the age-65-plus return a $375 credit.
+    # $50,000 + $50,000 = $100,000, above the $85,000 limit.
+    ny_real_property_tax_credit: 0
+
+- name: Joint home reports of 45000 and 45000 without a total
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 45000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 45000
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Joint home reports of 85000 and 85000 with total 85000
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 85000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 85000
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_property_market_value: 85000
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
     ny_real_property_tax_credit: 375
+
+- name: Joint home reports of 50000 and 50001 without a total
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 50000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 50001
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Joint home reports of 50000 and 50001 with total 50001
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 50000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 50001
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_property_market_value: 50001
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: 375
+
+- name: Joint home reports of 42499 and 42501 without a total
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 42499
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 42501
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: 375
+
+- name: An assessment alone can put the home over the limit
+  period: 2025
+  input:
+    state_code: NY
+    age: 71
+    employment_income: 2_000
+    real_estate_taxes: 500
+    assessed_property_value: 300_000
+  output:
+    ny_real_property_tax_credit: 0

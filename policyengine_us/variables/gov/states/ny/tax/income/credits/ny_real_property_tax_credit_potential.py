@@ -114,19 +114,16 @@ class ny_real_property_tax_credit_potential(Variable):
             "ny_real_property_tax_credit_property_market_value", period
         )
         largest_home_value = max_(tax_unit.max(primary_residence_values), 0)
-        # Treat matching reports as one home and add unequal positive reports.
-        has_smaller_home_value = tax_unit.any(
-            (primary_residence_values > 0)
-            & (primary_residence_values < tax_unit.project(largest_home_value))
+        # Each filer reports a share. An assessment is only a proxy when
+        # both the total market value and that filer’s home value are missing.
+        assessed = where(
+            property_claimant, max_(person("assessed_property_value", period), 0), 0
         )
+        shares = where(primary_residence_values > 0, primary_residence_values, assessed)
         property_market_value = where(
             reported_market_value >= 0,
             max_(reported_market_value, largest_home_value),
-            where(
-                has_smaller_home_value,
-                tax_unit.sum(primary_residence_values),
-                largest_home_value,
-            ),
+            tax_unit.sum(shares),
         )
         meets_value_conditions = (property_market_value <= rptc.max_property_value) & (
             rent_paid <= rptc.max_rent
