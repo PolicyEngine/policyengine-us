@@ -782,7 +782,8 @@ def ca_wdp_income_tests(person, period, parameters):
     """Test each person's income month by month for the 250% and SSI/SSP limits.
 
     Under 19, passing both tests keeps both satisfied for the rest of the
-    year (42 CFR 435.926). The annual answer uses a majority of months.
+    year or until the month of the 19th birthday (42 CFR 435.926). The annual
+    answer uses a majority of months.
 
     MC 338 (250% test) and MC 338 A (SSI/SSP test) share this budget. The
     worker's own disability income is exempt. With spousal deeming, what is
@@ -1119,7 +1120,7 @@ def ca_wdp_income_tests(person, period, parameters):
     # Keep annual units throughout so a twelfth of a cent is never lost.
     # Reuse the worksheet when its inputs stay the same.
     previous = None
-    under_19 = person("age", period) < 19
+    under_19 = [person("age_in_month", month) < 19 for month in months]
     continuous = np.zeros(person.count, dtype=bool)
     counts = np.zeros((3, person.count), dtype=int)
     for index, month in enumerate(months):
@@ -1195,7 +1196,9 @@ def ca_wdp_income_tests(person, period, parameters):
         # Keep the cached worksheet unchanged when the pay history changes.
         started_work |= monthly_pay[index] > 0
         together = started_work & poverty & ssi
-        continuous |= under_19 & together
+        # Cover lasts through the month of the 19th birthday.
+        continuous &= under_19[max(index - 1, 0)]
+        continuous |= under_19[index] & together
         counts += (np.stack((poverty, ssi, together)) & started_work) | continuous
     poverty, ssi, together = counts > MONTHS_IN_YEAR // 2
     return poverty & (~ssi | together), ssi
