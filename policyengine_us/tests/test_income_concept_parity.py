@@ -203,7 +203,7 @@ CENSUS_EXCLUDED = {
     "assigned_ma_connector_care": HEALTH,
     "assigned_md_premium_assistance": HEALTH,
     "assigned_nj_njhps": HEALTH,
-    "or_healthier_oregon_cost": HEALTH,
+    "or_healthier_oregon_cost_outside_medicaid": HEALTH,
     "assigned_vt_premium_assistance": HEALTH,
     "assigned_wa_cascade_care_savings": HEALTH,
     # Food, housing, energy, child care and early education.
@@ -299,7 +299,7 @@ CBO_EXCLUDED = {
     "assigned_ma_connector_care": OUTSIDE_CBO,
     "assigned_md_premium_assistance": OUTSIDE_CBO,
     "assigned_nj_njhps": OUTSIDE_CBO,
-    "or_healthier_oregon_cost": OUTSIDE_CBO,
+    "or_healthier_oregon_cost_outside_medicaid": OUTSIDE_CBO,
     "assigned_vt_premium_assistance": OUTSIDE_CBO,
     "assigned_wa_cascade_care_savings": OUTSIDE_CBO,
 }
