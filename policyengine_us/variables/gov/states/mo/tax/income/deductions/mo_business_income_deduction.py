@@ -24,7 +24,9 @@ class mo_business_income_deduction(Variable):
             * max_(
                 0,
                 person("qualified_business_income", period)
-                + person("sstb_qualified_business_income", period),
+                + person("sstb_qualified_business_income", period)
+                # Missouri starts from schedule profit before section 199A.
+                + person("qbi_tip_income_exclusion", period),
             )
         )
         return p.rate * total_qualified_business_income

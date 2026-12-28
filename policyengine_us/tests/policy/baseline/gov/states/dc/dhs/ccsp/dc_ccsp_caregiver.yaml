@@ -1,0 +1,595 @@
+# DC subsidy manual sections 2.4, 2.4.2.5 and 2.5.5. Both parents must
+# qualify. A teen parent waives the income test. No copays, bills above
+# the Developing center rate. At $98.65 per day for 12 months, 8, 10,
+# 11, 15 and 17 days pay $9,470.40, $11,838, $13,021.80, $17,757 and
+# $20,124.60. School-age care pays $36.74 x 10 x 12 = $4,408.80.
+
+- name: Two named parents and counts explained by another family
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 34, employment_income: 18000, person_id: 1}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 17, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, parent_2_id: 4, person_id: 2}
+      adult1: {age: 44, own_children_in_household: 1, person_id: 3}
+      second1: {age: 30, employment_income: 6000, person_id: 4}
+      worker2: {age: 34, employment_income: 18000, person_id: 1}
+      child2: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 8, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult2: {age: 29, own_children_in_household: 1, person_id: 3}
+      own2: {age: 15, is_tax_unit_dependent: true, parent_1_id: 3, person_id: 4}
+      worker3: {age: 34, employment_income: 18000, person_id: 1}
+      child3: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 11, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, parent_2_id: 5, person_id: 2}
+      adult3: {age: 29, own_children_in_household: 1, person_id: 3}
+      own3: {age: 15, is_tax_unit_dependent: true, parent_1_id: 3, person_id: 4}
+      second3: {age: 30, employment_income: 6000, person_id: 5}
+      worker4: {age: 34, employment_income: 18000, person_id: 1}
+      child4: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult4: {age: 29, own_children_in_household: 1, person_id: 3}
+      worker5: {age: 34, employment_income: 18000, person_id: 1}
+      child5: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult5: {age: 29, own_children_in_household: 2, person_id: 3}
+      own5: {age: 7, is_tax_unit_dependent: true, person_id: 4}
+      worker6: {age: 25, employment_income: 18000, person_id: 1}
+      child6: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult6: {age: 55, own_children_in_household: 1, person_id: 3}
+      worker7: {age: 34, employment_income: 18000, person_id: 1}
+      child7: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult7: {age: 29, own_children_in_household: 1, person_id: 3}
+      own7: {age: 5, is_tax_unit_dependent: true, person_id: 4}
+      worker8: {age: 34, employment_income: 18000, person_id: 1}
+      child8: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult8: {age: 29, own_children_in_household: 1, person_id: 3}
+      own8: {age: 15, is_tax_unit_dependent: true, person_id: 4}
+      worker9: {age: 34, employment_income: 18000, person_id: 1}
+      child9: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult9: {age: 29, own_children_in_household: 1, person_id: 3}
+      own9: {age: 14, is_tax_unit_dependent: true, person_id: 4}
+      worker10: {age: 34, employment_income: 18000, person_id: 1}
+      child10: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult10: {age: 29, own_children_in_household: 1, person_id: 3}
+      own10: {age: 13, is_tax_unit_dependent: true, person_id: 4}
+    tax_units:
+      unit1_0: {members: [worker1, child1]}
+      unit1_1: {members: [adult1]}
+      unit1_2: {members: [second1]}
+      unit2_0: {members: [worker2, child2]}
+      unit2_1: {members: [adult2, own2]}
+      unit3_0: {members: [worker3, child3]}
+      unit3_1: {members: [adult3, own3]}
+      unit3_2: {members: [second3]}
+      unit4_0: {members: [worker4, child4]}
+      unit4_1: {members: [adult4]}
+      unit5_0: {members: [worker5, child5]}
+      unit5_1: {members: [adult5, own5]}
+      unit6_0: {members: [worker6, child6]}
+      unit6_1: {members: [adult6]}
+      unit7_0: {members: [worker7, child7]}
+      unit7_1: {members: [adult7, own7]}
+      unit8_0: {members: [worker8, child8]}
+      unit8_1: {members: [adult8, own8]}
+      unit9_0: {members: [worker9, child9]}
+      unit9_1: {members: [adult9, own9]}
+      unit10_0: {members: [worker10, child10]}
+      unit10_1: {members: [adult10, own10]}
+    spm_units:
+      family1: {members: [worker1, child1, adult1, second1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family2: {members: [worker2, child2, adult2, own2], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family3: {members: [worker3, child3, adult3, own3, second3], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family4: {members: [worker4, child4, adult4], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family5: {members: [worker5, child5, adult5, own5], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family6: {members: [worker6, child6, adult6], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family7: {members: [worker7, child7, adult7, own7], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family8: {members: [worker8, child8, adult8, own8], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family9: {members: [worker9, child9, adult9, own9], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family10: {members: [worker10, child10, adult10, own10], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, child1, adult1, second1], state_code: DC}
+      home2: {members: [worker2, child2, adult2, own2], state_code: DC}
+      home3: {members: [worker3, child3, adult3, own3, second3], state_code: DC}
+      home4: {members: [worker4, child4, adult4], state_code: DC}
+      home5: {members: [worker5, child5, adult5, own5], state_code: DC}
+      home6: {members: [worker6, child6, adult6], state_code: DC}
+      home7: {members: [worker7, child7, adult7, own7], state_code: DC}
+      home8: {members: [worker8, child8, adult8, own8], state_code: DC}
+      home9: {members: [worker9, child9, adult9, own9], state_code: DC}
+      home10: {members: [worker10, child10, adult10, own10], state_code: DC}
+  output:
+    # 1: The grandparent of 44 has a child of 30. Both toddler parents work.
+    # 2-3: The 15-year-old already accounts for the adult's one child.
+    # 4-5: A nonworking second parent with one child or with both children.
+    # 6-7: The count fits the grown daughter or the friend's own child.
+    # 8-10: The other child is 14, 15 or 16 years younger. At 14 the
+    # count still points to the toddler. Enter the other child's parent ID.
+    dc_child_care_subsidies: [20124.6, 9470.4, 13021.8, 0, 0, 11838.0, 11838.0, 0, 11838.0, 11838.0]
+
+- name: The daughter is the parent of the infant outside care
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 50, employment_income: 18000, person_id: 1}
+      child1: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult1: {age: 22, own_children_in_household: 1, is_tax_unit_dependent: true, person_id: 3}
+      baby1: {age: 0, is_tax_unit_dependent: true, person_id: 4}
+      worker2: {age: 50, employment_income: 18000, person_id: 1}
+      child2: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult2: {age: 22, own_children_in_household: 1, is_tax_unit_dependent: true, person_id: 3}
+      baby2: {age: 0, is_tax_unit_dependent: true, parent_1_id: 3, person_id: 4}
+      worker3: {age: 50, employment_income: 150000, person_id: 1}
+      child3: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult3: {age: 19, own_children_in_household: 1, is_tax_unit_dependent: true, person_id: 3}
+      baby3: {age: 0, is_tax_unit_dependent: true, person_id: 4}
+      worker4: {age: 50, employment_income: 150000, person_id: 1}
+      child4: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult4: {age: 19, own_children_in_household: 1, is_tax_unit_dependent: true, person_id: 3}
+      baby4: {age: 0, is_tax_unit_dependent: true, parent_1_id: 3, person_id: 4}
+    tax_units:
+      unit1_0: {members: [worker1, child1, adult1, baby1]}
+      unit2_0: {members: [worker2, child2, adult2, baby2]}
+      unit3_0: {members: [worker3, child3, adult3, baby3]}
+      unit4_0: {members: [worker4, child4, adult4, baby4]}
+    spm_units:
+      family1: {members: [worker1, child1, adult1, baby1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family2: {members: [worker2, child2, adult2, baby2], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family3: {members: [worker3, child3, adult3, baby3], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family4: {members: [worker4, child4, adult4, baby4], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, child1, adult1, baby1], state_code: DC}
+      home2: {members: [worker2, child2, adult2, baby2], state_code: DC}
+      home3: {members: [worker3, child3, adult3, baby3], state_code: DC}
+      home4: {members: [worker4, child4, adult4, baby4], state_code: DC}
+  output:
+    # With and without the infant's parent ID, the count belongs to the
+    # infant. The daughter of 22 need not work. At 19 she cannot waive
+    # the income test for her sibling when the grandmother earns $150,000.
+    dc_child_care_subsidies: [4408.8, 4408.8, 0, 0]
+
+- name: Dependents where no one enters a parent ID
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 32, is_part_time_college_student: true}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 15, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      adult1: {age: 33, own_children_in_household: 1, is_tax_unit_dependent: true}
+      worker2: {age: 32, employment_income: 18000}
+      child2: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 15, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      adult2: {age: 33, own_children_in_household: 1, is_tax_unit_dependent: true}
+      worker3: {age: 32, employment_income: 18000}
+      child3: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 15, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      adult3: {age: 33, own_children_in_household: 1, is_tax_unit_dependent: true, employment_income: 1000}
+      worker4: {age: 32, employment_income: 18000}
+      child4: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 15, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      adult4: {age: 33, is_tax_unit_dependent: true}
+      worker5: {age: 32, employment_income: 18000}
+      child5: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 15, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      adult5: {age: 33, own_children_in_household: 1, is_tax_unit_dependent: true}
+      own5: {age: 10, is_tax_unit_dependent: true}
+      worker6: {age: 30, employment_income: 18000}
+      child6: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 15, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      adult6: {age: 60, own_children_in_household: 1, is_tax_unit_dependent: true}
+      worker7: {age: 50, employment_income: 150000}
+      child7: {age: 0, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      adult7: {age: 19, own_children_in_household: 1, is_tax_unit_dependent: true}
+    tax_units:
+      unit1_0: {members: [worker1, child1, adult1]}
+      unit2_0: {members: [worker2, child2, adult2]}
+      unit3_0: {members: [worker3, child3, adult3]}
+      unit4_0: {members: [worker4, child4, adult4]}
+      unit5_0: {members: [worker5, child5, adult5, own5]}
+      unit6_0: {members: [worker6, child6, adult6]}
+      unit7_0: {members: [worker7, child7, adult7]}
+    spm_units:
+      family1: {members: [worker1, child1, adult1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family2: {members: [worker2, child2, adult2], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family3: {members: [worker3, child3, adult3], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family4: {members: [worker4, child4, adult4], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family5: {members: [worker5, child5, adult5, own5], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family6: {members: [worker6, child6, adult6], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family7: {members: [worker7, child7, adult7], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, child1, adult1], state_code: DC}
+      home2: {members: [worker2, child2, adult2], state_code: DC}
+      home3: {members: [worker3, child3, adult3], state_code: DC}
+      home4: {members: [worker4, child4, adult4], state_code: DC}
+      home5: {members: [worker5, child5, adult5, own5], state_code: DC}
+      home6: {members: [worker6, child6, adult6], state_code: DC}
+      home7: {members: [worker7, child7, adult7], state_code: DC}
+  output:
+    # 1-2: The dependent parent does not work. The head studies or works.
+    # 3-6: Working partner, friend, second family and dependent grandparent.
+    # 7: The dependent teen parent waives the test on $150,000.
+    dc_child_care_subsidies: [0, 0, 17757.0, 17757.0, 17757.0, 17757.0, 11838.0]
+
+- name: Teen filers and the income waiver
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 35, employment_income: 130000, person_id: 1}
+      child1: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult1: {age: 19, person_id: 3}
+      worker2: {age: 35, employment_income: 130000, person_id: 1}
+      child2: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, parent_2_id: 4, person_id: 2}
+      adult2: {age: 19, person_id: 3}
+      second2: {age: 30, employment_income: 1000, person_id: 4}
+      worker3: {age: 35, employment_income: 130000, person_id: 1}
+      child3: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult3: {age: 18, person_id: 3}
+      worker4: {age: 35, employment_income: 130000, person_id: 1}
+      child4: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult4: {age: 19, person_id: 3}
+      worker5: {age: 35, employment_income: 130000, person_id: 1}
+      child5: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult5: {age: 19, person_id: 3}
+      worker6: {age: 35, employment_income: 130000, person_id: 1}
+      child6: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, parent_2_id: 3, person_id: 2}
+      adult6: {age: 19, person_id: 3}
+      worker7: {age: 35, employment_income: 130000, person_id: 1}
+      child7: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      adult7: {age: 19, own_children_in_household: 1, person_id: 3}
+    tax_units:
+      unit1_0: {members: [worker1, child1]}
+      unit1_1: {members: [adult1]}
+      unit2_0: {members: [worker2, child2]}
+      unit2_1: {members: [adult2]}
+      unit2_2: {members: [second2]}
+      unit3_0: {members: [worker3, child3]}
+      unit3_1: {members: [adult3]}
+      unit4_0: {members: [worker4, child4]}
+      unit4_1: {members: [adult4]}
+      unit5_0: {members: [worker5, child5]}
+      unit5_1: {members: [adult5]}
+      unit6_0: {members: [worker6, child6]}
+      unit6_1: {members: [adult6]}
+      unit7_0: {members: [worker7, child7]}
+      unit7_1: {members: [adult7]}
+    spm_units:
+      family1: {members: [worker1, child1, adult1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family2: {members: [worker2, child2, adult2, second2], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family3: {members: [worker3, child3, adult3], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family4: {members: [worker4, child4, adult4], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family5: {members: [worker5, child5, adult5], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family6: {members: [worker6, child6, adult6], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family7: {members: [worker7, child7, adult7], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, child1, adult1], state_code: DC}
+      home2: {members: [worker2, child2, adult2, second2], state_code: DC}
+      home3: {members: [worker3, child3, adult3], state_code: DC}
+      home4: {members: [worker4, child4, adult4], state_code: DC}
+      home5: {members: [worker5, child5, adult5], state_code: DC}
+      home6: {members: [worker6, child6, adult6], state_code: DC}
+      home7: {members: [worker7, child7, adult7], state_code: DC}
+  output:
+    # 1-2: Too close in age or both parents named. $130,000 is too much.
+    # 3-5: An unrelated filer of 18 or 19 and an unnamed father of 19.
+    # The last two look identical. The waiver overpays the unrelated filer.
+    # 6-7: parent_2_id or own_children_in_household identifies the father.
+    dc_child_care_subsidies: [0, 0, 11838, 11838, 11838.0, 11838.0, 11838.0]
+
+- name: Ordinary family alone
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 34, employment_income: 18000}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+    tax_units:
+      unit1_0: {members: [worker1, child1]}
+    spm_units:
+      family1: {members: [worker1, child1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, child1], state_code: DC}
+  output:
+    # Without links the working head counts.
+    dc_child_care_subsidies: [11838.0]
+
+- name: Defaults and unrelated parent IDs
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 34, employment_income: 18000}
+      child1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      worker2: {age: 34, employment_income: 18000, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, is_part_time_college_student: false, childcare_attending_days_per_month: 0}
+      child2: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, is_part_time_college_student: false}
+      worker3: {age: 34, employment_income: 18000, person_id: 1}
+      child3: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      worker4: {age: 32, employment_income: 18000}
+      child4: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 15, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      adult4: {age: 33, own_children_in_household: 1, is_tax_unit_dependent: true}
+    tax_units:
+      unit1_0: {members: [worker1, child1]}
+      unit2_0: {members: [worker2, child2]}
+      unit3_0: {members: [worker3, child3]}
+      unit4_0: {members: [worker4, child4, adult4]}
+    spm_units:
+      family1: {members: [worker1, child1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family2: {members: [worker2, child2], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family3: {members: [worker3, child3], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family4: {members: [worker4, child4, adult4], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, child1], state_code: DC}
+      home2: {members: [worker2, child2], state_code: DC}
+      home3: {members: [worker3, child3], state_code: DC}
+      home4: {members: [worker4, child4, adult4], state_code: DC}
+  output:
+    # Implicit and explicit defaults, a named parent and an unlinked dependent parent.
+    dc_child_care_subsidies: [11838.0, 11838.0, 11838.0, 0]
+
+- name: An unnamed father and unrelated filer at 19.5 have identical entries
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: &worker {age: {2026: 35}, age_in_month: 35, person_id: {2026: 1}, employment_income: {2026: 130_000}}
+      child1: &child {age: {2026: 1}, age_in_month: 1, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_tax_unit_dependent: {2026: true}, childcare_attending_days_per_month: {2026: 10}}
+      friend: &teen {age: {2026: 19}, age_in_month: 19.5, person_id: {2026: 3}}
+      worker2: *worker
+      child2: *child
+      father: *teen
+    tax_units:
+      first: {members: [worker1, child1]}
+      second: {members: [worker2, child2]}
+      third: {members: [friend]}
+      fourth: {members: [father]}
+    spm_units:
+      family1: {members: [worker1, child1, friend], spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}}
+      family2: {members: [worker2, child2, father], spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}}
+    households:
+      home1: {members: [worker1, child1, friend], state_code: {2026: DC}}
+      home2: {members: [worker2, child2, father], state_code: {2026: DC}}
+  output:
+    # $98.65 x 10. Only the father should bring the waiver, but neither
+    # parent_2_id nor own_children_in_household distinguishes them.
+    dc_ccsp: [986.50, 986.50]
+
+# A count below the number of children in care. Ten days a month pay $11,838
+# for the toddler and $4,408.80 for a child of 5 or 8, $16,246.80 together.
+# A child of 4 pays $63 x 10 x 12 = $7,560.
+
+- name: An unmarried father of one of two children in care
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 34, employment_income: 18000, person_id: 1}
+      toddler1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      pupil1: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 3}
+      father1: {age: 34, own_children_in_household: 1, person_id: 9}
+    tax_units:
+      unit1_0: {members: [worker1, toddler1, pupil1]}
+      unit1_1: {members: [father1]}
+    spm_units:
+      family1: {members: [worker1, toddler1, pupil1, father1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, toddler1, pupil1, father1], state_code: DC}
+  output:
+    # The mother works. Nobody outside care explains the father's count of 1, so he
+    # must qualify too. By law his own child gets nothing and the mother's other
+    # child keeps the subsidy. No entry shows which child is his, and one parent
+    # without activity stops the subsidy for the whole family.
+    dc_child_care_subsidies: [0]
+
+- name: An unmarried father of the only child in care
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 34, employment_income: 18000, person_id: 1}
+      toddler1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      father1: {age: 34, own_children_in_household: 1, person_id: 9}
+    tax_units:
+      unit1_0: {members: [worker1, toddler1]}
+      unit1_1: {members: [father1]}
+    spm_units:
+      family1: {members: [worker1, toddler1, father1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, toddler1, father1], state_code: DC}
+  output:
+    # He has no activity.
+    dc_child_care_subsidies: [0]
+
+- name: An aunt with a child of her own in care
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 34, employment_income: 18000, person_id: 1}
+      toddler1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      aunt1: {age: 29, own_children_in_household: 1, is_tax_unit_dependent: true, person_id: 9}
+      cousin1: {age: 5, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, person_id: 4}
+    tax_units:
+      unit1_0: {members: [worker1, toddler1, aunt1, cousin1]}
+    spm_units:
+      family1: {members: [worker1, toddler1, aunt1, cousin1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, toddler1, aunt1, cousin1], state_code: DC}
+  output:
+    # The mother claims the aunt, who has no activity. By law the toddler keeps
+    # $11,838, but one parent without activity decides for the whole family.
+    dc_child_care_subsidies: [0]
+
+- name: Counts below the number of children in care, side by side
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 34, employment_income: 18000, person_id: 1}
+      toddler1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      worker2: {age: 34, employment_income: 18000, person_id: 1}
+      toddler2: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      pupil2: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 3}
+      father2: {age: 34, own_children_in_household: 1, person_id: 9}
+      worker3: {age: 34, employment_income: 18000, person_id: 1}
+      toddler3: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      father3: {age: 34, own_children_in_household: 1, person_id: 9}
+      worker4: {age: 34, employment_income: 18000, person_id: 1}
+      toddler4: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      aunt4: {age: 29, own_children_in_household: 1, is_tax_unit_dependent: true, person_id: 9}
+      cousin4: {age: 5, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, person_id: 4}
+      worker5: {age: 34, employment_income: 18000, person_id: 1}
+      toddler5: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      aunt5: {age: 29, own_children_in_household: 1, person_id: 9}
+      cousin5: {age: 5, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 9, person_id: 4}
+      worker6: {age: 34, employment_income: 18000, person_id: 1}
+      toddler6: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      pupil6: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 3}
+      friend6: {age: 29, own_children_in_household: 1, person_id: 9}
+      own6: {age: 5, is_tax_unit_dependent: true, person_id: 4}
+      worker7: {age: 34, employment_income: 18000, person_id: 1}
+      toddler7: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      pupil7: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 3}
+      friend7: {age: 29, own_children_in_household: 1, person_id: 9}
+      own7: {age: 15, is_tax_unit_dependent: true, person_id: 4}
+      worker8: {age: 34, employment_income: 18000, person_id: 1}
+      toddler8: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      pupil8: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 3}
+      grandmother8: {age: 55, own_children_in_household: 1, person_id: 9}
+      worker9: {age: 34, employment_income: 18000, person_id: 1}
+      toddler9: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      brother9: {age: 30, own_children_in_household: 1, person_id: 9}
+      tenant9: {age: 28, employment_income: 14000, person_id: 5}
+      nephew9: {age: 4, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 5, person_id: 6}
+      worker10: {age: 34, employment_income: 18000, person_id: 1}
+      toddler10: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      pupil10: {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 3}
+      teenager10: {age: 17, is_tax_unit_dependent: true, parent_1_id: 1, person_id: 4}
+      father10: {age: 34, own_children_in_household: 2, person_id: 9}
+    tax_units:
+      unit1_0: {members: [worker1, toddler1]}
+      unit2_0: {members: [worker2, toddler2, pupil2]}
+      unit2_1: {members: [father2]}
+      unit3_0: {members: [worker3, toddler3]}
+      unit3_1: {members: [father3]}
+      unit4_0: {members: [worker4, toddler4, aunt4, cousin4]}
+      unit5_0: {members: [worker5, toddler5]}
+      unit5_1: {members: [aunt5, cousin5]}
+      unit6_0: {members: [worker6, toddler6, pupil6]}
+      unit6_1: {members: [friend6, own6]}
+      unit7_0: {members: [worker7, toddler7, pupil7]}
+      unit7_1: {members: [friend7, own7]}
+      unit8_0: {members: [worker8, toddler8, pupil8]}
+      unit8_1: {members: [grandmother8]}
+      unit9_0: {members: [worker9, toddler9]}
+      unit9_1: {members: [brother9]}
+      unit9_2: {members: [tenant9, nephew9]}
+      unit10_0: {members: [worker10, toddler10, pupil10, teenager10]}
+      unit10_1: {members: [father10]}
+    spm_units:
+      family1: {members: [worker1, toddler1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family2: {members: [worker2, toddler2, pupil2, father2], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family3: {members: [worker3, toddler3, father3], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family4: {members: [worker4, toddler4, aunt4, cousin4], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family5: {members: [worker5, toddler5, aunt5, cousin5], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family6: {members: [worker6, toddler6, pupil6, friend6, own6], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family7: {members: [worker7, toddler7, pupil7, friend7, own7], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family8: {members: [worker8, toddler8, pupil8, grandmother8], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family9_0: {members: [worker9, toddler9, brother9], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family9_1: {members: [tenant9, nephew9], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family10: {members: [worker10, toddler10, pupil10, teenager10, father10], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, toddler1], state_code: DC}
+      home2: {members: [worker2, toddler2, pupil2, father2], state_code: DC}
+      home3: {members: [worker3, toddler3, father3], state_code: DC}
+      home4: {members: [worker4, toddler4, aunt4, cousin4], state_code: DC}
+      home5: {members: [worker5, toddler5, aunt5, cousin5], state_code: DC}
+      home6: {members: [worker6, toddler6, pupil6, friend6, own6], state_code: DC}
+      home7: {members: [worker7, toddler7, pupil7, friend7, own7], state_code: DC}
+      home8: {members: [worker8, toddler8, pupil8, grandmother8], state_code: DC}
+      home9: {members: [worker9, toddler9, brother9, tenant9, nephew9], state_code: DC}
+      home10: {members: [worker10, toddler10, pupil10, teenager10, father10], state_code: DC}
+  output:
+    # 1: A working mother and her toddler.
+    # 2-4: The three families above, beside other households.
+    # 5: The aunt's child names her. One parent without activity decides for both.
+    # 6-7: The friend's own child of 5, or of 15, explains the count.
+    # 8: The working mother explains the grandmother's count.
+    # 9: The brother's child is in care in the tenant's family. That child explains
+    # the count, so the toddler and the tenant's family keep their subsidies.
+    # 10: The mother's child of 17, outside care, explains only one of the father's two
+    # children, so he is a parent of a child in care.
+    dc_child_care_subsidies: [11838, 0, 0, 0, 0, 16246.8, 16246.8, 16246.8, 11838, 7560, 0]
+
+- name: A second parent who lives elsewhere
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 34, employment_income: 130000, person_id: 1}
+      toddler1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, parent_2_id: 77, person_id: 2}
+      lodger1: {age: 19, person_id: 9}
+    tax_units:
+      unit1_0: {members: [worker1, toddler1]}
+      unit1_1: {members: [lodger1]}
+    spm_units:
+      family1: {members: [worker1, toddler1, lodger1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, toddler1, lodger1], state_code: DC}
+  output:
+    # Both parent IDs are entered, so the lodger of 19 isn't a parent. $130,000 is too much.
+    dc_child_care_subsidies: [0]
+
+- name: Entries of a second parent beside a teen filer, side by side
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker1: {age: 34, employment_income: 18000, person_id: 1}
+      toddler1: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, person_id: 2}
+      worker2: {age: 34, employment_income: 130000, person_id: 1}
+      toddler2: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, parent_2_id: 77, person_id: 2}
+      lodger2: {age: 19, person_id: 9}
+      worker3: {age: 34, employment_income: 130000, person_id: 1}
+      toddler3: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 77, parent_2_id: 1, person_id: 2}
+      lodger3: {age: 18, person_id: 9}
+      worker4: {age: 34, employment_income: 130000, person_id: 1}
+      toddler4: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, parent_2_id: 1, person_id: 2}
+      lodger4: {age: 19, person_id: 9}
+      worker5: {age: 34, employment_income: 130000, person_id: 1}
+      toddler5: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 77, person_id: 2}
+      teen5: {age: 19, person_id: 9}
+      worker6: {age: 34, employment_income: 130000, person_id: 1}
+      toddler6: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, parent_2_id: 77, person_id: 2}
+      teen6: {age: 19}
+      worker7: {age: 34, employment_income: 18000, person_id: 1}
+      toddler7: {age: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL, parent_1_id: 1, parent_2_id: 77, person_id: 2}
+      stepfather7: {age: 34, own_children_in_household: 1, person_id: 9}
+    tax_units:
+      unit1_0: {members: [worker1, toddler1]}
+      unit2_0: {members: [worker2, toddler2]}
+      unit2_1: {members: [lodger2]}
+      unit3_0: {members: [worker3, toddler3]}
+      unit3_1: {members: [lodger3]}
+      unit4_0: {members: [worker4, toddler4]}
+      unit4_1: {members: [lodger4]}
+      unit5_0: {members: [worker5, toddler5]}
+      unit5_1: {members: [teen5]}
+      unit6_0: {members: [worker6, toddler6]}
+      unit6_1: {members: [teen6]}
+      unit7_0: {members: [worker7, toddler7]}
+      unit7_1: {members: [stepfather7]}
+    spm_units:
+      family1: {members: [worker1, toddler1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family2: {members: [worker2, toddler2, lodger2], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family3: {members: [worker3, toddler3, lodger3], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family4: {members: [worker4, toddler4, lodger4], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family5: {members: [worker5, toddler5, teen5], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family6: {members: [worker6, toddler6, teen6], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family7: {members: [worker7, toddler7, stepfather7], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [worker1, toddler1], state_code: DC}
+      home2: {members: [worker2, toddler2, lodger2], state_code: DC}
+      home3: {members: [worker3, toddler3, lodger3], state_code: DC}
+      home4: {members: [worker4, toddler4, lodger4], state_code: DC}
+      home5: {members: [worker5, toddler5, teen5], state_code: DC}
+      home6: {members: [worker6, toddler6, teen6], state_code: DC}
+      home7: {members: [worker7, toddler7, stepfather7], state_code: DC}
+  output:
+    # 1: A working mother and her toddler.
+    # 2-3: Both parents are named, and one of them lives elsewhere.
+    # 4-5: The same ID twice, or one ID alone, leaves the other parent open.
+    # 6: The filer of 19 has no person_id, so the toddler's second ID may name that filer.
+    # 7: The toddler's second ID names a father elsewhere. The count of 1 shows a
+    # stepfather, who has no activity.
+    dc_child_care_subsidies: [11838, 0, 0, 11838, 11838, 11838, 0]

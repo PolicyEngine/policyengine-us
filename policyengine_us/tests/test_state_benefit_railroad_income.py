@@ -543,6 +543,10 @@ NO_RAILROAD_INCOME = {
     _STATES + "wy/dfs/power/income/sources/unearned.yaml": SSI_RECEIPT,
     "variables/gov/local/ca/cc/ga/eligibility/"
     "ca_cc_general_assistance_eligible_person.py": SIGNAL,
+    # Section 5.2 of the county's Standards of Aid: people with a condition that
+    # keeps them from working are work-exempt.
+    "variables/gov/local/ca/marin/general_relief/eligibility/"
+    "ca_marin_general_relief_work_exempt.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
     # 20 CFR 416.1161(a)(24) leaves out the impairment-related work expenses of an
@@ -554,6 +558,10 @@ NO_RAILROAD_INCOME = {
     # Schedule IQD, item (b): "Social Security Disability Income assistance or
     # Supplemental Security Income".
     _STATE_CODE + "ga/psc/iqd/ga_power_iqd_eligible.py": SIGNAL,
+    # POMS SI 02005.010 B.2 counts a rise at once in January and February for
+    # Title II benefits. The payment counts railroad benefits by month, through
+    # SSI's list of unearned income.
+    _STATE_CODE + "hi/dhs/oss/_hi_oss_budget_month.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "il/hfs/hbwd/eligibility/il_hbwd_disability_eligible.py": SIGNAL,
     # 89 Ill. Adm. Code 120.73(d) leaves "the annual Retirement Survivors
     # Disability Insurance (RSDI) Cost of Living Adjustment (COLA)" out of SLIB
