@@ -93,3 +93,42 @@
     meets_snap_non_parent_student_exception:
       2024-10: false
       2024-11: true
+
+- name: A student in a family whose CalWORKs grant is withheld under $10 meets the TANF exception
+  period: 2025
+  input:
+    people:
+      worker1: {age: 40, employment_income: 35_232}
+      student1: {age: 40, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 13}
+      worker2: {age: 40, employment_income: 35_400}
+      student2: {age: 40, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      child2: {age: 13}
+      worker3: {age: 40, employment_income: 35_232}
+      student3: {age: 40, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      child3: {age: 13}
+    tax_units:
+      withheld: {members: [worker1, student1, child1]}
+      over_the_limit: {members: [worker2, student2, child2]}
+      without_take_up: {members: [worker3, student3, child3]}
+    spm_units:
+      withheld: {members: [worker1, student1, child1], is_tanf_enrolled: true}
+      over_the_limit: {members: [worker2, student2, child2], is_tanf_enrolled: true}
+      without_take_up: {members: [worker3, student3, child3], is_tanf_enrolled: true, takes_up_tanf_if_eligible: false}
+    households:
+      withheld: {members: [worker1, student1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      over_the_limit: {members: [worker2, student2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      without_take_up: {members: [worker3, student3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,936 - $600) x 50% = $1,168. $1,175 - $1,168 = $7 a month is withheld,
+    # and the family is "considered to have received a payment for all other
+    # purposes" (MPP 44-315.5). At $2,950 a month the income is $1,175, so there
+    # is no grant to withhold. The last family does not take up CalWORKs.
+    ca_tanf: [0, 0, 0]
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, true, false, false, false, false, false, false, false]
+    # The student counts in the SNAP household only in the first family:
+    # $2,936 x 80% - $204 = $2,144.80, and 30% of it is $644 rounded up.
+    # $768 for three - $644 = $124. For two it leaves the minimum of $23.
+    snap:
+      2025-01: [124, 23, 23]

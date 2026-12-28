@@ -147,3 +147,78 @@
     wi_property_tax_credit_rent_constituting_property_taxes: [1500, 1200, 1500]
     wi_property_tax_credit_potential: [180, 144, 180]
     wi_property_tax_credit: [180, 144, 180]
+
+# Wis. Stat. 71.07(9)(a)4 and (b). The parent pays $7,200 of rent without
+# heat: $7,200 × 25% = $1,800 and $1,800 × 12% = $216. The student's own
+# $1,800 of rent stays out of the parent's credit.
+- name: A parent who enters only rent without heat gets the 25% share on all of their rent
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 52_000
+        rent: 7_200
+        is_tax_unit_dependent: false
+        wi_property_tax_credit_rent_without_heat: 7_200
+      student:
+        age: 20
+        rent: 1_800
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    tax_units:
+      return:
+        members: [parent, student]
+        filing_status: HEAD_OF_HOUSEHOLD
+        wi_school_property_tax_credit_marital_status: UNMARRIED
+    spm_units:
+      home:
+        members: [parent, student]
+        heat_expense_included_in_rent: false
+    households:
+      home:
+        members: [parent, student]
+        state_code: WI
+  output:
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_800
+    wi_property_tax_credit_potential: 216
+    wi_property_tax_credit: 216
+
+# Wis. Stat. 71.07(9)(a)4 and (b). The parent is the only member who isn't a
+# dependent. They pay $7,200 of rent with heat: $7,200 × 20% = $1,440 and
+# $1,440 × 12% = $172.80.
+- name: A parent aged 17 with a child gets the credit on their own rent
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 52_000
+        rent: 7_200
+        is_tax_unit_dependent: false
+        wi_property_tax_credit_rent_with_heat: 7_200
+        wi_property_tax_credit_rent_without_heat: 0
+      child:
+        age: 1
+        rent: 0
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+    tax_units:
+      return:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        wi_school_property_tax_credit_marital_status: UNMARRIED
+    spm_units:
+      home:
+        members: [parent, child]
+        heat_expense_included_in_rent: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: WI
+  output:
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_440
+    wi_property_tax_credit_potential: 172.80
+    wi_property_tax_credit: 172.80

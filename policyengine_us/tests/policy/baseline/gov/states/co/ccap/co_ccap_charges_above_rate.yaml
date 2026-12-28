@@ -433,3 +433,235 @@
     # The Colorado family owes the fee: $14,000 - ($15,016.20 - $5,337.80) -
     # $2,497.60. The Vermont family owes $35,620 - ($38,168 - $5,928).
     childcare_expenses: [1_824, 3_380]
+
+# 8 CCR 1403-1 3.128(T) applies to families in CCCAP. In Adams County
+# $44.24 x 260 = $11,502.40, leaving $14,000 - $11,502.40 = $2,497.60.
+- name: Case 14, without an entry the family pays the parent fee.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &preschool
+    people:
+      parent: &parent
+        age: 30
+        employment_income_before_lsr: 30_000
+      child: &child
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      unit: &unit
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_000
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 1_518
+    households:
+      home: &home
+        members: [parent, child]
+        state_code: CO
+  output:
+    # $11,502.40 - $1,518 = $9,984.40.
+    co_ccap_subsidy: 9_984.40
+    child_care_charges_providers_absorb: 2_497.60
+    childcare_expenses: 1_518
+    spm_unit_capped_work_childcare_expenses: 1_518
+
+- name: Case 15, a cent of total subsidy keeps the family in CCCAP.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        child_care_subsidies: 0.01
+  output:
+    # $14,000 - $2,497.60 - $0.01.
+    child_care_charges_providers_absorb: 2_497.60
+    childcare_expenses: 11_502.39
+
+- name: Case 16, a zero Colorado payment leaves the county rate due.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        co_child_care_subsidies: 0
+  output: &rate_due
+    child_care_charges_providers_absorb: 2_497.60
+    childcare_expenses: 11_502.40
+
+- name: Case 17, the fee is well above the county rate with a zero total.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        child_care_subsidies: 0
+        co_ccap_parent_fee: 24_000
+  output:
+    <<: *rate_due
+    # max($11,502.40 - $24,000, 0) = $0.
+    co_child_care_subsidies: 0
+
+- name: Case 18, the fee is one cent above the county rate with a zero total.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        child_care_subsidies: 0
+        co_ccap_parent_fee: 11_502.41
+  output:
+    <<: *rate_due
+    # max($11,502.40 - $11,502.41, 0) = $0.
+    co_child_care_subsidies: 0
+
+- name: Case 19, the fee is exactly the county rate with a zero total.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        child_care_subsidies: 0
+        co_ccap_parent_fee: 11_502.40
+  output:
+    <<: *rate_due
+    # max($11,502.40 - $11,502.40, 0) = $0.
+    co_child_care_subsidies: 0
+
+- name: Case 20, the fee is one cent below the county rate with a zero total.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        child_care_subsidies: 0
+        co_ccap_parent_fee: 11_502.39
+  output:
+    # $11,502.40 - $11,502.39 = $0.01 would be payable, so the
+    # zero total means no agreement and the full $14,000 is due.
+    co_child_care_subsidies: 0.01
+    child_care_charges_providers_absorb: 0
+    childcare_expenses: 14_000
+
+- name: Case 21, no write-off for after-school care outside CCCAP.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        age: 8
+        after_school_expenses: 6_000
+    spm_units:
+      unit:
+        members: [parent, child]
+        co_ccap_eligible: true
+        co_ccap_parent_fee: 1_200
+        child_care_subsidies: 0
+  output:
+    # $20.53 x 260 - $1,200 = $4,137.80 would be payable. The family
+    # pays even the $6,000 - $5,337.80 = $662.20 above the rate.
+    co_child_care_subsidies: 4_137.80
+    child_care_charges_providers_absorb: 0
+
+- name: Case 22, the October 2025 rate increase changes the write-off.
+  period: 2025
+  absolute_error_margin: 0.005
+  input: *preschool
+  output:
+    # $14,000 - ($42.77 x 260 x 9/12 + $44.24 x 260 x 3/12)
+    # = $14,000 - $11,215.75. Only the fee remains after the subsidy.
+    child_care_charges_providers_absorb: 2_784.25
+    childcare_expenses: 1_518
+
+- name: Case 23, a zero total leaves the full bill across the 2025 rate change.
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &outside
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        child_care_subsidies: 0
+  output: &full_bill
+    # $11,215.75 exceeds the $1,518 fee, so neither the subsidy nor
+    # the write-off comes off the $14,000 bill.
+    child_care_charges_providers_absorb: 0
+    childcare_expenses: 14_000
+
+- name: Case 24, only the family receiving aid gets the write-off.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: *parent
+      child: *child
+      other_parent: *parent
+      other_child: *child
+    spm_units:
+      first:
+        <<: *unit
+        child_care_subsidies: 0
+      second:
+        <<: *unit
+        members: [other_parent, other_child]
+        child_care_subsidies: 9_984.40
+    households:
+      first: *home
+      second:
+        members: [other_parent, other_child]
+        state_code: CO
+  output:
+    # The second family owes $14,000 - $9,984.40 - $2,497.60.
+    child_care_charges_providers_absorb: [0, 2_497.60]
+    childcare_expenses: [14_000, 1_518]
+
+- name: Case 25, a zero total leaves the full bill in the first modeled year.
+  period: 2015
+  absolute_error_margin: 0.005
+  input: *outside
+  # The earliest rate carries back. $42.77 x 260 = $11,120.20 exceeds
+  # the $1,518 fee, so the family outside CCCAP owes the full $14,000.
+  output: *full_bill
+
+- name: Case 26, a total one cent below zero does not signal nonparticipation.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        child_care_subsidies: -0.01
+  output:
+    # Only exactly zero removes the $14,000 - $11,502.40 write-off.
+    child_care_charges_providers_absorb: 2_497.60
+
+- name: Case 27, a known limit for a family in CCCAP whose fee uses up the payment.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *preschool
+    spm_units:
+      unit:
+        <<: *unit
+        child_care_subsidies: 0
+  output:
+    # Suppose this family's real parent fee used up the payment, so that it owes
+    # the county rate of $11,502.40. A family outside CCCAP makes the same entries and owes
+    # $14,000, and the model takes that one: $2,497.60 too much here. Entering
+    # 0 for co_child_care_subsidies gives $11,502.40 (Case 16).
+    child_care_charges_providers_absorb: 0
+    childcare_expenses: 14_000
