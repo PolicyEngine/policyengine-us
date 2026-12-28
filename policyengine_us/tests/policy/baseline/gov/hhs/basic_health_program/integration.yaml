@@ -1446,3 +1446,72 @@
   output:
     aca_magi: [43_280, 43_280.01]
     is_basic_health_program_eligible: [true, true, false, false]
+
+- name: New York covers the worker and student under the April 2024 expansion
+  # 53,213 + 2,000 - 672 = 54,541, between 2 and 2.5 times $25,820.
+  # The pregnant spouse remains on Medicaid.
+  period: 2024
+  input:
+    people:
+      worker: {age: 43, is_tax_unit_head: true, employment_income: 53213, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      return: {members: [worker, spouse, student], tax_unit_id: 1}
+    marital_units:
+      worker_unit: {members: [worker, spouse]}
+      student_unit: {members: [student]}
+    spm_units:
+      group: {members: [worker, spouse, student]}
+    families:
+      group: {members: [worker, spouse, student]}
+    households:
+      group: {members: [worker, spouse, student], state_code: NY}
+  output:
+    is_basic_health_program_eligible: [true, false, true]
+    is_medicaid_eligible: [false, true, false]
+    aca_ptc: [0]
+
+- name: New York uses the standard ceiling in 2023
+  # 53,213 + 2,000 - 672 = 54,541 > 2 x 24,860 = 49,720.
+  period: 2023
+  input:
+    people:
+      worker: {age: 43, is_tax_unit_head: true, employment_income: 53213, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      return: {members: [worker, spouse, student], tax_unit_id: 1}
+    marital_units:
+      worker_unit: {members: [worker, spouse]}
+      student_unit: {members: [student]}
+    spm_units:
+      group: {members: [worker, spouse, student]}
+    families:
+      group: {members: [worker, spouse, student]}
+    households:
+      group: {members: [worker, spouse, student], state_code: NY}
+  output:
+    is_basic_health_program_eligible: [false, false, false]
+
+- name: New York excludes income one dollar above the expanded 2024 ceiling
+  # 63,223 + 2,000 - 672 = 64,551 > 2.5 x 25,820 = 64,550.
+  period: 2024
+  input:
+    people:
+      worker: {age: 43, is_tax_unit_head: true, employment_income: 63223, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      return: {members: [worker, spouse, student], tax_unit_id: 1}
+    marital_units:
+      worker_unit: {members: [worker, spouse]}
+      student_unit: {members: [student]}
+    spm_units:
+      group: {members: [worker, spouse, student]}
+    families:
+      group: {members: [worker, spouse, student]}
+    households:
+      group: {members: [worker, spouse, student], state_code: NY}
+  output:
+    is_basic_health_program_eligible: [false, false, false]
