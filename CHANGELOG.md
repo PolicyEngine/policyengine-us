@@ -1,3 +1,11 @@
+## [2.286.39] - 2026-12-28
+
+### Fixed
+
+- Use the same Massachusetts child care family members for income, work requirements, income limits and parent fees.
+- Use Maine's child-only TANF standard of need and maximum grant when the assistance unit consists only of qualifying children.
+
+
 ## [2.286.38] - 2026-12-28
 
 ### Fixed
