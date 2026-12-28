@@ -1476,3 +1476,90 @@
     ny_pension_income_before_exclusion_age: 11_000
   output:
     ny_pension_exclusion: 5_000
+
+- name: A zero share alone excludes the inherited IRA from qualifying income
+  period: 2025
+  input:
+    state_code: NY
+    age: 68
+    taxable_ira_distributions: 40_000
+    ny_inherited_pension_income: 20_000
+    ny_pension_exclusion_beneficiary_share: 0
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Only the nonqualifying own IRA goes in the adjustment with a zero share
+  period: 2025
+  input:
+    state_code: NY
+    age: 68
+    taxable_ira_distributions: 40_000
+    ny_inherited_pension_income: 20_000
+    ny_pension_exclusion_beneficiary_share: 0
+    ny_pension_exclusion_nonqualifying_income: 20_000
+  output:
+    ny_pension_exclusion: 0
+
+# Of $15,000 inherited, $5,000 is a self-funded annuity. The remaining
+# $10,000 exceeds the $5,000 share. Add $5,000 of own qualifying pension.
+- name: A quarter share caps qualifying inherited income
+  period: 2025
+  input:
+    state_code: NY
+    age: 62
+    taxable_pension_income: 20_000
+    ny_inherited_pension_income: 15_000
+    ny_pension_exclusion_beneficiary_share: 0.25
+  output:
+    ny_pension_exclusion: 10_000
+
+- name: A 401(k) paid in one lump sum does not qualify
+  period: 2025
+  input:
+    state_code: NY
+    age: 62
+    taxable_401k_distributions: 30_000
+    ny_pension_exclusion_nonqualifying_income: 30_000
+  output:
+    ny_pension_exclusion: 0
+
+- name: Nonqualifying income carries forward with pension uprating
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 67
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_exclusion_nonqualifying_income: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 8_163.11
+
+- name: A zero ends the nonqualifying payments
+  period: 2025
+  input:
+    state_code: NY
+    age: 67
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_exclusion_nonqualifying_income: {2024: 10_000, 2025: 0}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: An ordinary pension without adjustments receives the cap
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_pension_income: 36_000
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Website zeros leave the ordinary pension cap unchanged
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_pension_income: 36_000
+    ny_pension_income_before_exclusion_age: 0
+    ny_pension_exclusion_nonqualifying_income: 0
+  output:
+    ny_pension_exclusion: 20_000
