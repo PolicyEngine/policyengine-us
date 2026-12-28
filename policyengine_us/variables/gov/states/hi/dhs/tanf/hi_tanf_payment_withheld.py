@@ -18,4 +18,6 @@ class hi_tanf_payment_withheld(Variable):
         income = spm_unit("hi_tanf_countable_income", period)
         standard = spm_unit("hi_tanf_payment_standard", period)
         takes_up = spm_unit("takes_up_tanf_if_eligible", period.this_year)
-        return takes_up & (income < standard) & (spm_unit("hi_tanf", period) == 0)
+        payment = standard - income
+        minimum = parameters(period).gov.states.hi.dhs.tanf.minimum_payment
+        return takes_up & (payment > 0) & (payment < minimum)
