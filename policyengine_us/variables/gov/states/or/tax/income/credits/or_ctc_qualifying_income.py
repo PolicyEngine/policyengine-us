@@ -21,7 +21,7 @@ class or_ctc_qualifying_income(Variable):
         # Oregon Laws 2025, chapter 321, section 16 (PDF page 7) and section
         # 17(2) (PDF page 8).
         "https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2025orlaw0321.pdf#page=7",
-        # ORS 315.273, 2025 edition.
+        # ORS 315.273 and 315.004(2)(b), 2025 edition.
         "https://www.oregonlegislature.gov/bills_laws/ors/ors315.html",
         # 2025 Form OR-40 instructions, Oregon Kids Credit worksheet lines 1
         # to 4 (PDF page 23) and Part B, lines 11 to 13 (PDF page 24).
@@ -37,6 +37,12 @@ class or_ctc_qualifying_income(Variable):
         # Oregon subtractions and additions" (worksheet line 1, Form OR-40
         # line 15).
         or_agi = tax_unit("or_agi", period)
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # ORS 315.004(2)(b): this chapter's credits use the Internal Revenue
+            # Code as amended on or before December 31, 2023, so a federal
+            # repeal of the loss deduction does not reach this credit. Take off
+            # the losses adjusted gross income no longer deducts.
+            or_agi = or_agi - tax_unit("loss_ald", period)
         # The federal Schedule 1-A part of worksheet line 2: Schedule OR-ASC
         # codes 390, 391 and 392, where Oregon subtracts them this tax year.
         schedule_1a = (

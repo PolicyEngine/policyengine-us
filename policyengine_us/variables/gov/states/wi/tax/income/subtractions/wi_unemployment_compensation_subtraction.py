@@ -38,7 +38,7 @@ class wi_unemployment_compensation_subtraction(Variable):
             filing_status == statuses.HEAD_OF_HOUSEHOLD
         )
         # IRC 85(b)(3) as of December 31, 1985; Schedule SB worksheet box B.
-        lived_with_spouse = tax_unit("wi_unemployment_lived_with_spouse", period)
+        lived_with_spouse = tax_unit("wi_unemployment_spouse_residence", period)
         base_income = where(
             nonjoint & lived_with_spouse,
             p.base_if_married_lived_together,
