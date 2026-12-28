@@ -9,11 +9,15 @@ class snap_counted_housing_cost(Variable):
     documentation = (
         "Housing costs that count toward the SNAP shelter deduction, before "
         "the utility allowance. A bill that an ineligible member pays counts "
-        "at that member's counted share, and a bill that an eligible member "
+        "at that member's counted share, a bill that an ineligible student pays "
+        "doesn't count, and a bill that an eligible member "
         "pays counts in full. In Texas a prorated member pays every bill if "
         "no other household member has income. If the household also has a "
         "mortgage, child care or another bill and nobody has said who pays that "
-        "one, rent and property tax are split evenly like it."
+        "one, rent and property tax are split evenly like it. They also are if "
+        "snap_calculated_tanf_splits_bills_evenly is true. Rent and property tax "
+        "count for the person they are entered for, so enter them for the ineligible "
+        "member if that member pays them or is billed for them."
     )
     unit = USD
     reference = (
@@ -32,7 +36,10 @@ class snap_counted_housing_cost(Variable):
         # entered for a person, so they count at that payer's share.
         paid = add(person, period, ["rent", "real_estate_taxes"])
         paid_by_members = spm_unit.sum(paid)
-        counted = spm_unit.sum(paid * person("snap_payer_counted_share", period))
+        # What an ineligible student pays isn't the household's expense.
+        student = person("is_snap_ineligible_student", period)
+        share = person("snap_payer_counted_share", period) * ~student
+        counted = spm_unit.sum(paid * share)
         payer_share = counted / where(paid_by_members > 0, paid_by_members, 1)
         # The other costs, and a total that is entered directly, name no payer.
         total = add(spm_unit, period, ["housing_cost"])
@@ -47,6 +54,8 @@ class snap_counted_housing_cost(Variable):
             spm_unit("snap_dependent_care_deduction", period) > 0
         )
         payer_is_known = spm_unit("snap_shared_bill_payer_is_known", period)
-        split_evenly = has_shared_bill & ~payer_is_known
+        split_evenly = spm_unit("snap_calculated_tanf_splits_bills_evenly", period) | (
+            has_shared_bill & ~payer_is_known
+        )
         payer_share = where(split_evenly, no_payer_share, payer_share)
         return no_payer_share * total + (payer_share - no_payer_share) * has_payer

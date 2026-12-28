@@ -1,0 +1,248 @@
+- name: Bills are split evenly when a mother with TPS pays the rent beside calculated TANF.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 10_800
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_calculated_tanf_splits_bills_evenly: true
+
+- name: Bills are split evenly when she pays the property tax.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        real_estate_taxes: 2_400
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_calculated_tanf_splits_bills_evenly: true
+
+- name: Bills are split evenly when she is entered as the payer of the mortgage.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        share_of_spm_unit_bills_paid: 1
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 9_600
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_calculated_tanf_splits_bills_evenly: true
+
+- name: Nothing changes when nobody is entered as a payer.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 9_600
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_calculated_tanf_splits_bills_evenly: false
+
+- name: Nothing changes when a citizen pays the rent.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+        rent: 10_800
+      person3:
+        age: 4
+      person4:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: OH
+  output:
+    snap_calculated_tanf_splits_bills_evenly: false
+
+- name: Nothing changes beside TANF that is entered.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 10_800
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 6_144
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_calculated_tanf_splits_bills_evenly: false
+
+- name: Nothing changes without TANF.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 10_800
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_calculated_tanf_splits_bills_evenly: false
+
+- name: Nothing changes in Illinois, where the calculated TANF has no part for the mother with TPS.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 10_800
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IL
+  output:
+    snap_calculated_tanf_splits_bills_evenly: false
+
+- name: Nothing changes in California, where the calculated TANF has no part for the mother with TPS.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 10_800
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    snap_calculated_tanf_splits_bills_evenly: false
+
+- name: Nothing changes in Tennessee, where the calculated TANF is only a little larger with the mother.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 10_800
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TN
+  output:
+    snap_calculated_tanf_splits_bills_evenly: false
+
+- name: Nothing changes when a refugee, who can get TANF, pays the rent.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: REFUGEE
+        rent: 10_800
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_calculated_tanf_splits_bills_evenly:
+      2026-11: false

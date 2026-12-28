@@ -32,6 +32,10 @@ ALL_LISTS = (
     "count_all_battered_and_trafficking_income_states",
     # This list says who pays the bills. A state on it can be on another list.
     "sole_income_member_pays_states",
+    # These lists are about bills beside TANF that the model calculates. A state on
+    # one of them can be on another list.
+    "calculated_tanf_bills_by_payer_states",
+    "calculated_tanf_full_bills_states",
 )
 # (list, state, date of the first block without the state)
 KNOWN_DEPARTURES = {

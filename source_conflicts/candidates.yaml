@@ -2402,6 +2402,38 @@ candidates:
   state: unreviewed
   note: 'The rule requires statutory timing rather than the model''s 2025-11-01 proxy; verify commencement and authorized
     transitions before changing it. Code not yet on main: is_snap_sua_hr1_in_effect, snap_utility_allowance_type.'
+- id: us-ca:snap-ineligible-member-expenses
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: When an eligible member of a California household pays the rent and an ineligible noncitizen has income or pays part of the rent, does SNAP count what the eligible member pays in full, or prorate the whole rent?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(2)(iii)
+    url: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+  - kind: regulation
+    citation: "California MPP 63-502.373(b) and 63-502.375 (manual letter FS-06-04, effective November 1, 2006) #page 53 and 57"
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/fsman05.pdf#page=53
+  - kind: regulation
+    citation: "California MPP 63-503.442(c)(2) and (3) (manual letter FS-06-04, effective November 1, 2006) #page 52"
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/fsman06.pdf#page=52
+  - kind: guidance
+    citation: "California All-County Letter 99-64, proration examples 3 and 4 #page 34 and 35"
+    url: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl99/99-64.PDF#page=34
+  readings:
+    federal-regulation: 'Only the costs "either paid by or billed to the ineligible members" are divided among all members, so what an eligible member pays counts in full.'
+    state-proration: 'MPP 63-502.373(b): if ineligible noncitizens "pay part or all of the deductible expenses, the expenses (excluding the utility allowance) will be prorated among all members". MPP 63-502.375(a)(2): "If one ineligible noncitizen contributes or has income, count all ineligible noncitizens."'
+    state-net-amount: 'MPP 63-503.442(c)(3): if the ineligible member shares the costs, "deduct the excluded member''s contribution from the applicable expense and the net amount is the Food Stamp household''s allowable deduction."'
+  example: A citizen parent and an undocumented parent, both with wages, live with their citizen child. Each pays $450 of a $900 rent. The federal rule counts $750, MPP 63-502.375 counts $600 and MPP 63-503.442(c)(3) counts $450. PolicyEngine counts $750.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_counted_housing_cost.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. PolicyEngine follows the federal regulation in California, as in the other states that prorate. California's own sections differ from each other. All the texts count the rent in full when the ineligible noncitizen has no income and pays nothing. A capture of the texts is source_conflicts/sources/us-ca/mpp-63-502-373-375-and-63-503-442-2006.txt.
 - id: us-ca:ssp-blind-couple-food-allowance
   program: ssi-ssp
   years:
@@ -26563,6 +26595,31 @@ candidates:
   state: unreviewed
   note: 'PE-US follows the rounded standards as a disputable gap-fill; verify statutory rounding requirements and
     applicability of the undated precedent. Code not yet on main: medicaid_ltss_mmmna.'
+- id: us-wa:snap-ineligible-member-expenses
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Does SNAP in Washington prorate rent that is billed to an ineligible noncitizen without income, as the federal rule says, or count it in full, as the state's rule implies?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(2)(iii)
+    url: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+  - kind: regulation
+    citation: WAC 388-450-0140(3)(c) (last amended effective January 1, 2024)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0140
+  readings:
+    federal-regulation: 'The costs "either paid by or billed to the ineligible members" are divided among all members, whether or not the ineligible member has income.'
+    state-rule: '"We divide the ineligible member''s allowable expenses evenly among all members of the AU when the ineligible member has income". So the costs of an ineligible member without income are not divided.'
+  example: A $900 rent is billed to an undocumented parent without income, who lives with a citizen parent and their citizen child. The federal rule counts $600 and Washington's rule counts $900. PolicyEngine counts $600 if the rent is entered for the undocumented parent.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_counted_housing_cost.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. PolicyEngine follows the federal regulation in Washington, as in the other states that prorate. Both texts count rent in full if an eligible member pays it, and they divide rent that an ineligible member with income pays. If the model calculates the household's TANF and an ineligible noncitizen pays a cost, it splits the costs evenly among all members, because that TANF is too large. A capture of the state's text is source_conflicts/sources/us-wa/wac-388-450-0140-2024.txt.
 - id: us-wa:ui-new-employer-minimum-rate
   program: unemployment-insurance
   years:

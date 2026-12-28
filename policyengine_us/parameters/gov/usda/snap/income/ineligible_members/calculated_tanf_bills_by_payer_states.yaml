@@ -1,0 +1,40 @@
+description: These states count a household's bills by payer under the Supplemental Nutrition Assistance Program, also if the model calculates the household's cash assistance.
+values:
+  # A noncitizen has to be a qualified one to get federal assistance (8 U.S.C.
+  # 1611(a)). In most states the model still counts the others in the family when it
+  # calculates the amount, and an even split of the bills offsets a part of that.
+  # In these states the even split would miss its aim or do about as much harm as good.
+  # The amount leaves these members out, counts only one parent (Alaska), doesn't
+  # depend on the family's size (Wisconsin) or is only a little larger with one more
+  # member (Tennessee and Wyoming). California's amount is the eligible members' part
+  # of the amount for the whole family.
+  # A state belongs on this list as soon as its amount leaves these members out.
+  2018-01-01:
+    - AK
+    - AR
+    - CA
+    - GA
+    - IA
+    - IL
+    - MI
+    - MO
+    - MS
+    - MT
+    - NC
+    - NJ
+    - RI
+    - TN
+    - TX
+    - WI
+    - WY
+metadata:
+  label: SNAP states that count bills by payer beside calculated cash assistance
+  period: year
+  unit: list
+  reference:
+    - title: 7 CFR 273.11(c)(2)(iii)
+      href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+    - title: 8 U.S.C. 1611(a)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/html/USCODE-2024-title8-chap14-subchapI-sec1611.htm
+    - title: California Manual of Policies and Procedures, EAS 82-832.1(b), Excluded Persons
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20

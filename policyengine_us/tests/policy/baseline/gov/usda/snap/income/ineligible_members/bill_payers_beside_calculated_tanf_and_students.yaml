@@ -1,0 +1,325 @@
+- name: Texas counts none of the rent that an ineligible student without income pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 7
+      person3:
+        age: 9
+      person4:
+        age: 20
+        is_snap_ineligible_student: true
+        rent: 12_000
+      person5:
+        age: 21
+        is_snap_ineligible_student: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 0
+    # $2,000 x 2/3 = $1,333.33; less $266.67 and $209 = $857.67, rounded to $858;
+    # $546 - $258 = $288.
+    snap: 288
+
+- name: Texas counts two thirds of the rent that the undocumented worker of the same household pays.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+        rent: 12_000
+      person2:
+        age: 7
+      person3:
+        age: 9
+      person4:
+        age: 20
+        is_snap_ineligible_student: true
+      person5:
+        age: 21
+        is_snap_ineligible_student: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 666.67
+    # $857.67 - ($666.67 - $428.83) = $619.83, rounded to $620; $546 - $186 = $360.
+    snap: 360
+
+- name: Texas counts none of a mortgage when the student without income is entered as the payer.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 7
+      person3:
+        age: 9
+      person4:
+        age: 20
+        is_snap_ineligible_student: true
+        share_of_spm_unit_bills_paid: 1
+      person5:
+        age: 21
+        is_snap_ineligible_student: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5]
+        tanf: 0
+        mortgage_payments: 12_000
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 0
+    snap: 288
+
+- name: Kansas counts all of the rent when the model calculates the TANF with a mother who has Temporary Protected Status.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 2_880
+      person2:
+        age: 1
+      person3:
+        age: 6
+    # The TANF isn't entered, so the model calculates it.
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_counted_housing_cost: 240
+    # The model's $386 is the amount for three. $386 - $209 = $177. $240 - $88.50 = $151.50.
+    # $177 - $151.50 = $25.50; $546 - $8 = $538. Two thirds of the rent give $514. By law it's
+    # $546, with $309 for the two children (KEESM 4113) and two thirds of the rent.
+    snap: 538
+
+- name: Kansas counts all of the same amount as a mortgage when nobody has said who pays it.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+      person2:
+        age: 1
+      person3:
+        age: 6
+    # The TANF isn't entered, so the model calculates it.
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mortgage_payments: 2_880
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_counted_housing_cost: 240
+    snap: 538
+
+- name: Maine counts all of the rent when the model calculates the TANF with a mother who has Temporary Protected Status.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 41
+        immigration_status: TPS
+        rent: 8_280
+      person2:
+        age: 5
+    # The TANF isn't entered, so the model calculates it.
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ME
+  output:
+    snap_counted_housing_cost:
+      2026-05: 690
+    # The model's TANF is the amount for two, $690.75 a month on average in 2026.
+    # $690.75 - $209 = $481.75. $690 - $240.88 = $449.12. $481.75 - $449.12 = $32.63,
+    # rounded to $33; $298 - $10 = $288. Half of the rent gives $184. By law it's $298, with
+    # $260 for the child alone and half of the rent.
+    snap:
+      2026-05: 288
+
+- name: Ohio splits the rent evenly when the model calculates the TANF with a mother who has Temporary Protected Status.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 10_800
+      person2:
+        age: 4
+      person3:
+        age: 8
+    # The TANF isn't entered, so the model calculates it.
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    # $900 x 8/9.
+    snap_counted_housing_cost: 800
+    # The model's TANF is the amount for three, $640 a month on average. $640 - $209 = $431.
+    # $800 is $584.50 over half of that, so net income is zero. Two thirds of the rent give
+    # less. By law it's $546, with $521 for a family of two and two thirds of the rent.
+    snap: 546
+
+- name: Ohio splits the same rent evenly when a zero share is entered for everybody.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 10_800
+        share_of_spm_unit_bills_paid: 0
+      person2:
+        age: 4
+        share_of_spm_unit_bills_paid: 0
+      person3:
+        age: 8
+        share_of_spm_unit_bills_paid: 0
+    # The TANF isn't entered, so the model calculates it.
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_counted_housing_cost: 800
+    snap: 546
+
+- name: Ohio counts two thirds of the same rent beside entered TANF.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        rent: 10_800
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 6_252
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_counted_housing_cost: 600
+    snap: 546
+
+- name: Tennessee counts three quarters of the rent of a parent with DACA beside TANF that the model calculates.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 29
+        immigration_status: DACA
+        rent: 15_180
+      person2:
+        age: 33
+        employment_income: 14_280
+        employment_income_before_lsr: 14_280
+        immigration_status: CITIZEN
+      person3:
+        age: 5
+      person4:
+        age: 9
+    # The TANF isn't entered, so the model calculates it.
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TN
+  output:
+    # $1,265 x 3/4.
+    snap_counted_housing_cost: 948.75
+    # The model's $438 is the amount for four. $1,190 - $238 + $438 - $209 = $1,181.
+    # $948.75 - $591 = $357.75. $1,181 - $357.75 = $823.25; $785 - $247 = $538. By law it's
+    # $561, with $387 for the other three.
+    snap: 538
+
+- name: Illinois counts half of the rent of a mother with Temporary Protected Status, because the model's TANF leaves her out.
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 29
+        immigration_status: TPS
+        rent: 1_920
+      person2:
+        age: 12
+    # The TANF isn't entered, so the model calculates it.
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+  output:
+    snap_counted_housing_cost: 80
+    # The model's $344 is the amount for the child. $344 - $209 = $135. $80 - $67.50 = $12.50.
+    # $135 - $12.50 = $122.50; $298 - $37 = $261.
+    snap: 261

@@ -682,3 +682,128 @@
   output:
     # SNAP doesn't count the wages of a child in school, but they can pay a bill.
     snap_expense_counted_share: 0.75
+
+- name: Case 27, none of the bill counts in Texas when a student without income pays it.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 7
+      person3:
+        age: 20
+        is_snap_ineligible_student: true
+        share_of_spm_unit_bills_paid: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    snap_expense_counted_share: 0
+
+- name: Case 28, the rest counts at the prorated member's share when the student of case 27 pays half.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 7
+      person3:
+        age: 20
+        is_snap_ineligible_student: true
+        share_of_spm_unit_bills_paid: 0.5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # 1/2 x 1/2.
+    snap_expense_counted_share: 0.25
+
+- name: Case 29, all of a bill counts in Kansas when the model's TANF counts the parent with TPS who pays it.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        share_of_spm_unit_bills_paid: 1
+      person2:
+        age: 1
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_expense_counted_share: 1
+
+- name: Case 30, the bill of case 29 counts at two thirds beside TANF that is entered.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        share_of_spm_unit_bills_paid: 1
+      person2:
+        age: 1
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 3_708
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_expense_counted_share: 0.6667
+
+- name: Case 31, a bill is split evenly in Ohio when the model's TANF counts the parent with TPS who pays it.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: TPS
+        share_of_spm_unit_bills_paid: 1
+      person2:
+        age: 4
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    snap_expense_counted_share: 0.8889
