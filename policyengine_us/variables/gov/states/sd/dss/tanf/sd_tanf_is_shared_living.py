@@ -16,7 +16,7 @@ class sd_tanf_is_shared_living(Variable):
         year = period.this_year
         household = spm_unit.household
         person = spm_unit.members
-        adult = person("monthly_age", period) >= 18
+        adult = person("age_in_month", period) >= 18
         member = person("sd_tanf_is_assistance_unit_member", period)
         outside_adult = household.sum(adult) > spm_unit.sum(adult & member)
         has_ssi_recipient = household.any(receives_ssi(person, period))

@@ -18,7 +18,7 @@ class sd_tanf_dependent_child(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         attendance = person("sd_tanf_secondary_attendance", year)
         full_time_secondary = (attendance == SdTanfSecondaryAttendance.FULL_TIME) | (
             (attendance == SdTanfSecondaryAttendance.UNKNOWN)
