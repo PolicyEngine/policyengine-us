@@ -8,6 +8,7 @@ class mi_homestead_property_tax_credit_eligible(Variable):
     definition_period = YEAR
     reference = (
         "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-508",
+        "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-520",
         "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2022/MI-1040CR.pdf#page=1",
         "https://www.legislature.mi.gov/Publications/TaxpayerGuide.pdf#page=16",
     )
@@ -15,9 +16,10 @@ class mi_homestead_property_tax_credit_eligible(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.mi.tax.income.credits.homestead_property_tax
-        property_value_eligible = (
-            add(tax_unit, period, ["assessed_property_value"]) <= p.property_value_limit
-        )
+        taxable = tax_unit.members("mi_homestead_taxable_value", period)
+        assessed = tax_unit.members("assessed_property_value", period)
+        property_value = tax_unit.sum(where(taxable == -1, assessed, taxable))
+        property_value_eligible = property_value <= p.property_value_limit
         household_resources_eligible = (
             tax_unit("mi_household_resources", period) <= p.household_resources_limit
         )

@@ -19,7 +19,6 @@ class ss_retirement_age_adjustment_factor(Variable):
 
     def formula(person, period, parameters):
         claiming_age = person("ss_claiming_age", period)
-        age = person("age", period)
         fra_months = person("ss_full_retirement_age_months", period)
 
         # Convert claiming age to months
@@ -46,7 +45,7 @@ class ss_retirement_age_adjustment_factor(Variable):
         years_delayed = min_(years_delayed, p.max_delayed_years)
 
         # Get birth year for credit rate lookup
-        birth_year = period.start.year - age
+        birth_year = person("birth_year", period)
 
         # Credit rate by birth year from scale parameter
         credit_rate = p.delayed_retirement.credit_rates.calc(birth_year)

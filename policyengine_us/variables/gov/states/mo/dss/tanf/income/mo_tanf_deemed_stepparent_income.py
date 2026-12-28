@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
+    established_parent_indices,
+    parents_of,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
+    has_parent_ids,
     household_member_indices,
 )
 
@@ -11,127 +15,112 @@ class mo_tanf_deemed_stepparent_income(Variable):
     label = "Missouri TANF deemed stepparent income"
     unit = USD
     definition_period = MONTH
+    documentation = (
+        "Income of a parent's spouse who is not a parent of the unit's children. "
+        "Needs a known parent ID for every dependent child in the unit, because "
+        "without one the model cannot tell a stepparent from a parent."
+    )
     reference = (
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-005-45/",
         "https://dssmanuals.mo.gov/wp-content/uploads/2019/04/TA-AppendixB.pdf#page=1",
     )
     defined_for = StateCode.MO
 
-    # Missouri's modeled unearned income sources begin in July 2010.
-    def formula_2010_07_01(spm_unit, period, parameters):
+    def formula(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
         p = parameters(period).gov.states.mo.dss.tanf
-        member = person("mo_tanf_is_assistance_unit_member", period)
-        parent_flag = "mo_tanf_is_parent_of_dependent_child"
-        parent = person(parent_flag, year)
-        child = person("mo_tanf_dependent_child", period)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
-        tax_dependent = person("is_tax_unit_dependent", year)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        receives_sp_or_sab = person("mo_ssp", period) > 0
-        receives_excluded_benefit = receives_ssi | receives_sp_or_sab
-        disregard = person("mo_tanf_new_spouse_income_and_assets_disregarded", period)
-
-        # A married parent can have a separate case for their own child.
-        # Send deeming to the spouse's case, even when the spouse is payee-only.
-        marital_unit = person.marital_unit
         rows = np.arange(person.count)
-        first = marital_unit.value_nth_person(0, rows, default=-1)
-        second = marital_unit.value_nth_person(1, rows, default=-1)
-        spouse = where(first == rows, second, first)
         spm_id = spm_unit.members_entity_id
-        receiving_case = spm_id[spouse]
-        same_case = spm_id == receiving_case
-        household_id = person.household.reference_entity.members_entity_id
         tax_unit_id = person.tax_unit.reference_entity.members_entity_id
-        # Named parents across tax units can be missing from the annual
-        # parent flag. Honor an explicit flag because the shared links can
-        # also name stepparents.
-        parent_holder = person.get_holder(parent_flag)
-        reported_parent = year in parent_holder.get_input_periods(
-            person.simulation.branch_name
-        )
-        parents = co_resident_parent_indices(person, year)
-        parent_in_receiving_case = same_case & parent
-        parent_in_own_case = parent.copy()
-        for linked_parent in parents:
-            different_return = tax_unit_id != tax_unit_id[linked_parent]
-            linked_child = (
-                child
-                & (linked_parent >= 0)
-                & (parent[linked_parent] | (different_return & (not reported_parent)))
-            )
-            in_own_case = linked_child & (spm_id == spm_id[linked_parent])
-            in_receiving_case = linked_child & (spm_id == receiving_case[linked_parent])
-            parent_in_own_case |= (
-                np.bincount(linked_parent[in_own_case], minlength=person.count) > 0
-            )
-            parent_in_receiving_case |= (
-                np.bincount(linked_parent[in_receiving_case], minlength=person.count)
-                > 0
-            )
-        case_parent = parent_in_own_case & (member | receives_excluded_benefit)
-        case_has_child = person.spm_unit.any(child)
-        married_to_case_parent = (
-            (marital_unit.nb_persons() == 2)
-            & (household_id == household_id[spouse])
-            & case_parent[spouse]
-            & case_has_child[spouse]
-        )
+        household_id = person.household.reference_entity.members_entity_id
+        status_eligible = person("mo_tanf_immigration_status_eligible", period)
+        child = person("mo_tanf_dependent_child", period) & status_eligible
+        member = person("mo_tanf_is_assistance_unit_member", period)
+        excluding_benefit = person("mo_tanf_receives_excluding_benefit", period)
+        parent = person("mo_tanf_is_parent_of_dependent_child", year)
+
+        # The income counts in the spouse's unit. That can be a different
+        # SPM unit when each spouse has children of their own.
+        first = person.marital_unit.value_nth_person(0, rows, default=-1)
+        second = person.marital_unit.value_nth_person(1, rows, default=-1)
+        spouse = where(first == rows, second, first)
+        married = (spouse >= 0) & (household_id[spouse] == household_id)
+        spouse_unit = spm_id[spouse]
+
+        # The spouse must be a parent with a child in that unit. A parent on
+        # SSI or a state supplement is payee-only but still has a case.
+        own_unit_parent = parent & parents_of(person, period, child, spm_id)
+        unit_parent = own_unit_parent & (member | excluding_benefit)
+        unknown_child = child & ~has_parent_ids(person, year)
+        unit_links_known = ~person.spm_unit.any(unknown_child)
+        parent_in_spouse_unit = np.zeros(person.count, dtype=bool)
+        for index in established_parent_indices(person, period):
+            relevant = child & (index >= 0) & (spouse_unit[index] == spm_id)
+            parent_in_spouse_unit[index[relevant]] = True
         stepparent = (
-            head_or_spouse
-            & ~tax_dependent
-            & married_to_case_parent
-            & ~(same_case & member)
-            & ~parent_in_receiving_case
-            & ~receives_excluded_benefit
-            & ~disregard
+            married
+            & unit_parent[spouse]
+            & unit_links_known[spouse]
+            & ~(parent & parent_in_spouse_unit)
+            & ~(member & (spm_id == spouse_unit))
+            & ~excluding_benefit
+            & ~person("mo_tanf_new_spouse_income_and_assets_disregarded", period)
         )
 
-        # Estimate claimability from tax dependents in the stepparent's
-        # return and co-resident tax dependents who name this stepparent as
-        # a parent. A reported count also covers other claimable relatives.
-        dependent_count = np.zeros(person.count, dtype=int)
-        for dependent in household_member_indices(person):
-            in_case = member[dependent] & (spm_id[dependent] == receiving_case)
-            same_return = tax_unit_id[dependent] == tax_unit_id
-            named_parent = (parents[0][dependent] == rows) | (
-                parents[1][dependent] == rows
+        # Step 3 allows the full need standard for the stepparent and the
+        # people in the home whom they claim or could claim as dependents,
+        # if those people's needs are outside the unit. The model counts tax
+        # dependents on the stepparent's own return, those who name the
+        # stepparent as a parent, and a child of the stepparent whom nobody
+        # claims and who meets the age test of 26 U.S.C. 152(c)(3). A
+        # child who files jointly with a spouse can't be claimed (152(b)(2)).
+        tax_dependent = person("is_tax_unit_dependent", year)
+        age_limit = parameters(year).gov.irs.dependent.ineligible_age
+        meets_age_test = (
+            person("age", year)
+            < where(
+                person("is_full_time_student", year),
+                age_limit.student,
+                age_limit.non_student,
             )
-            dependent_count += (
-                (dependent >= 0)
-                & tax_dependent[dependent]
-                & (same_return | named_parent)
-                & ~in_case
+        ) | person("is_permanently_and_totally_disabled", year)
+        files_jointly = person("is_tax_unit_head_or_spouse", year) & person.tax_unit(
+            "tax_unit_is_joint", year
+        )
+        could_be_claimed = meets_age_test & ~files_jointly
+        files_return = person("is_tax_unit_head_or_spouse", year) & ~tax_dependent
+        payable = member & status_eligible
+        dependents = np.zeros(person.count, dtype=int)
+        named = [person(f"co_resident_parent_{n}_index", year) for n in (1, 2)]
+        for other in household_member_indices(person):
+            own_child = (named[0][other] == rows) | (named[1][other] == rows)
+            on_return = files_return & (tax_unit_id[other] == tax_unit_id)
+            claimable = (tax_dependent[other] & (on_return | own_child)) | (
+                own_child & could_be_claimed[other]
             )
-        reported_count = person("mo_tanf_stepparent_dependent_count", period)
-        size = 1 + where(reported_count >= 0, reported_count, dependent_count)
+            in_unit = payable[other] & (spm_id[other] == spouse_unit)
+            dependents += (other >= 0) & (other != rows) & claimable & ~in_unit
+        # A reported total also covers claimable relatives the links miss.
+        reported = person("mo_tanf_stepparent_dependent_count", period)
+        size = 1 + where(reported >= 0, reported, dependents)
         need = p.standard_of_need
-        table_size = min_(size, need.base_table_max_size)
-        allowance = need.amount[table_size] + (
+        allowance = need.amount[min_(size, need.base_table_max_size)] + (
             max_(size - need.base_table_max_size, 0) * need.additional_person_increment
         )
 
-        earned = person("tanf_gross_earned_income", period)
-        earned_after_work_expense = max_(earned - p.earned_income_disregard.amount, 0)
+        # Steps 1, 2 and 4. The $90 comes off earnings only, and earnings
+        # that would be excluded for a claimant are excluded here too.
+        exempt = person("is_mo_tanf_earned_income_exempt", period)
+        earned = person("mo_tanf_gross_earned_income_person", period) * ~exempt
+        net_earned = max_(earned - p.earned_income_disregard.amount, 0)
         unearned = add(person, period, p.income.sources.unearned)
-        court_ordered_support = person(
-            "mo_tanf_stepparent_out_of_home_court_ordered_support", period
+        support = max_(
+            person("mo_tanf_stepparent_support_paid_outside_home", period), 0
         )
-        dependent_payments = person(
-            "mo_tanf_stepparent_out_of_home_dependent_payments", period
-        )
-        deemed = max_(
-            earned_after_work_expense
-            + unearned
-            - allowance
-            - court_ordered_support
-            - dependent_payments,
-            0,
-        )
+        deemed = max_(net_earned + unearned - allowance - support, 0)
         return np.bincount(
-            receiving_case[stepparent],
+            spouse_unit[stepparent],
             weights=deemed[stepparent],
             minlength=spm_unit.count,
         )

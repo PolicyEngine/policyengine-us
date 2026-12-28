@@ -1,0 +1,424 @@
+# Tests for Montana UI monetary eligibility (MCA 39-51-2105).
+# Eligible if the wage record is consistent (0 < HQW <= BPW <= 4 x HQW; when
+# second HQW is positive, 0 <= second HQW <= HQW and HQW + second HQW <= BPW
+# <= HQW + 3 x second HQW; each within the float32 reading bound) and base
+# period wages (BPW) are
+#   (1) at least 1.5 x high quarter wages (HQW) AND at least 7% of the
+#       average annual wage (AAW), or
+#   (2) at least 50% of the AAW.
+# The comparisons use whole cents, so they are exact.
+# AAW in force on 2025-01-01 (benefit years from 2024-07-01): $56,393.42.
+#   7% x $56,393.42 = $3,947.5394; 50% x $56,393.42 = $28,196.71.
+# AAW in force on 2026-01-01 (benefit years from 2025-07-01): $59,106.64.
+#   7% x $59,106.64 = $4,137.4648; 50% x $59,106.64 = $29,553.32.
+# AAW in force on 2027-01-01 (benefit years from 2026-07-01): $61,987.12
+#   (DLI estimator constant; DLI's published $1,192.06 weekly wage only bounds
+#   the AAW to $61,986.86-$61,987.38, so 7% lies in $4,339.0802-$4,339.1166).
+#   7% x $61,987.12 = $4,339.0984. Cases 7 and 8 sit outside that range.
+# Reference: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html
+
+# 1.5 x $10,000 = $15,000; BPW $15,000 >= $15,000 and >= $4,137.4648 -> eligible.
+- name: Case 1, base period wages exactly 1.5 times high quarter wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 15_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# BPW $14,999 < 1.5 x $10,000 = $15,000 -> prong 1 fails;
+# $14,999 < $29,553.32 -> prong 2 fails -> ineligible.
+- name: Case 2, base period wages one dollar below 1.5 times high quarter wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 14_999
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# 1.5 x $2,000 = $3,000 <= $4,137.46, but $4,137.46 < $4,137.4648 (7% of AAW)
+# -> prong 1 fails; $4,137.46 < $29,553.32 -> ineligible.
+- name: Case 3, base period wages one cent below 7 percent of the average annual wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_137.46
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# $4,137.47 >= $4,137.4648 and >= 1.5 x $2,000 = $3,000 -> eligible.
+- name: Case 4, base period wages at the first cent above 7 percent of the average annual wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_137.47
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# 1.5 x $25,000 = $37,500 > $29,553.32 -> prong 1 fails;
+# $29,553.32 >= 50% x $59,106.64 = $29,553.32 -> prong 2 passes -> eligible.
+- name: Case 5, base period wages exactly 50 percent of the average annual wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_base_period_wages: 29_553.32
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# $29,553.31 < $29,553.32 and < 1.5 x $25,000 -> ineligible.
+- name: Case 6, base period wages one cent below 50 percent of the average annual wage.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 25_000
+        mt_ui_base_period_wages: 29_553.31
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# 2027 uses the AAW in force from 2026-07-01: 7% x $61,987.12 = $4,339.0984.
+# $4,339.08 < $4,339.0802 (the lowest 7% floor the published weekly wage
+# allows) -> ineligible (the same wages pass in 2026).
+- name: Case 7, 2027 average annual wage raises the 7 percent floor.
+  period: 2027
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_339.08
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# $4,339.12 >= $4,339.1166 (the highest 7% floor the published weekly wage
+# allows) and >= 1.5 x $2,000 -> eligible.
+- name: Case 8, 2027 base period wages just above the 7 percent floor.
+  period: 2027
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_339.12
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# No wages: $0 < $4,137.4648 and < $29,553.32 -> ineligible.
+- name: Case 9, no base period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 0
+        mt_ui_base_period_wages: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# 2025 uses the AAW in force from 2024-07-01: 7% x $56,393.42 = $3,947.5394.
+# $4,000 >= $3,947.5394 and >= 1.5 x $2,000 = $3,000 -> eligible (the same
+# wages fail in 2026, below $4,137.4648).
+- name: Case 10, 2025 average annual wage sets a lower 7 percent floor.
+  period: 2025
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 4_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# 7% x $56,393.42 = $3,947.5394: $3,947.54 >= $3,947.5394 -> eligible. With
+# the earlier $56,393.48 (7% = $3,947.5436) the same wages failed.
+- name: Case 11, 2025 base period wages at the first cent above the 7 percent floor.
+  period: 2025
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 3_947.54
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# No high quarter wages: a $10,000 base period must have a high quarter of at
+# least $2,500, so the record is impossible -> ineligible.
+- name: Case 12, base period wages with no high quarter wages are ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 0
+        mt_ui_base_period_wages: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# A $40,000 high quarter cannot sit inside a $35,000 base period -> ineligible,
+# although $35,000 >= 50% of the AAW ($29,553.32).
+- name: Case 13, high quarter wages above base period wages are ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 40_000
+        mt_ui_base_period_wages: 35_000
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# Nearest cents give B - 4H = 1 cent. The gate bound is floor(e_B + 4e_H)
+# = floor(0.524414 + 4 x 0.506104) = 2 cents, so the record passes. It is
+# eligible because $8,000.01 >= 1.5 x $2,000 and >= $4,137.4648.
+- name: Case 14, one cent above four high quarters is within the reading bound.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 8_000.01
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# 1.5 x $3,000.02 = $4,500.03 exactly (2 x 450,003 cents = 3 x 300,002 cents);
+# $4,500.03 >= $4,137.4648 -> eligible. Float32 arithmetic put the product
+# above the base period wages and denied the claim.
+- name: Case 15, base period wages exactly 1.5 times a high quarter with cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 3_000.02
+        mt_ui_base_period_wages: 4_500.03
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# One cent less: $4,500.02 < $4,500.03 -> prong 1 fails; < $29,553.32 ->
+# ineligible.
+- name: Case 16, base period wages one cent below 1.5 times a high quarter with cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 3_000.02
+        mt_ui_base_period_wages: 4_500.02
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# Reformed multiplier of 1.50004: 1.50004 x $10,000 = $15,000.40 > $15,000.39
+# -> prong 1 fails; $15,000.39 < $29,553.32 -> ineligible. A multiplier
+# rounded to whole basis points (1.5) would pass prong 1.
+- name: Case 17, a reformed multiplier finer than a basis point is used exactly.
+  period: 2026
+  input:
+    gov.states.mt.dli.unemployment_insurance.eligibility.bpw_to_hqw_multiplier: 1.50004
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 15_000.39
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# The sub-cent BPW $4,137.464 is read as its nearest cent, $4,137.46.
+# $4,137.46 < 7% x $59,106.64 = $4,137.4648, and it is also below
+# 50% x $59,106.64 = $29,553.32 -> ineligible.
+- name: Case 18, a sub-cent input below the statutory floor stays ineligible.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_second_high_quarter_wages: 1_000
+        mt_ui_base_period_wages: 4_137.464
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# Float32 stores and reads BPW $4,194,304.50 as 419,430,450 cents. It stores
+# the reformed AAW $8,388,609.50 as $8,388,610, whose 50% floor is
+# $4,194,305. Thus BPW is 50 cents below that floor and also below
+# 1.5 x $3,000,000 = $4,500,000, so the record is ineligible. This is the
+# disclosed float32 limit rather than the exact-real-number result.
+- name: Case 19, a high-value nearest-cent reading misses both wage tests.
+  period: 2026
+  input:
+    gov.states.mt.dli.unemployment_insurance.average_annual_wage: 8_388_609.50
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 3_000_000
+        mt_ui_base_period_wages: 4_194_304.50
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# H + S - B = $4,000 + $3,000 - $6,999.99 = 1 cent. The gate allows
+# floor(e_H + e_S + e_B) = floor(0.512207 + 0.512207 + 0.524414) = 1 cent.
+# Eligibility then holds: $6,999.99 >= 1.5 x $4,000 and >= $4,137.4648.
+- name: Case 20, a three-input identity miss inside its bound passes.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 4_000
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 6_999.99
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# H + S - B = 2 cents, one cent more than the 1-cent bound computed above,
+# so the record fails the consistency gate and is ineligible.
+- name: Case 21, a three-input identity miss beyond its bound fails.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 4_000
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 6_999.98
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# B - 4H = 2 cents. The two-input bound is floor(e_B + 4e_H) =
+# floor(0.524414 + 4 x 0.506104) = 2 cents, so the record passes; $8,000.02
+# also exceeds both the 1.5 x $2,000 ratio test and the $4,137.4648 floor.
+- name: Case 22, a two-input four-quarter miss inside its bound passes.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 8_000.02
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+
+# B - 4H = 3 cents, one cent more than the 2-cent bound computed above, so
+# the two-input record fails the consistency gate.
+- name: Case 23, a two-input four-quarter miss beyond its bound fails.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 8_000.03
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+
+# The consistency test is chosen per person. Person 1 gives only HQW $2,000
+# and BPW $8,000 (second HQW defaults to $0): $8,000 <= 4 x $2,000, and
+# $8,000 >= 1.5 x $2,000 and >= $4,137.4648 -> eligible; ratio 4.00 -> 24
+# weeks. Person 2 gives all three: $4,000 + $3,000 <= $10,000 <=
+# $4,000 + 3 x $3,000 = $13,000, and $10,000 >= 1.5 x $4,000 -> eligible;
+# ratio 2.50 -> 20 weeks. Person 2's second quarter does not move person 1
+# onto the three-input test, which $8,000 > $2,000 + 3 x $0 would fail.
+- name: Case 24, one person's second quarter leaves another's two-input test alone.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 8_000
+      person2:
+        mt_ui_high_quarter_wages: 4_000
+        mt_ui_second_high_quarter_wages: 3_000
+        mt_ui_base_period_wages: 10_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: [true, true]
+    mt_ui_max_weeks: [24, 20]

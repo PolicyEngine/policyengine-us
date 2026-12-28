@@ -4,11 +4,9 @@
 # times the quality-step bonus rate (400-28-100-30). It is date-varying:
 #   2023-06-01 era: step 2 = +5%, step 3 = +10%, step 4 = +15%
 #   2026-01-01 era: step 2 = +0%, step 3 = +5%,  step 4 = +10%
-# The base state maximum rate is also date-varying: the 2022-10-01 DN 241
-# schedule applies through 2025 (Center infant full-time = 913, part-time = 900)
-# and the 2026-01-01 schedule applies from 2026 (Center infant full-time = 1,240,
-# part-time = 546). So the 2025 cases pair the 2023-06-01 bonus percentages
-# (+5/+10/+15) with the 2022 base rate. defined_for = nd_ccap_eligible_child.
+# The January 2025 cases use the model's carried-forward October 2022 rate
+# ($913 for a full-time center infant). The January 2026 cases use $1,240
+# full-time and $546 part-time. defined_for = nd_ccap_eligible_child.
 
 # --- 2026 era (step 2 eliminated; step 3 +5%, step 4 +10%) ---
 

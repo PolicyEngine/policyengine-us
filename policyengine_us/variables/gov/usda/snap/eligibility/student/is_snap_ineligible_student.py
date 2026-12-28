@@ -5,7 +5,7 @@ class is_snap_ineligible_student(Variable):
     value_type = bool
     entity = Person
     label = "Is an ineligible student for SNAP"
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = "is_snap_higher_ed_student"
     reference = "https://www.law.cornell.edu/uscode/text/7/2015#e"
 

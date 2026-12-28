@@ -1,0 +1,115 @@
+Source: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2B_(8_1_24_to_1_31_26)_Eligible_Non-Citizen_Status_-_SNAP,_TANF_Non-FEP,_and_TANF_Needy_Family.htm
+Whole page, policy effective August 1, 2024 to January 31, 2026, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 59acee29101b132ed2520f4bddd592088cdb633407fde65fbcd5f2046bafdb6b
+
+Child Care, Financial and SNAP Eligibility Policy Manual
+
+Click here to see this page in full context
+
++-----------------------------------------------------------------------+
+| Obsolete Policy                                                       |
++-----------------------------------------------------------------------+
+| DWS Eligibility Manual                                                |
++-----------------------------------------------------------------------+
+
+Obsolete 215-2B Eligible Non-Citizen Status - SNAP, TANF Non-FEP, and TANF Needy Family
+
+  ------------------------------
+  See Previous Obsolete Policy
+  ------------------------------
+
+Policy Effective: August 1, 2024 to January 31, 2026
+
+In order for non-citizens to be eligible for Supplemental Nutrition Assistance Program (SNAP and General Assistance (GA), they must meet criteria to be both "Qualified" and "Eligible" non-citizens. Customers are required to provide proof of immigration status, in the form of documentation issued by the United States Citizenship and Immigration Services (USCIS).
+
+Qualified and Eligible Non-Citizens
+
+The non-citizens listed below meet both criteria to be Qualified and Eligible Non-Citizens.
+
+A refugee admitted under Section 207 of the Immigration and Nationality Act (INA).  A refugee is admitted with a USCIS Form I-94.  When a refugee files for permanent residence, the refugee will get a USCIS Form I-551.
+
+The Trafficking Victims Protection Act of 2002 requires victims of a severe form of trafficking to be treated as refuges for SNAP purposes. Victims of human trafficking are eligible to the same extent as an individual admitted as a refugee under Section 207 of the INA. Minor children, spouses and in some cases the parents and siblings of victims of severe trafficking are eligible to the same extent as a refugee. Non-Citizens with a designated COA of T2, T3, T4, or T5 as well as some U visa holders fit into this category. To be eligible, these non-citizens must have an ORR certification letter that identifies the certification date. 
+
+An immigrant approved for asylum under Section 208 of the INA.  An asylee will have a USCIS Form I-94.  An asylee may have a letter from USCIS explaining the status.  When an asylee files for permanent residence, the asylee will get a USCIS Form I-551.
+
+A Cuban or Haitian entrant admitted under Section 501(e) of the Refugee Education Assistance Act of 1980 or a Cuban/Haitian entrant that is paroled under section 212 (d) (5) of the INA.
+
+An immigrant whose deportation has been withheld under Section 243(h) or Section 241(b)(3) of the INA.  The non-citizen will have attended a deportation hearing and the Immigration Judge will have signed an order preventing the non-citizen from being deported.  If deportation is being withheld under another section of the INA, the non-citizen is not a Qualified Non-Citizen.
+
+An Iraqi or Afghani non-citizen granted special immigrant status under Section 101(a)(27) of the Immigration and Nationality Act (INA). These immigrants are admitted as lawful permanent residents. They must provide proof that they were admitted under section 101(a)(27) of the INA. Proof is an Iraqi or Afghan passport with an immigrant visa stamp noting the individual has been admitted under IV (Immigrant Visa) Category and USCIS stamp or notation on passport, or I-94 showing date of entry. A non-citizen, who is an Iraqi or Afghani Special Immigrant Visa Holder, while not identified as a refugee, shall be eligible for benefits and services under any Federal or State program or activity funded or administered by any Federal agency to the same extent as a non-citizen who is admitted to the United States as a refugee under Section 207 of the INA.
+
+A citizen or national of Afghanistan who was admitted to the United States with SI/SQ Parole (per section 602(B)(1) AAPA and section 1059(a) NDAA 2006), Special Immigrant (SI) Conditional Permanent Residence (CPR), or Humanitarian Parole status (per the Afghanistan Supplemental Appropriations Act, 2022); and their spouses and children.
+
+A national of Afghanistan granted parolee status under 212(d)(5)(A), DHS stamp noting OAR or OAW, or an Employment Authorization card showing a C11 code with a date of entry between July 31, 2021 and Sep 30, 2023.
+
+A national from Afghanistan admitted after September 30, 2023 who is the spouse or child of a parolee described above, or who is the legal parent or guardian of a child determined to be an unaccompanied child.
+
+This status expires on September 30, 2023 or the expiration of the original parolee status whichever is later.
+
+After the expiration of the status the immigrant will continue as a parolee under this rule as long as they have applied for or been granted asylum, re-parole or an extension to the parole status.
+
+Children under age 14 as of September 26, 2023 who have not applied for asylum or an extension will be granted an additional 2-year extension even if other household members have expired statuses.
+
+A national from Ukraine that is paroled under 212(d)(5) or 8 USC 1182 (d) (5) of the INA, has a DHS admission stamp of DT, passport with a stamp of United for Ukraine (U4U), or an Employment Authorization Code of C11 with a date of entry between February 24, 2022 - September 30, 2024. Individuals qualify under this category until the expiration of their original status.  Once their original status expires they will be considered under their new status.
+
+A National from the Ukraine admitted after September 30, 2023 who is the spouse or child of a parolee described above, or who is the legal parent or guardian of a child determined to be an unaccompanied child. These non-citizens will be eligible to the same extent with an eligibility start date of April 24, 2024 or the date of their parole whichever is later.
+
+SNAP/TANF: Citizens of Free Associates States (CFAs) are eligible for SNAP and TANF benefits as of March 9, 2024 even if they are not Lawful Permanent Residents (LPRs). 
+
+Qualified Non-Citizens
+
+Non-Citizens must meet one of the criteria below to be "Qualified":
+
+A non-citizen who is lawfully admitted for permanent resident (LPR).  This includes Amerasian immigrants.  A lawful permanent resident will have a USCIS Form I-551.  Amerasian’s may have a USCIS Form I-94 with codes AM1, AM2, or AM3.
+
+A non-citizen granted conditional entry under Section 203(a)(7) of the INA as in effect prior to April 1, 1980.  A conditional entrant will have a USCIS Form I-94 stamped "Refugee-Conditional Entry".
+
+A non-citizen paroled under Section 212(d)(5) of the INA for at least one year.  A parolee will have a USCIS Form I-94 stating that he has been paroled under Section 212(d)(5) of the INA or stamped "Cuban/Haitian Entrant (Status Pending) Reviewable January 15, 1981."
+
+For Cuban/Haitian Parolees, see #4 in Qualified and Eligible section above.
+
+For SNAP Only - A battered spouse, battered child, or parent or child of a battered person with a petition (Court order establishing Prima Facie) pending under Section 204 or 244 of INA.  See #5 below for information on Battered Non-Citizens for GA.
+
+For GA Only - Certain Battered Non-Citizens as defined in section 1641(c) of the U.S. Code:  A non-citizen identified as a Battered Non-Citizen as defined in policy 215-2A qualifies as long as they do NOT have a dependent child.
+
+Battered non-citizen classification shall not apply to a non-citizen during any period in which the battered individual resides in the same household as the individual responsible for such battery or cruelty.
+
+Note: Once Qualified Non-Citizen status is met, the immigrant must meet one of the eligible criteria below.
+
+Eligible Non-Citizens
+
+In addition to meeting one of the "Qualified" criteria listed above, non-citizens must meet one of the following "Eligible" criteria:
+
+A Qualified Non-Citizen who has lived in the United States for 5 years or longer.  The five years does not have to be consecutive.
+
+The 5-year waiting period begins on the date the immigrant obtains status as a Qualified Non-Citizen through the USCIS.
+
+Amerasians
+
+U.S. veteran or U.S. active military duty.  There is no time limit.   
+
+Spouse or dependent children of a U.S. veteran or U.S. active military personnel.  There is no time limit except for a dependent child.  When a dependent child is no longer dependent, the child loses "Eligible" Non-Citizen status obtained from a veteran or active military duty parent.
+
+Lawful permanent resident who meets one of the following criteria:
+
+**Note: For sponsored non-citizens see additional requirements in policy 260
+
+For SNAP and GA
+
+A lawful permanent resident that has lived in the United States for at least 5 years.
+
+An individual who has 40 qualifying quarters.
+
+A child under the age of 18 regardless of entry date into the United States.
+
+An individual receiving disability payments or assistance (including disability related Medicaid) as described in policy 254, regardless of when they entered the United States.
+
+See Also:
+
+215-2 - Eligible Non-Citizen Status
+
+215-2B - Eligible Non-Citizen Status - SNAP, TANF Non-FEP, and TANF Needy Family
+
+215-2C - Eligible Non-Citizen Status - RCA
+
+ 

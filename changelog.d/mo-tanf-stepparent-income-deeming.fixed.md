@@ -1,1 +1,1 @@
-Corrected Missouri Temporary Assistance budgets for stepparent income and the qualifying new-spouse income and asset disregard.
+Allowed a reported count of claimable dependents to correct the needs allowance for stepparents in Missouri Temporary Assistance.
