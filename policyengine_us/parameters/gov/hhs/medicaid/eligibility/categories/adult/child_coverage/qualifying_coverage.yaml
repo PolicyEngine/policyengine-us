@@ -4,6 +4,7 @@ values:
     # Modeled enrollment: eligible and taking up.
     - medicaid_enrolled
     - chip_enrolled
+    - basic_health_program_enrolled
     # Reported coverage.
     - receives_medicaid
     - has_medicaid_health_coverage_at_interview
@@ -26,6 +27,10 @@ metadata:
       href: https://www.ecfr.gov/current/title-42/section-435.119#p-435.119(c)(1)
     - title: 42 CFR 435.4 - definition of minimum essential coverage
       href: https://www.ecfr.gov/current/title-42/section-435.4
+    - title: 42 CFR 600.5 - Basic Health Program coverage is minimum essential coverage
+      href: https://www.ecfr.gov/current/title-42/section-600.5
+    - title: New York section 1332 waiver termination approval letter - Essential Plan expansion coverage is minimum essential coverage
+      href: https://www.cms.gov/files/document/1332-ny-termination-approval-letter.pdf#page=3
     - title: 26 U.S. Code § 5000A(f)(1) - Minimum essential coverage
       href: https://uscode.house.gov/us/usc/t26/s5000A/#f-1
     - title: New Jersey approved state plan S32 (NJ-13-0011-MM1), adult group child coverage condition

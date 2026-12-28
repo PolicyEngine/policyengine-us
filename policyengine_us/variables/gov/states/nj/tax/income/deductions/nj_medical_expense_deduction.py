@@ -34,7 +34,7 @@ class nj_medical_expense_deduction(Variable):
         # A dependent's self-employment income and deduction go on their own
         # return, outside the filers' nj_agi.
         self_employed_medical_expense_deduction = tax_unit(
-            "self_employed_health_insurance_ald", period
+            "nj_self_employed_health_insurance_deduction", period
         )
         # C.54A:3-3 excludes premiums counted by the separate SE deduction
         # under C.54A:3-5, including a dependent's deduction on their own
@@ -44,6 +44,7 @@ class nj_medical_expense_deduction(Variable):
         # retain the state medical exclusion for dependents' premiums beyond
         # any already covered by the reported exclusion above the filers' own.
         excluded_dependent_premiums = 0
+        deducted_filer_premiums = 0
         if has_input_for_period(
             tax_unit.simulation, "itemized_medical_expenses", period
         ):
@@ -75,6 +76,22 @@ class nj_medical_expense_deduction(Variable):
                 0,
                 dependent_exclusion - already_excluded,
             )
+        elif not above_the_line(
+            parameters, period, ["self_employed_health_insurance_ald"]
+        ):
+            # With the federal deduction repealed, the computed base holds the
+            # filers' self-employed premiums again.
+            filer_premiums = tax_unit_non_dep_add(
+                tax_unit,
+                period,
+                [
+                    "medical_expense_health_insurance_premiums",
+                    "eligible_long_term_care_premiums",
+                ],
+            )
+            deducted_filer_premiums = min_(
+                filer_premiums, self_employed_medical_expense_deduction
+            )
         # New Jersey includes salary-reduction cafeteria-plan premiums in
         # taxable wages (TB-39(R)), so the filers' own payroll premiums also
         # qualify. The separate payroll input is disjoint from the after-tax
@@ -85,6 +102,7 @@ class nj_medical_expense_deduction(Variable):
         medical_expenses = (
             tax_unit("itemized_medical_expenses", period)
             - excluded_dependent_premiums
+            - deducted_filer_premiums
             + filer_payroll_premiums
         )
         agi = tax_unit("nj_agi", period)

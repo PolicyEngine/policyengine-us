@@ -3,11 +3,11 @@
   output:
     is_tanf_non_cash_eligible: true
 
-# Arkansas adopted BBCE by emergency rule effective April 4, 2025 (SNAP
-# Certification Manual 1919 and Appendix AA): a $5,500 resource limit and
-# gross income at or below 130% of the poverty guideline, with the net test
-# kept. The parameters apply from the first full month, May 2025. Annual
-# inputs are spread evenly over the months.
+# Arkansas adopted BBCE by emergency rule (docket 016.28.25-002E, effective
+# April 5, 2025; the manual exhibit says April 4): a $5,500 resource limit
+# and gross income at or below 130% of the poverty guideline, with no net
+# condition on conferral. The parameters apply from the first full month,
+# May 2025. Annual inputs are spread evenly over the months.
 - name: AR one-person household with $4,000 in assets is eligible from May 2025
   period: 2025
   input:
@@ -75,8 +75,8 @@
     is_snap_eligible: false
 
 # Idaho House Bill 730 ends BBCE from July 1, 2026 (Idaho Code 56-205A(6)
-# and (7)). A household that passes the BBCE gross, net and asset tests in
-# June 2026 is no longer categorically eligible in July 2026.
+# and (7)). A household that passes the BBCE gross and asset tests in June
+# 2026 is no longer categorically eligible in July 2026.
 - name: Idaho one-person household is BBCE eligible in June 2026 but not from July 2026.
   period: 2026
   input:

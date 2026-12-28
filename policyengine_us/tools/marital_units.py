@@ -17,6 +17,10 @@ class _Ambiguous(Exception):
     """Inputs that can't settle one static couple, so no one is paired."""
 
 
+class _PairFromAges(tuple):
+    """A couple that only the ages suggest. No input says that they are spouses."""
+
+
 # Supplied role inputs that settle a tax unit without a couple.
 _NO_PAIR = object()
 
@@ -202,6 +206,9 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     agree with the inferred tax roles in the years the inputs are dated for. A
     calculation for another year, where the role formulas run again, can give
     roles the units don't match.
+    A couple from step 4 that no JOINT return and no spouse input names has only its
+    ages to go by. Its unit gets a true ``is_couple_inferred_from_ages`` input for
+    those years.
     Core calls this hook on a private copy before building populations;
     malformed input is left to its validation.
     """
@@ -442,6 +449,11 @@ def _units_at_point(situation, people, default_period, system):
             pair = None
         if pair is not None:
             _join(units, pair)
+        if isinstance(pair, _PairFromAges):
+            years = _fallback_years(tax_unit_members[tax_unit], people, default_period)
+            units[pair[0]]["is_couple_inferred_from_ages"] = {
+                str(year): True for year in years
+            }
     for pair in _separate_filer_pairs(
         situation,
         people,
@@ -586,7 +598,7 @@ def _group_pair(
         return None
     if _explicitly_unmarried(pair, situation, families):
         return None
-    return pair
+    return pair if joint or spouses else _PairFromAges(pair)
 
 
 def _true_role_inputs(members, people, variable, default_period):

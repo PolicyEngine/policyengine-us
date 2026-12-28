@@ -16,11 +16,22 @@ class wic_category(Variable):
     definition_period = MONTH
     possible_values = WICCategory
     default_value = WICCategory.NONE
-    documentation = "Demographic category for the Special Supplemental Nutrition Program for Women, Infants and Children (WIC)"
+    documentation = (
+        "Demographic category for the Special Supplemental Nutrition Program for "
+        "Women, Infants and Children (WIC). A date in ri_pregnancy_end_date makes a "
+        "woman in any state postpartum from the month in which the pregnancy ended "
+        "through the sixth month after it, and not later, with or without an infant "
+        "at home. The yes-or-no entry under_60_days_postpartum doesn't say when the "
+        "pregnancy ended. Beside a foster infant under six months and without a date, "
+        "it stands for a pregnancy that ended at the turn of the year, so it counts "
+        "from January to June. With a date, it counts only in the months before the "
+        "pregnancy ended."
+    )
     label = "WIC demographic category"
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1786#b",
         "https://www.ecfr.gov/current/title-7/part-246/section-246.2",
+        "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(g)(1)(ii)",
         # WIC Policy Memorandum 96-1: states may certify a woman who
         # breastfeeds an infant she did not give birth to.
         "https://www.fna.usda.gov/wic/non-birth-mothers-certified-breastfeeding-women",
@@ -37,10 +48,9 @@ class wic_category(Variable):
         age = person("age", year)
         tax_unit = person.tax_unit
         family = person.family
-        # 7 CFR 246.2 defines postpartum and breastfeeding women by the time
-        # since their own pregnancy (up to six months and one year), so an
-        # infant makes only its mother postpartum or breastfeeding. Without
-        # parent-child links, match each infant to at most one woman.
+        # Postpartum status depends on the woman's own pregnancy (7 CFR
+        # 246.2). A woman may breastfeed an infant she did not give birth to.
+        # Without parent-child links, match each infant to at most one woman.
         infant = age < p.age_limit.infant
         # A foster infant does not show that the caregiver was recently
         # pregnant, so leave foster infants out of the postpartum match. Keep
@@ -49,9 +59,8 @@ class wic_category(Variable):
         # for a woman who breastfeeds.
         foster_child = person("is_in_foster_care", period)
         foster_mother = family.any(foster_child & mother)
-        young_infant = (age < p.postpartum_period / MONTHS_IN_YEAR) & (
-            ~foster_child | foster_mother
-        )
+        under_six_months = age < p.postpartum_period / MONTHS_IN_YEAR
+        young_infant = under_six_months & (~foster_child | foster_mother)
         in_motherless_tax_unit = ~tax_unit.any(mother)
 
         # 1. A woman reported as breastfeeding is feeding an infant, so match
@@ -94,6 +103,33 @@ class wic_category(Variable):
             pp_rank_family < family.sum(free_young_infant & in_motherless_tax_unit)
         )
         postpartum = pp_in_tax_unit | pp_in_family
+
+        # The default date, January 1, 1970, means no entry.
+        pregnancy_end = person("ri_pregnancy_end_date", year)
+        entered = pregnancy_end != np.datetime64("1970-01-01")
+
+        # A mother's own recent pregnancy establishes postpartum status
+        # independently of which woman was matched to the foster infant. The
+        # yes-or-no entry holds for the year. Without a date it stands for a
+        # pregnancy that ended at the turn of the year, so it counts through June.
+        foster_infant = under_six_months & foster_child
+        postpartum = postpartum | (
+            candidate
+            & person("under_60_days_postpartum", year)
+            & (entered | (period.start.month <= p.postpartum_period))
+            & (tax_unit.any(foster_infant) | family.any(foster_infant))
+        )
+
+        # 3. From the month in which the pregnancy ended, an entered date decides
+        # for her alone: postpartum through the sixth month after it (7 CFR
+        # 246.7(g)(1)(ii)).
+        month = np.datetime64(period.start.date).astype("datetime64[M]")
+        months_since = (month - pregnancy_end.astype("datetime64[M]")).astype(int)
+        postpartum = where(
+            entered & (months_since >= 0),
+            months_since <= p.postpartum_period,
+            postpartum,
+        )
 
         return select(
             [
