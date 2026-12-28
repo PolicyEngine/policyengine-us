@@ -1,1 +1,1 @@
-Counted Utah Child Care Assistance work hours only when employee pay or net self-employment profit met the minimum wage for the corresponding hours.
+Added Utah child care assistance inputs for monthly pay records, three months of business records, and the split of weekly hours between a job and a business. Where they are entered, the minimum wage is tested with these records, and for each kind of work apart if the split is entered.

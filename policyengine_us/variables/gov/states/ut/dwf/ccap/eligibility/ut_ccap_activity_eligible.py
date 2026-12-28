@@ -54,36 +54,38 @@ def _annual_work_hours(
     reported_business_hours = person("ut_ccap_weekly_self_employment_hours", year)
     # Manual 330-2 tests each parent. With only an annual total schedule,
     # retain the combined rate without letting business losses offset wages.
-    annual_only = (current_employee_hours < 0) & np.logical_not(has_business_records)
-    combined = (reported_business_hours == -1) & annual_only
     combined_pay = max_(wages, 0) + max_(business_profit, 0)
-    # A monthly record replaces its own source. Never count the same
-    # unsplit hours again for a second source.
     has_employee_work = (wages != 0) | (current_employee_hours > 0)
-    has_business_work = (business_profit != 0) | (recent_business_hours > 0)
-    single_source = ~(has_employee_work & has_business_work)
+    has_business_work = (business_profit != 0) | (
+        has_business_records & (recent_business_hours > 0)
+    )
     has_split = (reported_business_hours >= 0) & (reported_business_hours <= hours)
+    annual_only = (current_employee_hours < 0) & np.logical_not(has_business_records)
+    combined = ~has_split & (annual_only | (has_employee_work & has_business_work))
+    combined_meets_floor = (
+        np.round(combined_pay - hours.astype(float) * weeks * minimum_wage, 2) >= 0
+    )
     business_hours = where(
-        has_split, reported_business_hours, where((wages == 0) & ~combined, hours, 0)
+        has_split,
+        reported_business_hours,
+        where(has_business_work & ~combined, hours, 0),
     ).astype(np.float64)
     employee_hours = hours - business_hours
-    has_schedule = has_split | (
-        (reported_business_hours == -1) & (single_source | combined)
-    )
     return (
+        combined,
+        employee_hours,
+        business_hours,
         where(
-            has_schedule
-            & _meets_wage_floor(
-                where(combined, combined_pay, wages),
-                employee_hours * weeks,
-                minimum_wage,
+            where(
+                combined,
+                combined_meets_floor,
+                _meets_wage_floor(wages, employee_hours * weeks, minimum_wage),
             ),
             employee_hours,
             0,
         ),
         where(
-            has_schedule
-            & _meets_wage_floor(business_profit, business_hours * weeks, minimum_wage),
+            _meets_wage_floor(business_profit, business_hours * weeks, minimum_wage),
             business_hours,
             0,
         ),
@@ -95,12 +97,11 @@ def _qualifying_work_hours(person, period, parameters):
     employee_hours, employee_pay = _reported_work(
         person, period, "ut_ccap_employment_hours", "ut_ccap_employment_pay"
     )
-    # DWS checks the minimum wage in each of the three most recent full
-    # months of business records. Convert their combined hours to weekly hours.
-    has_business_records = False
-    all_months_qualify = True
+    # R986-700-709(2)(c) and manual 426-8 use the full three-month period.
+    has_business_records = True
+    business_profit = 0
+    required_pay = 0
     business_hours = 0
-    days = 0
     for offset in (1, 2, 3):
         month = period.offset(-offset)
         hours, profit = _reported_work(
@@ -109,20 +110,21 @@ def _qualifying_work_hours(person, period, parameters):
             "ut_ccap_self_employment_hours",
             "ut_ccap_self_employment_profit",
         )
-        has_business_records = has_business_records | (hours >= 0)
-        all_months_qualify = all_months_qualify & (
-            (hours >= 0)
-            & (
-                (hours == 0)
-                | _meets_wage_floor(
-                    profit, hours, parameters(month).gov.dol.minimum_wage
-                )
-            )
+        has_business_records = has_business_records & (hours >= 0)
+        hours = np.asarray(hours, dtype=np.float64)
+        business_profit = business_profit + np.round(
+            np.asarray(profit, dtype=np.float64), 2
         )
-        business_hours = business_hours + max_(hours, 0)
-        days += month.size_in_days
+        required_pay = required_pay + hours * parameters(month).gov.dol.minimum_wage
+        business_hours = business_hours + hours
 
-    annual_employee_hours, annual_business_hours = _annual_work_hours(
+    (
+        combined,
+        usual_employee_hours,
+        usual_business_hours,
+        annual_employee_hours,
+        annual_business_hours,
+    ) = _annual_work_hours(
         person,
         period.this_year,
         minimum_wage,
@@ -130,19 +132,30 @@ def _qualifying_work_hours(person, period, parameters):
         business_hours,
         has_business_records,
     )
+    # Manual 620-1 uses 4.3 weeks. A short month alone does not reduce
+    # the usual schedule during certification (manual 330-2).
+    weeks = parameters(
+        period
+    ).gov.states.ut.dwf.ccap.rates.participation_hours.weeks_per_month
+    employee_hours = np.asarray(employee_hours, dtype=np.float64)
     employee_qualifying_hours = where(
-        employee_hours >= 0,
+        ~combined & (employee_hours >= 0),
         where(
-            _meets_wage_floor(employee_pay, employee_hours, minimum_wage),
-            employee_hours * 7 / period.size_in_days,
+            (employee_hours > 0)
+            & _meets_wage_floor(employee_pay, employee_hours, minimum_wage),
+            max_(usual_employee_hours, employee_hours / weeks),
             0,
         ),
         annual_employee_hours,
     )
 
     business_qualifying_hours = where(
-        has_business_records,
-        where(all_months_qualify, business_hours * 7 / days, 0),
+        ~combined & has_business_records,
+        where(
+            (business_hours > 0) & _meets_wage_floor(business_profit, required_pay, 1),
+            max_(usual_business_hours, business_hours / (3 * weeks)),
+            0,
+        ),
         annual_business_hours,
     )
     return employee_qualifying_hours + business_qualifying_hours
@@ -156,6 +169,7 @@ class ut_ccap_activity_eligible(Variable):
     defined_for = StateCode.UT
     reference = (
         "https://rules.utah.gov/wp-content/uploads/b20251101.pdf#page=65",
+        "https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm",
         "https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=1",
         "https://jobs.utah.gov/customereducation/services/childcare/employmentsupport.html",
         "https://jobs.utah.gov/Infosource/eligibilitymanual/300_Participation_Requirements/330-2_ESCC_Participation.htm",

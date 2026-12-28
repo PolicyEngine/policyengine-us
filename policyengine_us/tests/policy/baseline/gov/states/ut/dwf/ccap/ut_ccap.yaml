@@ -669,3 +669,193 @@
     ut_ccap: 0
     ut_ccap_activity_eligible: false
     ut_ccap_eligible: false
+
+- name: Three months of profit cover 276 hours despite one month below minimum wage.
+  period: 2026-10
+  input:
+    people:
+      parent: &business_parent
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 21}
+        self_employment_income: {2026: 10_000}
+        ut_ccap_self_employment_hours: {2026-07: 93, 2026-08: 93, 2026-09: 90}
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 674.24, 2026-09: 652.50}
+      child: &center_child
+        age: {2026: 3}
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        ut_ccap_provider_type: {2026-10: LICENSED_CENTER}
+    spm_units:
+      family: &care_family
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+        meets_ccdf_activity_test: {2026: false}
+    households:
+      home: &utah_home
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap: 900
+
+- name: September profit brings the three months to exactly 276 times $7.25.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 674.24, 2026-09: 326.76}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: 900
+
+- name: A single payment covers all three months of business work.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        self_employment_income: {2026: 24_000}
+        ut_ccap_self_employment_profit: {2026-07: 0, 2026-08: 0, 2026-09: 6_000}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: 900
+
+- name: Annual business entries preserve the subsidy while the first three months accumulate.
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        self_employment_income: {2026: 12_000}
+        ut_ccap_self_employment_hours: {2026: 1_104}
+        ut_ccap_self_employment_profit: {2026: 12_000}
+      child:
+        <<: *center_child
+        ut_ccap_provider_type: {2026: LICENSED_CENTER}
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap:
+      2026-01: 900
+      2026-02: 900
+      2026-03: 900
+      2026-04: 900
+      2026-05: 900
+      2026-06: 900
+      2026-07: 900
+      2026-08: 900
+      2026-09: 900
+      2026-10: 900
+      2026-11: 900
+      2026-12: 900
+
+- name: A side business preserves the job with no split or five business hours.
+  period: 2026-10
+  input:
+    people:
+      parent: &side_business
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 22_620}
+        self_employment_income: {2026: 3_600}
+        ut_ccap_self_employment_hours: {2026-07: 22, 2026-08: 22, 2026-09: 22}
+        ut_ccap_self_employment_profit: {2026-07: 300, 2026-08: 300, 2026-09: 300}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+    axes:
+      - - name: ut_ccap_weekly_self_employment_hours
+          period: "2026"
+          count: 2
+          min: -1
+          max: 5
+  output:
+    ut_ccap: [882, 882]
+
+- name: A split above usual hours falls back to combined annual pay.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *side_business
+        ut_ccap_weekly_self_employment_hours: {2026: 41}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: 882
+
+- name: Twelve or thirteen five-hour shifts support a usual week of 15 hours.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        employment_income: {2026: 7_800}
+        ut_ccap_employment_hours: {2026-02: 60, 2026-10: 65}
+        ut_ccap_employment_pay: {2026-02: 600, 2026-10: 650}
+      child:
+        <<: *center_child
+        ut_ccap_provider_type: {2026: LICENSED_CENTER}
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: {2026-02: 900, 2026-10: 900}
+
+- name: A one-cent business shortfall leaves another family's subsidy intact without records.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 674.24, 2026-09: 326.75}
+      child: *center_child
+      worker: &annual_worker
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 30_000}
+      other_child: *center_child
+    spm_units:
+      family: *care_family
+      other_family: {<<: *care_family, members: [worker, other_child]}
+    households:
+      home: *utah_home
+      other_home: {<<: *utah_home, members: [worker, other_child]}
+  output:
+    # $2,000.99 is below $2,001. The other family pays a $43 copay.
+    ut_ccap: [0, 857]
+
+- name: A one-cent business shortfall leaves another family's subsidy intact with annual defaults.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 674.24, 2026-09: 326.75}
+      child: *center_child
+      worker:
+        <<: *annual_worker
+        ut_ccap_employment_hours: {2026: -1}
+        ut_ccap_employment_pay: {2026: 0}
+        ut_ccap_self_employment_hours: {2026: -1}
+        ut_ccap_self_employment_profit: {2026: 0}
+        ut_ccap_weekly_self_employment_hours: {2026: -1}
+      other_child: *center_child
+    spm_units:
+      family: *care_family
+      other_family: {<<: *care_family, members: [worker, other_child]}
+    households:
+      home: *utah_home
+      other_home: {<<: *utah_home, members: [worker, other_child]}
+  output:
+    # $2,000.99 is below $2,001. The other family pays a $43 copay.
+    ut_ccap: [0, 857]
