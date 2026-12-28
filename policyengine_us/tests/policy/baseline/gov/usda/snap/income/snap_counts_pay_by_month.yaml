@@ -609,3 +609,89 @@
     snap_counts_pay_by_month: true
     snap_earned_income_person: {2016-01: [2800, 0], 2016-02: [2800, 0], 2016-03: [2800, 0], 2016-04: [2800, 0], 2016-05: [2800, 0], 2016-06: [2800, 0], 2016-07: [2800, 0], 2016-08: [2800, 0], 2016-09: [0, 0], 2016-10: [0, 0], 2016-11: [0, 0], 2016-12: [0, 0]}
     snap_unearned_income_person: {2016-01: [0, 0], 2016-02: [0, 0], 2016-03: [0, 0], 2016-04: [0, 0], 2016-05: [0, 0], 2016-06: [0, 0], 2016-07: [0, 0], 2016-08: [0, 0], 2016-09: [1500, 0], 2016-10: [1500, 0], 2016-11: [1500, 0], 2016-12: [1500, 0]}
+
+- name: New Jersey with zero annual TANF and receives_tanf
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 9000
+        unemployment_compensation: 900
+        monthly_employment_income: {2024-01: 3000, 2024-02: 3000, 2024-03: 3000, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+        monthly_unemployment_compensation: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 100, 2024-05: 100, 2024-06: 100, 2024-07: 100, 2024-08: 100, 2024-09: 100, 2024-10: 100, 2024-11: 100, 2024-12: 100}
+      child:
+        age: 10
+    tax_units:
+      family:
+        members: [adult, child]
+    spm_units:
+      family:
+        members: [adult, child]
+        tanf: 0
+        receives_tanf: {2024-04: true}
+    households:
+      family:
+        members: [adult, child]
+        state_code: NJ
+  output:
+    # With reported aid keep the yearly spread. Otherwise count $100 April to December.
+    snap_counts_pay_by_month: false
+    snap: 4701
+
+- name: New Jersey with zero annual TANF and is_tanf_enrolled
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 9000
+        unemployment_compensation: 900
+        monthly_employment_income: {2024-01: 3000, 2024-02: 3000, 2024-03: 3000, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+        monthly_unemployment_compensation: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 100, 2024-05: 100, 2024-06: 100, 2024-07: 100, 2024-08: 100, 2024-09: 100, 2024-10: 100, 2024-11: 100, 2024-12: 100}
+      child:
+        age: 10
+    tax_units:
+      family:
+        members: [adult, child]
+    spm_units:
+      family:
+        members: [adult, child]
+        tanf: 0
+        is_tanf_enrolled: {2024-04: true}
+    households:
+      family:
+        members: [adult, child]
+        state_code: NJ
+  output:
+    # With reported aid keep the yearly spread. Otherwise count $100 April to December.
+    snap_counts_pay_by_month: false
+    snap: 4701
+
+- name: New Jersey with zero annual TANF and no reported aid
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 9000
+        unemployment_compensation: 900
+        monthly_employment_income: {2024-01: 3000, 2024-02: 3000, 2024-03: 3000, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+        monthly_unemployment_compensation: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 100, 2024-05: 100, 2024-06: 100, 2024-07: 100, 2024-08: 100, 2024-09: 100, 2024-10: 100, 2024-11: 100, 2024-12: 100}
+      child:
+        age: 10
+    tax_units:
+      family:
+        members: [adult, child]
+    spm_units:
+      family:
+        members: [adult, child]
+        tanf: 0
+    households:
+      family:
+        members: [adult, child]
+        state_code: NJ
+  output:
+    # With reported aid keep the yearly spread. Otherwise count $100 April to December.
+    snap_counts_pay_by_month: true
+    snap: 5103

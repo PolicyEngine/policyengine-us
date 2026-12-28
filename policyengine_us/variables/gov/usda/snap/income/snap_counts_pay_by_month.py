@@ -52,6 +52,9 @@ class snap_counts_pay_by_month(Variable):
         # give $4,818 instead of $4,203, farther off than the yearly $4,065.
         eligible &= ~spm_unit.any(person("is_ssi_aged_blind_disabled", period))
         for month in period.get_subperiods(MONTH):
+            # A zero annual grant can hide receipt in low-pay months.
+            eligible &= ~spm_unit("receives_tanf", month)
+            eligible &= ~spm_unit("is_tanf_enrolled", month)
             salary = person("monthly_employment_income", month)
             unemployment = person("monthly_unemployment_compensation", month)
             eligible &= ~spm_unit.any(
