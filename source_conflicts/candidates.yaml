@@ -22818,7 +22818,7 @@ candidates:
 - id: us-pa:ssp-personal-care-home-couple-level
   program: ssi-state-supplement
   years:
-    from: 2026
+    from: 2015
     type: calendar
   question: Does a couple in a Pennsylvania personal care home keep the couple level after the month of the move,
     or is each spouse an individual recipient from the next month?

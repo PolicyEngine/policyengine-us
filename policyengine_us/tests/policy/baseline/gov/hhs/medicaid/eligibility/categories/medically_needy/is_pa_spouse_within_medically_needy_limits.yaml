@@ -179,6 +179,23 @@
     is_pa_spouse_within_medically_needy_limits:
       2026-01: [true, false, true, false, false, false, true, false]
 
+- name: PA care home spouse's premiums count as entered when their total is entered
+  period: 2026
+  input:
+    people:
+      # 6,600 - 240 - 1,260 = 5,100 = 12 * 425.
+      resident: {age: 70, taxable_private_pension_income: 6_600, bank_account_assets: 2_300, medicaid_eligibility_health_insurance_premiums: 1_260, pa_ssp_care_home: PERSONAL_CARE}
+      at_home: {age: 70, taxable_private_pension_income: 36_000, medicaid_eligibility_health_insurance_premiums: 0}
+    marital_units:
+      m1: {members: [resident, at_home]}
+    tax_units:
+      t1: {members: [resident, at_home]}
+    households:
+      h1: {members: [resident, at_home], state_code: PA}
+  output:
+    is_pa_spouse_within_medically_needy_limits:
+      2026-01: [true, false]
+
 # 21,546 - 16,440 - 2,434.80 = 2,671.20. One cent below, 5,105.99 exceeds 5,100.
 - name: PA patient owes Part B at 135 percent of the guideline in 2026
   period: 2026
@@ -245,19 +262,44 @@
       resident2: {medicaid: 8_779.57}
       resident3: {medicaid: 8_779.57}
 
-- name: PA care home spouse's premiums count as entered when their total is entered
+# 22,200 - 240 - 17,400 = 4,560, within 5,100.
+- name: PA patient is presumed liable for own costs
   period: 2026
+  absolute_error_margin: 0.005
   input:
     people:
-      # 6,600 - 240 - 1,260 = 5,100 = 12 * 425.
-      resident: {age: 70, taxable_private_pension_income: 6_600, bank_account_assets: 2_300, medicaid_eligibility_health_insurance_premiums: 1_260, pa_ssp_care_home: PERSONAL_CARE}
-      at_home: {age: 70, taxable_private_pension_income: 36_000, medicaid_eligibility_health_insurance_premiums: 0}
+      resident1: {age: 70, taxable_private_pension_income: 22200, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 17_400}
+      spouse1: {age: 70, taxable_private_pension_income: 13200, pa_ssp_care_home: PERSONAL_CARE}
     marital_units:
-      m1: {members: [resident, at_home]}
+      m1: {members: [resident1, spouse1]}
     tax_units:
-      t1: {members: [resident, at_home]}
+      t1: {members: [resident1, spouse1]}
     households:
-      h1: {members: [resident, at_home], state_code: PA}
+      h1: {members: [resident1, spouse1], state_code: PA}
   output:
-    is_pa_spouse_within_medically_needy_limits:
-      2026-01: [true, false]
+    people:
+      resident1: {medicaid: 9_231.18}
+
+# 55 Pa. Code 181.14(d) allows the legal obligation of the applicant.
+- name: PA entered liability determines which spouse can deduct the costs
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 22200, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 17_400, medicaid_medically_needy_medical_expenses: 17_400}
+      spouse1: {age: 70, taxable_private_pension_income: 13200, pa_ssp_care_home: PERSONAL_CARE, medicaid_medically_needy_medical_expenses: 0}
+      resident2: {age: 70, taxable_private_pension_income: 22200, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 17_400, medicaid_medically_needy_medical_expenses: 0}
+      spouse2: {age: 70, taxable_private_pension_income: 13200, pa_ssp_care_home: PERSONAL_CARE, medicaid_medically_needy_medical_expenses: 17_400}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+  output:
+    people:
+      resident1: {medicaid: 9_231.18}
+      resident2: {medicaid: 0}
