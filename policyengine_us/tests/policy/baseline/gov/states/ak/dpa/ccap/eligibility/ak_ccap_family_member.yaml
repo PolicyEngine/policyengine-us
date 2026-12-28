@@ -19,10 +19,12 @@
     households:
       home: {members: [parent, child, aunt, sibling, cousin, unknown, shared], state_code: AK}
   output:
-    ak_ccap_family_member: [true, true, false, true, false, true, true]
-    # Only the parent's support is deducted. The adult sibling need not work.
-    ak_ccap_countable_income: 2_400
-    ak_ccap_parent_in_eligible_activity: true
+    # 7 AAC 41.013(3): the shared minor brings in both parents and their
+    # minor children. The 19-year-old leaves. The second parent has no activity.
+    ak_ccap_family_member: [true, true, true, false, true, true, true]
+    # Both parents' support counts: ($30,000 - $1,200 - $2,400) / 12 = $2,200.
+    ak_ccap_countable_income: 2_200
+    ak_ccap_parent_in_eligible_activity: false
 
 - name: Case 2, a joint filer or a separately filing spouse must also work.
   period: 2027-01

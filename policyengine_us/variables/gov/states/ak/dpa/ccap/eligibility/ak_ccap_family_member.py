@@ -30,6 +30,13 @@ def ccap_family(person, period, parameters):
     named[first[child & (first >= 0)]] = True
     named[second[child & (second >= 0)]] = True
 
+    # 7 AAC 41.013(3): add the other parent of a shared minor once.
+    shared = ~adult & (first >= 0) & (second >= 0)
+    add_first = shared & named[second]
+    add_second = shared & named[first]
+    named[first[add_first]] = True
+    named[second[add_second]] = True
+
     spouse = _ssi_spouse_index(person, year)
     partner = (spouse >= 0) & (unit[spouse] == unit) & named[spouse]
     joint = person("is_tax_unit_head_or_spouse", year) & person.tax_unit(
