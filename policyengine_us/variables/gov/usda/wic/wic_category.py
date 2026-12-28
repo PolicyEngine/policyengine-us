@@ -22,8 +22,10 @@ class wic_category(Variable):
         "woman in any state postpartum from the month in which the pregnancy ended "
         "through the sixth month after it, and not later, with or without an infant "
         "at home. The yes-or-no entry under_60_days_postpartum doesn't say when the "
-        "pregnancy ended, so beside a foster infant under six months it counts in "
-        "every month of the year."
+        "pregnancy ended. Beside a foster infant under six months and without a date, "
+        "it stands for a pregnancy that ended at the turn of the year, so it counts "
+        "from January to June. With a date, it counts only in the months before the "
+        "pregnancy ended."
     )
     label = "WIC demographic category"
     reference = (
@@ -102,20 +104,25 @@ class wic_category(Variable):
         )
         postpartum = pp_in_tax_unit | pp_in_family
 
+        # The default date, January 1, 1970, means no entry.
+        pregnancy_end = person("ri_pregnancy_end_date", year)
+        entered = pregnancy_end != np.datetime64("1970-01-01")
+
         # A mother's own recent pregnancy establishes postpartum status
-        # independently of which woman was matched to the foster infant.
+        # independently of which woman was matched to the foster infant. The
+        # yes-or-no entry holds for the year. Without a date it stands for a
+        # pregnancy that ended at the turn of the year, so it counts through June.
         foster_infant = under_six_months & foster_child
         postpartum = postpartum | (
             candidate
             & person("under_60_days_postpartum", year)
+            & (entered | (period.start.month <= p.postpartum_period))
             & (tax_unit.any(foster_infant) | family.any(foster_infant))
         )
 
         # 3. From the month in which the pregnancy ended, an entered date decides
         # for her alone: postpartum through the sixth month after it (7 CFR
-        # 246.7(g)(1)(ii)). The default, January 1, 1970, means no entry.
-        pregnancy_end = person("ri_pregnancy_end_date", year)
-        entered = pregnancy_end != np.datetime64("1970-01-01")
+        # 246.7(g)(1)(ii)).
         month = np.datetime64(period.start.date).astype("datetime64[M]")
         months_since = (month - pregnancy_end.astype("datetime64[M]")).astype(int)
         postpartum = where(
