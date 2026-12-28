@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
+    exceeds_snap_gross_limit,
     snap_monthly_income_standard,
 )
 
@@ -30,4 +31,5 @@ class meets_snap_gross_income_test(Variable):
         # members under the 7 CFR 271.2 definition, so they do not confer
         # this status.
         has_elderly_disabled = spm_unit("has_snap_elderly_disabled_member", period)
-        return has_elderly_disabled | (income <= limit)
+        exceeds = exceeds_snap_gross_limit(spm_unit, period, parameters, income, limit)
+        return has_elderly_disabled | ~exceeds

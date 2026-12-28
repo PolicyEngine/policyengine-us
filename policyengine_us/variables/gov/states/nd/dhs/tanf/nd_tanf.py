@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
+    deductible_child_care,
+    stepparent_pays_child_care,
+)
 
 
 # Amounts are stored in single precision, so an exact dollar can land a few
@@ -7,11 +11,75 @@ MAX_STORAGE_STEPS = 4
 MAX_STORAGE_ERROR = 0.005
 
 
+def _household_is_known(spm_unit, period, parameters):
+    # Only the TANF household deducts support here, not a stepparent, a partner or
+    # a grown child (400-19-55-30-05 and 400-19-45-05). Where two caretakers live
+    # with a child, parent ids have to show who they are. Otherwise the model
+    # deducts nothing.
+    person = spm_unit.members
+    is_caretaker = person("nd_tanf_is_caretaker", period)
+    qualifies = person("is_person_demographic_tanf_eligible", period)
+    is_child = qualifies & ~is_caretaker
+    is_caretaker = is_caretaker & ~person("nd_tanf_is_outside_household", period)
+    # An SSI recipient has no part in a case without a child.
+    ssi = person("nd_tanf_receives_ssi", period)
+    caretaker = is_caretaker & (person.spm_unit.any(is_child) | ~ssi)
+    count = spm_unit.sum(caretaker)
+    unknown = (
+        caretaker
+        & ~person("nd_tanf_is_known_parent", period)
+        & ~person("nd_tanf_is_stepparent", period)
+    )
+    with_child = (count == 1) | ((count > 1) & ~spm_unit.any(unknown))
+    # Without a child: a pregnant woman, alone or with the husband who shares her
+    # return, from the month of pregnancy that the state pays for (400-19-45-30).
+    p = parameters(period).gov.states.nd.dhs.tanf.pregnancy
+    month_counts = person("current_pregnancy_month", period) >= p.minimum_month
+    pregnant = caretaker & person("is_pregnant", period) & month_counts
+    share_return = caretaker & (person.tax_unit.sum(caretaker) == 2)
+    couple = (count == 2) & spm_unit.any(share_return)
+    without_child = spm_unit.any(pregnant) & ((count == 1) | couple)
+    known = where(spm_unit.any(is_child), with_child, without_child)
+    unapproved = person("nd_tanf_is_unapproved_minor_caretaker", period)
+    return known & ~spm_unit.any(unapproved)
+
+
+def _support_paid(spm_unit, period, parameters):
+    # Child or spousal support that a household member pays lowers the income
+    # used for the grant, not for the income test (400-19-110-20, step 6).
+    person = spm_unit.members
+    paid = add(person, period, ["child_support_expense", "alimony_expense"])
+    is_caretaker = person("nd_tanf_is_caretaker", period)
+    qualifies = person("is_person_demographic_tanf_eligible", period)
+    left_out = (
+        person("nd_tanf_receives_ssi", period)
+        | person("nd_tanf_is_left_out_child", period)
+        # nd_tanf_stepparent_income takes off what a stepparent pays.
+        | person("nd_tanf_is_stepparent", period)
+        | person("nd_tanf_is_outside_household", period)
+        # A grown dependent isn't in the household, nor is a dependent of 18 who
+        # isn't entered as a secondary school student.
+        | (~is_caretaker & ~qualifies)
+    )
+    # Each payment needs a court order, and the model has no entry for one. A family
+    # that pays both kinds keeps its grant as it was.
+    child_support = person("child_support_expense", period.this_year)
+    alimony = person("alimony_expense", period.this_year)
+    pays_both = spm_unit.any(child_support > 0) & spm_unit.any(alimony > 0)
+    deductible = (
+        _household_is_known(spm_unit, period, parameters)
+        & (spm_unit("nd_tanf_unsettled_child_support", period) <= 0)
+        & ~pays_both
+    )
+    return spm_unit.sum(where(left_out, 0, max_(paid, 0))) * deductible
+
+
 def _payment(spm_unit, period, parameters, child_care=0):
     minimum = parameters(period).gov.states.nd.dhs.tanf.benefit.minimum
     standard = spm_unit("nd_tanf_standard_of_need", period)
     income = spm_unit("nd_tanf_countable_income", period).astype(np.float64)
-    grant = standard - max_(income - child_care, 0)
+    expenses = _support_paid(spm_unit, period, parameters) + child_care
+    grant = standard - max_(income - expenses, 0)
     steps = MAX_STORAGE_STEPS * np.spacing(standard).astype(np.float64)
     payment = np.floor(grant + min_(steps, MAX_STORAGE_ERROR))
     return where(payment >= minimum, payment, 0)
@@ -24,9 +92,10 @@ class nd_tanf(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        # N.D.A.C. 75-02-01.2-42, -43 and -53, PDF pages 31, 39
+        # N.D.A.C. 75-02-01.2-42, -43, -51(2)(g) and -53, PDF pages 31, 37, 39
         "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=31",
         "https://www.nd.gov/dhs/policymanuals/40019/400_19_110_20.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_30_05.htm",
     )
     defined_for = "nd_tanf_eligible"
 
@@ -34,8 +103,16 @@ class nd_tanf(Variable):
         return _payment(spm_unit, period, parameters)
 
     def formula_2026_04_01(spm_unit, period, parameters):
-        # The care cost lowers the income used for the grant, not for the
-        # income test, and only when CCAP pays no part of it.
-        expenses = max_(spm_unit("nd_tanf_work_child_care_expenses", period), 0)
-        no_ccap = spm_unit("nd_ccap", period) <= 0
-        return _payment(spm_unit, period, parameters, where(no_ccap, expenses, 0))
+        # The care cost lowers the income used for the grant, not for the income test.
+        # What a stepparent pays is off already, in nd_tanf_stepparent_income.
+        person = spm_unit.members
+        stepparent_pays = stepparent_pays_child_care(
+            person,
+            period,
+            person("nd_tanf_is_stepparent", period),
+            person("nd_tanf_is_outside_household", period),
+        )
+        expenses = where(
+            spm_unit.any(stepparent_pays), 0, deductible_child_care(spm_unit, period)
+        )
+        return _payment(spm_unit, period, parameters, expenses)

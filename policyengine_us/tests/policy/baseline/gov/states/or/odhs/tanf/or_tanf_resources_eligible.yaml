@@ -423,3 +423,83 @@
     or_tanf_qualifies_for_higher_resource_limit: true
   output:
     or_tanf_resources_eligible: false
+
+- name: A parent and child at the exact resource limit keep the full grant
+  # $100.01 + ($12,399.99 or $19,899.99 - $10,000) = $2,500 or $10,000.
+  # OAR 461-155-0030(5)(a) gives $432 for two people minus $0 income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {"2022": 31, "2026": 31}
+        is_citizen_or_legal_immigrant: true
+        bank_account_assets: {"2022": 100.01, "2026": 100.01}
+      child:
+        age: {"2022": 6, "2026": 6}
+        is_citizen_or_legal_immigrant: true
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2022": OR, "2026": OR}
+        household_vehicles_owned: {"2022": 1, "2026": 1}
+        household_vehicles_equity: {"2022": 12_399.99, "2026": 19_899.99}
+  output:
+    or_tanf_resources_eligible: {"2022-01": true, "2026-01": true}
+    or_tanf: {"2022-01": 432, "2026-01": 432}
+
+- name: Supplied cash and monthly vehicle totals straddle both limits
+  # $100.01 + $12,399.99 - $10,000 = $2,500 in December.
+  # $100.03 + $19,899.97 - $10,000 = $10,000 in January.
+  # Vary equity by one cent in either direction. Only excess disqualifies.
+  period: 2023-01
+  input:
+    people:
+      a: {age: 30}
+      b: {age: 30}
+      c: {age: 30}
+    spm_units:
+      below:
+        members: [a]
+        spm_unit_cash_assets: {"2022": 100.01, "2023": 100.03}
+        or_tanf_financial_group_vehicle_equity: {"2022-12": 12_399.98, "2023-01": 19_899.96}
+      at:
+        members: [b]
+        spm_unit_cash_assets: {"2022": 100.01, "2023": 100.03}
+        or_tanf_financial_group_vehicle_equity: {"2022-12": 12_399.99, "2023-01": 19_899.97}
+      above:
+        members: [c]
+        spm_unit_cash_assets: {"2022": 100.01, "2023": 100.03}
+        or_tanf_financial_group_vehicle_equity: {"2022-12": 12_400, "2023-01": 19_899.98}
+    households:
+      a: {members: [a], state_code: {"2022": OR, "2023": OR}}
+      b: {members: [b], state_code: {"2022": OR, "2023": OR}}
+      c: {members: [c], state_code: {"2022": OR, "2023": OR}}
+  output:
+    or_tanf_resources_eligible:
+      "2022-12": [true, true, false]
+      "2023-01": [true, true, false]
+
+- name: Two adults combine positive balances before adding countable vehicle equity
+  # $10.01 + $20.02 + $69.98 = $100.01. Ignore the negative account.
+  # $100.01 + ($19,899.99 - $10,000) = $10,000, flanked by ±$0.01.
+  period: 2023-01
+  input:
+    people:
+      a: {age: 31, bank_account_assets: 10.01, stock_assets: 20.02}
+      b: {age: 32, bond_assets: 69.98, bank_account_assets: -1}
+      c: {age: 31, bank_account_assets: 10.01, stock_assets: 20.02}
+      d: {age: 32, bond_assets: 69.98, bank_account_assets: -1}
+      e: {age: 31, bank_account_assets: 10.01, stock_assets: 20.02}
+      f: {age: 32, bond_assets: 69.98, bank_account_assets: -1}
+    spm_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: OR, household_vehicles_equity: 19_899.98}
+      at: {members: [c, d], state_code: OR, household_vehicles_equity: 19_899.99}
+      above: {members: [e, f], state_code: OR, household_vehicles_equity: 19_900}
+  output:
+    or_tanf_resources_eligible: [true, true, false]
