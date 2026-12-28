@@ -50,3 +50,34 @@
   output:
     # 8 * $165.35 = $1,322.80.
     ct_ssp: 1_322.80
+
+- name: The default of the monthly mortgage entered for the year is no report
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      owner:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 0
+        ct_ssp_lives_with_others: false
+        ct_ssp_joint_shelter_obligation: false
+        ct_ssp_monthly_mortgage_obligation: -1
+    spm_units: {s: {members: [owner], mortgage_payments: 6_000}}
+    households: {h: {members: [owner], state_code: CT}}
+  output:
+    # Shelter is min($6,000 / 12, $400) = $400, as without the entries.
+    # 12 * ($197.35 + $400 - $432) = $1,984.20.
+    ct_ssp: 1_984.20
+
+- name: A monthly mortgage entered for the year counts in full in each month
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people: {owner: {age: 70, immigration_status: CITIZEN, ct_ssp_monthly_mortgage_obligation: 300}}
+    spm_units: {s: {members: [owner], mortgage_payments: 6_000}}
+    households: {h: {members: [owner], state_code: CT}}
+  output:
+    # $300 a month replaces $6,000 / 12.
+    # 12 * ($197.35 + $300 - $432) = $784.20.
+    ct_ssp: 784.20
