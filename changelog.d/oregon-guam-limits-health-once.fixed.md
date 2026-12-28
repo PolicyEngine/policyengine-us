@@ -1,2 +1,3 @@
 - Count Oregon coverage once in health totals: a person whose Oregon Health Plan coverage is already in the Medicaid amount no longer gets the Healthier Oregon amount on top.
 - Use the published 2016 poverty guidelines for SNAP's categorical income limits in Guam, the Virgin Islands and the states, which were up to $20 a month too high for households of two or more.
+- Compare the income of Oregon households of more than eight people with the SNAP categorical limit that Oregon prints, which adds a rounded amount for each person above eight.
