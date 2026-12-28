@@ -4,14 +4,19 @@ from policyengine_us.model_api import *
 class oh_rss_medicaid_eligible(Variable):
     value_type = bool
     entity = Person
-    label = "Ohio RSS Medicaid determination under Chapter 5160:1-3"
+    label = "Ohio RSS Medicaid decision (blank means estimated, not denied)"
     definition_period = MONTH
     defined_for = StateCode.OH
     documentation = (
-        "Enter the applicant's monthly Chapter 5160:1-3 determination for RSS. "
-        "Supply all people for each entered month. Otherwise the model assumes "
-        "an application and estimates eligibility through SSI or aged, blind "
-        "or disabled Medicaid, independently of coverage take-up."
+        "If no decision is entered for the month, the model assumes the person "
+        "applied and estimates Ohio's Chapter 5160:1-3 decision from age, "
+        "blindness or disability, income, savings and immigration status. "
+        "A blank is an estimate, not a denial. Enter false for each month "
+        "the state did not find the applicant eligible. If you enter a decision "
+        "for anyone, supply one for everyone that month because omitted people "
+        "default to false. Setting medicaid_enrolled or "
+        "takes_up_medicaid_if_eligible to false indicates lack of coverage "
+        "and does not establish a denial."
     )
     reference = (
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20201214.pdf#page=2",
