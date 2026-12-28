@@ -599,3 +599,32 @@
     mn_msa_assistance_standard: [1263, 1263, 1248, 1248]
     # $1,263 - $1,157 + $20 = $126. With one flag, $1,248 - $1,157 + $20 = $111.
     mn_msa: [126, 111]
+
+- name: A protected couple in 2021 and a different protected couple in 2026 share one simulation
+  period: 2021-01
+  input:
+    people:
+      a:
+        mn_msa_living_arrangement:
+          2021-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2026-01: UNSETTLED
+      b: {}
+      c:
+        mn_msa_living_arrangement:
+          2021-01: UNSETTLED
+          2026-01: COUPLE_LIVING_ALONE_PRE_1994
+      d: {}
+    marital_units: &dated_pairs
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units: *dated_pairs
+    spm_units: *dated_pairs
+    households:
+      first: {members: [a, b], state_code: {2021: MN, 2026: MN}}
+      second: {members: [c, d], state_code: {2021: MN, 2026: MN}}
+  output:
+    mn_msa_assistance_standard:
+      # $858 + $263 for the first couple. The unsettled home keeps the 2011 individual rate.
+      2021-01: [1121, 1121, 735, 735]
+      # The first home now uses the 2026 individual rate. The second gets $1,582 + $15.
+      2026-01: [1055, 1055, 1597, 1597]
