@@ -746,3 +746,49 @@
     # The existing approximation exempts 30% of the bill, plus 60% of
     # the 70% regular share. It uses the original input fields.
     wa_senior_disabled_property_tax_exemption: 1_440
+
+# RCW 84.36.383(7)(b). Federal losses and the savings penalty come back
+# once. King County tier 1 exempts 2,400 + 60% of 5,600, tier 2 exempts
+# 2,400 + 70,000 / 700,000 of 5,600.
+- name: Business loss with a grandchild whose survivor benefits stay out
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 64
+        employment_income: 67_500
+        self_employment_income: -9_000
+        real_estate_taxes: 8_000
+        assessed_property_value: 700_000
+      grandchild:
+        age: 14
+        social_security_survivors: 10_500
+    tax_units:
+      unit:
+        members: [owner, grandchild]
+        wa_pte_levies_exempt_for_all_tiers: 2_400
+    households:
+      home:
+        members: [owner, grandchild]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    wa_pte_combined_disposable_income: 67_500
+    wa_senior_disabled_property_tax_exemption: 2_960
+
+- name: Business loss alone, capital loss, savings penalty, same tier loss and ordinary wages
+  period: 2026
+  input:
+    state_code: [WA, WA, WA, WA, WA]
+    county: [KING_COUNTY_WA, KING_COUNTY_WA, KING_COUNTY_WA, KING_COUNTY_WA, KING_COUNTY_WA]
+    age: [64, 64, 64, 64, 64]
+    employment_income: [67_500, 63_000, 61_000, 58_000, 60_000]
+    self_employment_income: [-9_000, 0, 0, -1_000, 0]
+    capital_losses: [0, 3_000, 0, 0, 0]
+    early_withdrawal_penalty: [0, 0, 1_000, 0, 0]
+    real_estate_taxes: [8_000, 8_000, 8_000, 8_000, 8_000]
+    assessed_property_value: [700_000, 700_000, 700_000, 700_000, 700_000]
+    wa_pte_levies_exempt_for_all_tiers: [2_400, 2_400, 2_400, 2_400, 2_400]
+  output:
+    wa_pte_combined_disposable_income: [67_500, 63_000, 61_000, 58_000, 60_000]
+    wa_senior_disabled_property_tax_exemption: [2_960, 2_960, 2_960, 5_760, 5_760]
