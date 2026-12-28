@@ -9,6 +9,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     linked_child_count,
 )
 
+# Even somebody only ten years younger may be a person's own child.
+POSSIBLE_CHILD_AGE_GAP = 10
+
 
 class dc_ccsp_caregiver(Variable):
     value_type = bool
@@ -24,8 +27,11 @@ class dc_ccsp_caregiver(Variable):
         "covers everyone at least 15 years younger. After removing children "
         "who name that person, the remaining count must exceed the number "
         "of other people that much younger outside care, and a child in care "
-        "must have fewer than two co-resident parents named. Enter a parent "
-        "ID to resolve ambiguous relationships. "
+        "must have fewer than two co-resident parents named. A lower count "
+        "also shows a parent if it exceeds the number of other people at "
+        "least 10 years younger outside care. The activity test covers the "
+        "whole SPM unit, so the parent of one child in care decides for all "
+        "of them. Enter a parent ID to resolve ambiguous relationships. "
         "Include dependents who meet the count test even without parent IDs. "
         "Also use tax heads and spouses when no parent is found in the child's "
         "household and SPM unit, even if a parent ID was entered. So without a "
@@ -81,7 +87,8 @@ class dc_ccsp_caregiver(Variable):
 def _parent_by_count(person, period, child):
     # own_children_in_household also counts grown children, such as the mother
     # who lives with a grandparent. So the count shows a parent of the children
-    # only if it covers everybody in the home who is young enough.
+    # only if it covers everybody in the home who is young enough, or if nobody
+    # outside care can explain it, as for the father of one of two children in care.
     year = period.this_year
     own_children = person("own_children_in_household", year)
     if not (own_children > 0).any():
@@ -91,12 +98,17 @@ def _parent_by_count(person, period, child):
     open_child = child & ((first < 0) | (second < 0))
     age = person("age", year)
     index = np.arange(person.count)
+    unit = person.spm_unit.reference_entity.members_entity_id
     outside_care = np.zeros(person.count)
+    possible_children = np.zeros(person.count)
     has_open_child = person.spm_unit.any(open_child)
     younger = np.zeros(person.count)
     for member in household_member_indices(person):
-        young = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
-        younger += young
+        gap = where(member >= 0, age - age[member], 0)
+        younger += gap >= PARENT_AGE_GAP
         named = (first[member] == index) | (second[member] == index)
-        outside_care += young & ~named & ~child[member]
-    return (own_children >= younger) & (remaining > outside_care) & has_open_child
+        in_care = child[member] & (unit[member] == unit)
+        outside_care += (gap >= PARENT_AGE_GAP) & ~named & ~in_care
+        possible_children += (gap >= POSSIBLE_CHILD_AGE_GAP) & ~named & ~in_care
+    covers_everybody = (own_children >= younger) & (remaining > outside_care)
+    return (covers_everybody | (remaining > possible_children)) & has_open_child
