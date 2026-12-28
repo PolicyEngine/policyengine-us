@@ -3614,3 +3614,46 @@
     # counted, home 1 would get $489 for two people, and home 2 the most that is
     # paid: min($887 for six, $861) = $861.
     va_tanf: [0, 0, 0, 0]
+
+- name: Father on active duty in North Carolina exempts his child like a father elsewhere in Virginia
+  period: 2026-01
+  input:
+    people:
+      mother_1: {person_id: 11, age: 30}
+      child_1: {person_id: 12, parent_1_id: 13, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father_in_north_carolina: {person_id: 13, age: 32, is_military: true}
+      mother_2: {person_id: 21, age: 30}
+      child_2: {person_id: 22, parent_1_id: 23, age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      father_in_virginia: {person_id: 23, age: 32, is_military: true}
+    tax_units:
+      mother_1: {members: [mother_1, child_1]}
+      father_1: {members: [father_in_north_carolina]}
+      mother_2: {members: [mother_2, child_2]}
+      father_2: {members: [father_in_virginia]}
+    families:
+      home_1: {members: [mother_1, child_1]}
+      away_1: {members: [father_in_north_carolina]}
+      home_2: {members: [mother_2, child_2]}
+      away_2: {members: [father_in_virginia]}
+    spm_units:
+      home_1: {members: [mother_1, child_1]}
+      away_1: {members: [father_in_north_carolina]}
+      home_2: {members: [mother_2, child_2]}
+      away_2: {members: [father_in_virginia]}
+    marital_units:
+      person_1: {members: [mother_1]}
+      person_2: {members: [child_1]}
+      person_3: {members: [father_in_north_carolina]}
+      person_4: {members: [mother_2]}
+      person_5: {members: [child_2]}
+      person_6: {members: [father_in_virginia]}
+    households:
+      home_1: {members: [mother_1, child_1], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_1: {members: [father_in_north_carolina], state_code: NC}
+      home_2: {members: [mother_2, child_2], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      away_2: {members: [father_in_virginia], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The household of issue 13155. 8 USC 1613(b)(2) asks where the child lives, not
+    # where the service member lives. Service waives the remaining 5 - 2 = 3 years,
+    # and Group III pays two people $489 - $0 = $489.
+    va_tanf: [489, 0, 489, 0]
