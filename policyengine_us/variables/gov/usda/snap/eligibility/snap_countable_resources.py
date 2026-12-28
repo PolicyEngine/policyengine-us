@@ -19,14 +19,7 @@ class snap_countable_resources(Variable):
         person = spm_unit.members
         sources = parameters(period).gov.usda.snap.asset_test.sources
         person_resources = max_(add(person, period.this_year, sources), 0)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        # TANF cash is modeled at the SPM-unit level (annual `tanf` or monthly
-        # `receives_tanf`), so every member of a unit receiving TANF is treated
-        # as a PA recipient (known unit-level TANF modeling limitation).
-        unit_receives_tanf = (spm_unit("tanf", period.this_year) > 0) | spm_unit(
-            "receives_tanf", period
-        )
-        excluded = receives_ssi | spm_unit.project(unit_receives_tanf)
+        excluded = person("is_snap_resource_excluded_person", period)
         excluded_resources = spm_unit.sum(where(excluded, person_resources, 0))
         total = spm_unit("snap_assets", period.this_year)
         return where(spm_unit.all(excluded), 0, max_(total - excluded_resources, 0))

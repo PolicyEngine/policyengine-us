@@ -376,7 +376,7 @@ def test_medicaid_cost_allocation_recovers_state_group_per_enrollee_anchor():
     p = simulation.tax_benefit_system.parameters(
         "2026-01-01"
     ).calibration.gov.hhs.medicaid.per_enrollee
-    # TX is a FY 2023 non-expansion state, so ADULT_OTHER uses the state-total
+    # TX is a FY 2024 non-expansion state, so ADULT_OTHER uses the state-total
     # price-adjusted national new-adult anchor.
     expected_tx_adult = p.national.new_adult * (p.total.TX / p.national.total)
 

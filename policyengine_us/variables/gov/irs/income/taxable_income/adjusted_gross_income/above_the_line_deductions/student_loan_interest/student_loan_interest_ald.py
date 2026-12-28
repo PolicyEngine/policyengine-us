@@ -12,6 +12,8 @@ class student_loan_interest_ald(Variable):
     defined_for = "student_loan_interest_ald_eligible"
 
     def formula(person, period, parameters):
+        if not above_the_line(parameters, period, ["student_loan_interest_ald"]):
+            return 0
         interest = person("student_loan_interest", period)
         p = parameters(period).gov.irs.ald.student_loan_interest
         filing_status = person.tax_unit("filing_status", period)

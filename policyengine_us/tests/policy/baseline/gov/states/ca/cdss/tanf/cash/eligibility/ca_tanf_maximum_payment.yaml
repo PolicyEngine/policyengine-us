@@ -490,7 +490,8 @@
     ca_tanf_exempt: false
     ca_tanf_maximum_payment: 1_175 * 12
 
-# The annual cash model uses the MAP at the start of its yearly period.
+# This variable is twelve times the MAP at the start of its yearly period. The
+# grant goes by each month's MAP.
 # CDSS ACL 26-66, PDF pages 7-8, supplies the October 2026 MAP schedule.
 - name: Case 21, 2027 Region 1 exempt two-person assistance unit.
   period: 2027
