@@ -8,6 +8,12 @@ class in_withheld_income_tax(Variable):
     defined_for = StateCode.IN
     unit = USD
     definition_period = YEAR
+    documentation = (
+        "The estimate assumes no Indiana tax is withheld from a deductible "
+        "civil service pension. If any was withheld, enter the person’s total "
+        "Indiana income tax withheld."
+    )
+    reference = "https://forms.in.gov/download.aspx?id=2464"
 
     def formula(person, period, parameters):
         agi = person("adjusted_gross_income_person", period)
@@ -15,5 +21,6 @@ class in_withheld_income_tax(Variable):
         # Since Indiana does not have a standard deduction, we apply the maximum
         # personal exemption amount
         personal_exemptions = p.exemptions.base.amount
-        reduced_agi = max_(agi - personal_exemptions, 0)
+        annuity = person("in_civil_service_annuity_deduction_person", period)
+        reduced_agi = max_(agi - personal_exemptions - annuity, 0)
         return p.agi_rate * reduced_agi

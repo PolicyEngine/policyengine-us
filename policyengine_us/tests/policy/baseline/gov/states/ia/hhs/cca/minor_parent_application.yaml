@@ -547,11 +547,11 @@
   output:
     # Nothing shows whose child he reports. So everyone stays on one application:
     # (24_000 + 12_000 + 18_000) / 12 = 4_500.
-    # The fee for four people at 4_500 is level T: 4.70 x 43.33 = 203.67.
-    # 9_600 / 12 - 203.67 = 596.33
+    # Through June, 54,000 exceeds 160% x (15,960 + 3 x 5,680) = 52,800.
+    # The single application gets no aid.
     ia_cca_minor_parent_is_known: false
     ia_cca_in_minor_parent_family: [false, false, false, false]
-    ia_cca: 596.33
+    ia_cca: 0
 
 - name: A teen father whom the baby's ids name joins the mother's application.
   period: 2027-01
@@ -979,9 +979,10 @@
   output:
     # Nothing shows whose child she reports. So everyone stays on one application:
     # (24_000 + 12_000 + 18_000) / 12 = 4_500.
-    # 9_600 / 12 - 4.70 x 43.33 = 596.33
+    # Through June, 54,000 exceeds 160% x (15,960 + 3 x 5,680) = 52,800.
+    # The single application gets no aid.
     ia_cca_minor_parent_is_known: false
-    ia_cca: 596.33
+    ia_cca: 0
 
 - name: A teen parent who reports two children with one linked leaves the family open.
   period: 2027-01
@@ -4183,7 +4184,7 @@
     ia_cca_countable_income: 3_650
     ia_cca: 0
 
-- name: Without parent ids the same family keeps the model's January limit.
+- name: Without parent ids the same family uses the prior July limit too.
   period: 2027-01
   absolute_error_margin: 0.01
   input:
@@ -4226,12 +4227,10 @@
         members: [adult, teen, sibling]
         state_code: IA
   output:
-    # The child in care may be the teen's, so the result stays. The model uses
-    # a projected 2027 guideline from January.
-    # The fee for three people at 3_650 is level S: 4.45 x 43.33 = 192.83.
-    # 9_600 / 12 - 192.83 = 607.17
+    # 3,650 x 12 = 43,800 exceeds 1.60 x 27,320 = 43,712 through June.
+    # The family gets no aid, so no sliding fee is deducted.
     ia_cca_countable_income: 3_650
-    ia_cca: 607.17
+    ia_cca: 0
 
 - name: Three households in one run each follow their own child in care.
   period: 2027-01
@@ -4370,3 +4369,617 @@
     # Only the sibling, only the baby, and both. Each result is the same as in
     # the household's own case above.
     ia_cca: [737.17, 800, 1_461.33]
+
+- name: Worker out of school aged 14.5 with a disabled sibling at home in 2025-01.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 14.5, is_full_time_student: false,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.70 = 483.
+    ia_cca: 483
+
+- name: Worker out of school aged 14 with a disabled sibling at home in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 14, is_full_time_student: false,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.45 = 493.83.
+    ia_cca: 493.83
+
+- name: Worker out of school aged 14.5 with a disabled sibling at home in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 14.5, is_full_time_student: false,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.45 = 493.83.
+    ia_cca: 493.83
+
+- name: Worker out of school aged 15 with a disabled sibling at home in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 15, is_full_time_student: false,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 + 18,000 = 60,000 exceeds 1.6 x 32,150 = 51,440.
+    ia_cca: 0
+
+- name: Full-time student aged 18.5 with a disabled sibling at home in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 18.5, is_full_time_student: true,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.45 = 493.83.
+    ia_cca: 493.83
+
+- name: Full-time student aged 17.5 with a disabled sibling at home in 2027-01.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        parent_1_id: 1, person_id: 2}
+      sibling: {age: 8, is_disabled: true, parent_1_id: 1, person_id: 3}
+      earner: {parent_1_id: 1, person_id: 4, is_tax_unit_dependent: true, age: 17.5, is_full_time_student: true,
+        employment_income: 18000}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+      earner:
+        members: [earner]
+    families:
+      family:
+        members: [parent, child, sibling, earner]
+    tax_units:
+      tax:
+        members: [parent, child, sibling, earner]
+    spm_units:
+      unit:
+        members: [parent, child, sibling, earner]
+    households:
+      home:
+        members: [parent, child, sibling, earner]
+        state_code: IA
+  output:
+    # 42,000 counts. 600 - 520 / 12 x 2.20 = 504.67.
+    ia_cca: 504.67
+
+- name: The partner's other child lives with both parents.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 42, employment_income: 30000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 1, is_full_time_student: true, employment_income: 18000}
+      father: {age: 20, employment_income: 15000, weekly_hours_worked_before_lsr: 40, person_id: 3}
+      baby: {age: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        person_id: 4, parent_1_id: 2, parent_2_id: 3, is_disabled: false}
+      child: {age: 3, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        person_id: 5, parent_1_id: 3, parent_2_id: 6}
+      mother: {age: 21, employment_income: 50000, weekly_hours_worked_before_lsr: 40, person_id: 6}
+    marital_units:
+      grandparent:
+        members: [grandparent]
+      teen:
+        members: [teen]
+      father:
+        members: [father]
+      baby:
+        members: [baby]
+      child:
+        members: [child]
+      mother:
+        members: [mother]
+    families:
+      family:
+        members: [grandparent, teen, father, baby, child, mother]
+    tax_units:
+      tax:
+        members: [grandparent, teen, father, baby, child, mother]
+    spm_units:
+      unit:
+        members: [grandparent, teen, father, baby, child, mother]
+        ia_cca_enrolled: false
+    households:
+      home:
+        members: [grandparent, teen, father, baby, child, mother]
+        state_code: IA
+  output:
+    # 65,000 exceeds 43,712 for three. The baby gets (7,200 - 520 x 1.70) / 12.
+    ia_cca: 526.33
+
+- name: The partner's other child has no other parent at home.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 42, employment_income: 30000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 1, is_full_time_student: true, employment_income: 18000}
+      father: {age: 20, employment_income: 15000, weekly_hours_worked_before_lsr: 40, person_id: 3}
+      baby: {age: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        person_id: 4, parent_1_id: 2, parent_2_id: 3, is_disabled: false}
+      child: {age: 3, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        person_id: 5, parent_1_id: 3, parent_2_id: 0}
+    marital_units:
+      grandparent:
+        members: [grandparent]
+      teen:
+        members: [teen]
+      father:
+        members: [father]
+      baby:
+        members: [baby]
+      child:
+        members: [child]
+    families:
+      family:
+        members: [grandparent, teen, father, baby, child]
+    tax_units:
+      tax:
+        members: [grandparent, teen, father, baby, child]
+    spm_units:
+      unit:
+        members: [grandparent, teen, father, baby, child]
+        ia_cca_enrolled: false
+    households:
+      home:
+        members: [grandparent, teen, father, baby, child]
+        state_code: IA
+  output:
+    # Four people and two bills give (14,400 - 520 x 0.45) / 12.
+    ia_cca: 1180.5
+
+- name: The teen and partner have only their common baby.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 42, employment_income: 30000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 1, is_full_time_student: true, employment_income: 18000}
+      father: {age: 20, employment_income: 15000, weekly_hours_worked_before_lsr: 40, person_id: 3}
+      baby: {age: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        person_id: 4, parent_1_id: 2, parent_2_id: 3, is_disabled: false}
+    marital_units:
+      grandparent:
+        members: [grandparent]
+      teen:
+        members: [teen]
+      father:
+        members: [father]
+      baby:
+        members: [baby]
+    families:
+      family:
+        members: [grandparent, teen, father, baby]
+    tax_units:
+      tax:
+        members: [grandparent, teen, father, baby]
+    spm_units:
+      unit:
+        members: [grandparent, teen, father, baby]
+        ia_cca_enrolled: false
+    households:
+      home:
+        members: [grandparent, teen, father, baby]
+        state_code: IA
+  output:
+    # Three people at 33,000 get (7,200 - 520 x 1.70) / 12.
+    ia_cca: 526.33
+
+- name: Fourteen people use the last fee column but the full poverty limit.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 42, employment_income: 30000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 1, is_full_time_student: true, employment_income: 18000}
+      father: {age: 20, employment_income: 122000, weekly_hours_worked_before_lsr: 40, person_id: 3}
+      baby: {age: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        person_id: 4, parent_1_id: 2, parent_2_id: 3, is_disabled: false}
+      sibling0: {age: 5, person_id: 7, parent_1_id: 3}
+      sibling1: {age: 5, person_id: 8, parent_1_id: 3}
+      sibling2: {age: 5, person_id: 9, parent_1_id: 3}
+      sibling3: {age: 5, person_id: 10, parent_1_id: 3}
+      sibling4: {age: 5, person_id: 11, parent_1_id: 3}
+      sibling5: {age: 5, person_id: 12, parent_1_id: 3}
+      sibling6: {age: 5, person_id: 13, parent_1_id: 3}
+      sibling7: {age: 5, person_id: 14, parent_1_id: 3}
+      sibling8: {age: 5, person_id: 15, parent_1_id: 3}
+      sibling9: {age: 5, person_id: 16, parent_1_id: 3}
+      sibling10: {age: 5, person_id: 17, parent_1_id: 3}
+    marital_units:
+      grandparent:
+        members: [grandparent]
+      teen:
+        members: [teen]
+      father:
+        members: [father]
+      baby:
+        members: [baby]
+      sibling0:
+        members: [sibling0]
+      sibling1:
+        members: [sibling1]
+      sibling2:
+        members: [sibling2]
+      sibling3:
+        members: [sibling3]
+      sibling4:
+        members: [sibling4]
+      sibling5:
+        members: [sibling5]
+      sibling6:
+        members: [sibling6]
+      sibling7:
+        members: [sibling7]
+      sibling8:
+        members: [sibling8]
+      sibling9:
+        members: [sibling9]
+      sibling10:
+        members: [sibling10]
+    families:
+      family:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9, sibling10]
+    tax_units:
+      tax:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9, sibling10]
+    spm_units:
+      unit:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9, sibling10]
+        ia_cca_enrolled: false
+    households:
+      home:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9, sibling10]
+        state_code: IA
+  output:
+    # 140,000 <= 1.6 x 89,800. Column 13 gives (7,200 - 520 x 4.70) / 12.
+    ia_cca: 396.33
+
+- name: Thirteen people applying for special needs care exceed the median limit.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 42, employment_income: 30000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 1, is_full_time_student: true, employment_income: 18000}
+      father: {age: 20, employment_income: 142000, weekly_hours_worked_before_lsr: 40, person_id: 3}
+      baby: {age: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        person_id: 4, parent_1_id: 2, parent_2_id: 3, is_disabled: true}
+      sibling0: {age: 5, person_id: 7, parent_1_id: 3}
+      sibling1: {age: 5, person_id: 8, parent_1_id: 3}
+      sibling2: {age: 5, person_id: 9, parent_1_id: 3}
+      sibling3: {age: 5, person_id: 10, parent_1_id: 3}
+      sibling4: {age: 5, person_id: 11, parent_1_id: 3}
+      sibling5: {age: 5, person_id: 12, parent_1_id: 3}
+      sibling6: {age: 5, person_id: 13, parent_1_id: 3}
+      sibling7: {age: 5, person_id: 14, parent_1_id: 3}
+      sibling8: {age: 5, person_id: 15, parent_1_id: 3}
+      sibling9: {age: 5, person_id: 16, parent_1_id: 3}
+    marital_units:
+      grandparent:
+        members: [grandparent]
+      teen:
+        members: [teen]
+      father:
+        members: [father]
+      baby:
+        members: [baby]
+      sibling0:
+        members: [sibling0]
+      sibling1:
+        members: [sibling1]
+      sibling2:
+        members: [sibling2]
+      sibling3:
+        members: [sibling3]
+      sibling4:
+        members: [sibling4]
+      sibling5:
+        members: [sibling5]
+      sibling6:
+        members: [sibling6]
+      sibling7:
+        members: [sibling7]
+      sibling8:
+        members: [sibling8]
+      sibling9:
+        members: [sibling9]
+    families:
+      family:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9]
+    tax_units:
+      tax:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9]
+    spm_units:
+      unit:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9]
+        ia_cca_enrolled: false
+    households:
+      home:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9]
+        state_code: IA
+  output:
+    # 160,000 exceeds 0.85 x 122,269 x 1.53 even though below 2 x 84,120.
+    ia_cca: 0
+
+- name: Thirteen enrolled people cross the median limit before the poverty limit.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 42, employment_income: 30000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 1, is_full_time_student: true, employment_income: 18000}
+      father: {age: 20, employment_income: 142000, weekly_hours_worked_before_lsr: 40, person_id: 3}
+      baby: {age: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        person_id: 4, parent_1_id: 2, parent_2_id: 3, is_disabled: false}
+      sibling0: {age: 5, person_id: 7, parent_1_id: 3}
+      sibling1: {age: 5, person_id: 8, parent_1_id: 3}
+      sibling2: {age: 5, person_id: 9, parent_1_id: 3}
+      sibling3: {age: 5, person_id: 10, parent_1_id: 3}
+      sibling4: {age: 5, person_id: 11, parent_1_id: 3}
+      sibling5: {age: 5, person_id: 12, parent_1_id: 3}
+      sibling6: {age: 5, person_id: 13, parent_1_id: 3}
+      sibling7: {age: 5, person_id: 14, parent_1_id: 3}
+      sibling8: {age: 5, person_id: 15, parent_1_id: 3}
+      sibling9: {age: 5, person_id: 16, parent_1_id: 3}
+    marital_units:
+      grandparent:
+        members: [grandparent]
+      teen:
+        members: [teen]
+      father:
+        members: [father]
+      baby:
+        members: [baby]
+      sibling0:
+        members: [sibling0]
+      sibling1:
+        members: [sibling1]
+      sibling2:
+        members: [sibling2]
+      sibling3:
+        members: [sibling3]
+      sibling4:
+        members: [sibling4]
+      sibling5:
+        members: [sibling5]
+      sibling6:
+        members: [sibling6]
+      sibling7:
+        members: [sibling7]
+      sibling8:
+        members: [sibling8]
+      sibling9:
+        members: [sibling9]
+    families:
+      family:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9]
+    tax_units:
+      tax:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9]
+    spm_units:
+      unit:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9]
+        ia_cca_enrolled: true
+    households:
+      home:
+        members: [grandparent, teen, father, baby, sibling0, sibling1, sibling2, sibling3, sibling4, sibling5,
+          sibling6, sibling7, sibling8, sibling9]
+        state_code: IA
+  output:
+    # 159,010.83 < 160,000 < 2.25 x 84,120. Exit pays 600 x (1 - 0.33).
+    ia_cca: 402
+
+- name: Both applications use in-home care so the shared entry is ambiguous.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, employment_income: 12000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      teen: {age: 17, person_id: 2, parent_1_id: 1, is_full_time_student: true}
+      child0: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 3, parent_1_id: 1}
+      child1: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 4, parent_1_id: 1}
+      child2: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 5, parent_1_id: 1}
+      child3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 6, parent_1_id: 2}
+      child4: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 7, parent_1_id: 2}
+      child5: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME, person_id: 8, parent_1_id: 2}
+    marital_units:
+      adult:
+        members: [adult]
+      teen:
+        members: [teen]
+      child0:
+        members: [child0]
+      child1:
+        members: [child1]
+      child2:
+        members: [child2]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+    families:
+      family:
+        members: [adult, teen, child0, child1, child2, child3, child4, child5]
+    tax_units:
+      tax:
+        members: [adult, teen, child0, child1, child2, child3, child4, child5]
+    spm_units:
+      unit:
+        members: [adult, teen, child0, child1, child2, child3, child4, child5]
+        ia_cca_in_home_half_days_per_week: 6
+    households:
+      home:
+        members: [adult, teen, child0, child1, child2, child3, child4, child5]
+        state_code: IA
+  output:
+    # Each keeps two half days. 2 x 2 x 52 x 36.25 / 12 = 628.33.
+    ia_cca: 628.33

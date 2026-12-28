@@ -9317,8 +9317,9 @@ candidates:
     11889) and the plain age follows the state text, 19 (pull request 12047). The rule as
     adopted effective 09/30/2013 set no age in 17-1717-10(a)(1), which required that the child be "enrolled in
     Medicaid", but 17-1717-1 described the group as caretakers "living with a child under age nineteen"; the 11/10/2016
-    amendment put "under age nineteen years" in 17-1717-10(a). The model applies 19 to every year from 2014 and does not
-    model the 2013 enrollment condition. Case 12 of is_parent_for_medicaid_nfc.yaml pins this reading.'
+    amendment put "under age nineteen years" in 17-1717-10(a). The model applies 19 from 2014 and tests enrollment
+    on January 1, retaining the requirement for 2016 and dropping it from 2017. Case 12 of is_parent_for_medicaid_nfc.yaml
+    pins this reading.'
 - id: us-il:medicaid-parent-student-option
   program: medicaid
   years:
@@ -9617,7 +9618,8 @@ candidates:
     (pull request 11889) and the plain age follows the state text, 19 (pull request 12047). Only
     the current texts were read (the rule as last amended effective 09/21/2024, and FMA 201-1 effective 07/01/2016), and
     the model applies the same reading to every year from 2014. ARM 37.82.701(1)(k) also requires that the child be
-    eligible for Medicaid, which the model does not apply. Case 14 of is_parent_for_medicaid_nfc.yaml pins this reading.'
+    eligible for Medicaid. The parent group tests eligibility independently of enrollment. Case 14 of
+    is_parent_for_medicaid_nfc.yaml pins this reading.'
 - id: us-nj:property-tax-credit-separate-filer-half
   program: income-tax
   years:
@@ -25918,6 +25920,30 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11546
   state: unreviewed
   note: The manual also covers lawfully residing relatives of qualified alien service members.
+- id: us-va:tanf-adjusted-compact-resident
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does a Compact of Free Association resident who becomes a permanent resident keep the exemption from the Virginia TANF five-year wait?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. §§ 1613(b)(3) and 1612(b)(2)(G)
+    url: https://uscode.house.gov/us/usc/t8/s1613/#b-3
+  - kind: manual
+    citation: VDSS TANF Manual Chapter 200, 201.7 A.3
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-200---Categorical-Eligibility-Requirements.pdf#page=30
+  readings:
+    statute: The exemption covers a person who lawfully resides in a State in accordance with the Compacts. The text does not address a later change to permanent residence.
+    other: The manual evaluates a person who becomes a permanent resident under the original status. Its list of statuses does not name Compact residents.
+  example: In January 2026 a 10-year-old in Arlington entered under the Compacts two years earlier and became a permanent resident in 2026. With no income the original status yields $489 for parent and child. A new five-year wait yields $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/eligibility/va_tanf_child_immigration_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13245
+  state: unreviewed
 - id: us-va:eap-cooling-subsidized-heat-in-rent
   program: liheap
   years:
@@ -30185,6 +30211,100 @@ candidates:
     payment covers only their own Direct and FFEL loans; (e)(2)(i) brings the spouse's loans in only for (g). A couple
     whose income-based amount exceeds both standard payments pays each standard payment times the balance share,
     so at equal balances and rates half their combined standard amount.
+- id: us:pell-grant-single-parent-nonchild-dependent
+  program: pell-grant
+  years:
+    from: 2024
+    type: program
+    note: The current Pell income tests begin with the 2024-25 award year. A period is the award year that starts in it.
+  question: Is an independent student whose only dependents are not the student's children a parent for the
+    maximum and minimum Pell Grant income limits?
+  sources:
+  - kind: statute
+    citation: 20 U.S.C. 1070a(a)(2)(D)(ii), (b)(1)(A)(ii)-(iii) and (b)(1)(C)(ii)
+    url: https://uscode.house.gov/us/usc/t20/s1070a/#a-2-D
+  - kind: guidance
+    citation: Federal Student Aid, 2024-25 Federal Pell Eligibility and SAI Guide, Appendix G, Tables 9 and 10 (PDF pages 48-49)
+    url: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=48
+  - kind: guidance
+    citation: Federal Student Aid, 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Appendix G, Tables 7 and 8 (PDF pages 43-44)
+    url: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=43
+  - kind: guidance
+    citation: HHS 2024 poverty guidelines for the 48 contiguous states and the District of Columbia
+    url: https://www.govinfo.gov/content/pkg/FR-2024-01-17/html/2024-00796.htm
+  readings:
+    statute: Section 1070a(a)(2)(D)(ii) requires the independent student to be a parent, and (b)(1)(C)(ii) sets the
+      minimum limit by whether the student is a parent. Supporting one's own parent or an unrelated person does
+      not make a student a parent, so a student with no child gets 175% for maximum Pell and 275% for minimum Pell.
+    other: The guide sets the Has Dependents indicator from family size alone, two or more for an unmarried student
+      and three or more for a married one, whatever the dependents' relationship to the student (Table 7 in
+      2026-27, Table 9 in 2024-25). An unmarried head of household with dependents is then a single parent
+      (Table 8 in 2026-27, Table 10 in 2024-25).
+  example: An unmarried 25-year-old California head of household supports only a 60-year-old parent.
+    For two people the guideline is $20,440. The statutory maximum and minimum Pell income limits are
+    175% ($35,770) and 275% ($56,210). The guide's single-parent classification gives 225% ($45,990)
+    and 400% ($81,760).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_student_is_parent.py
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_max_fpg_limit.py
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_min_fpg_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11950
+  state: ruled
+  note: One statutory definition of parent governs both income tests, and family size alone does not establish
+    parenthood. This replaces the family-size reading that PolicyEngine/policyengine-us#12526 gave the minimum limit.
+    The statute gives no age limit for the child, so a dependent adult child counts. A student recorded as a parent,
+    or named by the parent ID of someone in their household or tax unit, counts whoever claims the child. Otherwise
+    the model counts any related dependent who is younger than the older filer and is not recorded as a filer's
+    parent or grandparent, unless two other people are recorded as the dependent's parents or one recorded parent
+    is also a filer's parent. Short of that it cannot separate the student's child from a younger sibling, niece,
+    nephew or other relative, although supporting such a relative does not make the student a parent.
+- id: us:pell-grant-single-parent-eitc-eligible-individual
+  program: pell-grant
+  years:
+    from: 2024
+    type: program
+    note: The current Pell income tests begin with the 2024-25 award year. A period is the award year that starts in it.
+  question: Is an unmarried parent who was neither a head of household nor a surviving spouse a "single parent" for
+    the Pell Grant income limits when they did not receive the earned income tax credit?
+  sources:
+  - kind: statute
+    citation: 20 U.S.C. 1070a(a)(2)(D) and (b)(1)(C)(ii)
+    url: https://uscode.house.gov/us/usc/t20/s1070a/#a-2-D
+  - kind: statute
+    citation: 26 U.S.C. 32(c)(1)(A)
+    url: https://uscode.house.gov/us/usc/t26/s32/#c-1-A
+  - kind: guidance
+    citation: Federal Student Aid, 2024-25 Federal Pell Eligibility and SAI Guide, Appendix G, Table 10 (PDF page 49)
+    url: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=49
+  - kind: guidance
+    citation: Federal Student Aid, 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Appendix G, Table 8 (PDF page 44)
+    url: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=44
+  readings:
+    statute: Section 1070a(a)(2)(D) counts a parent who "was an eligible individual for purposes of the credit under
+      section 32". Section 32(c)(1)(A) defines an eligible individual with no income limit. Read literally, it covers
+      anyone with a qualifying child, and anyone else aged 25 to 64 who lives in the United States for more than half
+      the year and is not another taxpayer's dependent.
+    other: The guide counts an unmarried parent who files as head of household or qualifying surviving spouse, or
+      who reports that they received the credit during the tax year.
+  example: An unmarried California parent aged 32 files single with $54,000 of wages, and the other parent, who
+    lives in the same home, claims their child. For one person the guideline is $15,060. If only parents who received the credit count, the
+    350% limit for other parents applies ($52,710), and there is no minimum Pell Grant. Under the literal reading the
+    400% limit applies ($60,240), and the award is $740.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/ed/pell_grant/sai/eligibility_type/pell_grant_household_type.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11950
+  state: ruled
+  note: The text does not settle the reading. Section 32(c)(1)(A) also covers a couple who file jointly with a child, so
+    the literal reading would make most married parents single parents and leave little for the 350% limit in
+    (b)(1)(C)(ii)(II), which is for a parent who "is not a single parent". Under the repository's rule that the
+    administering agency breaks such ties, the model follows the guide and counts filers who receive the credit and
+    do not file jointly.
 - id: us:medicaid-abd-budgeting-together-stricter-than-ssi
   program: medicaid
   years:
@@ -31719,7 +31839,8 @@ candidates:
   state: open
   note: The employer is unknown. For workers with specified service profit the model assumes an eligible employer
     only in the 11 occupations listed in employee_occupation_groups.yaml. Elsewhere the deduction stays $0 until
-    true is entered. Enter false for an excluded employer or true to use the relief.
+    true is entered in tip_income_deduction_occupation_requirement_met, which also uses the relief. For an excluded
+    employer, enter tipped_employer_is_sstb as true. Then only tips from the worker's own businesses count.
 - id: us:qualified-tips-partner-statement
   program: federal-income-tax
   years:
@@ -36713,7 +36834,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11546
   state: unreviewed
-  note: The current formula already uses the statute. A project lead determination is pending.
+  note: The formula follows the statute since PR 11546, which added the full-time condition. A project lead determination is pending.
 - id: us-pa:medicaid-ltss-post65-blind-work-expenses-ssi-history
   program: medicaid-ltss
   years:
@@ -40535,7 +40656,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13258
   state: unreviewed
-  note: The deduction covers every child in the home. A family with too few paid hours gets no grant if the grant is more than twice the one with the smaller deduction. mt_tanf.yaml has this example.
+  note: An individually entered foster child's bill follows ARM 37.78.406(2)(c). Its share of costs and its allowance are excluded. Household totals and costs for a child without qualified immigration status keep their previous treatment.
 - id: us-mt:ui-requalifying-new-job
   program: unemployment-insurance
   years:
@@ -41226,7 +41347,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12825
   state: open
-  note: The model compares the lower of rounded and actual income with the limit, so this family passes, and so does the person of 63, who gets $24 a month with rent of $1,200 and $0 if actual income counts. One income at the limit, or one that only rounds down to it, fails under both readings, and so do two. With three incomes, a household can be up to about 47 cents a month over the limit and pass, and with each further income about 49 cents more. OAR 461-155-0180 prints the limit in whole dollars. Where it rounds the exact percentage up, as for three people in 2026 ($4,553.33, printed as $4,554), actual income of $4,553.50 to $4,553.99 is below the printed limit and rounds to it. The model still denies that household, as it did before. Above eight people the rule adds a rounded amount for each more, so its limit is above the exact percentage, and the model lets income up to the exact percentage pass. For eleven people in 2026 the rule's limit is $12,128 and the exact percentage is $12,126.67. The model still denies income of $12,127, which is below the rule's limit under both readings. A household with an ineligible member is compared with the printed limit alone, so it passes with either income.
+  note: The model compares the lower of rounded and actual income with the limit, so this family passes, and so does the person of 63, who gets $24 a month with rent of $1,200 and $0 if actual income counts. One income at the limit, or one that only rounds down to it, fails under both readings, and so do two. With three incomes, a household can be up to about 47 cents a month over the limit and pass, and with each further income about 49 cents more. OAR 461-155-0180 prints the limit in whole dollars. Where it rounds the exact percentage up, as for three people in 2026 ($4,553.33, printed as $4,554), actual income of $4,553.50 to $4,553.99 is below the printed limit and rounds to it. The model still denies that household, as it did before. Above eight people the rule adds a rounded amount for each more, so its limit can be dollars away from the exact percentage. For eleven people in 2026 the rule's limit is $12,128 and the exact percentage is $12,126.67. There the model compares income with the rule's limit alone, so $12,127 passes, and a household passes if its rounded or its actual income is below the limit. A household with an ineligible member is compared with the printed limit alone, so it passes with either income.
 - id: us-oh:snap-deduction-rounding
   program: snap
   years:
@@ -41667,25 +41788,59 @@ candidates:
     type: calendar
   question: Which monthly grant adjustment applies to Illinois AABD community budgets from January 2026?
   sources:
+  - kind: statute
+    citation: 305 ILCS 5/3-5, Amount of aid
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-5.html
+  - kind: statute
+    citation: 305 ILCS 5/3-1.2(a), Need
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-1.2.html
+  - kind: statute
+    citation: 305 ILCS 5/3-13(b), state supplement to SSI
+    url: https://ftp.ilga.gov/ILCS/Ch%200305/Act%200005/030500050K3-13.html
   - kind: regulation
     citation: 89 Ill. Adm. Code 113.253(a) and (b), August 2025 source note
     url: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) with $735.90, copy archived July 17, 2024
+    url: https://web.archive.org/web/20240717234742/https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253(a) with $764.90, copy archived March 1, 2025
+    url: https://web.archive.org/web/20250301130704/https://www.ilga.gov/commission/jcar/admincode/089/089001130D02530R.html
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.253, dates of the amendments of 2013 to 2024
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.253
   - kind: guidance
     citation: "IDHS MR #26.02, Grant Adjustment Increase"
     url: https://www.dhs.state.il.us/page.aspx?item=174668
+  - kind: manual
+    citation: IDHS WAG 25-06-01, AABD Grant Adjustment Changes, line for 01/01/2026-12/31/2026
+    url: https://www.dhs.state.il.us/page.aspx?item=19812
+  - kind: manual
+    citation: IDHS PM 11-01-07, Grant Adjustment, $851.90 for January 2027 and after
+    url: https://www.dhs.state.il.us/page.aspx?item=15948
+  - kind: manual
+    citation: IDHS WAG 11-01-07, Grant Adjustment, $851.90 effective January 1, 2027
+    url: https://www.dhs.state.il.us/page.aspx?item=15949
+  - kind: manual
+    citation: IDHS PM 11-01-07, $764.90 for January 2024 and after, copy archived February 29, 2024
+    url: https://web.archive.org/web/20240229162022/https://www.dhs.state.il.us/page.aspx?item=15948
+  - kind: manual
+    citation: IDHS PM 11-01-07, $788.90 for January 2025 and after, copy archived January 25, 2025
+    url: https://web.archive.org/web/20250125002716/https://www.dhs.state.il.us/page.aspx?item=15948
   readings:
-    regulation: The published August 2025 text lists $788.90.
-    other: IDHS implemented $816.90 on January 1, 2026.
+    statute: The statute names no dollar amount and no yearly increase. Section 3-5 promises "a grant in the amount established by Department regulation", and section 3-1.2(a) measures need by "the grant amount established by Department regulation". Both point to the printed figure. Section 3-13(b) says that the amounts of the state supplement "shall be established by the Director of the Illinois Department", which points to the department's figure, but "in a manner consistent with the other provisions of this Article III".
+    regulation: The text in force, last amended effective August 29, 2025, lists $788.90, the amount that IDHS lists from January 1, 2025. It says that the adjustment "ensures that the amount of the SSI increase from July 1977 and later will be available to clients", and gives no formula for later years.
+    other: IDHS raised the amount by $28 to $816.90 on January 1, 2026, and its table of past amounts lists $816.90 for all of 2026. Its manual gives $851.90 from January 1, 2027. The manual says that the adjustment "is adjusted whenever there is an SSI benefit increase".
   example: With a $57.25 personal allowance and no shelter or utility costs, monthly need is $846.15 or $874.15. For spouses with $902.15 and $800 of countable income, diversion leaves $0 or $46.15 of cash.
   pe_us:
-    follows: unknown
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/states/il/dhs/aabd/payment/grant_amount.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11458
     - https://github.com/PolicyEngine/policyengine-us/pull/10086
-  state: unreviewed
-  note: The model carries the 2025 rate forward. The review of PR 11458 reports both amounts. Verify the current regulation and implementation date before resolving the difference.
+  state: ruled
+  note: Settled in December 2026 for the department's amounts, $816.90 for 2026 and $851.90 from January 2027. A strict reading of sections 3-5 and 3-1.2(a) would keep the printed $788.90. It is not taken, because $788.90 is the department's amount for 2025 and cannot pass on the SSI increases of 2026 and 2027, which section 113.253(a) gives as the purpose of the adjustment. The state's site showed no 2026 amendment on December 27, 2026. The rule has followed the department late in every year since 2018. The IDHS table starts each amount on January 1, and the amendments of 2018 to 2025 took effect between April 26 and August 29. The manual already showed $764.90 on February 29, 2024, and the rule printed $735.90 until its amendment of July 3, 2024. The manual showed $788.90 on January 25, 2025, and the rule printed $764.90 until its amendment of August 29, 2025. The model's amounts for 2018 to 2025 start in January, as in the IDHS table. The 2026 step of $28 is one dollar more than the SSI step of $27 ($967 to $994), so the purpose of the rule alone would give $815.90, and the exact figure is the department's. The steps of 2019 to 2025 and the 2027 step of $35 equal the SSI steps.
 - id: us-fl:school-readiness-2025-entry-limit
   program: child-care-assistance
   years:
@@ -41935,3 +42090,59 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11538
   state: unreviewed
+- id: us-ca:caleitc-final-schedule-credit-percentage
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Which credit percentage sets the start of the final CalEITC phase-out, the one the statute prints or the
+    one behind the Franchise Tax Board's tables?
+  sources:
+  - kind: statute
+    citation: California Revenue and Taxation Code 17052(o)(1), (o)(3) and (o)(4)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052
+  - kind: statute
+    citation: 26 USC 32(f), adopted by R&TC 17052(a)(1)
+    url: https://www.law.cornell.edu/uscode/text/26/32#f
+  - kind: instructions
+    citation: 2025 FTB 3514 booklet, 2025 Earned Income Tax Credit Table
+    url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+  readings:
+    statute: Paragraph (1) prints 5.43, 6.33, 4.20 and 4.15 percent. Paragraph (3) has the FTB recalculate only the phaseout percentage.
+    instructions: The tables for 2022 and later fit 5.45, 6.33, 4.20 and 4.15 percent, and those for 2021 fit 5.44, 6.34, 4.21 and 4.16 percent.
+  example: In 2025, a filer without children and $14,146 of earnings gets $172.70 at 5.45 percent and $171.77 at 5.43 percent. The table prints $173.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ca/tax/income/credits/earned_income/phase_out/final/credit_percentage.yaml
+    prs: []
+  state: unreviewed
+  note: Section 32(f) has the credit determined under tables, and only the recalculated percentages give them. The FTB prints the tables and not the percentages.
+- id: us-ca:caleitc-one-dollar-minimum
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does a filer just below the CalEITC income limit get the $1 that the table prints when the statute's percentages
+    give less?
+  sources:
+  - kind: statute
+    citation: California Revenue and Taxation Code 17052(o)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052
+  - kind: statute
+    citation: 26 USC 32(f), adopted by R&TC 17052(a)(1)
+    url: https://www.law.cornell.edu/uscode/text/26/32#f
+  - kind: instructions
+    citation: 2025 FTB 3514 booklet, 2025 Earned Income Tax Credit Table, $32,851 to $32,900
+    url: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+  readings:
+    statute: The percentages reach zero a few dollars before the limit for filers with children and set no minimum.
+    instructions: The last band of each year's table prints $1 for every number of children.
+  example: In 2025, a parent of one child with an adjusted gross income of $32,897 gets $1 by the table and $0 by the percentages. Without a CalEITC, a child under 6 brings no Young Child Tax Credit of up to $1,189.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ca/tax/income/credits/earned_income/phase_out/final/min_amount.yaml
+    prs: []
+  state: unreviewed
+  note: Section 32(f) has the credit determined under tables, so PolicyEngine gives at least $1 in the final phase-out below the income limit.
