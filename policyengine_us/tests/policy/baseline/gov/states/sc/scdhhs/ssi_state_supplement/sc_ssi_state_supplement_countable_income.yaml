@@ -172,19 +172,6 @@
           2026-10: 0
           2026-11: 0
           2026-12: 0
-        ssi_marital_unearned_income:
-          2026-01: 0
-          2026-02: 0
-          2026-03: 0
-          2026-04: 0
-          2026-05: 0
-          2026-06: 0
-          2026-07: 0
-          2026-08: 0
-          2026-09: 0
-          2026-10: 0
-          2026-11: 0
-          2026-12: 0
       pensioner:
         age: 70
         is_in_residential_care_facility: true
@@ -198,7 +185,7 @@
         state_code: SC
   output:
     # ($2,500 - $85) / 2 = $1,207.50. Three months at $596.50 and nine at $810.
-    # The pension counts as $980 each month even with padded monthly inputs.
+    # The pension counts as $980 each month alongside the worker's monthly wages.
     sc_ssi_state_supplement_countable_income:
       2026-01: [1_207.50, 980]
       2026-04: [0, 980]
