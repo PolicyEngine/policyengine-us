@@ -3384,7 +3384,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         such changes, as every simulation that shares this system's policy
         already does; a full rebuild would not. Detecting them would need a
         comparison of the whole tree on every derivation (measured at 0.7 to
-        1.6 s, against about 2.75 s for the derivation). The exception is the
+        1.6 s). The exception is the
         few nodes derivation itself undoes the per-capita step on: if a series
         the build added or refreshed, or the set of children of a node holding
         a refreshed one, has changed, the system is rebuilt.
