@@ -2,8 +2,8 @@
   # A website can enter 0 for everybody who leaves an input blank. Then nobody is known as
   # a parent. Homes 1 (defaults) and 2 (blank): both adults count, 3 people.
   #   ($48,000 + $36,000) / 12 = $7,000 <= $9,874. FPG $26,650 / 12 = $2,221.
-  #   $4,779 / $283 = 16.9, so level 18 at 11.2%: fee $535.248.
-  #   $55 x 20 days = $1,100. $1,100 - $535.248 = $564.752.
+  #   $4,779 / $283 = 16.9, so level 18 at 11.2%: $535.248, more than 7% of $7,000 = $490.
+  #   $55 x 20 days = $1,100. $1,100 - $490 = $610.
   # Homes 3 (defaults) and 4 (one 0): the child's ID names the parent, so parent + child = 2.
   #   $48,000 / 12 = $4,000 <= $7,994. FPG $21,150 / 12 = $1,762.50, up to $1,763.
   #   $2,237 / $231 = 9.7, so level 11 at 8.05%: fee $180.0785, benefit $919.9215.
@@ -44,7 +44,7 @@
       home4: {members: [parent4, other4, child4], state_code: MA}
   output:
     ma_ccfa_is_parent: [true, true, false, true, true, false, true, false, false, true, false, false]
-    ma_ccfa: {2026-03: [564.752, 564.752, 919.9215, 919.9215]}
+    ma_ccfa: {2026-03: [610, 610, 919.9215, 919.9215]}
 
 - name: Reported parent status answers for the person who has it.
   # Only the first home's partner has an entry, false. The second home's has none.
@@ -806,9 +806,8 @@
   # Homes 5 to 8: the second parent has a count of 1, or the child's ID names them: 3 people.
   #   Home 5: that parent has no job or other service need, so $0.
   #   Homes 6 to 8: ($48,000 + $36,000) / 12 = $7,000 <= $9,874. FPG $26,650 / 12 = $2,221.
-  #   $4,779 / $283 = 16.9, so level 18 at 11.2%: fee $535.248, benefit $564.752.
-  #   From October, FPG $27,320 / 12 = $2,277. $4,723 / $283 = 16.7, level 18: $571.024.
-  #   9 x $564.752 + 3 x $571.024 = $6,795.84 a year.
+  #   $4,779 / $283 = 16.9, so level 18 at 11.2%: $535.248. The fee stops at 7% of
+  #   $7,000 = $490, also from October, so the benefit is $610 a month, $7,320 a year.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -905,7 +904,7 @@
         true, false, false,
       ]
     ma_ccfa_family_size: [2, 2, 2, 2, 3, 3, 3, 3, 2, 2]
-    ma_child_care_subsidies: [11_048.718, 11_048.718, 11_048.718, 11_048.718, 0, 6_795.84, 6_795.84, 6_795.84, 11_048.718, 11_048.718]
+    ma_child_care_subsidies: [11_048.718, 11_048.718, 11_048.718, 11_048.718, 0, 7_320, 7_320, 7_320, 11_048.718, 11_048.718]
 
 - name: A count of 0 from a later month holds if nobody has an entry for the year.
   # Both parents have 1 for 2025, and one of them, without a job, moved out in March 2026.
