@@ -1,0 +1,85 @@
+# Wisconsin Works starts in September 1997. For 1996 and earlier years the
+# immigration test has no value, so custody alone decides whose hours count.
+- name: WI, January 1996, weekly hours of a parent with custody
+  period: 1996-01
+  input:
+    people:
+      parent1:
+        person_id: 1
+        age: 35
+        weekly_hours_worked_before_lsr: 5
+        wi_works_custodial_parent: true
+      child:
+        person_id: 3
+        parent_1_id: 1
+        age: 6
+        wi_works_custodial_parent: false
+    spm_units:
+      spm_unit:
+        members: [parent1, child]
+    households:
+      household:
+        members: [parent1, child]
+        state_code: WI
+  output:
+    wi_works_unsubsidized_hours: 5
+
+- name: WI, August 1997, the parent with fewer hours counts
+  period: 1997-08
+  input:
+    people:
+      parent1:
+        person_id: {1997: 1}
+        age: {1997: 35}
+        weekly_hours_worked_before_lsr: {1997: 40}
+        wi_works_custodial_parent: true
+      parent2:
+        person_id: {1997: 2}
+        age: {1997: 35}
+        weekly_hours_worked_before_lsr: {1997: 20}
+        wi_works_custodial_parent: true
+      child:
+        person_id: {1997: 3}
+        parent_1_id: {1997: 1}
+        parent_2_id: {1997: 2}
+        age: {1997: 6}
+        wi_works_custodial_parent: false
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {1997: WI}
+  output:
+    wi_works_unsubsidized_hours: 20
+
+- name: WI, September 1997, the same parents under the program's own age limits
+  period: 1997-09
+  input:
+    people:
+      parent1:
+        person_id: {1997: 1}
+        age: {1997: 35}
+        weekly_hours_worked_before_lsr: {1997: 40}
+        wi_works_custodial_parent: true
+      parent2:
+        person_id: {1997: 2}
+        age: {1997: 35}
+        weekly_hours_worked_before_lsr: {1997: 20}
+        wi_works_custodial_parent: true
+      child:
+        person_id: {1997: 3}
+        parent_1_id: {1997: 1}
+        parent_2_id: {1997: 2}
+        age: {1997: 6}
+        wi_works_custodial_parent: false
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {1997: WI}
+  output:
+    wi_works_unsubsidized_hours: 20
