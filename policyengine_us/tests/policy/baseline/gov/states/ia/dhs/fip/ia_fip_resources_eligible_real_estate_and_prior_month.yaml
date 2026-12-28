@@ -375,12 +375,15 @@
       unit:
         members: [parent, child]
         is_tanf_enrolled: false
+        ia_fip_months_since_application: {2025-12: 1}
     households:
       home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
   output:
     # October is the month before the month of application: $3,000 <= $5,000.
     ia_fip_resources_eligible: true
-    ia_fip: 361
+    # Assistance starts seven days after the application, so November is a part
+    # month, which the model doesn't prorate. December is whole: $361 - $0.
+    ia_fip: {2025-12: 361}
 
 - name: Employees' Manual 4-D, canceled November 1 and reapplies December 2
   period: 2025-12
@@ -407,21 +410,22 @@
   input:
     people:
       parent:
-        age: {2025: 30}
-        bank_account_assets: {2025: 3_000}
+        age: {2025: 30, 2026: 30}
+        bank_account_assets: {2025: 3_000, 2026: 3_000}
         ia_fip_is_recipient: {2025-10: true}
-      child: {age: {2025: 5}}
+      child: {age: {2025: 5, 2026: 5}}
     spm_units:
       unit:
         members: [parent, child]
         is_tanf_enrolled: false
-        ia_fip_months_since_application: {2025-12: 1}
+        ia_fip_months_since_application: {2025-12: 1, 2026-01: 2}
     households:
       home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
   output:
     # October is the month before the November application: $3,000 <= $5,000.
     ia_fip_resources_eligible: true
-    ia_fip: 361
+    # The effective date is December 3. January is whole: $361 - $0.
+    ia_fip: {2026-01: 361}
 
 - name: Receipt in the month of application alone does not raise the limit
   period: 2026-02

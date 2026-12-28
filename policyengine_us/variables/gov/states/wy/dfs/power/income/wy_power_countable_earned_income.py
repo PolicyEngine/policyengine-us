@@ -15,7 +15,10 @@ class wy_power_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        exclude_earnings = person("wy_power_student_earnings_exempt", period)
+        # Section 507 leaves SSI recipients and their wages out of the unit.
+        exclude_earnings = person("wy_power_student_earnings_exempt", period) | ~person(
+            "wy_power_unit_member", period
+        )
         earnings = person("tanf_gross_earned_income", period)
         included = where(exclude_earnings, 0, earnings)
         disregard = spm_unit("wy_power_earned_income_disregard", period)
@@ -31,5 +34,14 @@ class wy_power_countable_earned_income(Variable):
             0,
         )
         couple = spm_unit("wy_power_has_qualifying_married_couple", period)
-        deduction = where(couple, disregard, spm_unit.sum(individual))
-        return max_(spm_unit.sum(included) - deduction, 0)
+        wages = spm_unit.sum(included)
+        workers = spm_unit.sum(individual)
+        # DFS §1101.F applies one allowance to parent and child wages together.
+        age = person("age_in_month", period)
+        child = (age < 18) | (
+            (age == 18) & person("is_in_secondary_school", period.this_year)
+        )
+        shared_wages = spm_unit.sum(where(eligible | child, included, 0))
+        shared = where(spm_unit.any(eligible), min_(disregard, shared_wages), 0)
+        deduction = where(couple, disregard, max_(workers, shared))
+        return max_(wages - deduction, 0)

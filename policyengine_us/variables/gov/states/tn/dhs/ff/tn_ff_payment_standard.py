@@ -24,11 +24,6 @@ class tn_ff_payment_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.tn.dhs.ff.payment
-        size = spm_unit("spm_unit_size", period.this_year)
-        return p.standard_payment_amount[min_(size, p.max_family_size)]
-
-    def formula_2010_07_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.tn.dhs.ff.payment
         unit_size = assistance_unit_size(spm_unit, period)
         capped_size = min_(unit_size, p.max_family_size)
         standard = p.standard_payment_amount[capped_size]

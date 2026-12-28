@@ -6,7 +6,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 
 
-def ineligible_spouse_income_after_support(person, period):
+def ineligible_spouse_income_after_support(
+    person, period, *, unearned=None, earned=None, support=None
+):
     """Return the co-resident ineligible spouse's monthly unearned and earned
     income, less the support the spouse pays, for each claimant.
 
@@ -20,18 +22,24 @@ def ineligible_spouse_income_after_support(person, period):
 
     The spouse's child support and alimony expenses are treated as such
     payments. A claimant with no ineligible spouse gets zero for both.
+
+    ``unearned``, ``earned`` and ``support`` replace each person's own monthly
+    amounts, for a program that needs them unrounded.
     """
     spouse = _ssi_spouse_index(person, period)
     safe_spouse = np.maximum(spouse, 0)
     has_ineligible_spouse = (spouse >= 0) & person("is_ssi_ineligible_spouse", period)[
         safe_spouse
     ]
-    unearned = person("ssi_unearned_income", period)[safe_spouse]
-    earned = person("ssi_earned_income", period)[safe_spouse]
-    # Annual expenses read for a month come back as a twelfth of the year.
-    support = max_(
-        0, add(person, period, ["child_support_expense", "alimony_expense"])
-    )[safe_spouse]
+    if unearned is None:
+        unearned = person("ssi_unearned_income", period)
+    if earned is None:
+        earned = person("ssi_earned_income", period)
+    if support is None:
+        # Annual expenses read for a month come back as a twelfth of the year.
+        support = add(person, period, ["child_support_expense", "alimony_expense"])
+    unearned, earned = unearned[safe_spouse], earned[safe_spouse]
+    support = max_(0, support)[safe_spouse]
     unearned_after_support = max_(0, unearned - support)
     remaining_support = max_(0, support - unearned)
     earned_after_support = max_(0, earned - remaining_support)

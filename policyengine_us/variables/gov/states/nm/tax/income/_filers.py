@@ -1,6 +1,9 @@
 """Filers whom the model marks as dependents on a New Mexico return."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_positive_income,
+)
 
 # The 40% deduction for net capital gains and the deduction for certain
 # dependents start in tax year 2019 (2019 HB6, sections 14, 15 and 59(A)).
@@ -35,24 +38,76 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     oldest = age == tax_unit.project(tax_unit.max(age))
     first = where(tax_unit.project(has_adult), adult_filer, oldest)
     marital_unit = person.marital_unit
+    married = marital_unit.nb_persons() == 2
     tax_unit_id = tax_unit.members_entity_id
-    couple = (
-        (marital_unit.nb_persons() == 2)
+    couples = (
+        married
         & marital_unit.any(first)
         & (marital_unit.min(tax_unit_id) == marital_unit.max(tax_unit_id))
     )
+    # Two couples can have oldest members of the same age. A dependent's income isn't
+    # in the return's adjusted gross income, so the couple whose income it is, within a
+    # dollar, files, even if somebody else has more. Without such a couple, look at the
+    # one with more income.
+    agi = tax_unit("adjusted_gross_income", period)
+    return_agi = tax_unit.project(agi)
+    income = dependent_positive_income(person, period, parameters)
+    joint_income = couples * marital_unit.sum(income)
+    richest = couples & (joint_income == tax_unit.project(tax_unit.max(joint_income)))
+    gap = where(
+        couples & (joint_income > return_agi / 2),
+        abs(joint_income - return_agi),
+        np.inf,
+    )
+    matches = (gap < 1) & (gap == tax_unit.project(tax_unit.min(gap)))
+    income_is_agi = tax_unit.any(matches)
+    couple = where(tax_unit.project(income_is_agi), matches, richest)
     # Beside an adult with a role, a spouse under 18 files on a joint return. Two
     # spouses under 18 without an adult are the filers if the return has nobody else,
-    # or if it is a joint one and nobody else on it has income. Otherwise they can be
-    # the dependents of a younger filer, or of one whose spouse died in the year, and
-    # the return keeps the model's roles.
-    any_couple = tax_unit.any(couple)
+    # or if it is a joint one and nobody else on it has income, or if the entries show
+    # it: their income is the return's adjusted gross income, or it is most of it and
+    # nobody else has more income than the two together. Otherwise they can be the
+    # dependents of a younger filer, or of one whose spouse died in the year, and the
+    # return keeps the model's roles.
+    any_couple = tax_unit.any(couples)
+    couple_income = tax_unit.sum(couple * income)
     has_income = person("dependent_gross_income", period) > 0
     others_have_income = tax_unit.any(~couple & has_income)
+    others_have_more = tax_unit.any(
+        ~couple & (income > tax_unit.project(couple_income))
+    )
+    couple_has_most = (
+        (income_is_agi | ~others_have_more)
+        & (couple_income > agi / 2)
+        & (couple_income < agi + 1)
+    )
+    shown = ~others_have_income | couple_has_most
+    # If the entries don't show which of two couples files, both count, as long as
+    # nobody else on the return has income.
+    couple = where(tax_unit.project(shown), couple, couples)
+    only_couples_have_income = ~tax_unit.any(~couples & has_income)
     alone = tax_unit.nb_persons() == 2
     two_filers = any_couple & where(
-        has_adult, joint, alone | (joint & ~others_have_income)
+        has_adult, joint, alone | (joint & (shown | only_couples_have_income))
     )
+    # Somebody else can be the filer who claims that couple, or who claims the oldest
+    # member, married to a person on another return. The entries show it if one member
+    # has more income than they have and most of the return's adjusted gross income:
+    # a dependent's income isn't in it, and a filer provides over half of a
+    # dependent's support (IRC 152(d)(1)(C)). Beside an adult with a role that takes
+    # a joint return, on which the adult then stands for the spouse who died in the
+    # year. Without one it takes another status.
+    claimed = where(tax_unit.project(any_couple), richest, oldest & married)
+    provider = (
+        ~claimed
+        & (income > tax_unit.project(tax_unit.sum(claimed * income)))
+        & (income > return_agi / 2)
+        & (income < return_agi + 1)
+    )
+    provider_files = (
+        (has_adult == joint) & tax_unit.any(claimed) & (tax_unit.sum(provider) == 1)
+    )
+    provider &= tax_unit.project(provider_files)
     # Without that marital unit, another member of a joint return can be the
     # spouse or, in the year a spouse died, a dependent (IRS Publication 501:
     # "you can file a joint return for yourself and your deceased spouse").
@@ -80,10 +135,13 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     named = where(
         tax_unit.project(two_filers), couple, first & tax_unit.project(one_filer)
     )
+    named = where(tax_unit.project(provider_files), provider, named)
     no_filer = ~tax_unit.any(filer)
     spouse_missing = joint & (tax_unit.sum(filer) == 1)
-    minor_spouse = tax_unit.project(spouse_missing) & person("is_child", period)
-    named = named & ~filer & (tax_unit.project(no_filer) | minor_spouse)
+    second_filer = tax_unit.project(spouse_missing) & (
+        person("is_child", period) | provider
+    )
+    named = named & ~filer & (tax_unit.project(no_filer) | second_filer)
 
     # Another separate return in the household can be the spouse's. Only a
     # shared marital unit settles that, and only if both returns show who files.
@@ -145,7 +203,6 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     itemized = premiums + tax_unit("total_itemized_taxable_income_deductions", period)
     itemizes = (premiums > 0) & (itemized > standard_deduction)
     left_out |= itemizes | ((premiums > 0) & tax_unit.any(senior))
-    agi = tax_unit("adjusted_gross_income", period)
     agi_entered = has_input_for_period(
         tax_unit.simulation, "adjusted_gross_income", period
     )
@@ -214,6 +271,9 @@ def minor_spouses_with_joint_amounts(tax_unit, period, parameters):
 
 def filers_not_children(tax_unit, period, parameters):
     """Filers marked as dependents whom no child credit may count as a child."""
+    if period.start.year < FIRST_YEAR:
+        # Nobody is named before then, and the first years lack values below.
+        return tax_unit.members.filled_array(False)
     named, settled = filers_marked_as_dependents(tax_unit, period, parameters)
     only_filers = tax_unit.sum(named) == tax_unit("tax_unit_dependents", period)
     return (named & tax_unit.project(settled | only_filers)) | (

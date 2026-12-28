@@ -20,8 +20,11 @@ def assistance_unit_size(spm_unit, period):
 
 def is_dependent_child(person, period, parameters):
     year = period.this_year
-    age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     student = person("is_in_secondary_school", year)
+    if parameters.gov.hhs.tanf.cash.eligibility.age_limit.non_student(period) is None:
+        # Tennessee payment standards predate the July 2010 federal age limits.
+        return ~person("is_adult", year) | student
+    age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     return person("age", year) < where(
         student, age_limit.student, age_limit.non_student
     )

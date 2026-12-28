@@ -15,7 +15,8 @@ class household_child_care_subsidies(Variable):
         "to that provider, not the family, and pays none of another "
         "provider's bill. With no bill recorded, the whole subsidy counts. "
         "In Vermont, the payment for a child whose charge is entered as zero "
-        "doesn't."
+        "doesn't. Florida School Readiness covers only regular care, and gives "
+        "no credit without a regular bill."
     )
     unit = USD
     reference = (
@@ -63,4 +64,9 @@ class household_child_care_subsidies(Variable):
         kept_by_providers = max_(above_bills - after_school_paid, 0)
         # Free care leaves nothing for the family. Its provider keeps the payment.
         for_family = subsidies - kept_by_providers
+        # Florida School Readiness pays none of an after-school bill.
+        in_florida = spm_unit.household("state_code", period) == StateCode.FL
+        if np.any(in_florida):
+            school_readiness = in_florida & (spm_unit("fl_sr", period) > 0)
+            bill = where(school_readiness, regular, bill)
         return where(bill > 0, min_(for_family, bill), for_family)
