@@ -14,6 +14,17 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def married_dependents_in_different_tax_units(person, period):
+    """Two listed dependents, each on a different return."""
+    couple = person.marital_unit
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    return (
+        (couple.nb_persons() == 2)
+        & (couple.sum(person("is_tax_unit_dependent", period)) == 2)
+        & (couple.sum(tax_unit) != 2 * tax_unit)
+    )
+
+
 def medicaid_non_filer_fallback_sum(person, period, values, spouse_sum, income=False):
     """Deduplicate the existing family proxy when parent links are absent.
 

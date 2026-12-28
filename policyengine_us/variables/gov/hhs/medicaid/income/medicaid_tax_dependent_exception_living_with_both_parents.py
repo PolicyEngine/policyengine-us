@@ -3,8 +3,14 @@ from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import 
     medicaid_parent_indices,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
     has_parent_ids,
     unlinked_parent,
+)
+
+
+from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
+    married_dependents_in_different_tax_units,
 )
 
 
@@ -27,7 +33,22 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
         # parents some of whose children no parent id names; without links
         # this is is_parent.
         parent = unlinked_parent(person, period)
-        proxy = (person.family.sum(parent) > 1) & (person.tax_unit.sum(parent) == 1)
+        parents = person.family.sum(parent)
+        # Without ids, presume the other claimant is the spouse's parent.
+        # Count only filers actually in this family against the proxy.
+        pair = married_dependents_in_different_tax_units(person, period)
+        if np.any(pair):
+            units = person.tax_unit.reference_entity.members_entity_id
+            other_unit = person.marital_unit.sum(units) - units
+            parent_filer = parent & person("is_tax_unit_head_or_spouse", period)
+            for member in group_member_indices(person.family):
+                parents -= (
+                    pair
+                    & (member >= 0)
+                    & parent_filer[member]
+                    & (units[member] == other_unit)
+                )
+        proxy = (parents > 1) & (person.tax_unit.sum(parent) == 1)
         own_ids = has_parent_ids(person, period)
         if not np.any(own_ids):
             return claimed_child & proxy
