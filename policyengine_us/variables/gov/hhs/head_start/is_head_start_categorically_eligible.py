@@ -1,5 +1,31 @@
 from policyengine_us.model_api import *
 
+# Public assistance that makes a family categorically eligible for Head
+# Start: benefit amounts, and reported receipt for families the model gives
+# no benefit. head_start_qualifying_months reads the same lists.
+HEAD_START_ASSISTANCE_AMOUNTS = ("tanf", "ssi", "snap")
+HEAD_START_REPORTED_ASSISTANCE = ("receives_tanf", "receives_ssi", "receives_snap")
+
+
+def head_start_fanf_eligible(person, month, parameters):
+    # Shared with head_start_qualifying_months. Enrollment can qualify a
+    # family without cash. Abolition removes modeled eligibility only.
+    # Reported receipt has its own timing rule. Only explicit enrollment
+    # supplies an independent route, and CA and NH decide aid separately.
+    eligible = False
+    if has_input_for_period(person.simulation, "is_tanf_enrolled", month):
+        state = person.household("state_code", month.this_year)
+        eligible = person.spm_unit("is_tanf_enrolled", month) & (
+            (state != StateCode.CA) & (state != StateCode.NH)
+        )
+    if parameters(month).gov.hhs.tanf.abolish_tanf:
+        return eligible
+    eligible = eligible | person.spm_unit("pa_tanf_eligible", month)
+    # RSA 167:77-g. The modeled payment standard starts in July 2017.
+    if month.start >= (2017, 7, 1):
+        eligible = eligible | person.spm_unit("nh_fanf_eligible", month)
+    return eligible
+
 
 class is_head_start_categorically_eligible(Variable):
     value_type = bool
@@ -21,22 +47,15 @@ class is_head_start_categorically_eligible(Variable):
             "was_in_foster_care", period
         )
 
-        # An enrolled TANF family can qualify even when no payment is issued.
-        tanf_enrolled = person.spm_unit("is_tanf_enrolled", period, options=[ADD]) > 0
-
-        # Public assistance eligibility applies to the whole family.
         family_eligible = (
-            add(person.spm_unit, period, ["tanf", "ssi", "snap"]) > 0
-        ) | (
-            add(
-                person.spm_unit,
-                period,
-                ["receives_tanf", "receives_ssi", "receives_snap"],
-            )
-            > 0
+            (add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0)
+            | person.spm_unit("is_tanf_recipient_paid_or_withheld", period)
+            | (add(person.spm_unit, period, list(HEAD_START_REPORTED_ASSISTANCE)) > 0)
         )
+        # A yearly read of a monthly flag would only check December.
+        for month in period.get_subperiods(MONTH):
+            family_eligible = family_eligible | head_start_fanf_eligible(
+                person, month, parameters
+            )
 
-        pa_tanf_eligible = (
-            person.spm_unit("pa_tanf_eligible", period, options=[ADD]) > 0
-        ) & (not parameters(period).gov.hhs.tanf.abolish_tanf)
-        return tanf_enrolled | pa_tanf_eligible | family_eligible | person_eligible
+        return family_eligible | person_eligible

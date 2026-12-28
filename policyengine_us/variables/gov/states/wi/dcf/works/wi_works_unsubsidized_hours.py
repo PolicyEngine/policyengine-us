@@ -1,4 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
+    claims_co_resident_child,
+    custodial_applicants,
+    dependent_children,
+    qualified_applicants,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    household_has_parent_ids,
+)
 
 
 class wi_works_unsubsidized_hours(Variable):
@@ -9,15 +18,15 @@ class wi_works_unsubsidized_hours(Variable):
     definition_period = MONTH
     defined_for = StateCode.WI
     documentation = (
-        "Usual weekly hours of the custodial parent with the fewest hours, "
+        "Usual weekly hours of the eligible custodial parent with the fewest hours, "
         "averaged over all weeks of the year. W-2 places one parent at a time, "
         "and the agency can place the parent who works less, so that parent's "
         "hours set the Community Service Job payment. Hours are annual inputs, "
         "so a parent who works part of the year reads as working fewer hours "
         "in every month. Zero weeks worked means not reported and keeps usual "
-        "hours. Custodial parents who claim the child count first, because "
+        "hours. Only without parent links do claimants count first, because "
         "own_children_in_household also counts adult children. Other custodial "
-        "parents come next, then whoever claims the child. A unit with none of "
+        "parents come next. A unit with none of "
         "these reads as zero hours."
     )
     reference = (
@@ -31,20 +40,18 @@ class wi_works_unsubsidized_hours(Variable):
         usual_hours = person("weekly_hours_worked_before_lsr", period.this_year)
         weeks = person("weeks_worked", period.this_year)
         averaged_hours = usual_hours * min_(weeks, WEEKS_IN_YEAR) / WEEKS_IN_YEAR
-        hours = where(weeks > 0, averaged_hours, usual_hours)
-        custodial = person("wi_works_custodial_parent", period)
-        dependent_child = person("is_person_demographic_tanf_eligible", period)
-        claimant = person.tax_unit.any(dependent_child) & person(
-            "is_tax_unit_head_or_spouse", period.this_year
+        hours = max_(0, where(weeks > 0, averaged_hours, usual_hours))
+        custodial = custodial_applicants(person, period, parameters)
+        qualified_custodial = custodial & qualified_applicants(person, period)
+        children = dependent_children(person, period, parameters)
+        custodial_claimant = qualified_custodial & claims_co_resident_child(
+            person, period, children
         )
-        custodial_claimant = custodial & claimant
-        parents = select(
-            [
-                spm_unit.project(spm_unit.any(custodial_claimant)),
-                spm_unit.project(spm_unit.any(custodial)),
-            ],
-            [custodial_claimant, custodial],
-            default=claimant,
+        parents = where(
+            ~household_has_parent_ids(person, period.this_year)
+            & spm_unit.project(spm_unit.any(custodial_claimant)),
+            custodial_claimant,
+            qualified_custodial,
         )
         fewest_hours = spm_unit.min(where(parents, hours, np.inf))
         return where(np.isfinite(fewest_hours), fewest_hours, 0)

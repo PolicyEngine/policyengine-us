@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
+    medicaid_established_spouse_indices,
+)
 
 
 class medicaid_parent_income_limit(Variable):
@@ -33,26 +36,57 @@ class medicaid_parent_income_limit(Variable):
             )
         tx_parent = parameters(period).gov.states.tx.hhs.medicaid.parent
         if tx_parent.in_effect:
-            # This bounded route verifies the one-parent column only where an
-            # identified adult parent is the household's sole adult and sole
-            # identified parent. Multiple-adult, two-parent and unidentified
-            # households keep their existing ratio; their classification is
-            # not inferred from tax filing or the parent NFC proxy.
+            # C-131.2 publishes a one-parent and a two-parent column. The
+            # one-parent column applies where an identified adult parent is
+            # the household's sole adult and sole identified parent. The
+            # two-parent column applies to an adult parent whose established
+            # spouse is also an adult parent: the other head or spouse of a
+            # joint return, or a cohabiting spouse on a separate return.
+            # Handbook A-241.1.1 and 42 CFR 435.603(f)(4) put each such spouse
+            # in the other's Medicaid household whether or not they file
+            # jointly, and medicaid_household_size counts them that way, so the
+            # couple comes from the person's own household rather than from
+            # every parent in the home. Other households, such as unmarried
+            # parents or a single parent living with another adult, keep the
+            # national ratio, which follows the one-parent column; their
+            # classification is not inferred from the parent NFC proxy.
             age = person("age", period)
             is_parent = person("is_parent", period)
             minimum_adult_age = tx_parent.verified_subset_minimum_adult_age
+            adult_parent = is_parent & (age >= minimum_adult_age)
             only_adult = person.household.sum(age >= minimum_adult_age) == 1
-            only_parent = person.household.sum(is_parent) == 1
-            tx_one_parent = (
-                (state_code == StateCode.TX)
-                & (age >= minimum_adult_age)
-                & is_parent
-                & only_adult
-                & only_parent
-            )
+            parents = person.household.sum(is_parent)
+            in_tx = state_code == StateCode.TX
+            tx_one_parent = in_tx & adult_parent & only_adult & (parents == 1)
             national_limit = where(
                 tx_one_parent,
                 person("tx_medicaid_parent_income_limit", period),
+                national_limit,
+            )
+            spouse = medicaid_established_spouse_indices(person, period)
+            spouse_adult_parent = np.where(spouse >= 0, adult_parent[spouse], False)
+            listed_size = (
+                person("medicaid_household_size", period)
+                >= tx_parent.two_parent_income_limit.min_household_size
+            )
+            tx_two_parent = in_tx & adult_parent & spouse_adult_parent & listed_size
+            national_limit = where(
+                tx_two_parent,
+                person("tx_medicaid_two_parent_income_limit", period),
+                national_limit,
+            )
+        nc_parent = parameters(period).gov.states.nc.ncdhhs.medicaid.parent
+        if nc_parent.in_effect:
+            national_limit = where(
+                state_code == StateCode.NC,
+                person("nc_medicaid_parent_income_limit", period),
+                national_limit,
+            )
+        sd_parent = parameters(period).gov.states.sd.dss.medicaid.parent
+        if sd_parent.in_effect:
+            national_limit = where(
+                state_code == StateCode.SD,
+                person("sd_medicaid_parent_income_limit", period),
                 national_limit,
             )
         tn_parent = parameters(period).gov.states.tn.tenncare.medicaid.parent

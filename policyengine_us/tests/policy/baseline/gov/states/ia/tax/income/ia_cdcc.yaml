@@ -161,6 +161,11 @@
         state_name: IA
   output:
     taxable_income: 7_166
+    # The head qualifies for QMB once interest on countable resources is
+    # left out of SSI-based income ((25,000 - 240 - 780) / 2 = 11,990), so
+    # the state pays the $2,220 Part B premium and nothing is left for
+    # Iowa's health insurance deduction for filers 65 or older.
+    ia_health_insurance_deduction: 0
     ia_taxable_income_consolidated: 7_166
     ia_taxable_income: 13_166
     cdcc_potential: 690

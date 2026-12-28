@@ -38,7 +38,9 @@ def create_middle_class_tax_credit() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.irs.credits
-            previous_credits = add(tax_unit, period, p.refundable)
+            previous_credits = add(tax_unit, period, p.refundable) - tax_unit(
+                "refundable_credits_denied_by_immigration_status", period
+            )
             middle_class_credit = tax_unit("middle_class_tax_credit", period)
             return middle_class_credit + previous_credits
 
@@ -51,15 +53,11 @@ def create_middle_class_tax_credit() -> Reform:
 
 
 def create_middle_class_tax_credit_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.harris.lift.middle_class_tax_credit.in_effect"
+    ):
         return create_middle_class_tax_credit()
-
-    p = parameters(period).gov.contrib.harris.lift.middle_class_tax_credit
-
-    if p.in_effect:
-        return create_middle_class_tax_credit()
-    else:
-        return None
+    return None
 
 
 middle_class_tax_credit = create_middle_class_tax_credit_reform(None, None, bypass=True)

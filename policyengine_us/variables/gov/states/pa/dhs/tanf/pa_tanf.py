@@ -18,7 +18,7 @@ class pa_tanf(Variable):
         p = parameters(period).gov.states.pa.dhs.tanf
 
         maximum_benefit = spm_unit("pa_tanf_maximum_benefit", period)
-        countable_income = spm_unit("pa_tanf_countable_income", period)
+        countable_income = add(spm_unit, period, ["pa_tanf_countable_income"])
         base_grant = max_(maximum_benefit - countable_income, 0)
         # Cap benefit at maximum to prevent negative income
         # from inflating benefits above the maximum.
