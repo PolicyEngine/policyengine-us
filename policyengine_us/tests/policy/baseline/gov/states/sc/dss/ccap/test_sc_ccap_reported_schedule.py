@@ -1,31 +1,79 @@
+import pytest
+
 from policyengine_us import Simulation
 
+SCHEDULE_INPUTS = (
+    "childcare_hours_per_day",
+    "childcare_days_per_week",
+    "childcare_attending_days_per_month",
+)
 
-def test_omitted_hours_differ_from_reported_zero():
-    # The household constructor preserves which people supplied a value.
-    # The Core YAML runner supplies a single input array for the population.
-    simulation = Simulation(
+
+def simulate_family(schedule, enter_defaults):
+    people = {
+        "parent": {
+            "age": {"2025": 28},
+            "employment_income": {"2025": 24_000},
+            "weekly_hours_worked": {"2025": 20},
+        },
+        "child": {
+            "age": {"2025": 1},
+            "is_tax_unit_dependent": {"2025": True},
+            **{name: {"2025": value} for name, value in schedule.items()},
+        },
+    }
+    if enter_defaults:
+        for person in people.values():
+            for name in SCHEDULE_INPUTS:
+                person.setdefault(name, {"2025": 0})
+    members = list(people)
+    return Simulation(
         situation={
-            "people": {
-                "reported": {
-                    "childcare_hours_per_week": {"2025": 0},
-                    "childcare_days_per_week": {"2025": 5},
-                },
-                "omitted": {"childcare_days_per_week": {"2025": 5}},
-                "derived": {
-                    "childcare_hours_per_day": {"2025": 3},
-                    "childcare_days_per_week": {"2025": 5},
-                },
+            "people": people,
+            "tax_units": {"family": {"members": members}},
+            "spm_units": {
+                "family": {
+                    "members": members,
+                    "tanf": {"2025": 0},
+                    "spm_unit_pre_subsidy_childcare_expenses": {"2025": 12_000},
+                }
             },
             "households": {
                 "home": {
-                    "members": ["reported", "omitted", "derived"],
+                    "members": members,
                     "state_code": {"2025": "SC"},
+                    "sc_ccap_geography": {"2025": "URBAN"},
                 }
             },
         }
     )
-    # 0 < 15, omitted hours retain the attendance fallback, and 3 * 5 = 15.
-    assert simulation.calculate(
-        "sc_ccap_meets_minimum_care_hours", "2025-11"
-    ).tolist() == [False, True, True]
+
+
+# The website enters the default for every input that a household leaves out.
+@pytest.mark.parametrize("enter_defaults", [False, True])
+@pytest.mark.parametrize(
+    "schedule, eligible, benefit",
+    [
+        # No schedule: the family passes, and no child in care is paid for.
+        ({}, True, 0),
+        # Attendance with unknown hours is paid full time: $213 * 52 / 12.
+        ({"childcare_days_per_week": 5}, True, 923),
+        ({"childcare_attending_days_per_month": 20}, True, 923),
+        # 3 * 5 = 15 hours are paid half time: $140 * 52 / 12.
+        (
+            {"childcare_hours_per_day": 3, "childcare_days_per_week": 5},
+            True,
+            606.67,
+        ),
+        # 2 * 5 = 10 hours are below the minimum.
+        ({"childcare_hours_per_day": 2, "childcare_days_per_week": 5}, False, 0),
+    ],
+)
+def test_entered_defaults_do_not_change_the_award(
+    schedule, eligible, benefit, enter_defaults
+):
+    simulation = simulate_family(schedule, enter_defaults)
+    assert simulation.calculate("sc_ccap_eligible", "2025-11").tolist() == [eligible]
+    assert simulation.calculate("sc_ccap", "2025-11")[0] == pytest.approx(
+        benefit, abs=0.01
+    )

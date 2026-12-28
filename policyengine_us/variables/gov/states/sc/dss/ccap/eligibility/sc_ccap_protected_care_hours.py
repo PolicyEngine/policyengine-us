@@ -6,6 +6,7 @@ class sc_ccap_protected_care_hours(Variable):
     entity = Person
     label = "Authorized weekly South Carolina CCAP care hours during a temporary change"
     definition_period = MONTH
+    quantity_type = STOCK
     unit = "hour"
     defined_for = StateCode.SC
     reference = (

@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.sc.dss.ccap._reported_person_input import (
-    reported_person_input,
-)
 
 
 class sc_ccap_meets_minimum_care_hours(Variable):
@@ -16,22 +13,17 @@ class sc_ccap_meets_minimum_care_hours(Variable):
     )
 
     def formula(person, period, parameters):
-        minimum = parameters(
-            period
-        ).gov.states.sc.dss.ccap.eligibility.minimum_care_hours
+        p = parameters(period).gov.states.sc.dss.ccap.eligibility
         year = period.this_year
-        reported_weekly = reported_person_input(
-            person, "childcare_hours_per_week", year
-        )
-        reported_daily = reported_person_input(person, "childcare_hours_per_day", year)
         weekly_hours = person("childcare_hours_per_week", year)
         daily_hours = person("childcare_hours_per_day", year)
         weekly_days = person("childcare_days_per_week", year)
         monthly_days = person("childcare_attending_days_per_month", year)
-        # Estimate days per week from monthly attendance when weekly days are missing.
-        average_days = monthly_days * MONTHS_IN_YEAR / WEEKS_IN_YEAR
+        # Without weekly days, estimate them from the month's attendance, to the
+        # nearest whole day: 20 to 23 days a month are 5 days a week.
+        average_days = np.floor(monthly_days * MONTHS_IN_YEAR / WEEKS_IN_YEAR + 0.5)
         days = clip(where(weekly_days > 0, weekly_days, average_days), 0, 7)
-        hours = where(reported_weekly, weekly_hours, daily_hours * days)
-        unknown_hours = ~(reported_weekly | reported_daily)
-        has_attendance = (weekly_days > 0) | (monthly_days > 0)
-        return (minimum == 0) | (hours >= minimum) | (unknown_hours & has_attendance)
+        hours = where(weekly_hours > 0, weekly_hours, daily_hours * days)
+        # As in the time category, zero hours mean that the hours are unknown,
+        # and an unknown schedule does not fail the minimum.
+        return (hours == 0) | (hours >= p.minimum_care_hours)

@@ -14,7 +14,6 @@
       person2:
         age: 5
         is_tax_unit_dependent: true
-        childcare_hours_per_week: 15
         immigration_status: CITIZEN
     tax_units:
       tax_unit:
@@ -145,7 +144,6 @@
       person2:
         age: 2
         is_tax_unit_dependent: true
-        childcare_hours_per_week: 15
         immigration_status: CITIZEN
     tax_units:
       tax_unit:
@@ -401,8 +399,9 @@
     sc_ccap_eligible: [false, true]
     sc_ccap: [0, 606.67]
 
-- name: Reported zero weekly hours do not qualify with attendance.
+- name: Zero weekly hours with attendance are unknown and keep full-time care.
   period: 2025-11
+  absolute_error_margin: 0.01
   input:
     <<: *ten_hour_application
     people:
@@ -411,11 +410,12 @@
         <<: *one_year_old_10_hours
         childcare_hours_per_week: {2025: 0}
         childcare_days_per_week: {2025: 5}
-  output: &no_standard_award
-    # 0 reported weekly hours < 15, so the weekly rate and award are $0.
-    sc_ccap_eligible: false
-    sc_ccap_maximum_weekly_benefit: [0, 0]
-    sc_ccap: 0
+  output: &unknown_hours_award
+    # Zero hours mean unknown hours, as in the time category.
+    # min($12,000 / 12, $213 * 52 / 12) - $0 = $923.
+    sc_ccap_eligible: true
+    sc_ccap_maximum_weekly_benefit: [0, 213]
+    sc_ccap: 923
 
 - name: Monthly attendance does not make two daily hours eligible.
   period: 2025-11
@@ -428,8 +428,11 @@
         is_tax_unit_dependent: {2025: true}
         childcare_hours_per_day: {2025: 2}
         childcare_attending_days_per_month: {2025: 22}
-  # Even 2 hours * 7 days = 14 hours < 15, so the award is $0.
-  output: *no_standard_award
+  output:
+    # Even 2 hours * 7 days = 14 hours < 15, so the award is $0.
+    sc_ccap_eligible: false
+    sc_ccap_maximum_weekly_benefit: [0, 0]
+    sc_ccap: 0
 
 - name: TANF Family Plan care can qualify at 10 hours.
   period: 2025-11
@@ -468,3 +471,46 @@
     sc_ccap_eligible: {2025-11: true, 2025-12: false}
     sc_ccap_maximum_weekly_benefit: {2025-11: [0, 140], 2025-12: [0, 0]}
     sc_ccap: {2025-11: 606.67, 2025-12: 0}
+
+- name: Three daily hours on 20 days a month are 15 hours a week.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *ten_hour_application
+    people:
+      parent: *working_parent_20_hours
+      child:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 20}
+  # 20 * 12 / 52 = 4.6, or 5 whole days. 3 * 5 = 15 hours meet the minimum.
+  # Without weekly hours, the time category stays full time.
+  output: *unknown_hours_award
+
+- name: A sibling without a schedule does not carry a 10-hour child.
+  period: 2025-11
+  input:
+    people:
+      parent: *working_parent_20_hours
+      child: *one_year_old_10_hours
+      sibling:
+        age: {2025: 3}
+        is_tax_unit_dependent: {2025: true}
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        tanf: {2025: 0}
+    households:
+      family:
+        members: [parent, child, sibling]
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+  output:
+    # The only child in care has 10 hours < 15.
+    sc_ccap_eligible: false
+    sc_ccap: 0

@@ -20,9 +20,12 @@ class sc_ccap_eligible(Variable):
         income_eligible = spm_unit("sc_ccap_income_eligible", period)
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
         activity_and_care = person("sc_ccap_activity_and_care_eligible", period)
-        has_child_with_qualifying_care = spm_unit.any(
-            eligible_child & activity_and_care
-        )
+        # Test the children with a care schedule, or every eligible child when
+        # none of them has one.
+        scheduled = eligible_child & person("sc_ccap_in_care", period)
+        any_scheduled = spm_unit.project(spm_unit.any(scheduled))
+        tested = where(any_scheduled, scheduled, eligible_child)
+        has_child_with_qualifying_care = spm_unit.any(tested & activity_and_care)
         activity_and_care_path = (
             has_child_with_qualifying_care & income_eligible & asset_eligible
         )
