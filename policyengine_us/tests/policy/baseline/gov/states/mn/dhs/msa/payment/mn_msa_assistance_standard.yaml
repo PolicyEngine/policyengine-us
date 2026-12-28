@@ -315,7 +315,7 @@
   output:
     mn_msa_assistance_standard: 128
 
-- name: The standards rise with SSI every January from 2012 to 2023
+- name: The standards follow SSI every January from 2012 to 2023
   # Alone: SSI plus $61 for one person and $91 for a couple. With others: the
   # 2011 standard plus two thirds of SSI's increase since 2011. House Research
   # lists the 2012, 2015, 2018 and 2021 standards in whole dollars, and DHS's

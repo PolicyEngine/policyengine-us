@@ -19,7 +19,8 @@ class me_ui_weekly_benefit_amount(Variable):
     The other filer's claim still takes the maximum of its own day. In the last
     two cases only the children's allowance of a couple stays as on January 1:
     every dependent below the age limits counts, and me_ui passes no allowance to
-    the spouse.
+    the spouse, unless the inputs show that a claim from last year runs out of
+    money this year. me_ui says which children count then.
     If every filing day rules out an otherwise qualifying claim, its displayed
     rate stays at January 1's amount without affecting the other filer.
     """

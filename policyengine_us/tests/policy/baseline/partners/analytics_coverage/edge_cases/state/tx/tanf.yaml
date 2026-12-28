@@ -211,9 +211,14 @@
         is_tax_unit_dependent: false
         is_disabled: false
         immigration_status_str: CITIZEN
-        # (5,135 / 12 - 120) x 0.67 = 206.30/month countable, just above the
-        # 206 recognizable needs limit -> income-ineligible.
-        employment_income_before_lsr: 5_135
+        # Recognizable needs test for applicants, Part A (TWH A-1341, A-1425.2; Form
+        # H1101 step 4): earnings less the 120 work expense, less 1/3 of the rest.
+        # Limit (C-111, size 3 with second parent): 206/month in January-September and
+        # 206/month in the chart of October 1, 2026, so one yearly amount decides all 12
+        # months: (206 x 3/2 + 120) x 12 = 5,148 leaves no unmet need, and 5,149 is the
+        # first whole dollar above it: (5,149 / 12 - 120) x 2/3 = 206.06.
+        # The 5,129.55 in the case above comes from the 0.67 that the grant uses.
+        employment_income_before_lsr: 5_149
       spouse:
         age: 28
         is_tax_unit_head: false
@@ -260,7 +265,7 @@
   output:
     spm_units:
       spm_unit:
-        # Income route: fails the recognizable needs test -> ineligible.
+        # Income route: 206.06 > 206 in every month -> fails Part A -> ineligible.
         tx_tanf: 0.0
         tanf: 0.0
 - name: tx_tanf_only_child_age_18_not_student (tx)

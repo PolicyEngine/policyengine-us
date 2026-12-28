@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
+    under_age_limit,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     savings_by_person,
@@ -33,7 +34,12 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     p = parameters(period).gov
     snap = p.usda.snap
     person = spm_unit.members
-    disregarded = person("ar_tea_qualifying_child", period) & (
+    age_limit = p.states.ar.dhs.tea.eligibility.child_age_limit
+    # A minor parent can belong to the unit without being a qualifying child.
+    minor_member = person("ar_tea_unit_member", period) & under_age_limit(
+        person, period, age_limit
+    )
+    disregarded = (person("ar_tea_qualifying_child", period) | minor_member) & (
         person("ar_tea_gross_earned_income", period) == 0
     )
     wages = add(
@@ -144,6 +150,7 @@ class meets_snap_categorical_eligibility(Variable):
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(i)",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(iv)",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(vii)",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=28",
     )
 
     def formula(spm_unit, period, parameters):
@@ -207,6 +214,7 @@ class meets_snap_categorical_eligibility(Variable):
         receives_qualifying_benefit = (
             all_members_receive_ssi
             | (receives_tanf_cash & ~without_cash)
+            | spm_unit("ne_adc_has_unissued_grant", period)
             | pa_tanf_authorized
         )
         for program in spm_level_programs:
