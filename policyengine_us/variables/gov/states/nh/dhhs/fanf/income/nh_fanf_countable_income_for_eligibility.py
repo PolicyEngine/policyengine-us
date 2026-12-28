@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
+    fanf_total_income,
+)
 
 
 class nh_fanf_countable_income_for_eligibility(Variable):
@@ -14,24 +17,15 @@ class nh_fanf_countable_income_for_eligibility(Variable):
     )
     defined_for = StateCode.NH
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve fractions through the strict income test and grant floor.
+        self.dtype = np.float64
+
     def formula(spm_unit, period, parameters):
-        return add(
-            spm_unit,
-            period,
-            [
-                "nh_fanf_countable_earned_income_for_eligibility",
-                "tanf_gross_unearned_income",
-            ],
-        )
+        earned = spm_unit("nh_fanf_countable_earned_income_for_eligibility", period)
+        return fanf_total_income(spm_unit, period, earned)
 
     def formula_2023_01_28(spm_unit, period, parameters):
-        income = add(
-            spm_unit,
-            period,
-            [
-                "nh_fanf_countable_earned_income_for_eligibility",
-                "nh_fanf_gross_unearned_income",
-            ],
-        )
-        support_paid = add(spm_unit, period, ["child_support_expense"])
-        return max_(income - support_paid, 0)
+        earned = spm_unit("nh_fanf_countable_earned_income_for_eligibility", period)
+        return fanf_total_income(spm_unit, period, earned, deduct_support=True)

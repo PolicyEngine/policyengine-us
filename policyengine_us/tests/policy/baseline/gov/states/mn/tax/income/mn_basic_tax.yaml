@@ -62,3 +62,14 @@
     state_code: MN
   output:  # 2024 M1 instructions, Tax Rate Schedules, page 37
     mn_basic_tax: 2_087.04 + 0.068 * (50_000 - 39_010)
+
+- name: Case 7, a single filer has $10 in the second bracket in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    mn_taxable_income: 34_400
+    state_code: MN
+  output:
+    # DOR 2027 bulletin p. 3: $34,390 x 5.35% + $10 x 6.80%.
+    mn_basic_tax: 1_840.545

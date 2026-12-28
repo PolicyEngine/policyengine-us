@@ -12,7 +12,7 @@ class nh_fanf_dependent_child(Variable):
     def formula_1996_08_02(person, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.fanf.dependent_child
         year = period.this_year
-        age = person("age", year)
+        age = person("age_in_month", period)
         full_time_secondary = person("is_in_secondary_school", year) & person(
             "is_full_time_student", year
         )

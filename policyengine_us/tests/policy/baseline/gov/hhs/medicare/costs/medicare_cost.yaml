@@ -1,7 +1,7 @@
-# The Part D premium is the average per Medicare enrollee, the Part D
-# enrollment share times Part D premiums per Part D enrollee (2025: 0.8191 x
-# $220.25 = $180.41), plus the person's own Part D IRMAA. Sources: 2026
-# Medicare Trustees Report, Tables III.D3, V.B3 and V.E4.
+# The ordinary Part D premium per Medicare enrollee is the Part D enrollment
+# share times the annual premium per Part D enrollee (0.8191 x $220.25 =
+# $180.406775 in 2025). The formula also deducts the person's own Part D
+# surcharge. See the 2026 Medicare Trustees Report, Tables III.D3, V.B3 and V.E4.
 
 - name: unit test 1 - enrolled, premium-free Part A
   period: 2025
@@ -15,8 +15,8 @@
     tax_exempt_interest_income:
       2023: 0
   output:
-    # $17,751 spending - $2,220 Part B premium - $180.41 Part D (2025)
-    medicare_cost: 15_350.59
+    # $17,751 spending - $2,220 Part B premium - $180.406775 Part D (2025)
+    medicare_cost: 15_350.593225
 
 - name: unit test 2 - enrolled, pays full Part A premium
   period: 2025
@@ -30,8 +30,8 @@
     tax_exempt_interest_income:
       2023: 0
   output:
-    # $17,751 - $6,216 Part A - $2,220 Part B - $180.41 Part D (2025)
-    medicare_cost: 9_134.59
+    # $17,751 - $6,216 Part A - $2,220 Part B - $180.406775 Part D (2025)
+    medicare_cost: 9_134.593225
 
 - name: unit test 3 - enrolled with IRMAA
   period: 2025
@@ -46,9 +46,9 @@
       2023: 0
     filing_status: SINGLE
   output:
-    # $17,751 - $7,546.80 Part B with IRMAA - $180.41 Part D - $85.80 x 12
-    # = $1,029.60 Part D IRMAA (2025)
-    medicare_cost: 8_994.19
+    # $17,751 less $7,546.80 Part B, $180.406775 ordinary Part D and
+    # $1,029.60 Part D IRMAA ($85.80 x 12).
+    medicare_cost: 8_994.193225
 
 - name: unit test 4 - eligible but not enrolled
   period: 2025
@@ -72,7 +72,7 @@
       2019: 0
   output:
     # $14,293 - $1,782 Part B (2021: $148.50*12) - 0.7811 x $306.15 Part D
-    medicare_cost: 12_271.87
+    medicare_cost: 12_271.866235
 
 - name: unit test 6 - direct Part B premium input
   period: 2025
@@ -83,8 +83,8 @@
     medicare_quarters_of_coverage: 40
     gross_medicare_part_b_premium: 3_000
   output:
-    # $17,751 spending - $3,000 Part B premium - $180.41 Part D
-    medicare_cost: 14_570.59
+    # $17,751 spending - $3,000 Part B premium - $180.406775 Part D
+    medicare_cost: 14_570.593225
 
 - name: unit test 7 - Part D IRMAA in the 50 percent tier
   period: 2025
@@ -101,8 +101,8 @@
     gross_medicare_part_b_premium: 2_220
   output:
     income_adjusted_part_d_premium_surcharge: 423.6
-    # $17,751 - $2,220 Part B - $180.41 Part D - $423.60 Part D IRMAA
-    medicare_cost: 14_926.99
+    # $17,751 - $2,220 Part B - $180.406775 Part D - $423.60 Part D IRMAA
+    medicare_cost: 14_926.993225
 
 - name: unit test 8 - projected year
   period: 2027
@@ -114,8 +114,8 @@
     gross_medicare_part_b_premium: 2_500
     income_adjusted_part_d_premium_surcharge: 0
   output:
-    # $20,096 - $2,500 Part B - 0.8255 x $373.53 = $308.35 Part D (2027)
-    medicare_cost: 17_287.65
+    # $20,096 less $2,500 Part B and 0.8255 x $373.53 in ordinary Part D.
+    medicare_cost: 17_287.650985
 
 - name: unit test 9 - Inflation Reduction Act premium reset year, with IRMAA
   period: 2030
@@ -127,9 +127,9 @@
     gross_medicare_part_b_premium: 3_000
     income_adjusted_part_d_premium_surcharge: 1_000
   output:
-    # $23,789 - $3,000 Part B - 0.8382 x $637.06 = $533.98 Part D - $1,000
-    # Part D IRMAA (2030)
-    medicare_cost: 19_255.02
+    # $23,789 less $3,000 Part B, 0.8382 x $637.06 in ordinary Part D
+    # and $1,000 Part D IRMAA.
+    medicare_cost: 19_255.016308
 
 - name: unit test 10 - premiums above spending floor the value at zero
   period: 2025
@@ -164,10 +164,12 @@
     gross_medicare_part_b_premium: 3_000
     income_adjusted_part_d_premium_surcharge: 0
   output:
-    # Premium 722.05 x 722.05 / 699.07 = 745.79, times the 2035 share 0.8485
-    # gives 632.80. 33,488.47 gross - 3,000 Part B - 632.80 Part D = 29,855.67.
-    medicare_gross_cost: 33_488.47
-    medicare_cost: 29_855.67
+    # Let r = 26,552 / 25,185 - 1 and k = 1.038 x 0.999 - 1.
+    # 30,129 x (1 + r + (k - r) / 16) x (1 + r + 2 x (k - r) / 16)
+    # gives 33,385.41 gross. Part D is 0.8485 x 722.05 x (722.05 / 699.07)
+    # = 632.80, so net cost is 33,385.41 - 3,000 - 632.80 = 29,752.61.
+    medicare_gross_cost: 33_385.41
+    medicare_cost: 29_752.61
 
 # A Medicare enrollee whose drug coverage is not Part D owes no Part D IRMAA
 # (income_adjusted_part_d_premium_surcharge is defined for
@@ -188,8 +190,8 @@
     filing_status: SINGLE
   output:
     income_adjusted_part_d_premium_surcharge: 0
-    # $17,751 - $7,546.80 Part B with IRMAA - $180.41 Part D (2025)
-    medicare_cost: 10_023.79
+    # $17,751 - $7,546.80 Part B with IRMAA - $180.406775 Part D (2025)
+    medicare_cost: 10_023.793225
 
 - name: unit test 14 - undocumented person is not enrolled and has no cost
   period: 2026
@@ -212,6 +214,40 @@
     pension_income: 10_000
     state_code: TX
   output:
-    # $18,983 spending - $2,434.80 Part B premium ($202.90 * 12) - 0.8195 x
-    # $289.79 = $237.48 Part D (2026)
-    medicare_cost: 16_310.72
+    # $18,983 less $2,434.80 Part B ($202.90 x 12) and 0.8195 x $289.79
+    # in ordinary Part D.
+    medicare_cost: 16_310.717095
+
+- name: Projected Medicare costs apply enrollment and the zero floor per person
+  period: 2050
+  absolute_error_margin: 0.01
+  input:
+    people:
+      standard_offsets:
+        medicare_enrolled: true
+        base_part_a_premium: 0
+        gross_medicare_part_b_premium_if_enrolled: 0
+        income_adjusted_part_d_premium_surcharge: 0
+      at_floor:
+        medicare_enrolled: true
+        base_part_a_premium: 0
+        gross_medicare_part_b_premium_if_enrolled: 59_992.63
+        income_adjusted_part_d_premium_surcharge: 0
+      over_floor:
+        medicare_enrolled: true
+        base_part_a_premium: 0
+        gross_medicare_part_b_premium_if_enrolled: 60_000
+        income_adjusted_part_d_premium_surcharge: 0
+      not_enrolled:
+        medicare_enrolled: false
+    households:
+      household:
+        members: [standard_offsets, at_floor, over_floor, not_enrolled]
+  output:
+    # Compound $30,129 at 16 annual rates interpolated from 5.427834% in
+    # 2034 to 3.6962% in 2050: $60,994.64 for each enrollee.
+    medicare_gross_cost: [60_994.64, 60_994.64, 60_994.64, 0]
+    # Average Part D = 0.8543 x $722.05 x (722.05 / 699.07)^15 = $1,002.02.
+    # Remaining cost = $60,994.64 - $1,002.02 = $59,992.62. Part B
+    # premiums of $59,992.63 and $60,000 floor the net cost at zero.
+    medicare_cost: [59_992.62, 0, 0, 0]

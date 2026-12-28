@@ -1,0 +1,16 @@
+description: District of Columbia adds this amount to the weekly benefit before reducing it for earnings under the Unemployment Insurance program.
+
+values:
+  2016-10-01: 50
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: District of Columbia UI partial benefit addition
+  reference:
+    - title: D.C. Code § 51-107
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+    - title: D.C. Law 21-160 § 2112(b)(4)(A), applicable October 1, 2016
+      href: https://code.dccouncil.gov/us/dc/council/laws/21-160
+    - title: District of Columbia UI Claimant's Rights and Responsibilities handbook
+      href: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=14

@@ -116,3 +116,19 @@
     tanf: 0
   output:
     mt_liheap_eligible: false
+
+# Section 9.4. For two people $22,515 exceeds the FFY2026 resource
+# limit of $21,966 and equals the limit for the season starting in October.
+- name: Case 7, the resource limit changes with the application season.
+  period: 2026
+  input:
+    state_code: [MT, MT]
+    mt_liheap_application_month: [4, 11]
+    mt_liheap_household_size: [2, 2]
+    mt_liheap_categorical_eligibility: [NONE, NONE]
+    mt_liheap_countable_income: [0, 0]
+    spm_unit_cash_assets: [22_515, 22_515]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [900, 900]
+  output:
+    mt_liheap_eligible: [false, true]

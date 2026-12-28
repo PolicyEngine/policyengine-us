@@ -1,151 +1,81 @@
-# Tests for Utah UI monetary eligibility.
-# A claimant is monetarily eligible only if ALL THREE base-period tests pass:
-#   1. Total base-period wages >= the annual minimum ($5,100 in 2024;
-#      $5,300 in 2025; $5,500 in 2026), per Utah Code § 35A-4-201(16).
-#   2. Wages paid in at least 2 calendar quarters (Utah Admin Code R994-401-201).
-#   3. Total base-period wages >= 1.5 x high-quarter wages (§ 35A-4-403(1)(f)(i)).
+# Utah monetary eligibility for 2026: base-period wages (BPW) of at least
+# $5,500 (§ 35A-4-201(16), R994-401-201(5)) and at least 1.5 times high-quarter
+# wages (HQW) (§ 35A-4-403(1)(f)(i)), and wages in at least two quarters (DWS).
 
-- name: Case 1, all three monetary tests pass.
-  period: 2025
-  input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 25_000
-        ut_ui_high_quarter_wages: 8_000
-        ut_ui_quarters_with_wages: 4
-    households:
-      household:
-        members: [person1]
-        state_code: UT
-  output:
-    people:
-      person1:
-        # Test 1: $25,000 >= $5,300 minimum.
-        # Test 2: 4 quarters >= 2 required.
-        # Test 3: $25,000 >= 1.5 * $8,000 = $12,000.
-        # All tests pass -> monetarily eligible.
-        ut_ui_monetarily_eligible: true
-
-- name: Case 2, base wages below $5,300 floor fails minimum-wage test.
-  period: 2025
-  input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 5_000
-        ut_ui_high_quarter_wages: 2_000
-        ut_ui_quarters_with_wages: 4
-    households:
-      household:
-        members: [person1]
-        state_code: UT
-  output:
-    people:
-      person1:
-        # Test 1: $5,000 < $5,300 minimum -> fails.
-        ut_ui_monetarily_eligible: false
-
-- name: Case 3, only one quarter of wages fails quarter-count test.
-  period: 2025
-  input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 25_000
-        ut_ui_high_quarter_wages: 8_000
-        ut_ui_quarters_with_wages: 1
-    households:
-      household:
-        members: [person1]
-        state_code: UT
-  output:
-    people:
-      person1:
-        # Test 2: only 1 quarter with wages < 2 required -> fails.
-        ut_ui_monetarily_eligible: false
-
-- name: Case 4, base wages 1.4x high quarter fails ratio test.
-  period: 2025
-  input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 14_000
-        ut_ui_high_quarter_wages: 10_000
-        ut_ui_quarters_with_wages: 4
-    households:
-      household:
-        members: [person1]
-        state_code: UT
-  output:
-    people:
-      person1:
-        # Test 3: $14,000 < 1.5 * $10,000 = $15,000 -> fails.
-        ut_ui_monetarily_eligible: false
-
-# ---------------------------------------------------------------------------
-# G5 DEFENSIVE — negative wages (data error) and just-above-floor boundaries.
-- name: Case 5, negative base-period and high-quarter wages fail eligibility.
-  period: 2025
-  input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: -10_000
-        ut_ui_high_quarter_wages: -3_000
-        ut_ui_quarters_with_wages: 4
-    households:
-      household:
-        members: [person1]
-        state_code: UT
-  output:
-    people:
-      person1:
-        # Test 1: -$10,000 < $5,300 minimum -> fails.
-        # Negative wages can never satisfy monetary eligibility.
-        ut_ui_monetarily_eligible: false
-
-- name: Case 6, 2024 base wages one dollar above $5,100 floor pass eligibility.
-  period: 2024
-  input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 5_101
-        ut_ui_high_quarter_wages: 3_000
-        ut_ui_quarters_with_wages: 4
-    households:
-      household:
-        members: [person1]
-        state_code: UT
-  output:
-    people:
-      person1:
-        # Test 1: $5,101 >= $5,100 (2024 minimum).
-        # Test 2: 4 quarters >= 2.
-        # Test 3: $5,101 >= 1.5 * $3,000 = $4,500.
-        # All tests pass -> monetarily eligible.
-        ut_ui_monetarily_eligible: true
-
-- name: Case 7, 2026 base wages one dollar above $5,500 floor pass eligibility.
+- name: Each monetary threshold is inclusive
   period: 2026
   input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 5_501
-        ut_ui_high_quarter_wages: 3_000
-        ut_ui_quarters_with_wages: 4
-    households:
-      household:
-        members: [person1]
-        state_code: UT
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [3_666.66, 3_666.66, 3_666.67, 3_666.67]
+    ut_ui_base_period_wages: [5_500, 5_499.99, 5_500, 5_500]
+    ut_ui_quarters_with_wages: [2, 2, 1, 2]
   output:
-    people:
-      person1:
-        # Test 1: $5,501 >= $5,500 (2026 minimum).
-        # Test 2: 4 quarters >= 2.
-        # Test 3: $5,501 >= 1.5 * $3,000 = $4,500.
-        # All tests pass -> monetarily eligible.
-        ut_ui_monetarily_eligible: true
+    # Cases: all thresholds; below $5,500; below two quarters; and 5,500 < 1.5 x 3,666.67.
+    ut_ui_monetarily_eligible: [true, false, false, false]
+
+- name: Just below and at one and one-half times high-quarter wages
+  period: 2026
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [4_000, 4_000]
+    ut_ui_base_period_wages: [5_999.99, 6_000]
+    ut_ui_quarters_with_wages: [2, 2]
+  output:
+    # 1.5 x 4,000 = 6,000: 5,999.99 fails and 6,000 passes; both exceed $5,500.
+    ut_ui_monetarily_eligible: [false, true]
+
+- name: Lowest qualifying wages and missing quarters
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [1_375, 2_750, 1_375]
+    ut_ui_base_period_wages: [5_500, 5_500, 5_500]
+    ut_ui_quarters_with_wages: [4, 2, 0]
+  output:
+    # First: 5,500 = 4 x 1,375 and 5,500 >= 1.5 x 1,375 = 2,062.50.
+    # Second: 5,500 = 2 x 2,750 and 5,500 >= 1.5 x 2,750 = 4,125.
+    # Both pass; the third has 0 quarters and fails.
+    ut_ui_monetarily_eligible: [true, true, false]
+
+- name: Default inputs and a non-Utah resident are not eligible
+  period: 2026
+  input:
+    state_code: [UT, ID]
+    ut_ui_high_quarter_wages: [0, 4_000]
+    ut_ui_base_period_wages: [0, 12_000]
+    ut_ui_quarters_with_wages: [0, 4]
+  output:
+    # $0 < $5,500. The Idaho resident's wages would qualify in Utah, but the
+    # variable is defined for Utah only.
+    ut_ui_monetarily_eligible: [false, false]
+
+- name: Impossible wage records are rejected and pay no annual benefit
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [0, 6_000, 2_750, 2_749.99]
+    ut_ui_base_period_wages: [5_500, 5_500, 5_500, 5_500]
+    ut_ui_quarters_with_wages: [2, 2, 5, 2]
+    weeks_unemployed: [2, 2, 2, 2]
+  output:
+    # Case 1: HQW $0 is not positive, despite BPW $5,500 and 2 quarters.
+    # Case 2: HQW $6,000 > BPW $5,500 (and 1.5 x $6,000 = $9,000).
+    # Case 3: 5 quarters is one above the four-quarter base-period maximum.
+    # Case 4: 2 x $2,749.99 = $5,499.98 < BPW $5,500 by $0.02.
+    ut_ui_monetarily_eligible: [false, false, false, false]
+    # Each record is ineligible, so 1 otherwise payable week x any WBA = $0.
+    ut_ui: [0, 0, 0, 0]
+
+- name: Wage records at every consistency boundary remain eligible
+  period: 2026
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [1_375, 2_750]
+    ut_ui_base_period_wages: [5_500, 5_500]
+    ut_ui_quarters_with_wages: [4, 2]
+  output:
+    # Case 1: 4 quarters is the maximum and 4 x $1,375 = BPW $5,500;
+    # $5,500 >= 1.5 x $1,375 = $2,062.50.
+    # Case 2: 2 quarters is the statutory minimum and 2 x $2,750 = BPW $5,500;
+    # $5,500 >= 1.5 x $2,750 = $4,125.
+    ut_ui_monetarily_eligible: [true, true]

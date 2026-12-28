@@ -157,7 +157,7 @@ def make_parameters(**values):
 
 class FakePerson:
     def __init__(self, values):
-        self.simulation = SimpleNamespace(baseline=object())
+        self.simulation = SimpleNamespace(compares_with_current_law=True)
         self.values = values
 
     def __call__(self, variable, period, options=None):
@@ -460,7 +460,7 @@ def test_response_raises_when_two_forms_are_selected(monkeypatch):
 
 def test_response_is_zero_without_a_baseline():
     person = FakePerson({})
-    person.simulation.baseline = None
+    person.simulation.compares_with_current_law = False
     parameters = make_parameters(semi_elasticity=3.4)
     assert capital_gains_behavioral_response.formula(person, 2026, parameters) == 0
 

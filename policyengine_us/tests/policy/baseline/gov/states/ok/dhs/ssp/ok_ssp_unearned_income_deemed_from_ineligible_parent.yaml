@@ -1,0 +1,155 @@
+- name: Round parental gross wages at fifty cents
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        age: {"2026": 40}
+        person_id: {"2026": 1}
+        employment_income: {"2026": 33_618}
+        pre_tax_health_insurance_premiums: {"2026": 954}
+      claimant: &claimant
+        age: {"2026": 9}
+        person_id: {"2026": 2}
+        parent_1_id: {"2026": 1}
+        meets_ssi_disability_criteria: {"2026": true}
+    marital_units: &marital_units
+      adult: {members: [parent]}
+      child: {members: [claimant]}
+    families: &families
+      family: {members: [parent, claimant]}
+    households: &households
+      home: {members: [parent, claimant], state_code: {"2026": OK}}
+  output:
+    # Federal SSI uses (33_618 - 954) / 12 = 2_722 and deems
+    # (2_722 - 85) / 2 - 994 = 324.50. SSI pays 994 - (324.50 - 20).
+    ssi: [0, 689.50]
+    # Oklahoma rounds 33_618 / 12 = 2_801.50 to 2_802, then
+    # deems (2_802 - 85) / 2 - 994 = 364.50.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 364.50]
+    people:
+      claimant:
+        # 364.50 - 20 + 689.50 = 1_034, so 1_034 - 1_034 = 0.
+        ok_ssp_own_countable_income: 1_034
+        ok_ssp: 0
+
+- name: Honor a zero annual SSI earnings override
+  period: 2026-07
+  input:
+    people:
+      parent: {<<: *parent, ssi_earned_income: {"2026": 0}}
+      claimant: *claimant
+    marital_units: *marital_units
+    families: *families
+    households: *households
+  output:
+    # The supplied earned income is 0 / 12, so no income is deemed.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 0]
+
+- name: Divide an explicit annual deemed income override by twelve
+  period: 2026-07
+  input:
+    people:
+      parent: *parent
+      claimant:
+        <<: *claimant
+        ssi_unearned_income_deemed_from_ineligible_parent: {"2026": 240}
+    marital_units: *marital_units
+    families: *families
+    households: *households
+  output:
+    # 240 / 12 = 20.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 20]
+
+- name: Count parental gross wages before and after the 2022 OHCA revision
+  period: 2022-09
+  input:
+    people:
+      parent:
+        age: {"2022": 40}
+        person_id: {"2022": 1}
+        employment_income: {"2022": 33_612}
+        pre_tax_health_insurance_premiums: {"2022": 2_880}
+      claimant:
+        age: {"2022": 9}
+        person_id: {"2022": 2}
+        parent_1_id: {"2022": 1}
+        meets_ssi_disability_criteria: {"2022": true}
+    marital_units: *marital_units
+    families: *families
+    households:
+      home: {members: [parent, claimant], state_code: {"2022": OK}}
+  output:
+    # OHCA APA WF 21-28, p. 9 shows the gross wage rule predates the revision.
+    # (33_612 / 12 - 85) / 2 - 841 = 517 each month.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent:
+      2022-09: [0, 517]
+      2022-10: [0, 517]
+
+- name: Skip the sibling allocation only in the month with reported child-only TANF
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &wage_earner
+        age: {"2026": 40}
+        person_id: {"2026": 1}
+        employment_income: {"2026": 31_200}
+      claimant: *claimant
+      sibling: &sibling
+        age: {"2026": 17}
+        person_id: {"2026": 3}
+        parent_1_id: {"2026": 1}
+    marital_units: &sibling_units
+      adult: {members: [parent]}
+      child: {members: [claimant]}
+      other_child: {members: [sibling]}
+    families: &sibling_family
+      family: {members: [parent, claimant, sibling]}
+    households: &sibling_home
+      home: {members: [parent, claimant, sibling], state_code: {"2026": OK}}
+    spm_units:
+      applicant_unit: {members: [parent, claimant]}
+      child_only:
+        members: [sibling]
+        ok_tanf: {2026-07: 100, 2026-08: 0}
+  output:
+    # July has no allocation. August restores the $498 state allowance.
+    # (2_600 - 85) / 2 - 994 = 263.50, less 498 / 2 in August.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent:
+      2026-07: [0, 263.50, 0]
+      2026-08: [0, 14.50, 0]
+    # The federal budget keeps the $497 allowance in both months.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-07: [0, 15, 0]
+      2026-08: [0, 15, 0]
+    ok_ssp:
+      2026-07: [0, 0, 0]
+      2026-08: [0, 40, 0]
+
+- name: Use Oklahoma's sibling allowance unless the monthly amount is supplied
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *wage_earner
+      claimant: *claimant
+      sibling:
+        <<: *sibling
+        ssi_ineligible_child_allocation_monthly: {2026-08: 0}
+    marital_units: *sibling_units
+    families: *sibling_family
+    households: *sibling_home
+  output:
+    # July excludes 498 for SSP and 497 for SSI, so deemed income
+    # is (2_600 - 498 - 85) / 2 - 994 = 14.50 for SSP and 15 for SSI.
+    # August's zero allocation leaves (2_600 - 85) / 2 - 994 = 263.50.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent:
+      2026-07: [0, 14.50, 0]
+      2026-08: [0, 263.50, 0]
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-07: [0, 15, 0]
+      2026-08: [0, 263.50, 0]
+    ok_ssp:
+      2026-07: [0, 40, 0]
+      2026-08: [0, 40, 0]

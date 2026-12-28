@@ -110,14 +110,13 @@
     # Couple total = 2 * 803 = $1,606/mo (matches §9(1)(c) couple rate).
     ky_ssp: [803, 803]
 
-- name: Case 9, both-eligible couple CARETAKER one-care pays per-person standard to each.
+- name: Case 9, both-eligible spouses with supplied payment standards.
   period: 2026-01
   input:
     people:
       person1:
         ky_ssp_eligible: true
         ky_ssp_countable_income: 0
-        # CARETAKER.COUPLE_BOTH_ELIGIBLE.ONE stored per-person at $776/mo.
         ky_ssp_payment_standard: 776
       person2:
         ky_ssp_eligible: true
@@ -186,7 +185,9 @@
     # eligible" — here only person1 is SSP-eligible.
     ky_ssp: [1_610, 0]
 
-# 921 KAR 2:015 Section 9(1)(c): the caretaker standard is $1,606 for an eligible couple both receiving care, or $803 per spouse, and $1,056 for an individual. No countable income reduces these standards.
+# 921 KAR 2:015 Section 9(1)(c): the caretaker standard is $1,606 for
+# an eligible couple both receiving care, or $803 per spouse, and
+# $1,056 for an individual.
 # https://apps.legislature.ky.gov/law/kar/titles/921/002/015/
 - name: Kentucky recognizes a caretaker couple alongside another aged adult
   period: 2026-01
@@ -225,4 +226,90 @@
   output:
     ky_ssp_claim_type: [COUPLE_BOTH_ELIGIBLE, COUPLE_BOTH_ELIGIBLE, INDIVIDUAL]
     ky_ssp_payment_standard: [803, 803, 1056]
-    ky_ssp: [803, 803, 1056]
+    # Each spouse: $803 − $745.50 = $57.50. Third adult: $1,056 − $994 = $62.
+    ky_ssp: [57.50, 57.50, 62]
+
+- name: Federal SSI and countable income together can exhaust the standard.
+  period: 2026-01
+  input:
+    state_code: KY
+    ky_ssp_eligible: true
+    ky_ssp_payment_standard: 1_610
+    ky_ssp_countable_income: 1_500
+    ssi: 200
+  output:
+    # SSA Kentucky, p. 49: max(0, $1,610 − $1,500 − $200) = $0/mo.
+    # https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ky.pdf#page=1
+    ky_ssp: 0
+
+- name: Eligible caretaker spouses pool unequal SSI before splitting.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        ky_ssp_category: CARETAKER
+        ky_ssp_care_receivers: BOTH
+      b:
+        age: 70
+        ky_ssp_category: CARETAKER
+        ky_ssp_care_receivers: BOTH
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: KY}
+  output:
+    ssi: [745.50, 0]
+    ky_ssp_eligible: [true, true]
+    # ($1,606 - $745.50 - $0) / 2 = $430.25 each.
+    ky_ssp: [430.25, 430.25]
+
+- name: Floor the combined deficit before splitting a caretaker couple's payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        ky_ssp_category: CARETAKER
+        ky_ssp_care_receivers: BOTH
+        ssi: 994
+      b:
+        age: 70
+        ky_ssp_category: CARETAKER
+        ky_ssp_care_receivers: BOTH
+        ssi: 0
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: KY}
+  output:
+    ky_ssp_eligible: [true, true]
+    # ($1,606 - $994 - $0) / 2 = $306 each.
+    ky_ssp: [306, 306]
+
+- name: Pay the full one-care shortfall to the second spouse who receives care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        ky_ssp_category: NONE
+        ssi: 994
+      b:
+        age: 70
+        ky_ssp_category: CARETAKER
+        ky_ssp_care_receivers: ONE
+        ssi: 0
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: KY}
+  output:
+    ky_ssp_payment_standard: [0, 1_552]
+    ky_ssp_eligible: [false, true]
+    # $1,552 - $994 - $0 = $558, all payable to b.
+    ky_ssp: [0, 558]

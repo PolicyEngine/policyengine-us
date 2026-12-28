@@ -1,0 +1,60 @@
+# MPP 82-832.1(d): a person who receives SSI/SSP is excluded from the AU.
+
+- name: Case 1, person without SSI or SSP is an assistance unit member.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_tanf_is_assistance_unit_member: true
+
+- name: Case 2, SSI recipient is not an assistance unit member.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        ssi: 900
+        ca_state_supplement_person: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_tanf_is_assistance_unit_member: false
+
+- name: Case 3, reported SSI receipt excludes even with zero computed SSI.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        ssi: 0
+        ca_state_supplement_person: 0
+        receives_ssi: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_tanf_is_assistance_unit_member: false
+
+- name: Case 4, person paid only the state supplement is not an assistance unit member.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        ssi: 0
+        ca_state_supplement_person: 150
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_tanf_is_assistance_unit_member: false

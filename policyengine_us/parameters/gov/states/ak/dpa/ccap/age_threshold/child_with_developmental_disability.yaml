@@ -1,0 +1,15 @@
+description: Alaska limits Child Care Assistance Program age eligibility for children with a qualifying developmental disability to those younger than this age.
+values:
+  2026-12-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Alaska CCAP age threshold for children with developmental disabilities
+  reference:
+    - title: 7 AAC 41.350(a)(1), effective December 1, 2026
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=10
+    - title: AS 25.20.010, Age of majority
+      href: https://www.akleg.gov/basis/statutes.asp#25.20.010
+    - title: Child Care Assistance Program Rate Schedule (Revised July 13, 2026), Age Groups
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=5

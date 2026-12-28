@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_spouse_index,
@@ -16,10 +19,13 @@ class sd_ssp_independent(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.sd.dss.ssp
-        source = parameters(period).gov.ssa.ssi.income.sources
+        # The gross sources keep interest and dividends, which SSI's own list
+        # leaves out (20 CFR 416.1124(c)(22)).
+        earned_sources = parameters(period).gov.ssa.ssi.income.sources.earned
+        unearned_sources = ssi_gross_unearned_sources(parameters, period)
         floored_sources = [
             max_(person(name, period), 0)
-            for name in list(source.earned) + list(source.unearned)
+            for name in list(earned_sources) + unearned_sources
         ]
         own_income = sum(floored_sources)
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
