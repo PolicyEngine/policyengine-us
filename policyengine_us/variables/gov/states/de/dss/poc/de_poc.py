@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class de_poc(Variable):
@@ -25,18 +28,28 @@ class de_poc(Variable):
         monthly_cap = spm_unit.sum(weekly_rate) * weeks_per_month
         capped_expenses = min_(pre_subsidy_childcare_expenses, monthly_cap)
 
-        # In DFS cases, cap each child's expenses at that child's authorized
-        # rate before adding payments (DSSM 11006.3–11006.4).
+        eligible = person("de_poc_eligible_child", period)
         referred = person("de_poc_dfs_referred_child", period)
         ordinary_eligible = (
-            person("de_poc_eligible_child", period)
+            eligible
             & person.spm_unit("de_poc_income_eligible", period)
             & person.spm_unit("de_poc_activity_eligible", period)
         )
         expenses = person("pre_subsidy_childcare_expenses", period)
         child_payment = max_(min_(expenses, weekly_rate * weeks_per_month), 0)
-        authorized_expenses = spm_unit.sum(
-            where(referred | ordinary_eligible, child_payment, 0)
+        paid = referred | ordinary_eligible
+        # Use individual caps only when every eligible child has a bill,
+        # including an explicitly reported zero (DSSM 11006.3–11006.4).
+        entered = reported(person, "pre_subsidy_childcare_expenses", period.this_year)
+        complete = ~spm_unit.any(eligible & ~entered)
+        individual = spm_unit.sum(where(paid, child_payment, 0))
+        # Split a pooled bill among eligible children, then cap the paid share.
+        share = (
+            pre_subsidy_childcare_expenses
+            * spm_unit.sum(paid)
+            / max_(spm_unit.sum(eligible), 1)
         )
+        paid_cap = spm_unit.sum(where(paid, weekly_rate, 0)) * weeks_per_month
+        authorized_expenses = where(complete, individual, min_(share, paid_cap))
         dfs_case = spm_unit.any(person("de_poc_has_active_dfs_referral", period))
         return max_(where(dfs_case, authorized_expenses, capped_expenses) - copay, 0)
