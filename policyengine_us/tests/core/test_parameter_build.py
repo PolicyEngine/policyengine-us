@@ -192,3 +192,18 @@ def test_a_simulations_reform_is_recorded_as_a_reform(passes_the_system):
     law = system.parameters.get_child(SINGLE_STANDARD_DEDUCTION)
     assert law.reform_values == ()
     assert ValueSource.REFORM not in {entry.source for entry in law.values_list}
+
+
+def test_a_reform_is_recorded_in_a_copy_made_before_it():
+    """A simulation can hold its own copy of the parameters when a reform applies."""
+    simulation = Simulation(
+        situation={"people": {"person": {"age": {DOUBLED_YEAR: 40}}}},
+        tax_benefit_system=system,
+    )
+    assert simulation.tax_benefit_system.detach_parameters()
+    changes = {SINGLE_STANDARD_DEDUCTION: {f"year:{DOUBLED_YEAR}:1": 20_000}}
+    simulation.apply_reform(Reform.from_dict(changes, country_id="us"))
+    reformed = simulation.tax_benefit_system.parameters.get_child(
+        SINGLE_STANDARD_DEDUCTION
+    )
+    assert [change.value for change in reformed.reform_values] == [20_000]

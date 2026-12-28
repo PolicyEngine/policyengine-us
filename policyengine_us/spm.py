@@ -797,7 +797,6 @@ class SharedParameterPolicy:
         private = unmark_tree_shared(tree.clone())
         self.__dict__["shared_parameters"] = private
         if applying_a_reform:
-            # Core asked before the reform started, when the tree was shared.
             self.record_reform_writes(private)
         record_own_tree(self, private)
         # The lender keeps its warm at-instant cache; this system starts cold
@@ -805,20 +804,19 @@ class SharedParameterPolicy:
         self._parameters_at_instant_cache = {}
         return True
 
-    def record_reform_writes(self, tree=None):
+    def _record_reform_writes_in_own_tree(self):
         """Count what is written in this system's own tree from now on as a
-        reform's (core's ``TaxBenefitSystem.record_reform_writes``).
+        reform's (core's ``record_reform_writes``).
 
-        Core calls this before and after each reform. A tree that other systems
-        read too is left as it is, since the reform writes to a private copy,
-        which ``detach_parameters`` marks when it makes one. So a reform that
-        changes only variables copies nothing here.
+        Core marks the tree in the ``parameters`` attribute of a system, and
+        this class keeps its tree elsewhere. A tree that other systems read too
+        is left as it is: the reform writes to a private copy, which
+        ``detach_parameters`` marks when it makes one. So a reform that changes
+        only variables copies nothing here.
         """
-        if tree is None:
-            tree = self.__dict__.get("shared_parameters")
-            if tree is None or tree_is_shared(tree):
-                return
-        super().record_reform_writes(tree)
+        tree = self.__dict__.get("shared_parameters")
+        if tree is not None and not tree_is_shared(tree):
+            self.record_reform_writes(tree)
 
     @contextmanager
     def detaching_parameters(self):
@@ -826,7 +824,10 @@ class SharedParameterPolicy:
         previous = self.__dict__.get("detaching_shared_parameters", False)
         self.__dict__["detaching_shared_parameters"] = True
         try:
+            self._record_reform_writes_in_own_tree()
             yield
+            # A reform can put another tree in place.
+            self._record_reform_writes_in_own_tree()
         finally:
             self.__dict__["detaching_shared_parameters"] = previous
 

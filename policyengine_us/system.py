@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from functools import lru_cache, wraps
 from inspect import signature
 from pathlib import Path
+from policyengine_core.country_api import ParameterStep
 from policyengine_core.reforms import Reform as CoreReform
-from policyengine_core.taxbenefitsystems import ParameterStep, TaxBenefitSystem
+from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_core.taxbenefitsystems.parameter_build import (
     apply_parameter_changes,
 )
