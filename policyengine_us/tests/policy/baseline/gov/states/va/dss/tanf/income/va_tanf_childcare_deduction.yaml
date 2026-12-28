@@ -1335,3 +1335,46 @@
     # Add six months each of $250 and $300 to the $1,386 grant before care.
     va_tanf_childcare_deduction: {2026-01: 250, 2026-07: 300}
     va_tanf: 4686
+
+- name: Another home's parent entry leaves a known mother and her working daughter alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 101, own_children_in_household: 1}
+      daughter: {age: 19, person_id: 102, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 12, is_tax_unit_dependent: false}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other_parent: {age: 30, person_id: 201, is_parent: true, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 12}
+      other_child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, daughter, child]}
+      other_return: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [parent, daughter, child], childcare_expenses: 2100}
+      other_unit: {members: [other_parent, other_child], childcare_expenses: 2100}
+    households:
+      home: {members: [parent, daughter, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      other_home: {members: [other_parent, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # is_parent is entered in the second home only, so it is false for the
+    # first mother. Her own child count still tells her from the daughter.
+    va_tanf_childcare_deduction: {2026-01: [175, 120]}
+    va_tanf: {2026-01: [289, 136], 2026: [3486, 1650]}
+
+- name: Grandmother with her own child count and part-time work on another return
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 101, own_children_in_household: 1}
+      grandmother: {age: 55, person_id: 102, own_children_in_household: 1, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 12}
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child]}
+      grandmother_return: {members: [grandmother]}
+    spm_units:
+      unit: {members: [parent, grandmother, child], childcare_expenses: 2100}
+    households:
+      home: {members: [parent, grandmother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The grandmother's child is the mother, so her 12 hours set no limit.
+    va_tanf_childcare_deduction: {2026-01: 175}
+    va_tanf: {2026-01: 289, 2026: 3486}

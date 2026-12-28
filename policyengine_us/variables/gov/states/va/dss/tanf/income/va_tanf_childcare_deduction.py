@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
-    is_parent_of_any,
+    has_parent_ids,
+    linked_child_count,
+    possible_parent,
 )
 
 
@@ -79,7 +81,13 @@ class va_tanf_childcare_deduction(Variable):
             & (weekly_hours < getattr(p, "full_time_weekly_hours", 0)),
         )
         potential_caretaker = adult & ~dependent
-        parent = potential_caretaker & is_parent_of_any(person, year, child)
+        # A person's own child count shows a parent on the child's return. One
+        # home's is_parent entry makes is_parent false for every other home.
+        child_without_ids = child & ~has_parent_ids(person, year)
+        own_child = (linked_child_count(person, year, child) > 0) | (
+            possible_parent(person, year) & person.tax_unit.any(child_without_ids)
+        )
+        parent = potential_caretaker & own_child
         same_return = potential_caretaker & person.tax_unit.any(child)
         caretaker = where(
             spm_unit.project(spm_unit.any(parent)),
