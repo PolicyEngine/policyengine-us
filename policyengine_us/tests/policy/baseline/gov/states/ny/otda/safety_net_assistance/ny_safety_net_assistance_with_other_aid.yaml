@@ -18,7 +18,9 @@
     families: &familiesomitted
       omitted: {members: [omitted0, omitted1, omitted2]}
     spm_units: &spm_unitsomitted
-      omitted: {members: [omitted0, omitted1, omitted2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: false}
+      omitted: {members: [omitted0, omitted1, omitted2], ny_safety_net_assistance: &familyGrant {2026-01: 789, 2026-02: 789, 2026-03: 789, 2026-04: 789,
+          2026-05: 789, 2026-06: 789, 2026-07: 789, 2026-08: 789,
+          2026-09: 789, 2026-10: 789, 2026-11: 789, 2026-12: 789}, takes_up_housing_assistance_if_eligible: false}
     households: &householdsomitted
       omitted: {members: [omitted0, omitted1, omitted2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -40,7 +42,7 @@
     families: &familiesomittedOff
       omittedOff: {members: [omittedOff0, omittedOff1, omittedOff2]}
     spm_units: &spm_unitsomittedOff
-      omittedOff: {members: [omittedOff0, omittedOff1, omittedOff2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      omittedOff: {members: [omittedOff0, omittedOff1, omittedOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsomittedOff
       omittedOff: {members: [omittedOff0, omittedOff1, omittedOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -62,7 +64,7 @@
     families: &familiesconfirmed
       confirmed: {members: [confirmed0, confirmed1, confirmed2]}
     spm_units: &spm_unitsconfirmed
-      confirmed: {members: [confirmed0, confirmed1, confirmed2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true}
+      confirmed: {members: [confirmed0, confirmed1, confirmed2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true}
     households: &householdsconfirmed
       confirmed: {members: [confirmed0, confirmed1, confirmed2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -84,7 +86,7 @@
     families: &familiesconfirmedOff
       confirmedOff: {members: [confirmedOff0, confirmedOff1, confirmedOff2]}
     spm_units: &spm_unitsconfirmedOff
-      confirmedOff: {members: [confirmedOff0, confirmedOff1, confirmedOff2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true, takes_up_tanf_if_eligible: false}
+      confirmedOff: {members: [confirmedOff0, confirmedOff1, confirmedOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true, takes_up_tanf_if_eligible: false}
     households: &householdsconfirmedOff
       confirmedOff: {members: [confirmedOff0, confirmedOff1, confirmedOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -106,7 +108,7 @@
     families: &familiesblank
       blank: {members: [blank0, blank1, blank2]}
     spm_units: &spm_unitsblank
-      blank: {members: [blank0, blank1, blank2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: false}
+      blank: {members: [blank0, blank1, blank2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: false}
     households: &householdsblank
       blank: {members: [blank0, blank1, blank2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -128,7 +130,7 @@
     families: &familiesblankOff
       blankOff: {members: [blankOff0, blankOff1, blankOff2]}
     spm_units: &spm_unitsblankOff
-      blankOff: {members: [blankOff0, blankOff1, blankOff2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: false, takes_up_tanf_if_eligible: false}
+      blankOff: {members: [blankOff0, blankOff1, blankOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: false, takes_up_tanf_if_eligible: false}
     households: &householdsblankOff
       blankOff: {members: [blankOff0, blankOff1, blankOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -151,7 +153,9 @@
     families: &familiescouple
       couple: {members: [couple0, couple1, couple2, couple3]}
     spm_units: &spm_unitscouple
-      couple: {members: [couple0, couple1, couple2, couple3], ny_safety_net_assistance: 11412, takes_up_housing_assistance_if_eligible: false}
+      couple: {members: [couple0, couple1, couple2, couple3], ny_safety_net_assistance: &coupleGrant {2026-01: 951, 2026-02: 951, 2026-03: 951, 2026-04: 951,
+          2026-05: 951, 2026-06: 951, 2026-07: 951, 2026-08: 951,
+          2026-09: 951, 2026-10: 951, 2026-11: 951, 2026-12: 951}, takes_up_housing_assistance_if_eligible: false}
     households: &householdscouple
       couple: {members: [couple0, couple1, couple2, couple3], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -173,7 +177,7 @@
     families: &familiescoupleOff
       coupleOff: {members: [coupleOff0, coupleOff1, coupleOff2, coupleOff3]}
     spm_units: &spm_unitscoupleOff
-      coupleOff: {members: [coupleOff0, coupleOff1, coupleOff2, coupleOff3], ny_safety_net_assistance: 11412, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      coupleOff: {members: [coupleOff0, coupleOff1, coupleOff2, coupleOff3], ny_safety_net_assistance: *coupleGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdscoupleOff
       coupleOff: {members: [coupleOff0, coupleOff1, coupleOff2, coupleOff3], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -194,7 +198,9 @@
     families: &familiesjuly
       july: {members: [july0, july1, july2]}
     spm_units: &spm_unitsjuly
-      july: {members: [july0, july1, july2], ny_safety_net_assistance: {2026-07: 789, 2026-08: 789, 2026-09: 789, 2026-10: 789, 2026-11: 789, 2026-12: 789}, takes_up_housing_assistance_if_eligible: false}
+      july: {members: [july0, july1, july2], ny_safety_net_assistance: &fromJuly {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 789, 2026-08: 789,
+          2026-09: 789, 2026-10: 789, 2026-11: 789, 2026-12: 789}, takes_up_housing_assistance_if_eligible: false}
     households: &householdsjuly
       july: {members: [july0, july1, july2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -214,7 +220,7 @@
     families: &familiesjulyOff
       julyOff: {members: [julyOff0, julyOff1, julyOff2]}
     spm_units: &spm_unitsjulyOff
-      julyOff: {members: [julyOff0, julyOff1, julyOff2], ny_safety_net_assistance: {2026-07: 789, 2026-08: 789, 2026-09: 789, 2026-10: 789, 2026-11: 789, 2026-12: 789}, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      julyOff: {members: [julyOff0, julyOff1, julyOff2], ny_safety_net_assistance: *fromJuly, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsjulyOff
       julyOff: {members: [julyOff0, julyOff1, julyOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -234,7 +240,9 @@
     families: &familiesreceipt
       receipt: {members: [receipt0, receipt1, receipt2]}
     spm_units: &spm_unitsreceipt
-      receipt: {members: [receipt0, receipt1, receipt2], ny_safety_net_assistance: 0, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true}
+      receipt: {members: [receipt0, receipt1, receipt2], ny_safety_net_assistance: &noGrant {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true}
     households: &householdsreceipt
       receipt: {members: [receipt0, receipt1, receipt2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -252,7 +260,9 @@
     families: &familiesolder
       older: {members: [older0]}
     spm_units: &spm_unitsolder
-      older: {members: [older0], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false}
+      older: {members: [older0], ny_safety_net_assistance: &individualGrant {2026-01: 398, 2026-02: 398, 2026-03: 398, 2026-04: 398,
+          2026-05: 398, 2026-06: 398, 2026-07: 398, 2026-08: 398,
+          2026-09: 398, 2026-10: 398, 2026-11: 398, 2026-12: 398}, takes_up_housing_assistance_if_eligible: false}
     households: &householdsolder
       older: {members: [older0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -272,7 +282,7 @@
     families: &familiesolderOff
       olderOff: {members: [olderOff0]}
     spm_units: &spm_unitsolderOff
-      olderOff: {members: [olderOff0], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      olderOff: {members: [olderOff0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsolderOff
       olderOff: {members: [olderOff0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -292,7 +302,9 @@
     families: &familiesapril
       april: {members: [april0]}
     spm_units: &spm_unitsapril
-      april: {members: [april0], ny_safety_net_assistance: {2026-01: 398, 2026-02: 398, 2026-03: 398}, takes_up_housing_assistance_if_eligible: false}
+      april: {members: [april0], ny_safety_net_assistance: &throughMarch {2026-01: 398, 2026-02: 398, 2026-03: 398, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, takes_up_housing_assistance_if_eligible: false}
     households: &householdsapril
       april: {members: [april0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -311,7 +323,7 @@
     families: &familiesaprilOff
       aprilOff: {members: [aprilOff0]}
     spm_units: &spm_unitsaprilOff
-      aprilOff: {members: [aprilOff0], ny_safety_net_assistance: {2026-01: 398, 2026-02: 398, 2026-03: 398}, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      aprilOff: {members: [aprilOff0], ny_safety_net_assistance: *throughMarch, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsaprilOff
       aprilOff: {members: [aprilOff0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -330,7 +342,7 @@
     families: &familiesdisabled
       disabled: {members: [disabled0]}
     spm_units: &spm_unitsdisabled
-      disabled: {members: [disabled0], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false}
+      disabled: {members: [disabled0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
     households: &householdsdisabled
       disabled: {members: [disabled0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -349,7 +361,7 @@
     families: &familiesdisabledOff
       disabledOff: {members: [disabledOff0]}
     spm_units: &spm_unitsdisabledOff
-      disabledOff: {members: [disabledOff0], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      disabledOff: {members: [disabledOff0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsdisabledOff
       disabledOff: {members: [disabledOff0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -368,7 +380,7 @@
     families: &familiesadult
       adult: {members: [adult0]}
     spm_units: &spm_unitsadult
-      adult: {members: [adult0], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false}
+      adult: {members: [adult0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
     households: &householdsadult
       adult: {members: [adult0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -388,7 +400,7 @@
     families: &familiesadultOff
       adultOff: {members: [adultOff0]}
     spm_units: &spm_unitsadultOff
-      adultOff: {members: [adultOff0], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      adultOff: {members: [adultOff0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsadultOff
       adultOff: {members: [adultOff0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -412,7 +424,7 @@
       unknown: {members: [unknown0, unknown1]}
       unknownOther: {members: [unknown2]}
     spm_units: &spm_unitsunknown
-      unknown: {members: [unknown0, unknown1, unknown2], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false}
+      unknown: {members: [unknown0, unknown1, unknown2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
     households: &householdsunknown
       unknown: {members: [unknown0, unknown1, unknown2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -434,7 +446,7 @@
       unknownOff: {members: [unknownOff0, unknownOff1]}
       unknownOffOther: {members: [unknownOff2]}
     spm_units: &spm_unitsunknownOff
-      unknownOff: {members: [unknownOff0, unknownOff1, unknownOff2], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      unknownOff: {members: [unknownOff0, unknownOff1, unknownOff2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsunknownOff
       unknownOff: {members: [unknownOff0, unknownOff1, unknownOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -456,7 +468,7 @@
       brother: {members: [brother0, brother1]}
       brotherOther: {members: [brother2]}
     spm_units: &spm_unitsbrother
-      brother: {members: [brother0, brother1, brother2], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false}
+      brother: {members: [brother0, brother1, brother2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
     households: &householdsbrother
       brother: {members: [brother0, brother1, brother2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -478,7 +490,7 @@
       brotherOff: {members: [brotherOff0, brotherOff1]}
       brotherOffOther: {members: [brotherOff2]}
     spm_units: &spm_unitsbrotherOff
-      brotherOff: {members: [brotherOff0, brotherOff1, brotherOff2], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      brotherOff: {members: [brotherOff0, brotherOff1, brotherOff2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsbrotherOff
       brotherOff: {members: [brotherOff0, brotherOff1, brotherOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -500,7 +512,7 @@
       mother: {members: [mother0, mother1]}
       motherOther: {members: [mother2]}
     spm_units: &spm_unitsmother
-      mother: {members: [mother0, mother1, mother2], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true}
+      mother: {members: [mother0, mother1, mother2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true}
     households: &householdsmother
       mother: {members: [mother0, mother1, mother2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -522,7 +534,7 @@
       motherOff: {members: [motherOff0, motherOff1]}
       motherOffOther: {members: [motherOff2]}
     spm_units: &spm_unitsmotherOff
-      motherOff: {members: [motherOff0, motherOff1, motherOff2], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true, takes_up_tanf_if_eligible: false}
+      motherOff: {members: [motherOff0, motherOff1, motherOff2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true, takes_up_tanf_if_eligible: false}
     households: &householdsmotherOff
       motherOff: {members: [motherOff0, motherOff1, motherOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -544,7 +556,7 @@
       identified: {members: [identified0, identified1]}
       identifiedOther: {members: [identified2]}
     spm_units: &spm_unitsidentified
-      identified: {members: [identified0, identified1, identified2], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false}
+      identified: {members: [identified0, identified1, identified2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
     households: &householdsidentified
       identified: {members: [identified0, identified1, identified2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -566,7 +578,7 @@
       identifiedOff: {members: [identifiedOff0, identifiedOff1]}
       identifiedOffOther: {members: [identifiedOff2]}
     spm_units: &spm_unitsidentifiedOff
-      identifiedOff: {members: [identifiedOff0, identifiedOff1, identifiedOff2], ny_safety_net_assistance: 4776, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      identifiedOff: {members: [identifiedOff0, identifiedOff1, identifiedOff2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsidentifiedOff
       identifiedOff: {members: [identifiedOff0, identifiedOff1, identifiedOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -585,7 +597,9 @@
     families: &familiesseniors
       seniors: {members: [seniors0, seniors1]}
     spm_units: &spm_unitsseniors
-      seniors: {members: [seniors0, seniors1], ny_safety_net_assistance: 6492, takes_up_housing_assistance_if_eligible: false}
+      seniors: {members: [seniors0, seniors1], ny_safety_net_assistance: &seniorGrant {2026-01: 541, 2026-02: 541, 2026-03: 541, 2026-04: 541,
+          2026-05: 541, 2026-06: 541, 2026-07: 541, 2026-08: 541,
+          2026-09: 541, 2026-10: 541, 2026-11: 541, 2026-12: 541}, takes_up_housing_assistance_if_eligible: false}
     households: &householdsseniors
       seniors: {members: [seniors0, seniors1], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -605,7 +619,7 @@
     families: &familiesseniorsOff
       seniorsOff: {members: [seniorsOff0, seniorsOff1]}
     spm_units: &spm_unitsseniorsOff
-      seniorsOff: {members: [seniorsOff0, seniorsOff1], ny_safety_net_assistance: 6492, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+      seniorsOff: {members: [seniorsOff0, seniorsOff1], ny_safety_net_assistance: *seniorGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
     households: &householdsseniorsOff
       seniorsOff: {members: [seniorsOff0, seniorsOff1], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -626,7 +640,7 @@
     families: &familieshousing
       housing: {members: [housing0, housing1, housing2]}
     spm_units: &spm_unitshousing
-      housing: {members: [housing0, housing1, housing2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: true, receives_housing_assistance: true}
+      housing: {members: [housing0, housing1, housing2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: true, receives_housing_assistance: true}
     households: &householdshousing
       housing: {members: [housing0, housing1, housing2], state_code: NY, county: NEW_YORK_COUNTY_NY, county_fips: "36061", pha_payment_standard: 12000}
   output:
@@ -646,7 +660,7 @@
     families: &familieshousingOff
       housingOff: {members: [housingOff0, housingOff1, housingOff2]}
     spm_units: &spm_unitshousingOff
-      housingOff: {members: [housingOff0, housingOff1, housingOff2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: true, receives_housing_assistance: true, takes_up_tanf_if_eligible: false}
+      housingOff: {members: [housingOff0, housingOff1, housingOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: true, receives_housing_assistance: true, takes_up_tanf_if_eligible: false}
     households: &householdshousingOff
       housingOff: {members: [housingOff0, housingOff1, housingOff2], state_code: NY, county: NEW_YORK_COUNTY_NY, county_fips: "36061", pha_payment_standard: 12000}
   output:
@@ -666,7 +680,7 @@
     families: &familiescare
       care: {members: [care0, care1, care2]}
     spm_units: &spm_unitscare
-      care: {members: [care0, care1, care2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: false, spm_unit_pre_subsidy_childcare_expenses: 6000}
+      care: {members: [care0, care1, care2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, spm_unit_pre_subsidy_childcare_expenses: 6000}
     households: &householdscare
       care: {members: [care0, care1, care2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -686,7 +700,7 @@
     families: &familiescareOff
       careOff: {members: [careOff0, careOff1, careOff2]}
     spm_units: &spm_unitscareOff
-      careOff: {members: [careOff0, careOff1, careOff2], ny_safety_net_assistance: 9468, takes_up_housing_assistance_if_eligible: false, spm_unit_pre_subsidy_childcare_expenses: 6000, takes_up_tanf_if_eligible: false}
+      careOff: {members: [careOff0, careOff1, careOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, spm_unit_pre_subsidy_childcare_expenses: 6000, takes_up_tanf_if_eligible: false}
     households: &householdscareOff
       careOff: {members: [careOff0, careOff1, careOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -706,7 +720,9 @@
     families: &familiesexplicit
       explicit: {members: [explicit0, explicit1, explicit2]}
     spm_units: &spm_unitsexplicit
-      explicit: {members: [explicit0, explicit1, explicit2], ny_safety_net_assistance: {2026-01: 789}, takes_up_housing_assistance_if_eligible: false, ny_tanf: {2026-01: 200}}
+      explicit: {members: [explicit0, explicit1, explicit2], ny_safety_net_assistance: &januaryOnly {2026-01: 789, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, takes_up_housing_assistance_if_eligible: false, ny_tanf: {2026-01: 200}}
     households: &householdsexplicit
       explicit: {members: [explicit0, explicit1, explicit2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
@@ -726,7 +742,7 @@
     families: &familiesexplicitOff
       explicitOff: {members: [explicitOff0, explicitOff1, explicitOff2]}
     spm_units: &spm_unitsexplicitOff
-      explicitOff: {members: [explicitOff0, explicitOff1, explicitOff2], ny_safety_net_assistance: {2026-01: 789}, takes_up_housing_assistance_if_eligible: false, ny_tanf: {2026-01: 200}, takes_up_tanf_if_eligible: false}
+      explicitOff: {members: [explicitOff0, explicitOff1, explicitOff2], ny_safety_net_assistance: *januaryOnly, takes_up_housing_assistance_if_eligible: false, ny_tanf: {2026-01: 200}, takes_up_tanf_if_eligible: false}
     households: &householdsexplicitOff
       explicitOff: {members: [explicitOff0, explicitOff1, explicitOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
