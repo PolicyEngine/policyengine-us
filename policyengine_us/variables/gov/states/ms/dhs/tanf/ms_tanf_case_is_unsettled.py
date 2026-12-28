@@ -22,6 +22,9 @@ from policyengine_us.variables.gov.states.ms.dhs.tanf.eligibility.ms_tanf_is_dep
 from policyengine_us.variables.gov.states.ms.dhs.tanf.ms_tanf_is_family_member import (
     MINIMUM_YEARS_OLDER_THAN_CHILD,
 )
+from policyengine_us.variables.gov.states.ms.dhs.tanf.ms_tanf_is_payee import (
+    is_payee,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -251,32 +254,59 @@ def stepparent_grants(person, period, parameters, related, belongs, step):
     """Compare the earlier and revised budgets with the manual's budget."""
     p = parameters(period).gov.states.ms.dhs.tanf
     unit = person.spm_unit
-    earned = person("tanf_gross_earned_income", period).astype(np.float64)
+    wages = person("tanf_gross_earned_income", period).astype(np.float64)
+    is_student = (
+        person("age_in_month", period) < p.income.deductions.student_disregard_age_limit
+    ) & person("ms_tanf_attends_school_at_least_half_time", period)
+    is_entered = has_input_for_period(person.simulation, "ms_tanf_is_payee", period)
+
+    def wages_with_payee_among(counts):
+        # As in the grant, a student's wages don't count, except the payee's (PDF
+        # page 469). Without an entry, the payee depends on who is in the case, and
+        # ms_tanf_is_payee can't be read here: it depends on this comparison.
+        if is_entered:
+            payee = person("ms_tanf_is_payee", period)
+        else:
+            payee = is_payee(person, period, counts)
+        return where(is_student & ~payee, 0, wages)
+
+    family = person("ms_tanf_is_family_member", period)
+    earlier_wages = wages_with_payee_among(related)
+    revised_wages = wages_with_payee_among(family)
+    # The manual deems a stepparent's wages, also those of a student (PDF page 474).
+    lawful_wages = where(step, wages, wages_with_payee_among(family & ~step))
     unearned = person("tanf_gross_unearned_income", period).astype(np.float64)
     support = person("child_support_received", period)
     on_child, for_case, _ = whom_child_support_can_be_for(person, period, belongs)
     # A parent's support for an included child counts even when SSI
     # excludes the parent. Never deem that support a second time.
     child_money = where(~on_child & for_case, support, 0)
-    net = max_(earned - p.income.deductions.work_expense, 0) + unearned
-    own_need = p.need_standard.amount["1"]
-    deemed = unit.sum(where(step, max_(net - child_money - own_need, 0), 0))
 
-    def grant(members, extra):
+    def net_income(earned):
+        return max_(earned - p.income.deductions.work_expense, 0) + unearned
+
+    own_need = p.need_standard.amount["1"]
+    above_need = max_(net_income(lawful_wages) - child_money - own_need, 0)
+    deemed = unit.sum(where(step, above_need, 0))
+
+    def grant(members, earned, extra):
         other = unit.sum(where(~members, child_money, 0)) + extra
         gross = unit.sum(where(members, earned + unearned, 0)) + other
-        countable = unit.sum(where(members, net, 0)) + other
+        countable = unit.sum(where(members, net_income(earned), 0)) + other
         return payable_grant(
             unit.sum(members).astype(int), gross, countable, period, parameters
         )
 
-    earlier = grant(related, 0)
-    revised = grant(belongs, 0)
-    lawful = grant(belongs & ~step, deemed)
+    earlier = grant(related, earlier_wages, 0)
+    revised = grant(belongs, revised_wages, 0)
+    lawful = grant(belongs & ~step, lawful_wages, deemed)
     # If the revised grant falls below the legal payment before the old
     # one does, switching to the nearer estimate can raise aid as pay rises.
     # With nothing to deem, excluding the stepparent pays the exact amount.
-    exclude = (revised < lawful) & (lawful < earlier) & (deemed == 0)
+    # That also holds if the case with the stepparent would leave out wages that count
+    # by law, because it treats a parent or stepparent under 18 as a dependent student.
+    loses_wages = unit.any(lawful_wages > revised_wages)
+    exclude = (deemed == 0) & (loses_wages | ((revised < lawful) & (lawful < earlier)))
     uncertain = unit.any(
         related & ~person("is_citizen_or_legal_immigrant", period.this_year)
     )

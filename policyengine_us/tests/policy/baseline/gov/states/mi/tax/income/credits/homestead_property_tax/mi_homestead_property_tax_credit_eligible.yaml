@@ -1,7 +1,7 @@
 - name: property value smaller than max
   period: 2022
   input:
-    assessed_property_value: 143_000
+    mi_homestead_taxable_value: 143_000
     state_code: MI
   output:
     mi_homestead_property_tax_credit_eligible: true
@@ -9,7 +9,7 @@
 - name: property value larger than max
   period: 2022
   input:
-    assessed_property_value: 143_001
+    mi_homestead_taxable_value: 143_001
     state_code: MI
   output:
     mi_homestead_property_tax_credit_eligible: false
@@ -18,7 +18,7 @@
 - name: 2025 property value at limit, eligible
   period: 2025
   input:
-    assessed_property_value: 165_400
+    mi_homestead_taxable_value: 165_400
     state_code: MI
   output:
     # 2025 property value limit: $165,400
@@ -27,7 +27,7 @@
 - name: 2025 property value above limit, ineligible
   period: 2025
   input:
-    assessed_property_value: 165_401
+    mi_homestead_taxable_value: 165_401
     state_code: MI
   output:
     # Property value exceeds 2025 limit of $165,400
@@ -36,7 +36,7 @@
 - name: 2025 property value well below limit
   period: 2025
   input:
-    assessed_property_value: 100_000
+    mi_homestead_taxable_value: 100_000
     state_code: MI
   output:
     mi_homestead_property_tax_credit_eligible: true
@@ -49,7 +49,7 @@
 - name: Case 1, 2025 edge case property value exactly at $165,400 limit.
   period: 2025
   input:
-    assessed_property_value: 165_400
+    mi_homestead_taxable_value: 165_400
     state_code: MI
   output:
     # Boundary: exactly at $165,400 = eligible (uses <= comparison)
@@ -59,7 +59,7 @@
 - name: Case 2, 2025 edge case property value $165,399 just under limit.
   period: 2025
   input:
-    assessed_property_value: 165_399
+    mi_homestead_taxable_value: 165_399
     state_code: MI
   output:
     # Just under limit: $165,399 < $165,400 = eligible
@@ -69,7 +69,7 @@
 - name: Case 3, 2025 edge case property value $165,401 just over limit.
   period: 2025
   input:
-    assessed_property_value: 165_401
+    mi_homestead_taxable_value: 165_401
     state_code: MI
   output:
     # Just over limit: $165,401 > $165,400 = ineligible
@@ -79,7 +79,7 @@
 - name: Case 4, 2025 edge case zero property value.
   period: 2025
   input:
-    assessed_property_value: 0
+    mi_homestead_taxable_value: 0
     state_code: MI
   output:
     # Zero property value: $0 <= $165,400 = eligible
@@ -89,7 +89,7 @@
 - name: Case 5, 2025 edge case very high property value $500,000.
   period: 2025
   input:
-    assessed_property_value: 500_000
+    mi_homestead_taxable_value: 500_000
     state_code: MI
   output:
     # High value: $500,000 > $165,400 = ineligible
@@ -99,7 +99,7 @@
 - name: Case 6, 2025 edge case property value at half of limit.
   period: 2025
   input:
-    assessed_property_value: 82_700
+    mi_homestead_taxable_value: 82_700
     state_code: MI
   output:
     # Half of limit: $82,700 < $165,400 = eligible
@@ -162,7 +162,7 @@
   period: 2026
   input:
     state_code: MI
-    assessed_property_value: 169_800
+    mi_homestead_taxable_value: 169_800
     mi_household_resources: 73_100
   output:
     mi_homestead_property_tax_credit_eligible: true
@@ -171,7 +171,7 @@
   period: 2026
   input:
     state_code: MI
-    assessed_property_value: 169_801
+    mi_homestead_taxable_value: 169_801
     mi_household_resources: 30_000
   output:
     mi_homestead_property_tax_credit_eligible: false
@@ -180,7 +180,117 @@
   period: 2026
   input:
     state_code: MI
-    assessed_property_value: 150_000
+    mi_homestead_taxable_value: 150_000
     mi_household_resources: 73_101
   output:
     mi_homestead_property_tax_credit_eligible: false
+
+# MCL 206.520(1) and 2025 MI-1040CR line 9 exclude only values above
+# the cap. $165,400 - $0.01 and $165,400 pass, $165,400 + $0.01 fails.
+- name: 2025 taxable values within one cent of the limit
+  period: 2025
+  input:
+    state_code: [MI, MI, MI]
+    assessed_property_value: [200_000, 200_000, 200_000]
+    mi_homestead_taxable_value: [165_399.99, 165_400, 165_400.01]
+    mi_household_resources: [30_000, 30_000, 30_000]
+  output:
+    mi_homestead_property_tax_credit_eligible: [true, true, false]
+
+# $169,800 - $0.01 and $169,800 pass, $169,800 + $0.01 fails.
+- name: 2026 taxable values within one cent of the limit
+  period: 2026
+  input:
+    state_code: [MI, MI, MI]
+    assessed_property_value: [200_000, 200_000, 200_000]
+    mi_homestead_taxable_value: [169_799.99, 169_800, 169_800.01]
+    mi_household_resources: [30_000, 30_000, 30_000]
+  output:
+    mi_homestead_property_tax_credit_eligible: [true, true, false]
+
+- name: 2026 capped value, missing value and explicit zero in separate households
+  period: 2026
+  input:
+    people:
+      capped:
+        assessed_property_value: 200_000
+        mi_homestead_taxable_value: 150_000
+      missing:
+        assessed_property_value: 200_000
+      zero:
+        assessed_property_value: 200_000
+        mi_homestead_taxable_value: 0
+    tax_units:
+      first:
+        members: [capped]
+        mi_household_resources: 30_000
+      second:
+        members: [missing]
+        mi_household_resources: 30_000
+      third:
+        members: [zero]
+        mi_household_resources: 30_000
+    households:
+      first:
+        members: [capped]
+        state_code: MI
+      second:
+        members: [missing]
+        state_code: MI
+      third:
+        members: [zero]
+        state_code: MI
+  output:
+    # $150,000 and $0 <= $169,800. Only the missing entry uses $200,000.
+    mi_homestead_property_tax_credit_eligible: [true, false, true]
+
+- name: 2026 co-owners combine taxable shares with individual fallbacks
+  period: 2026
+  input:
+    people:
+      owner1:
+        mi_homestead_taxable_value: 90_000
+      owner2:
+        mi_homestead_taxable_value: 80_000
+      owner3:
+        assessed_property_value: 100_000
+        mi_homestead_taxable_value: 90_000
+      owner4:
+        assessed_property_value: 79_801
+    tax_units:
+      both:
+        members: [owner1, owner2]
+        mi_household_resources: 30_000
+      mixed:
+        members: [owner3, owner4]
+        mi_household_resources: 30_000
+    households:
+      both:
+        members: [owner1, owner2]
+        state_code: MI
+      mixed:
+        members: [owner3, owner4]
+        state_code: MI
+  output:
+    # $90,000 + $80,000 > $169,800. $90,000 + $79,801 > $169,800.
+    mi_homestead_property_tax_credit_eligible: [false, false]
+
+- name: 2026 assessed values apply when nobody reports a taxable value
+  period: 2026
+  input:
+    state_code: [MI, MI]
+    assessed_property_value: [150_000, 200_000]
+    mi_household_resources: [30_000, 30_000]
+  output:
+    # $150,000 <= $169,800 < $200,000.
+    mi_homestead_property_tax_credit_eligible: [true, false]
+
+- name: 2022 taxable values within one cent of the limit
+  period: 2022
+  input:
+    state_code: [MI, MI, MI]
+    mi_homestead_taxable_value: [142_999.99, 143_000, 143_000.01]
+    mi_household_resources: [30_000, 30_000, 30_000]
+  output:
+    # $143,000 - $0.01 and $143,000 pass, $143,000 + $0.01 fails.
+    mi_homestead_property_tax_credit_eligible: [true, true, false]

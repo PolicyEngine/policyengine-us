@@ -27,12 +27,33 @@ class fl_tca_payment_standard(Variable):
         # reports a subsidy or tenant obligation for this specific month.
         # The period checks prevent carryover. Other families keep the -1
         # default, so one family's report cannot override another's rent.
-        tenant_rent = spm_unit.sum(cents(spm_unit.members("pre_subsidy_rent", year)))
+        gross_rent = spm_unit.sum(cents(spm_unit.members("pre_subsidy_rent", year)))
+        tenant_rent = gross_rent
         if has_input_for_period(simulation, "fl_tca_housing_subsidy", period):
             subsidy = spm_unit("fl_tca_housing_subsidy", period)
             tenant_rent = where(
                 subsidy >= 0, tenant_rent - cents(subsidy) * MONTHS_IN_YEAR, tenant_rent
             )
+        # Entered rent is already net of subsidy. Never request calculated
+        # rent here, since it depends on housing assistance.
+        if has_input_for_period(simulation, "rent", year):
+            reported_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
+            # DCF 2420.0342. Allocate only the remaining net rent to
+            # unreported months, allowing one cent of rounding per report.
+            report_count = 0
+            for month in year.get_subperiods(MONTH):
+                if has_input_for_period(simulation, "fl_tca_tenant_rent", month):
+                    amount = spm_unit("fl_tca_tenant_rent", month)
+                    report_count = report_count + (amount >= 0)
+                    reported_rent = reported_rent - max_(cents(amount), 0)
+            remaining_months = max_(MONTHS_IN_YEAR - report_count, 1)
+            # Keep annual cents for the shelter threshold comparison.
+            reported_rent = where(
+                reported_rent > report_count,
+                reported_rent * MONTHS_IN_YEAR / remaining_months,
+                0,
+            )
+            tenant_rent = where(gross_rent == 0, reported_rent, tenant_rent)
         if has_input_for_period(simulation, "fl_tca_tenant_rent", period):
             rent = spm_unit("fl_tca_tenant_rent", period)
             tenant_rent = where(rent >= 0, cents(rent) * MONTHS_IN_YEAR, tenant_rent)
@@ -46,7 +67,13 @@ class fl_tca_payment_standard(Variable):
         )
         purchased_shelter = max_(tenant_rent, 0) + mortgage
         tenure = spm_unit.household("tenure_type", year)
-        has_mortgage = tenure == tenure.possible_values.OWNED_WITH_MORTGAGE
+        unit_tenure = spm_unit("spm_unit_tenure_type", year)
+        balance = spm_unit.members.tax_unit("first_home_mortgage_balance", year)
+        has_mortgage = (
+            (tenure == tenure.possible_values.OWNED_WITH_MORTGAGE)
+            | (unit_tenure == unit_tenure.possible_values.OWNER_WITH_MORTGAGE)
+            | spm_unit.any(balance > 0)
+        )
 
         # Credits cannot cancel another cost or another member's taxes.
         taxes = cents(spm_unit.members("real_estate_taxes", year))
@@ -63,23 +90,28 @@ class fl_tca_payment_standard(Variable):
 
         # Determine unit size, capped at max in parameter table
         size = spm_unit("fl_tca_assistance_group_size", period)
-        capped_size = min_(size, p.max_family_size)
+        # Appendix A-5 starts at one half. The model tables start at one.
+        # An empty group gets no payment.
+        capped_size = np.clip(size, 1, p.max_family_size)
 
         # Determine payment standard based on shelter tier
         threshold = np.floor(p.shelter_cost_threshold * MONTHS_IN_YEAR * 100)
-        shelter_status = spm_unit("fl_tca_shelter_status", period)
-        statuses = shelter_status.possible_values
-        housed = where(
-            shelter_status == statuses.UNSPECIFIED,
-            ~spm_unit.household("is_homeless", year),
-            shelter_status == statuses.HOUSED,
-        )
+        housed = ~spm_unit.household("is_homeless", year)
+        if has_input_for_period(simulation, "fl_tca_shelter_status", period):
+            shelter_status = spm_unit("fl_tca_shelter_status", period)
+            statuses = shelter_status.possible_values
+            housed = where(
+                shelter_status == statuses.UNSPECIFIED,
+                housed,
+                shelter_status == statuses.HOUSED,
+            )
         zero_shelter = housed & (annual_shelter == 0)
         low_shelter = housed & (annual_shelter > 0) & (annual_shelter <= threshold)
 
         return select(
-            [zero_shelter, low_shelter],
+            [size == 0, zero_shelter, low_shelter],
             [
+                0,
                 p.payment_standard.zero_shelter[capped_size],
                 p.payment_standard.low_shelter[capped_size],
             ],

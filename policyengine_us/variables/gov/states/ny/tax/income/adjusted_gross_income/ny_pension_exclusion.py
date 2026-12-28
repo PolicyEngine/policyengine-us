@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_inherited_pension_income import (
     infer_inherited_pension,
 )
@@ -48,6 +49,21 @@ class ny_pension_exclusion(Variable):
                 person("taxable_in_state_and_federal_public_pension_income", period), 0
             )
             pension_income = pension_income + max_(total_pension - public_pension, 0)
+        nonqualifying = max_(
+            person("ny_pension_exclusion_nonqualifying_income", period), 0
+        )
+        pension_income = pension_income - min_(nonqualifying, max_(pension_income, 0))
+        # A person reaches 59½ only once. Use only payments entered for
+        # this year, even if Core carries a previous year's input forward.
+        early_payments = 0
+        if has_input_for_period(
+            person.simulation, "ny_pension_income_before_exclusion_age", period
+        ):
+            early_payments = max_(
+                person("ny_pension_income_before_exclusion_age", period), 0
+            )
+        age = person("age", period)
+        transition_year = age < p.min_age + 1
         # Without a share we do not know the remaining allowance or which
         # payments followed the decedent's qualifying birthday. Keep the
         # ordinary age test on all income for that person.
@@ -67,10 +83,13 @@ class ny_pension_exclusion(Variable):
         inherited_income = where(
             share >= 0, min_(inherited, max_(pension_income, 0)), 0
         )
-        of_age = person("age", period) >= p.min_age
-        exclusion = of_age * (pension_income - inherited_income) + min_(
-            inherited_income, max_(share, 0) * p.cap
+        # The deceased worker's age governs inherited payments (IT-201 line 29).
+        own_income = pension_income - inherited_income
+        own_income = own_income - min_(
+            transition_year * early_payments, max_(own_income, 0)
         )
+        of_age = age >= p.min_age
+        exclusion = of_age * own_income + min_(inherited_income, max_(share, 0) * p.cap)
         # The exclusion applies only to pensions included in federal AGI.
         # Dependents' pensions are not; they report them on their own return.
         non_dependent = ~person("is_tax_unit_dependent", period)
