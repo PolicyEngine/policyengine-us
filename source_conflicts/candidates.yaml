@@ -97,6 +97,82 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10836
   state: open
   note: PolicyEngine pays $900 in every placement from January 2022 through June 2026, as ACL 21-123 directs. From July 2026 it pays $1,429 in group homes and short-term residential therapeutic programs. ACL 26-44 lists that amount for short-term residential therapeutic programs and no amount for group homes. PolicyEngine applies it to group homes as an interpretation of subdivision (d)(2). PolicyEngine has recorded no ruling.
+- id: us-ak:apa-income-eligibility-and-payment-standards
+  program: ak_ssp
+  years:
+    from: 2020
+    type: calendar
+  question: Does Alaska test Adult Public Assistance income eligibility at the income standard under 7 AAC 40.310 or at the lower cash payment standard?
+  sources:
+  - kind: regulation
+    citation: Alaska Administrative Code, 7 AAC 40.310(a) and (c), PDF page 824
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=824
+  - kind: guidance
+    citation: Alaska Division of Public Assistance, Assistance Programs, January 12, 2026, page 4
+    url: https://health.alaska.gov/media/lorb0pgw/dpa-program-descriptions-0126.pdf#page=4
+  - kind: guidance
+    citation: Alaska DPA APA Manual Change 57, December 2019, January 2020 alignment
+      http://dpaweb.hss.state.ak.us/manuals/apa/transmittals/previous_transmittals/memo_mc__57_(12_19).htm
+    url: null
+  - kind: guidance
+    citation: Alaska DPA APA Manual 451-1, Income eligibility
+      http://dpaweb.hss.state.ak.us/manuals/apa/451/451-1_income_eligibility.htm
+    url: null
+  - kind: guidance
+    citation: Alaska Medicaid Manual Addendum 1, Expanded Refused Cash Income Limits
+      http://dpaweb.hss.state.ak.us/manuals/adltc/addenda/addendum_1.htm
+    url: null
+  - kind: regulation
+    citation: 7 AAC 40.370(b) and 40.395(a), minimum payment and assisted living
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=829
+  - kind: guidance
+    citation: Alaska DPA APA Manual 452-5 C–D, assisted living and personal needs
+      http://dpaweb.hss.state.ak.us/manuals/apa/452/452-5_computation_of_benefits.htm
+    url: null
+  readings:
+    statute: The regulation applies a separate, inclusive monthly income eligibility limit and increases that limit by the Social Security cost-of-living adjustment each January. The 2026 limits for independent applicants are $1,845 for an individual and $2,732 for a couple with both spouses eligible.
+    other: DPA aligned need and payment standards in January 2020 for independent living and the household of another, for individuals and couples with one or both eligible. The higher independent endpoints remain relevant to Medicaid. DPA uses separate assisted living standards, while 7 AAC 40.395 specifies $100 for an assisted living recipient of SSI.
+  example: In 2027 an individual in another household with $1,056 countable exceeds DPA's $1,054 cash limit but falls below $1,580 under the regulation. The alternatives pay $0 and the $1 minimum.
+  note: No ruling. Above both limits the applicant fails either test. Between them the model retains the prior eligibility flag and zero payment. Assisted living retains the prior calculation.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_eligible.py
+    prs: []
+  state: unreviewed
+- id: us-ak:apa-ineligible-spouse-income
+  program: ak_ssp
+  question: Does small spousal income count when the applicant's own income is outside SSI standards?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 40.060(a), application for SSI
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.060&secEnd=7.40.060
+  - kind: regulation
+    citation: 7 AAC 40.330(b)(2), available income of an ineligible spouse
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.330&secEnd=7.40.330
+  - kind: regulation
+    citation: 20 CFR 416.1163(d)(1), spousal deeming threshold
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-1163.pdf
+  - kind: manual
+    citation: Alaska DPA APA Manual 460-2 A, financial responsibility
+      http://dpaweb.hss.state.ak.us/manuals/apa/460/460-2_financial_responsibility.htm
+    url: null
+  - kind: manual
+    citation: Alaska DPA APA Manual 460-3, SSI and APA deeming
+      http://dpaweb.hss.state.ak.us/manuals/apa/460/460-3_ssi_and_apa_deeming.htm
+    url: null
+  readings:
+    statute: For applicants outside SSI income standards the regulation incorporates the federal rule. No income is deemed when remaining spousal income does not exceed the difference between the couple and individual rates.
+    other: The manual combines the spouses' available income without stating this exception.
+  example: In January 2026 monthly pensions of $1,320 and $200 give $1,300 countable and a $215 payment under the regulation, compared with $1,500 and $15 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11627
+  state: ruled
+  note: The model follows the Alaska regulation and applies the payment cap in 7 AAC 40.370(f).
 - id: us-ak:ccap-january-2023-income-schedule
   program: child-care-assistance
   years:
@@ -2145,6 +2221,38 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-03: follow plan 2.3 and guide 3.3. PE-US applies guide 1.6 only to a subsidized household with
     neither a bill nor heat in rent.'
+- id: us-ca:wdp-spousal-deeming-at-threshold
+  program: medicaid
+  years:
+    from: 2000
+    type: calendar
+    note: The program started on April 1, 2000. The form opened is the May 2007 edition.
+  question: In California's 250% Working Disabled Program, does spousal deeming apply when the spouse's remaining income is exactly the couple rate less the individual rate?
+  sources:
+  - kind: statute
+    citation: California Welfare and Institutions Code section 14007.9(a)(1) and (b)(1), as added by Assembly Bill 155 (Statutes of 1999, Chapter 820)
+    url: https://www.leginfo.ca.gov/pub/99-00/bill/asm/ab_0151-0200/ab_155_bill_19991010_chaptered.html
+  - kind: regulation
+    citation: 20 CFR 416.1163(d)(1)
+    url: https://www.ecfr.gov/current/title-20/section-416.1163#p-416.1163(d)
+  - kind: form
+    citation: DHCS MC 338 (05/07), section III, line 6
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=2
+  - kind: instructions
+    citation: DHCS MC 338 (05/07) Instructions, section III, line 6
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820instr.pdf#page=2
+  readings:
+    statute: The two-person limit applies "if the deeming of spousal income applies to the individual". Under the SSI regulation there is no income to deem when the spouse's remaining income is "not more than" the difference between the two rates.
+    other: The form stops deeming only if the remaining income "is less than" the difference. Its instructions apply deeming if the income "equals or is greater than" it.
+  example: In 2026 the difference is $5,964 a year. A worker with $85,000 of wages whose spouse has a $5,964 pension is over the one-person limit under the regulation, with $41,990 against $39,900. Under the form the couple has $47,834 against the two-person limit of $54,100 and the worker qualifies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13039
+  state: unreviewed
+  note: The two readings differ only at exactly the difference.
 - id: us-ca:premium-subsidy-150-fpl-boundary
   program: california-premium-subsidy
   years:
@@ -2619,6 +2727,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12090
   state: ruled
   note: The statute doesn't say whether base-period wages above the multiple qualify. The code treats the multiple as a floor, as EDD does, matching the "not less than" amounts beside it in subdivision (a); a literal reading would turn a claimant away for earning more.
+- id: us-ca:wdp-income-at-ssi-ssp-level
+  program: medicaid
+  years:
+    from: 2000
+    type: calendar
+    note: The program started on April 1, 2000. The letter is of March 16, 2000. The editions of the forms are May 2007 for MC 338 A and January 2001 for MC 338 B.
+  question: Does a worker whose countable income equals the SSI/SSP payment level pass the SSI/SSP test of California's 250% Working Disabled Program?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(A)(ii)(XIII)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: guidance
+    citation: Department of Health Services All County Welfare Directors Letter 00-16, Procedures, section VI.B.5(ii), page 8 (PDF page 14)
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c00-16.pdf#page=14
+  - kind: form
+    citation: DHCS MC 338 A (05/07), part III, line 10
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC2033820A.pdf#page=1
+  - kind: form
+    citation: DHS MC 338 B (1/01), section III, line 18, in All County Welfare Directors Letter 01-26 (PDF page 9)
+    url: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c01-26.pdf#page=9
+  readings:
+    statute: The worker must be a person who but for earnings "would be considered to be receiving supplemental security income". Income equal to the level leaves nothing to pay. Both forms also pass only income that "is less than" the level.
+    other: The letter says that income "must be equal to or less than the SSI/SSP payment level". The same page also tells counties to check whether income "is less than the SSI/SSP payment standard".
+  example: In 2026 a single worker with a pension of $15,047.28 has $14,807.28 after the $240 exclusion, exactly the level for one. The forms refuse the worker and the letter's second sentence accepts the worker.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13039
+  state: unreviewed
+  note: The two readings differ only at exactly the level.
 - id: us-co:abd-spouse-income-ssi-defined-group
   program: medicaid
   years:
@@ -28364,6 +28504,95 @@ candidates:
     disregard and child support paid, and the copay schedules'' comment records the chart''s "Monthly Gross Income"
     header (wy_ccap_income_eligible.py, wy_ccap_countable_income.py, wy_ccap_copay.py, copay/full_day.yaml, copay/part_day.yaml).
     Establish whether the chart header denotes a different calculation.'
+- id: us-wy:power-unmarried-earners-disregard
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does Wyoming POWER allow one $600 disregard per unmarried assistance unit or one per eligible worker?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-103(e)(iv), PDF p. 10
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(v)(A), (vii)(B)(II), PDF pp. 46, 49
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §906.B.1
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §1101.A.2, E.3 and F.3
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-1100-extended-menu/
+  readings:
+    other: Read the statute's $600 as one disregard against the unmarried unit's total earnings.
+    statute: Read the statute's $600 as a separate disregard against each eligible worker's own earnings.
+  example: Two unmarried parents in one unit earn $1,000 and $500 per month. The unit-level reading leaves $900
+    in countable earnings. The per-worker reading leaves $400.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_earned_income_disregard.py
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_countable_earned_income.py
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_individual_disregard_eligible.py
+    prs: []
+  state: unreviewed
+  note: The statute specifies an amount per recipient and §906.B.1 specifies each eligible worker.
+    The single budget subtraction in §1101.E–F can deduct the sum allowed across workers.
+- id: us-wy:power-married-couple-child-in-common
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Do married applicants or recipients need a child in common for Wyoming POWER's couple earnings disregard?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-103(e)(iv), PDF p. 10
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(v)(B), PDF p. 46
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §906.B.2
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  readings:
+    statute: Allow the couple disregard to any married couple in one assistance unit.
+    other: Allow the couple disregard when both spouses and a common child are in the assistance unit.
+  example: A blended family without a common child has one worker who earns $1,600. The broader reading leaves
+    $400 in countable earnings. The child-in-common reading leaves $1,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_has_qualifying_married_couple.py
+    prs: []
+  state: unreviewed
+  note: Section 906.B.2 adds a common-child condition that W.S. 42-2-103(e)(iv) does not impose.
+- id: us-wy:power-student-earnings-school-type
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Does the Wyoming POWER student earnings exclusion extend to students enrolled full time only in college?
+  sources:
+  - kind: statute
+    citation: W.S. 42-2-202(d)(iii), PDF p. 25
+    url: https://wyoleg.gov/statutes/compress/title42.pdf#page=25
+  - kind: regulation
+    citation: Wyoming POWER Rules Ch. 1 §9(a)(vii)(B)(I), PDF p. 49
+    url: https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=12715
+  - kind: manual
+    citation: Wyoming DFS SNAP and POWER Policy Manual §901, Wages, dependent child
+    url: https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/
+  readings:
+    statute: Exclude the earnings of any otherwise qualifying full-time student.
+    other: Exclude the earnings of otherwise qualifying full-time high school students.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wy/dfs/power/income/wy_power_student_earnings_exempt.py
+    prs: []
+  state: unreviewed
+  note: The statute refers to a dependent student without specifying the school level. The rule's payment test
+    and the manual specify high school.
 - id: us-wy:lieap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -39551,6 +39780,85 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11419
   state: ruled
+- id: us-mt:tanf-relative-with-option-to-join
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Does a relative who may join a child's Montana TANF case count when a parent is at home, or when the relative chooses to stay out?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.103(22)(b), definition of the filing unit
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.103
+  - kind: regulation
+    citation: ARM 37.78.402(2), income that counts
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.402
+  - kind: manual
+    citation: Montana TANF 201-1, effective July 1, 2021, pages 1 and 3
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF201107012021.pdf#page=3
+  readings:
+    regulation: The filing unit holds everybody with the option of being included, "such as grandparents of the child, whether or not they choose to be included". All available income of its members counts unless another provision excludes it.
+    manual: The required members are the parents, a parent's spouse and minor siblings. For a caretaker relative who isn't the parent and stays out, the financial and non-financial requirements "do not apply".
+  example: A grandmother with $700 a month raises two grandchildren whose parents live elsewhere. If she stays out, the children get $575 by the manual. By the rule her $700 counts and exceeds the limit, so they get $0. A grandmother without income lives with her daughter on SSI and the daughter's child, who has $400. By the rule she can join, and the grant is $575 less $400, or $175. By the manual the case is the child alone, and $400 exceeds the limit of $365.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/assistance_unit/_mt_tanf_case.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13258
+  state: open
+  note: The model follows the manual where parent ids place a relative beside a paid parent, and for a married couple of relatives. In the two families of the example, a home with enough paid hours keeps the grant that counts everybody in it. mt_tanf.yaml has both families of the example, the first with a grown son.
+- id: us-mt:tanf-pregnant-woman-with-ineligible-child
+  program: tanf
+  years:
+    from: 2021
+    type: calendar
+  question: Can a pregnant woman get Montana TANF on her own if a child who isn't eligible lives with her?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.206(2)(e)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.206
+  - kind: manual
+    citation: Montana TANF 201-1, effective July 1, 2021, page 4
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF201107012021.pdf#page=4
+  readings:
+    regulation: The grant is for pregnant women "who have no other eligible children living with them".
+    manual: It is for a pregnant woman "with no other natural/adoptive/step-children living with her".
+  example: A woman without income is in month six. Her only child has no qualified immigration status. By the rule she gets $425 a month. By the manual she has no case of her own.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/eligibility/mt_tanf_demographic_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13258
+  state: unreviewed
+  note: The model follows the rule, which ranks above the manual. mt_tanf.yaml has this example.
+- id: us-mt:tanf-care-costs-of-a-child-outside-the-case
+  program: tanf
+  years:
+    from: 2018
+    type: calendar
+  question: Do care costs come off the earnings for a child who lives in the home but is left out of the Montana TANF case for a reason other than SSI?
+  sources:
+  - kind: regulation
+    citation: ARM 37.78.406(2)(c)
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.406
+  - kind: manual
+    citation: Montana TANF 602-1, effective January 1, 2018, page 2
+    url: https://dphhs.mt.gov/assets/hcsd/tanfmanual/tanf602-1jan012018.pdf#page=2
+  readings:
+    regulation: The costs count for a member of the case, or for somebody who would be a member except for receiving SSI.
+    manual: They count for somebody who receives TANF cash benefits "or would be except they are excluded pursuant to federal regulations".
+  example: A mother earns $1,125 and pays $400 for the care of her child and a foster child. With both costs her countable income is $293.75 and the grant $281.25. With $200 it is $493.75, which exceeds the limit of $493.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/income/deductions/mt_tanf_dependent_care_deduction.py
+    - policyengine_us/variables/gov/states/mt/dhs/tanf/assistance_unit/_mt_tanf_case.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13258
+  state: unreviewed
+  note: The deduction covers every child in the home. A family with too few paid hours gets no grant if the grant is more than twice the one with the smaller deduction. mt_tanf.yaml has this example.
 - id: us-mt:ui-requalifying-new-job
   program: unemployment-insurance
   years:
