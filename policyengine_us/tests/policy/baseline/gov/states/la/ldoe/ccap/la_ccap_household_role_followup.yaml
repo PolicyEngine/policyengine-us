@@ -292,6 +292,10 @@
       adult: &older_adult
         <<: *adult
         age: {2026: 45}
+    marital_units: &living_apart
+      a: {members: [mother]}
+      b: {members: [adult]}
+      c: {members: [child]}
     tax_units: &separate
       a: {members: [mother, child], filing_status: {2026: SEPARATE}}
       b: {members: [adult], filing_status: {2026: SEPARATE}}
@@ -309,6 +313,7 @@
       adult:
         <<: *adult
         age: {2026: 39}
+    marital_units: *living_apart
     tax_units: *separate
   output:
     # The stepfather fails the 20-hour test.
@@ -324,6 +329,7 @@
       adult:
         <<: *adult
         age: {2026: 40}
+    marital_units: *living_apart
     tax_units: *separate
   output:
     # At 15 years the count need not refer to the child in care.
@@ -485,15 +491,19 @@
   input:
     people:
       parent:
-        age: 25
-        employment_income: 24_000
-        weekly_hours_worked_before_lsr: 40
-        rent: 12_000
+        age: {2026: 25}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        rent: {2026: 12_000}
       child:
-        age: 4
-        childcare_hours_per_week: 40
+        age: {2026: 4}
+        childcare_hours_per_week: {2026: 40}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
     households:
-      home: {members: [parent, child], state_code: LA}
+      home: {members: [parent, child], state_code: {2026: LA}}
   output:
     # With no charge entered, the expense cap is zero.
     la_ccap_eligible: true
