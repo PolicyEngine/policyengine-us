@@ -1962,3 +1962,41 @@
     # $417, with $373 it is 803 - 213 = $590. Benefits of $100 count in full: $529. With a second parent
     # at home the point is (983 + 803) / 2 - 629 = $264: 803 - 264 = $539, and 983 - 265 = $718.
     dc_tanf: [628, 628, 417, 590, 529, 539, 718]
+
+- name: Case 50, savings of the parent without SSI over the limit, and a grown child with an own tax return.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2026: 45}, bank_account_assets: {2026: 3_000}}
+      parent_on_ssi_1: {age: {2026: 61}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      grown_child_1: {age: {2026: 20}}
+      parent_2: {age: {2026: 45}, bank_account_assets: {2026: 3_000.01}}
+      parent_on_ssi_2: {age: {2026: 61}, ssi: {2026: 9_600}}
+      child_2: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      grown_child_2: {age: {2026: 20}}
+      parent_3: {age: {2026: 45}, bank_account_assets: {2026: 3_500}}
+      parent_on_ssi_3: {age: {2026: 61}, ssi: {2026: 9_600}}
+      child_3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      grown_child_3: {age: {2026: 20}}
+    spm_units:
+      unit: {members: [parent_1, parent_on_ssi_1, child_1, grown_child_1], is_tanf_enrolled: {2026-10: true}}
+      unit_2: {members: [parent_2, parent_on_ssi_2, child_2, grown_child_2], is_tanf_enrolled: {2026-10: true}}
+      unit_3: {members: [parent_3, parent_on_ssi_3, child_3, grown_child_3], is_tanf_enrolled: {2026-10: true}}
+    tax_units:
+      tax_unit: {members: [parent_1, parent_on_ssi_1, child_1]}
+      tax_unit_2: {members: [grown_child_1]}
+      tax_unit_3: {members: [parent_2, parent_on_ssi_2, child_2]}
+      tax_unit_4: {members: [grown_child_2]}
+      tax_unit_5: {members: [parent_3, parent_on_ssi_3, child_3]}
+      tax_unit_6: {members: [grown_child_3]}
+    households:
+      home: {members: [parent_1, parent_on_ssi_1, child_1, grown_child_1], state_code: {2026: DC}}
+      home_2: {members: [parent_2, parent_on_ssi_2, child_2, grown_child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, parent_on_ssi_3, child_3, grown_child_3], state_code: {2026: DC}}
+  output:
+    # The parent on SSI is not in the unit, so the limit is $3,000 and not $4,750 as for somebody of 60 or
+    # older. With $3,000 the grant is 983 * 0.75 = $737.25 (803 * 0.94 = $754.82 without the parent on SSI,
+    # and 629 * 0.94 = $591.26 by law). With one cent more, and with $3,500, there is no grant.
+    dc_tanf: [737.25, 0, 0]

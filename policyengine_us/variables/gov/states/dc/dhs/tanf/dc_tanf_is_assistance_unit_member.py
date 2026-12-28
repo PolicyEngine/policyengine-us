@@ -240,7 +240,8 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # With the work sanction, everybody together can get less than the smaller unit
         # with another adult in it who may be a relative (dc_tanf_work_sanction_rate).
         # If everybody together is over the savings limit, the larger unit gets nothing,
-        # and the person on SSI stays out.
+        # and the person on SSI stays out. The same goes if the others are over it by
+        # themselves: they get nothing, and that person's higher limit isn't theirs.
         other_filer = (
             unknown & ~receives_ssi & head_or_spouse & ~person.tax_unit.any(child)
         )
@@ -258,6 +259,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & ~home.any(infant)
             & home.any(other_filer)
             & ~all_over_limit
+            & ~over_limit
             & (
                 payment(home.sum(~gac_child)) * (1 - earlier_cut)
                 < payment(unit_size) * (1 - cut)
