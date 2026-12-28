@@ -17,4 +17,5 @@ class mt_active_duty_pay_subtraction(Variable):
     def formula_2024(person, period, parameters):
         military_pay = person("military_service_income", period)
         qualifying_share = person("mt_qualifying_military_pay_share", period)
-        return max_(military_pay, 0) * clip(qualifying_share, 0, 1)
+        qualifying_pay = max_(military_pay, 0) * clip(qualifying_share, 0, 1)
+        return min_(qualifying_pay, person("irs_employment_income", period))

@@ -18,7 +18,10 @@ class mt_qualifying_military_pay_share(Variable):
         "servicemember entered from another state, supply a share of 0. "
         "Count Montana residents' National Guard pay under Title 10 orders or "
         "under Title 32 homeland defense or contingency orders while serving "
-        "in a unit engaged in that activity. Include qualifying pay in "
-        "employment_income. Reserve mt_other_subtractions for amounts reported "
+        "in a unit engaged in that activity. Exclude annual training, inactive "
+        "duty training and active Guard and Reserve duty. Include qualifying "
+        "pay in employment_income as well as military_service_income because "
+        "the subtraction is limited to the person's taxable wages. Without a "
+        "share, no pay is subtracted. Reserve mt_other_subtractions for amounts reported "
         "as other subtractions."
     )
