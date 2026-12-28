@@ -1,3 +1,5 @@
+import numpy as np
+
 from policyengine_us.variables.gov.states._spouses import (
     state_couple_total,
     state_is_married,
