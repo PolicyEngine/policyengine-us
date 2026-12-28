@@ -1,0 +1,23 @@
+- name: A household that gives both a name and a FIPS code keeps the name
+  period: 2026
+  input:
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    county_fips: "48167"
+  output:
+    county_str: HARRIS_COUNTY_TX
+
+- name: A FIPS code alone sets the county
+  period: 2026
+  input:
+    state_code: TX
+    county_fips: "48201"
+  output:
+    county_str: HARRIS_COUNTY_TX
+
+- name: A household with no county input gets its state's first county
+  period: 2026
+  input:
+    state_code: TX
+  output:
+    county_str: ANDERSON_COUNTY_TX

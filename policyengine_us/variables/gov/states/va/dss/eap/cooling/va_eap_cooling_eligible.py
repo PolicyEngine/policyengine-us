@@ -1,4 +1,15 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.eap.va_eap_countable_income import (
+    va_eap_income_after_deductions,
+)
+from policyengine_us.variables.gov.states.va.dss.eap.va_eap_disabled import (
+    COOLING_MONTH,
+    va_eap_disability_test,
+    va_eap_ssi,
+)
+from policyengine_us.variables.gov.states.va.dss.eap.va_eap_vulnerability_points import (
+    va_eap_vulnerability_score,
+)
 from policyengine_us.variables.gov.states.va.dss.eap.va_eap_income_eligible import (
     va_eap_income_test,
 )
@@ -24,11 +35,16 @@ class va_eap_cooling_eligible(Variable):
         # criteria; no heating fuel is required.
         has_eligible_member = spm_unit("va_eap_household_size", period) > 0
         limit = spm_unit("va_eap_cooling_income_limit", period)
-        income_eligible = va_eap_income_test(spm_unit, period, limit)
+        receives_ssi = va_eap_ssi(spm_unit.members, period, COOLING_MONTH)
+        disabled = va_eap_disability_test(spm_unit.members, period, receives_ssi)
+        income = va_eap_income_after_deductions(spm_unit, period, parameters, disabled)
+        income_eligible = va_eap_income_test(spm_unit, income, limit, receives_ssi)
         # Manual J.3.c: "at least one vulnerable person (a person who is age
         # 60 or older, under age 6 or disabled)". Each of these conditions
         # scores positive vulnerability points.
-        vulnerable = spm_unit("va_eap_vulnerability_points", period) > 0
+        vulnerable = (
+            va_eap_vulnerability_score(spm_unit, period, parameters, disabled) > 0
+        )
         # Manual J.3.f.1: households without a regular cooling expense
         # (living arrangements B and F) receive equipment only. Plan 3.3:
         # subsidized households whose cooling is in rent are not eligible.

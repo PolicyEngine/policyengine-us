@@ -1,1 +1,1 @@
-# Child Tax Credit.
+# Child Tax Credit

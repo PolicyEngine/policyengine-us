@@ -1,9 +1,11 @@
 description: Tennessee uses its household-size dollar standards for parent and caretaker relative Medicaid in these years.
-# PolicyEngine turns this route on for 2018 through 2020 only; other years keep the national ratio.
+# PolicyEngine turns this route on from 2018 until June 1, 2024, when the
+# Caretaker Relative MAGI standard rose to 100% FPL; later years use the
+# national ratio. TN-21-0010 kept the TN-14-0005 amounts from October 1, 2021.
 values:
   2013-01-01: false
   2018-01-01: true
-  2021-01-01: false
+  2024-06-01: false
 metadata:
   unit: bool
   label: Tennessee historical Medicaid parent income schedule in effect
@@ -12,3 +14,7 @@ metadata:
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TN/TN-14-0005.pdf#page=19
     - title: Tennessee State Plan TN-21-0010, AFDC Income Standards, section H, effective October 1, 2021
       href: https://www.tn.gov/content/dam/tn/tenncare/documents2/SSPPAFDCIncomeStandards.pdf#page=9
+    - title: CMS Approves TennCare III Amendment (May 21, 2024) | TennCare - more parents and caregivers qualify for TennCare beginning June 1, 2024
+      href: https://www.tn.gov/tenncare/news/2024/5/21/cms-approves-tenncare-iii-amendment.html
+    - title: TennCare Families and Children Manual 015.040, Caretaker Relative MAGI (revised June 11, 2024), section 4.b, 100% FPL income standard
+      href: https://www.tn.gov/content/dam/tn/tenncare/documents/CaretakerRelativeMAGI.pdf#page=2

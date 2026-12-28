@@ -415,3 +415,279 @@
   output:
     # max(10,000, 40,400 - 0.30 x (income - 252,500)) / 2.
     or_itemized_deductions: [5_000.05, 5_000]
+
+- name: Oregon excludes a dependent's own itemized charitable gift in 2021
+  period: 2021
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 12
+        charitable_cash_donations: 300
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        interest_deduction: 4_000
+    households:
+      household:
+        members: [head, child]
+        state_code: OR
+  output:
+    # $4,000 interest + $0 gifts made by the filer = $4,000.
+    or_itemized_deductions: 4_000
+
+- name: Oregon applies the charitable floor to gifts made by the filer in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        charitable_cash_donations: 1_500
+        is_tax_unit_head: true
+      child:
+        age: 12
+        charitable_cash_donations: 300
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        interest_deduction: 4_000
+    households:
+      household:
+        members: [head, child]
+        state_code: OR
+  output:
+    # $4,000 interest + ($1,500 - 0.005 x $100,000) = $5,000.
+    or_itemized_deductions: 5_000
+
+- name: Oregon counts both spouses' gifts on a joint return in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        charitable_cash_donations: 1_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        charitable_cash_donations: 1_000
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        interest_deduction: 4_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OR
+  output:
+    # $4,000 interest + $1,000 from each spouse = $6,000.
+    or_itemized_deductions: 6_000
+
+- name: Oregon gives no deduction when the filer's gifts fall below the 2026 floor
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 100_000
+        charitable_cash_donations: 400
+        is_tax_unit_head: true
+      child:
+        age: 12
+        charitable_cash_donations: 300
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        interest_deduction: 4_000
+    households:
+      household:
+        members: [head, child]
+        state_code: OR
+  output:
+    # The filer's $400 falls below the $500 floor (0.005 x $100,000), so
+    # $4,000 interest + $0 = $4,000.
+    or_itemized_deductions: 4_000
+
+- name: Oregon applies section 68 to the filer's own itemized deductions
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        charitable_cash_donations: 4_303
+        is_tax_unit_head: true
+      child:
+        age: 12
+        charitable_cash_donations: 9_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: SINGLE
+        adjusted_gross_income: 660_600
+        taxable_income_before_itemized_deductions: 660_600
+        interest_deduction: 17_500
+        salt_deduction: 0
+        capped_property_taxes: 0
+    households:
+      household:
+        members: [head, child]
+        state_code: OR
+  output:
+    # Filer gifts: $4,303 - 0.005 x $660,600 = $1,000, so the filer's
+    # itemized deductions are $18,500. Taxable income exceeds the $640,600
+    # top-rate threshold by $20,000, more than $18,500, so section 68 keeps
+    # 35/37: $18,500 x 35/37 = $17,500.
+    or_itemized_deductions: 17_500
+
+- name: Oregon keeps a supplied section 68 share whatever is calculated first
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 40
+        charitable_cash_donations: 4_303
+        is_tax_unit_head: true
+      child:
+        age: 12
+        charitable_cash_donations: 9_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: SINGLE
+        adjusted_gross_income: 660_600
+        taxable_income_before_itemized_deductions: 660_600
+        interest_deduction: 17_500
+        salt_deduction: 0
+        capped_property_taxes: 0
+        itemized_taxable_income_deductions_allowed_share: 0.96
+    households:
+      household:
+        members: [head, child]
+        state_code: OR
+  output:
+    # The federal reduction is calculated first: 2/37 x min($27,500, $20,000)
+    # = $1,081.08 for the whole unit's $17,500 interest + $10,000 of gifts.
+    itemized_taxable_income_deductions_reduction: 1_081.08
+    # Oregon still applies the supplied share to the filer's $18,500:
+    # $18,500 x 0.96 = $17,760.
+    or_itemized_deductions: 17_760
+
+- name: Oregon keeps a supplied charitable deduction
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        charitable_cash_donations: 1_000
+        is_tax_unit_head: true
+      child:
+        age: 12
+        charitable_cash_donations: 300
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        charitable_deduction: 1_000
+        interest_deduction: 4_000
+    households:
+      household:
+        members: [head, child]
+        state_code: OR
+  output:
+    # $4,000 interest + the supplied $1,000 deduction = $5,000.
+    or_itemized_deductions: 5_000
+
+- name: Oregon makes no gift correction when a reform drops the federal charitable deduction
+  period: 2025
+  input:
+    gov.irs.deductions.itemized_deductions:
+      [
+        interest_deduction,
+        salt_deduction,
+        medical_expense_deduction,
+        casualty_loss_deduction,
+        misc_deduction,
+        wagering_losses_deduction,
+        claim_of_right_deduction,
+      ]
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        charitable_cash_donations: 1_000
+        is_tax_unit_head: true
+      child:
+        age: 12
+        charitable_cash_donations: 300
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        interest_deduction: 4_000
+    households:
+      household:
+        members: [head, child]
+        state_code: OR
+  output:
+    # The subtotal holds only the $4,000 interest, so no gifts come out.
+    # Subtracting the dependent's $300 would give $3,700.
+    or_itemized_deductions: 4_000
+
+- name: Oregon counts the gifts of a filer whose dependent parent is flagged as head
+  period: 2025
+  input:
+    people:
+      teen:
+        age: 17
+        employment_income: 60_000
+        charitable_cash_donations: 1_000
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [teen, parent]
+        interest_deduction: 4_000
+    households:
+      household:
+        members: [teen, parent]
+        state_code: OR
+  output:
+    # The teen files the return: $4,000 interest + $1,000 gift = $5,000.
+    or_itemized_deductions: 5_000
+
+- name: Oregon removes local income tax after a federal sales tax election on actual receipts
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    state_code: OR
+    age: 40
+    employment_income: 200_000
+    charitable_cash_donations: 100_000
+    state_withheld_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    actual_state_and_local_sales_tax: 10_000
+    local_income_tax: 2_000
+  output:
+    # The federal return deducts the $10,000 of actual sales taxes, which
+    # exceed the $2,000 local income tax.
+    state_and_local_sales_or_income_tax: 10_000
+    salt_deduction: 10_000
+    # Schedule OR-A line 5 is zero: 100,000 + 0.
+    or_itemized_deductions: 100_000

@@ -676,3 +676,29 @@
     wic_income_limit:
       2016-06: 37167
       2016-07: 37296
+
+- name: A Georgia foster youth and her pregnancy stay out of the caregiver's WIC unit.
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 40}
+      own_child: {age: 2}
+      foster_youth: {age: 16, is_pregnant: true, is_in_foster_care: true}
+    spm_units:
+      spm_unit: {members: [caregiver, own_child, foster_youth]}
+    households:
+      household: {members: [caregiver, own_child, foster_youth], state_code: GA}
+  output:
+    wic_income_limit: 39_128  # Two people
+
+- name: A Georgia SPM unit of one foster child is a family of one.
+  period: 2026-01
+  input:
+    people:
+      foster_child: {age: 3, is_in_foster_care: true}
+    spm_units:
+      spm_unit: {members: [foster_child]}
+    households:
+      household: {members: [foster_child], state_code: GA}
+  output:
+    wic_income_limit: 28_953

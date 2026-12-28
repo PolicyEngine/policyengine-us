@@ -4,7 +4,7 @@ values:
   2022-01-01: 26_050
 metadata:
   unit: currency-USD
-  label: Ohio assigns minimum income threshold to pay individual income tax.
+  label: Ohio assigns minimum income threshold to pay individual income tax
   reference:
     - title: Ohio Revised Code Section 5747.02, Tax rates
       href: https://codes.ohio.gov/ohio-revised-code/section-5747.02
