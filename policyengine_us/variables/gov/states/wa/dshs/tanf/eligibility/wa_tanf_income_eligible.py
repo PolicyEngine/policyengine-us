@@ -12,6 +12,7 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
     get_wa_ssi_income_left_out,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_earnings_exempt import (
+    _is_minor_for_pupil_wages,
     _is_unit_caretaker,
     get_wa_pupil_wages_left_out,
 )
@@ -182,7 +183,7 @@ def _income_of_somebody_else(person, period, parameters, has_wages):
     school is entered.
     """
     has_income = has_wages | (person("tanf_gross_unearned_income", period) > 0)
-    is_minor = person("is_child", period.this_year)
+    is_minor = _is_minor_for_pupil_wages(person, period, parameters)
     pupil = get_wa_pupil_wages_left_out(person, period, parameters)
     minor_with_wages = is_minor & has_wages & ~pupil
     is_child = is_minor | (pupil & _has_age_of_child(person, period, parameters))
