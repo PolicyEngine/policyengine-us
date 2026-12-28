@@ -16,6 +16,7 @@ class ri_employee_temporary_disability_insurance_contribution(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ri.tax.payroll.temporary_disability_insurance
         age = person("age", period)
-        exempt = (age >= 14) & (age < 16)
+        minor = p.minor_exemption
+        exempt = (age >= minor.lower_age) & (age < minor.upper_age)
         wages = person("ri_temporary_disability_insurance_taxable_wages", period)
         return where(exempt, 0, p.employee_rate * wages)
