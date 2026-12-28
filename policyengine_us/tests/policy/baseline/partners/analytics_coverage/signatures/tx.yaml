@@ -12,7 +12,7 @@
 # minus the income-based parent copay; tx_ccs_eligible = 1. The TX DART reduced-
 # fare benefit also activates ($756/adult). Genuine TX state amounts (tx_tanf and
 # federal tanf remain $0). Federal programs additionally re-benchmark to TX:
-# child1 (age 8) shifts from Medicaid to CHIP ($1,456.51) as the family's 145.5%
+# child1 (age 8) shifts from Medicaid to CHIP ($2,044.21) as the family's 145.5%
 # FPL exceeds TX's ~133% FPL age-6-18 Medicaid limit (CA's is ~266%); child2 keeps
 # Medicaid at the TX child per-enrollee anchor $5,482.59; aca_ptc and Head Start move to
 # TX benchmarks. All previously pinned under the incorrect California default.
@@ -235,7 +235,7 @@
         wic: 0.0
         wic_category: 5
       child1:
-        chip: 1456.51
+        chip: 2044.21
         commodity_supplemental_food_program: 0.0
         early_head_start: 0.0
         head_start: 0.0
@@ -488,7 +488,7 @@
         wic: 0.0
         wic_category: 5
       child1:
-        chip: 1456.51
+        chip: 2044.21
         commodity_supplemental_food_program: 0.0
         early_head_start: 0.0
         head_start: 0.0
@@ -745,7 +745,7 @@
         wic: 0.0
         wic_category: 5
       child1:
-        chip: 1456.51
+        chip: 2044.21
         commodity_supplemental_food_program: 0.0
         early_head_start: 0.0
         head_start: 0.0
@@ -763,7 +763,7 @@
         wic: 0.0
         wic_category: 5
       child2:
-        chip: 1456.51
+        chip: 2044.21
         commodity_supplemental_food_program: 0.0
         early_head_start: 0.0
         head_start: 12320.27
@@ -991,7 +991,7 @@
         wic: 0.0
         wic_category: 5
       child1:
-        chip: 1456.51
+        chip: 2044.21
         commodity_supplemental_food_program: 0.0
         early_head_start: 0.0
         head_start: 0.0
@@ -1243,7 +1243,7 @@
         wic: 0.0
         wic_category: 5
       child1:
-        chip: 1456.51
+        chip: 2044.21
         commodity_supplemental_food_program: 0.0
         early_head_start: 0.0
         head_start: 0.0
@@ -1498,7 +1498,7 @@
         wic: 0.0
         wic_category: 5
       child1:
-        chip: 1456.51
+        chip: 2044.21
         commodity_supplemental_food_program: 0.0
         early_head_start: 0.0
         head_start: 0.0
@@ -1754,7 +1754,7 @@
         wic: 0.0
         wic_category: 5
       child1:
-        chip: 1456.51
+        chip: 2044.21
         commodity_supplemental_food_program: 0.0
         early_head_start: 0.0
         head_start: 0.0
@@ -1774,7 +1774,7 @@
         wic: 0.0
         wic_category: 5
       child2:
-        chip: 1456.51
+        chip: 2044.21
         commodity_supplemental_food_program: 0.0
         early_head_start: 0.0
         head_start: 12320.27
