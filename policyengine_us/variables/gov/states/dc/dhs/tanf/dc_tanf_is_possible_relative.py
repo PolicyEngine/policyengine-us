@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_parent_entries,
-    dc_tanf_receives_ssi,
 )
 
 
@@ -24,21 +23,10 @@ class dc_tanf_is_possible_relative(Variable):
         home = person.spm_unit
         child = person("dc_pap_eligible_child", period)
         related_child = child & ~person("dc_gac_eligible_child", period)
-        _, much_older, parent, _, _ = dc_tanf_parent_entries(
-            person, period, related_child
-        )
+        _, parent, _, _ = dc_tanf_parent_entries(person, period, related_child)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         claims = head_or_spouse & person.tax_unit.any(related_child)
         # Who claims only an unrelated child says nothing about a related one at home.
         claims_other = head_or_spouse & person.tax_unit.any(child)
         caretaker = claims | (claims_other & ~home.any(related_child))
-        # Somebody much older than each child who claims one is more likely a
-        # grandparent. If all children get SSI, the caretaker is the only member.
-        receives_ssi = dc_tanf_receives_ssi(person, period)
-        grandparent = (
-            claims
-            & much_older
-            & ~receives_ssi
-            & home.any(related_child & ~receives_ssi)
-        )
-        return ~child & ~parent & (~caretaker | grandparent)
+        return ~child & ~parent & ~caretaker
