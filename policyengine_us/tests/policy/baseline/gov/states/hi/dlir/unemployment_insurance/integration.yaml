@@ -1,0 +1,169 @@
+# Integration tests for Hawaii Unemployment Insurance (HI UI), 2026.
+# Chain: monetary eligibility (HRS § 383-29(a)(5), 26 x the § 383-22(b) WBA) ->
+# weekly benefit amount (HRS § 383-22(b), $5 minimum, $868 maximum for 2026) ->
+# weekly payable (HRS § 383-23 $150 disregard, HRS § 383-1 earnings < WBA) ->
+# maximum benefit amount (HRS § 383-24, 26 x WBA) ->
+# hi_ui = min(weekly payable x (weeks_unemployed - 1 waiting week), MBA)
+# (HRS § 383-29(a)(4)).
+# References:
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0022.htm
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0023.htm
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0024.htm
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+#   https://labor.hawaii.gov/ui/tax-rate-schedule-and-weekly-benefit-amount/
+
+# WBA = 12,000 / 21 = 571.43 -> next higher dollar = $572 (between $5 and $868).
+# Eligibility: 26 x 572 = 14,872 <= 40,000; 4 quarters >= 2 -> eligible.
+# Weekly payable: earnings 0 < 572 -> $572.
+# MBA = 26 x 572 = 14,872.
+# Weeks paid = 20 - 1 = 19; 19 x 572 = 10,868 < 14,872 -> 10,868.
+- name: Case 1, single full-time claimant laid off for 20 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        hi_ui_high_quarter_wages: 12_000
+        hi_ui_base_period_wages: 40_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 572
+        hi_ui_weekly_payable: 572
+        hi_ui_maximum_benefit_amount: 14_872
+        hi_ui: 10_868
+
+# WBA = 30,000 / 21 = 1,428.57 -> $1,429, limited to the $868 maximum.
+# Eligibility: 26 x 868 = 22,568 <= 100,000; 4 quarters -> eligible.
+# MBA = 26 x 868 = 22,568.
+# Weeks paid = 52 - 1 = 51; 51 x 868 = 44,268 > 22,568 -> 22,568.
+- name: Case 2, high earner at the maximum weekly benefit unemployed all year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 100_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 52
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 868
+        hi_ui_weekly_payable: 868
+        hi_ui_maximum_benefit_amount: 22_568
+        hi_ui: 22_568
+
+# Eligibility: 8,400 / 21 = 400.00; 26 x 400 = 10,400 <= 20,000; 3 quarters -> eligible.
+# WBA = $400.
+# Weekly payable: earnings 250 < 400; excess over $150 = 100 -> 400 - 100 = 300.
+# MBA = 26 x 400 = 10,400.
+# Weeks paid = 30 - 1 = 29 (more than 26); 29 x 300 = 8,700 < 10,400 -> 8,700.
+- name: Case 3, partial claimant with reduced hours for 30 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        hi_ui_high_quarter_wages: 8_400
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 3
+        hi_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 400
+        hi_ui_weekly_payable: 300
+        hi_ui_maximum_benefit_amount: 10_400
+        hi_ui: 8_700
+
+# person1: 6,300 / 21 = 300.00; 26 x 300 = 7,800 <= 9,000; 2 quarters -> eligible.
+#   WBA $300; payable $300; MBA = 26 x 300 = 7,800.
+#   Weeks paid = 12 - 1 = 11; 11 x 300 = 3,300 -> 3,300.
+# person2: same high quarter; 26 x 300 = 7,800 > 7,799 -> ineligible -> 0.
+- name: Case 4, couple where one spouse misses the base period wage test by one dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        hi_ui_high_quarter_wages: 6_300
+        hi_ui_base_period_wages: 9_000
+        hi_ui_quarters_with_wages: 2
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 12
+      person2:
+        age: 44
+        hi_ui_high_quarter_wages: 6_300
+        hi_ui_base_period_wages: 7_799
+        hi_ui_quarters_with_wages: 2
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 12
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 300
+        hi_ui_maximum_benefit_amount: 7_800
+        hi_ui: 3_300
+      person2:
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_benefit_amount: 300
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+# Same inputs as Case 1, but the household lives in California. The Hawaii
+# variables are defined only for Hawaii households, so they give false and 0.
+# This is a model restriction, not Hawaii law: a claimant who moves out of
+# state can still draw Hawaii UI as a liable interstate claim, which the model
+# does not cover.
+- name: Case 5, the model computes Hawaii UI only for households in Hawaii.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        hi_ui_high_quarter_wages: 12_000
+        hi_ui_base_period_wages: 40_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    people:
+      person1:
+        hi_ui_monetarily_eligible: false
+        hi_ui: 0

@@ -358,7 +358,8 @@
 # USDA FY 2017 Income Eligibility Standards, PDF pages 1-2.
 # https://fns-prod.azureedge.us/sites/default/files/resource-files/FY17-Income-Eligibility-Standards.pdf
 # Effective October 1, 2016 through September 30, 2017; ordinary gross/net
-# tables and separately rounded additional-person increments. HHS raw rows:
+# tables and separately rounded additional-person increments. HHS raw rows,
+# 81 FR 4036-4037, PDF pages 1-2:
 # https://www.govinfo.gov/content/pkg/FR-2016-01-25/pdf/2016-01450.pdf#page=1
 - name: Case 21, FY 2017 published net standards are inclusive in all guideline geographies
     and above size eight.
@@ -385,3 +386,23 @@
       true, false, true, false, true, false, true, false, true, false, true, false, true,
       false, true, false, true, false, true, false, true, false, true, false, true, false,
       true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: Net income less than half a cent over the limit counts as at the limit
+  # Adding amounts stored in single precision can leave a fraction of a cent. The
+  # limit is $1,305 for one person.
+  period: 2026-01
+  input:
+    snap_net_test_income: 1_305.004
+    state_code: TX
+    weekly_hours_worked_before_lsr: 40
+  output:
+    meets_snap_net_income_test: true
+
+- name: Net income a cent over the limit fails
+  period: 2026-01
+  input:
+    snap_net_test_income: 1_305.01
+    state_code: TX
+    weekly_hours_worked_before_lsr: 40
+  output:
+    meets_snap_net_income_test: false

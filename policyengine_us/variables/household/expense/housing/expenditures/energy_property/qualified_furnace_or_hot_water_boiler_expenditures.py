@@ -10,4 +10,4 @@ class qualified_furnace_or_hot_water_boiler_expenditures(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/25C#d_4"
+    reference = "https://uscode.house.gov/us/usc/t26/s25C/"

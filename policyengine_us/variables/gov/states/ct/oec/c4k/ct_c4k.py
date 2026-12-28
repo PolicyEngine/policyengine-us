@@ -11,11 +11,13 @@ class ct_c4k(Variable):
     reference = (
         "https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_17bSubtitle_17b-749Section_17b-749-13/",
         "https://www.ctoec.org/care-4-kids-regulations/#rates",
+        "https://www.ctoec.org/care-4-kids-regulations/#17b-749-13",
     )
 
     def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ct.oec.c4k
         weekly_rate_total = add(spm_unit, period, ["ct_c4k_payment_rate"])
-        monthly_approved_cost = weekly_rate_total * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        monthly_approved_cost = weekly_rate_total * p.weeks_per_month
 
         actual_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         capped_cost = min_(monthly_approved_cost, actual_expenses)

@@ -1,0 +1,258 @@
+- name: Rent that an eligible member pays counts in full.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 12_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 1_000
+
+- name: Rent that a prorated member pays counts at that member's share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+        rent: 12_000
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,000 x 0.5.
+    snap_counted_housing_cost: 500
+
+- name: Rent that an ineligible student pays doesn't count.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0
+        rent: 3_000
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 9_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.5
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 750
+
+- name: Property tax counts at the share of the member who pays it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+        real_estate_taxes: 2_400
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        real_estate_taxes: 1_200
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $200 x 0.5 + $100.
+    snap_counted_housing_cost: 200
+
+- name: Costs without a named payer count at the unit's share next to rent with one when the payers are entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+        rent: 12_000
+        share_of_spm_unit_bills_paid: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        share_of_spm_unit_bills_paid: 0.5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+        homeowners_association_fees: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,000 x 0.5 + $100 x 0.75.
+    snap_counted_housing_cost: 575
+
+- name: Rent is split evenly like the other costs when nobody has said who pays those.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+        rent: 12_000
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+        homeowners_association_fees: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,100 x 0.75.
+    snap_counted_housing_cost: 825
+
+- name: Rent is split evenly when nobody has said who pays the child care bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 12_000
+      person3:
+        age: 7
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        snap_expense_counted_share: 0.75
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # $1,000 x 0.75.
+    snap_counted_housing_cost: 750
+
+- name: Rent counts by payer when the payer of the child care bill is entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 12_000
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        snap_expense_counted_share: 1
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 1_000
+
+- name: A housing cost entered as a total counts at the unit's share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+        housing_cost: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,000 x 0.75.
+    snap_counted_housing_cost: 750
+
+- name: All housing costs count when every member is eligible.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 1
+        rent: 6_000
+        real_estate_taxes: 600
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 6_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 1
+        mortgage_payments: 3_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,000 + $50 + $250.
+    snap_counted_housing_cost: 1_300

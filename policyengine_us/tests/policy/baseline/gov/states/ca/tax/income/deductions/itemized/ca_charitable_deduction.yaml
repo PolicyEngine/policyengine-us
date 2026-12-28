@@ -111,3 +111,17 @@
   output:
     charitable_deduction: 17_700
     ca_charitable_deduction: 18_000
+
+- name: Negative non-50-percent box does not inflate California deductions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    employment_income: 60_000
+    charitable_cash_donations: 1_000
+    charitable_cash_donations_non_50_pct_orgs: -100
+  output:
+    # Resolved 50% organization cash = $1,000 - max(-$100, $0) = $1,000.
+    # Non-50% cash and the California floor are each $0.
+    # min($1,000, 50% * $60,000) = $1,000.
+    ca_charitable_deduction: 1_000

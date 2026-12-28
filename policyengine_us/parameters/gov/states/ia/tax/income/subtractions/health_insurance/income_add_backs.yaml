@@ -1,0 +1,44 @@
+description: Iowa adds these sources back to taxable income when testing income for the health insurance premium subtraction.
+values:
+  # Health Insurance Taxable Income Worksheet, lines 2b-2e. The federal
+  # standard or itemized deduction (line 2a) is capped at federal adjusted
+  # gross income and is added in the formula. Iowa Code 422.7(18)(b)(1) adds
+  # back retirement income Iowa does not tax, naming subsections 8 (taxable
+  # Social Security), 19 (pensions), 20 (military retirement pay) and 21
+  # (military survivor benefits). The 2023 worksheet listed Iowa reportable
+  # Social Security and Schedule 1 line 7 only; the statute governs.
+  2023-01-01:
+    - exemptions
+    - qualified_business_income_deduction
+    - taxable_social_security
+    - military_retirement_income
+    - ia_pension_exclusion
+  2025-01-01:
+    - exemptions
+    # Iowa treats the federal enhanced deduction for seniors, allowed under
+    # 26 U.S.C. 151(d)(5)(C), as a personal exemption to be added back.
+    - additional_senior_deduction
+    - qualified_business_income_deduction
+    - taxable_social_security
+    - military_retirement_income
+    - ia_pension_exclusion
+  2029-01-01:
+    - exemptions
+    - qualified_business_income_deduction
+    - taxable_social_security
+    - military_retirement_income
+    - ia_pension_exclusion
+
+metadata:
+  unit: list
+  period: year
+  label: Iowa health insurance deduction income add-backs
+  reference:
+    - title: Iowa Code 422.7(18)(b)
+      href: https://www.legis.iowa.gov/docs/code/422.7.pdf#page=6
+    - title: 2023 IA 1040 Expanded Instructions, Health Insurance Taxable Income Worksheet
+      href: https://revenue.iowa.gov/media/2811/download?inline#page=71
+    - title: 2024 IA 1040 Expanded Instructions, Health Insurance Taxable Income Worksheet
+      href: https://revenue.iowa.gov/media/4152/download?inline#page=69
+    - title: "2025 IA 1040 Expanded Instructions, IA 1040 line 1f and Health Insurance Taxable Income Worksheet #page 9,73"
+      href: https://revenue.iowa.gov/media/4435/download?inline#page=9

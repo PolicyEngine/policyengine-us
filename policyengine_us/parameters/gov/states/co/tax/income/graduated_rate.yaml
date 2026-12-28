@@ -1,0 +1,54 @@
+# Initiative 195, approved as Amendment 87 on November 3, 2026, adds
+# C.R.S. 39-22-104 (1.8) and ends the flat rate in (1.7)(c) before 2027.
+# Unmodeled: (1.8)(b) taxes the net gain from the sale or exchange of a
+# principal residence above the IRC section 121 exclusion at 4.4%, and the
+# household model does not separate those gains. (1.8)(a) applies "except
+# as otherwise provided in section 39-22-627", the TABOR temporary rate
+# reduction; the measure does not say how such a reduction would apply to
+# these brackets. Legislative Council Staff's September 2026 forecast,
+# written before the vote, projects no reduction for tax years 2027 or 2028
+# and a cut of the flat rate from 4.40% to 4.36% for 2029; no reduction is
+# modeled here.
+description: Colorado taxes personal income at these graduated rates, regardless of filing status.
+
+brackets:
+  - threshold:
+      2027-01-01: 0
+    rate:
+      2027-01-01: 0.037
+  - threshold:
+      2027-01-01: 25_000
+    rate:
+      2027-01-01: 0.042
+  - threshold:
+      2027-01-01: 100_000
+    rate:
+      2027-01-01: 0.044
+  - threshold:
+      2027-01-01: 500_000
+    rate:
+      2027-01-01: 0.074
+  - threshold:
+      2027-01-01: 750_000
+    rate:
+      2027-01-01: 0.079
+  - threshold:
+      2027-01-01: 1_000_000
+    rate:
+      2027-01-01: 0.084
+
+metadata:
+  threshold_unit: currency-USD
+  rate_unit: /1
+  threshold_period: year
+  type: marginal_rate
+  label: Colorado graduated income tax rates
+  reference:
+    - title: "Initiative 2025-2026 #195 (Amendment 87), final text, Section 3, C.R.S. 39-22-104 (1.7)(c), (1.8) #page 3-5"
+      href: https://www.sos.state.co.us/pubs/elections/Initiatives/titleBoard/filings/2025-2026/195Final.pdf#page=3
+    - title: Colorado Department of Revenue, DR 1098 (11/17/26), 2027 Colorado Withholding Worksheet for Employers, Withholding Table
+      href: https://tax.colorado.gov/sites/default/files/2026-11/DR_1098_2027.pdf#page=2
+    - title: Colorado Secretary of State, 2026 General Election statewide abstract of votes cast (Amendment 87 passed)
+      href: https://www.coloradosos.gov/pubs/elections/Results/2026/2026GeneralStateAbstractofResultsCast.pdf#page=47
+    - title: Colorado Legislative Council Staff, September 2026 Economic and Revenue Forecast (no temporary income tax rate reduction projected for 2027 or 2028)
+      href: https://content.leg.colorado.gov/sites/default/files/sept2026-forecast-with-cover-for-remediation-and-posting-accessible_0.pdf#page=34

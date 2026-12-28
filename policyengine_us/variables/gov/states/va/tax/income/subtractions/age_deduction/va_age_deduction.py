@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.tax.income.subtractions.age_deduction.age_deduction_choice import (
+    va_age_deduction_choice,
+    va_age_deduction_total,
+)
 
 
 class va_age_deduction(Variable):
@@ -7,53 +11,40 @@ class va_age_deduction(Variable):
     label = "Virginia age deduction"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2022-760-instructions.pdf#page=16"
+    reference = (
+        "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/",
+        # PDF pages 16-17
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf#page=16",
+    )
     defined_for = StateCode.VA
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.va.tax.income.subtractions.age_deduction
-
-        filing_status = tax_unit("filing_status", period)
-
-        age_head = tax_unit("age_head", period)
-        age_spouse = tax_unit("age_spouse", period)
-        birth_year_head = period.start.year - age_head
-        birth_year_spouse = period.start.year - age_spouse
-
-        agi = tax_unit("va_age_deduction_agi", period)
-
-        # Calculate the number of people who are eligible for an age deduction
-        head_eligible = age_head >= p.age_minimum
-        spouse_eligible = age_spouse >= p.age_minimum
-        count_eligible = head_eligible.astype(int) + spouse_eligible.astype(int)
-
-        # Calculate the number of people eligible for a full age deduction
-        head_eligible_for_full_deduction = (
-            birth_year_head < p.birth_year_limit_for_full_amount
+        p = parameters(period).gov.states.va.tax.income.subtractions
+        person = tax_unit.members
+        disability = person("va_disability_income_subtraction_potential", period)
+        head_claims, spouse_claims, head_fixed, spouse_fixed = va_age_deduction_choice(
+            p.age_deduction,
+            period.start.year,
+            tax_unit("age_head", period),
+            tax_unit("age_spouse", period),
+            tax_unit.sum(disability * person("is_tax_unit_head", period)),
+            tax_unit.sum(disability * person("is_tax_unit_spouse", period)),
+            tax_unit("va_age_deduction_agi", period),
+            tax_unit("filing_status", period),
+            tax_unit("va_claims_eitc_or_low_income_credit", period),
         )
-        spouse_eligible_for_full_deduction = (
-            birth_year_spouse < p.birth_year_limit_for_full_amount
+        # The worksheet counts only "taxpayers ... claiming an income-based
+        # age deduction" (line 1).
+        head_fixed_claimant = (head_claims & head_fixed).astype(int)
+        spouse_fixed_claimant = (spouse_claims & spouse_fixed).astype(int)
+        head_income_based_claimant = (head_claims & ~head_fixed).astype(int)
+        spouse_income_based_claimant = (spouse_claims & ~spouse_fixed).astype(int)
+        fixed_count = head_fixed_claimant + spouse_fixed_claimant
+        income_based_count = head_income_based_claimant + spouse_income_based_claimant
+        return va_age_deduction_total(
+            p.age_deduction,
+            fixed_count,
+            income_based_count,
+            tax_unit("va_age_deduction_agi", period),
+            tax_unit("filing_status", period),
         )
-        count_eligible_for_full_deduction = head_eligible_for_full_deduction.astype(
-            int
-        ) + spouse_eligible_for_full_deduction.astype(int)
-
-        # Va. Code § 58.1-322.03(5) grants two distinct age deductions:
-        # (a) a fixed amount for filers born on or before the birth-year
-        # limit, which is *not* income-tested; and (b) an income-based amount
-        # for filers born after the limit, reduced dollar-for-dollar by the
-        # amount their adjusted federal AGI exceeds the threshold. The income
-        # test applies only to the (b) amount, so the fixed (a) amount must be
-        # protected from the reduction.
-        fixed_count = count_eligible_for_full_deduction
-        income_based_count = count_eligible - fixed_count
-
-        fixed_deduction = p.amount * fixed_count
-        income_based_maximum = p.amount * income_based_count
-
-        # Calculate the amount that the adjusted federal AGI exceeds the threshold
-        excess = max_(agi - p.threshold[filing_status], 0)
-
-        income_based_deduction = max_(income_based_maximum - excess, 0)
-
-        return fixed_deduction + income_based_deduction

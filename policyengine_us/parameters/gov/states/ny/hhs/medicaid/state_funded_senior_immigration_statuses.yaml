@@ -1,0 +1,24 @@
+description: New York covers seniors with these immigration statuses under the Medicaid program with state funds when they do not pass the federal immigration test.
+values:
+  # Both statuses were covered before the first model year. Aliessa restored
+  # coverage for lawful permanent residents subject to the federal five-year
+  # bar in 2001. GIS 03 MA/011 confirmed Medicaid treats TPS holders as PRUCOL.
+  2015-01-01:
+    - LEGAL_PERMANENT_RESIDENT
+    - TPS
+
+metadata:
+  unit: list
+  period: year
+  label: New York state-funded Medicaid immigration statuses for seniors
+  reference:
+    - title: New York Social Services Law § 366(1)(g)(4)(a)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: "Aliessa v. Novello, 96 N.Y.2d 418, 436 (2001)"
+      href: https://www.nycourts.gov/reporter/files/bv/096NY2d.pdf#page=534
+    - title: "New York State Department of Health, 04 OMM/ADM-7, Citizenship and Alien Status Requirements for the Medicaid Program #page 3-4"
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/adm/04adm-7.pdf#page=3
+    - title: New York State Department of Health, GIS 03 MA/011, Temporary Protected Status
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/03ma011.pdf#page=1
+    - title: New York State Department of Health, GIS 16 MA/004, Essential Plan referrals at age 65
+      href: https://www.health.ny.gov/health_care/medicaid/publications/gis/16ma004.htm

@@ -1,0 +1,604 @@
+# Georgia DFCS TANF Policy Manual, Sections 1626 (Budgeting the Income of an
+# Ineligible Parent) and 1635 (Allocation to an Ineligible Spouse and/or Child)
+
+- name: Case 1, spouse who fails the citizenship rule and has no income.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Standard of need for one person
+    ga_tanf_ineligible_member_allocation: 235
+
+- name: Case 2, a spouse with a surplus of their own gets no allocation.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+        employment_income_before_lsr: 12_000  # $1,000/month
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1626: 1,000 - 250 - 235 = 515 surplus
+    ga_tanf_deemed_income: 515
+    ga_tanf_ineligible_member_allocation: 0
+
+- name: Case 3, a child who fails the citizenship rule.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 9
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_ineligible_member_allocation: 235
+
+- name: Case 4, a spouse and a child who both fail the citizenship rule.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 9
+        immigration_status: UNDOCUMENTED
+      person4:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    # Standard of need for two people
+    ga_tanf_ineligible_member_allocation: 356
+
+- name: Case 5, no allocation to a child who receives SSI or is past the age limit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 18
+      person3:
+        age: 10
+        receives_ssi: true
+      person4:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    ga_tanf_ineligible_member_allocation: 0
+
+- name: Case 6, unmarried parents cannot allocate income to each other.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+        person_id: 1
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+        person_id: 2
+        immigration_status: UNDOCUMENTED
+      person3: {age: 9, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      person4: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      spm_unit:
+        members: &unmarried_family [person1, person2, person3, person4]
+    households:
+      household: {members: *unmarried_family, state_code: GA}
+    families:
+      family: {members: *unmarried_family, is_married: false}
+    tax_units:
+      tax_unit1: {members: [person1, person3, person4]}
+      tax_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+  output:
+    # Section 1635 allows only a spouse to cover the other parent's deficit.
+    ga_tanf_responsibility_budget_balance: -235
+    ga_tanf_deemed_income: 0
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf: 0  # $700 - $250 exceeds the $424 standard.
+
+- name: Case 7, allocation for a full-time college student ends at age 19.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 42
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 8_400  # $700 per month
+      person2:
+        age: 18
+        tax_unit_role_input: DEPENDENT
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 19
+        tax_unit_role_input: DEPENDENT
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      person4: {age: 10, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    ga_tanf_child_age_eligible: [false, true, false, true]
+    # Section 1635 allows the 18-year-old's needs only.
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 215  # $700 - $250 - $235
+    ga_tanf: 141  # $356 - $215
+
+- name: Case 8, only the parent of an excluded child can allocate income to that child.
+  period: 2026-01
+  input: &unmarried_parents
+    people: &blended_family
+      person1: &mother
+        age: 36
+        person_id: 1
+        tax_unit_role_input: HEAD
+      person2: &father
+        age: 34
+        person_id: 2
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 8_400  # $700 per month
+      person3:
+        age: 6
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        tax_unit_role_input: DEPENDENT
+      person4: &excluded_child
+        age: 10
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 99  # The other parent lives elsewhere.
+        tax_unit_role_input: DEPENDENT
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: &members [person1, person2, person3, person4]
+    households:
+      household: {members: *members, state_code: GA}
+    families:
+      family: {members: *members, is_married: false}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person3]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+  output:
+    # Section 1635 leaves the unrelated earner's $450 intact.
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf_countable_income: 450
+    ga_tanf_income_eligible: false
+    ga_tanf: 0
+
+- name: Case 9, the same earnings on the excluded child's parent allow an allocation.
+  period: 2026-01
+  input:
+    <<: *unmarried_parents
+    people:
+      <<: *blended_family
+      person1: {<<: *mother, employment_income_before_lsr: 8_400}
+      person2: {<<: *father, employment_income_before_lsr: 0}
+  output:
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 215
+    ga_tanf: 209  # $424 - ($700 - $250 - $235)
+
+- name: Case 10, the unrelated earner's full wages count against the gross ceiling.
+  period: 2026-01
+  input:
+    <<: *unmarried_parents
+    people:
+      <<: *blended_family
+      person2: {<<: *father, employment_income_before_lsr: 9_600}
+    spm_units:
+      spm_unit: {members: *members, childcare_expenses: 2_100}
+  output:
+    ga_tanf_gross_income_ceiling: 784
+    ga_tanf_countable_income: 375  # $800 - $250 - $175 passes the net test.
+    ga_tanf_income_eligible: false  # $800 exceeds the gross ceiling.
+    ga_tanf: 0
+
+- name: Case 11, cap the allocation separately at the parent's gross and net income.
+  period: 2026-01
+  input:
+    <<: *unmarried_parents
+    people:
+      <<: *blended_family
+      person1: {<<: *mother, employment_income_before_lsr: 3_600}
+      person2: {<<: *father, employment_income_before_lsr: 7_200}
+  output:
+    # Gross is $300 - $235 + $600 = $665. Only $50 remains available
+    # from the mother after the work deduction in the net budget.
+    ga_tanf_ineligible_member_allocation: 50
+    ga_tanf_countable_income: 350
+    ga_tanf_income_eligible: true
+    ga_tanf: 74
+
+- name: Case 12, two responsible parents cover a shared child's needs only once.
+  period: 2026-01
+  input:
+    <<: *unmarried_parents
+    people:
+      <<: *blended_family
+      person1: {<<: *mother, employment_income_before_lsr: 3_600}
+      person4: {<<: *excluded_child, parent_2_id: 2}
+  output:
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 265  # $50 + $450 - $235
+    ga_tanf: 159
+
+- name: Case 13, each parent can support their own excluded child in a family with a shared eligible child.
+  period: 2026-01
+  input:
+    people:
+      <<: *blended_family
+      person1: {<<: *mother, employment_income_before_lsr: 6_600}
+      person2: {<<: *father, employment_income_before_lsr: 6_600}
+      person5:
+        <<: *excluded_child
+        person_id: 5
+        parent_1_id: 98
+        parent_2_id: 2
+    spm_units:
+      spm_unit: {members: &five_people [person1, person2, person3, person4, person5]}
+    households:
+      household: {members: *five_people, state_code: GA}
+    families:
+      family: {members: *five_people, is_married: false}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person3, person5]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+  output:
+    ga_tanf_ineligible_member_allocation: 470  # $235 per responsible parent
+    ga_tanf_countable_income: 130  # 2 x ($550 - $250 - $235)
+    ga_tanf: 280
+
+- name: Case 14, reported child counts identify a mother claimed as a dependent.
+  period: 2026-01
+  input: &three_generations
+    people: &three_generation_members
+      # The SSI grandparent's only child is the mother.
+      person1:
+        age: 54
+        person_id: 1
+        own_children_in_household: 1
+        tax_unit_role_input: HEAD
+        receives_ssi: true
+        is_disabled: true
+        employment_income_before_lsr: 10_200
+      person2: &dependent_mother
+        age: 22
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 2
+        tax_unit_role_input: DEPENDENT
+        is_female: true
+        is_full_time_college_student: true
+        is_full_time_student: true
+        employment_income_before_lsr: 8_400  # $700 per month
+      person3: {age: 3, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+      # Only one of the mother's two children has named her.
+      person4: &unlinked_child
+        age: 5
+        person_id: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: &three_generations_ids [person1, person2, person3, person4]
+    households:
+      household: {members: *three_generations_ids, state_code: GA}
+    families:
+      family: {members: *three_generations_ids, is_married: false}
+    tax_units:
+      tax_unit: {members: *three_generations_ids}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+  output:
+    # Section 1635 reduces gross income to $700 - $235 = $465, below $659.
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 215  # $700 - $250 - $235
+    ga_tanf: 141  # $356 - $215
+
+- name: Case 15, two adults with unmatched children leave the tax head as the fallback.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person2: {<<: *dependent_mother, parent_1_id: 0}
+  output:
+    # The tax head receives SSI and cannot fund the allocation.
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf: 0
+
+- name: Case 16, a child naming an absent parent keeps that explicit link.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person4: {<<: *unlinked_child, parent_1_id: 99}
+  output:
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf: 0
+
+- name: Case 17, two children without parent IDs leave the SSI tax head as the fallback.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person3: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT}
+  output:
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf_countable_income: 450
+
+- name: Case 18, a parent flag alone cannot identify the excluded child's parent.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person2: {<<: *dependent_mother, is_parent: true, own_children_in_household: 0}
+      person3: {age: 12, person_id: 3, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+  output:
+    # No child names person2 and she reports no count, so the SSI tax head remains responsible.
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf_countable_income: 450
+
+- name: Case 19, a reported child count cannot match a child on another return.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person2: {<<: *dependent_mother, tax_unit_role_input: HEAD}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person3]}
+  output:
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf_countable_income: 450
+
+- name: Case 20, a reported child count cannot displace the tax head in another SPM unit.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person1: {age: 54, person_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 6_000}
+    spm_units:
+      unit1: {members: [person1, person4]}
+      unit2: {members: [person2, person3]}
+  output:
+    # The head can allocate $235 from $500 - $250. The mother's $450 stays in unit2.
+    ga_tanf_ineligible_member_allocation: [235, 0]
+    ga_tanf_countable_income: [15, 450]
+
+- name: Case 21, an SSI co-parent cannot turn two separate allocations into a shared one.
+  period: 2026-01
+  input: &two_excluded_children
+    people: &two_excluded_people
+      <<: *blended_family
+      person1: {<<: *mother, employment_income_before_lsr: 8_400}
+      person4: {<<: *excluded_child, parent_2_id: 6}
+      person5: {<<: *excluded_child, person_id: 5, parent_1_id: 2, parent_2_id: 98}
+      person6: {age: 37, person_id: 6, tax_unit_role_input: HEAD, receives_ssi: true}
+    spm_units:
+      spm_unit: {members: &six_members [person1, person2, person3, person4, person5, person6]}
+    households:
+      household: {members: *six_members, state_code: GA}
+    families:
+      family: {members: *six_members, is_married: false}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person3, person5]}
+      tax_unit3: {members: [person6]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+  output:
+    # Each working parent allocates $235 to a different child.
+    ga_tanf_ineligible_member_allocation: 470
+    ga_tanf_countable_income: 430
+
+- name: Case 22, a linked parent cannot fund an excluded child in another SPM unit.
+  period: 2026-01
+  input:
+    <<: *two_excluded_children
+    people:
+      <<: *two_excluded_people
+      person2: {<<: *father, employment_income_before_lsr: 3_600}
+    spm_units:
+      unit1: {members: [person1, person2, person3, person5]}
+      unit2: {members: [person4, person6]}
+  output:
+    # Person2 has $300 - $250 for person5. Person1's $450 stays in unit1.
+    ga_tanf_ineligible_member_allocation: [50, 0]
+    ga_tanf_countable_income: [450, 0]
+
+- name: Case 23, a spouse in another SPM unit cannot change the limits for two excluded children.
+  period: 2026-01
+  input:
+    <<: *two_excluded_children
+    people:
+      <<: *two_excluded_people
+      person6: {age: 37, person_id: 6, tax_unit_role_input: HEAD, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit1: {members: *five_people}
+      unit2: {members: [person6]}
+    marital_units:
+      marital_unit1: {members: [person1, person6]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+  output:
+    # Each working parent covers a different child. Counting person6 as a
+    # third obligation would incorrectly cap the two allocations at $356.
+    ga_tanf_ineligible_member_allocation: [470, 0]
+    ga_tanf_countable_income: [430, 0]
+
+- name: Case 24, grandparents outside the unit do not increase the allocation for a shared child.
+  period: 2026-01
+  input:
+    <<: *two_excluded_children
+    people:
+      <<: *two_excluded_people
+      person4: {<<: *excluded_child, parent_2_id: 2}
+      person5: {age: 61, person_id: 5, immigration_status: UNDOCUMENTED}
+      person6: {age: 66, person_id: 6, receives_ssi: true}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person3]}
+      tax_unit3: {members: [person5, person6]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5, person6]}
+  output:
+    # Neither grandparent can fund a spousal allocation. Both parents
+    # support the same child, so they share a single $235 limit.
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 665
+
+- name: Case 25, an excluded student who files his own return still gets an allocation.
+  period: 2026-01
+  input: &student_filer
+    people: &student_filer_people
+      person1:
+        age: 40
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 7_200  # $600 per month
+      person2: {age: 5, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      person3: &student_son
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        tax_unit_role_input: HEAD
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 3_600  # $300 per month
+    spm_units:
+      spm_unit: {members: &student_family [person1, person2, person3]}
+    households:
+      household: {members: *student_family, state_code: GA}
+    families:
+      family: {members: *student_family, is_married: false}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+  output:
+    # Section 1635 does not turn on who claims the child. Section 1626
+    # Step 5 counts a child who could be claimed.
+    ga_tanf_responsibility_budget_balance: -235
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 115  # $600 - $250 - $235
+    ga_tanf: 235  # $356 - $115 = $241, limited to the $235 family maximum
+
+- name: Case 26, the same student claimed on his mother's return gets the same allocation.
+  period: 2026-01
+  input:
+    <<: *student_filer
+    people:
+      <<: *student_filer_people
+      person3: {<<: *student_son, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: *student_family}
+  output:
+    ga_tanf_responsibility_budget_balance: -235
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 115
+    ga_tanf: 235

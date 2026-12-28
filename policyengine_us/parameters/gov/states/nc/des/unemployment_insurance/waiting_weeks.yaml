@@ -1,0 +1,18 @@
+description: North Carolina requires this many unpaid waiting weeks for an ordinary claim under the Unemployment Insurance program.
+
+values:
+  2013-07-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: North Carolina UI unpaid waiting weeks
+  reference:
+    - title: N.C. Gen. Stat. § 96-14.1(b)
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.1.html
+    - title: North Carolina DES Filing Your Unemployment Application
+      href: https://www.des.nc.gov/individuals/apply-unemployment/filing-your-unemployment-application
+    - title: North Carolina S.L. 2013-2 §§ 5 and 11
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2013-2014/SL2013-2.html
+    - title: North Carolina S.L. 2017-8 § 1
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2017-2018/SL2017-8.html

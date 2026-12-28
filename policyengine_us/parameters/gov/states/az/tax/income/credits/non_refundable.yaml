@@ -3,15 +3,24 @@ values:
   2019-01-01:
     - az_dependent_tax_credit
     - az_family_tax_credit
+  # Form 140 applies the dependent credit (line 49) and family income tax
+  # credit (line 50) before the Form 301 credits (line 51); Form 301 caps its
+  # credits at the tax left after those two (Part 2, lines 32-33).
+  # The model does not carry unused charitable credit forward five years
+  # (A.R.S. 43-1088(F); Form 301 line 39).
   2021-01-01:
-    - az_charitable_contributions_credit
     - az_dependent_tax_credit
     - az_family_tax_credit
+    - az_charitable_contributions_credit
 metadata:
   unit: list
   period: year
   label: Arizona non-refundable tax credits
   reference:
+  - title: "2025 Arizona Form 140 Resident Personal Income Tax Booklet, lines 49-52 #page 26-30"
+    href: https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140Booklet.pdf#page=26
+  - title: "2025 Arizona Form 301 Instructions, Part 2, lines 31-33 and 39 #page 3-4"
+    href: https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_301_i.pdf#page=3
   - title: 2022 Arizona Tax Form Instructions 
     href: https://azdor.gov/sites/default/files/2023-03/FORMS_INDIVIDUAL_2022_140i-2D.pdf#page=23
   - title: 2021 Arizona Tax Form Instructions 

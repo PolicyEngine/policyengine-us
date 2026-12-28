@@ -13,5 +13,5 @@ class ca_scc_general_assistance_age_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.local.ca.scc.general_assistance
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         return age >= p.age_threshold

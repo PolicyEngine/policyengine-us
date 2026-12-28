@@ -1,0 +1,30 @@
+description: These states count all of the income of undocumented household members who are ineligible for the Supplemental Nutrition Assistance Program under the gross income test, while counting all but a prorated share under the net income test, but not that of members with other ineligible immigration statuses.
+values:
+  # Arkansas applies a "gross income pretest" to all of the income of a member who
+  # is undocumented, meaning "unable, or unwilling to verify immigrations status"
+  # (SNAP Certification Manual 1621.6). If the household passes, all but a pro rata
+  # share counts. The pretest "does not apply to households with ineligible
+  # documented aliens", whose income is prorated under both tests.
+  # The section does not say which group DACA recipients, people with Temporary
+  # Protected Status or conditional entrants are in. The model treats all three as
+  # documented because they can verify a status. That is a reading of the text, not
+  # a quote from it.
+  # The quotations are from the edition dated July 1, 2026. Those dated January 1,
+  # 2014, February 1, 2020, April 1, 2020 and April 1, 2026 make the same split.
+  2018-01-01:
+    - AR
+metadata:
+  label: SNAP undocumented member gross income test full counting states
+  period: year
+  unit: list
+  reference:
+    - title: 7 CFR 273.11(c)(3)(i)
+      href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)
+    - title: Arkansas SNAP Certification Manual 1621.6 (July 1, 2026)
+      href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Manual-07.01.2026.pdf#page=67
+    - title: Arkansas SNAP Certification Manual 1621.6 (April 1, 2026), Emergency Rule E2026-1, printed page 222 of 316 (PDF page 210)
+      href: https://codeofarrules.arkansas.gov/Rules/EmergencyDocument?ruleID=137
+    - title: Arkansas SNAP Certification Manual 1621.6 (February 1, 2020)
+      href: https://humanservices.arkansas.gov/wp-content/uploads/Supplemental-Nutrition-Assistance-Program-Policy-Manual4.11.22.pdf#page=68
+    - title: 016.20.13 Ark. Code R. 008, Gross Income Pretest, SNAP Certification Manual 1621.6 (January 1, 2014)
+      href: https://www.law.cornell.edu/regulations/arkansas/016-20-13-Ark-Code-R-008

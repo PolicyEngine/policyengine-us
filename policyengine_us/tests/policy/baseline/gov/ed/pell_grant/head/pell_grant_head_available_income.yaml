@@ -33,3 +33,40 @@
       pell_grant_primary_income: 0
   output:
     pell_grant_head_available_income: -100_000
+
+- name: Parents' total income from their tax return feeds available income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        pell_grant_head_allowances: 30_000
+        pell_grant_formula: A
+        tax_exempt_interest_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 50_000
+        section_911_excluded_income: 0
+        foreign_housing_deduction: 0
+        education_tax_credits: 0
+        refundable_american_opportunity_credit: 0
+  output:
+    # Total income 50,000 + 1,000 = 51,000; available income 51,000 - 30,000.
+    pell_grant_primary_income: 51_000
+    pell_grant_head_available_income: 21_000
+
+- name: Half of the available income is in whole dollars with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    pell_grant_primary_income: [20_001, 9_999, 20_001]
+    pell_grant_head_allowances: [10_000, 20_000, 10_000]
+    pell_grant_formula: [B, B, B]
+    pell_grant_uses_second_preceding_tax_year: [true, true, false]
+  output:
+    # 10,001 x 50% = 5,000.50. Halves round away from zero.
+    pell_grant_head_available_income: [5_001, -5_001, 5_000.5]

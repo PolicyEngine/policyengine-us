@@ -1,15 +1,30 @@
 description: The IRS extends the Volunteer Income Tax Assistance (VITA) program to filers with gross income at or below this amount.
+# Values are keyed by tax year: each is the limit the IRS publishes for the
+# filing season in which returns for that tax year are prepared, as stated in
+# Publication 17 for that tax year.
 values:
-  2022-01-01: 58_000
+  2021-01-01: 58_000
+  2022-01-01: 60_000
   2023-01-01: 64_000
+  2024-01-01: 67_000
+  2025-01-01: 69_000
+  2026-01-01: 70_244
 metadata:
   unit: currency-USD
   period: year
   label: VITA Program Income Limit
   reference:
-    - title: Free tax return preparation for qualifying taxpayers
+    - title: IRS Publication 17 (2021), Your Federal Income Tax, Free Help With Your Return
+      href: https://www.irs.gov/pub/irs-prior/p17--2021.pdf#page=12
+    - title: IRS Publication 17 (2022), Your Federal Income Tax, Free Help With Your Return
+      href: https://www.irs.gov/pub/irs-prior/p17--2022.pdf#page=11
+    - title: IRS Publication 17 (2023), Your Federal Income Tax, Free Help With Your Return
+      href: https://www.irs.gov/pub/irs-prior/p17--2023.pdf#page=12
+    - title: IRS Publication 17 (2024), Your Federal Income Tax, Free Help With Your Return
+      href: https://www.irs.gov/pub/irs-prior/p17--2024.pdf#page=12
+    - title: IRS Publication 17 (2025), Your Federal Income Tax, Free Help With Your Return
+      href: https://www.irs.gov/pub/irs-prior/p17--2025.pdf#page=12
+    - title: IRS, Free tax return preparation for qualifying taxpayers (last reviewed October 19, 2026)
       href: https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers
-    - title: Free tax return preparation assistance - 2022
-      href: https://www.tax.ny.gov/pit/file/vita.htm
-    - title: Volunteer Income Tax Assistance (VITA) - Free Income Tax Preparation 2023
-      href: https://www.fairfaxcounty.gov/familyservices/employment-and-training/volunteer-income-tax-assistance
+    - title: IRS Publication 4491 (Rev. 10-2026), VITA/TCE Training Guide, Earned Income Credit (EIC) changes for 2026
+      href: https://www.irs.gov/pub/irs-pdf/p4491.pdf#page=13

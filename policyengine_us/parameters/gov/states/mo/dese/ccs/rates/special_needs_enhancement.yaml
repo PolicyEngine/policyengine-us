@@ -1,0 +1,14 @@
+description: Missouri increases the base rate by this share for a child with special needs under the Child Care Subsidy program.
+values:
+  2021-07-01: 0.25
+metadata:
+  unit: /1
+  period: day
+  label: Missouri Child Care Subsidy special-needs rate enhancement
+  reference:
+    - title: FY 2026 DESE Programs Book, Child Care Provider Rates
+      href: https://oa.mo.gov/sites/default/files/FY_2026_DESE_Gov_Rec_Programs_Book.pdf#page=354
+    - title: FY 2022 DESE Budget Request, Child Care Subsidy Program
+      href: https://oa.mo.gov/sites/default/files/FY_2022_DESE_Budget_Request_Gov_Rec_Book_3.pdf#page=200
+    - title: Missouri DESE, Child Care Subsidy Rates and Sliding Fees
+      href: https://dese.mo.gov/childhood/child-care-subsidy/child-care-subsidy-rates-and-sliding-fees

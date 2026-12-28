@@ -12,4 +12,4 @@ class has_applied_for_unemployment_compensation(Variable):
         "populate; see PolicyEngine/microcosm#248."
     )
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/cfr/text/7/273.7#b_1_v"
+    reference = "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(v)"

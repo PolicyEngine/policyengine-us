@@ -249,9 +249,10 @@
   # Values below read from the model run (slcsp is a MONTH-period variable; asserting
   # it at the YEAR period returns the annual sum of the 12 monthly benchmarks):
   #   slcsp (annual)  = 6_114.40  (Denver rating-area benchmark, summed over 12 months)
-  #   aca_ptc         = 4_264.54  (federal PTC at 1.91 FPL required-contribution)
-  #   residual        = 6_114.40 - 4_264.54 = 1_849.86 > 12*80 = 960
-  #   n=1 flat cap binds -> co_premium_assistance = min(960, 1_849.86) = 960
+  #   aca_ptc         = 4_263.40  (federal PTC at 1.91 FPL: 6.1662% rounded to
+  #                      6.17% under 26 CFR 1.36B-3(g)(1); 30_000 * 0.0617 = 1_851)
+  #   residual        = 6_114.40 - 4_263.40 = 1_851.00 > 12*80 = 960
+  #   n=1 flat cap binds -> co_premium_assistance = min(960, 1_851.00) = 960
   # The derived residual comfortably exceeds the flat build-up, so the wrap is the
   # full positive n=1 amount (12*$80 = 960), confirming the end-to-end chain
   # (aca_magi_fraction -> is_aca_ptc_eligible -> slcsp/aca_ptc -> amount) is wired.
@@ -277,8 +278,8 @@
     is_aca_ptc_eligible: [true]
     co_premium_assistance_eligible: true
     slcsp: 6_114.40 # annual sum of the 12 monthly Denver benchmarks
-    aca_ptc: 4_264.54 # federal PTC at 1.91 FPL required contribution
-    co_premium_assistance: 960 # min(12*$80, 1_849.86 residual) -> flat cap binds
+    aca_ptc: 4_263.40 # federal PTC at 1.91 FPL required contribution
+    co_premium_assistance: 960 # min(12*$80, 1_851.00 residual) -> flat cap binds
 
 - name: Scenario 9, four-member family at 200% FPL -> n=4 build-up rung ($2_004).
   # Fills the build-up between Scenario 2 (n=3, $1_656) and Scenario 3 (n=6):

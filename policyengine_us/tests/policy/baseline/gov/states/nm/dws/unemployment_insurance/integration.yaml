@@ -1,0 +1,97 @@
+# Full New Mexico household calculations through nm_ui.
+- name: Eligible claimant with ten claimed weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 3_000
+        nm_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    people:
+      claimant:
+        # (10 - 1 waiting) * $123 = $1,107.
+        nm_ui: 1_107
+
+- name: Ineligible claimant with only one wage quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        nm_ui_quarters_with_wages: 1
+        nm_ui_high_quarter_wages: 10_000
+        nm_ui_base_period_wages: 20_000
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    people:
+      claimant:
+        nm_ui: 0
+
+- name: Claimant reaches base-period-wage maximum benefit amount
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        nm_ui_quarters_with_wages: 4
+        nm_ui_high_quarter_wages: 3_000
+        nm_ui_base_period_wages: 2_000
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: NM
+  output:
+    people:
+      claimant:
+        # Weekly total: 19 * $123 = $2,337; MBA = .60 * $2,000 = $1,200.
+        nm_ui: 1_200
+
+- name: Younger spouse claims with two children while the head has no wages
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+      claimant:
+        age: 35
+        is_tax_unit_spouse: true
+        nm_ui_quarters_with_wages: 2
+        nm_ui_high_quarter_wages: 3_000
+        nm_ui_base_period_wages: 6_000
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, claimant, child1, child2]
+    households:
+      household:
+        members: [head, claimant, child1, child2]
+        state_code: NM
+  output:
+    people:
+      head:
+        nm_ui: 0
+      claimant:
+        # Weekly: $123 WBA + $50 allowance = $173. MBA = min(26 * $173 =
+        # $4,498, .60 * $6,000 = $3,600) = $3,600. (10 - 1 waiting) * $173 =
+        # $1,557, below the MBA.
+        nm_ui: 1_557

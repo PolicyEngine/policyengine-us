@@ -1,0 +1,48 @@
+# DSSM 4004.2: the $30 and one-third disregards for 4 months, then $30 alone for 8 months.
+
+- name: Case 1, an entered month advances through the year.
+  absolute_error_margin: 0.01
+  period: 2026-01
+  input:
+    age: 35
+    state_code: DE
+    employment_income_before_lsr: 6_000
+    de_tanf_earned_income_disregard_month: {2026-01: 12}
+  output:
+    # Month 12: $500 - $90 - $30 = $380. From month 13: $500 - $90 = $410.
+    de_tanf_earned_income_disregard_month: {2026-02: 13, 2026-04: 15}
+    de_tanf_countable_earned_income_person: {2026-01: 380, 2026-02: 410, 2026-04: 410}
+
+- name: Case 2, no entered month stays at zero.
+  absolute_error_margin: 0.01
+  period: 2026-12
+  input:
+    age: {2026: 35}
+    state_code: {2026: DE}
+    employment_income_before_lsr: {2026: 6_000}
+  output:
+    # Both disregards: ($500 - $90 - $30) * 2/3 = $253.33.
+    de_tanf_earned_income_disregard_month: 0
+    de_tanf_countable_earned_income_person: 253.33
+
+- name: Case 3, an entered month doesn't change another household.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people:
+      person_a:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 6_000}
+        de_tanf_earned_income_disregard_month: {2026-03: 12}
+      person_b:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 6_000}
+    spm_units:
+      unit_a: {members: [person_a]}
+      unit_b: {members: [person_b]}
+    households:
+      home_a: {members: [person_a], state_code: {2026: DE}}
+      home_b: {members: [person_b], state_code: {2026: DE}}
+  output:
+    de_tanf_earned_income_disregard_month: [13, 0]
+    de_tanf_countable_earned_income_person: [410, 253.33]

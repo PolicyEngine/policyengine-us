@@ -1,0 +1,14 @@
+Source: https://labor.alaska.gov/estax/faq/w1.htm
+The page title, question, instruction and the 2024 to 2027 rows of the wage base table, read 2026-12-22 from the page's rendered text. The rest of the page is left out, including the rows for earlier years. Table cells are separated by " | ".
+
+Employment Security Tax FAQ
+
+What is the taxable wage base for this year? What was it last year?
+
+In addition to the wage base you will probably need to know the standard rate for each year. If you do not have a rate for the appropriate year, please use the standard rate.
+
+YEAR | WAGE BASE | STANDARD RATE | EMPLOYEE RATE | EMPLOYEE TOTAL
+2027 | $56,900 | 1.50% | 0.50% | $284.50
+2026 | $54,200 | 1.50% | 0.50% | $271.00
+2025 | $51,700 | 1.50% | 0.50% | $258.50
+2024 | $49,700 | 1.66% | 0.50% | $248.50

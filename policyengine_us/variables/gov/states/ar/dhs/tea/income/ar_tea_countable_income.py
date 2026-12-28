@@ -7,9 +7,7 @@ class ar_tea_countable_income(Variable):
     label = "Arkansas TEA countable income"
     unit = USD
     definition_period = MONTH
-    reference = (
-        "https://www.law.cornell.edu/regulations/arkansas/208-00-13-Ark-Code-R-SS-001"
-    )
+    reference = "https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52668&subChapterID=230&subPartID=7993&titleID=20"
     defined_for = StateCode.AR
 
-    adds = ["ar_tea_countable_earned_income", "tanf_gross_unearned_income"]
+    adds = ["ar_tea_countable_earned_income", "ar_tea_unearned_income"]

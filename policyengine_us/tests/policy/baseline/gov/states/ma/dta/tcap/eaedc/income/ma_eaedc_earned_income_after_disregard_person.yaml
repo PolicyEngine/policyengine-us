@@ -63,3 +63,17 @@
     state_code: MA
   output:
     ma_eaedc_earned_income_after_disregard_person: 381.9
+
+- name: Case 7, roomer income of $800 a month counts as earned income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    roomer_income: 9_600
+    state_code: MA
+  output:
+    ma_eaedc_earned_income_after_disregard_person: 3_951.6
+    # 106 CMR 704.210(F)(1): net roomer income = 800 - 25% x 800 = 600
+    # 600 - 200 = 400; 400 - 30 = 370
+    # Months 1-4: 370 - 370 * 0.33 = 247.9; 247.9 * 4 = 991.6
+    # Months 5-12: 370 * 8 = 2,960
+    # 991.6 + 2,960 = 3,951.6

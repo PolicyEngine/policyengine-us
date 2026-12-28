@@ -8,7 +8,7 @@ class tax_unit_medicaid_income_level(Variable):
     label = "Medicaid/CHIP-related modified adjusted gross income (MAGI) level"
     unit = "/1"
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.603",
+        "https://www.ecfr.gov/current/title-42/section-435.603",
         "https://www.healthcare.gov/glossary/federal-poverty-level-fpl/",
     )
     definition_period = YEAR

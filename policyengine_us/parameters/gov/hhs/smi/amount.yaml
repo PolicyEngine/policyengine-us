@@ -702,7 +702,7 @@ VA:
   2022-10-01: 114_081
   2023-10-01: 121_130
   2024-10-01: 134_005
-  2025-10-01: 139_313
+  2025-10-01: 139_167
   2026-10-01: 143_516
 VT:
   2013-10-01: 81_408
@@ -816,6 +816,6 @@ metadata:
   - title: State Median Income (SMI) by Household Size for Mandatory Use in LIHEAP for FY 2025
     href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM%202024-02_Att4SMITable.pdf
   - title: State Median Income (SMI) by Household Size for Mandatory Use in LIHEAP for FY 2026
-    href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf
+    href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=3
   - title: State Median Income (SMI) by Household Size for Mandatory Use in LIHEAP for FY 2027 (Attachment 4)
     href: https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_Att4SMITable_States_FY2027.pdf#page=1

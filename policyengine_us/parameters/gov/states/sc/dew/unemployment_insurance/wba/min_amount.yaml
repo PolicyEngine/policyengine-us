@@ -1,0 +1,18 @@
+description: South Carolina sets the minimum weekly benefit amount at this amount under the Unemployment Insurance program.
+
+values:
+  2011-01-01: 42
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: South Carolina UI minimum weekly benefit amount
+  reference:
+    - title: S.C. Code § 41-35-40(A)
+      href: https://www.scstatehouse.gov/code/t41c035.php
+    - title: 2010 Act No. 234, Section 4
+      href: https://www.scstatehouse.gov/AdvanceSheets/2010/AdvanceSheetNumber3.pdf#page=93
+    - title: South Carolina DEW Weekly Benefit Amount
+      href: https://www.dew.sc.gov/individuals/how-unemployment-insurance-works/weekly-benefit-amount
+    - title: South Carolina DEW Claimant Handbook
+      href: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=11

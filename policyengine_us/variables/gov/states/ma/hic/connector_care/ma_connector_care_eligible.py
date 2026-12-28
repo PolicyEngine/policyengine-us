@@ -12,6 +12,7 @@ class ma_connector_care_eligible(Variable):
         "https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=4",
         "https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=5",
         "https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=6",
+        "https://betterhealthconnector.com/wp-content/uploads/ConnectorCare-Overview-2025.pdf#page=1",
         "https://www.mahealthconnector.org/wp-content/uploads/ConnectorCare-Overview-2026.pdf#page=1",
         "https://www.mahealthconnector.org/wp-content/uploads/ConnectorCare-Overview-2026.pdf#page=2",
         # The Health Connector uses the 2025 guidelines for plan year 2026 and
@@ -25,7 +26,8 @@ class ma_connector_care_eligible(Variable):
         "share of aca_fpg (the prior-year federal poverty guideline for the "
         "section 36B tax family), measured as the exact ratio rather than the "
         "truncated aca_magi_fraction, is at or "
-        "above the 100% FPL floor and at or below the FPL limit (400% for "
+        "above the FPL floor (0% for PY2025 and 100% thereafter) and at or "
+        "below the FPL limit (500% for PY2025 under the expansion pilot, 400% for "
         "PY2026 and PY2027 under the ConnectorCare Expansion Pilot, St. 2023 "
         "c.28 s.81 as extended by St. 2026 c.137 s.92; 300% from PY2028, the "
         "limit in M.G.L. c.176Q s.3(b)), and "

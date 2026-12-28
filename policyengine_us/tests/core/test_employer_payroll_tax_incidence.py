@@ -29,10 +29,10 @@ continuous, piecewise linear and increasing in payroll wages w, so:
    fica_pre_tax_contributions, so a supplied total counts in both, and
    neutralizing or abolishing it moves pay with the components unchanged,
    as do reforms that keep the list but limit the total to children or give
-   a listed contribution a formula. A branch that was subsampled matches its
-   ancestor's baseline by person ID, among the IDs the baseline has once, so
-   a person whose ID axes repeated raises by name, and a formula for the
-   total that reads employment income is refused with core's CycleError.
+   a listed contribution a formula. A branch that was subsampled gets a
+   baseline of its own on the same sample, so its people align by position,
+   and a formula for the total that reads employment income is refused with
+   core's CycleError.
    Abolishing a variable a federal employer tax is calculated from zeroes
    the rate of exactly the taxes calculated from it. Neutralizing one
    changes no rate, so it moves no wages, and an employer tax formula the
@@ -49,6 +49,13 @@ continuous, piecewise linear and increasing in payroll wages w, so:
    exempt tips exceed pay and for negative pay. Pure properties of the change:
    conservation at a share of 1, proportionality for shares up to 1, and a
    floor that keeps reform payroll wages from going negative above 1.
+8. Maryland pickup: payroll wages include the Maryland FAMLI contribution an
+   employer pays for its worker, so the outlay does too, and it moves with pay
+   up to the state's wage base. Conservation and proportionality hold with any
+   pickup on either side. In the model they hold above, below and across the
+   wage base, where the two bases leave out different pay, and where payroll
+   wages are the pickup alone. The rate is zero before 2027 and where the
+   pickup is abolished or neutralized, and an unknown formula is refused.
 
 The model stores values as float32, so model comparisons allow its rounding.
 Each reform simulation is built once for the tests that use it and dropped
@@ -83,9 +90,12 @@ from policyengine_us.variables.gov.simulation.employer_payroll_tax_incidence.emp
     DEFAULT_WAGE_RULE,
     EMPLOYER_TAX_FORMULAS,
     FEDERAL_UNEMPLOYMENT_VARIABLES,
+    MARYLAND_PICKUP_FORMULAS,
     MEDICARE_VARIABLES,
+    NO_PICKUP,
     SOCIAL_SECURITY_VARIABLES,
     TAX_EXEMPT_WAGE_RULE,
+    EmployerPickup,
     abolishes,
     check_employer_tax_formulas,
     components_match,
@@ -95,6 +105,7 @@ from policyengine_us.variables.gov.simulation.employer_payroll_tax_incidence.emp
     federal_employer_payroll_tax_components,
     fixed_employer_cost_wage_change,
     for_each_person,
+    maryland_pickup_rate,
     payroll_wage_rule,
     wages_at_employer_cost,
 )
@@ -271,11 +282,16 @@ PAYS = st.lists(
 EXCLUSIONS = st.floats(min_value=0, max_value=1e5, allow_nan=False)
 
 
-def outlay(pay, exclusions, components):
-    """Pay plus federal employer tax on payroll wages max(0, pay - exclusions)."""
+def outlay(pay, exclusions, components, pickup=NO_PICKUP):
+    """Pay and any pickup, plus federal employer tax on payroll wages.
+
+    Payroll wages are max(0, pay - exclusions) plus the pickup.
+    """
     pay = np.asarray(pay, dtype=np.float64)
-    wages = np.maximum(pay - exclusions, 0)
-    return pay + employer_payroll_tax_from_components(wages, components)
+    rate, left_out, cap = pickup
+    picked_up = rate * np.minimum(np.maximum(pay - left_out, 0), cap)
+    wages = np.maximum(pay - exclusions, 0) + picked_up
+    return pay + picked_up + employer_payroll_tax_from_components(wages, components)
 
 
 @PURE_SETTINGS
@@ -330,12 +346,67 @@ def test_share_scales_the_change_and_the_floor_binds_only_above_1(
     assert np.all(reform_wages + change >= np.minimum(reform_wages, 0) - 1e-6)
 
 
+# A pickup's own exclusions are negative where the state's wage base adds pay
+# that payroll wages leave out, such as taxable dependent care benefits.
+PICKUPS = st.builds(
+    EmployerPickup,
+    rate=st.floats(min_value=0, max_value=0.05, allow_nan=False),
+    exclusions=st.floats(min_value=-2e4, max_value=1e5, allow_nan=False),
+    cap=BASES,
+)
+# Half of the 0.9% rate on wages up to $192,300.
+MARYLAND_2027 = EmployerPickup(rate=0.0045, exclusions=0.0, cap=192_300.0)
+
+
 @PURE_SETTINGS
-@given(PAYS, EXCLUSIONS, SCHEDULES)
-def test_same_schedule_and_definition_change_nothing(pay, exclusions, components):
+@given(PAYS, EXCLUSIONS, EXCLUSIONS, SCHEDULES, SCHEDULES, PICKUPS, PICKUPS)
+@example(
+    [250_000.0, 192_000.0, 30_000.0, -5_000.0],
+    0.0,
+    45_000.0,
+    DONUT,
+    DONUT,
+    MARYLAND_2027,
+    MARYLAND_2027,
+)
+def test_change_holds_the_outlay_with_a_pickup(
+    pay, baseline_x, reform_x, baseline, reform, baseline_pickup, reform_pickup
+):
+    """The outlay includes the pickup, and holds whatever each side's pickup is.
+
+    In the example, exempt tips of $45,000 leave the third worker's payroll
+    wages under the reform as the pickup alone.
+    """
+    full, half = (
+        fixed_employer_cost_wage_change(
+            pay,
+            baseline_x,
+            reform_x,
+            baseline,
+            reform,
+            share,
+            baseline_pickup,
+            reform_pickup,
+        )
+        for share in (1, 0.5)
+    )
+    np.testing.assert_allclose(
+        outlay(np.asarray(pay) + full, reform_x, reform, reform_pickup),
+        outlay(pay, baseline_x, baseline, baseline_pickup),
+        rtol=1e-12,
+        atol=1e-6,
+    )
+    np.testing.assert_allclose(half, full / 2, rtol=1e-12, atol=1e-6)
+
+
+@PURE_SETTINGS
+@given(PAYS, EXCLUSIONS, SCHEDULES, st.one_of(st.just(NO_PICKUP), PICKUPS))
+def test_same_schedule_and_definition_change_nothing(
+    pay, exclusions, components, pickup
+):
     np.testing.assert_allclose(
         fixed_employer_cost_wage_change(
-            pay, exclusions, exclusions, components, components, 1
+            pay, exclusions, exclusions, components, components, 1, pickup, pickup
         ),
         0,
         atol=1e-6,
@@ -1151,13 +1222,14 @@ NEUTRALIZED_PAY = {"0": 59_573.62, "1": 79_147.24}
 
 @pytest.mark.parametrize("removal", ["employee_rate", "neutralized"])
 def test_a_subsampled_branch_matches_its_baseline_by_person(removal):
-    """A branch keeps its ancestor's baseline, with all of its people.
+    """A subsampled branch gets a baseline of its own, with the same people.
 
-    Subsampling the branch to one of two households leaves that baseline at
-    two people, so the baseline's FICA pre-tax total is read for the person
-    the sample kept, matched by ID. Under an employee-only reform the two
-    totals are equal and the change is zero; with the total neutralized,
-    pay falls by the employer tax on the kept worker's premiums.
+    Subsampling the branch to one of two households builds its baseline on
+    the same sample, so the baseline holds the one person the sample kept,
+    under the same ID, and its FICA pre-tax total lines up with that person.
+    Under an employee-only reform the two totals are equal and the change is
+    zero; with the total neutralized, pay falls by the employer tax on the
+    kept worker's premiums.
     """
     if removal == "employee_rate":
         reform = Reform.from_dict(
@@ -1180,7 +1252,8 @@ def test_a_subsampled_branch_matches_its_baseline_by_person(removal):
         branch = simulation.get_branch("sampled")
         branch.subsample(n=1, seed="sampled", time_period=YEAR)
         assert branch.persons.count == 1
-        assert branch.baseline.persons.count == 2
+        assert branch.baseline.persons.count == 1
+        np.testing.assert_array_equal(branch.baseline.persons.ids, branch.persons.ids)
         kept = str(branch.persons.ids[0])
         pay = branch.calculate("employment_income", YEAR)
         if removal == "employee_rate":
@@ -1198,6 +1271,11 @@ def test_a_subsampled_branch_matches_its_baseline_by_person(removal):
 # Core's axes append each cell's index to every person ID, so over 11 cells
 # person "1" in cell 10 and person "11" in cell 0 share the ID "110".
 AXIS_PERSON_IDS = [pid + str(cell) for cell in range(11) for pid in ("1", "11")]
+# PolicyEngine Core after 3.49.4 puts an underscore between a person's ID and
+# the axis cell, so the IDs no longer repeat.
+SEPARATED_AXIS_PERSON_IDS = [
+    pid + "_" + str(cell) for cell in range(11) for pid in ("1", "11")
+]
 
 
 def axes_situation(person_ids):
@@ -1238,24 +1316,26 @@ def axes_situation(person_ids):
 
 
 def test_a_subsampled_branch_finds_its_person_among_repeated_axis_ids():
-    """Axes can give two people one ID; a subsampled branch matches by ID.
+    """Axes can give two people one ID; a subsampled branch lines up by position.
 
     With the FICA pre-tax total neutralized, each worker's pay falls by the
     employer tax on their premiums: (pay * 1.0765 - 0.0765 * premiums) /
     1.0765. Before the subsample both simulations list the same IDs, so the
     repeated "110" aligns by position. A branch subsampled to one household
-    reads the baseline's total for the person it kept, by an ID the baseline
-    has once, or raises naming an ID the baseline repeats. The test accepts
-    either outcome, whichever household the seed keeps;
+    gets a baseline of its own on the same sample, with the same IDs, so its
+    people align by position too. Where the kept person's ID is one the
+    parent has once, their pay is checked against the parent's; an ID the
+    parent repeats can't say which person was kept, so the test then checks
+    only the baseline's people.
     test_people_match_by_position_or_by_an_id_the_baseline_has_once covers
-    each path directly.
+    the lookup by ID directly.
     """
     simulation = Simulation(
         situation=axes_situation(["1", "11"]), reform=NeutralizeFicaTotal
     )
     try:
         ids = [str(pid) for pid in simulation.persons.ids]
-        assert ids == AXIS_PERSON_IDS
+        assert ids in (AXIS_PERSON_IDS, SEPARATED_AXIS_PERSON_IDS)
         pay = simulation.calculate("employment_income", YEAR)
         before = simulation.calculate("employment_income_before_lsr", YEAR)
         premiums = simulation.calculate("pre_tax_health_insurance_premiums", YEAR)
@@ -1271,16 +1351,11 @@ def test_a_subsampled_branch_finds_its_person_among_repeated_axis_ids():
         )
         branch = simulation.get_branch("sampled")
         branch.subsample(n=1, seed="axes-collision", time_period=YEAR)
-        assert branch.baseline.persons.count == len(ids)
         kept = [str(pid) for pid in branch.persons.ids]
+        assert branch.baseline.persons.count == len(kept)
+        assert [str(pid) for pid in branch.baseline.persons.ids] == kept
         repeated = [pid for pid in kept if ids.count(pid) > 1]
-        if repeated:
-            with pytest.raises(
-                NotImplementedError,
-                match=f"more than one person with ID '{repeated[0]}'",
-            ):
-                branch.calculate("employment_income", YEAR)
-        else:
+        if not repeated:
             np.testing.assert_allclose(
                 branch.calculate("employment_income", YEAR),
                 [pay[ids.index(pid)] for pid in kept],
@@ -1467,3 +1542,194 @@ class TestMixedReform:
             DEFAULT_WAGE_RULE
         )
         np.testing.assert_array_equal(baseline_branch.calculate(CHANGE, year), 0)
+
+
+def test_maryland_pickup_rate_is_the_one_payroll_wages_use():
+    """Half of the 0.9% total rate from 2027 (Md. Code, Lab. & Empl. s. 8.3-601).
+
+    Payroll wages have no pickup before 2027, or where the pickup or its wage
+    base is abolished, neutralized or has no formula. Another formula for
+    either is refused, by name.
+    """
+    assert maryland_pickup_rate(system, 2026) == 0
+    assert maryland_pickup_rate(system, 2027) == pytest.approx(0.0045)
+
+    def changed(name, abolished=False, neutralized=False, **formula):
+        """A stand-in for the system that changes only ``name``."""
+        variables = {
+            variable: SimpleNamespace(
+                is_neutralized=neutralized and variable == name,
+                get_formula=lambda period, known=known, variable=variable: (
+                    formula.get("formula", known) if variable == name else known
+                ),
+            )
+            for variable, known in MARYLAND_PICKUP_FORMULAS.items()
+        }
+        gov = SimpleNamespace(
+            abolitions={name: abolished}, states=system.parameters(2027).gov.states
+        )
+        return SimpleNamespace(
+            parameters=lambda period: SimpleNamespace(gov=gov),
+            get_variable=variables.get,
+        )
+
+    for name in MARYLAND_PICKUP_FORMULAS:
+        assert maryland_pickup_rate(changed(name), 2027) == pytest.approx(0.0045)
+        assert maryland_pickup_rate(changed(name, abolished=True), 2027) == 0
+        assert maryland_pickup_rate(changed(name, neutralized=True), 2027) == 0
+        assert maryland_pickup_rate(changed(name, formula=None), 2027) == 0
+        with pytest.raises(NotImplementedError, match=f"{name} formula"):
+            maryland_pickup_rate(changed(name, formula=lambda *args: 0), 2027)
+
+
+DEDUCTED = "employer_state_payroll_premium_deduction_share"
+PREMIUMS_PAID = "pre_tax_health_insurance_premiums"
+DEFERRAL = "traditional_401k_contributions_desired"
+CARE = "dependent_care_employer_benefits"
+MARYLAND_PEOPLE = [
+    # Pay above the $192,300 wage base, so the pickup doesn't move.
+    {"employment_income": 250_000, DEDUCTED: 0},
+    {"employment_income": 50_000, DEDUCTED: 0},
+    # The raise takes pay past the wage base.
+    {"employment_income": 191_000, DEDUCTED: 0},
+    # Below the federal unemployment wage base.
+    {"employment_income": 5_000, DEDUCTED: 0},
+    # Both bases leave out the premiums. Only Maryland's leaves out the deferral.
+    {
+        "employment_income": 60_000,
+        DEDUCTED: 0.5,
+        PREMIUMS_PAID: 2_000,
+        DEFERRAL: 4_000,
+    },
+    # With no qualifying expenses, the benefits are taxable: Maryland's base
+    # includes them, and payroll wages leave them out.
+    {"employment_income": 60_000, DEDUCTED: 0, CARE: 4_000},
+    # Exempt tips equal to pay, then far enough above it that payroll wages are
+    # the pickup alone, even after the raise.
+    {"employment_income": 50_000, "tip_income": 50_000, DEDUCTED: 0},
+    {"employment_income": 30_000, "tip_income": 45_000, DEDUCTED: 0},
+    # No pickup: the employer deducts the whole contribution, or isn't in
+    # Maryland, or pays nothing.
+    {"employment_income": 50_000, DEDUCTED: 1},
+    {"employment_income": 50_000, DEDUCTED: 0},
+    {"employment_income": 0, DEDUCTED: 0},
+]
+MARYLAND_STATES = ["MD"] * 9 + ["VA", "MD"]
+# In 2027 and 2028 employers owe no Medicare tax and tips are payroll tax
+# exempt. In 2028 Maryland's rate also rises to its 1.2% limit, and the federal
+# taxable maximum, which caps Maryland's wages too, to $250,000. In 2029 the
+# reform has ended.
+MARYLAND_CHANGES = {
+    "gov.contrib.tax_exempt.in_effect": {DATES: True},
+    "gov.contrib.tax_exempt.tip_income.payroll_tax_exempt": {
+        "2027-01-01.2028-12-31": True
+    },
+    "gov.abolitions.employer_medicare_tax": {"2027-01-01.2028-12-31": True},
+    "gov.states.md.tax.payroll.famli.total_rate": {"2028-01-01.2028-12-31": 0.012},
+    f"{PAYROLL}.social_security.cap": {"2028-01-01.2028-12-31": 250_000},
+}
+
+
+class TestMarylandPickup:
+    """The employer-paid Maryland contribution, in one reform simulation."""
+
+    @pytest.fixture(scope="class")
+    def maryland(self):
+        people = [{"employer_headcount": 14, **person} for person in MARYLAND_PEOPLE]
+        situation = small_situation(2027, people, MARYLAND_STATES)
+        for unit in (*situation["people"].values(), *situation["households"].values()):
+            for values in unit.values():
+                if isinstance(values, dict):
+                    values.update({year: values[2027] for year in (2026, 2028, 2029)})
+        simulation = Simulation(
+            situation=situation,
+            reform=Reform.from_dict(MARYLAND_CHANGES, country_id="us"),
+        )
+        yield simulation
+        del simulation
+        gc.collect()
+
+    @staticmethod
+    def pickup(year):
+        """Current law's pickup before the change, written out from the statute.
+
+        Maryland wages are pay less premiums and deferrals, with taxable
+        dependent care benefits left in. The employer pays the part of the
+        0.45% it doesn't deduct.
+        """
+        cap = system.parameters(year).gov.irs.payroll.social_security.cap
+        return np.array(
+            [
+                (state == "MD")
+                * 0.0045
+                * (1 - person[DEDUCTED])
+                * min(
+                    person["employment_income"]
+                    - person.get(PREMIUMS_PAID, 0)
+                    - person.get(DEFERRAL, 0),
+                    cap,
+                )
+                for person, state in zip(MARYLAND_PEOPLE, MARYLAND_STATES)
+            ]
+        )
+
+    @pytest.mark.parametrize("year", [2027, 2028])
+    def test_outlay_holds_with_the_pickup_in_it(self, maryland, year):
+        """Against current law's outlay, computed here from the statute."""
+        pay = np.array([person["employment_income"] for person in MARYLAND_PEOPLE])
+        fica_deductions = np.array(
+            [
+                person.get(PREMIUMS_PAID, 0) + person.get(CARE, 0)
+                for person in MARYLAND_PEOPLE
+            ]
+        )
+        pickup = self.pickup(year)
+        baseline_outlay = (
+            pay
+            + pickup
+            + current_law_federal_employer_tax(
+                pay - fica_deductions + pickup, year, MARYLAND_STATES
+            )
+        )
+        np.testing.assert_allclose(
+            simulated_outlay(maryland, year)
+            + maryland.calculate("md_famli_employer_pickup", year),
+            baseline_outlay,
+            rtol=1e-6,
+            atol=0.05,
+        )
+
+    def test_changes_match_hand_calculations(self, maryland):
+        """2027 changes in pay from abolishing the employer's 1.45%.
+
+        Above the wage base the pickup stays at $865.35, so pay rises by the
+        whole tax: 1.45% x $250,865.35 = $3,637.547575. At $50,000 the outlay
+        is $50,225 x 1.0765 + $42 of FUTA = $54,109.2125, which payroll wages
+        of ($54,109.2125 - $42) / 1.062 = $50,910.7462 and so pay of
+        $50,910.7462 / 1.0045 = $50,682.6742 bring back. With $45,000 of
+        exempt tips on $30,000 of pay, payroll wages are the 0.45% pickup
+        alone, taxed at 6.2% + 0.6%, so the $30,135 x 1.0765 + $42 =
+        $32,482.3275 outlay buys pay of $32,482.3275 / (1 + 0.0045 x 1.068) =
+        $32,326.9641.
+        """
+        change = maryland.calculate(CHANGE, 2027)
+        np.testing.assert_allclose(
+            change[[0, 1, 7]], [3_637.547575, 682.6742, 2_326.9641], atol=0.005
+        )
+        # The first worker's employer pays the same total as under current law.
+        cost = "employer_cost_of_employment"
+        assert maryland.calculate(cost, 2027)[0] == pytest.approx(
+            maryland.current_law_simulation().calculate(cost, 2027)[0], abs=0.05
+        )
+        # Without a pickup, a dollar of pay carries the same tax in each state.
+        assert change[8] == change[9] and change[10] == 0
+
+    @pytest.mark.parametrize("year, pays_pickup", [(2026, False), (2029, True)])
+    def test_wages_stay_when_the_reform_changes_nothing(
+        self, maryland, year, pays_pickup
+    ):
+        """In 2026 neither the reform nor Maryland's program has begun. In 2029 the
+        reform has ended, and both sides have current law's pickup."""
+        pickup = maryland.calculate("md_famli_employer_pickup", year)
+        assert np.any(pickup > 0) == pays_pickup
+        np.testing.assert_array_equal(maryland.calculate(CHANGE, year), 0)

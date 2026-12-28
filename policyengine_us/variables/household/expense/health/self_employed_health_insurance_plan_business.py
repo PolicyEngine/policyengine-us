@@ -37,9 +37,9 @@ class self_employed_health_insurance_plan_business(Variable):
         "as guaranteed payments or wages; enter those premiums in "
         "health_insurance_premiums. Do not record that business's payment "
         "as an employer contribution of SOME or ALL for the self-employed "
-        "health insurance deduction. Setting has_esi or "
-        "offered_aca_disqualifying_esi for that plan still bars a filer's "
-        "deduction in the model; the inputs cannot distinguish it from "
+        "health insurance deduction. Setting has_esi or offered_esi, or "
+        "supplying offered_aca_disqualifying_esi, for that plan still bars a "
+        "filer's deduction in the model; the inputs cannot distinguish it from "
         "another employer's plan. Retain eligibility flags and contributions "
         "for an unrelated employer's subsidized plan. Keep coverage flags "
         "accurate for ACA calculations; the current inputs cannot represent "
@@ -59,7 +59,10 @@ class self_employed_health_insurance_plan_business(Variable):
         "with the largest earned income; name the business when a partnership "
         "or S corporation with the largest earned income does not pay or "
         "reimburse the premiums, or when the plan is established under a "
-        "business other than the one with the largest earned income."
+        "business other than the one with the largest earned income. The "
+        "deduction also reduces that business's qualified business income. "
+        "Two unnamed businesses with equal earned income go in the order "
+        "above."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/162#l_2_A",

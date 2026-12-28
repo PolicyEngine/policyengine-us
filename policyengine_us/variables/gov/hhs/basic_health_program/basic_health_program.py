@@ -7,7 +7,12 @@ class basic_health_program(Variable):
     label = "Basic Health Program"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.medicaid.gov/federal-policy-guidance/downloads/cib12102025.pdf#page=4"
+    reference = (
+        "https://www.medicaid.gov/federal-policy-guidance/downloads/cib12102025.pdf#page=4",
+        # From 2027: who counts in the payment (page 2) and the income
+        # reconciliation factor (page 3). PDF pages 2-3
+        "https://www.medicaid.gov/federal-policy-guidance/downloads/cib092326.pdf#page=2",
+    )
     defined_for = "basic_health_program_tax_unit_enrolled"
     documentation = (
         "Initial BHP payment proxy using the 2026 CMS federal funding "
@@ -19,7 +24,11 @@ class basic_health_program(Variable):
         "methodology averages the PTC component over one-percentage-point FPL "
         "increments within each rate-cell income band; this proxy instead uses "
         "the household's own MAGI and applicable contribution percentage, "
-        "mirroring how aca_ptc is computed."
+        "mirroring how aca_ptc is computed. "
+        "The reference premium counts only enrollees who meet the premium tax "
+        "credit's immigration status test, so from 2027 an enrollee who is "
+        "lawfully present but not an 'eligible alien' (26 U.S.C. "
+        "36B(e)(2)(B)) stays enrolled and brings no federal payment."
     )
 
     def formula(tax_unit, period, parameters):

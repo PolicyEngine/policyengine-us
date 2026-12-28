@@ -11,7 +11,8 @@ description: Oklahoma uses these sources as unearned income under the Low Income
 # at SPMUnit level through the take-up-gated tanf aggregate.
 values:
   2025-09-15:
-    # Reported unemployment compensation, otherwise modeled Oklahoma UI (ok_ui).
+    # Reported unemployment compensation, otherwise modeled Oklahoma UI (ok_ui)
+    # from 2026.
     - total_unemployment_compensation
     - strike_benefits
     # OAC 340:20-1-11(a) counts "All gross earned and unearned income", and

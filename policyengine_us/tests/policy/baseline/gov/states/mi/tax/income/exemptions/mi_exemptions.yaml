@@ -654,3 +654,38 @@
       state_code: MI
   output:
     mi_exemptions: 5_900
+
+- name: 2026 permanently and totally disabled filer receives the indexed special exemption
+  period: 2026
+  input:
+    age: 40
+    is_permanently_and_totally_disabled: true
+    state_code: MI
+  output:
+    # MCL 206.30(3)(a), (7): $1,800 * 319.996583 / 165.5 = $3,480.33,
+    # rounded to $3,500. With the $5,900 personal exemption:
+    mi_exemptions: 9_400
+
+- name: 2026 special disability exemption applies to each qualifying household member
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        is_blind: true
+      spouse:
+        age: 40
+      child:
+        age: 10
+        is_deaf: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MI
+  output:
+    # Three personal exemptions of $5,900 and two special exemptions of $3,500.
+    mi_exemptions: 24_700

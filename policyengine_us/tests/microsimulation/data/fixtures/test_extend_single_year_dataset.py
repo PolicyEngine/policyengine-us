@@ -29,7 +29,8 @@ NUM_TAX_UNITS = 5
 
 # Uprating parameter paths (mirrors real policyengine-us paths)
 EMPLOYMENT_INCOME_UPRATING = "calibration.gov.irs.soi.employment_income"
-CPI_U_UPRATING = "gov.bls.cpi.cpi_u"
+# Rent follows CPI-U less food and energy (MICRODATA_UPRATING_OVERRIDES).
+RENT_UPRATING = "gov.bls.cpi.cpi_u_less_food_and_energy"
 INVALID_UPRATING_PATH = "does.not.exist"
 
 # Uprating parameter values — simple round numbers for easy verification.
@@ -151,16 +152,20 @@ def build_mock_parameters(
 class MockVariable:
     """Minimal stand-in for a policyengine Variable metadata object."""
 
-    def __init__(self, name: str, uprating: str | None = None):
+    def __init__(self, name: str, uprating: str | None = None, formula=False):
         self.name = name
         self.uprating = uprating
+        self.formula = formula
+
+    def is_input_variable(self):
+        return not self.formula
 
 
 # Variables with uprating
 MOCK_EMPLOYMENT_INCOME_VAR = MockVariable(
     "employment_income", uprating=EMPLOYMENT_INCOME_UPRATING
 )
-MOCK_RENT_VAR = MockVariable("rent", uprating=CPI_U_UPRATING)
+MOCK_RENT_VAR = MockVariable("rent", uprating=RENT_UPRATING)
 
 # Variables without uprating (carried forward unchanged)
 MOCK_AGE_VAR = MockVariable("age", uprating=None)
@@ -196,7 +201,7 @@ class MockSystem:
         self.parameters = parameters or build_mock_parameters(
             {
                 EMPLOYMENT_INCOME_UPRATING: EMPLOYMENT_INCOME_PARAM_VALUES,
-                CPI_U_UPRATING: CPI_U_PARAM_VALUES,
+                RENT_UPRATING: CPI_U_PARAM_VALUES,
             }
         )
 
