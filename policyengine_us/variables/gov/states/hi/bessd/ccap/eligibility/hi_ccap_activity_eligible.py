@@ -18,7 +18,8 @@ class hi_ccap_activity_eligible(Variable):
 
     def formula_2021_08_06(spm_unit, period, parameters):
         caretakers = activity_caretakers(spm_unit, period.this_year)
-        return activity_eligible(spm_unit, period, caretakers)
+        dependents = dependent_caretakers(spm_unit, period.this_year)
+        return activity_eligible(spm_unit, period, caretakers, dependents)
 
 
 def activity_caretakers(spm_unit, year):
@@ -30,7 +31,14 @@ def activity_caretakers(spm_unit, year):
     return where(spm_unit.project(spm_unit.any(caretakers)), caretakers, filers)
 
 
-def activity_eligible(spm_unit, period, is_caretaker):
+def dependent_caretakers(spm_unit, year):
+    person = spm_unit.members
+    return person("hi_ccap_is_dependent_parent", year) & person(
+        "hi_ccap_is_family_unit_member", year
+    )
+
+
+def activity_eligible(spm_unit, period, is_caretaker, dependents=False):
     person = spm_unit.members
     # Approved activities (HAR 17-798.2-9(b)(2)). We model the core work,
     # education/training, and protective-services pathways. Activity
@@ -54,8 +62,11 @@ def activity_eligible(spm_unit, period, is_caretaker):
     is_disabled = person("is_disabled", period.this_year)
     # A caretaker who is neither in a real activity nor disabled disqualifies
     # the unit outright.
-    n_inactive_nondisabled = spm_unit.sum(is_caretaker & ~real_activity & ~is_disabled)
-    # A disabled, non-active caretaker is covered only if another caretaker
+    n_inactive_nondisabled = spm_unit.sum(
+        (is_caretaker | dependents) & ~real_activity & ~is_disabled
+    )
+    # A dependent cannot establish a two-parent family under (G).
+    # A disabled, non-active filer is covered only if another filer
     # is in a real activity.
     n_disabled_inactive = spm_unit.sum(is_caretaker & ~real_activity & is_disabled)
     n_real_active = spm_unit.sum(is_caretaker & real_activity)

@@ -270,7 +270,7 @@
   output:
     hi_child_care_subsidies: 4464
 
-- name: Dependent parent reports the child on a shared return
+- name: Full-time student dependent parent reports the child on a shared return
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -286,6 +286,7 @@
         tax_unit_role_input: DEPENDENT
         person_id: 2
         own_children_in_household: 1
+        is_full_time_student: true
       child:
         age: 4
         tax_unit_role_input: DEPENDENT
@@ -688,7 +689,7 @@
   output:
     hi_child_care_subsidies: 3840
 
-- name: Ten hours worked by an aunt do not cap the parent's hours
+- name: Ten hours worked by an aunt do not cap the parent's hours in 2025
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -731,7 +732,7 @@
   output:
     hi_child_care_subsidies: 4512
 
-- name: Aunt without work does not disqualify the parent
+- name: Aunt without work does not disqualify the parent in 2025
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -772,7 +773,7 @@
   output:
     hi_child_care_subsidies: 4512
 
-- name: Ten hours worked by an aunt do not cap the parent's hours
+- name: Ten hours worked by an aunt do not cap the parent's hours in 2026
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -815,7 +816,7 @@
   output:
     hi_child_care_subsidies: 4512
 
-- name: Aunt without work does not disqualify the parent
+- name: Aunt without work does not disqualify the parent in 2026
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1273,3 +1274,42 @@
   output:
     hi_ccap_activity_eligible: true
     hi_ccap_authorized_activity_hours: 52
+
+- name: Idle dependent parent reports the child on a shared return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        tax_unit_role_input: HEAD
+        person_id: 1
+        employment_income_before_lsr: 36000
+        weekly_hours_worked_before_lsr: 40
+      second:
+        age: 32
+        tax_unit_role_input: DEPENDENT
+        person_id: 2
+        own_children_in_household: 1
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        person_id: 3
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units:
+      family:
+        members: [parent, second, child]
+    spm_units:
+      family:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        members: [parent, second, child]
+        state_code: HI
+  output:
+    hi_child_care_subsidies: 0

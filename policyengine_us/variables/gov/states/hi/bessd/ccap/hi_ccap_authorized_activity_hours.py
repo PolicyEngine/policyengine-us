@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_activity_eligible import (
     activity_caretakers,
+    dependent_caretakers,
 )
 
 
@@ -22,10 +23,13 @@ class hi_ccap_authorized_activity_hours(Variable):
 
     def formula_2021_08_06(spm_unit, period, parameters):
         caretakers = activity_caretakers(spm_unit, period.this_year)
-        return authorized_hours(spm_unit, period, caretakers)
+        dependents = dependent_caretakers(spm_unit, period.this_year)
+        # Study hours are unavailable even when a student also works.
+        student = spm_unit.members("is_full_time_student", period.this_year)
+        return authorized_hours(spm_unit, period, caretakers | (dependents & ~student))
 
 
-def authorized_hours(spm_unit, period, is_head_or_spouse):
+def authorized_hours(spm_unit, period, is_caretaker):
     person = spm_unit.members
     # HAR 17-798.2-14(b)(1): the child care allowance uses the lesser of the
     # caretaker's activity hours and the child care hours needed. Employed
@@ -39,6 +43,6 @@ def authorized_hours(spm_unit, period, is_head_or_spouse):
     is_employed = weekly_hours > 0
     caretaker_weekly_hours = where(is_employed, weekly_hours, np.inf)
     binding_weekly_hours = spm_unit.min(
-        where(is_head_or_spouse, caretaker_weekly_hours, np.inf)
+        where(is_caretaker, caretaker_weekly_hours, np.inf)
     )
     return binding_weekly_hours * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_dependent_parent import (
+    remaining_own_children,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
     linked_child_count,
@@ -14,8 +17,12 @@ class hi_ccap_is_family_unit_member(Variable):
     documentation = (
         "Caretakers and children under 18. The family size counts these people, "
         "and from September 2021 only their income counts. Name both parents "
-        "in parent_1_id and parent_2_id if both live with the child. Adults, "
-        "including dependents, can also report own_children_in_household. "
+        "in parent_1_id and parent_2_id if both live with the child. Adults "
+        "can report all their own children in the home, including grown ones, "
+        "in own_children_in_household. An unnamed dependent counts only if "
+        "the remaining count covers every minor in the unit with an empty "
+        "parent entry and all children in care are theirs. Naming both "
+        "parents settles which children belong to each adult. "
         "If no parent information is entered for a single filer's child, "
         "another adult filing alone stays in the family as a possible second "
         "parent. Everyone counts in homes without minors. To override the "
@@ -44,19 +51,9 @@ class hi_ccap_is_family_unit_member(Variable):
         open_slot = (person("parent_1_id", period) == 0) | (
             person("parent_2_id", period) == 0
         )
-        reports_more = person("own_children_in_household", period) > linked_child_count(
-            person, period
-        )
-        # Assume nobody is less than 12 years older than their own child.
-        # A grandparent could be reporting a grown child. This bound only
-        # limits the extra inference and never removes an existing parent.
-        youngest_adult = person.household.min(where(child, np.inf, age))
-        linked = linked | (
-            ~child
-            & reports_more
-            & spm_unit.any(child & open_slot)
-            & (age < youngest_adult + 12)
-        )
+        remaining = remaining_own_children(person, period, child)
+        linked = linked | (filer & (remaining > 0) & spm_unit.any(child & open_slot))
+        linked = linked | person("hi_ccap_is_dependent_parent", period)
         caretaker = linked | (filer & person.tax_unit.any(child))
         # A caretaker's spouse who files apart is a parent or stepparent.
         caretaker = caretaker | (filer & person.marital_unit.any(caretaker))
