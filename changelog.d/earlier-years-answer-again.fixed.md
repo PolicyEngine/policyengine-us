@@ -1,0 +1,1 @@
+Answer again, as in version 2.276.19, when some child care, cash aid and tax credit tests are asked for months or years before the first value of a limit that newer tests read (Alaska, DC, Hawaii, Indiana, New Jersey, New Mexico, North Dakota, Oregon, Tennessee, Washington and Wisconsin). No result from 2015 on changes.

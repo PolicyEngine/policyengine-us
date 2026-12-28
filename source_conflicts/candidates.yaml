@@ -6551,6 +6551,39 @@ candidates:
   note: 'Ruled 2026-11-02: follow the draft manual and application. PR 10734 applies the same ruling to the electric account
     it opens: utilities in the rent (tenant_pays_utilities false) qualify any known fuel, and gas or electric heat in the rent
     qualifies. The size of the share has no input.'
+- id: us-hi:oss-medicaid-facility-start-2007
+  program: ssi-state-supplement
+  years:
+    from: 2007
+    to: 2007
+    type: calendar
+    note: July through December 2007.
+  question: When did Hawaii start its optional supplement for residents of a facility where Medicaid pays more than half the cost of care?
+  sources:
+  - kind: manual
+    citation: SSA POMS SI SF01415.200, living arrangement variations, OSS D
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415200SF
+  - kind: manual
+    citation: SSA POMS SI SF01415.210 B and E
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415210SF#b
+  - kind: manual
+    citation: SSA POMS SI 01415.039 E, chart for January 2007
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415039#e
+  - kind: manual
+    citation: SSA POMS SI 01415.040 E, chart for January 2008
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415040#e
+  readings:
+    overview: SI SF01415.200 lists the supplement as effective 7/2007.
+    living-arrangements: SI SF01415.210 gives 1/2008 and pays no supplement to these residents prior to January 1, 2008. The January 2008 chart is the first with the $20 rate.
+  example: A resident with no income gets $20 for August 2007 under SI SF01415.200 and $0 under SI SF01415.210.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/hi/dhs/oss/payment/individual/amount.yaml
+    - policyengine_us/parameters/gov/states/hi/dhs/oss/payment/couple/amount.yaml
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. The model starts the rate in January 2008, the date that two of the pages support.
 - id: us-hi:snap-abawd-implementation-date
   program: snap
   years:
@@ -11470,14 +11503,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_tax_credit.py
+    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_refundable_school_readiness_credit.py
+    - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_non_refundable_school_readiness_credit_potential.py
     - policyengine_us/variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_credit_eligible_child.py
     - policyengine_us/variables/gov/states/la/tax/income/credits/cdcc/la_refundable_cdcc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
   note: Ruled statute-first in October 2026; verify annual instructions because the supplied opposing instruction
-    is from 2023. The code on main already follows the statute. la_school_readiness_tax_credit multiplies
+    is from 2023. The code on main already follows the statute. The school readiness credit variables multiply
     Louisiana's care credits, and la_refundable_cdcc matches the federal cdcc_potential, whose IRC 21(b)(1)(B)
     route keeps an incapable child; the eligible-child test adds no qualified-dependent gate. No YAML case yet
     pins the school readiness amount for this case.
@@ -13247,6 +13281,31 @@ candidates:
   note: 'PE-US follows the rule: the deduction also covers each incapacitated adult needing care, at the $175 tier
     (me_tanf_child_care_deduction.py). The formula cites 22 M.R.S. §3762(3)(B)(7-D) for the per-child amounts; if
     that statute''s child-only scope is verified, the statute-first rule requires removing the adult-care deduction.'
+- id: us-me:tanf-housing-step-disregard
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Maine exclude Step-disregarded earnings when it determines eligibility for the TANF housing allowance?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. § 3762(3)(B)(6) and (7-D)(a)–(b), PDF pages 3–4
+    url: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+  - kind: manual
+    citation: 10-144 C.M.R. ch. 331, TANF Rule 120A, Chapter IV B(3)(f), PDF page 4
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=4
+  readings:
+    statute: Exclude earnings covered by the applied Step disregard from the housing allowance income test.
+    other: Calculate countable income for the housing allowance without the Step disregard.
+  example: With a $669 Step-one basic grant, $1,645 in wages, and $360 in rent, the statute pays $969 and the manual pays $669.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dhhs/tanf/income/earned/me_tanf_countable_earned_income.py
+    - policyengine_us/variables/gov/states/me/dhhs/tanf/me_tanf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11578
+  state: ruled
 - id: us-me:ui-benefit-duration
   program: unemployment-insurance
   years:
@@ -21111,6 +21170,51 @@ candidates:
   note: 'PE-US follows the statute: a household below 110% of the poverty guideline is income-eligible even above
     the 60% SMI limit, which the comment finds below that floor from household size 17 in 2025 to 2027 (oh_liheap_eligible.py,
     gov/hhs/liheap/fpg_floor.yaml). Verify the applicable fiscal-year tables and large-household calculations.'
+- id: us-oh:medicaid-child-other-coverage
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Which coverage keeps an Ohio child out of the Medicaid group for uninsured children, only a group health
+    plan or health insurance coverage, or also Medicare, TRICARE, CHAMPVA and Indian Health Service care?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1397jj(b)(1)(C)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXXI-sec1397jj.pdf#page=2
+  - kind: statute
+    citation: 42 U.S.C. 300gg-91(a)(1) and (b)(1)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap6A-subchapXXV-partC-sec300gg-91.pdf#page=1
+  - kind: regulation
+    citation: 42 CFR 435.4, optional targeted low-income child, paragraph (2)
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-4.pdf#page=4
+  - kind: plan
+    citation: Ohio Medicaid state plan amendment OH-13-0025, page S54
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-13-0025-MM.pdf#page=34
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-4-02(D)(2)-(3)
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-4-02
+  - kind: regulation
+    citation: Ohio Admin. Code 5160:1-1-01(B)(12)(a), numbered (B)(10)(a) in 2017
+    url: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-1-01
+  readings:
+    statute: Only a group health plan or health insurance coverage, as 42 U.S.C. 300gg-91 defines them. Ohio's plan
+      covers uninsured children who meet the 42 CFR 435.4 definition, which uses the same two terms. The other four
+      sources are neither, so the child keeps the 206% standard.
+    other: Ohio's rule holds a child with "other creditable coverage" to 156%. Its definition adds Medicare, armed forces
+      health insurance, Indian Health Service or tribal care and public health plans.
+  example: A 10-year-old Ohio child in a family of three has only TRICARE and household income of $49,176 in 2026, 180%
+    of the poverty guideline. The child qualifies under the federal definition and not under Ohio's.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/optional_targeted_low_income_child/disqualifying_coverage.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/medicaid_child_has_other_coverage.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11094
+    - https://github.com/PolicyEngine/policyengine-us/pull/12702
+  state: ruled
+  note: PolicyEngine applies the federal definition to all four sources, as it does in California and South Carolina,
+    whose plans use the same words. Ohio's definition is a general one that also lists Medicaid itself.
 - id: us-oh:owf-initial-dependent-care-deduction
   program: ohio-works-first
   years:
@@ -26182,6 +26286,35 @@ candidates:
   note: The US + core session decided on December 25, 2026 to count wages at 18 under 22VAC40-295-50(D).
     Chapter 376 changed child eligibility only. The regulation already recognized some 18-year-olds as
     children in 22VAC40-295-10 and expressly limited the earnings disregard to students under 18.
+- id: us-va:tanf-student-earnings-school-level
+  program: tanf
+  years:
+    from: 2004
+    type: calendar
+  question: Does Virginia TANF disregard the earnings of a college student who is under 18?
+  sources:
+  - kind: regulation
+    citation: 22VAC40-295-50(D)
+    url: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/
+  - kind: manual
+    citation: Virginia TANF Manual, Chapter 300, Sections 305.1 and 305.3, PDF pages 31-33 and 51
+    url: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=31
+  readings:
+    statute: No statute settles it. The regulation disregards the earned income of a student under 18 who is not the
+      head of household. It names no kind of school.
+    other: Section 305.1 disregards the earnings only of a full-time or part-time student in a secondary school or
+      a vocational or technical school of secondary equivalency. Section 305.3 disregards the earnings of any
+      eligible child who is a student.
+  example: In January 2026, a parent in Arlington lives with a 17-year-old who finished high school, attends college
+    part-time and earns $700 a month. The family gets $489 under the regulation and $96 under Section 305.1.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/tanf/income/va_tanf_is_qualifying_student.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11493
+  state: unreviewed
+  note: PolicyEngine follows the regulation for full-time and part-time college students alike.
 - id: us-va:tanf-student-earnings-without-relative
   program: tanf
   years:
@@ -32706,6 +32839,39 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11380
   state: ruled
 
+- id: us-co:dac-inclusive-income-limit
+  program: disability_assistance_credit
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Does a qualified single filer with exactly $20,000 of federal adjusted gross income, or a qualified joint return with exactly $32,000, qualify for the $400 Disability Assistance Credit?
+  sources:
+  - kind: statute
+    citation: Colorado Revised Statutes 39-31-104.5(4)(a)(V) and (4)(b), enacted by House Bill 24-1268, PDF pages 7 (single) and 8 (joint)
+    url: https://leg.colorado.gov/laws/session-laws/HB24-1268/475/download#page=7
+    excerpt: A qualified individual filing a single return who has a federal adjusted gross income greater than seventeen thousand five hundred dollars but less than or equal to twenty thousand dollars
+  - kind: guidance
+    citation: Colorado Department of Revenue, Disability Assistance Credit, Eligibility Requirements and FAQ 1 for tax year 2025
+    url: https://tax.colorado.gov/dac
+    excerpt: Your federal AGI is less than $20,000 for singles and $32,000 for married couples.
+  - kind: instructions
+    citation: 2025 Colorado Simplified Individual Income Tax Return, Disability Assistance Credit amount table
+    url: https://tax.colorado.gov/sites/tax/files/documents/DR0104EZ_2025.pdf#page=4
+  readings:
+    statute: Subsection (4)(a)(V) includes single federal AGI at or below $20,000 and joint federal AGI at or below $32,000 in the $400 band; subsection (4)(b) denies credit only above those limits.
+    other: The webpage's eligibility requirements and FAQ use less than, which would exclude the exact limits. Its introductory text and amount tables, and the official 2025 return instructions, agree with the statute's inclusive limits.
+  example: A qualified single filer with $20,000 federal AGI and no PTC election receives $400, and a qualifying joint return at $32,000 receives $400. Both receive zero when AGI exceeds their respective limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/disability_assistance/amount/non_joint.yaml
+    - policyengine_us/parameters/gov/states/co/tax/income/credits/disability_assistance/amount/joint.yaml
+    - policyengine_us/variables/gov/states/co/tax/income/credits/disability_assistance/co_dac_eligible.py
+    - policyengine_us/variables/gov/states/co/tax/income/credits/disability_assistance/co_dac.py
+    prs: []
+  state: ruled
+  note: This candidate concerns the 2025 income boundary only. It makes no ruling on part-year residency or future inflation-adjusted limits. Preserve a capture of the conflicting webpage text with the ruling PR if the corpus lacks it; add no register marker until the CONTRIBUTING follow-up steps permit one.
 - id: us-ca:renter-credit-2016-joint-income-limit
   program: income-tax
   years:
