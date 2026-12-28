@@ -691,7 +691,7 @@
     people: {head: *mixed, baby: *baby}
   output: *no_benefit  # $10,400 / (30 x 52) is below $7.25 even for the job alone.
 
-# With wages alone and no weeks, low pay points to a job for part of the year.
+# With wages and no weeks, low pay points to a job for part of the year.
 - name: Case 39, 52 reported weeks put $12,000 below the floor.
   period: 2026-05
   input:
@@ -737,23 +737,23 @@
       baby: *baby
   output: *no_benefit  # $12,000 / (40 x 52) = $5.77 per hour.
 
-- name: Case 43, wages beside a losing business without reported weeks count as 52 weeks.
+- name: Case 43, wages beside a losing business without reported weeks meet the hours test.
   period: 2026-05
   input:
     <<: *finney_pair
     people:
       head: {<<: *seasonal, self_employment_income_before_lsr: {2026: -1_000}}
       baby: *baby
-  output: *no_benefit
+  output: *full_benefit
 
-- name: Case 44, wages beside a gross business entry without reported weeks count as 52 weeks.
+- name: Case 44, wages beside a gross business entry without reported weeks meet the hours test.
   period: 2026-05
   input:
     <<: *finney_pair
     people:
       head: {<<: *seasonal, ks_ccap_self_employment_gross_income: {2026: 1_000}}
       baby: *baby
-  output: *no_benefit  # ($12,000 + $750) / (40 x 52) = $6.13 per hour.
+  output: *full_benefit
 
 # KEESM 2835(3) asks no 20 hours of an adult with a documented condition.
 - name: Case 45, a dependent parent has a disability and the grandparent works.
@@ -944,3 +944,87 @@
   output:
     ks_ccap_activity_eligible: [true, false, true, false]
     ks_ccap: [750, 0, 750, 0]
+
+# An entry that is missing doesn't end the help.
+- name: Case 57, wages and a small business at 37 hours without weeks, then with 52.
+  period: 2026-05
+  input:
+    people:
+      part_year: &side_business
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 9_500}
+        self_employment_income_before_lsr: {2026: 2_872}
+        weekly_hours_worked_before_lsr: {2026: 37}
+      baby_1: *baby
+      all_year: {<<: *side_business, weeks_worked: {2026: 52}}
+      baby_2: *baby
+    tax_units:
+      one: {members: [part_year, baby_1]}
+      two: {members: [all_year, baby_2]}
+    spm_units:
+      one: {<<: *three_spm, members: [part_year, baby_1]}
+      two: {<<: *three_spm, members: [all_year, baby_2]}
+    households:
+      one: {<<: *finney, members: [part_year, baby_1]}
+      two: {<<: *finney, members: [all_year, baby_2]}
+  output:
+    # $12,372 / (37 x 52) = $6.43 per hour, but $8.36 over 40 weeks.
+    ks_ccap_activity_eligible: [true, false]
+    ks_ccap: [750, 0]
+
+- name: Case 58, a dependent parent reports wages but no hours.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *grandparent
+      relative: &earner
+        age: {2026: 22}
+        employment_income_before_lsr: {2026: 15_000}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+      baby: *baby
+  output:
+    ks_ccap_activity_eligible: true
+    # $39,000 / 12 is above 140% of the guideline for three: $750 - $96.
+    ks_ccap: 654
+
+- name: Case 59, four families with a dependent parent are assessed apart.
+  period: 2026-05
+  input:
+    people:
+      grandparent_1: *grandparent
+      stored_zero: {<<: *earner, weekly_hours_worked_before_lsr: {2026: 0}, weeks_worked: {2026: 0}}
+      baby_1: *baby
+      grandparent_2: *grandparent
+      few_hours: {<<: *earner, weekly_hours_worked_before_lsr: {2026: 19}}
+      baby_2: *baby
+      grandparent_3: {age: {2026: 52}, is_disabled: {2026: true}}
+      no_hours: *earner
+      baby_3: *baby
+      grandparent_4: *grandparent
+      business:
+        <<: *earner
+        employment_income_before_lsr: {2026: 0}
+        self_employment_income_before_lsr: {2026: 15_000}
+      baby_4: *baby
+    tax_units:
+      one: {members: [grandparent_1, stored_zero, baby_1]}
+      two: {members: [grandparent_2, few_hours, baby_2]}
+      three: {members: [grandparent_3, no_hours, baby_3]}
+      four: {members: [grandparent_4, business, baby_4]}
+    spm_units:
+      one: {<<: *three_spm, members: [grandparent_1, stored_zero, baby_1]}
+      two: {<<: *three_spm, members: [grandparent_2, few_hours, baby_2]}
+      three: {<<: *three_spm, members: [grandparent_3, no_hours, baby_3]}
+      four: {<<: *three_spm, members: [grandparent_4, business, baby_4]}
+    households:
+      one: {<<: *finney, members: [grandparent_1, stored_zero, baby_1]}
+      two: {<<: *finney, members: [grandparent_2, few_hours, baby_2]}
+      three: {<<: *finney, members: [grandparent_3, no_hours, baby_3]}
+      four: {<<: *finney, members: [grandparent_4, business, baby_4]}
+  output:
+    # The third grandparent doesn't work, and wages without hours can't show
+    # that the parent does.
+    ks_ccap_activity_eligible: [true, false, false, true]
+    ks_ccap: [654, 0, 0, 654]

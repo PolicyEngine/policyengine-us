@@ -26,7 +26,7 @@ class ks_ccap_activity_eligible(Variable):
         caretaker = person("ks_ccap_is_caretaker", period)
 
         # Usual weekly hours describe weeks actually worked. When weeks are
-        # unavailable, assume business earnings cover the full year.
+        # unavailable, assume a business without wages covers the full year.
         weekly_hours = person("weekly_hours_worked_before_lsr", year)
         weeks_worked = person("weeks_worked", year)
         weeks = where(
@@ -59,11 +59,10 @@ class ks_ccap_activity_eligible(Variable):
         meets_wage_floor = wages + business_earnings >= wage_floor
         approved = person("ks_ccap_new_self_employment_approved", period)
 
-        # An employer must pay the minimum wage. With wages alone and no weeks
+        # An employer must pay the minimum wage. With wages and no weeks
         # reported, lower pay points to work in part of the year, so test only
         # the hours.
-        has_business = (gross > 0) | (sum(source != 0 for source in net_sources) > 0)
-        short_job = (weeks_worked <= 0) & (wages > 0) & ~has_business
+        short_job = (weeks_worked <= 0) & (wages > 0)
 
         # KEESM 4410 leaves relatives such as a grown child off the case. Test
         # only the hours of a filer whose return holds no eligible child and
@@ -74,6 +73,10 @@ class ks_ccap_activity_eligible(Variable):
         )
         filer = person("is_tax_unit_head_or_spouse", year)
         other_filer = filer & ~person.tax_unit.any(child) & ~named_parent
+
+        # Don't test a dependent parent who reports earnings but no hours.
+        no_hours = (weekly_hours <= 0) & (wages + business_earnings > 0)
+        caretaker = caretaker & (filer | ~no_hours)
 
         individually_eligible = (weekly_hours >= eligibility.activity_hours) & (
             meets_wage_floor | approved | short_job | other_filer
