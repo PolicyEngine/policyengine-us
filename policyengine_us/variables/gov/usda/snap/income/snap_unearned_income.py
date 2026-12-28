@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    tanf_income_this_month,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
     counted_part,
@@ -20,13 +23,14 @@ MONTHLY_GRANTS = {
 }
 
 
-def unit_income(spm_unit, period, source):
+def unit_income(spm_unit, period, parameters, source):
     """The month's income from an SPM unit-level `source`."""
-    amount = add(spm_unit, period, [source])
     if source != "tanf":
-        return amount
-    # `tanf` is a yearly total, so `amount` is a twelfth of the year's grants. 7 CFR
+        return add(spm_unit, period, [source])
+    # `tanf` is a yearly total, so `amount` is a twelfth of the year's grants, except in
+    # Arkansas, where it is the month's own grant (see tanf_income_this_month). 7 CFR
     # 273.10(c)(2)(i) counts income "only in the month it is expected to be received".
+    amount = tanf_income_this_month(spm_unit, period, parameters)
     # The grants in MONTHLY_GRANTS can change during the year, so count the month's own
     # grant. Other states keep the twelfth, and so does a year's total that was entered
     # or that a reform changed. A CalWORKs unit that counts an adult whom the manual
@@ -56,7 +60,8 @@ def counted_unearned_income(spm_unit, period, parameters, share, rounding):
     person_total = person("snap_unearned_income_person", period)
     by_person = person_total * share
     unit_amounts = [
-        unit_income(spm_unit, period, source) for source in p.unearned_spm_unit
+        unit_income(spm_unit, period, parameters, source)
+        for source in p.unearned_spm_unit
     ]
     by_unit = sum(unit_amounts)
     each_income = rounding.each_income
