@@ -7,8 +7,12 @@ values:
     - social_security
     - total_unemployment_compensation
     - veterans_benefits
-    # GA Regulations 9-5-1.58 and 9-5-1.83.
+    # GA Regulations 9-5-1.1, 9-5-1.14, 9-5-1.58 and 9-5-1.83.
     - pension_income
+    - military_retirement_income
+    - retirement_distributions
+    # GA Regulations 9-5-1.82. Rental losses cannot offset other income.
+    - rental_income
     - interest_income
     - ordinary_dividend_income
 

@@ -1,4 +1,4 @@
-- name: Private pension income exceeds the single adult grant
+- name: Case 1, private pension income exceeds the single adult grant
   period: 2026-01
   input:
     age: 60
@@ -14,7 +14,7 @@
     ca_ala_general_assistance_income_eligible: false
     ca_ala_general_assistance: 0
 
-- name: Interest and dividends reduce the single adult grant
+- name: Case 2, interest and dividends reduce the single adult grant
   period: 2025-01
   input:
     age: 30
@@ -33,3 +33,29 @@
     ca_ala_general_assistance_income_eligible: true
     # GA Regulations 9-5-0.11: $336 maximum grant less $7.
     ca_ala_general_assistance: 329
+
+- name: Case 3, retirement distributions exceed the single adult grant
+  period: 2025-01
+  input:
+    age: 30
+    is_tax_unit_head_or_spouse: true
+    in_ala: true
+    ssi: 0
+    retirement_distributions: 4_200
+  output:
+    # $4,200 / 12 = $350, above the $336 grant.
+    ca_ala_general_assistance_countable_income: 350
+    ca_ala_general_assistance: 0
+
+- name: Case 4, rent received reduces the single adult grant
+  period: 2025-01
+  input:
+    age: 30
+    is_tax_unit_head_or_spouse: true
+    in_ala: true
+    ssi: 0
+    rental_income: 1_200
+  output:
+    # $336 - $1,200 / 12 = $236.
+    ca_ala_general_assistance_countable_income: 100
+    ca_ala_general_assistance: 236
