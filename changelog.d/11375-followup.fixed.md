@@ -1,0 +1,2 @@
+From January 2024, Connecticut Temporary Family Assistance disregards an enrolled family's earnings above the poverty guideline for at most six consecutive months, reducing annual aid for a family of three earning $2,500 a month in 2026 from $10,936 to $5,446.
+The model spreads yearly pay over twelve equal months, so a family earning all $30,000 from July through December also goes from $10,936 to $5,446 unless it enters monthly earnings to get the correct $9,838.

@@ -10,7 +10,6 @@ class ct_tfa_income_eligible(Variable):
     defined_for = StateCode.CT
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ct.dss.tfa
         is_tanf_enrolled = spm_unit("is_tanf_enrolled", period)
         # New applicant income check
         countable_income_at_application = spm_unit(
@@ -22,18 +21,28 @@ class ct_tfa_income_eligible(Variable):
         income_eligible_at_application = countable_income_at_application < np.ceil(
             need_standard
         )
-        # Existing recipient income check
-        # Pre 2024, gross earning <= 100% fpg
-        # Starting 2024, gross earning <= 230% FPL
-        gross_earnings = add(spm_unit, period, ["tanf_gross_earned_income"])
-        fpg = spm_unit("ct_tfa_fpg", period)
-
-        fpg_limit = p.income.recipient.income_limit_rate * fpg
-        if p.payment.round_standards:
-            fpg_limit = np.ceil(fpg_limit)
-        income_eligible_at_grant_calculation = gross_earnings <= fpg_limit
-        return where(
-            is_tanf_enrolled,
-            income_eligible_at_grant_calculation,
-            income_eligible_at_application,
-        )
+        # From January 2024, the first month above the guideline counts
+        # toward the six consecutive months allowed by CGS § 17b-112(d)(2).
+        within_limit = spm_unit("ct_tfa_recipient_within_income_limit", period)
+        continuing = within_limit & spm_unit("ct_tfa_disregard_month", period)
+        if continuing.any():
+            p = parameters(period).gov.states.ct.dss.tfa.income.recipient
+            months = int(p.earnings_disregard_months)
+            for months_ago in range(1, months + 1):
+                month = period.offset(-months_ago, MONTH)
+                continuing = continuing & spm_unit("ct_tfa_disregard_month", month)
+                if not continuing.any():
+                    break
+                # Six prior months exhaust the disregard. An earlier month
+                # over the recipient limit ends it even sooner.
+                if months_ago == months:
+                    within_limit = within_limit & ~continuing
+                else:
+                    prior_limit = spm_unit(
+                        "ct_tfa_recipient_within_income_limit", month
+                    )
+                    within_limit = within_limit & (~continuing | prior_limit)
+                    continuing = continuing & prior_limit
+                    if not continuing.any():
+                        break
+        return where(is_tanf_enrolled, within_limit, income_eligible_at_application)
