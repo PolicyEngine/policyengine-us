@@ -30,9 +30,9 @@ class income_driven_repayment_adjusted_gross_income(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087e#q_4_A",
-        "https://www.law.cornell.edu/uscode/text/20/1098e#c_2_A_i",
-        "https://www.law.cornell.edu/uscode/text/20/1087e#e_8_A",
+        "https://uscode.house.gov/us/usc/t20/s1087e/#q-4-A",
+        "https://uscode.house.gov/us/usc/t20/s1098e/#c-2-A-i",
+        "https://uscode.house.gov/us/usc/t20/s1087e/#e-8-A",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(b)(10)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(e)(1)(i)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(e)(1)(ii)",

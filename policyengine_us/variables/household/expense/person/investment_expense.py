@@ -6,4 +6,16 @@ class investment_expenses(Variable):
     entity = Person
     label = "Investment expenses"
     unit = USD
+    documentation = (
+        "Costs of producing investment income, other than interest, that limit "
+        "California's investment interest deduction (Form FTB 3526 line 5), "
+        "such as depreciation on property held for investment. Only "
+        "California's investment interest formulas read this input, and "
+        "nothing deducts it. To deduct investment fees, use "
+        "other_limited_miscellaneous_deductions. Line 5 also counts the part "
+        "of those fees deducted above the 2% floor, which the model does not "
+        "carry over. For a filer with no investment interest, the model adds "
+        "this amount to California minimum tax income, and it should not."
+    )
     definition_period = YEAR
+    reference = "https://www.ftb.ca.gov/forms/2025/2025-3526.pdf"

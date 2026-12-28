@@ -10,6 +10,8 @@ class in_unified_elderly_tax_credit(Variable):
     reference = (
         "https://iga.in.gov/laws/2021/ic/titles/6#6-3-3-9",
         "https://iga.in.gov/laws/2022/ic/titles/6#6-3-3-9",
+        # 2026 IT-40 booklet, Schedule 5 line 5
+        "https://forms.in.gov/Download.aspx?id=17336#page=30",
     )
     defined_for = StateCode.IN
 

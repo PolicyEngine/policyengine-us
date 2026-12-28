@@ -21,13 +21,15 @@
 # Per-person monthly enrollee premium bracket (single_amount, evaluated
 # right-closed; 956 CMR 12.04(3)(b): "at or below 150%", "over 150% and not over
 # 200%", ...):
-#                  2026   2027 (2028 on carries 2027)
-#   [1.0, 1.5]  -> $0     $0     (Plan Type 2A)
-#   (1.5, 2.0]  -> $53    $55    (Plan Type 2B)
-#   (2.0, 2.5]  -> $103   $107   (Plan Type 3A)
-#   (2.5, 3.0]  -> $152   $158   (Plan Type 3B)
-#   (3.0, 4.0]  -> $235   $242   (Plan Type 3C, the pilot tier; from 2028
-#                                 fpl_limit is 3.0, so it can't be reached)
+#                  2025   2026   2027 (2028 on carries 2027)
+#   [0.0, 1.0]  -> $0     n/a    n/a    (Plan Type 1; PY2025 only)
+#   (1.0, 1.5]  -> $0     $0     $0     (Plan Type 2A)
+#   (1.5, 2.0]  -> $51    $53    $55    (Plan Type 2B)
+#   (2.0, 2.5]  -> $99    $103   $107   (Plan Type 3A)
+#   (2.5, 3.0]  -> $147   $152   $158   (Plan Type 3B)
+#   (3.0, 4.0]  -> $226   $235   $242   (Plan Type 3C; through PY2027)
+#   (4.0, 5.0]  -> $264   n/a    n/a    (Plan Type 3D; PY2025 only)
+# Exactly 100% FPL is in Plan Type 2A from PY2026.
 # So at EXACTLY 150%/200%/250%/300% FPL the household is still in the LOWER band,
 # and any income above an edge is in the higher band, even below the next whole
 # percentage point.
@@ -463,8 +465,9 @@
   output:
     ma_connector_care: 0
 
-- name: Case 19, program not in effect in 2025 yields nothing.
-  # in_effect false pre-2026 -> ma_connector_care_eligible false -> 0.
+- name: Case 19, ConnectorCare in effect in 2025 with Plan Type 2A.
+  # 2025 ConnectorCare Overview, Table 3: $0 per person per month.
+  # subsidy = 6_000 - 0 - 0 = 6_000.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -484,6 +487,29 @@
         members: [person1]
         state_code: MA
   output:
+    ma_connector_care: 6_000
+
+- name: 2024 remains outside the modeled ConnectorCare coverage period.
+  # Preserve the historical model cutoff; this is not a statutory exclusion.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 14_000
+        aca_fpg: 10_000
+        slcsp: 6_000
+        aca_ptc: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care_eligible: false
     ma_connector_care: 0
 
 # --- Edge cases: SLCSP=0, exact-tie floor, large household (n=5), floor+payout ---
@@ -1528,3 +1554,206 @@
         state_code: MA
   output:
     ma_connector_care: 0
+
+# --- 2025 premiums: ConnectorCare Overview 2025, Tables 2 and 3 ---
+
+- name: PY2025 Plan Type 1 at 90% FPL.
+  # Table 3 sets the monthly contribution to $0.
+  # subsidy = 9_000 - 5_000 - 12 * 0 = 4_000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 9_000
+        aca_fpg: 10_000
+        slcsp: 9_000
+        aca_ptc: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care: 4_000
+
+- name: PY2025 Plan Type 2B at 200% FPL.
+  # Table 3 sets the monthly contribution to $51.
+  # subsidy = 9_000 - 5_000 - 12 * 51 = 3_388.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 20_000
+        aca_fpg: 10_000
+        slcsp: 9_000
+        aca_ptc: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care: 3_388
+
+- name: PY2025 Plan Type 3A at 250% FPL.
+  # Table 3 sets the monthly contribution to $99.
+  # subsidy = 9_000 - 5_000 - 12 * 99 = 2_812.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 25_000
+        aca_fpg: 10_000
+        slcsp: 9_000
+        aca_ptc: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care: 2_812
+
+- name: PY2025 Plan Type 3B at 300% FPL.
+  # Table 3 sets the monthly contribution to $147.
+  # subsidy = 9_000 - 5_000 - 12 * 147 = 2_236.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 30_000
+        aca_fpg: 10_000
+        slcsp: 9_000
+        aca_ptc: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care: 2_236
+
+- name: PY2025 Plan Type 3C at 400% FPL.
+  # Table 3 sets the monthly contribution to $226.
+  # subsidy = 9_000 - 5_000 - 12 * 226 = 1_288.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 40_000
+        aca_fpg: 10_000
+        slcsp: 9_000
+        aca_ptc: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care: 1_288
+
+- name: PY2025 Plan Type 3D at 400.01% FPL.
+  # Table 3 sets the monthly contribution to $264.
+  # subsidy = 9_000 - 5_000 - 12 * 264 = 832.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 40_001
+        aca_fpg: 10_000
+        slcsp: 9_000
+        aca_ptc: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care: 832
+
+- name: PY2025 Plan Type 3D at 450% FPL.
+  # 2025 Overview, Tables 1-3: one-person FPL = 15_060 and
+  # Plan Type 3D costs $264/month. With an annual benchmark of $8,000
+  # and federal credit of $2,239.55, the state wrap is
+  # 8_000 - 2_239.55 - 12 * 264 = 2_592.45.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 67_770
+        aca_fpg: 15_060
+        slcsp: 8_000
+        aca_ptc: 2_239.55
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care_eligible: true
+    ma_connector_care: 2_592.45
+
+- name: PY2025 Plan Type 3D with federally derived credit.
+  # 2025 IRS Form 8962 instructions, Table 2:
+  # https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=11
+  # At 450% FPL the applicable figure is 8.5%.
+  # Federal PTC = 8_000 - 67_770 * 0.085 = 2_239.55.
+  # 2025 ConnectorCare Overview, Table 3: Plan Type 3D costs $264/month.
+  # State wrap = 8_000 - 2_239.55 - 12 * 264 = 2_592.45.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 67_770
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        slcsp: 8_000
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    aca_fpg: 15_060
+    is_aca_ptc_eligible: true
+    aca_ptc: 2_239.55
+    ma_connector_care_eligible: true
+    ma_connector_care: 2_592.45

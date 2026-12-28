@@ -11,11 +11,11 @@ class capital_gains_excluded_from_taxable_income(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(1)(A)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_1_A",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-1-A",
         ),
         dict(
             title="26 U.S. Code § 911(f)",
-            href="https://www.law.cornell.edu/uscode/text/26/911#f",
+            href="https://uscode.house.gov/us/usc/t26/s911/#f",
         ),
     ]
 

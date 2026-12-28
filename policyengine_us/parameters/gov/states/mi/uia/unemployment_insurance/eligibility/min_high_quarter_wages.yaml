@@ -1,0 +1,20 @@
+description: Michigan requires at least this amount of wages in the highest quarter of the base period for eligibility under the Unemployment Insurance program.
+
+values:
+  # The state minimum hourly wage times 388.06, rounded down to a dollar.
+  2026-01-01: 5_328
+  2027-01-01: 5_820
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: Michigan UI minimum high quarter wages
+  reference:
+    - title: MCL 421.46(c)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+    - title: MCL 408.934(1)(b)-(c)
+      href: https://legislature.mi.gov/Laws/MCL?m=&objectName=mcl-408-934
+    - title: Michigan UIA Eligibility Requirements
+      href: https://www.michigan.gov/en/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements
+    - title: Michigan LEO Minimum Wage Set to Increase on Jan. 1, 2027
+      href: https://www.michigan.gov/leo/news/2026/12/03/michigan-minimum-wage-set-to-increase-on-jan-2027

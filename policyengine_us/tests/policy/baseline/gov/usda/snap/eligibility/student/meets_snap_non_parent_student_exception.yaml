@@ -6,7 +6,8 @@
     is_disabled: false
     weekly_hours_worked_before_lsr: 0
   output:
-    meets_snap_non_parent_student_exception: false
+    meets_snap_non_parent_student_exception:
+      2024-01: false
 
 - name: Student under 18 meets the age exception
   period: 2024
@@ -16,7 +17,8 @@
     is_disabled: false
     weekly_hours_worked_before_lsr: 0
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Student working 20 hours per week meets the work exception
   period: 2024
@@ -26,7 +28,8 @@
     is_disabled: false
     weekly_hours_worked_before_lsr: 20
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Disabled student meets the disability exception
   period: 2024
@@ -36,7 +39,8 @@
     is_disabled: true
     weekly_hours_worked_before_lsr: 0
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Student receiving TANF meets the TANF exception
   period: 2024
@@ -47,7 +51,8 @@
     weekly_hours_worked_before_lsr: 0
     tanf_person: 500
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Student receiving SSDI meets the disability exception without the generic disability flag
   period: 2024
@@ -58,7 +63,8 @@
     weekly_hours_worked_before_lsr: 0
     social_security_disability: 12_000
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
 
 - name: Student reported to receive SSI meets the disability exception without the generic disability flag
   period: 2024
@@ -69,4 +75,60 @@
     weekly_hours_worked_before_lsr: 0
     receives_ssi: true
   output:
-    meets_snap_non_parent_student_exception: true
+    meets_snap_non_parent_student_exception:
+      2024-01: true
+
+- name: A student who turns 50 meets the age exception from the month of the monthly age 50
+  period: 2024
+  input:
+    is_full_time_college_student: true
+    age: 49
+    monthly_age:
+      2024-11: 50
+    is_disabled: false
+    weekly_hours_worked_before_lsr: 0
+  output:
+    # The yearly age, 49, stands in October; the monthly age, 50, in November.
+    # 7 CFR 273.5(b)(1): a student "age 50 or older" is eligible.
+    meets_snap_non_parent_student_exception:
+      2024-10: false
+      2024-11: true
+
+- name: A student in a family whose CalWORKs grant is withheld under $10 meets the TANF exception
+  period: 2025
+  input:
+    people:
+      worker1: {age: 40, employment_income: 35_232}
+      student1: {age: 40, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 13}
+      worker2: {age: 40, employment_income: 35_400}
+      student2: {age: 40, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      child2: {age: 13}
+      worker3: {age: 40, employment_income: 35_232}
+      student3: {age: 40, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      child3: {age: 13}
+    tax_units:
+      withheld: {members: [worker1, student1, child1]}
+      over_the_limit: {members: [worker2, student2, child2]}
+      without_take_up: {members: [worker3, student3, child3]}
+    spm_units:
+      withheld: {members: [worker1, student1, child1], is_tanf_enrolled: true}
+      over_the_limit: {members: [worker2, student2, child2], is_tanf_enrolled: true}
+      without_take_up: {members: [worker3, student3, child3], is_tanf_enrolled: true, takes_up_tanf_if_eligible: false}
+    households:
+      withheld: {members: [worker1, student1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      over_the_limit: {members: [worker2, student2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      without_take_up: {members: [worker3, student3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,936 - $600) x 50% = $1,168. $1,175 - $1,168 = $7 a month is withheld,
+    # and the family is "considered to have received a payment for all other
+    # purposes" (MPP 44-315.5). At $2,950 a month the income is $1,175, so there
+    # is no grant to withhold. The last family does not take up CalWORKs.
+    ca_tanf: [0, 0, 0]
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, true, false, false, false, false, false, false, false]
+    # The student counts in the SNAP household only in the first family:
+    # $2,936 x 80% - $204 = $2,144.80, and 30% of it is $644 rounded up.
+    # $768 for three - $644 = $124. For two it leaves the minimum of $23.
+    snap:
+      2025-01: [124, 23, 23]

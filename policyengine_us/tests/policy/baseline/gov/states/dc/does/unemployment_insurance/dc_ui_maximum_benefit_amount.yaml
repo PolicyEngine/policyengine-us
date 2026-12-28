@@ -1,0 +1,5 @@
+- name: Twenty-six times weekly benefit
+  # D.C. Code § 51-107(d): 26 * $200 = $5,200.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 5_200, dc_ui_base_period_wages: 7_800, dc_ui_quarters_with_wages: 2}
+  output: {dc_ui_maximum_benefit_amount: 5_200}
