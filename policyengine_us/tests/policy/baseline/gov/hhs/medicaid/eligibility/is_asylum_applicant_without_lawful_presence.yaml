@@ -361,3 +361,125 @@
       second: {members: [worker], state_code: CA}
   output:
     is_medicaid_eligible: [true, true]
+
+- name: Case 23, Washington Marketplace waiver for an applicant without a permit in 2023.
+  period: 2023
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: false
+
+- name: Case 24, Washington Marketplace waiver for an applicant without a permit in 2024.
+  period: 2024
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: true
+
+- name: Case 25, Washington Marketplace waiver for an applicant without a permit in 2025.
+  period: 2025
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: true
+
+- name: Case 26, Washington Marketplace waiver for an applicant without a permit in 2027.
+  period: 2027
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: true
+
+- name: Case 27, Washington Marketplace waiver for an applicant without a permit in 2028.
+  period: 2028
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: true
+
+- name: Case 28, Washington Marketplace waiver for an applicant without a permit in 2029.
+  period: 2029
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: false
+
+- name: Case 29, Washington Marketplace waiver for an applicant without a permit in 2030.
+  period: 2030
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: false
+
+# Under 42 CFR 435.119(c), the child's full-price plan satisfies the
+# parent's coverage condition. The waiver gives the child no federal credit.
+- name: Case 30, only the Washington parent buying the child's plan gets Medicaid in 2026.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent_1: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_1: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      parent_2: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_2: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      parent_3: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_3: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+    tax_units:
+      buying: {members: [parent_1, child_1], slcsp: 8_000}
+      declining: {members: [parent_2, child_2], slcsp: 8_000, takes_up_unsubsidized_aca_marketplace: false}
+      comparison: {members: [parent_3, child_3], slcsp: 8_000}
+    households:
+      first: {members: [parent_1, child_1], state_code: WA}
+      second: {members: [parent_2, child_2], state_code: WA}
+      third: {members: [parent_3, child_3], state_code: PA}
+  output:
+    is_aca_ptc_immigration_status_eligible: [true, false, true, false, true, false]
+    medicaid: [9_994.18, 0, 0, 0, 0, 0]
+    aca_ptc: [0, 7_412, 7_412]
+
+# Under 42 CFR 435.119(c), the child's full-price plan satisfies the
+# parent's coverage condition. The waiver gives the child no federal credit.
+- name: Case 31, only the Washington parent buying the child's plan gets Medicaid in 2027.
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent_1: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_1: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      parent_2: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_2: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      parent_3: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_3: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+    tax_units:
+      buying: {members: [parent_1, child_1], slcsp: 8_000}
+      declining: {members: [parent_2, child_2], slcsp: 8_000, takes_up_unsubsidized_aca_marketplace: false}
+      comparison: {members: [parent_3, child_3], slcsp: 8_000}
+    households:
+      first: {members: [parent_1, child_1], state_code: WA}
+      second: {members: [parent_2, child_2], state_code: WA}
+      third: {members: [parent_3, child_3], state_code: PA}
+  output:
+    is_aca_ptc_immigration_status_eligible: [true, false, true, false, true, false]
+    medicaid: [10_489.23, 0, 0, 0, 0, 0]
+    aca_ptc: [0, 7_398, 7_398]
