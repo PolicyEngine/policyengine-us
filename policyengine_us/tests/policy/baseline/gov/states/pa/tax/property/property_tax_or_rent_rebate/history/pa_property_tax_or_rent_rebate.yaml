@@ -866,3 +866,33 @@
   output:
     pa_property_tax_or_rent_rebate_income: [16_000, 30_000, 18_000, 30_000]
     pa_property_tax_or_rent_rebate: [770, 0, 460, 0]
+
+- name: Case 27, a listed couple lives together unless marital_unit_lived_apart is true.
+  period: 2026
+  # Both couples are listed as marital units, and their returns enter false
+  # for cohabitating_spouses, which a listed couple's rebate doesn't read.
+  # Flag false: $30,000 + $25,000 = $55,000, above $50,080, so no rebate.
+  # Flag true: the claimant counts $30,000 alone, in the $20,031 to $50,080
+  # band: $380. "Spouse's income earned or received while not living with
+  # the applicant" stays out.
+  # https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/ptrr/documents/dfo-03.pdf#page=38
+  input:
+    people:
+      claimant: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 30_000, real_estate_taxes: 2_000}
+      spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 25_000}
+      apart_claimant: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 30_000, real_estate_taxes: 2_000}
+      apart_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 25_000}
+    tax_units:
+      a: {members: [claimant], filing_status: SEPARATE, cohabitating_spouses: false}
+      b: {members: [spouse], filing_status: SEPARATE, cohabitating_spouses: false}
+      c: {members: [apart_claimant], filing_status: SEPARATE, cohabitating_spouses: false}
+      d: {members: [apart_spouse], filing_status: SEPARATE, cohabitating_spouses: false}
+    marital_units:
+      couple: {members: [claimant, spouse], marital_unit_lived_apart: false}
+      apart_couple: {members: [apart_claimant, apart_spouse], marital_unit_lived_apart: true}
+    households:
+      home: {members: [claimant, spouse], state_code: PA}
+      apart_home: {members: [apart_claimant, apart_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [55_000, 55_000, 30_000, 25_000]
+    pa_property_tax_or_rent_rebate: [0, 0, 380, 0]
