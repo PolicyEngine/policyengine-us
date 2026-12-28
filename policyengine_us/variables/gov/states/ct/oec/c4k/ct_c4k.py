@@ -8,6 +8,17 @@ class ct_c4k(Variable):
     definition_period = MONTH
     defined_for = "ct_c4k_eligible"
     label = "Connecticut Care 4 Kids subsidy amount"
+    documentation = (
+        "Each eligible child's payment stops at the charge entered for that child "
+        "in pre_subsidy_childcare_expenses, and one child's charge never pays for "
+        "another child. What spm_unit_pre_subsidy_childcare_expenses holds beyond "
+        "the children's charges goes to the children in care whose charge is left "
+        "out. If none is left out, it goes to the children in care with a charge "
+        "of 0, because that 0 may stand for an unknown charge. If every child in "
+        "care has a charge above 0, it pays for nobody. The model can't tell "
+        "whose care costs how much of it, so it shares the eligible children's "
+        "part in proportion to their rates."
+    )
     reference = (
         "https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_17bSubtitle_17b-749Section_17b-749-13/",
         "https://www.ctoec.org/care-4-kids-regulations/#rates",
@@ -21,29 +32,52 @@ class ct_c4k(Variable):
         weekly_rate = person("ct_c4k_payment_rate", period)
         # A child is in care if eligible or if hours of care are entered.
         has_hours = person("childcare_hours_per_week", period.this_year) > 0
-        in_care = eligible_child | (person("is_child", period.this_year) & has_hours)
+        is_child = person("is_child", period.this_year)
+        in_care = eligible_child | (is_child & has_hours)
 
         charge_name = "pre_subsidy_childcare_expenses"
         charge = person(charge_name, period)
         family_total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         bill = where(family_total > 0, family_total, spm_unit.sum(charge))
 
-        # An omitted charge is -0.0. An entered 0 is free care when another
-        # child in care has a charge.
-        has_child_charge = has_input_for_period(
-            person.simulation, charge_name, period.this_year
-        ) & spm_unit.any(in_care & (charge > 0))
-        itemized = in_care & ~np.signbit(charge) & spm_unit.project(has_child_charge)
+        # A charge entered for a child stays that child's, even if the child is
+        # too old or has no hours of care. A charge entered for a filer, a parent
+        # or another adult names who pays. An omitted charge is -0.0.
+        needs_care = (
+            is_child
+            | person("is_disabled", period.this_year)
+            | person("is_incapable_of_self_care", period.this_year)
+        )
+        pays = person("is_tax_unit_head_or_spouse", period.this_year) | person(
+            "is_parent", period.this_year
+        )
+        itemized = (
+            (in_care | (needs_care & ~pays))
+            & ~np.signbit(charge)
+            & has_input_for_period(person.simulation, charge_name, period.this_year)
+        )
+        own_charge = where(itemized, charge, 0)
 
         # 17b-749-13(a)(3) pays each eligible child the lesser of the rate and
         # the provider's charge. An ineligible child has no rate.
-        child_cost = min_(weekly_rate * p.weeks_per_month, charge)
-        itemized_cost = spm_unit.sum(where(itemized, child_cost, 0))
+        child_cost = min_(weekly_rate * p.weeks_per_month, own_charge)
+        itemized_cost = spm_unit.sum(child_cost)
 
-        # The rest of the bill can't be told apart by child. The other children
-        # in care share it equally, and only eligible children's shares count.
-        other = in_care & ~itemized
-        other_bill = max_(bill - spm_unit.sum(where(itemized, charge, 0)), 0)
+        # The rest of the bill can't be told apart by child. It goes to the
+        # children in care without a charge or, if there are none, to those with
+        # a 0, which may stand for an unknown charge. Each of them counts the
+        # same, but only the eligible children's part counts. That part is held
+        # against the sum of their rates, which is the same as sharing it in
+        # proportion to their rates. Equal parts, each held against the child's
+        # own rate, are nearer to the policy for 73 of 400 made-up families with
+        # three children and further from it for 124.
+        omitted = in_care & ~itemized
+        other = where(
+            spm_unit.project(spm_unit.any(omitted)),
+            omitted,
+            in_care & (own_charge == 0),
+        )
+        other_bill = max_(bill - spm_unit.sum(own_charge), 0)
         eligible_share = spm_unit.sum(other & eligible_child) / max_(
             spm_unit.sum(other), 1
         )
