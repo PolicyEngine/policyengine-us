@@ -20,7 +20,7 @@ class md_tca(Variable):
         # it is deducted (COMAR 07.03.03.13 E(1)). Rounding to cents first
         # keeps float error from moving the income to the dollar below.
         countable_income = np.floor(
-            np.round(spm_unit("md_tca_countable_income", period), 2)
+            np.round(spm_unit("md_tca_payment_countable_income", period), 2)
         )
         benefit = max_(grant_standard - countable_income, 0)
         capped_benefit = min_(benefit, grant_standard)

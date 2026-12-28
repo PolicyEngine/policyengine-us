@@ -22,6 +22,31 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 MIN_YEARS_OLDER = 12
 
 
+def entered_for(person, name, year):
+    """Who has an entry of their own for a yearly variable.
+
+    An entry for one person fills in the rows of everybody else. The situation still
+    shows who has one. Data without such rows doesn't, so there an entry counts for
+    everybody.
+    """
+    sim = person.simulation
+    if not has_input_for_period(sim, name, year):
+        return person.filled_array(False)
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    if not people:
+        return person.filled_array(True)
+    entered = []
+    for row in people.values():
+        value = row.get(name)
+        if isinstance(value, dict):
+            value = value.get(str(year), value.get(year.start.year))
+        entered.append(value is not None)
+    return np.resize(entered, person.count)
+
+
 def yearly(amount, parts_of_a_cent=1):
     """Monthly amounts as 64-bit yearly amounts, rounded to the nearest cent.
 
