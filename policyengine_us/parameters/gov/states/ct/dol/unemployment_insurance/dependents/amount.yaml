@@ -1,0 +1,19 @@
+description: Connecticut provides this weekly dependency allowance for each qualifying dependent under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-234: "a dependency allowance of fifteen dollars". P.A. 99-154 raised
+  # the allowance from $10 to $15 for benefit years commencing on or after
+  # October 3, 1999 (June Sp. Sess. P.A. 99-1).
+  1999-10-03: 15
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Connecticut UI dependency allowance per dependent
+  reference:
+    - title: Conn. Gen. Stat. § 31-234
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
+    - title: CT DOL, A Guide to Collecting Benefits in Connecticut, Dependency Allowance
+      href: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+    - title: CT DOL, Employer's Guide to Unemployment Compensation (April 2026)
+      href: https://portal.ct.gov/dol/-/media/dol/2022-new-design-system/about/divisions/unemployment-insurance-tax/updated-employer-guide-april-23-2026.pdf#page=28

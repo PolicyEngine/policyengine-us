@@ -7,8 +7,8 @@ class cdcc_filing_status_eligible(Variable):
     label = "Filing status eligible for the Child/dependent care credit"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/21#e_2",
-        "https://www.law.cornell.edu/uscode/text/26/21#e_4",
+        "https://uscode.house.gov/us/usc/t26/s21/#e-2",
+        "https://uscode.house.gov/us/usc/t26/s21/#e-4",
     )
 
     def formula(tax_unit, period, parameters):

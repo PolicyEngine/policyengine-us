@@ -1,0 +1,49 @@
+# RSA 282-A:31 I(h)-(i): one unpaid waiting week without reducing the MBA.
+- name: Waiting week only
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    weeks_unemployed: 1
+  output:
+    # max(1 - 1, 0) * $110 = $0.
+    nh_ui: 0
+- name: No waiting week before 2010
+  period: 2009
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    weeks_unemployed: 3
+  output:
+    # RSA 282-A:31 I(h) starts the waiting week with benefit years from
+    # January 3, 2010, so 2009 has 0 waiting weeks: (3 - 0) * $110 = $330.
+    nh_ui: 330
+- name: MBA cap after waiting week
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    weeks_unemployed: 30
+  output:
+    # min((30 - 1) * $110, 26 * $110) = $2,860.
+    nh_ui: 2_860
+- name: Partial claimant can claim beyond 26 weeks
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 10_000
+    nh_ui_high_quarter_wages: 5_000
+    nh_ui_second_high_quarter_wages: 2_000
+    nh_ui_gross_weekly_earnings: 88
+    weeks_unemployed: 30
+  output:
+    # Disregard $33; weekly payable $110 - ($88 - $33) = $55.
+    # (30 - 1) * $55 = $1,595, below the $2,860 dollar MBA in RSA 282-A:25 I,
+    # which sets no cap on weeks.
+    nh_ui: 1_595

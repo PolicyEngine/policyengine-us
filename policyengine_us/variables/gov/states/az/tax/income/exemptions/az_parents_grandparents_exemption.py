@@ -19,12 +19,10 @@ class az_parents_grandparents_exemption(Variable):
         age = person("age", period)
         age_eligible = age >= p.min_age
 
-        ratio = person("share_of_care_and_support_costs_paid_by_tax_filer", period)
-        support_costs = person("care_and_support_costs", period)
-        support_paid = person("care_and_support_payments_from_tax_filer", period)
-        support_eligible = (
-            (ratio > p.cost_rate) & (support_costs >= 0) & (support_paid >= 0)
+        ratio = person(
+            "effective_share_of_care_and_support_costs_paid_by_tax_filer", period
         )
+        support_eligible = ratio > p.cost_rate
 
         requires_assistance = person("az_requires_daily_living_assistance", period)
         lived_with_filer = person("az_lived_with_filer_all_year", period)

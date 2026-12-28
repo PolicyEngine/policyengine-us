@@ -5,8 +5,8 @@ description: New Hampshire provides this share of the scheduled benefit to house
 # (item 2.6), which equals the schedule's lowest cell, utility heat in the
 # lowest cost tier and band F, times 0.625: $160 gives the FY2026 minimum of
 # $100, and $300 gives $187.50, the FY2027 minimum of $188 after rounding.
-# No plan names the minimum as a heat-in-rent award. The PY2025 manual
-# printed heat-in-rent tables equal to 0.625 of its ordinary tables.
+# No plan names the minimum as a heat-in-rent award. The PY25 matrix
+# gives 0.625 of the scheduled whole-dollar award, rounded half up.
 values:
   2025-10-01: 0.625
 
@@ -23,5 +23,5 @@ metadata:
       href: https://liheapch.acf.gov/docs/2027/state-plans/NH_Plan_2027.pdf#page=8
     - title: PY2027 New Hampshire Fuel Assistance Program Procedures Manual, Fuel Assistance Program Benefits
       href: https://www.energy.nh.gov/sites/g/files/ehbemt551/files/inline-documents/sonh/fuel-assistance-program-procedures-manual.pdf#page=78
-    - title: PY2025 New Hampshire Fuel Assistance Program Procedures Manual, Attachment B, Heat Included in Rent benefits (Wayback Machine capture, May 23, 2025)
-      href: https://web.archive.org/web/20250523173906/https://www.energy.nh.gov/sites/g/files/ehbemt551/files/inline-documents/sonh/fuel-assistance-program-procedures-manual.pdf#page=74
+    - title: 24-25 New Hampshire Fuel Assistance Program income guidelines and benefits, Heat Included in Rent
+      href: https://liheapch.acf.gov/docs/2025/benefits-matricies/NH_BenefitMatrix_2025.pdf#page=1

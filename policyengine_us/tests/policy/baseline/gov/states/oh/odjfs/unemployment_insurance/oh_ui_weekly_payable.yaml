@@ -1,0 +1,81 @@
+# Ohio Revised Code 4141.01(N), 4141.30(C).
+# $16,000 / 20 * 0.5 = $400 WBA; disregard = $80.
+
+# Earnings $79 < $80 disregard; full $400 payable.
+- name: Below disregard
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 16_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_gross_weekly_earnings: 79
+  output:
+    oh_ui_weekly_payable: 400
+
+# Earnings $80 = $80 disregard; full $400 payable.
+- name: At disregard
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 16_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_gross_weekly_earnings: 80
+  output:
+    oh_ui_weekly_payable: 400
+
+# Earnings $80.01 -> floor(400 - 0.01) = $399.
+- name: Above disregard with dollar rounding
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 16_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_gross_weekly_earnings: 80.01
+  output:
+    oh_ui_weekly_payable: 399
+
+# ODJFS How Ohio UC Benefits Are Calculated, file page 3:
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/unemployment/PDF/HowOhioUCBenefitsAreCalculated.pdf#page=3
+# $400 - ($200 - $80) = $280. Formula unchanged in 2026.
+- name: ODJFS partial benefit worked example
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 16_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_gross_weekly_earnings: 200
+  output:
+    oh_ui_weekly_payable: 280
+
+# $399 < $400 WBA; $400 - ($399 - $80) = $81.
+- name: Partial unemployment just below earnings cutoff
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 16_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_gross_weekly_earnings: 399
+  output:
+    oh_ui_weekly_payable: 81
+
+# Earnings $400 = WBA, so not partially unemployed under 4141.01(N).
+- name: At partial unemployment cutoff
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 16_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_gross_weekly_earnings: 400
+  output:
+    oh_ui_weekly_payable: 0
+
+# Earnings $401 > WBA -> no benefit.
+- name: Above partial unemployment cutoff
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 16_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_gross_weekly_earnings: 401
+  output:
+    oh_ui_weekly_payable: 0
