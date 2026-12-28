@@ -44,7 +44,14 @@ class dc_ccsp_income_test_waived(Variable):
             child = where(person.spm_unit.any(attending), attending, eligible_child)
             first, second = co_resident_parent_indices(person, period)
             open_child = child & ((first < 0) | (second < 0))
-            years = person("age", period.this_year)
+            # Two IDs name both parents, also a parent who lives elsewhere. If
+            # somebody at home has no person_id, an ID may name that person.
+            year = period.this_year
+            ids = person("parent_1_id", year), person("parent_2_id", year)
+            both_named = (ids[0] != 0) & (ids[1] != 0) & (ids[0] != ids[1])
+            all_have_ids = ~person.household.any(person("person_id", year) == 0)
+            open_child &= ~(both_named & all_have_ids)
+            years = person("age", year)
             youngest = person.spm_unit.min(where(open_child, years, np.inf))
             teen_parent |= uncertain & (years - youngest >= PARENT_AGE_GAP)
         has_teen_parent = spm_unit.any(teen_parent)
