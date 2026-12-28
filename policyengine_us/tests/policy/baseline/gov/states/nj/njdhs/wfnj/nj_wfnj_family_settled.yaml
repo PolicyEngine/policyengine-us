@@ -446,3 +446,46 @@
     # Two children exempt 200 of support, leaving 12 x (559 - 315).
     # With a 90 pension, 12 x (425 - 90) or 12 x (559 - 90).
     nj_wfnj: [2_928, 4_020, 5_628]
+
+- name: Part-time pupils of 16 need hours and only their pay counts beside full-time pupils
+  period: 2026
+  input:
+    people:
+      a: {age: 42, pension_income: 1200, receives_ssi: true, own_children_in_household: 2, is_in_k12_school: false}
+      a1: {age: 16, employment_income_before_lsr: 3600, weekly_hours_worked_before_lsr: 10, is_in_secondary_school: true, is_full_time_student: false}
+      a2: {age: 8}
+      b: {age: 42, pension_income: 1200, receives_ssi: true, own_children_in_household: 2, is_in_k12_school: false}
+      b1: {age: 16, employment_income_before_lsr: 3600, is_in_secondary_school: true, is_full_time_student: false}
+      b2: {age: 8}
+      c: {age: 42, pension_income: 1800, receives_ssi: true, own_children_in_household: 3, is_in_k12_school: false}
+      c1: {age: 16, employment_income_before_lsr: 9120, weekly_hours_worked_before_lsr: 10, is_in_secondary_school: true, is_full_time_student: true}
+      c2: {age: 16, is_in_secondary_school: true, is_full_time_student: true}
+      c3: {age: 16, employment_income_before_lsr: 5760, weekly_hours_worked_before_lsr: 10, is_in_secondary_school: true, is_full_time_student: false}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      c3: {members: [c3]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2, c3]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2, c3]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2, c3], state_code: NJ}
+  output:
+    # 325 + 11 x (325 - 150). Without hours, 425 + 6 x 350 + 5 x 275.
+    # Three children get 409 + 11 x (409 - 240).
+    nj_wfnj: [2_250, 3_900, 2_268]
+    nj_wfnj_family_settled: {2026-07: [true, false, true]}

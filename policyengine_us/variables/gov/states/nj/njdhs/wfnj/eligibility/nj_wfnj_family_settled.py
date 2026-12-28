@@ -69,7 +69,8 @@ class nj_wfnj_family_settled(Variable):
       open, and so does self-employment that isn't enough to show them.
     - School for earners of 10 or older. At 16 or 17 a dependent who isn't a
       parent is presumed full-time unless their own is_in_k12_school or
-      is_full_time_student is false.
+      is_full_time_student is false. A false on full-time school settles
+      the earnings rule even when another child could have left school.
       A K-12 false alone shows a school leaver only if nobody else in the
       unit is in K-12 by that entry, under 6, or 16 or 17.
     - A part-time student of 18 identified by nj_wfnj_part_time_student
@@ -234,13 +235,24 @@ class nj_wfnj_family_settled(Variable):
             & ~others_may_be_out
             & ~person.spm_unit.any(person("is_in_k12_school", year))
         )
+        # A part-time pupil and a school leaver both have countable pay.
+        part_time_teen = (
+            old_enough_to_leave
+            & (age < ADULT_AGE)
+            & ~person("is_parent", year)
+            & entered_for(person, "is_full_time_student", year)
+            & ~person("is_full_time_student", year)
+        )
         school_unknown = (
             child
             & earns
             & ~exempt
             & ~left_school
+            & ~part_time_teen
             & (person("age_in_month", period) >= MIDDLE_SCHOOL_AGE)
         )
+        # Keep the family open all year if the newly countable pay lacks hours.
+        hours_unknown = hours_unknown | (part_time_teen & earns & ~left_school & ~known)
         part_time_student = person("nj_wfnj_part_time_student", period)
         # A stepparent can be the only adult named by the child.
         lone_stepparent = spm_unit.any(child & adult_named) & ~spm_unit.any(
