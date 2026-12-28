@@ -1210,7 +1210,9 @@ def copy_parameter_nodes(node, parent=None):
     copied.__dict__.update(node.__dict__)
     copied.metadata = copy_metadata(node.metadata)
     if isinstance(node, Parameter):
-        copied.values_list = list(node.values_list)
+        # Not through the property: core can give a tree its own copy of each
+        # dated value when it is read there.
+        vars(copied)["values_list"] = list(vars(node)["values_list"])
     elif isinstance(node, ParameterScale):
         copied.brackets = [
             copy_parameter_nodes(bracket, copied) for bracket in node.brackets
