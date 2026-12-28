@@ -374,6 +374,10 @@
         parent_1_id: {2026: 2}
     families:
       home: {members: [mother, father, child]}
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      child: {members: [child]}
     spm_units:
       home: {members: [mother, father, child]}
     households:
@@ -399,6 +403,10 @@
         parent_1_id: {2026: 2}
     families:
       home: {members: [mother, companion, child]}
+    marital_units:
+      mother: {members: [mother]}
+      companion: {members: [companion]}
+      child: {members: [child]}
     spm_units:
       home: {members: [mother, companion, child]}
     households:
@@ -424,6 +432,10 @@
         parent_1_id: {2026: 2}
     families:
       home: {members: [mother, grandmother, child]}
+    marital_units:
+      mother: {members: [mother]}
+      grandmother: {members: [grandmother]}
+      child: {members: [child]}
     spm_units:
       home: {members: [mother, grandmother, child]}
     households:
@@ -451,6 +463,10 @@
         parent_2_id: {2026: 3}
     families:
       home: {members: [mother, father, child]}
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      child: {members: [child]}
     spm_units:
       home: {members: [mother, father, child]}
     households:
