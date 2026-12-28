@@ -312,8 +312,8 @@
   input:
     people: {p1: {}, p2: {}}
     spm_units:
-      two: {members: [p1], ne_adc_eligible: true, spm_unit_size: 2}
-      four: {members: [p2], ne_adc_eligible: true, spm_unit_size: 4}
+      two: {members: [p1], ne_adc_eligible: true, ne_adc_unit_size: 2}
+      four: {members: [p2], ne_adc_eligible: true, ne_adc_unit_size: 4}
     households:
       two: {members: [p1], state_code: NE}
       four: {members: [p2], state_code: NE}
@@ -337,6 +337,12 @@
       c4: {age: 4}
       p5: {age: 30, employment_income_before_lsr: 12290.40, social_security: 4498.81}
       c5: {age: 4}
+    tax_units:
+      below: {members: [p1, c1]}
+      at: {members: [p2, c2]}
+      above: {members: [p3, c3]}
+      next_dollar: {members: [p4, c4]}
+      fraction_below: {members: [p5, c5]}
     spm_units:
       below: {members: [p1, c1], is_tanf_enrolled: true}
       at: {members: [p2, c2], is_tanf_enrolled: true}
