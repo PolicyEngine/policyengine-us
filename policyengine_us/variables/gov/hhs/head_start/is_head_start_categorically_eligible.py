@@ -6,7 +6,7 @@ from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_unit_
 # Public assistance that makes a family categorically eligible for Head
 # Start: benefit amounts, and reported receipt for families the model gives
 # no benefit. head_start_qualifying_months reads the same lists.
-HEAD_START_ASSISTANCE_AMOUNTS = ("tanf", "ssi", "snap")
+HEAD_START_ASSISTANCE_AMOUNTS = ("tanf", "ssi", "snap", "ne_adc_has_unissued_grant")
 HEAD_START_REPORTED_ASSISTANCE = ("receives_tanf", "receives_ssi", "receives_snap")
 
 

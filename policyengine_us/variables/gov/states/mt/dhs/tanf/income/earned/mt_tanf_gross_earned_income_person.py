@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
+    attends_school,
+    outside_case,
+)
 
 
 class mt_tanf_gross_earned_income_person(Variable):
@@ -16,7 +20,10 @@ class mt_tanf_gross_earned_income_person(Variable):
 
     def formula(person, period, parameters):
         sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
-        return add(person, period, sources.earned)
+        # The filing unit's income counts, not that of an adult outside it.
+        earned = add(person, period, sources.earned)
+        outside, _ = outside_case(person, period, parameters)
+        return where(outside, 0, earned)
 
     # Model coverage starts in calendar 2023, the year of the TANF 502-1
     # manual used here. The manual does not establish the adoption date.
@@ -24,14 +31,4 @@ class mt_tanf_gross_earned_income_person(Variable):
         earnings = mt_tanf_gross_earned_income_person.formula(
             person, period, parameters
         )
-        child = person("mt_tanf_eligible_child", period)
-        attendance = person("mt_tanf_school_attendance", period)
-        status = attendance.possible_values
-        # TANF 502-1 requires elementary or high school attendance. Equivalent
-        # training alone can qualify a child for the unit but not this exclusion.
-        attending = where(
-            attendance == status.USE_ANNUAL,
-            person("is_in_k12_school", period.this_year),
-            attendance != status.NONE,
-        )
-        return where(child & attending, 0, earnings)
+        return where(attends_school(person, period), 0, earnings)

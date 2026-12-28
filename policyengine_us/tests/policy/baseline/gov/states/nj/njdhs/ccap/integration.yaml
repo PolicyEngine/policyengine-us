@@ -46,7 +46,7 @@
     nj_ccap_eligible: true
 
     # === Copay ===
-    # FPL ratio = 31_000 / 21_640 = 1.433 -> 101-200% FPL tier
+    # FPL ratio = 31_000 / 21_150 (2025) = 1.466 -> 101-200% FPL tier
     # 1 child FT -> 2% of annual income
     # annual copay = 31_000 * 0.02 = 620
     # monthly copay = 620 / 12 = 51.67
@@ -113,7 +113,7 @@
     nj_ccap_eligible: true
 
     # === Copay ===
-    # FPL ratio = 20_000 / 27_320 = 0.732 -> at or below 100% FPL -> waived
+    # FPL ratio = 20_000 / 26_650 (2025) = 0.750 -> at or below 100% FPL -> waived
     nj_ccap_copay: 0
 
     # === Provider rates ===
@@ -178,7 +178,7 @@
     nj_ccap_eligible: true
 
     # === Copay ===
-    # FPL ratio = 70_000 / 27_320 = 2.562 (above 200% -> higher tier)
+    # FPL ratio = 70_000 / 26_650 (2025) = 2.627 (above 200% -> higher tier)
     # 1 child FT at 201%+ FPL: 3% (CC-236 06/24 reinstatement rate)
     # Monthly copay = 70_000 * 0.03 / 12 = 175
     nj_ccap_copay: 175
@@ -243,11 +243,11 @@
     nj_ccap_eligible: false
 
     # === Copay ===
-    # FPL ratio = 66_000 / 33_000 = 2.0 -> at 200% exactly
-    # Threshold for higher tier is 2.0001, so 2.0 < 2.0001 -> 101-200% tier
-    # 2 children both FT -> first child FT 2% + second child FT 1% = 3% (CC-236 06/24)
-    # copay = 66_000 * 0.03 / 12 = 165
-    nj_ccap_copay: 165
+    # January uses the 2025 schedule (DFDI 25-02-04, p. 2).
+    # FPL ratio = 66_000 / 32_150 = 2.053 -> 201%+ tier
+    # 2 children both FT -> first child FT 3% + second child FT 2% = 5% (CC-236 06/24)
+    # copay = 66_000 * 0.05 / 12 = 275
+    nj_ccap_copay: 275
 
     # === Provider rates ===
     # Person1 (age 35 = 420 mo >= 60) -> SCHOOL_AGE; Person2 (age 32 = 384 mo >= 60) -> SCHOOL_AGE
@@ -305,7 +305,7 @@
     nj_ccap_eligible: true
 
     # === Copay ===
-    # FPL ratio = 79_200 / 27_320 = 2.899 (above 200% -> higher tier)
+    # FPL ratio = 79_200 / 26_650 (2025) = 2.972 (above 200% -> higher tier)
     # 1 child FT at 201%+ FPL: 3% (CC-236 06/24 reinstatement rate)
     # Monthly copay = 79_200 * 0.03 / 12 = 198
     nj_ccap_copay: 198
@@ -365,7 +365,7 @@
     nj_ccap_eligible: true
 
     # === Copay ===
-    # FPL ratio = 62_836 / 27_320 = 2.300 -> 201%+ tier
+    # FPL ratio = 62_836 / 26_650 (2025) = 2.358 -> 201%+ tier
     # 1 child FT -> 3% (CC-236 06/24 reinstatement rate)
     # monthly copay = 62_836 * 0.03 / 12 = 157.09
     nj_ccap_copay: 157.09

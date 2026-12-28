@@ -19,6 +19,8 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
         "https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html",  # 89 Ill. Adm. Code 112.251
         "https://www.dhs.state.il.us/page.aspx?item=12673",
         "https://www.dhs.state.il.us/page.aspx?item=24040",
+        "https://www.dhs.state.il.us/page.aspx?item=177396",  # MR 26.25
+        "https://www.dhs.state.il.us/page.aspx?item=138862",  # WAG 25-03-02 (3)
     )
     defined_for = StateCode.IL
 

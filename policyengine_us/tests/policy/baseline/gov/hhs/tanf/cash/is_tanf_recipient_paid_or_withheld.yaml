@@ -32,9 +32,11 @@
       other_family: {<<: *family, members: [other, sibling]}
   output:
     # $930 - floor(($2,459 or $2,460 - $600) / 2) = $1 or $0.
-    tanf: [0, 0]
+    # From October 2026 (ACL 26-66) the first family gets $947 - $929 = $18.
+    # $18 x 3 = $54.
+    tanf: [54, 0]
     is_tanf_recipient_paid_or_withheld: [true, false]
-    meets_school_meal_categorical_eligibility: [false, false]
+    meets_school_meal_categorical_eligibility: [true, false]
     meets_snap_categorical_eligibility: {2026-01: [true, false]}
     people:
       child: &qualifies
@@ -68,7 +70,10 @@
 # MPP 44-315.34, .5, .8. Subtract $600 and halve monthly wages.
 # At $2,441.99 / $2,442 / $2,442.01 count $920 / $921 / $921.
 # At $2,459.99 / $2,460 / $2,460.01 count $929 / $930 / $930.
-# Subtract from $930. Only $10 is paid ($10 x 12 = $120).
+# Subtract from $930, and from $947 from October 2026 (ACL 26-66).
+# A grant of $10 or more is paid.
+# $920 leaves $10 x 9 + $27 x 3 = $171. $921 leaves $9, and $26 x 3 = $78.
+# $929 leaves $1, and $18 x 3 = $54.
 - name: California annual wages of $29,303.88
   period: 2026
   input: &ca
@@ -77,7 +82,7 @@
     people:
       parent: {<<: *parent, employment_income: 29_303.88}
       child: *child
-  output: {<<: *withheld, tanf: 120}
+  output: {<<: *withheld, tanf: 171}
 
 - name: California annual wages of $29,304
   period: 2026
@@ -86,7 +91,7 @@
     people:
       parent: {<<: *parent, employment_income: 29_304}
       child: *child
-  output: *withheld
+  output: {<<: *withheld, tanf: 78}
 
 - name: California annual wages of $29,304.12
   period: 2026
@@ -95,7 +100,7 @@
     people:
       parent: {<<: *parent, employment_income: 29_304.12}
       child: *child
-  output: *withheld
+  output: {<<: *withheld, tanf: 78}
 
 - name: California annual wages of $29,519.88
   period: 2026
@@ -104,7 +109,7 @@
     people:
       parent: {<<: *parent, employment_income: 29_519.88}
       child: *child
-  output: *withheld
+  output: {<<: *withheld, tanf: 54}
 
 - name: California annual wages of $29,520.12
   period: 2026

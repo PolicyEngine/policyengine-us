@@ -45,8 +45,9 @@
     ca_tanf_applicant_financial_test: true
     ca_tanf_financial_eligible: true
     # Income rounds down to a whole dollar a month (MPP 44-315.34): 387.5 -> 387
-    # Benefit: (704 - 387) * 12 = 3804, all citizens so proration = 1.0
-    ca_tanf: 3_804
+    # The MAP is $714 from October 2016 (CDSS form TEMP 2250 of July 2016), all
+    # citizens so proration = 1.0. (704 - 387) * 9 + (714 - 387) * 3 = 3834
+    ca_tanf: 3_834
 
 - name: Case 2, 2020 R1 non-exempt enrolled family of 3 with $18k earned income.
   period: 2020
@@ -333,8 +334,9 @@
     # Pregnancy special need: $100/mo -> 1200/yr
     ca_tanf_pregnancy_special_need: 1_200
     ca_tanf_countable_income_recipient: 0
-    # Benefit: max(8784 + 1200 - 0, 0) = 9984
-    ca_tanf: 9_984
+    # The MAP is $734 from October 2024 (ACL 24-55).
+    # Benefit: 732 * 9 + 734 * 3 + 1200 = 9990
+    ca_tanf: 9_990
 
 - name: Case 9, 2024 R1 non-exempt enrolled pregnant parent with one child and $12k earned income.
   period: 2024
@@ -372,8 +374,9 @@
     ca_tanf_maximum_payment: 11_124
     # Pregnancy special need: $100/mo -> 1200/yr
     ca_tanf_pregnancy_special_need: 1_200
-    # Benefit: max(11124 + 1200 - 2400, 0) = 9924
-    ca_tanf: 9_924
+    # The MAP is $930 from October 2024 (ACL 24-55).
+    # Benefit: 927 * 9 + 930 * 3 + 1200 - 2400 = 9933
+    ca_tanf: 9_933
 
 - name: Case 10, 2022 R1 non-exempt enrolled pregnant person only with no income.
   period: 2022
@@ -401,8 +404,9 @@
     ca_tanf_maximum_payment: 6_948
     # Pregnancy special need: 4 x $47 (Jan-Apr) + 8 x $100 (May-Dec) = 988
     ca_tanf_pregnancy_special_need: 988
-    # Benefit: max(6948 + 988 - 0, 0) = 7936
-    ca_tanf: 7_936
+    # The MAP is $707 from October 2022 (ACL 22-60).
+    # Benefit: 579 * 9 + 707 * 3 + 988 = 8320
+    ca_tanf: 8_320
 
 - name: Case 11, 2024 R1 non-exempt enrolled mixed-status unit with a pregnant citizen mother gets the full pregnancy special need.
   period: 2024
@@ -437,10 +441,12 @@
     ca_tanf_maximum_payment: 14_052
     # Only the pregnant mother is pregnant: $100/mo -> 1200/yr
     ca_tanf_pregnancy_special_need: 1_200
-    # 2 of 3 AU members immigration-eligible: prorated MAP = 14052 * 2/3 = 9368.
+    # The MAP is $1,175 from October 2024 (ACL 24-55).
+    # 2 of 3 AU members immigration-eligible: prorated MAP =
+    # (1171 * 9 + 1175 * 3) * 2/3 = 14064 * 2/3 = 9376.
     # The special need is added without proration (MPP 44-315.37):
-    # 9368 + 1200 - 0 = 10568 (prorating it too would give 10168).
-    ca_tanf: 10_568
+    # 9376 + 1200 - 0 = 10576 (prorating it too would give 10176).
+    ca_tanf: 10_576
 
 - name: Case 12, 2024 R1 enrolled pregnant SSI recipient with one child gets no pregnancy special need.
   period: 2024
@@ -475,7 +481,8 @@
     ca_tanf_pregnancy_special_need: 0
     # MAP: R1 exempt size 1 = $807/mo (Oct 2023) -> 9684/yr
     ca_tanf_maximum_payment: 9_684
-    ca_tanf: 9_684
+    # The MAP is $809 from October 2024 (ACL 24-55). 807 * 9 + 809 * 3 = 9690
+    ca_tanf: 9_690
 
 - name: Case 13, 2024 R1 non-exempt enrolled pregnant person with income between the MAP and the MAP plus the special need.
   period: 2024
@@ -509,8 +516,9 @@
     # Enrolled test against MAP plus special need: 9360 < 8784 + 1200 = 9984
     ca_tanf_recipient_financial_test: true
     ca_tanf_eligible: true
-    # Benefit: 8784 + 1200 - 9360 = 624 ($52/mo)
-    ca_tanf: 624
+    # Benefit: 732 + 100 - 780 = $52/mo. The MAP is $734 from October 2024
+    # (ACL 24-55), which leaves $54/mo. 52 * 9 + 54 * 3 = 630
+    ca_tanf: 630
 
 - name: Case 14, 2024 R1 non-exempt applicant pregnant person with the same income is tested against the MAP alone.
   period: 2024

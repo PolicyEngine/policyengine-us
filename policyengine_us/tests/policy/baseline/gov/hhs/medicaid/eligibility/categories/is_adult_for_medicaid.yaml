@@ -356,3 +356,96 @@
     # inside the limit. The 18-year-old is under the adult age range.
     medicaid_income_level: [1.4325, 1.4325]
     is_adult_for_medicaid: [false, false]
+
+# Ohio rounds the monthly standard and the 5% disregard up separately. Its
+# September 2026 help sheet gives two people $2,399 (133%) + $91 = $2,490.
+# https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
+# The other sizes apply the same two round-ups to the 2026 guideline. One round-up
+# of 138% would end $1 a month lower at sizes 2, 4, 5, 7, 8, 9 and 11.
+#
+# 133% standard + 5% disregard, by household size:
+# 1: $1,769 + $67, 2: $2,399 + $91, 3: $3,028 + $114, 4: $3,658 + $138,
+# 5: $4,288 + $162, 6: $4,917 + $185, 7: $5,547 + $209, 8: $6,176 + $233,
+# 9: $6,806 + $256, 10: $7,435 + $280, 11: $8,065 + $304, 12: $8,694 + $327.
+- name: Ohio adult qualifies up to the separately rounded 133% limit at household sizes 1 to 12
+  period: 2026
+  input:
+    people:
+      size_1_at_limit: {age: 35, medicaid_household_size: 1, medicaid_household_income: 22_032}
+      size_1_above_limit: {age: 35, medicaid_household_size: 1, medicaid_household_income: 22_044}
+      size_2_at_limit: {age: 35, medicaid_household_size: 2, medicaid_household_income: 29_880}
+      size_2_above_limit: {age: 35, medicaid_household_size: 2, medicaid_household_income: 29_892}
+      size_3_at_limit: {age: 35, medicaid_household_size: 3, medicaid_household_income: 37_704}
+      size_3_above_limit: {age: 35, medicaid_household_size: 3, medicaid_household_income: 37_716}
+      size_4_at_limit: {age: 35, medicaid_household_size: 4, medicaid_household_income: 45_552}
+      size_4_above_limit: {age: 35, medicaid_household_size: 4, medicaid_household_income: 45_564}
+      size_5_at_limit: {age: 35, medicaid_household_size: 5, medicaid_household_income: 53_400}
+      size_5_above_limit: {age: 35, medicaid_household_size: 5, medicaid_household_income: 53_412}
+      size_6_at_limit: {age: 35, medicaid_household_size: 6, medicaid_household_income: 61_224}
+      size_6_above_limit: {age: 35, medicaid_household_size: 6, medicaid_household_income: 61_236}
+      size_7_at_limit: {age: 35, medicaid_household_size: 7, medicaid_household_income: 69_072}
+      size_7_above_limit: {age: 35, medicaid_household_size: 7, medicaid_household_income: 69_084}
+      size_8_at_limit: {age: 35, medicaid_household_size: 8, medicaid_household_income: 76_908}
+      size_8_above_limit: {age: 35, medicaid_household_size: 8, medicaid_household_income: 76_920}
+      size_9_at_limit: {age: 35, medicaid_household_size: 9, medicaid_household_income: 84_744}
+      size_9_above_limit: {age: 35, medicaid_household_size: 9, medicaid_household_income: 84_756}
+      size_10_at_limit: {age: 35, medicaid_household_size: 10, medicaid_household_income: 92_580}
+      size_10_above_limit: {age: 35, medicaid_household_size: 10, medicaid_household_income: 92_592}
+      size_11_at_limit: {age: 35, medicaid_household_size: 11, medicaid_household_income: 100_428}
+      size_11_above_limit: {age: 35, medicaid_household_size: 11, medicaid_household_income: 100_440}
+      size_12_at_limit: {age: 35, medicaid_household_size: 12, medicaid_household_income: 108_252}
+      size_12_above_limit: {age: 35, medicaid_household_size: 12, medicaid_household_income: 108_264}
+    households:
+      household:
+        members:
+          - size_1_at_limit
+          - size_1_above_limit
+          - size_2_at_limit
+          - size_2_above_limit
+          - size_3_at_limit
+          - size_3_above_limit
+          - size_4_at_limit
+          - size_4_above_limit
+          - size_5_at_limit
+          - size_5_above_limit
+          - size_6_at_limit
+          - size_6_above_limit
+          - size_7_at_limit
+          - size_7_above_limit
+          - size_8_at_limit
+          - size_8_above_limit
+          - size_9_at_limit
+          - size_9_above_limit
+          - size_10_at_limit
+          - size_10_above_limit
+          - size_11_at_limit
+          - size_11_above_limit
+          - size_12_at_limit
+          - size_12_above_limit
+        state_code: OH
+  output:
+    is_adult_for_medicaid_fc:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false

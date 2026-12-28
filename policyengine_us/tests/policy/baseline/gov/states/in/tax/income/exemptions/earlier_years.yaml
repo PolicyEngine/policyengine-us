@@ -1,0 +1,28 @@
+# Finding a stepparent needs values that start in 2015 in the model.
+- name: IN, 2010, a child who names the filer, and one who names somebody else
+  period: 2010
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+      niece:
+        person_id: 3
+        parent_1_id: 9
+        age: 10
+    tax_units:
+      tax_unit1:
+        members: [parent, child, niece]
+    spm_units:
+      spm_unit:
+        members: [parent, child, niece]
+    households:
+      household:
+        members: [parent, child, niece]
+        state_code: IN
+  output:
+    in_is_child_or_ward_of_filer: [true, true, false]

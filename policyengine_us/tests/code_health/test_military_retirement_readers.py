@@ -19,8 +19,8 @@ Checked outside the tax side:
   entries and comments that name the input do not count.
 - Each dated parameter list that counts pension_income or taxable_pension_income
   must include the military total or both components in that same list, unless
-  PENSION_EXCEPTIONS documents that path and date. New gaps and stale dates
-  (now covered or removed) both fail the check.
+  a program-specific source applies or PENSION_EXCEPTIONS documents the gap.
+  New gaps and stale dates (now covered or removed) both fail the check.
 - For SPLIT_YAML_FILES, check both lists whenever either changes. The retiree's
   pay alone suffices while the partner lists survivor annuities. At least one
   interval must still rely on that partner, even if later lists combine the
@@ -51,6 +51,9 @@ RAW = "military_retirement_pay"
 SURVIVORS = "military_retirement_pay_survivors"
 
 ALLOWED_PYTHON_FILES = {
+    "variables/gov/states/il/dhs/ccap/il_ccap_countable_military_retirement_pay.py": (
+        "Illinois CCAP counts retired pay but exempts federal survivor benefits under 01.02.03(27)"
+    ),
     # The total that benefit programs read.
     "variables/household/income/person/retirement/military_retirement_income.py": (
         "military_retirement_income adds the retiree pay and survivor annuities"
@@ -58,6 +61,20 @@ ALLOWED_PYTHON_FILES = {
     # The armed forces part, which state tax rules read.
     "variables/household/income/person/retirement/armed_forces_retirement_pay.py": (
         "armed_forces_retirement_pay keeps the retiree's own armed forces pay"
+    ),
+    # Wyoming LIEAP adds both parts of the total, each rounded to the cent.
+    "variables/gov/states/wy/dfs/lieap/wy_lieap_countable_income.py": (
+        "wy_lieap_countable_income adds the retiree pay and survivor annuities"
+    ),
+}
+
+# Illinois CCAP 01.02.03 item 27 exempts federal survivor benefits, so
+# 01.02.02 item 5 counts military_retirement_pay alone.
+IL_CCAP = "gov/states/il/dhs/ccap/income/countable_income/sources.yaml"
+PROGRAM_PENSION_SOURCES = {
+    IL_CCAP: "il_ccap_countable_military_retirement_pay",
+    "gov/states/ms/dhs/ccpp/income/countable_income/unearned_sources.yaml": (
+        "ms_ccpp_countable_military_retirement_income"
     ),
 }
 
@@ -96,16 +113,6 @@ PENSION_EXCEPTIONS = {
     ),
     # These programs count military retired pay, but their formulas sum the
     # whole SPM unit, so the total would also count income the rule excludes.
-    "gov/states/il/dhs/ccap/income/countable_income/sources.yaml": PensionException(
-        {"2020-01-01"},
-        "Illinois CCAP 01.02.03 item 27 exempts federal survivor benefits, which "
-        "military_retirement_income includes",
-    ),
-    "gov/states/ms/dhs/ccpp/income/countable_income/unearned_sources.yaml": PensionException(
-        {"2021-11-01", "2025-12-01"},
-        "Mississippi CCPP Rule 5.4 counts parents' and responsible adults' receipts, "
-        "and the formula would count a child's own Survivor Benefit Plan annuity",
-    ),
     "gov/states/nh/dhhs/ccap/income/countable_income/sources.yaml": PensionException(
         {"2024-01-01"},
         "New Hampshire He-C 6910.06(c)(1) excludes grandparents' income in "
@@ -643,9 +650,12 @@ def pension_list_violations(
         partner_text = (
             (parameters / partner).read_text(encoding="utf-8") if partner else ""
         )
-        for date in missing_military_retirement_dates(
-            path.read_text(encoding="utf-8"), partner_text
-        ):
+        text = path.read_text(encoding="utf-8")
+        required = PROGRAM_PENSION_SOURCES.get(relative.as_posix())
+        lists = dated_lists(text) if required else {}
+        for date in missing_military_retirement_dates(text, partner_text):
+            if required and required in lists.get(date, []):
+                continue
             missing.add((relative.as_posix(), date))
 
     documented = {

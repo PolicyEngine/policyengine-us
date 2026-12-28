@@ -823,6 +823,338 @@
     de_tanf_net_income: [1_910, 1_910, 1_910]
     de_tanf: [0, 0, 0]
 
+- name: Dependent child's wages are excluded from TANF income
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 6_000
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: DE
+  output:
+    # The child's $6,000 / 12 = $500 does not count in any income test.
+    # With $0 countable income the grant reaches the $270 payment standard.
+    de_tanf_gross_income: 0
+    de_tanf_earned_income_deduction: 0
+    de_tanf_net_income: 0
+    de_tanf_countable_income: 0
+    de_tanf_eligible: true
+    de_tanf: 270
+
+- name: Applicant work deduction only offsets the same earner's wages
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 5_400
+      second_parent:
+        age: 31
+        employment_income_before_lsr: 360
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, second_parent, child]
+        is_tanf_enrolled: false
+    tax_units:
+      family:
+        members: [parent, second_parent, child]
+    households:
+      home:
+        members: [parent, second_parent, child]
+        state_code: DE
+  output:
+    # $450 - $90 + $30 - $30 = $360. This exceeds the $338 applicant limit.
+    de_tanf_net_income: 360
+    de_tanf_net_income_eligible: false
+    de_tanf_eligible: false
+    de_tanf: 0
+
+- name: A TANF dependent child can file a separate tax return
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        person_id: 1
+      child:
+        age: 16
+        parent_1_id: 1
+        is_tax_unit_head: true
+        employment_income_before_lsr: 6_000
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      parent_return:
+        members: [parent]
+      child_return:
+        members: [child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: DE
+  output:
+    # The child's $500 is excluded. With no countable income, the grant is $270.
+    de_tanf_gross_earned_income: [0, 0]
+    de_tanf_net_income: 0
+    de_tanf: 270
+
+- name: A minor parent in the infant's TANF unit counts her own earnings
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 39
+        person_id: 1
+      teen_parent:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 6_000
+      infant:
+        age: 0
+        person_id: 3
+        parent_1_id: 2
+    spm_units:
+      grandparent_unit:
+        members: [grandparent]
+      family:
+        members: [teen_parent, infant]
+    tax_units:
+      tax_unit:
+        members: [grandparent, teen_parent, infant]
+    households:
+      home:
+        members: [grandparent, teen_parent, infant]
+        state_code: DE
+  output:
+    # The teen parent's $500 counts. $500 - $90 = $410 exceeds $270.
+    de_tanf_gross_earned_income: [0, 500, 0]
+    de_tanf_net_income: [0, 410]
+    de_tanf: [0, 0]
+
+- name: An 18-year-old secondary student qualifies under DSSM 3027
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 6_000
+    spm_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: DE
+  output:
+    # DSSM 3027 and 4004.6 exclude the student's $500.
+    # With no countable income, min($1,352.50 / 2, $270) = $270.
+    de_tanf_gross_earned_income: [0, 0]
+    de_tanf_eligible: true
+    de_tanf: 270
+
+- name: Applicant at the payment standard after excluding child wages
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 4_320
+      child:
+        age: 16
+        employment_income_before_lsr: 1_200
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: DE
+  output:
+    # Exclude the child's $100. $360 - $90 = $270, exactly the payment standard.
+    de_tanf_gross_income: 360
+    de_tanf_net_income: 270
+    de_tanf_net_income_eligible: false
+    de_tanf: 0
+
+- name: A birthday after the first day preserves child eligibility for that month
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+      student:
+        age: 18
+        monthly_age:
+          2026-01: 17
+          2026-02: 18
+        employment_income_before_lsr: 6_000
+    spm_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: DE
+  output:
+    # The child is 17 on January 1. January excludes $500 and pays $270.
+    # On February 1 the student is 18. February counts $500 and pays $0.
+    de_tanf_gross_income:
+      2026-01: 0
+      2026-02: 500
+    de_tanf:
+      2026-01: 270
+      2026-02: 0
+
+- name: Assistance entered for 2005 stops neither this family nor another one
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 6_000}
+      child:
+        age: {2026: 10}
+      other_parent:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+      other_child:
+        age: {2026: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        receives_tanf: {2005: true, 2009-06: false, 2026: true}
+      other_family:
+        members: [other_parent, other_child]
+        receives_tanf: {2026: true}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: DE}
+      other_home:
+        members: [other_parent, other_child]
+        state_code: {2026: DE}
+  output:
+    # $500 a month leaves the full payment, $270 * 9 + $324 * 3 = $3,402.
+    # $1,800: ($1,800 - $90 - $30) * 2/3 = $1,120 for four months, and half of
+    # $1,352.50 - $1,120 is $116. From month five, $1,680 is over the standard.
+    de_tanf: [3_402, 464]
+
+- name: Assistance entered for 2005 gives the same grant without another family
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 6_000}
+      child:
+        age: {2026: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        receives_tanf: {2005: true, 2026: true}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: DE}
+  output:
+    de_tanf: 3_402
+
+- name: A suspension of two months in a row ends the four months
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_gross_earned_income:
+          2026-03: 3_000
+          2026-04: 3_000
+          2026-08: 3_000
+          2026-09: 3_000
+          2026-10: 3_000
+          2026-11: 3_000
+          2026-12: 3_000
+      child:
+        age: {2026: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: false
+          2026-04: false
+          2026-05: true
+          2026-06: true
+          2026-07: true
+        de_tanf_earned_income_disregard_suspended:
+          2026-03: true
+          2026-04: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: DE}
+  output:
+    # DSSM 4004.2 pauses the count for a suspension of one month. After two, May
+    # is month one again. January, February and May to July pay $116 each.
+    de_tanf_earned_income_disregard_month:
+      2026-03: [3, 1]
+      2026-05: [1, 1]
+      2026-07: [3, 1]
+    de_tanf: 580
+
+- name: An entered month of the cycle carries into the next year
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2024: 34, 2025: 35, 2026: 36}
+        employment_income_before_lsr: {2024: 21_600, 2025: 21_600, 2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2025-12: 1}
+      child:
+        age: {2024: 8, 2025: 9, 2026: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        # The website stores this default where nothing is entered.
+        receives_tanf: {2026: false}
+        is_tanf_enrolled: {2024: true, 2025-01: true, 2025-12: true, 2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2024: DE, 2025: DE, 2026: DE}
+  output:
+    # December is month one by the case record, so January to March are months two
+    # to four with $116 each.
+    de_tanf_earned_income_disregard_month:
+      2026-01: [2, 1]
+      2026-04: [5, 1]
+    de_tanf: 348
+
 - name: Case 23, a month of low earnings brings the one-third disregard back.
   period: 2026-10
   input:

@@ -1599,3 +1599,71 @@
   output:
     eitc: 0
     nj_eitc: 0
+
+# P.L. 2020, c.98, section 1a(4) first covers ages 21 through 24 in 2020.
+- name: A 22-year-old with wages and unemployment has no NJ age exception in 2019
+  period: 2019
+  input:
+    state_code: NJ
+    age: 22
+    employment_income: 1_000
+    unemployment_compensation: 12_000
+  output:
+    adjusted_gross_income: 13_000
+    eitc: 0
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: A 22-year-old with wages alone has no NJ age exception in 2019
+  period: 2019
+  input:
+    state_code: NJ
+    age: 22
+    employment_income: 1_000
+  output:
+    eitc: 0
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: A 22-year-old with the same wages and unemployment qualifies in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 22
+    employment_income: 1_000
+    unemployment_compensation: 12_000
+  output:
+    eitc: 0
+    nj_childless_eitc_age_eligible: true
+    # NJ pays 40% of the $538 childless maximum (Rev. Proc. 2019-44).
+    nj_eitc: 215.20
+
+- name: A section 911 election affects only the electing NJ household
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 22
+        employment_income: 1_000
+      second:
+        age: 22
+        employment_income: 1_000
+    tax_units:
+      electing:
+        members: [first]
+        foreign_housing_exclusion: 500
+      other:
+        members: [second]
+        foreign_housing_exclusion: 0
+    households:
+      first_home:
+        members: [first]
+        state_code: NJ
+      second_home:
+        members: [second]
+        state_code: NJ
+  output:
+    nj_childless_eitc_age_eligible: [false, true]
+    nj_eitc: [0, 215.20]
