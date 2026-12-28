@@ -44,7 +44,10 @@ def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
         election_year = parameters(period).gov.irs.credits.eitc.election_year
         current = tax_unit("eitc_earned_income", period)
         prior = election_earnings(tax_unit, period, election_year)
+        # Entered earnings for this year stand, whichever year they are from.
+        kept = np.zeros(tax_unit.count, dtype=bool)
         if has_input_for_period(simulation, "eitc_earned_income", period):
+            kept = current > 0
             current = own_if_left_out(current, own_earned_income(tax_unit, period))
         if has_input_for_period(simulation, "eitc_earned_income", election_year):
             # The same filers as in election_earnings.
@@ -67,7 +70,13 @@ def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
             phase_in(tax_unit, period, prior),
             max_(0, maximum - phase_out(tax_unit, period, prior)),
         )
-        elected = (addback > 0) & (prior > current) & (alternative >= credit + 0.01)
+        if has_input_for_period(simulation, "eitc", period):
+            # An entered credit nearer to this year's shows this year's earnings.
+            entered = tax_unit("eitc", period)
+            nearer = np.abs(entered - credit) <= np.abs(entered - alternative)
+            kept = kept | ((entered > 0) & nearer)
+        gain = (prior > current) & (alternative >= credit + 0.01)
+        elected = (addback > 0) & gain & ~kept
         overrides["eitc_earned_income"] = where(
             elected, prior, ny_earned_income_with_addition(tax_unit, period)
         )
