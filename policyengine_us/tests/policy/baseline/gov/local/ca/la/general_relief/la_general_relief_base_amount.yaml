@@ -157,9 +157,9 @@
   output:
     la_general_relief_eligible: true
     # $8,160 / 12 = $680. ABP 392, p. 7, gives the $774 endpoint.
-    # $375 * (1 - (680 - 201) / (774 - 201)) = $61.52.
-    la_general_relief_base_amount: 61.52
-    la_general_relief: 61.52
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
 
 - name: Unrelated recipient couples with unemployment or wages in the same calculation
   period: 2026-06
@@ -223,10 +223,10 @@
         in_la: {2026: true}
   output:
     # County Code 2.102.100(A) and (I) exempt only earnings.
-    # $678.12 exceeds $375, $375 - $300 = $75, and $375 * 94 / 573 = $61.52.
+    # $678.12 exceeds $375, $375 - $300 = $75, and $375 - ($680 - $400) = $95.
     la_general_relief_net_income_limit: [375, 375, 775]
-    la_general_relief_base_amount: [0, 75, 61.52]
-    la_general_relief: [0, 75, 61.52]
+    la_general_relief_base_amount: [0, 75, 95]
+    la_general_relief: [0, 75, 95]
 
 - name: Recipient couples with unemployment one cent below, at and one cent above $375
   period: 2026-06
@@ -294,3 +294,135 @@
     la_general_relief_net_income_eligible: [true, false, false]
     la_general_relief_base_amount: [0.01, 0, 0]
     la_general_relief: [0.01, 0, 0]
+
+- name: Recipient couple with $340 of wages and $340 of unemployment
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 4080}
+      spouse:
+        age: {2026: 40}
+        total_unemployment_compensation: {2026: 4_080}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      couple:
+        members: [head, spouse]
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8160}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # Exempt $200 + $80 + $24 = $304. Countable income of $376 exceeds $375.
+    la_general_relief_net_income_limit: 775
+    la_general_relief_base_amount: 0
+    la_general_relief: 0
+
+- name: Recipient couple with $300 of wages
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 3600}
+      spouse:
+        age: {2026: 40}
+        irs_employment_income: {2026: 0}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      couple:
+        members: [head, spouse]
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 3600}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # Exempt $200 + $80. The grant is $375 - ($300 - $280) = $355.
+    la_general_relief_net_income_limit: 775
+    la_general_relief_base_amount: 355
+    la_general_relief: 355
+
+- name: Each recipient gets an exemption on $300 of earnings
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 3600}
+      spouse:
+        age: {2026: 40}
+        self_employment_income: {2026: 3_600}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      couple:
+        members: [head, spouse]
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 7200}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # Each exempts $280. The grant is $375 - 2 * ($300 - $280) = $335.
+    la_general_relief_net_income_limit: 775
+    la_general_relief_base_amount: 335
+    la_general_relief: 335
+
+- name: The form excludes two earners with $559 each and $1,016.59 net
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 6708}
+      spouse:
+        age: {2026: 40}
+        irs_employment_income: {2026: 6_708}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      couple:
+        members: [head, spouse]
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 12199.08}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # Each exempts $391.80 under the code, but $1,016.59 fails the form’s $775 limit.
+    la_general_relief_net_income_limit: 775
+    la_general_relief_base_amount: 0
+    la_general_relief: 0

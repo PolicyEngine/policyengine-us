@@ -1,15 +1,16 @@
 from policyengine_us.model_api import *
 
 
-def has_earnings(spm_unit, period):
-    # Job income in the GR income sources. A loss cannot offset another
-    # person's positive earnings for this test.
+def earnings_exemption(spm_unit, period, parameters):
+    # County Code 2.102.100(I) applies the scale once per earner.
     person = spm_unit.members
-    return spm_unit.any(
-        (person("irs_employment_income", period) > 0)
-        | (person("self_employment_income", period) > 0)
-        | (person("sstb_self_employment_income", period) > 0)
+    earnings = (
+        max_(person("irs_employment_income", period), 0)
+        + max_(person("self_employment_income", period), 0)
+        + max_(person("sstb_self_employment_income", period), 0)
     )
+    scale = parameters(period).gov.local.ca.la.general_relief.earnings_exemption
+    return spm_unit.sum(scale.calc(earnings))
 
 
 class la_general_relief_net_income_limit(Variable):
@@ -30,7 +31,9 @@ class la_general_relief_net_income_limit(Variable):
         recipient = spm_unit("la_general_relief_recipient", period)
         # County Code 2.102.100(I) exempts earnings only.
         married_limit = where(
-            has_earnings(spm_unit, period), p.recipient_married, p.applicant.married
+            earnings_exemption(spm_unit, period, parameters) > 0,
+            p.recipient_married,
+            p.applicant.married,
         )
         recipient_limit = where(spouse_case, married_limit, p.recipient)
         return where(recipient, recipient_limit, applicant_limit)

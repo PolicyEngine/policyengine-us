@@ -45,9 +45,9 @@
     # ABP 392 (Rev. 05/2026) requires income below $775.
     la_general_relief_net_income_limit: 775
     la_general_relief_net_income_eligible: true
-    # The linear phase-out reaches $375 * (1 - (774 - 201) / (774 - 201)) = $0.
-    la_general_relief_base_amount: 0
-    la_general_relief: 0
+    # County Code 2.102.100(I) exempts $400. $375 - ($774 - $400) = $1.
+    la_general_relief_base_amount: 1
+    la_general_relief: 1
 
 - name: Two-person recipient case exactly at the income limit
   period: 2026-06
@@ -77,6 +77,6 @@
   output:
     la_general_relief_net_income_limit: 775
     la_general_relief_net_income_eligible: false
-    # $775 fails the strict limit. $375 * (1 - min((775 - 201) / (774 - 201), 1)) = $0.
+    # $775 fails the strict limit. $375 - ($775 - $400) = $0.
     la_general_relief_base_amount: 0
     la_general_relief: 0

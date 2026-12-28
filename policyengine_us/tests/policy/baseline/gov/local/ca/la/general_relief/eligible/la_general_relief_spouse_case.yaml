@@ -66,12 +66,12 @@
         in_la: {2026: true}
   output:
     # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
-    # $375 * (1 - (680 - 201) / (774 - 201)) = $61.52.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
     la_general_relief_spouse_case: true
     la_general_relief_net_income_limit: 775
     la_general_relief_eligible: true
-    la_general_relief_base_amount: 61.52
-    la_general_relief: 61.52
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
 
 - name: Adult child does not replace a spouse ineligible on immigration status
   period: 2026-06
@@ -144,12 +144,12 @@
   output:
     # The model pays one grant per SPM unit, so it pays the two-person grant.
     # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
-    # $375 * (1 - (680 - 201) / (774 - 201)) = $61.52.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
     la_general_relief_spouse_case: true
     la_general_relief_net_income_limit: 775
     la_general_relief_eligible: true
-    la_general_relief_base_amount: 61.52
-    la_general_relief: 61.52
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
 
 - name: Two couples in one home, each with one ineligible spouse
   period: 2026-06
@@ -225,12 +225,12 @@
   output:
     # GR 44-203 counts spouses, however they file taxes.
     # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
-    # $375 * (1 - (680 - 201) / (774 - 201)) = $61.52.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
     la_general_relief_spouse_case: true
     la_general_relief_net_income_limit: 775
     la_general_relief_eligible: true
-    la_general_relief_base_amount: 61.52
-    la_general_relief: 61.52
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
 
 - name: Spouses who file separately living with an adult child
   period: 2026-06
@@ -270,12 +270,12 @@
         in_la: {2026: true}
   output:
     # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
-    # $375 * (1 - (680 - 201) / (774 - 201)) = $61.52.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
     la_general_relief_spouse_case: true
     la_general_relief_net_income_limit: 775
     la_general_relief_eligible: true
-    la_general_relief_base_amount: 61.52
-    la_general_relief: 61.52
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
 
 - name: Spouses who file separately, one ineligible, living with an adult child
   period: 2026-06
@@ -358,12 +358,12 @@
         in_la: {2026: true}
   output:
     # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
-    # $375 * (1 - (680 - 201) / (774 - 201)) = $61.52.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
     la_general_relief_spouse_case: true
     la_general_relief_net_income_limit: 775
     la_general_relief_eligible: true
-    la_general_relief_base_amount: 61.52
-    la_general_relief: 61.52
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
 
 - name: Married family with separate filers and an adult child, spouses not identified
   period: 2026-06
@@ -576,9 +576,9 @@
         members: [head, spouse, adult_child]
         in_la: {2026: true}
   output:
-    # Only the parents are nonseparated heads. $375 * (774 - 680) / (774 - 201) = $61.52.
+    # Only the parents are nonseparated heads. $375 - ($680 - $400) = $95.
     la_general_relief_spouse_case: true
     la_general_relief_net_income_limit: 775
     la_general_relief_eligible: true
-    la_general_relief_base_amount: 61.52
-    la_general_relief: 61.52
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
