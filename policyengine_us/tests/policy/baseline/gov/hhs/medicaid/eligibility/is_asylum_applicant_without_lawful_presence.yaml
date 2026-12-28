@@ -178,7 +178,7 @@
     wa_cascade_care_savings_member_eligible: [true, true, true]
     wa_cascade_care_savings_member_amount: [3_000, 3_000, 660]
 
-- name: Case 10, Colorado's OmniSalud pays the benchmark premium of an applicant without a work permit.
+- name: Case 10, Colorado's OmniSalud pays the benchmark premium for an applicant without a permit who has a place in the program.
   period: 2026
   input:
     people:
@@ -194,6 +194,8 @@
       home_2: {members: [undocumented], state_code: CO}
       home_3: {members: [applicant_with_permit], state_code: CO}
   output:
+    # The 2026 lottery is limited to previous low-cost plan enrollees.
+    # The model assumes a place and tests neither prior enrollment nor selection.
     # $20,000 is under 150% of the poverty line for one person.
     co_omnisalud_eligible: [true, true, false]
     co_omnisalud: [8_000, 8_000, 0]
@@ -483,3 +485,244 @@
     is_aca_ptc_immigration_status_eligible: [true, false, true, false, true, false]
     medicaid: [10_489.23, 0, 0, 0, 0, 0]
     aca_ptc: [0, 7_398, 7_398]
+
+# Sections 4 and 5 and the 2027 amounts memo give 12 x $185 = $2,220,
+# capped at the premium. Income may be as low as zero and no higher than
+# 2.5 x $15,960 = $39,900. Refugees remain outside this route (issue 9553).
+- name: Case 32, Washington Cascade Care Savings in 2027 for $30,000 of wages with a visa.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 33, Washington Cascade Care Savings in 2027 for $30,000 of wages with an asylum work permit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: ASYLUM_APPLICANT
+    employment_income: 30000
+    slcsp: 8000
+    has_asylum_application_employment_authorization: true
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 34, Washington Cascade Care Savings in 2027 for $30,000 of wages with a pending application and no permit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: ASYLUM_APPLICANT
+    employment_income: 30000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 35, Washington Cascade Care Savings in 2027 for $30,000 of wages without lawful status.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 30000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 36, Washington Cascade Care Savings in 2027 for $39,899.99 of wages one cent below the limit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 39_899.99
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 37, Washington Cascade Care Savings in 2027 for $39,900 of wages at the limit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 39_900
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 38, Washington Cascade Care Savings in 2027 for $39,900.01 of wages one cent above the limit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 39_900.01
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Case 39, Washington Cascade Care Savings in 2027 for $10,000 of wages below the poverty line.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 10000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 40, Washington Cascade Care Savings in 2027 for $30,000 of wages with a $2,000 premium.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30000
+    slcsp: 2000
+  output:
+    wa_cascade_care_savings: 2000
+
+- name: Case 41, Washington Cascade Care Savings in 2027 for $30,000 of wages with affordable employer coverage.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30000
+    slcsp: 8000
+    is_aca_eshi_eligible: true
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Case 42, Washington Cascade Care Savings in 2027 for $15,000 of wages with Apple Health Expansion.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: ASYLUM_APPLICANT
+    employment_income: 15000
+    slcsp: 8000
+  output:
+    wa_apple_health_expansion_eligible: true
+    wa_cascade_care_savings: 0
+
+- name: Case 43, Washington Cascade Care Savings in 2027 for $30,000 of wages with refugee status.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: REFUGEE
+    employment_income: 30000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Case 44, Washington Cascade Care Savings in 2027 for $30,000 of wages when married filing separately.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30000
+    slcsp: 8000
+    filing_status: SEPARATE
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Case 45, each Washington household keeps its own subsidy and premium cap.
+  period: 2027
+  input:
+    people:
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30000}
+      authorized: {age: 40, immigration_status: ASYLUM_APPLICANT, employment_income: 30000, has_asylum_application_employment_authorization: true}
+      pending: {age: 40, immigration_status: ASYLUM_APPLICANT, employment_income: 30000}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 30000}
+      below: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 39_899.99}
+      limit: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 39_900}
+      above: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 39_900.01}
+      low: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 10000}
+      capped: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30000}
+      employer: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30000, is_aca_eshi_eligible: true}
+      expansion: {age: 40, immigration_status: ASYLUM_APPLICANT, employment_income: 15000}
+      refugee: {age: 40, immigration_status: REFUGEE, employment_income: 30000}
+      separate: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30000}
+    tax_units:
+      return_visa: {members: [visa], slcsp: 8000}
+      return_authorized: {members: [authorized], slcsp: 8000}
+      return_pending: {members: [pending], slcsp: 8000}
+      return_undocumented: {members: [undocumented], slcsp: 8000}
+      return_below: {members: [below], slcsp: 8000}
+      return_limit: {members: [limit], slcsp: 8000}
+      return_above: {members: [above], slcsp: 8000}
+      return_low: {members: [low], slcsp: 8000}
+      return_capped: {members: [capped], slcsp: 2000}
+      return_employer: {members: [employer], slcsp: 8000}
+      return_expansion: {members: [expansion], slcsp: 8000}
+      return_refugee: {members: [refugee], slcsp: 8000}
+      return_separate: {members: [separate], slcsp: 8000, filing_status: SEPARATE}
+    households:
+      home_visa: {members: [visa], state_code: WA}
+      home_authorized: {members: [authorized], state_code: WA}
+      home_pending: {members: [pending], state_code: WA}
+      home_undocumented: {members: [undocumented], state_code: WA}
+      home_below: {members: [below], state_code: WA}
+      home_limit: {members: [limit], state_code: WA}
+      home_above: {members: [above], state_code: WA}
+      home_low: {members: [low], state_code: WA}
+      home_capped: {members: [capped], state_code: WA}
+      home_employer: {members: [employer], state_code: WA}
+      home_expansion: {members: [expansion], state_code: WA}
+      home_refugee: {members: [refugee], state_code: WA}
+      home_separate: {members: [separate], state_code: WA}
+  output:
+    wa_cascade_care_savings_credit_barred_by_status: [true, true, false, false, true, true, true, true, true, false, false, false, false]
+    wa_cascade_care_savings: [2220, 2220, 2220, 2220, 2220, 2220, 0, 2220, 2000, 0, 0, 0, 0]
+
+- name: Case 46, a visa holder can still qualify for the federal credit in 2026.
+  period: 2026
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30_000
+    slcsp: 8_000
+  output:
+    wa_cascade_care_savings_credit_barred_by_status: false
+    wa_cascade_care_savings: 660
+
+- name: Case 47, the federal status bar still applies in 2028.
+  period: 2028
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30_000
+    slcsp: 8_000
+  output:
+    wa_cascade_care_savings_credit_barred_by_status: true
+
+- name: Case 48, the premium caps savings below the annual maximum of 12 times $185.
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      equal: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      above: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+    tax_units:
+      first: {members: [below], slcsp: 2_219.99}
+      second: {members: [equal], slcsp: 2_220}
+      third: {members: [above], slcsp: 2_220.01}
+    households:
+      home_1: {members: [below], state_code: WA}
+      home_2: {members: [equal], state_code: WA}
+      home_3: {members: [above], state_code: WA}
+  output:
+    wa_cascade_care_savings: [2_219.99, 2_220, 2_220]

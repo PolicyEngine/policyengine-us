@@ -29,9 +29,10 @@ class wa_cascade_care_savings_member_eligible(Variable):
         "4(1)(f), which also avoids double counting with the Medicaid-cost "
         "proxy in healthcare_benefit_value. Group 3 further requires the member "
         "not be premium-tax-credit-eligible, making Groups 1 and 3 mutually "
-        "exclusive. Other Group 2 members (lawfully present but premium-tax-"
-        "credit-ineligible for other reasons) are not separately identifiable "
-        "and are documented away."
+        "exclusive. From 2027 Group 2 also includes visa holders and qualifying "
+        "asylum applicants, including those with work permits, barred from "
+        "the federal credit by status. Refugees, asylees and others losing "
+        "the credit still receive $0 through this route (issue 9553)."
     )
 
     def formula(person, period, parameters):
@@ -54,9 +55,14 @@ class wa_cascade_care_savings_member_eligible(Variable):
         # eligible for APTC Federal subsidies but eligible for CCS", and
         # Policy Section 4(2) does not list being claimable among its
         # exclusions. Enrollment includes covered children who add no marginal
-        # premium, and excludes undocumented people, so Groups 2 and 3 do not
-        # overlap. Count enrollees before the cap (Policy Section 5(1)(c)-(d)).
-        group_2 = person("is_aca_marketplace_enrollee", period) & ~person(
+        # premium, and excludes those barred by immigration status, so Groups
+        # 2 and 3 do not overlap. Count enrollees before the cap under
+        # Policy Section 5(1)(c)-(d).
+        outside_tax_family = person("is_aca_marketplace_enrollee", period) & ~person(
             "is_aca_tax_family_member", period
         )
+        barred_by_status = person(
+            "wa_cascade_care_savings_credit_barred_by_status", period
+        )
+        group_2 = outside_tax_family | (barred_by_status & ~group_1)
         return group_1 | group_2 | group_3
