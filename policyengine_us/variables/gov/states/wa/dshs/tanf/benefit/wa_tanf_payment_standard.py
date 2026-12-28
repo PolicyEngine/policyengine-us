@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_payment_standard,
+)
 
 
 class wa_tanf_payment_standard(Variable):
@@ -11,7 +14,5 @@ class wa_tanf_payment_standard(Variable):
     defined_for = StateCode.WA
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.wa.dshs.tanf
-        size = spm_unit("spm_unit_size", period)
-        size_capped = min_(size, p.maximum_family_size)
-        return p.payment_standard.amount[size_capped]
+        size = spm_unit("wa_tanf_assistance_unit_size", period)
+        return get_wa_payment_standard(size, period, parameters)

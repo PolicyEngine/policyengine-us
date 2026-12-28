@@ -93,7 +93,8 @@ OH:
 OK:
   2020-03-01: true
 OR:
-  2020-03-01: true
+  2020-03-01: false
+  2020-04-01: true
 PA:
   2020-03-01: true
 RI:
@@ -133,6 +134,10 @@ metadata:
       href: https://web.archive.org/web/20251117084030/https://www.fns.usda.gov/snap/covid-19-emergency-allotments-guidance
     - title: "SNAP Screener: SNAP Emergency Allotments & Maximum Benefit Amounts"
       href: https://www.snapscreener.com/blog/emergency-allotments
+    - title: Oregon Permanent Administrative Order SSP 7-2022, OAR 461-135-0660(7)(c)
+      href: https://records.sos.state.or.us/ORSOSWebDrawer/Record/8582132/File/document
+    - title: USDA FNS Approval of Oregon SNAP COVID-19 Emergency Allotments (April 6, 2020)
+      href: https://web.archive.org/web/20220612171934/https://fns-prod.azureedge.us/sites/default/files/resource-files/OR-SNAP-COV-EmergencyAllotments-Approval.pdf
   unit: bool
   label: SNAP emergency allotment in effect
   breakdown:
