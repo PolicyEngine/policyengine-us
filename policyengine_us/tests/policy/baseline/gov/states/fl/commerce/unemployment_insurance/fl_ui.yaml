@@ -1,0 +1,91 @@
+# Fla. Stat. §§ 443.091(1)(f), 443.111(4)-(5).
+
+# WBA $275; MBA = min(20,000/4, 6,325, 12×275) = 3,300; one waiting
+# week, claimed 0: $275 × max(0, 0 - 1) = 0.
+- name: No unemployment weeks
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    weeks_unemployed: 0
+  output:
+    fl_ui: 0
+
+# WBA $275, one waiting week, claimed 1: 275 × (1 - 1) = 0.
+- name: Waiting week is not compensable
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    weeks_unemployed: 1
+  output:
+    fl_ui: 0
+
+# WBA $275, one waiting week, claimed 2: 275 × (2 - 1) = 275.
+- name: Second claimed week pays full WBA
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    weeks_unemployed: 2
+  output:
+    fl_ui: 275
+
+# WBA $275; MBA = min(20,000/4, 6,325, 12×275) = 3,300.
+# 12 weeks claimed less 1 waiting = 11 payable weeks; 11 × 275 = 3,025.
+- name: Twelve claimed weeks include the waiting week
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    weeks_unemployed: 12
+  output:
+    fl_ui: 3_025
+
+# WBA $275; MBA = $3,300, 13 claimed weeks less 1 waiting
+# = 12 payable weeks; 12 × 275 = 3,300.
+- name: Thirteen claimed weeks exhaust the maximum benefit
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    weeks_unemployed: 13
+  output:
+    fl_ui: 3_300
+
+# Partial WBA = 275 - (100 - 58) = 233; 20 claimed less 1 waiting
+# = 19 paid weeks; 19 × 233 = 4,427, capped at the $3,300 MBA.
+- name: Partial benefits continue until the maximum benefit amount is exhausted
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 20_000
+    fl_ui_quarters_with_wages: 4
+    fl_ui_gross_weekly_earnings: 100
+    weeks_unemployed: 20
+  output:
+    fl_ui: 3_300
+
+# WBA = floor(2,000/26) = 76. MBA = min(3,400/4, 6,325, 12×76)
+# = 850; 13 weeks less one = 12; min(12×76, 850) = 850.
+- name: Base period wage cap binds
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 2_000
+    fl_ui_base_period_wages: 3_400
+    fl_ui_quarters_with_wages: 2
+    weeks_unemployed: 13
+  output:
+    fl_ui: 850

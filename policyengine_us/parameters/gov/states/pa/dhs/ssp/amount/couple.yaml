@@ -9,6 +9,12 @@ metadata:
   reference:
     - title: 55 Pa. Code § 299.37, Optional SSP levels
       href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.37.html
+    - title: POMS SI 01415.047 K.2.b, Couple payment levels for Pennsylvania (January 2015)
+      href: https://secure.ssa.gov/apps10/poms.NSF/lnx/0501415047#k2b
+    - title: POMS SI 01415.054 K.2.b, Couple payment levels for Pennsylvania (January 2022)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415054#k2b
+    - title: POMS SI 01415.055 K.2.b, Couple payment levels for Pennsylvania (January 2023)
+      href: https://secure.ssa.gov/POMS.NSF/lnx/0501415055#k2b
     - title: POMS SI 01415.058 K.2.b, Couple payment levels for Pennsylvania (January 2026)
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415058#k2b
     - title: Pennsylvania Medical Assistance Eligibility Handbook 387 Appendix A, SSI Payment Levels (January 1, 2026)
@@ -22,17 +28,16 @@ INDEPENDENT:
 HOUSEHOLD_OF_ANOTHER:
   2026-01-01: 38.44
 
-# 55 Pa. Code § 299.37 still prints the pre-increase care home couple levels
-# ($947.40 domiciliary, $957.40 personal care); POMS K.2.b and Handbook 387
-# Appendix A give the 2026 levels.
 DOMICILIARY_CARE:
-  2026-01-01: 1_347.4
+  2015-01-01: 947.4
+  2023-01-01: 1_347.4
 
 # SSA pays this couple rate only in the month the couple moves into the
 # personal care home (POMS SI 01415.058 K.2.b NOTE); from the next month the
 # spouses are individual recipients.
 PERSONAL_CARE:
-  2026-01-01: 1_357.4
+  2015-01-01: 957.4
+  2023-01-01: 1_357.4
 
 # Unused: pa_ssp pays the per-person Supplement for Personal Needs from
 # individual.yaml, so this key only completes the breakdown.

@@ -1,6 +1,7 @@
 # VA TANF Countable Unearned Income Tests
 # Formula: gross_unearned - child_support_disregard
-# Child support disregard: min(child_support, $100/month)
+# Current support may use the applicable cap, reduced for initial payment
+# by the amount DCSE is expected to collect after approval.
 # tanf_gross_unearned_income includes: veterans_benefits, rental_income, child_support_received,
 #   alimony_income, dividend_income, interest_income, pension_income, unemployment_compensation,
 #   gi_cash_assistance, social_security (NOT ssi)
@@ -187,3 +188,271 @@
     # Countable monthly: $500 - $100 = $400
     # Annual: $400 * 12 = $4,800
     va_tanf_countable_unearned_income: 4_800
+
+- name: The $100 monthly child support disregard applies in 2011
+  period: 2011-01
+  input:
+    state_code:
+      2011: VA
+    child_support_received:
+      2011: 1_800
+  output:
+    # $1,800 / 12 = $150. Gross and net unearned income count $150 - $100.
+    va_tanf_gross_income: 50
+    va_tanf_countable_unearned_income: 50
+
+- name: Virginia disregards $50 of current child support in September 2004
+  period: 2004-09
+  input:
+    people:
+      parent: {age: {2004: 39}, child_support_received: {2004: 1_800}}
+      child: {age: {2004: 10}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2004: VA}}
+  output:
+    # $1,800 / 12 - $50 = $100 at both screens.
+    va_tanf_gross_income: 100
+    va_tanf_countable_unearned_income: 100
+
+- name: Virginia disregards $50 of current child support in September 2008
+  period: 2008-09
+  input: &historical_support
+    people:
+      parent: {age: {2008: 39}, child_support_received: {2008: 1_800}}
+      child: {age: {2008: 10}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2008: VA}}
+  output:
+    # $1,800 / 12 - $50 = $100 at both screens.
+    va_tanf_gross_income: 100
+    va_tanf_countable_unearned_income: 100
+
+- name: Virginia disregards $100 of current child support in October 2008
+  period: 2008-10
+  input: *historical_support
+  output:
+    # $1,800 / 12 - $100 = $50 at both screens.
+    va_tanf_gross_income: 50
+    va_tanf_countable_unearned_income: 50
+
+- name: Virginia counts wages and other unearned income along with historical support
+  period: 2008-10
+  input:
+    <<: *historical_support
+    people:
+      parent:
+        age: {2008: 39}
+        employment_income_before_lsr: {2008: 3_600}
+        pension_income: {2008: 600}
+        child_support_received: {2008: 1_800}
+      child: {age: {2008: 10}}
+  output:
+    # Unearned income is $600 / 12 + $1,800 / 12 - $100 = $100.
+    # Gross adds $3,600 / 12 = $300 wages to the $100 unearned.
+    va_tanf_gross_income: 400
+    va_tanf_countable_unearned_income: 100
+
+- name: Child and spousal support under one order share the child support disregard
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 39, child_support_received: 480, alimony_income: 720}
+      child: {age: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        va_tanf_spousal_support_paid_with_child_support: 60
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # $480 / 12 + $720 / 12 = $40 + $60 = $100, all within the $100 cap.
+    # The two-person Group III grant is $489.
+    va_tanf_gross_income: 0
+    va_tanf_countable_unearned_income: 0
+    va_tanf: 489
+
+- name: Spousal support on its own gets the $50 disregard
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 39, alimony_income: 720}
+      child: {age: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # $720 / 12 - $50 = $10. Grant: $489 - $10 = $479.
+    va_tanf_gross_income: 10
+    va_tanf_countable_unearned_income: 10
+    va_tanf: 479
+
+- name: Child support and separate spousal support never add the two caps
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 39, child_support_received: 480, alimony_income: 720}
+      child: {age: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # Child support alone gives $40. Both together give $50 of $100, which is larger.
+    # $100 - $50 = $50. Grant: $489 - $50 = $439.
+    va_tanf_gross_income: 50
+    va_tanf_countable_unearned_income: 50
+    va_tanf: 439
+
+- name: Child support at its cap leaves separate spousal support countable
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 39, child_support_received: 1_440, alimony_income: 720}
+      child: {age: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # $1,440 / 12 = $120 less the $100 cap, plus $720 / 12 = $60: $20 + $60 = $80.
+    # The $50 cap is already used. Grant: $489 - $80 = $409.
+    va_tanf_gross_income: 80
+    va_tanf_countable_unearned_income: 80
+    va_tanf: 409
+
+- name: Virginia disregards $50 of spousal support in September 2008
+  period: 2008-09
+  input:
+    people:
+      parent: {age: {2008: 39}, alimony_income: {2008: 1_800}}
+      child: {age: {2008: 10}}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2008: VA}
+        county_str: {2008: ARLINGTON_COUNTY_VA}
+  output:
+    # $1,800 / 12 - $50 = $100.
+    va_tanf_gross_income: 100
+    va_tanf_countable_unearned_income: 100
+
+- name: A negative monthly support receipt cannot offset a pension
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 39, pension_income: 6_000}
+      child: {age: 10}
+    spm_units:
+      family:
+        members: [parent, child]
+        va_tanf_child_support_received: -100
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: VA}
+        county_str: {2026: ARLINGTON_COUNTY_VA}
+  output:
+    # $6,000 / 12 = $500 pension and no support. $500 is above the $489 grant.
+    va_tanf_gross_income: 500
+    va_tanf_countable_unearned_income: 500
+    va_tanf: 0
+
+- name: Two children's support shares one monthly disregard
+  period: 2026-01
+  input: &two_children
+    people:
+      parent: {age: 39}
+      child1: {age: 8, child_support_received: 900}
+      child2: {age: 10, child_support_received: 900}
+    spm_units:
+      family: {members: [parent, child1, child2]}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2026: VA}}
+  output:
+    # 2 * $900 / 12 = $150, less one $100 disregard.
+    va_tanf_child_support_disregard: 100
+    va_tanf_gross_income: 50
+    va_tanf_countable_unearned_income: 50
+
+- name: A month with no support receipts replaces the annual share
+  period: 2026-01
+  input:
+    <<: *two_children
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        va_tanf_child_support_received: 0
+  output:
+    va_tanf_child_support_disregard: 0
+    va_tanf_gross_income: 0
+    va_tanf_countable_unearned_income: 0
+
+- name: Support entries below zero or above the alimony change nothing
+  period: 2026-01
+  input:
+    state_code: [VA, VA, VA, VA]
+    pension_income: [600, 720, 0, 0]
+    child_support_received: [0, 480, 1_200, 1_800]
+    alimony_income: [720, 0, 720, 0]
+    va_tanf_spousal_support_paid_with_child_support: [600, 0, -60, 0]
+    va_tanf_support_disregard_used_by_dcse: [0, -100, 0, 0]
+    va_tanf_child_support_expected_by_dcse: [0, 0, 0, -50]
+  output:
+    # 1: only the $60 of alimony can share the $100. $50 pension + $60 - $60 = $50.
+    # 2: a negative amount adds nothing to the $40 of support. $60 + $40 - $40 = $60.
+    # 3: a negative amount takes nothing from the $100 of support. $100 + $60 - $100 = $60.
+    # 4: a negative collection does not raise the $100. $150 - $100 = $50.
+    va_tanf_countable_unearned_income: [50, 60, 60, 50]
+
+- name: Support on top of DCSE collections leaves no disregard for spousal support
+  period: 2026-01
+  input:
+    state_code: [VA, VA]
+    county_str: [ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA]
+    child_support_received: [2_400, 2_400]
+    alimony_income: [1_200, 1_200]
+    va_tanf_support_disregard_used_by_dcse: [100, 100]
+    va_tanf_spousal_support_paid_with_child_support: [0, 100]
+  output:
+    # The DCSE payment to the family has used the month's disregard.
+    # $2,400 / 12 + $1,200 / 12 = $300 counts, whichever order the alimony is under.
+    va_tanf_child_support_disregard: [0, 0]
+    va_tanf_gross_income: [300, 300]
+    va_tanf_countable_unearned_income: [300, 300]
+
+- name: A DCSE payment uses only its own amount of the disregard
+  period: 2026-01
+  input:
+    state_code: [VA, VA, VA]
+    county_str: [ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA, ARLINGTON_COUNTY_VA]
+    child_support_received: [720, 1_800, 1_800]
+    va_tanf_support_disregard_used_by_dcse: [40, 1, 100]
+  output:
+    # 1: $100 - $40 = $60 is left, which covers the $720 / 12 = $60.
+    # 2: $1,800 / 12 - ($100 - $1) = $51.
+    # 3: nothing is left, so all $150 counts.
+    va_tanf_gross_income: [0, 51, 150]
+    va_tanf_countable_unearned_income: [0, 51, 150]

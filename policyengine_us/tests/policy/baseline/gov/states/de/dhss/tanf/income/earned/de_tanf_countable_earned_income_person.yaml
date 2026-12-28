@@ -1,9 +1,9 @@
 # Unit tests for Delaware TANF countable earned income per person
 # 16 Del. Admin. Code SS 4000-4008: $90 work expense + $30 flat + 1/3 disregard
-# Formula: max(0, gross - $90 - $30) * (1 - 0.33)
+# Formula: max(0, gross - $90 - $30) * 2/3
 
 - name: Case 1, various earning levels.
-  absolute_error_margin: 0.1
+  absolute_error_margin: 0.01
   period: 2025-01
   input:
     people:
@@ -33,12 +33,12 @@
     # person1: $0 → $0
     # person2: $50 - $90 = $0 (absorbed by work expense)
     # person3: $100 - $90 = $10, $10 - $30 = $0 (absorbed by flat)
-    # person4: $500 - $90 - $30 = $380, $380 * 0.67 = $254.6
-    # person5: $1,000 - $90 - $30 = $880, $880 * 0.67 = $589.6
-    de_tanf_countable_earned_income_person: [0, 0, 0, 254.6, 589.6]
+    # person4: $500 - $90 - $30 = $380, $380 * 2/3 = $253.33
+    # person5: $1,000 - $90 - $30 = $880, $880 * 2/3 = $586.67
+    de_tanf_countable_earned_income_person: [0, 0, 0, 253.33, 586.67]
 
 - name: Case 2, boundary earnings at $90 and $120.
-  absolute_error_margin: 0.1
+  absolute_error_margin: 0.01
   period: 2025-01
   input:
     people:
@@ -64,6 +64,19 @@
   output:
     # person1: $90 - $90 = $0
     # person2: $120 - $90 - $30 = $0
-    # person3: $121 - $90 - $30 = $1, $1 * 0.67 = $0.67
-    # person4: $150 - $90 - $30 = $30, $30 * 0.67 = $20.1
-    de_tanf_countable_earned_income_person: [0, 0, 0.67, 20.1]
+    # person3: $121 - $90 - $30 = $1, $1 * 2/3 = $0.67
+    # person4: $150 - $90 - $30 = $30, $30 * 2/3 = $20
+    de_tanf_countable_earned_income_person: [0, 0, 0.67, 20]
+
+- name: Case 3, the disregards end after months 4 and 12.
+  absolute_error_margin: 0.01
+  period: 2026-01
+  input:
+    age: [30, 30, 30, 30, 30, 30]
+    state_code: [DE, DE, DE, DE, DE, DE]
+    employment_income_before_lsr: [6_000, 6_000, 6_000, 6_000, 6_000, 6_000]
+    de_tanf_earned_income_disregard_month: [0, 1, 4, 5, 12, 13]
+  output:
+    # No month entered, and months 1 to 4: ($500 - $90 - $30) * 2/3 = $253.33.
+    # Months 5 to 12: $500 - $90 - $30 = $380. From month 13: $500 - $90 = $410.
+    de_tanf_countable_earned_income_person: [253.33, 253.33, 253.33, 380, 380, 410]

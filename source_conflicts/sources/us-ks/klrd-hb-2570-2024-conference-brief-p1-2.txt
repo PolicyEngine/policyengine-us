@@ -1,0 +1,26 @@
+Source: https://kslegislature.gov/b2023_24/bills/download/?apn=b2023_24/ds_docs_li/ccrb_hb2570_01_20240403am.pdf
+The heading and footnote on page 1, and the taxable wage base and new-employer rate paragraphs on page 2, extracted with pdftotext on 2026-12-22. The rest of the 8-page brief is left out, and lines within a paragraph are joined.
+
+SESSION OF 2024
+
+CONFERENCE COMMITTEE REPORT BRIEF
+SUBSTITUTE FOR HOUSE BILL NO. 2570
+
+As Agreed to April 3, 2024
+
+*Conference committee report briefs are prepared by the Legislative Research Department and do not express legislative intent. No summary is prepared when the report is an agreement to disagree. Conference committee report briefs may be accessed on the Internet at http://www.kslegislature.org/klrd
+
+[page 2]
+
+Taxable Wage Base, Tax Rates, and Negative Account Balance Write-off
+
+The taxable wage base for employer contributions to the Employment Security Fund, currently set at $14,000, would be set as a percentage of the statewide average annual wage and progressively increase, as follows:
+
+- 25.0 percent beginning in calendar year 2026;
+- 30.0 percent beginning in calendar year 2028;
+- 35.0 percent beginning in calendar year 2029; and
+- 40.0 percent beginning in calendar year 2030.
+
+[The next two paragraphs, on later years and on the rate schedules, are left out.]
+
+The bill would also decrease rates for new employers not eligible for rate-based contributions from 6.0 percent to 5.55 percent of calendar year wages paid for construction industry employers, and from 2.7 percent to 1.75 percent of calendar year wages paid for all other employers.
