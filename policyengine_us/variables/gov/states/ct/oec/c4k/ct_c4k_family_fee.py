@@ -83,7 +83,7 @@ def assessed_family_fee(spm_unit, period, standard, scale, legacy=False):
         fee_rate = scale.calc(smi_ratio)
     else:
         cents = income_cents(countable_income)
-        fee_rate = np.zeros_like(countable_income)
+        fee_rate = np.zeros_like(countable_income, dtype=np.float64)
         for share, rate in zip(scale.thresholds, scale.amounts):
             if not np.isfinite(share):
                 continue
