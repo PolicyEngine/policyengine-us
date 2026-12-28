@@ -205,3 +205,16 @@
   output:
     # $300 - $7.50 = $292.50.
     dc_gac_earned_income_after_disregard_person: 292.50
+
+- name: Employee payroll rates start in January 2013
+  period: 2013-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: DC
+    dc_gac_eligible_child: true
+    dc_gac_monthly_wages: 300
+    dc_gac_is_part_time_student: true
+    dc_gac_is_full_time_employed: true
+  output:
+    # $300 - $7.50 - $300 × 7.65% = $269.55.
+    dc_gac_earned_income_after_disregard_person: 269.55
