@@ -117,7 +117,7 @@ class mn_msa_living_arrangement(Variable):
         "entry, married couples included, are UNSETTLED then and keep the "
         "earlier amounts, so enter everyone's arrangement for the same "
         "months. "
-        "Set the same pre-1994 living arrangement for both spouses if they "
+        "Set mn_msa_received_since_before_1994 for both spouses if they "
         "received MSA before January 1, 1994 and their eligibility has never "
         "been terminated for a full calendar month."
     )
@@ -222,12 +222,18 @@ class mn_msa_living_arrangement(Variable):
         # The aid of a relative in a Medicaid facility waits for the same entry,
         # so that a family's total doesn't move further from the law.
         unsettled = unsettled | (in_medicaid_facility & person.spm_unit.any(unsettled))
+        continuous = person("mn_msa_received_since_before_1994", period)
+        pre_1994 = both_qualify & (
+            _ssi_couple_total(person, period.this_year, continuous.astype(int)) == 2
+        )
         # mn_msa_payment_category applies the facility standard and the
         # exceptions of subd. 2.
         return select(
             [
                 unsettled,
                 in_medicaid_facility,
+                pre_1994 & couple_with_others,
+                pre_1994,
                 both_qualify & couple_with_others,
                 both_qualify,
                 with_others,
@@ -235,6 +241,8 @@ class mn_msa_living_arrangement(Variable):
             [
                 MNMSALivingArrangement.UNSETTLED,
                 MNMSALivingArrangement.INDIVIDUAL_LIVING_ALONE,
+                MNMSALivingArrangement.COUPLE_LIVING_WITH_OTHERS_PRE_1994,
+                MNMSALivingArrangement.COUPLE_LIVING_ALONE_PRE_1994,
                 MNMSALivingArrangement.COUPLE_LIVING_WITH_OTHERS,
                 MNMSALivingArrangement.COUPLE_LIVING_ALONE,
                 MNMSALivingArrangement.INDIVIDUAL_LIVING_WITH_OTHERS,
