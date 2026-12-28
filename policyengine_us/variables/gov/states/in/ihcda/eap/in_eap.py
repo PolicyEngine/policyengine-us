@@ -79,13 +79,16 @@ class in_eap(Variable):
         # Everyone in the residence is one household (Section 3.2), and a household
         # gets one heating award and one electric payment (Section 8.11). Each goes to
         # the SPM unit that pays the largest bill for it. For heat, a unit with a bill
-        # comes before a unit whose heat is in its rent. Units that stand alone, as in
-        # in_eap_household_size, have awards of their own.
+        # comes before a unit whose heat is in its rent. In PY2021-25 even units
+        # assessed separately share one award per utility (manuals, pp. 34,
+        # 35, 37 and 37 for PY2021-24, PY2025 Section 3.2).
         separate = spm_unit("in_eap_separate_household", period)
+        shared_awards = p.eligibility.exclusions_apply and not p.eligibility.boarder_counted
+        separate_awards = separate & (not shared_awards)
         eligible = spm_unit("in_eap_eligible", period)
         pays_heating = eligible & heating_burden
         gets_heating = where(
-            separate,
+            separate_awards,
             pays_heating,
             pays_largest_bill(
                 spm_unit, pays_heating, where(heat_in_rent, 0, heating_expense)
@@ -155,7 +158,7 @@ class in_eap(Variable):
         electric_burden = where(electric_in_rent, rent_paid, electric_bill)
         pays_electric = eligible & electric_burden
         gets_electric = where(
-            separate,
+            separate_awards,
             pays_electric,
             pays_largest_bill(spm_unit, pays_electric, electricity_expense),
         )

@@ -1491,8 +1491,10 @@
 - name: Case 30, PY2025 keeps a live-in caregiver's SPM unit apart and counts the pay.
   # Through PY2025 each SPM unit stands alone, so the caregiver's pay still counts there.
   # Retiree: $5,000 for three months is between $4,029 and $6,044: 4 + 3 + 0 (natural gas) +
-  # 2 (aged 80) = 9 points x $25 + $75 = $300. Caregiver: $7,000 is above $6,044, and
-  # $28,000 is within $32,236: 2 + 3 + 0 = 5 points x $25 + $50 = $175.
+  # 2 (aged 80) = 9 points x $25 + $75 = $300. Both bills tie, so the first
+  # unit gets both payments and the caregiver gets $0. Section 3.2 (pp. 19-20)
+  # would count both people but exclude the stipend. With $5,000 for two,
+  # (6 + 3 + 0 + 2) x $25 + $100 = $375, still $75 above the model.
   period: 2025
   input:
     people:
@@ -1523,7 +1525,7 @@
   output:
     in_eap_separate_household: [true, true]
     in_eap_income: [20_000, 28_000]
-    in_eap: [300, 175]
+    in_eap: [300, 0]
 
 - name: Case 31, PY2027 SPM units stand alone where an earner can be a live-in caregiver or a roommate.
   # Section 3.2 (pages 21-22) counts a roommate's income but not the stipend of a live-in
