@@ -1,0 +1,35 @@
+description: These states count all rather than all but a prorated share of the income of undocumented household members who are ineligible for the Supplemental Nutrition Assistance Program, but not that of members with other ineligible immigration statuses.
+values:
+  # Kansas counts "in its entirety" the income of noncitizens "who are unable or
+  # unwilling to provide qualifying immigrant documentation" (K.S.A.
+  # 39-709(c)(1)(D)). KEESM 2143.4 includes "persons who are not in the country
+  # legally" and counts their expenses in full too.
+  # It prorates the income of other ineligible noncitizens (KEESM 4212.2). The memo
+  # on KEESM Revision 123 names people with Temporary Protected Status and
+  # conditional entrants among them. It also names undocumented noncitizens, then
+  # counts all of the income of "Those unable or unwilling to provide immigration
+  # documentation".
+  # KEESM Revision 50 made this split from October 1, 2011. It prorates the income of
+  # people who "are in the country legally and have provided immigrant documentation".
+  # No Kansas text found names DACA recipients. They have immigration documents, but
+  # whether Kansas treats them as in the country legally is open. The model prorates
+  # their income. That is a reading of the text, not a quote from it.
+  2018-01-01:
+    - KS
+metadata:
+  label: SNAP undocumented member full income counting states
+  period: year
+  unit: list
+  reference:
+    - title: 7 CFR 273.11(c)(3)(i)
+      href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)
+    - title: K.S.A. 39-709(c)(1)(D)
+      href: https://ksrevisor.gov/statutes/chapters/ch39/039_007_0009.html
+    - title: KEESM 2143.4, Non-citizens Unable or Unwilling to Provide Immigrant Documentation
+      href: https://content.dcf.ks.gov/EES/KEESM/Current/keesm2143.htm
+    - title: KEESM 4212.2 and 4212.3, Kansas excluded and disqualified household members
+      href: https://content.dcf.ks.gov/EES/KEESM/Current/keesm4212.htm
+    - title: KEESM Revision 50, Summary of Changes (effective October 1, 2011)
+      href: https://content.dcf.ks.gov/ees/KEESM/SOC_Rev_50_special.html
+    - title: KEESM Revision 123 implementation memo (December 23, 2025), statuses that are prorated
+      href: https://content.dcf.ks.gov/EES/KEESM/Implem_Memo/2025_12_23_KEESM_rev_123.html

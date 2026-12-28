@@ -6,40 +6,63 @@ class ok_tanf_income_eligible(Variable):
     entity = SPMUnit
     label = "Oklahoma TANF income eligible"
     definition_period = MONTH
-    reference = "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27"
+    documentation = (
+        "Applicants must have countable income below their assistance unit's "
+        "payment standard. The model applies this test starting with the first "
+        "full month after the documented September 2015 rule revision."
+    )
+    reference = (
+        # PDF pages 25-27
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=25",
+        "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=561",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8",
+    )
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ok.dhs.tanf.income
+        tanf = parameters(period).gov.states.ok.dhs.tanf
+        p = tanf.income
 
         # Per OAC 340:10-3-27: Gross income limit = 185% of State Standard of Need
-        unit_size = spm_unit("spm_unit_size", period)
-        need_standard = p.need_standard.calc(unit_size)
-        gross_income_limit = need_standard * p.gross_income_limit_rate
-
-        # Gross income test uses gross income (before disregards)
-        gross_income = add(
-            spm_unit,
-            period,
-            ["tanf_gross_earned_income", "tanf_gross_unearned_income"],
-        )
-
-        return gross_income <= gross_income_limit
-
-    def formula_2023_07_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ok.dhs.tanf.income
-        members = spm_unit.members
+        person = spm_unit.members
+        member = person("ok_tanf_is_assistance_unit_member", period)
         unit_size = spm_unit("ok_tanf_assistance_unit_size", period)
-        has_adult = spm_unit.any(members("ok_tanf_is_payable_adult", period))
-        need_standard = where(
-            has_adult,
-            p.need_standard.calc(unit_size),
-            p.child_only_need_standard.calc(unit_size),
+        need_standard = p.need_standard.calc(unit_size)
+        # Schedule IX-B brackets backfill before July 2023, so a dated switch
+        # starts the children-only standards.
+        if tanf.child_only_schedule_in_effect:
+            need_standard = where(
+                spm_unit("ok_tanf_has_adult", period),
+                need_standard,
+                p.child_only_need_standard.calc(unit_size),
+            )
+
+        # Exclude student earnings before testing gross income (OAC 340:10-3-40).
+        gross_income = spm_unit.sum(
+            member
+            * (
+                person("ok_tanf_gross_earned_income_person", period)
+                + person("tanf_gross_unearned_income", period)
+            )
         )
-        earned = members("tanf_gross_earned_income", period)
-        unearned = members("tanf_gross_unearned_income", period)
-        receives_ssi = members("ok_tanf_receives_ssi", period)
-        gross_income = spm_unit.sum(where(receives_ssi, 0, earned + unearned))
-        gross_limit = need_standard * p.gross_income_limit_rate
-        # OAC 340:10-3-27 denies at the ceiling. Compare both amounts in cents.
-        return np.round(gross_income.astype(np.float64), 2) < np.round(gross_limit, 2)
+
+        # OAC 340:10-3-57(e)(5) adds what counts from adults outside the case.
+        gross_income = gross_income + spm_unit(
+            "ok_tanf_income_from_outside_case", period
+        )
+
+        # Compare at cent precision to exclude equality despite float storage.
+        gross_income = np.round(gross_income.astype(np.float64), 2)
+        gross_income_limit = np.round(need_standard * p.gross_income_limit_rate, 2)
+        # Candidate: us-ok:tanf-gross-income-limit
+        gross_income_eligible = gross_income < gross_income_limit
+
+        if not p.applicant_net_income_test:
+            return gross_income_eligible
+
+        is_enrolled = spm_unit("is_tanf_enrolled", period)
+        countable_income = spm_unit("ok_tanf_countable_income", period)
+        payment_standard = spm_unit("ok_tanf_payment_standard", period)
+        return gross_income_eligible & where(
+            is_enrolled, True, countable_income < payment_standard
+        )

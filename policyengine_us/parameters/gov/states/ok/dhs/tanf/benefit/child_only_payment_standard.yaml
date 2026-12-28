@@ -1,15 +1,15 @@
-description: Oklahoma provides this payment standard to assistance units with only children under the Temporary Assistance for Needy Families program.
+description: Oklahoma provides this monthly TANF payment standard to assistance units with only children.
 
 metadata:
   amount_unit: currency-USD
   period: month
-  label: Oklahoma TANF child-only payment standard
+  label: Oklahoma TANF children-only payment standard
   type: single_amount
   threshold_unit: person
   reference:
-    - title: Oklahoma TANF State Plan, Appendix C-1 (7/1/2023), Schedule IX.B
-      href: https://www.oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
-    - title: OKDHS Appendix C-1 (7/1/2026), Schedule IX.B
+    - title: Oklahoma TANF State Plan, Appendix C-1 (July 2023), Schedule IX-B
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+    - title: OKDHS Appendix C-1, Schedule IX-B
       href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5
 
 brackets:

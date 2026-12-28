@@ -539,3 +539,39 @@
   output:
     self_employed_pension_contribution_limit: 70_000
     self_employed_pension_contributions: 70_000
+
+- name: 403(b) long-service deferrals preserve solo 401(k) age catch-up room.
+  period: 2026
+  input:
+    age: [55, 55, 55]
+    employment_income:
+      2025: [175_000, 175_000, 175_000]
+      2026: [175_000, 175_000, 175_000]
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: [true, true, true]
+    k403b_long_service_catch_up_allowance: [3_000, 3_000, 3_000]
+    traditional_403b_contributions_desired: [27_500, 21_000, 0]
+    roth_403b_contributions_desired: [0, 6_500, 0]
+    traditional_401k_contributions_desired: [0, 0, 24_500]
+    self_employed_pension_earned_income: [55_000, 55_000, 55_000]
+  output:
+    traditional_403b_contributions: [27_500, 21_000, 0]
+    roth_403b_contributions: [0, 6_500, 0]
+    # All use $24,500 of shared regular room. The first two use $3,000
+    # of separate 403(b) room. All can deduct $55,000 × 20% + $8,000.
+    self_employed_pension_contribution_limit: [19_000, 19_000, 19_000]
+
+- name: A same-firm partner cannot deduct age catch-up required to be Roth.
+  period: 2027
+  input:
+    age: [55, 55, 55]
+    employment_income:
+      2026: [156_000, 156_000, 156_000]
+    retirement_plan_sponsor_prior_year_fica_wages: [156_000, 156_000, -1]
+    self_employed_pension_sponsor_prior_year_fica_wages: [-1, 0, 156_000]
+    self_employed_pension_earned_income: [55_000, 55_000, 55_000]
+    self_employed_pension_contributions: [45_000, 45_000, 45_000]
+  output:
+    # $55,000 × 20% + $25,500 = $36,500. The unrelated plan has $0 of
+    # sponsor wages, so it can also deduct $8,500 of age catch-up.
+    self_employed_pension_contribution_limit: [36_500, 45_000, 36_500]
+    self_employed_pension_contribution_ald_person: [36_500, 45_000, 36_500]

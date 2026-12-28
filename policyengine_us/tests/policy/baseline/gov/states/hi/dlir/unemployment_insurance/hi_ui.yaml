@@ -1,0 +1,296 @@
+# Tests for the annual Hawaii UI benefit:
+#   weeks paid = max(weeks_unemployed - 1 waiting week, 0)  (HRS § 383-29(a)(4))
+#   hi_ui = min(weekly payable x weeks paid, 26 x WBA)       (HRS § 383-24)
+# HRS § 383-24 caps dollars in the benefit year, not weeks, so a partial
+# claimant can be paid for more than 26 weeks.
+# References:
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0024.htm
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0029.htm
+#   https://labor.hawaii.gov/ui/files/2026/01/DLIR-UI-Claimant-Handbook-Rev1.26-with-BABEL.pdf#page=11
+
+# WBA $500; MBA = 26 x 500 = 13,000.
+# Weeks paid = 10 - 1 = 9; 9 x 500 = 4,500 < 13,000 -> 4,500.
+- name: Case 1, ten weeks unemployed, waiting week unpaid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_payable: 500
+        hi_ui_maximum_benefit_amount: 13_000
+        hi_ui: 4_500
+
+# Weeks paid = 27 - 1 = 26; 26 x 500 = 13,000 = MBA -> 13,000.
+- name: Case 2, 27 weeks unemployed exhausts the maximum benefit amount exactly.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui: 13_000
+
+# Weeks paid = 40 - 1 = 39; 39 x 500 = 19,500 > 13,000 -> 13,000.
+- name: Case 3, long spell capped at the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 40
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui: 13_000
+
+# Weeks paid = 1 - 1 = 0 -> 0.
+- name: Case 4, only the waiting week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui: 0
+
+# Weeks paid = max(0 - 1, 0) = 0 -> 0.
+- name: Case 5, no weeks unemployed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 0
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui: 0
+
+# Weekly payable = 500 - (300 - 150) = 350.
+# Weeks paid = 38 - 1 = 37 (more than 26); 37 x 350 = 12,950 < 13,000 -> 12,950.
+- name: Case 6, partial claimant paid for more than 26 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 38
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_payable: 350
+        hi_ui_maximum_benefit_amount: 13_000
+        hi_ui: 12_950
+
+# Weeks paid = 39 - 1 = 38; 38 x 350 = 13,300 > 13,000 -> 13,000.
+- name: Case 7, partial claimant reaches the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 39
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui: 13_000
+
+# 1 quarter < 2 -> ineligible -> 0.
+- name: Case 8, wages in only one quarter.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 30_000
+        hi_ui_quarters_with_wages: 1
+        hi_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_monetarily_eligible: false
+        hi_ui: 0
+
+- name: Benefit year start day -4 in 2026 with 27 weeks claimed
+  period: 2026
+  input:
+    state_code: HI
+    hi_ui_high_quarter_wages: 17550
+    hi_ui_quarters_with_wages: 2
+    hi_ui_base_period_wages: 32000
+    weeks_unemployed: 27
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4179
+  output:
+    # 5 x 835 = 4,175. Payment still uses 26 x ceil(17,550 / 21) = 21,736.
+    hi_ui_meets_requalifying_test: true
+    hi_ui: 21736
+
+- name: Continuing partial claim keeps annual refusal when opening it would increase the error
+  period: 2026
+  input:
+    state_code: HI
+    hi_ui_high_quarter_wages: 20_000
+    hi_ui_quarters_with_wages: 4
+    hi_ui_base_period_wages: 40_000
+    hi_ui_gross_weekly_earnings: 850
+    weeks_unemployed: 27
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4_200
+  output:
+    # 4,200 reaches 5 x 835 = 4,175, but 850 is not less than 835, so nothing is due.
+    # At 868 the model would pay 868 - (850 - 150) = 168 a week.
+    hi_ui_meets_requalifying_test: false
+    hi_ui: 0
+
+- name: Two claimants in one family, of whom only one enters a start day
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 17_550
+        hi_ui_quarters_with_wages: 2
+        hi_ui_base_period_wages: 32_000
+        hi_ui_gross_weekly_earnings: 500
+        weeks_unemployed: 27
+        unemployment_insurance_benefit_year_start_day: -4
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_179
+      person2:
+        hi_ui_high_quarter_wages: 17_550
+        hi_ui_quarters_with_wages: 2
+        hi_ui_base_period_wages: 32_000
+        hi_ui_gross_weekly_earnings: 500
+        weeks_unemployed: 27
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_179
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    # Person 1 needs 5 x 835 = 4,175, and person 2 needs 5 x 836 = 4,180.
+    # 836 - (500 - 150) = 486 a week for 26 weeks.
+    hi_ui_meets_requalifying_test: [true, false]
+    hi_ui: [12_636, 0]
+
+- name: Claim from last year with 24 full payments and one of $834 before, $836 left
+  period: 2026
+  input:
+    state_code: HI
+    hi_ui_high_quarter_wages: 20_000
+    hi_ui_quarters_with_wages: 2
+    hi_ui_base_period_wages: 40_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: -186
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4_330
+  output:
+    # The claim began on June 29, 2025, at 835 a week. 4,330 reaches 5 x 835 = 4,175.
+    # The year's maximum is 26 x 835 = 21,710, and 24 x 835 + 834 = 20,874 is paid.
+    # The law pays 835 and 1. No input holds what is left
+    # (PolicyEngine/policyengine-us#12887), so the model pays two full weeks of 868.
+    hi_ui_meets_requalifying_test: true
+    hi_ui: 1_736
+
+- name: Claim from last year with 24 full payments before, $1,670 left
+  period: 2026
+  input:
+    state_code: HI
+    hi_ui_high_quarter_wages: 20_000
+    hi_ui_quarters_with_wages: 2
+    hi_ui_base_period_wages: 40_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: -186
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 4_330
+  output:
+    # The same entries as in the case before. 24 x 835 = 20,040 is paid, so 1,670 is
+    # left and the law pays 2 x 835 = 1,670. The model still pays this year's 868,
+    # an older gap (PolicyEngine/policyengine-us#12887).
+    hi_ui_meets_requalifying_test: true
+    hi_ui: 1_736

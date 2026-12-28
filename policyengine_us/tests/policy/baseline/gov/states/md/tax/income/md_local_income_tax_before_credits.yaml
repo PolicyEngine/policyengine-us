@@ -3,6 +3,9 @@
   absolute_error_margin: 0
   input:
     md_taxable_income: 100
+    # A filer below the Maryland filing level owes no tax, so the case also says
+    # that a return is due.
+    md_must_file: true
     county: BALTIMORE_CITY_MD
     state_code: MD
   output:

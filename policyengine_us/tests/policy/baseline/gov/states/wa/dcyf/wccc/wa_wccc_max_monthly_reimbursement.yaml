@@ -61,7 +61,7 @@
     # In-home: 4.00/hour * 230 hours = 920.
     wa_wccc_max_monthly_reimbursement: [920]
 
-- name: Case 4, family home partial day for Region 1 infant, $36.92 * 22.
+- name: Case 4, Region 1 family home full-time partial-day unit for a school-age child.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -69,8 +69,8 @@
       person1:
         wa_wccc_eligible_child: true
         wa_wccc_provider_type: FAMILY_HOME
-        wa_wccc_center_age_group: INFANT
-        wa_wccc_family_home_age_group: INFANT
+        wa_wccc_center_age_group: SCHOOL_AGE
+        wa_wccc_family_home_age_group: SCHOOL_AGE
         wa_wccc_day_type: PARTIAL_DAY
     households:
       household:
@@ -79,8 +79,8 @@
         wa_wccc_center_region: REGION_1
         wa_wccc_region: REGION_1
   output:
-    # Family home PARTIAL_DAY: 36.92/day * 22 days = 812.24.
-    wa_wccc_max_monthly_reimbursement: [812.24]
+    # WAC 110-15-0190(6): 17 * $27.44 plus 5 * $36.59 = $649.43.
+    wa_wccc_max_monthly_reimbursement: [649.43]
 
 - name: Case 5, center partial day falls back to half day rate.
   period: 2025-01
@@ -100,8 +100,9 @@
         wa_wccc_center_region: REGION_1
         wa_wccc_region: REGION_1
   output:
-    # Center PARTIAL_DAY mirrors HALF_DAY: 31.03/day * 23 days = 713.69.
-    wa_wccc_max_monthly_reimbursement: [713.69]
+    # Center PARTIAL_DAY uses the half-day rate and count: $31.03 * 30 = $930.90.
+    # WAC 110-15-0190(3)(c).
+    wa_wccc_max_monthly_reimbursement: [930.90]
 
 - name: Case 6, center explicit half day for Region 1 infant.
   period: 2025-01
@@ -121,8 +122,8 @@
         wa_wccc_center_region: REGION_1
         wa_wccc_region: REGION_1
   output:
-    # Center HALF_DAY: 31.03/day * 23 days = 713.69.
-    wa_wccc_max_monthly_reimbursement: [713.69]
+    # WAC 110-15-0190(3)(c): $31.03 * 30 = $930.90.
+    wa_wccc_max_monthly_reimbursement: [930.90]
 
 - name: Case 7, center full day for Region 4 (King) toddler.
   period: 2025-01
@@ -247,7 +248,8 @@
         wa_wccc_center_region: REGION_1
         wa_wccc_region: REGION_1
   output:
-    # Family home HALF_DAY: 24.62/day * 22 days = 541.64.
+    # WAC 110-15-0190(4)(b) bases part-time units on the care schedule.
+    # With only the day type supplied, the model estimates $24.62 * 22 = $541.64.
     wa_wccc_max_monthly_reimbursement: [541.64]
 
 - name: Case 13, center full day for Region 4 infant before the 2026-07-01 DCYF rate update.
@@ -337,3 +339,277 @@
   output:
     # In-home: 4.50/hour * 230 hours = 1,035.
     wa_wccc_max_monthly_reimbursement: [1_035]
+
+- name: Region 1 center half-day cap limits the subsidy.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12_000
+      child:
+        age: 4
+        wa_wccc_provider_type: CENTER
+        wa_wccc_day_type: HALF_DAY
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+        county_str: ADAMS_COUNTY_WA
+  output:
+    wa_wccc_copay: 0
+    # WAC 110-15-0190(3)(c) and 110-15-0200(1): 30 * $26.59 = $797.70.
+    wa_wccc_max_monthly_reimbursement: [0, 797.70]
+    # The $1,000 monthly bill exceeds the cap.
+    wa_wccc: 797.70
+
+- name: In-home relative half-day cap limits the subsidy.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12_000
+      child:
+        age: 4
+        wa_wccc_provider_type: IN_HOME_RELATIVE
+        wa_wccc_day_type: HALF_DAY
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+        county_str: ADAMS_COUNTY_WA
+  output:
+    wa_wccc_copay: 0
+    # WAC 110-15-0190(8)(b) and the July 2025 DCYF rate: 115 * $4.50 = $517.50.
+    wa_wccc_max_monthly_reimbursement: [0, 517.50]
+    # The $1,000 monthly bill exceeds the cap.
+    wa_wccc: 517.50
+
+- name: Region 1 center uses the school-age rate for a five-year-old in kindergarten.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 12_000
+      child:
+        age:
+          2026: 5
+        is_in_k12_school:
+          2026: true
+        wa_wccc_provider_type: CENTER
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 14_400
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: WA
+        county_str:
+          2026: ADAMS_COUNTY_WA
+  output:
+    wa_wccc_copay: 0
+    # WAC 110-15-0190(3)(b) and the July 2026 DCYF center rate: 23 * $46.59 = $1,071.57.
+    wa_wccc_max_monthly_reimbursement: [0, 1_071.57]
+    # The $1,200 monthly bill exceeds the cap.
+    wa_wccc: 1_071.57
+
+- name: Region 1 family home uses the school-age rate for a five-year-old in kindergarten.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 12_000
+      child:
+        age:
+          2026: 5
+        is_in_k12_school:
+          2026: true
+        wa_wccc_provider_type: FAMILY_HOME
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 14_400
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: WA
+        county_str:
+          2026: ADAMS_COUNTY_WA
+  output:
+    wa_wccc_copay: 0
+    # WAC 110-15-0190(4)(a) and the July 2025 DCYF family-home rate: 22 * $60 = $1,320.
+    wa_wccc_max_monthly_reimbursement: [0, 1_320]
+    # The $1,200 monthly bill is below the cap.
+    wa_wccc: 1_200
+
+- name: Six-year-olds outside school retain preschool rates at both providers.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center: {age: 6, is_in_k12_school: false, wa_wccc_eligible_child: true}
+      home: {age: 6, is_in_k12_school: false, wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME}
+    households:
+      household: {members: [center, home], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # WAC 110-15-0200(1) and -0205(2): 23 * $53.18 and 22 * $40.
+    wa_wccc_max_monthly_reimbursement: [1223.14, 880]
+
+- name: Five-year-olds without an attendance entry count as in school.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center: {age: {2026: 5}, wa_wccc_eligible_child: true}
+      home: {age: {2026: 5}, wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME}
+    households:
+      first: {members: [center], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
+      second: {members: [home], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
+  output:
+    # DCYF Region 1 school-age rates: 23 * $46.59 and 22 * $60.00.
+    wa_wccc_max_monthly_reimbursement: [1071.57, 1320.00]
+
+- name: A part-time care schedule replaces the standard family-home package.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: 8}
+    state_code: {2026: WA}
+    county_str: {2026: ADAMS_COUNTY_WA}
+    wa_wccc_eligible_child: true
+    wa_wccc_provider_type: FAMILY_HOME
+    wa_wccc_day_type: PARTIAL_DAY
+    wa_wccc_authorized_partial_day_units: 22
+  output:
+    # WAC 110-15-0190(4): 22 four-hour days (88 hours) * $45.
+    wa_wccc_max_monthly_reimbursement: 990
+
+- name: Authorized infant schedules include zero, mixed units and a missing schedule.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      part: {age: 0, wa_wccc_eligible_child: true, wa_wccc_day_type: HALF_DAY, wa_wccc_authorized_half_day_units: 10}
+      zero: {age: 0, wa_wccc_eligible_child: true, wa_wccc_authorized_full_day_units: 0}
+      mixed: {age: 0, wa_wccc_eligible_child: true, wa_wccc_authorized_full_day_units: 2, wa_wccc_authorized_half_day_units: 3}
+      infant: {age: 0, wa_wccc_eligible_child: true, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY}
+    households:
+      one: {members: [part, zero, mixed], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      two: {members: [infant], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # 10 * $31.03, zero, 2 * $62.05 + 3 * $31.03, 22 * $36.92.
+    wa_wccc_max_monthly_reimbursement: [310.30, 0, 217.19, 812.24]
+
+- name: In-home authorization includes school-year contingency hours.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 8
+    state_code: WA
+    wa_wccc_eligible_child: true
+    wa_wccc_provider_type: IN_HOME_RELATIVE
+    wa_wccc_day_type: HALF_DAY
+    wa_wccc_authorized_hours: 165
+  output:
+    # WAC 110-15-0190(8),(10): (115 + 50) * $4.50.
+    wa_wccc_max_monthly_reimbursement: 742.50
+
+- name: Region 3 school-age packages in month 06 of 2026.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 12000}}
+      home: {age: {2026: 8}, is_in_k12_school: {2026: true}, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY}
+      center: {age: {2026: 5}, is_in_k12_school: {2026: true}, wa_wccc_provider_type: CENTER}
+    spm_units:
+      unit: {members: [parent, home, center], spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}}
+    households:
+      household: {members: [parent, home, center], state_code: {2026: WA}, county_str: {2026: SNOHOMISH_COUNTY_WA}}
+  output:
+    # WAC 110-15-0190(3)(d), -0205(4)-(5): 17 * $56.25 + 5 * $75 and 46 * $32.73.
+    wa_wccc_max_monthly_reimbursement: [0, 1331.25, 1505.58]
+    wa_wccc_copay: 0
+    # The $3,000 bill exceeds both caps combined.
+    wa_wccc: 2836.83
+
+- name: Region 1 school-age packages in month 07 of 2026.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 12000}}
+      home: {age: {2026: 8}, is_in_k12_school: {2026: true}, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY}
+      center: {age: {2026: 5}, is_in_k12_school: {2026: true}, wa_wccc_provider_type: CENTER}
+    spm_units:
+      unit: {members: [parent, home, center], spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}}
+    households:
+      household: {members: [parent, home, center], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
+  output:
+    # WAC 110-15-0190(3)(d), -0205(4)-(5): 22 * $60 and 46 * $23.30.
+    wa_wccc_max_monthly_reimbursement: [0, 1320, 1071.8]
+    wa_wccc_copay: 0
+    # The $3,000 bill exceeds both caps combined.
+    wa_wccc: 2391.80
+
+- name: Region 1 school-age packages in month 08 of 2026.
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 12000}}
+      home: {age: {2026: 8}, is_in_k12_school: {2026: true}, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY}
+      center: {age: {2026: 5}, is_in_k12_school: {2026: true}, wa_wccc_provider_type: CENTER}
+    spm_units:
+      unit: {members: [parent, home, center], spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}}
+    households:
+      household: {members: [parent, home, center], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
+  output:
+    # WAC 110-15-0190(3)(d), -0205(4)-(5): 22 * $60 and 46 * $23.30.
+    wa_wccc_max_monthly_reimbursement: [0, 1320, 1071.8]
+    wa_wccc_copay: 0
+    # The $3,000 bill exceeds both caps combined.
+    wa_wccc: 2391.80
+
+- name: Region 1 school-age packages in month 09 of 2026.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 12000}}
+      home: {age: {2026: 8}, is_in_k12_school: {2026: true}, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY}
+      center: {age: {2026: 5}, is_in_k12_school: {2026: true}, wa_wccc_provider_type: CENTER}
+    spm_units:
+      unit: {members: [parent, home, center], spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}}
+    households:
+      household: {members: [parent, home, center], state_code: {2026: WA}, county_str: {2026: ADAMS_COUNTY_WA}}
+  output:
+    # WAC 110-15-0190(3)(d), -0205(4)-(5): 17 * $45 + 5 * $60 and 23 * $46.59.
+    wa_wccc_max_monthly_reimbursement: [0, 1065, 1071.57]
+    wa_wccc_copay: 0
+    # The $3,000 bill exceeds both caps combined.
+    wa_wccc: 2136.57

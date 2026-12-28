@@ -1,0 +1,14 @@
+description: Maryland requires covered wages paid in at least this many base-period quarters under the Unemployment Insurance program.
+
+values:
+  2012-03-04: 2
+
+metadata:
+  unit: int
+  period: year
+  label: Maryland UI minimum quarters with wages
+  reference:
+    - title: Md. Code, Labor and Employment § 8-802(2)
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-802.pdf#page=1
+    - title: "Maryland Department of Labor, Unemployment Insurance in Maryland: A Guide to Reemployment #page 8-9"
+      href: https://labor.maryland.gov/employment/clmtguide/uiclmtpamphlet.pdf#page=8
