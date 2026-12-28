@@ -59,3 +59,43 @@
     # $336 - $1,200 / 12 = $236.
     ca_ala_general_assistance_countable_income: 100
     ca_ala_general_assistance: 236
+
+- name: Case 5, a pension reduced the grant in 2016
+  period: 2016-01
+  input:
+    age: 60
+    is_tax_unit_head_or_spouse: true
+    in_ala: true
+    ssi: 0
+    taxable_private_pension_income: 2_400
+  output:
+    # GA Regulations revised August 1, 2014, 9-5-0.11 and 9-5-1.14: $336 - $2,400 / 12 = $136.
+    ca_ala_general_assistance_countable_income: 200
+    ca_ala_general_assistance: 136
+
+- name: Case 6, rent and interest reduced the grant in 2018
+  period: 2018-01
+  input:
+    age: 60
+    is_tax_unit_head_or_spouse: true
+    in_ala: true
+    ssi: 0
+    rental_income: 1_200
+    taxable_interest_income: 24
+  output:
+    # GA Regulations revised August 1, 2014, 9-5-1.82 and .83: $336 - $100 - $2 = $234.
+    ca_ala_general_assistance_countable_income: 102
+    ca_ala_general_assistance: 234
+
+- name: Case 7, a pension reduced the grant in 2019
+  period: 2019-01
+  input:
+    age: 60
+    is_tax_unit_head_or_spouse: true
+    in_ala: true
+    ssi: 0
+    taxable_private_pension_income: 2_400
+  output:
+    # GA Regulations revised January 8, 2019: $336 - $2,400 / 12 = $136.
+    ca_ala_general_assistance_countable_income: 200
+    ca_ala_general_assistance: 136

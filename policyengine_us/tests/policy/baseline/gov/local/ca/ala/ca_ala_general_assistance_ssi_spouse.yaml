@@ -117,3 +117,32 @@
     ca_ala_general_assistance_eligible_person: [true, false]
     ca_ala_general_assistance_countable_income: 0
     ca_ala_general_assistance: 336
+
+- name: Case 5, SSI spouse with a private pension in 2016
+  period: 2016-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        ssi: 0
+      spouse:
+        age: 70
+        is_tax_unit_head_or_spouse: true
+        ssi: 1
+        taxable_private_pension_income: 2_400
+    households:
+      household:
+        members: [applicant, spouse]
+        in_ala: true
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    spm_units:
+      unit:
+        members: [applicant, spouse]
+  output:
+    # GA Regulations revised August 1, 2014, 9-3-2.6 and 9-5-1.78.
+    ca_ala_general_assistance_eligible_person: [true, false]
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
