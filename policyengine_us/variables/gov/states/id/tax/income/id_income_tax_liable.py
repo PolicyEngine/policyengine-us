@@ -12,4 +12,5 @@ class id_income_tax_liable(Variable):
     def formula(tax_unit, period, parameters):
         gross_income = add(tax_unit, period, ["irs_gross_income"])
         standard_deduction = tax_unit("standard_deduction", period)
-        return gross_income > standard_deduction
+        # Compared to the cent: a stored total can be a fraction of a cent off.
+        return np.round(gross_income - standard_deduction, 2) > 0

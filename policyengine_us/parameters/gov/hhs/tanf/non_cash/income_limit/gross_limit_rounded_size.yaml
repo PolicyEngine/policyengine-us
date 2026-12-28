@@ -1,0 +1,27 @@
+description: These states round the whole percentage of the poverty guideline up to this number of people, and add one rounded amount for each further person, in the gross income limit that they print for broad-based categorical eligibility under the Supplemental Nutrition Assistance Program.
+# For the states in gross_below_limit_states.yaml. Oregon's tables give a row for each
+# size up to ten people until February 2022, and up to eight since. Where the rows for
+# nine and ten are the row for eight plus the amount for each more, the value is 8.
+values:
+  # From March 2016 $6,304 for eight, $6,946 for nine and $7,588 for ten, plus $642.
+  # The table of February 2015 has the same amount for each more, but $1 more for
+  # eight, nine and ten people. The model doesn't add that dollar.
+  2014-01-01: 8
+  # $7,015 for nine and $7,659 for ten, plus $645.
+  2017-03-01: 10
+  # $7,016 for nine and $7,661 for ten, plus $645.
+  2017-07-01: 8
+  # $7,015 and $7,659 again. From March 2019 $7,377 and $8,058, plus $681. From
+  # October 2019 $7,377 and $8,059, plus $682.
+  2017-10-01: 10
+  # $7,493 for nine and $8,184 for ten, plus $691.
+  2020-03-01: 8
+metadata:
+  unit: person
+  period: month
+  label: Household size up to which the printed SNAP BBCE gross income limit is the rounded percentage
+  reference:
+    - title: "Oregon OAR 461-155-0180, earlier versions from February 2014 #page 62,66,70,74,78,82,86,102,106,110,114,118"
+      href: https://ch461rules.odhs.oregon.gov/historical/461-155-0180_history.pdf#page=118
+    - title: Oregon OAR 461-155-0180(6), version effective November 12, 2026
+      href: https://ch461rules.odhs.oregon.gov/rules/461-155-0180.pdf

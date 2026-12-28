@@ -1,0 +1,22 @@
+# RSA 282-A:25 I / NHES 0177 schedule.
+- name: Minimum WBA at $2,800 annual earnings
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 2_800
+  output:
+    nh_ui_weekly_benefit_amount: 32
+- name: Below schedule floor produces zero
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 2_799
+  output:
+    nh_ui_weekly_benefit_amount: 0
+- name: Maximum WBA starts at $41,500
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 41_500
+  output:
+    nh_ui_weekly_benefit_amount: 427

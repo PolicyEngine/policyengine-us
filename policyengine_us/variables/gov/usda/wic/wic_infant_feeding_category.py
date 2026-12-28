@@ -16,4 +16,4 @@ class wic_infant_feeding_category(Variable):
     default_value = WICInfantFeedingCategory.AVERAGE
     label = "WIC infant feeding category"
     documentation = "Infant feeding status used to assign WIC infant food packages"
-    reference = "https://www.law.cornell.edu/cfr/text/7/246.10#e_1_ii"
+    reference = "https://www.ecfr.gov/current/title-7/section-246.10#p-246.10(e)(1)(ii)"

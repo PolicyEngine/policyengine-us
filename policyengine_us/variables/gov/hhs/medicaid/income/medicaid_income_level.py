@@ -20,8 +20,14 @@ class medicaid_income_level(Variable):
         return income / fpg(size, state_group, period, parameters)
 
 
-def medicaid_income_eligible(person, period, parameters, income_limit):
-    """Apply one monthly whole-dollar ceiling convention in every state.
+def medicaid_income_eligible(
+    person, period, parameters, income_limit, *, florida_category=None, chip=False
+):
+    """Compare income with the inclusive monthly Medicaid or CHIP ceiling.
+
+    With ``chip``, the test uses the CHIP household size and income level,
+    which follow the state's CHIP election for a pregnant household member
+    (42 CFR 457.315(a), plan page CS15).
 
     The MAGI standards are inclusive: household income "at or below" the
     standard qualifies (42 CFR 435.110(b), 435.116(b), 435.118(b),
@@ -30,9 +36,11 @@ def medicaid_income_eligible(person, period, parameters, income_limit):
     This convention applies only to the MAGI Medicaid category and CHIP
     financial-criteria variables that call this helper. Non-MAGI pathways
     (the optional senior or disabled group and the medically needy group)
-    and other direct consumers of medicaid_income_level (state programs,
-    CHIP premiums, and the Basic Health Program) are unchanged and compare
-    the raw ratio against their limits; a follow-up issue tracks them.
+    and other direct consumers of medicaid_income_level (state programs and
+    CHIP premiums) are unchanged and compare the raw ratio against their
+    limits; a follow-up issue tracks them. The Basic Health Program compares
+    the raw ratio in Minnesota, and elsewhere only if it can't tell the income
+    of the tax family.
 
     States apply those standards through published monthly dollar tables.
     Missouri's MAGI Appendix A converts each FPL percentage to a monthly
@@ -45,32 +53,98 @@ def medicaid_income_eligible(person, period, parameters, income_limit):
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1810-000-00/1810-020-00/1810-020-10/
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-030-00/1805-030-20/1805-030-20-20/1805-030-20-20-05/
 
-    This function applies that round-up convention uniformly. It is a modeling
-    approximation, not an assertion that every state rounds identically:
-    against a state that publishes an exact or annual standard (for example,
-    California's DHCS program income eligibility comparison chart,
-    https://www.dhcs.ca.gov/services/HACCP/Documents/Program-Income-Eligibility-Comparison2025.pdf#page=1)
-    it admits up to $0.99 of monthly income above the exact standard, and it
-    does not reproduce tables that additionally round the monthly FPG base
-    before multiplying. For example, California's ACWDL 26-01 Enclosure 1
-    publishes $4,799 per month for 266% FPL at a household size of 2 in
-    2026, while this convention gives $4,797 (21,640 x 2.66 / 12 = 4,796.87,
-    rounded up):
+    From 2022, California rounds the monthly guideline up before applying
+    the percentage, then rounds the result up. Other states' percentage
+    calculations round only the result. Florida's separate Medicaid schedule
+    applies where available. California's ACWDL 26-01 Enclosure 1 gives $4,799
+    per month for two people at 266% in 2026 ($21,640 / 12 rounds up to
+    $1,804, then $1,804 x 2.66 = $4,798.64):
     https://www.dhcs.ca.gov/services/medi-cal-resources/medi-cal-eligibility-division/all-county-welfare-directors-medi-cal-eligibility-division-information-letters/2026-fpl-calculation-chart-monthly-values-enclosure-1/
+    The state's charts set the 322% limit of its two CHIP programs, the Medi-Cal
+    Access Program and the County Children's Health Initiative Program, in the
+    same way: $5,809 for two people in 2026 ($1,804 x 3.22 = $5,808.88):
+    https://www.coveredca.com/pdfs/FPL-chart.pdf#page=1
     """
-    income = person("medicaid_income_level", period)
+    program = "chip" if chip else "medicaid"
+    income = person(f"{program}_income_level", period)
 
+    household_size = person(f"{program}_household_size", period)
     annual_fpg = fpg(
-        person("medicaid_household_size", period),
+        household_size,
         person.household("state_group_str", period),
         period,
         parameters,
     )
+    monthly_limit = annual_fpg * income_limit / MONTHS_IN_YEAR
+    state = person.household("state_code_str", period)
+    rules = parameters(period).gov.hhs.medicaid.income
+    rounds_guideline = rules.rounds_monthly_guideline_up[state].astype(bool)
+    monthly_fpg = np.ceil(np.round(annual_fpg / MONTHS_IN_YEAR, 2))
+    monthly_limit = where(rounds_guideline, monthly_fpg * income_limit, monthly_limit)
+    if florida_category is not None:
+        # Use the year-end schedule for this annual income test.
+        florida = parameters(period.stop).gov.states.fl.dcf.medicaid.income_limits
+        if florida.schedule_available:
+            uses_florida_schedule = (state == "FL") & (
+                household_size >= florida.min_household_size
+            )
+            table_size = np.clip(
+                household_size, florida.min_household_size, florida.max_household_size
+            )
+            additional_people = max_(household_size - florida.max_household_size, 0)
+            listed_fpl = florida.fpl[table_size]
+            monthly_fpl = listed_fpl + additional_people * florida.additional_person.fpl
+            additional_person = getattr(florida.additional_person, florida_category)
+
+            # The table already includes each listed row's disregards. Extend
+            # them using Appendix A-7's separate whole-dollar round-ups.
+            magi_disregard = np.ceil(monthly_fpl * 5 / 100)
+            florida_limit = (
+                getattr(florida, florida_category)[table_size]
+                + additional_people * additional_person
+                + magi_disregard
+                - np.ceil(listed_fpl * 5 / 100)
+            )
+            if florida_category != "older_child":
+                florida_limit += np.ceil(monthly_fpl * 6 / 100) - np.ceil(
+                    listed_fpl * 6 / 100
+                )
+            elif (
+                "is_pregnant_for_medicaid"
+                in parameters(period).gov.hhs.medicaid.eligibility.categories.covered
+            ):
+                # 42 CFR 435.603(d)(4) reserves the MAGI disregard for the
+                # highest applicable standard. Pregnancy has the higher cutoff.
+                florida_limit -= where(
+                    person("is_pregnant_for_medicaid_nfc", period), magi_disregard, 0
+                )
+            monthly_limit = where(uses_florida_schedule, florida_limit, monthly_limit)
     # Stabilize the calculated limit at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
-    monthly_limit = np.ceil(np.round(annual_fpg * income_limit / MONTHS_IN_YEAR, 2))
+    monthly_limit = np.ceil(np.round(monthly_limit, 2))
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance
     # that could also admit distinguishable income above the limit.
     return income <= np.asarray(effective_limit, dtype=income.dtype)
+
+
+def medicaid_child_income_limit(person, period, category, income_limit):
+    """Return a child's Medicaid income limit, given any other coverage.
+
+    Some states' only income-based route for children above their ordinary
+    Medicaid standard is the optional targeted low-income children group, which
+    takes uninsured children only (42 CFR 435.4 and 435.229). Groups with their
+    own tests, such as children in public foster care, are separate. For those
+    states, ``category.income_limit_with_other_coverage`` holds the ordinary
+    standard, which applies to a child with other coverage. Elsewhere it is
+    infinite.
+    """
+    state = person.household("state_code_str", period)
+    limit_with_other_coverage = category.income_limit_with_other_coverage[state]
+    has_other_coverage = person("medicaid_child_has_other_coverage", period)
+    return where(
+        has_other_coverage,
+        min_(income_limit, limit_with_other_coverage),
+        income_limit,
+    )

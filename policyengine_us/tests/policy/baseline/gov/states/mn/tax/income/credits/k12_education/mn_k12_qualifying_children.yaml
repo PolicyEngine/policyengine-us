@@ -117,3 +117,51 @@
   output:
     # Toddler is not in K-12
     mn_k12_qualifying_children: 0
+
+# Minn. Stat. 290.0674, subd. 1a(d): a qualifying child under IRC 32(c)(3),
+# which applies the IRC 152(c) age test: under 24 for a student, and any age
+# for a permanently and totally disabled child.
+- name: A K-12 dependent who fails the qualifying child age test does not count
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 50_000
+      adult_student:
+        age: 25
+        is_in_k12_school: true
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, adult_student]
+    households:
+      household:
+        members: [parent, adult_student]
+        state_name: MN
+  output:
+    # A dependent student aged 25 is not under 24, so not a qualifying child.
+    mn_k12_qualifying_children: 0
+
+- name: A disabled K-12 dependent counts at any age
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 50_000
+      adult_student:
+        age: 25
+        is_in_k12_school: true
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [parent, adult_student]
+    households:
+      household:
+        members: [parent, adult_student]
+        state_name: MN
+  output:
+    # IRC 152(c)(3)(B) treats the age test as met.
+    mn_k12_qualifying_children: 1

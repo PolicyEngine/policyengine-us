@@ -1,24 +1,13 @@
 from policyengine_us.model_api import *
 
 
-def dependent_taxable_social_security_amount(person, period, parameters, modified_agi):
-    """A dependent's taxable Social Security under IRC 86 for a given modified
-    AGI, on the dependent's own marital circumstances."""
-    p = parameters(period).gov.irs.social_security.taxability
-    gross_ss = max_(0, person("social_security", period))
+def taxable_social_security_amount(
+    p, gross_ss, modified_agi, base_amount, adjusted_base_amount
+):
+    """Taxable Social Security under IRC 86 for the benefits, modified AGI and
+    base amounts of a return. p is gov.irs.social_security.taxability."""
     # IRC 86(b)(1): modified AGI plus one-half of the benefits.
     combined_income = modified_agi + p.combined_income_ss_fraction * gross_ss
-    lives_with_spouse = person("dependent_lives_with_spouse", period)
-    base_amount = where(
-        lives_with_spouse,
-        p.threshold.base.separate_cohabitating,
-        p.threshold.base.main["SINGLE"],
-    )
-    adjusted_base_amount = where(
-        lives_with_spouse,
-        p.threshold.adjusted_base.separate_cohabitating,
-        p.threshold.adjusted_base.main["SINGLE"],
-    )
     # IRC 86(a)(1): the lesser of half the benefits or half the excess of
     # combined income over the base amount.
     amount_under_paragraph_1 = min_(
@@ -46,6 +35,27 @@ def dependent_taxable_social_security_amount(person, period, parameters, modifie
         ],
         [0, amount_under_paragraph_1],
         default=amount_over_adjusted_base,
+    )
+
+
+def dependent_taxable_social_security_amount(person, period, parameters, modified_agi):
+    """A dependent's taxable Social Security under IRC 86 for a given modified
+    AGI, on the dependent's own marital circumstances."""
+    p = parameters(period).gov.irs.social_security.taxability
+    gross_ss = max_(0, person("social_security", period))
+    lives_with_spouse = person("dependent_lives_with_spouse", period)
+    base_amount = where(
+        lives_with_spouse,
+        p.threshold.base.separate_cohabitating,
+        p.threshold.base.main["SINGLE"],
+    )
+    adjusted_base_amount = where(
+        lives_with_spouse,
+        p.threshold.adjusted_base.separate_cohabitating,
+        p.threshold.adjusted_base.main["SINGLE"],
+    )
+    return taxable_social_security_amount(
+        p, gross_ss, modified_agi, base_amount, adjusted_base_amount
     )
 
 

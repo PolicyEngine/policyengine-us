@@ -19,4 +19,8 @@ class va_military_basic_pay_subtraction_person(Variable):
             military_pay,
             max_(0, (2 * p.threshold) - military_pay),
         )
-        return subtractable * person("is_tax_unit_head_or_spouse", period)
+        # Va. Code § 58.1-339.8(D)(2): claiming the low-income credit or the
+        # Virginia EITC instead forgoes this subtraction.
+        claims_credit = person.tax_unit("va_claims_eitc_or_low_income_credit", period)
+        eligible = person("is_tax_unit_head_or_spouse", period) & ~claims_credit
+        return subtractable * eligible

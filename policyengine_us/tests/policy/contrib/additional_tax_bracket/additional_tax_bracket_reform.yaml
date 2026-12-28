@@ -261,3 +261,44 @@
     # CBO January 2025: 87,547.25 through 323,625, then 35% of 41,950
     # through 365,575, plus 39.6% of the remaining 34,425.
     income_tax_main_rates: 115_862.05
+
+# The first six 2026 joint brackets above collect $171,074. Bracket 7
+# adds 39.6% of ($800,000 - $611,750) = $74,547, for $245,621 in total.
+- name: The additional 42% bracket continues above a finite eighth threshold.
+  period: 2026
+  reforms: policyengine_us.reforms.additional_tax_bracket.additional_tax_bracket_reform.additional_tax_bracket
+  input:
+    gov.contrib.additional_tax_bracket.in_effect: true
+    gov.contrib.additional_tax_bracket.bracket.thresholds.7.JOINT: 800_000
+    gov.contrib.additional_tax_bracket.bracket.thresholds.8.JOINT: 900_000
+    gov.contrib.additional_tax_bracket.bracket.rates.8: 0.42
+    filing_status: [JOINT, JOINT, JOINT, JOINT]
+    taxable_income: [900_000, 901_000, 902_000, 1_000]
+    foreign_earned_income_exclusion: [0, 0, 0, 901_000]
+  output:
+    # $245,621 + 42% of $100,000, $101,000 and $102,000. Both taxes
+    # subtract the tax on the exclusion alone in the last unit, leaving
+    # the $420 difference between the two incomes above $900,000.
+    income_tax_main_rates: [287_621, 288_041, 288_461, 420]
+    tax_on_taxable_income_at_main_rates: [287_621, 288_041, 288_461, 420]
+
+- name: A 20% final bracket counts above the eighth threshold and limits gains tax.
+  period: 2026
+  reforms: policyengine_us.reforms.additional_tax_bracket.additional_tax_bracket_reform.additional_tax_bracket
+  input:
+    gov.contrib.additional_tax_bracket.in_effect: true
+    gov.contrib.additional_tax_bracket.bracket.thresholds.7.JOINT: 800_000
+    gov.contrib.additional_tax_bracket.bracket.thresholds.8.JOINT: 900_000
+    gov.contrib.additional_tax_bracket.bracket.rates.8: 0.20
+    filing_status: JOINT
+    taxable_income: 950_000
+    long_term_capital_gains: 50_000
+    capital_gains_28_percent_rate_gain: 50_000
+  output:
+    # $98,600 in the 10% and 15% brackets plus $150,000 at 20%.
+    taxable_income_taxed_below_25_percent: 248_600
+    # Add 20% of $100,000 without the gain or $150,000 with it.
+    income_tax_main_rates: 265_621
+    tax_on_taxable_income_at_main_rates: 275_621
+    # The difference caps the 28% tax on $50,000 at $10,000.
+    capital_gains_tax: 10_000

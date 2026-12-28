@@ -6,7 +6,7 @@ class medicaid_uses_missing_claimant_fallback(Variable):
     entity = Person
     label = "Uses Medicaid MAGI missing-claimant non-filer fallback"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.603#f_2"
+    reference = "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(f)(2)"
 
     def formula(person, period, parameters):
         claimed_by_another_return = person(

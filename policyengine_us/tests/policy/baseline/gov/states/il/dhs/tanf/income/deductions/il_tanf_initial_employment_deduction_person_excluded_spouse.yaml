@@ -1,0 +1,463 @@
+# WAG 08-01-02-b, Barnes and Canyon. MR 25.39 and MR 26.25.
+# January: $1,380 - $334 - $265 = $781, above $777.
+# March: the updated poverty guidelines allow the family to qualify.
+# $777.29 - ($155 + $760 - 2/5 x $1,098) rounds down to $301.
+# October: $797 - ($155 + $760 - 2/5 x $1,128) rounds down to $333.
+# Seven payments of $301 and three of $333 total $3,106.
+- name: Excluded spouse has a minor child in the immigration waiting period
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 42
+        person_id: 1
+        employment_income: 7440
+        il_tanf_payment_eligible_parent:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 9120
+        il_tanf_payment_eligible_parent:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      young:
+        age: 4
+      child:
+        age: 9
+      outside:
+        age: 17
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        parent_2_id: 2
+    tax_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    spm_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    households:
+      home:
+        members: [applicant, spouse, young, child, outside]
+        state_code: IL
+  output:
+    il_tanf_initial_employment_deduction_person:
+      2026-10: [342, 271, 0, 0, 0]
+    il_tanf:
+      2026-01: 0
+      2026-03: 301
+      2026-10: 333
+      2026: 3106
+
+- name: Minor outside the case has no parent links
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 42
+        person_id: 1
+        employment_income: 7440
+        il_tanf_payment_eligible_parent:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 9120
+        il_tanf_payment_eligible_parent:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      young:
+        age: 4
+      child:
+        age: 9
+      outside:
+        age: 17
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+    tax_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    spm_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    households:
+      home:
+        members: [applicant, spouse, young, child, outside]
+        state_code: IL
+  output:
+    il_tanf_initial_employment_deduction_person:
+      2026-10: [342, 199, 0, 0, 0]
+    il_tanf:
+      2026: 0
+
+- name: Minor outside the case names only the applicant
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 42
+        person_id: 1
+        employment_income: 7440
+        il_tanf_payment_eligible_parent:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 9120
+        il_tanf_payment_eligible_parent:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      young:
+        age: 4
+      child:
+        age: 9
+      outside:
+        age: 17
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        parent_2_id: 1
+    tax_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    spm_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    households:
+      home:
+        members: [applicant, spouse, young, child, outside]
+        state_code: IL
+  output:
+    il_tanf_initial_employment_deduction_person:
+      2026-10: [342, 199, 0, 0, 0]
+    il_tanf:
+      2026: 0
+
+- name: Dependent outside the case is already 18
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 42
+        person_id: 1
+        employment_income: 7440
+        il_tanf_payment_eligible_parent:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 9120
+        il_tanf_payment_eligible_parent:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      young:
+        age: 4
+      child:
+        age: 9
+      outside:
+        age: 18
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    spm_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    households:
+      home:
+        members: [applicant, spouse, young, child, outside]
+        state_code: IL
+  output:
+    il_tanf_initial_employment_deduction_person:
+      2026-10: [342, 199, 0, 0, 0]
+    il_tanf:
+      2026: 0
+
+- name: Two earners at $950 each with four children in the case
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 42
+        person_id: 1
+        employment_income: 11400
+        il_tanf_payment_eligible_parent:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 11400
+        il_tanf_payment_eligible_parent:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      young:
+        age: 4
+      child:
+        age: 9
+      third:
+        age: 6
+      fourth:
+        age: 8
+    tax_units:
+      unit:
+        members: [applicant, spouse, young, child, third, fourth]
+    spm_units:
+      unit:
+        members: [applicant, spouse, young, child, third, fourth]
+    households:
+      home:
+        members: [applicant, spouse, young, child, third, fourth]
+        state_code: IL
+  output:
+    il_tanf_initial_employment_deduction_person:
+      2026-10: [484, 199, 0, 0, 0, 0]
+    il_tanf:
+      2026: 0
+
+- name: Minor outside the case receives SSI
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 42
+        person_id: 1
+        employment_income: 7440
+        il_tanf_payment_eligible_parent:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 9120
+        il_tanf_payment_eligible_parent:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      young:
+        age: 4
+      child:
+        age: 9
+      outside:
+        age: 17
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        parent_2_id: 2
+        receives_ssi:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    spm_units:
+      unit:
+        members: [applicant, spouse, young, child, outside]
+    households:
+      home:
+        members: [applicant, spouse, young, child, outside]
+        state_code: IL
+  output:
+    il_tanf_initial_employment_deduction_person:
+      2026-10: [342, 199, 0, 0, 0]
+    il_tanf:
+      2026: 0
+
+- name: Applicant with two children reports only wages, ages and rent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 14400
+        rent: 12000
+      young:
+        age: 4
+      child:
+        age: 9
+    tax_units:
+      unit:
+        members: [parent, young, child]
+    spm_units:
+      unit:
+        members: [parent, young, child]
+    households:
+      home:
+        members: [parent, young, child]
+        state_code: IL
+  output:
+    il_tanf:
+      2026: 0
+
+- name: Enrolled parent with two children reports only wages, ages and rent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 14400
+        rent: 12000
+      young:
+        age: 4
+      child:
+        age: 9
+    tax_units:
+      unit:
+        members: [parent, young, child]
+    spm_units:
+      unit:
+        members: [parent, young, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, young, child]
+        state_code: IL
+  output:
+    il_tanf:
+      2026: 5784
