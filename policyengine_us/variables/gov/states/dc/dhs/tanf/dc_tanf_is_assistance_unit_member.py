@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
     dc_cash_assets,
 )
@@ -89,6 +90,10 @@ class dc_tanf_is_assistance_unit_member(Variable):
         receives_ssi = dc_tanf_receives_ssi(person, period)
         # General Assistance for Children has an assistance unit of its own.
         gac_child = person("dc_gac_eligible_child", period)
+        if period.start.year < FIRST_MODELED_YEAR:
+            # The limit for savings starts then. Without it the tests below can't
+            # be made, and everybody else counts.
+            return ~gac_child
         home = person.spm_unit
         child = person("dc_pap_eligible_child", period)
         related_child = child & ~gac_child

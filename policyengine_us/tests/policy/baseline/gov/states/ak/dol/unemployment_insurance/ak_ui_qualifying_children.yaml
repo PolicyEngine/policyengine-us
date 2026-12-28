@@ -1,0 +1,497 @@
+# 22 payable weeks at $370 plus $24 per qualifying child.
+- name: December 2026 claim with three children, split ids
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 23, unemployment_insurance_benefit_year_start_day: -5, person_id: 1}
+      other: {age: 30, person_id: 2}
+      child1: {age: 4, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 3}
+      child2: {age: 9, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 4}
+      child3: {age: 12, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 5}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, other, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [9724, 0, 0, 0, 0]
+- name: December 2026 claim with three children, split entered
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 23, unemployment_insurance_benefit_year_start_day: -5, ak_ui_qualifying_children: 3}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+      child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, other, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [9724, 0, 0, 0, 0]
+- name: December 2026 claim with three children, split
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 23, unemployment_insurance_benefit_year_start_day: -5}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+      child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, other, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [8140, 0, 0, 0, 0]
+- name: December 2026 claim with three children, joint ids
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 23, unemployment_insurance_benefit_year_start_day: -5, person_id: 1}
+      other: {age: 30, person_id: 2}
+      child1: {age: 4, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 3}
+      child2: {age: 9, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 4}
+      child3: {age: 12, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 5}
+    tax_units:
+      return0: {members: [claimant, other, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, other, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [9724, 0, 0, 0, 0]
+- name: December 2026 claim with three children, joint
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 23, unemployment_insurance_benefit_year_start_day: -5}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+      child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, other, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, other, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [9724, 0, 0, 0, 0]
+# Eight weeks at $116 plus $72 for a legal ward.
+- name: One grandchild, grand entered
+  period: 2028
+  input:
+    people:
+      claimant: {age: 58, ak_ui_base_period_wages: 10000, ak_ui_high_quarter_wages: 4000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 8, unemployment_insurance_benefit_year_start_day: -62, unemployment_insurance_benefits_already_paid: 116, ak_ui_qualifying_children: 0}
+      child1: {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1]}
+    households:
+      home0: {members: [claimant, child1], state_code: AK}
+  output:
+    ak_ui: [928, 0]
+- name: One grandchild, grand
+  period: 2028
+  input:
+    people:
+      claimant: {age: 58, ak_ui_base_period_wages: 10000, ak_ui_high_quarter_wages: 4000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 8, unemployment_insurance_benefit_year_start_day: -62, unemployment_insurance_benefits_already_paid: 116}
+      child1: {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1]}
+    households:
+      home0: {members: [claimant, child1], state_code: AK}
+  output:
+    ak_ui: [1504, 0]
+- name: One grandchild, grand ids
+  period: 2028
+  input:
+    people:
+      claimant: {age: 58, ak_ui_base_period_wages: 10000, ak_ui_high_quarter_wages: 4000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 8, unemployment_insurance_benefit_year_start_day: -62, unemployment_insurance_benefits_already_paid: 116, person_id: 1}
+      child1: {age: 4, is_tax_unit_dependent: true, parent_1_id: 91, parent_2_id: 92, person_id: 2}
+    tax_units:
+      return0: {members: [claimant, child1]}
+    households:
+      home0: {members: [claimant, child1], state_code: AK}
+  output:
+    ak_ui: [1504, 0]
+- name: One grandchild, grand ids resident
+  period: 2028
+  input:
+    people:
+      claimant: {age: 58, ak_ui_base_period_wages: 10000, ak_ui_high_quarter_wages: 4000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 8, unemployment_insurance_benefit_year_start_day: -62, unemployment_insurance_benefits_already_paid: 116, person_id: 1}
+      other: {age: 30, person_id: 2}
+      child1: {age: 4, is_tax_unit_dependent: true, parent_1_id: 91, parent_2_id: 2, person_id: 3}
+    tax_units:
+      single0: {members: [other]}
+      return0: {members: [claimant, child1]}
+    households:
+      home0: {members: [claimant, other, child1], state_code: AK}
+  output:
+    ak_ui: [928, 0, 0]
+# $116 minus 75% of ($170 - $50) leaves $26 before allowances.
+- name: Partial week with three grandchildren, grand entered
+  period: 2027
+  input:
+    people:
+      claimant: {age: 58, ak_ui_base_period_wages: 10000, ak_ui_high_quarter_wages: 4000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 1, unemployment_insurance_benefit_year_start_day: -61, unemployment_insurance_benefits_already_paid: 116, ak_ui_gross_weekly_earnings: 170, ak_ui_qualifying_children: 0}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+      child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [26, 0, 0, 0]
+- name: Partial week with three grandchildren, grand
+  period: 2027
+  input:
+    people:
+      claimant: {age: 58, ak_ui_base_period_wages: 10000, ak_ui_high_quarter_wages: 4000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 1, unemployment_insurance_benefit_year_start_day: -61, unemployment_insurance_benefits_already_paid: 116, ak_ui_gross_weekly_earnings: 170}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+      child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [98, 0, 0, 0]
+# The old ceiling covers 21 weeks at $276 plus $24 if the child qualifies.
+- name: Prior ceiling with one child on another return, cash
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 30000, ak_ui_high_quarter_wages: 12000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: -54, ak_ui_dependent_allowance: 24}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1]}
+    households:
+      home0: {members: [claimant, other, child1], state_code: AK}
+  output:
+    ak_ui: [6300, 0, 0]
+- name: Prior ceiling with one child on another return, ids
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 30000, ak_ui_high_quarter_wages: 12000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: -54, person_id: 1}
+      other: {age: 30, person_id: 2}
+      child1: {age: 4, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 3}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1]}
+    households:
+      home0: {members: [claimant, other, child1], state_code: AK}
+  output:
+    ak_ui: [6300, 0, 0]
+- name: Prior ceiling with one child on another return, entered
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 30000, ak_ui_high_quarter_wages: 12000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: -54, ak_ui_qualifying_children: 1}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1]}
+    households:
+      home0: {members: [claimant, other, child1], state_code: AK}
+  output:
+    ak_ui: [6300, 0, 0]
+- name: Prior ceiling with one child on another return, unknown
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 30000, ak_ui_high_quarter_wages: 12000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: -54}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1]}
+    households:
+      home0: {members: [claimant, other, child1], state_code: AK}
+  output:
+    ak_ui: [5796, 0, 0]
+- name: Prior ceiling with one child on another return, blank
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 30000, ak_ui_high_quarter_wages: 12000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: -54, ak_ui_qualifying_children: -1}
+      other: {age: 30, ak_ui_qualifying_children: -1}
+      child1: {age: 4, is_tax_unit_dependent: true, ak_ui_qualifying_children: -1}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1]}
+    households:
+      home0: {members: [claimant, other, child1], state_code: AK}
+  output:
+    ak_ui: [5796, 0, 0]
+- name: Prior ceiling with one child on another return, cash mixed
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 30000, ak_ui_high_quarter_wages: 12000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: -54, ak_ui_dependent_allowance: 24}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      claimant1: {age: 35, ak_ui_base_period_wages: 30000, ak_ui_high_quarter_wages: 12000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: -54}
+      other1: {age: 30}
+      child1b: {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1]}
+      single1: {members: [claimant1]}
+      return1: {members: [other1, child1b]}
+    households:
+      home0: {members: [claimant, other, child1], state_code: AK}
+      home1: {members: [claimant1, other1, child1b], state_code: AK}
+  output:
+    ak_ui: [6300, 0, 0, 5796, 0, 0]
+- name: Prior ceiling with one child on another return, entered mixed
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 30000, ak_ui_high_quarter_wages: 12000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: -54, ak_ui_qualifying_children: 1}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      claimant1: {age: 35, ak_ui_base_period_wages: 30000, ak_ui_high_quarter_wages: 12000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: -54}
+      other1: {age: 30}
+      child1b: {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1]}
+      single1: {members: [claimant1]}
+      return1: {members: [other1, child1b]}
+    households:
+      home0: {members: [claimant, other, child1], state_code: AK}
+      home1: {members: [claimant1, other1, child1b], state_code: AK}
+  output:
+    ak_ui: [6300, 0, 0, 5796, 0, 0]
+# Release 08-87 retains $248 plus two $24 allowances. Day -4 costs one week.
+- name: Two children and prior payments
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefit_year_start_day: -60, unemployment_insurance_benefits_already_paid: 2072}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1, child2]}
+    households:
+      home0: {members: [claimant, child1, child2], state_code: AK}
+  output:
+    ak_ui: [2960, 0, 0]
+- name: Two children and unknown payment history
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefit_year_start_day: -60}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1, child2]}
+    households:
+      home0: {members: [claimant, child1, child2], state_code: AK}
+  output:
+    ak_ui: [2960, 0, 0]
+- name: Waiting week crosses New Year
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefit_year_start_day: -4}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1, child2]}
+    households:
+      home0: {members: [claimant, child1, child2], state_code: AK}
+  output:
+    ak_ui: [2664, 0, 0]
+# Without links the parent gets the childless amount. Three links add 10 x $72.
+- name: Three children on another return without links
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefit_year_start_day: -60, unemployment_insurance_benefits_already_paid: 1736}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+      child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, other, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [2480, 0, 0, 0, 0]
+- name: Three children on another return with links
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefit_year_start_day: -60, unemployment_insurance_benefits_already_paid: 1736, person_id: 1}
+      other: {age: 30, person_id: 2}
+      child1: {age: 4, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 3}
+      child2: {age: 9, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 4}
+      child3: {age: 12, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 5}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, other, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [3200, 0, 0, 0, 0]
+- name: Same high wages without children
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefit_year_start_day: -60, unemployment_insurance_benefits_already_paid: 1736}
+    tax_units:
+      return0: {members: [claimant]}
+    households:
+      home0: {members: [claimant], state_code: AK}
+  output:
+    ak_ui: [2480]
+- name: Old weekly maximum
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 34250, ak_ui_high_quarter_wages: 13700, ak_ui_quarters_with_wages: 4, weeks_unemployed: 5, unemployment_insurance_benefit_year_start_day: -60, unemployment_insurance_benefits_already_paid: 248}
+    tax_units:
+      return0: {members: [claimant]}
+    households:
+      home0: {members: [claimant], state_code: AK}
+  output:
+    ak_ui: [1240]
+# $400 exceeds $248 x 4/3 + $50.
+- name: Earnings over old cutoff
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 36000, ak_ui_high_quarter_wages: 18000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 17, unemployment_insurance_benefit_year_start_day: -109, unemployment_insurance_benefits_already_paid: 248, ak_ui_gross_weekly_earnings: 400}
+    tax_units:
+      return0: {members: [claimant]}
+    households:
+      home0: {members: [claimant], state_code: AK}
+  output:
+    ak_ui: [0]
+# 26 x $248 less $5,952 leaves $496.
+- name: Two weeks left at old maximum
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 13000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 8, unemployment_insurance_benefit_year_start_day: -214, unemployment_insurance_benefits_already_paid: 5952}
+    tax_units:
+      return0: {members: [claimant]}
+    households:
+      home0: {members: [claimant], state_code: AK}
+  output:
+    ak_ui: [496]
+# $44 plus two $2 increments on $1,500 gives $48 for five weeks.
+- name: Two quarters above old minimum
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 1500, ak_ui_high_quarter_wages: 750, ak_ui_quarters_with_wages: 2, weeks_unemployed: 5, unemployment_insurance_benefit_year_start_day: -60, unemployment_insurance_benefits_already_paid: 96}
+    tax_units:
+      return0: {members: [claimant]}
+    households:
+      home0: {members: [claimant], state_code: AK}
+  output:
+    ak_ui: [240]
+# New claims pay $370 plus $48 for nine weeks. In 2010 ten weeks remain payable.
+- name: First Sunday in January
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefit_year_start_day: 4, unemployment_insurance_benefits_already_paid: 2072}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1, child2]}
+    households:
+      home0: {members: [claimant, child1, child2], state_code: AK}
+  output:
+    ak_ui: [3762, 0, 0]
+- name: Undated claim
+  period: 2009
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefits_already_paid: 2072}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1, child2]}
+    households:
+      home0: {members: [claimant, child1, child2], state_code: AK}
+  output:
+    ak_ui: [3762, 0, 0]
+- name: Continuation after the increase
+  period: 2010
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10, unemployment_insurance_benefit_year_start_day: -61, unemployment_insurance_benefits_already_paid: 2926}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return0: {members: [claimant, child1, child2]}
+    households:
+      home0: {members: [claimant, child1, child2], state_code: AK}
+  output:
+    ak_ui: [4180, 0, 0]
+- name: Ordinary claim with wages and weeks alone
+  period: 2026
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 10000, ak_ui_high_quarter_wages: 4000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 10}
+    tax_units:
+      return0: {members: [claimant]}
+    households:
+      home0: {members: [claimant], state_code: AK}
+  output:
+    ak_ui: [1044]
+# 22 x ($370 + $24) = $8,668 for one child.
+- name: One child on a joint return counts once
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 23, unemployment_insurance_benefit_year_start_day: -5, person_id: 1}
+      other: {age: 30, person_id: 2}
+      child1: {age: 4, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 3}
+    tax_units:
+      return0: {members: [claimant, other, child1]}
+    households:
+      home0: {members: [claimant, other, child1], state_code: AK}
+  output:
+    ak_ui: [8668, 0, 0]
+- name: Dependent parent named on another return
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 23, unemployment_insurance_benefit_year_start_day: -5, person_id: 1, is_tax_unit_dependent: true}
+      other: {age: 30, person_id: 2}
+      child1: {age: 4, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 1, person_id: 3}
+      grandparent: {age: 62, person_id: 4}
+    tax_units:
+      single0: {members: [claimant, grandparent]}
+      return0: {members: [other, child1]}
+    households:
+      home0: {members: [claimant, other, child1, grandparent], state_code: AK}
+  output:
+    ak_ui: [8668, 0, 0, 0]
+- name: Four entered children limited to three
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 20800, ak_ui_quarters_with_wages: 4, weeks_unemployed: 23, unemployment_insurance_benefit_year_start_day: -5, ak_ui_qualifying_children: 4}
+      other: {age: 30}
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 9, is_tax_unit_dependent: true}
+      child3: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      single0: {members: [claimant]}
+      return0: {members: [other, child1, child2, child3]}
+    households:
+      home0: {members: [claimant, other, child1, child2, child3], state_code: AK}
+  output:
+    ak_ui: [9724, 0, 0, 0, 0]
