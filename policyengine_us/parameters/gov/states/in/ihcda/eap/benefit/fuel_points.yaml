@@ -1,42 +1,52 @@
 description: Indiana provides these regular heating points by primary fuel under the Energy Assistance Program.
+# PY2020 takes the PY2021 values, for the reason that the documentation of in_eap gives. No
+# earlier rule has been checked, so PY2015 to PY2019 keep the PY2025 values.
 # Only a home with heat in its rent gets the points of an unspecified fuel, because
 # heating_award_fuels leaves that fuel out. In PY2021 it gets the lowest fuel points of the
 # manual (Section 8.11, page 63).
 UNSPECIFIED:
-  2020-10-01: 2
+  2018-10-01: 0
+  2019-10-01: 2
   2021-10-01: 0
 # The PY2024-25 matrix awarded zero points for natural gas and electric heat.
 ELECTRICITY:
-  2020-10-01: 2
+  2018-10-01: 0
+  2019-10-01: 2
   2022-10-01: 3
   2024-10-01: 0
   2025-10-01: 1
 NATURAL_GAS:
-  2020-10-01: 2
+  2018-10-01: 0
+  2019-10-01: 2
   2022-10-01: 3
   2024-10-01: 0
   2025-10-01: 1
 FUEL_OIL:
-  2020-10-01: 11
+  2018-10-01: 6
+  2019-10-01: 11
   2022-10-01: 12
   2024-10-01: 6
 # The PY2021 to PY2023 manuals list kerosene as a bulk fuel. From PY2024 Section 1.1 bars
 # EAP funds for kerosene, and Section 8.5 does not list it as a bulk fuel, so a
 # kerosene-primary household receives the electric allowance only.
 KEROSENE:
-  2020-10-01: 11
+  2018-10-01: 0
+  2019-10-01: 11
   2022-10-01: 12
   2023-10-01: 0
 PROPANE:
-  2020-10-01: 11
+  2018-10-01: 6
+  2019-10-01: 11
   2022-10-01: 12
   2024-10-01: 6
 WOOD:
-  2020-10-01: 11
+  2018-10-01: 6
+  2019-10-01: 11
   2022-10-01: 12
   2024-10-01: 6
 COAL:
-  2020-10-01: 11
+  2018-10-01: 6
+  2019-10-01: 11
   2022-10-01: 12
   2024-10-01: 6
 # Assumption: neither the manual nor the matrix lists solar heat, so it is given
@@ -47,7 +57,8 @@ SOLAR:
 # fuels (wood pellets, corn and biofuels) are bulk fuels that the heating type
 # input cannot separate within OTHER, so OTHER receives the bulk-fuel points.
 OTHER:
-  2020-10-01: 11
+  2018-10-01: 6
+  2019-10-01: 11
   2022-10-01: 12
   2024-10-01: 6
 NONE:

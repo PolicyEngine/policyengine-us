@@ -2,8 +2,11 @@ description: Indiana gives a household with heat included in rent the income poi
 # Section 8.3 of the PY2025 manual introduced this rule. Section 4.7 of the earlier manuals
 # uses the matrix "in the same way as applicants whose utilities are not included in the
 # rent", so those households get the points of their own income band.
+# PY2020 takes the PY2021 value, for the reason that the documentation of in_eap gives. No
+# earlier rule has been checked, so PY2015 to PY2019 keep the PY2025 value.
 values:
-  2020-10-01: false
+  2018-10-01: true
+  2019-10-01: false
   2024-10-01: true
 metadata:
   unit: bool

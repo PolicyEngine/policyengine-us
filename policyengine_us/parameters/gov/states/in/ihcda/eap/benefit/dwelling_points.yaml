@@ -1,12 +1,15 @@
 description: Indiana provides these regular heating points by dwelling type under the Energy Assistance Program.
 # The PY2021 to PY2024 manuals gave a single-family home the two points of a mobile home.
+# PY2020 takes the PY2021 values, for the reason that the documentation of in_eap gives. No
+# earlier rule has been checked, so PY2015 to PY2019 keep the PY2025 values.
 SINGLE_FAMILY:
-  2020-10-01: 2
+  2018-10-01: 3
+  2019-10-01: 2
   2024-10-01: 3
 MOBILE_HOME:
-  2020-10-01: 2
+  2019-10-01: 2
 MULTI_UNIT:
-  2020-10-01: 1
+  2019-10-01: 1
 metadata:
   unit: /1
   period: year

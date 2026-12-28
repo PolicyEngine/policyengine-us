@@ -267,3 +267,67 @@
     pre_subsidy_electricity_expense: [1_000, 1_000, 0]
   output:
     in_eap: [325, 325, 225]
+
+- name: Case 8, PY2020 takes the PY2021 points and payments.
+  # Program year 2020 runs from October 1, 2019, and period 2020 stands for it. Indiana's
+  # PY2020 state plan prints 4 points for a member at risk (page 8), a benefit of at least
+  # $275 and at most $1,150 (page 9) and at most $400 of crisis aid (page 14). The PY2021
+  # manual has the same four figures. The other points are those of PY2021.
+  # State median income for four people is $79,598, so $41,390 for one (52%). For three
+  # months the lowest band ends at $3,104 (30%) and the middle one at $4,656 (45%). The
+  # limit is $24,834 a year (60%).
+  # Household 1, gas: $2,500 for three months: (8 + 2 + 2) x $25 + $125 = $425.
+  # Household 2, kerosene: (8 + 2 + 11) x $25 + $125 = $650.
+  # Household 3: no income, a mobile home, propane and an adult aged 62:
+  # (8 + 2 + 11 + 4) x $25 + $125 = $750, the plan's $1,150 without the $400.
+  # Household 4: all utilities are in the rent, and $5,500 is above $4,656:
+  # (4 + 2) x $25 + $125 = $275, the plan's least benefit.
+  # Household 5: heat from gas is in the rent: (8 + 2) x $25 + $125 = $375.
+  # Household 6, an apartment with gas: $3,750 is between the two limits:
+  # (6 + 1 + 2) x $25 + $125 = $350.
+  # Household 7, gas: $5,500 is above $4,656: (4 + 2 + 2) x $25 + $125 = $325.
+  period: 2020
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN, IN]
+    age: [45, 45, 62, 45, 45, 45, 45]
+    employment_income: [10_000, 10_000, 0, 22_000, 10_000, 15_000, 22_000]
+    rent: [0, 0, 0, 6_000, 6_000, 0, 0]
+    tenant_pays_utilities: [true, true, true, false, true, true, true]
+    heat_expense_included_in_rent: [false, false, false, false, true, false, false]
+    heating_type: [NATURAL_GAS, KEROSENE, PROPANE, UNSPECIFIED, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    in_eap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY, MOBILE_HOME, SINGLE_FAMILY, SINGLE_FAMILY, MULTI_UNIT, SINGLE_FAMILY]
+    gas_expense: [1_000, 0, 0, 0, 0, 1_000, 1_000]
+    fuel_oil_expense: [0, 1_000, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 1_000, 0, 0, 0, 0]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 1_000, 0, 1_000, 1_000, 1_000]
+  output:
+    in_eap: [425, 650, 750, 275, 375, 350, 325]
+
+- name: Case 9, PY2019 keeps the PY2025 points and payments.
+  # The households of case 8 a year earlier. The rules before October 1, 2019, have not been
+  # checked, so these amounts are estimates with the PY2025 points of case 5.
+  # State median income for four people is $76,063, so $39,552 for one. For three months the
+  # lowest band ends at $2,966 and the middle one at $4,449. The limit is $23,731 a year.
+  # Household 1, gas: (6 + 3 + 0) x $25 + $100 = $325.
+  # Household 2, kerosene: $100 for electricity.
+  # Household 3: (6 + 2 + 6 + 2) x $25 + $100 = $500.
+  # Household 4: 2 x $25 + $50 = $100.
+  # Household 5: 2 x $25 + $100 = $150.
+  # Household 6: (4 + 1 + 0) x $25 + $75 = $200.
+  # Household 7: (2 + 3 + 0) x $25 + $50 = $175.
+  period: 2019
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN, IN]
+    age: [45, 45, 62, 45, 45, 45, 45]
+    employment_income: [10_000, 10_000, 0, 22_000, 10_000, 15_000, 22_000]
+    rent: [0, 0, 0, 6_000, 6_000, 0, 0]
+    tenant_pays_utilities: [true, true, true, false, true, true, true]
+    heat_expense_included_in_rent: [false, false, false, false, true, false, false]
+    heating_type: [NATURAL_GAS, KEROSENE, PROPANE, UNSPECIFIED, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    in_eap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY, MOBILE_HOME, SINGLE_FAMILY, SINGLE_FAMILY, MULTI_UNIT, SINGLE_FAMILY]
+    gas_expense: [1_000, 0, 0, 0, 0, 1_000, 1_000]
+    fuel_oil_expense: [0, 1_000, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 1_000, 0, 0, 0, 0]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 1_000, 0, 1_000, 1_000, 1_000]
+  output:
+    in_eap: [325, 100, 500, 100, 150, 200, 175]

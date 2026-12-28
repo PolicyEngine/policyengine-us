@@ -21,9 +21,13 @@ class in_eap(Variable):
     label = "Indiana EAP regular heating assistance"
     documentation = (
         "Verified for FY2026 and FY2027. FY2021 to FY2025 use the points and "
-        "electric payments of the manual for each program year. No manual was found "
-        "for earlier years: they use the FY2021 values and are unverified "
-        "historical estimates."
+        "electric payments of the manual for each program year. FY2020 uses the "
+        "FY2021 values. Indiana's state plan for FY2020 prints three figures that the "
+        "points decide, and all three agree with them: 4 points for a member at risk, "
+        "at least $275 and at most $1,150, which includes $400 of crisis aid. The plan "
+        "prints no other points, and it announces a revision of the matrix for FY2021. "
+        "The rules for FY2015 to FY2019 have not been checked: those years use the "
+        "FY2025 values and are unverified historical estimates."
     )
     defined_for = "in_eap_eligible"
     reference = (
@@ -37,6 +41,9 @@ class in_eap(Variable):
         # (page 21), Section 3.4 (pages 23-25), Section 4.7 (pages 30-32) and Section 6
         # (page 43).
         "https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=71",
+        # Section 2.3 (page 8), Section 2.6 (page 9), Section 4.12 (page 14) and Section
+        # 16.1 (page 34).
+        "https://liheapch.ncat.org/sites/default/files/webfiles/docs/IN_Plan_2020.pdf#page=8",
         # Sections 8.3-8.7 (pages 58-61) and Section 8.11 (page 63).
         "https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf#page=58",
         # Sections 8.3-8.7 (pages 59-63) and Section 8.11 (page 65).
@@ -101,7 +108,7 @@ class in_eap(Variable):
             ),
         )
         # Section 8.3 gives a household with heat in its rent the lowest income points from
-        # PY2025 on. Before that its income band decides, as for everyone else.
+        # PY2025 on. From PY2020 to PY2024 its income band decides, as for everyone else.
         fixed_points = heat_in_rent & p.benefit.income.heat_in_rent_fixed
         income_points = select(
             [fixed_points, low, middle],
