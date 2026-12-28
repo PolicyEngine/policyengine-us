@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
     may_be_parent,
     parents_by_count,
     support_paid,
+    yearly,
     yearly_profit,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -22,6 +23,8 @@ MIDDLE_SCHOOL_AGE = 10
 REQUIRED_AGE = 6
 LEAVING_AGE = 16
 ADULT_AGE = 18
+# Pay below a cent a month can't move a monthly grant, so school and hours don't matter.
+LEAST_YEARLY_PAY = 0.01 * MONTHS_IN_YEAR
 
 
 def no_own_children(person, year):
@@ -77,7 +80,7 @@ class nj_wfnj_family_settled(Variable):
       is, or if the pay of another pupil is exempt. Otherwise the family keeps its
       previous grant.
 
-    Positive pay entered for even one month counts for the whole calendar year
+    Pay of a cent or more entered for even one month counts for the whole calendar year
     when checking school and the hours of a family that pays support. If either
     is missing, the family keeps its previous grant in every month of that year.
 
@@ -210,10 +213,15 @@ class nj_wfnj_family_settled(Variable):
         no_hours = (wages <= 0) | (entered <= 0)
         # A positive entry in any month can leave school or hours open all year.
         pay = "tanf_gross_earned_income"
-        earns = (wages > 0) | (profit > 0) | (person(pay, period) > 0)
+        earns = (
+            (np.round(wages.astype(np.float64), 2) >= LEAST_YEARLY_PAY)
+            | (profit >= LEAST_YEARLY_PAY)
+            | (yearly(person(pay, period)) >= LEAST_YEARLY_PAY)
+        )
         for month_period in year.get_subperiods(MONTH):
             if has_input_for_period(person.simulation, pay, month_period):
-                earns = earns | (person(pay, month_period) > 0)
+                monthly_pay = yearly(person(pay, month_period))
+                earns = earns | (monthly_pay >= LEAST_YEARLY_PAY)
         exempt = person("nj_wfnj_exempt_student_earner", period)
         hours_unknown = (
             (hours_matter | (pays_support & no_hours)) & earns & ~exempt & ~known
