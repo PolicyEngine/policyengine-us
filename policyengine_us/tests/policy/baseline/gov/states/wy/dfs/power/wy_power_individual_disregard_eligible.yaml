@@ -148,7 +148,7 @@
   period: 2026-10
   input:
     people:
-      adult: {age: 42, person_id: 1, employment_income_before_lsr: 18000}
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: {"2026": 18000}}
       worker:
         age: 32
         employment_income_before_lsr: 0
