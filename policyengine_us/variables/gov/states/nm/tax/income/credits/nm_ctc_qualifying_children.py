@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.tax.income._filers import (
+    filers_not_children,
+)
 
 
 class nm_ctc_qualifying_children(Variable):
@@ -28,12 +31,16 @@ class nm_ctc_qualifying_children(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
-        filer = person("is_tax_unit_head_or_spouse", period)
+        filer = person("is_tax_unit_head_or_spouse", period) | filers_not_children(
+            tax_unit, period, parameters
+        )
         oldest_filer_age = tax_unit.max(where(filer, person("age", period), 0))
-        return qualifying_children_for_age(tax_unit, period, oldest_filer_age)
+        return qualifying_children_for_age(
+            tax_unit, period, parameters, oldest_filer_age
+        )
 
 
-def qualifying_children_for_age(tax_unit, period, oldest_filer_age):
+def qualifying_children_for_age(tax_unit, period, parameters, oldest_filer_age):
     person = tax_unit.members
     # NMSA 7-2-18.34(J)(2): "qualifying child" means "qualifying child" as
     # defined by IRC 152(c), and also a minor child or stepchild who would
@@ -58,4 +65,6 @@ def qualifying_children_for_age(tax_unit, period, oldest_filer_age):
     younger_than_a_filer = age < tax_unit.project(oldest_filer_age)
     disabled = person("is_permanently_and_totally_disabled", period)
     meets_relative_age_test = younger_than_a_filer | disabled
-    return tax_unit.sum(qualifying_child & meets_relative_age_test)
+    # A minor who files the return, and a spouse under 18, aren't its children.
+    not_a_filer = ~filers_not_children(tax_unit, period, parameters)
+    return tax_unit.sum(qualifying_child & meets_relative_age_test & not_a_filer)

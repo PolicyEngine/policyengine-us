@@ -51,3 +51,81 @@
   output:
     # 160,000 x 1.45% + (147,000 or 160,000) x 6.2%.
     pell_grant_head_payroll_tax_allowance: 12240
+
+- name: Each payroll line is in whole dollars with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    employment_income:
+      2022: [41_000, 41_250, 41_250]
+      2024: [41_000, 41_250, 41_250]
+    pell_grant_uses_second_preceding_tax_year: [true, true, false]
+  output:
+    # 41,000 x 1.45% = 594.50, so 595. 41,000 x 6.2% = 2,542.
+    # 41,250 x 1.45% = 598.125, so 598. 41,250 x 6.2% = 2,557.50, so 2,558.
+    # Without that year: 41,250 x 7.65%.
+    pell_grant_head_payroll_tax_allowance: [3_137, 3_156, 3_155.625]
+
+- name: Three decimals first, then whole dollars
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    employment_income: {2024: [34_931, 34_930], 2026: [34_931, 34_930]}
+    pell_grant_uses_second_preceding_tax_year: [true, true]
+  output:
+    # 34,931 x 1.45% = 506.4995, so 506.500 and then 507. 34,930 x 1.45% =
+    # 506.485, so 506. The second line is 2,165.72 and 2,165.66, so 2,166.
+    pell_grant_head_payroll_tax_allowance: [2_673, 2_672]
+
+- name: The 2023-24 formula does not read the second preceding tax year
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    age: {2021: [33, 33], 2023: [35, 35]}
+    employment_income: {2021: [10_000, 10_000], 2023: [40_010, 40_010]}
+    pell_grant_uses_second_preceding_tax_year: [true, false]
+  output:
+    # 40,010 x 7.65%, with its cents.
+    pell_grant_head_payroll_tax_allowance: [3_060.765, 3_060.765]
+
+- name: Wages after a 401(k) deferral and health premiums count with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    employment_income:
+      2022: [32_503, 32_503, 31_503, 800, 32_503]
+      2024: [32_503, 32_503, 31_503, 800, 32_503]
+    traditional_401k_contributions:
+      2022: [1_000, 600, 0, 1_000, 1_000]
+      2024: [1_000, 600, 0, 1_000, 1_000]
+    pre_tax_health_insurance_premiums:
+      2022: [0, 400, 0, 0, 0]
+      2024: [0, 400, 0, 0, 0]
+    pell_grant_uses_second_preceding_tax_year: [true, true, true, true, false]
+  output:
+    # Form 1040 line 1z: 32,503 - 1,000 = 31,503, like the third filer's wages.
+    # 31,503 x 1.45% = 456.79, so 457. 31,503 x 6.2% = 1,953.19, so 1,953.
+    # The fourth filer has no wages left on the return.
+    # Without that year, the wages before the deductions stay: 32,503 x 7.65%.
+    pell_grant_head_payroll_tax_allowance: [2_410, 2_410, 2_410, 0, 2_486.4795]
+
+- name: Dependent care benefits above the exclusion stay in the wages with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    employment_income:
+      2022: [32_503, 32_503, 32_503]
+      2024: [32_503, 32_503, 32_503]
+    dependent_care_employer_benefits:
+      2022: [1_000, 1_000, 1_000]
+      2024: [1_000, 1_000, 1_000]
+    taxable_dependent_care_benefits_reported:
+      2022: [-1, 0, 400]
+      2024: [-1, 0, 400]
+    pell_grant_uses_second_preceding_tax_year: [true, true, true]
+  output:
+    # The first filer has nobody to care for, so nothing is excluded (IRC 129).
+    # Form 1040 line 1e: 1,000, 0 and 400. Line 1z: 32,503, 31,503 and 31,903.
+    # 471.29 + 2,015.19, so 471 + 2,015. 456.79 + 1,953.19, so 457 + 1,953.
+    # 462.59 + 1,977.99, so 463 + 1,978.
+    pell_grant_head_payroll_tax_allowance: [2_486, 2_410, 2_441]

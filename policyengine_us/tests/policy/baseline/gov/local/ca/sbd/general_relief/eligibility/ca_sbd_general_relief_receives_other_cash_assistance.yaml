@@ -266,7 +266,7 @@
     ca_tanf_countable_income_recipient: 11_940
     in_sbd: true
   output:
-    # The model works out $0 of cash first. Only an entered zero lifts the bar.
+    # The model works out $0 of cash first. That zero does not lift the bar.
     tanf: 0
     ca_sbd_general_relief_receives_other_cash_assistance: true
 

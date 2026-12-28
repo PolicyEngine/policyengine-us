@@ -300,3 +300,54 @@
     # The min(hours/30, 1) clamp holds the proration at the 22-day maximum:
     # min($1,000, $42 x 22 = $924) - $2 x 22 = $880.
     la_ccap: 880
+
+- name: Case 13, gross earnings beside a loss set the copay.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        self_employment_income: {2026: 48_000}  # $4,000/month.
+        farm_operations_income: {2026: -12_000}  # Loss floors at zero.
+        weekly_hours_worked_before_lsr: {2026: 40}
+      person2:
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 14_400}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: LA}
+  output:
+    # The 2026 $3 band for two persons is $3,838 to $4,115.
+    # min($1,200, $42 x 22 = $924) - $3 x 22 = $858.
+    la_ccap: 858
+
+- name: Case 14, service business earnings set the copay.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        sstb_self_employment_income: {2026: 44_000}  # $3,666.67/month.
+        weekly_hours_worked_before_lsr: {2026: 40}
+      person2:
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 14_400}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: LA}
+  output:
+    # The 2026 $2 band for two persons is $3,560 to $3,837.
+    # min($1,200, $42 x 22 = $924) - $2 x 22 = $880.
+    la_ccap: 880
