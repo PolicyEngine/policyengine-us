@@ -11,7 +11,7 @@ class pays_aca_premium(Variable):
         "https://www.law.cornell.edu/cfr/text/45/155.305#a",
         # The premium tax credit's income floor, and the below-poverty
         # exception for lawfully present immigrants.
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1",
     )
     documentation = (
         "Whether a person is enrolled in a Marketplace plan and charged an "

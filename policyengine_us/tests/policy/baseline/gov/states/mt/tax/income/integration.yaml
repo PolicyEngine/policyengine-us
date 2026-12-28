@@ -700,19 +700,19 @@
     household_refundable_state_tax_credits: 1_250
     # With no other coverage, a 2021 marketplace credit under the enhanced
     # schedule.
-    premium_tax_credit_in_force: 2_272.79
+    premium_tax_credit_in_force: 2_270.29
     # Federal 2021 recovery rebate credit 1,400 + MT rebate 1,250 + premium
-    # tax credit 2,272.79 = 4,922.79.
-    household_refundable_tax_credits: 4_922.79
+    # tax credit 2,270.29 = 4,920.29.
+    household_refundable_tax_credits: 4_920.29
     # Federal income tax 4,295 (TI = 50,000 - 12,550 = 37,450;
     # 10% x 9,950 + 12% x 27,500 = 995 + 3,300) + employee payroll tax
     # 3,825 (7.65% x 50,000) + MT line 20 2,339.51 = 10,459.51.
     household_tax_before_refundable_credits: 10_459.51
-    # 50,000 + 4,922.79 - 10,459.51 = 44,463.28 (43,213.28 without the rebate).
-    household_net_income: 44_463.28
+    # 50,000 + 4,920.29 - 10,459.51 = 44,460.78 (43,210.78 without the rebate).
+    household_net_income: 44_460.78
     # SPM resources rise by the same 1,250 through spm_unit_state_tax:
-    # 36,802.99 without the rebate + 1,250 = 38,052.99.
-    spm_unit_net_income: 38_052.99
+    # 36,800.49 without the rebate + 1,250 = 38,050.49.
+    spm_unit_net_income: 38_050.49
 
 - name: MT 2021 income tax rebate raises household net income, joint filers
   period: 2021

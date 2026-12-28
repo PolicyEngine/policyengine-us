@@ -6,6 +6,7 @@ values:
     - BACON_COUNTY_GA
     - BAKER_COUNTY_GA
     - BANKS_COUNTY_GA
+    - BEN_HILL_COUNTY_GA
     - BERRIEN_COUNTY_GA
     - BLECKLEY_COUNTY_GA
     - BRANTLEY_COUNTY_GA
@@ -48,6 +49,7 @@ values:
     - JEFF_DAVIS_COUNTY_GA
     - JEFFERSON_COUNTY_GA
     - JENKINS_COUNTY_GA
+    - JOHNSON_COUNTY_GA
     - LANIER_COUNTY_GA
     - LAURENS_COUNTY_GA
     - LINCOLN_COUNTY_GA
@@ -79,6 +81,7 @@ values:
     - TELFAIR_COUNTY_GA
     - TERRELL_COUNTY_GA
     - THOMAS_COUNTY_GA
+    - TOOMBS_COUNTY_GA
     - TOWNS_COUNTY_GA
     - TREUTLEN_COUNTY_GA
     - TURNER_COUNTY_GA
@@ -97,8 +100,6 @@ values:
     - WILKES_COUNTY_GA
     - WILKINSON_COUNTY_GA
     - WORTH_COUNTY_GA
-    # Ben Hill, Johnson, and Toombs counties are listed as Zone 3 in Appendix C
-    # but are not yet present in the policyengine-us county enum.
 
 metadata:
   unit: list

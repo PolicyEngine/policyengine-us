@@ -11,7 +11,7 @@ class is_usda_disabled(Variable):
         "whether based on age, blindness, or disability."
     )
     label = "USDA disabled status"
-    reference = "https://www.law.cornell.edu/cfr/text/7/271.2"
+    reference = "https://www.ecfr.gov/current/title-7/section-271.2"
 
     def formula(person, period, parameters):
         programs = parameters(period).gov.usda.disabled_programs

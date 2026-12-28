@@ -10,8 +10,8 @@ class is_tax_unit_head(Variable):
     label = "Head of tax unit"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/6013",
-        "https://www.law.cornell.edu/uscode/text/26/152",
+        "https://uscode.house.gov/us/usc/t26/s6013/",
+        "https://uscode.house.gov/us/usc/t26/s152/",
     )
 
     def formula(person, period, parameters):

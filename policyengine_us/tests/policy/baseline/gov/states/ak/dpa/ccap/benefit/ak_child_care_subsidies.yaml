@@ -51,3 +51,133 @@
         state_code: TX
   output:
     ak_child_care_subsidies: 0
+
+- name: Case 3, linked grandparents and an unrelated household without links.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      high_parent: {person_id: 1, age: 34, employment_income: 84000}
+      high_child: {person_id: 2, parent_1_id: 1, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      high_adult: {person_id: 3, age: 58, employment_income: 12000}
+      lower_parent: {person_id: 4, age: 34, employment_income: 84000}
+      lower_child: {person_id: 5, parent_1_id: 4, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      lower_adult: {person_id: 6, age: 58, employment_income: 6000}
+      working_parent: {person_id: 7, age: 34, employment_income: 30000}
+      working_child: {person_id: 8, parent_1_id: 7, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      working_adult: {person_id: 9, age: 58, employment_income: 60000}
+      retired_parent: {person_id: 10, age: 34, employment_income: 30000}
+      retired_child: {person_id: 11, parent_1_id: 10, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      retired_adult: {person_id: 12, age: 70, social_security: 18000}
+      unknown_parent: {person_id: 13, age: 34, employment_income: 84000}
+      unknown_child: {person_id: 14, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      unknown_adult: {person_id: 15, age: 58, employment_income: 12000}
+    tax_units:
+      high_parent: {members: [high_parent, high_child]}
+      high_adult: {members: [high_adult]}
+      lower_parent: {members: [lower_parent, lower_child]}
+      lower_adult: {members: [lower_adult]}
+      working_parent: {members: [working_parent, working_child]}
+      working_adult: {members: [working_adult]}
+      retired_parent: {members: [retired_parent, retired_child]}
+      retired_adult: {members: [retired_adult]}
+      unknown_parent: {members: [unknown_parent, unknown_child]}
+      unknown_adult: {members: [unknown_adult]}
+    marital_units:
+      high_parent: {members: [high_parent]}
+      high_child: {members: [high_child]}
+      high_adult: {members: [high_adult]}
+      lower_parent: {members: [lower_parent]}
+      lower_child: {members: [lower_child]}
+      lower_adult: {members: [lower_adult]}
+      working_parent: {members: [working_parent]}
+      working_child: {members: [working_child]}
+      working_adult: {members: [working_adult]}
+      retired_parent: {members: [retired_parent]}
+      retired_child: {members: [retired_child]}
+      retired_adult: {members: [retired_adult]}
+      unknown_parent: {members: [unknown_parent]}
+      unknown_child: {members: [unknown_child]}
+      unknown_adult: {members: [unknown_adult]}
+    families:
+      high: {members: [high_parent, high_child, high_adult]}
+      lower: {members: [lower_parent, lower_child, lower_adult]}
+      working: {members: [working_parent, working_child, working_adult]}
+      retired: {members: [retired_parent, retired_child, retired_adult]}
+      unknown: {members: [unknown_parent, unknown_child, unknown_adult]}
+    spm_units:
+      high: {members: [high_parent, high_child, high_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      lower: {members: [lower_parent, lower_child, lower_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      working: {members: [working_parent, working_child, working_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      retired: {members: [retired_parent, retired_child, retired_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      unknown: {members: [unknown_parent, unknown_child, unknown_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+    households:
+      high: {members: [high_parent, high_child, high_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      lower: {members: [lower_parent, lower_child, lower_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      working: {members: [working_parent, working_child, working_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      retired: {members: [retired_parent, retired_child, retired_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      unknown: {members: [unknown_parent, unknown_child, unknown_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Manual §4070-4 A.1. Two-person ceiling = 139,246 × .68 × .85 = 80,484.188.
+    # At $30,000 the copay is 4% of $2,500, leaving 12 × ($945 - $100).
+    # Without links, 9% of $8,000 leaves 12 × ($945 - $720).
+    ak_child_care_subsidies: [0, 0, 10_140, 10_140, 2_700]
+
+- name: Case 4, no links alone covers both a grandparent and an unmarried second parent.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      separate_parent: {person_id: 1, age: 34, employment_income: 84000}
+      separate_child: {person_id: 2, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      separate_adult: {person_id: 3, age: 58, employment_income: 12000}
+    tax_units:
+      separate_parent: {members: [separate_parent, separate_child]}
+      separate_adult: {members: [separate_adult]}
+    marital_units:
+      separate_parent: {members: [separate_parent]}
+      separate_child: {members: [separate_child]}
+      separate_adult: {members: [separate_adult]}
+    families:
+      separate: {members: [separate_parent, separate_child, separate_adult]}
+    spm_units:
+      separate: {members: [separate_parent, separate_child, separate_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+    households:
+      separate: {members: [separate_parent, separate_child, separate_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Same three-person calculation as the last household in case 3.
+    ak_child_care_subsidies: 2_700
+
+- name: Case 5, unmarried parents on separate returns and a lone parent.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      both_parent: {person_id: 1, age: 34, employment_income: 84000}
+      both_child: {person_id: 2, parent_1_id: 1, parent_2_id: 3, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      both_adult: {person_id: 3, age: 58, employment_income: 12000}
+      alone_parent: {person_id: 4, age: 34, employment_income: 84000}
+      alone_child: {person_id: 5, parent_1_id: 4, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+    tax_units:
+      both_parent: {members: [both_parent, both_child]}
+      both_adult: {members: [both_adult]}
+      alone_parent: {members: [alone_parent, alone_child]}
+    marital_units:
+      both_parent: {members: [both_parent]}
+      both_child: {members: [both_child]}
+      both_adult: {members: [both_adult]}
+      alone_parent: {members: [alone_parent]}
+      alone_child: {members: [alone_child]}
+    families:
+      both: {members: [both_parent, both_child, both_adult]}
+      alone: {members: [alone_parent, alone_child]}
+    spm_units:
+      both: {members: [both_parent, both_child, both_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      alone: {members: [alone_parent, alone_child], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+    households:
+      both: {members: [both_parent, both_child, both_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      alone: {members: [alone_parent, alone_child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Both named parents count ($96,000, $720 monthly copay).
+    # The lone parent exceeds the two-person ceiling.
+    ak_child_care_subsidies: [2_700, 0]

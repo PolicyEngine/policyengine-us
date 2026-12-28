@@ -14,4 +14,5 @@ class va_must_file(Variable):
         agi = tax_unit("va_agi", period)
         p = parameters(period).gov.states.va.tax.income
         filing_status = tax_unit("filing_status", period)
-        return agi >= p.filing_requirement[filing_status]
+        # Compared to the cent: a stored total can be a fraction of a cent off.
+        return np.round(agi - p.filing_requirement[filing_status], 2) >= 0
