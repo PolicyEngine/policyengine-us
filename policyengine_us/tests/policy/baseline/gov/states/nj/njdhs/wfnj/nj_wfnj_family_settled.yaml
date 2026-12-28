@@ -1,4 +1,4 @@
-- name: False on school for a sister of 8 or for the parent keeps the pupil's previous grant
+- name: False for a sister of 8 or the parent leaves the pupil's pay exempt
   period: 2026
   input:
     people:
@@ -27,9 +27,8 @@
       a: {members: [a, a1, a2], state_code: NJ}
       b: {members: [b, b1, b2], state_code: NJ}
   output:
-    # 425 + 11 x (425 - 400 x 50%). By law 12 x (425 - 200) = 2,700, as with
-    # is_in_secondary_school: true for the pupil. A school leaver's family gets 500.
-    nj_wfnj: [2_900, 2_900]
+    # Both families count only the pension, 12 x (425 - 200).
+    nj_wfnj: [2_700, 2_700]
 
 - name: An only child of 18 who goes to school part-time keeps the previous grant
   period: 2026
@@ -201,3 +200,171 @@
   output:
     # 12 x (425 - 300 + 120), as without the zeros. The two others keep 12 x 214.
     nj_wfnj: [2_940, 2_568, 2_568]
+
+- name: A pupil of 16 beside a parent on SSI or a parent paying support
+  period: 2026
+  input:
+    people:
+      a: {age: 44, pension_income: 2280, receives_ssi: true, own_children_in_household: 2, is_in_k12_school: false}
+      a1: {age: 16, employment_income_before_lsr: 1920, weekly_hours_worked_before_lsr: 10}
+      a2: {age: 6}
+      b: {age: 44, pension_income: 2280, receives_ssi: true, own_children_in_household: 2, is_in_k12_school: false}
+      b1: {age: 16, employment_income_before_lsr: 1920, weekly_hours_worked_before_lsr: 10, is_in_k12_school: false}
+      b2: {age: 6}
+      c: {age: 42, pension_income: 3600, child_support_expense: 1440, own_children_in_household: 2, is_in_k12_school: false}
+      c1: {age: 16, employment_income_before_lsr: 1200, weekly_hours_worked_before_lsr: 10}
+      c2: {age: 8}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2], state_code: NJ}
+  output:
+    # With no school entry, 12 x (425 - 190). For the leaver, 235 + 11 x (235 - 80).
+    # With support paid, 12 x (559 - 300 + 120).
+    nj_wfnj: [2_820, 1_940, 4_548]
+
+- name: A working child of 17 with no school entry alone
+  period: 2026
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 17, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+    spm_units:
+      a: {members: [a, a1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    # 12 x 425. For a leaver with the same entries this is 3,300 too much.
+    nj_wfnj: 5_100
+
+- name: A school leaver's entries do not affect a pupil in another household
+  period: 2026
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 17, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10}
+      b: {age: 38, is_full_time_student: false}
+      b1: {age: 17, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_in_k12_school: false}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # 12 x 425 as alone. The leaver gets 425 + 11 x (425 - 300).
+    nj_wfnj: [5_100, 1_800]
+
+- name: Default entries on both people leave the pupil's wages exempt
+  period: 2026
+  input:
+    people:
+      a: {age: 38, own_children_in_household: 0, person_id: 0, parent_1_id: 0, parent_2_id: 0, is_in_secondary_school: false, nj_wfnj_is_middle_school_student: false, is_related_to_head_or_spouse: true, weekly_hours_worked_before_lsr: 0}
+      a1: {age: 17, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, own_children_in_household: 0, person_id: 0, parent_1_id: 0, parent_2_id: 0, is_in_secondary_school: false, nj_wfnj_is_middle_school_student: false, is_related_to_head_or_spouse: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+    spm_units:
+      a: {members: [a, a1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    # 12 x 425 as with blank entries.
+    nj_wfnj: 5_100
+
+- name: A young parent and a child marked unrelated keep the previous grant
+  period: 2026
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 17, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_parent: true}
+      b: {age: 38}
+      b1: {age: 17, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_related_to_head_or_spouse: false}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # Both keep 425 + 11 x (425 - 300).
+    nj_wfnj: [1_800, 1_800]
+
+- name: School imputation spans the July 2018 grant increase
+  period: 2018
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 17, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+    spm_units:
+      a: {members: [a, a1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    # 6 x 322 + 6 x 354.
+    nj_wfnj: 4_056
+
+- name: A parent entering only wages and rent beside a child of 8
+  period: 2026
+  input:
+    people:
+      a: {age: 38, employment_income_before_lsr: 4800, rent: 12000}
+      a1: {age: 8}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+    spm_units:
+      a: {members: [a, a1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    # 425 + 6 x (425 - 100) + 5 x (425 - 200).
+    nj_wfnj: 3_500

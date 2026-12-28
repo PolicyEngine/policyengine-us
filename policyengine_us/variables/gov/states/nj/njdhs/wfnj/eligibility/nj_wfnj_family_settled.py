@@ -67,13 +67,11 @@ class nj_wfnj_family_settled(Variable):
     - The weekly hours of every earner in the months when they matter, February to
       July. Where somebody here pays support, wages without hours leave every month
       open, and so does self-employment that isn't enough to show them.
-    - The school of a child of 10 or older who earns money:
-      is_in_secondary_school or nj_wfnj_is_middle_school_student. If
-      is_full_time_student is entered for somebody, it has to be true for the pupil.
-      Entered for one person, is_in_k12_school is false for all people without an
-      entry, in other families too. So it shows a school leaver only if false is
-      entered for the child who earns, that child is at least 16, and nobody else in
-      the unit is in school by it, under 6, or 16 or 17.
+    - School for earners of 10 or older. At 16 or 17 a dependent who isn't a
+      parent is presumed full-time unless their own is_in_k12_school or
+      is_full_time_student is false.
+      A K-12 false alone shows a school leaver only if nobody else in the
+      unit is in K-12 by that entry, under 6, or 16 or 17.
     - Whether a student of 18 goes to school full-time. If false is entered for them on
       is_full_time_student, they aren't a child (nj_wfnj_part_time_student). They are
       left out of the unit if ids or a parent's count show whose children everybody
