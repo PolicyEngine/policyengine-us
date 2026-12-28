@@ -46,7 +46,7 @@ def ccap_family(person, period, parameters):
     parents = named | partner
 
     child_of_parent = ((first >= 0) & named[first]) | ((second >= 0) & named[second])
-    family = parents | child_of_parent
+    family = parents | (child_of_parent & ~adult)
     # Only exclude a minor with a known excluded adult parent and no
     # parent in the family. Unknown parent IDs alone prove nothing.
     outside = adult & ~family
