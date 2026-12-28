@@ -55,7 +55,7 @@ def _with_eligible_parent(person, period, eligible, eligible_through_parent):
     one_parent = (first >= 0) ^ (second >= 0)
     eligible_adult = eligible & (person("age", period) >= 18)
     another_adult = person.household.sum(eligible_adult) > eligible_adult
-    unknown = unmatched | (one_parent & another_adult)
+    unknown = ~has_parent_ids(person, period) | unmatched | (one_parent & another_adult)
     eligible = eligible | (eligible_through_parent & unknown)
 
     # Follow linked parents until no more children qualify. A chain of links
@@ -84,8 +84,9 @@ class ak_permanent_fund_dividend_eligible(Variable):
         "parent living elsewhere leaves the child's result unchanged. One "
         "linked ineligible parent rules out the child only if no other adult "
         "qualifies. With two linked parents, at least one must qualify. "
-        "For a child adopted by an eligible linked parent in either prior "
-        "year, the qualifying-year immigration timing restriction is waived. "
+        "The same parent rules apply to the immigration timing exception for "
+        "adoptees. It has no two-year limit. The model checks the dividend "
+        "year and 18 preceding years, regardless of current age. "
         "Use takes_up_ak_permanent_fund_dividend_if_eligible for requirements "
         "such as applying, full-year residence, and allowable absences. "
         "See docs/validation/alaska-pfd.md."
@@ -144,15 +145,16 @@ class ak_permanent_fund_dividend_eligible(Variable):
         )
         ordinary = eligible_base & status_in_qualifying_year
         adopted = np.zeros(person.count, dtype=bool)
-        for year in (qualifying_year, qualifying_year.last_year):
+        # 15 AAC 23.154(f) has no two-year limit. Look back through
+        # childhood, including the dividend year and 18 preceding years.
+        for offset in range(19):
+            year = period.offset(-offset)
             if has_input_for_period(simulation, "adopted_this_year", year):
                 adopted |= person("adopted_this_year", year)
-        # Recent adoption can waive 15 AAC 23.154's timing test. The child
-        # still needs a current status under AS 43.23.005(a)(5).
-        adopted_child = adopted & person("is_child", period)
+        # Adoption waives only the timing test, not the current status test.
         return _with_eligible_parent(
             person,
             period,
             ordinary & ~needs_eligible_parent,
-            (ordinary & needs_eligible_parent) | (eligible_base & adopted_child),
+            (ordinary & needs_eligible_parent) | (eligible_base & adopted),
         )
