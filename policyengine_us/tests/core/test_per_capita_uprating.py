@@ -333,7 +333,6 @@ class _LargerPopulation(Reform):
     def apply(self):
         def modify(parameters):
             population = get_parameter(parameters, POPULATION_PATH)
-            # System init applies a reform twice, so set an absolute value.
             population.update(
                 period="year:2030-01-01:1",
                 value=_value(POPULATION_PATH, 2030) * 2,
@@ -4335,9 +4334,8 @@ _ORDINARY_REFORMS = {
 @pytest.mark.parametrize("kind", sorted(_ORDINARY_REFORMS))
 def test_an_ordinary_reform_passes_every_application(route, kind):
     """A reform that changes values in place or through ``modify_parameters``
-    is not refused on any route that applies it more than once: construction
-    applies ``reform=`` twice and core once more, and a supplied core
-    ``Reform`` instance's dataset copy applies it before core does. The
+    is not refused on any route: construction applies it once, and a supplied
+    core ``Reform`` instance's dataset copy applies it before core does. The
     deduction or the AGI total it sets is what the system calculates with,
     and a reformed total's per-capita series follows it."""
     reform = _ORDINARY_REFORMS[kind]
@@ -4473,11 +4471,10 @@ def _adds_a_parameter_from_2025(tree):
 def test_a_modifier_that_returns_a_captured_tree_is_refused_before_backdating(
     returned,
 ):
-    """Building a system applies ``reform=`` twice and backdates, in between,
-    the parameters the first application added. A modifier that ignores the
-    tree it is handed and returns the same captured tree each time, after
-    adding a parameter dated 2025 to it, is refused on the first
-    application, before the system backdates that tree or rebuilds a series
+    """Building a system applies ``reform=`` and then backdates the parameters
+    it added. A modifier that ignores the tree it is handed and returns a
+    captured tree, after adding a parameter dated 2025 to it, is refused as it
+    is applied, before the system backdates that tree or rebuilds a series
     on it: the captured tree keeps its series (a stale AGI series stays
     stale, refused for the tree rather than as a series write), and the
     parameter it added has no value before 2025. A modifier that adds the

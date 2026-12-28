@@ -98,7 +98,7 @@ def _expected(year, county, size, column, multiplier):
 
 def test_hud_comparison_covers_2024_onward():
     # The published tables start in 2021; pe-us copies each parameter's first
-    # value back to 2015 (tools/parameters.py backdate_parameters).
+    # value back to 2015 (first_parameter_instant in system.py).
     assert set(range(2021, 2026)) <= set(TABLE_YEARS)
     assert PARTIAL_CREDIT_YEARS[:2] == [2024, 2025]
 
