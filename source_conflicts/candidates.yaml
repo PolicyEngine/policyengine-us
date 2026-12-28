@@ -4343,6 +4343,7 @@ candidates:
     - policyengine_us/variables/gov/states/dc/dhs/tanf/dc_tanf_is_assistance_unit_member.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13248
+    - https://github.com/PolicyEngine/policyengine-us/pull/13449
   state: ruled
   note: The Code controls, but the model doesn't work out the Code's amount yet. A parent on SSI is left out of the unit,
     and then nothing of that parent's income and assets counts, as in the manual. In 2026 the Code counts
