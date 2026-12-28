@@ -513,10 +513,10 @@
     is_aca_ptc_eligible: [true, false, false]
 
 # Cases 13 to 18 sit at the published monthly Medi-Cal child ceiling for three
-# people. 2.66 x 26,650 / 12 = 5,907.42, rounded up to the 5,908 whole-dollar
-# monthly limit, or 70,896 a year; 70,897.2 is 5,908.10 a month, ten cents
-# above it. The CCHIP ceiling is 3.22 x 26,650 / 12 = 7,151.08, rounded up to
-# 7,152 a month (85,824 a year), so both incomes are inside the CCHIP band.
+# people. With ceil(26,650 / 12) = 2,221, ceil(2,221 x 2.66) = 5,908 a month
+# or 70,896 a year. 70,897.2 is 5,908.10 a month, ten cents above it.
+# Both incomes are below the CCHIP ceiling of ceil(2,221 x 3.22) = 7,152
+# a month (85,824 a year).
 - name: Case 13, child age 0 at the published monthly Medi-Cal ceiling remains in Medi-Cal.
   period: 2025
   absolute_error_margin: 0.01
@@ -1062,3 +1062,59 @@
     chip_gross: 4_128
     chip_federal_cost: 0
     chip_state_cost: 0
+
+# ceil(1,804 x 3.22) = 5809/month.
+# 69708 / 12 = 5809.00 per month.
+- name: Case 28, Santa Clara child at 69708 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    county_str: SANTA_CLARA_COUNTY_CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 69_708
+    is_medicaid_eligible: false
+  output:
+    ca_cchip_eligible: true
+
+# ceil(1,804 x 3.22) = 5809/month.
+# 69708.12 / 12 = 5809.01 per month.
+- name: Case 29, Santa Clara child at 69708.12 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    county_str: SANTA_CLARA_COUNTY_CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 69_708.12
+    is_medicaid_eligible: false
+  output:
+    ca_cchip_eligible: false
+
+# ceil(1,804 x 3.22) = 5809/month.
+# 69690 / 12 = 5807.50 per month.
+- name: Case 30, Santa Clara child at 69690 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    county_str: SANTA_CLARA_COUNTY_CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 69_690
+    is_medicaid_eligible: false
+  output:
+    ca_cchip_eligible: true
+
+# Outside CCHIP counties, even though ceil(1,804 x 3.22) = 5809/month.
+# 69690 / 12 = 5807.50 per month.
+- name: Case 31, Los Angeles child at 69690 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    county_str: LOS_ANGELES_COUNTY_CA
+    age: 9
+    medicaid_household_size: 2
+    medicaid_household_income: 69_690
+    is_medicaid_eligible: false
+  output:
+    ca_cchip_eligible: false

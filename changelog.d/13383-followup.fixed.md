@@ -1,0 +1,1 @@
+From 2022, California rounds the monthly poverty guideline up before applying the 322% CHIP limit for the Medi-Cal Access Program and county CHIP. Where the limit rises, it increases by $1 to $3 a month (at most $36 a year). A pregnant applicant in a two-person household earning $69,690 in 2026 now qualifies under the $69,708 annual limit.

@@ -183,8 +183,8 @@
     medicaid_income_level: [1.53049, 1.53049]
   absolute_error_margin: 0.00001
 
-# From 2022 California Medicaid rounds the guideline up first. CHIP still
-# rounds once. Two people in 2026: ceil(21,640 / 12) = 1,804, then
+# From 2022 California Medicaid and CHIP round the guideline up first.
+# Two people in 2026: ceil(21,640 / 12) = 1,804, then
 # ceil(1,804 x 2.66) = 4,799/month = 57,588/year. Add $0.12 for $0.01/month.
 
 - name: CA at the published 4,799 monthly limit in 2026.
@@ -636,3 +636,231 @@
         state_code: OH
   output:
     is_adult_for_medicaid_fc: [true, false]
+
+# ceil(ceil(21,640 / 12) x 3.22) = ceil(1,804 x 3.22) = 5809/month.
+# 69708 / 12 = 5809.00 per month.
+- name: CA pregnant applicant at 69708 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 2
+    medicaid_household_income: 69_708
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: true
+
+# ceil(ceil(21,640 / 12) x 3.22) = ceil(1,804 x 3.22) = 5809/month.
+# 69708.12 / 12 = 5809.01 per month.
+- name: CA pregnant applicant at 69708.12 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 2
+    medicaid_household_income: 69_708.12
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: false
+
+# ceil(ceil(21,640 / 12) x 3.22) = ceil(1,804 x 3.22) = 5809/month.
+# 69690 / 12 = 5807.50 per month.
+- name: CA pregnant applicant at 69690 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 2
+    medicaid_household_income: 69_690
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: true
+
+# ceil(ceil(23,030 / 12) x 3.22) = ceil(1,920 x 3.22) = 6183/month.
+# 74196 / 12 = 6183.00 per month.
+- name: CA pregnant applicant at 74196 annually in 2022.
+  period: 2022
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 3
+    medicaid_household_income: 74_196
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: true
+
+# ceil(ceil(23,030 / 12) x 3.22) = ceil(1,920 x 3.22) = 6183/month.
+# 74196.12 / 12 = 6183.01 per month.
+- name: CA pregnant applicant at 74196.12 annually in 2022.
+  period: 2022
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 3
+    medicaid_household_income: 74_196.12
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: false
+
+# ceil(ceil(32,150 / 12) x 3.22) = ceil(2,680 x 3.22) = 8630/month.
+# 103560 / 12 = 8630.00 per month.
+- name: CA pregnant applicant at 103560 annually in 2025.
+  period: 2025
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 4
+    medicaid_household_income: 103_560
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: true
+
+# ceil(ceil(32,150 / 12) x 3.22) = ceil(2,680 x 3.22) = 8630/month.
+# 103560.12 / 12 = 8630.01 per month.
+- name: CA pregnant applicant at 103560.12 annually in 2025.
+  period: 2025
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 4
+    medicaid_household_income: 103_560.12
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: false
+
+# 33,000 / 12 x 3.22 = 2,750 x 3.22 = 8855/month.
+# 106260 / 12 = 8855.00 per month.
+- name: CA pregnant applicant at 106260 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 4
+    medicaid_household_income: 106_260
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: true
+
+# 33,000 / 12 x 3.22 = 2,750 x 3.22 = 8855/month.
+# 106260.12 / 12 = 8855.01 per month.
+- name: CA pregnant applicant at 106260.12 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 4
+    medicaid_household_income: 106_260.12
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: false
+
+# Before 2022, ceil(17,420 x 3.22 / 12) = 4675/month.
+# 56100 / 12 = 4675.00 per month.
+- name: CA pregnant applicant at 56100 annually in 2021.
+  period: 2021
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 2
+    medicaid_household_income: 56_100
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: true
+
+# Before 2022, ceil(17,420 x 3.22 / 12) = 4675/month.
+# 56100.12 / 12 = 4675.01 per month.
+- name: CA pregnant applicant at 56100.12 annually in 2021.
+  period: 2021
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 2
+    medicaid_household_income: 56_100.12
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: false
+
+# ceil(33,000 x 3.05 / 12) = 8388/month.
+# 100656 / 12 = 8388.00 per month.
+- name: MO pregnant applicant at 100656 annually in 2026.
+  period: 2026
+  input:
+    state_code: MO
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 4
+    medicaid_household_income: 100_656
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: true
+
+# ceil(33,000 x 3.05 / 12) = 8388/month.
+# 100656.12 / 12 = 8388.01 per month.
+- name: MO pregnant applicant at 100656.12 annually in 2026.
+  period: 2026
+  input:
+    state_code: MO
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 4
+    medicaid_household_income: 100_656.12
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: false
+
+# CA accepts 69,708 / 12 = ceil(1,804 x 3.22) = 5,809.
+# MO rejects 100,656.12 / 12 = 8,388.01 > ceil(33,000 x 3.05 / 12).
+- name: California and Missouri pregnant applicants retain their separate CHIP limits together.
+  period: 2026
+  input:
+    people:
+      ca:
+        age: 30
+        is_pregnant: true
+        medicaid_household_size: 2
+        medicaid_household_income: 69_708
+        is_medicaid_eligible: false
+      mo:
+        age: 30
+        is_pregnant: true
+        medicaid_household_size: 4
+        medicaid_household_income: 100_656.12
+        is_medicaid_eligible: false
+    families:
+      ca_family:
+        members: [ca]
+      mo_family:
+        members: [mo]
+    households:
+      ca_home:
+        members: [ca]
+        state_code: CA
+      mo_home:
+        members: [mo]
+        state_code: MO
+  output:
+    is_chip_fcep_eligible_person: [true, false]
+
+# 60,000 / 12 = 5,000, below both 5,807 and ceil(1,804 x 3.22) = 5,809.
+- name: CA pregnant applicant at 60000 annually in 2026.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_household_size: 2
+    medicaid_household_income: 60_000
+    is_medicaid_eligible: false
+  output:
+    is_chip_fcep_eligible_person: true

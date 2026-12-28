@@ -281,9 +281,9 @@
 # as an input, proving that the 2.66 FPL Medi-Cal child limit is the CCHIP
 # floor without a separate lower-bound parameter. Married parents with one
 # child in 2025: the three-person FPG is 15,650 + 2 x 5,500 = 26,650. The
-# published monthly Medi-Cal child ceiling is 2.66 x 26,650 / 12 = 5,907.42,
-# rounded up to 5,908 (70,896 a year); the CCHIP ceiling is 3.22 x 26,650 / 12
-# = 7,151.08, rounded up to 7,152 (85,824 a year).
+# monthly guideline rounds up to 2,221. The Medi-Cal child ceiling is
+# ceil(2,221 x 2.66) = 5,908 (70,896 a year). The CCHIP ceiling is
+# ceil(2,221 x 3.22) = 7,152 (85,824 a year).
 - name: Case 18, child at 250 percent FPL is Medi-Cal eligible, so CCHIP excludes him without a lower-bound parameter.
   period: 2025
   absolute_error_margin: 0.01
@@ -410,8 +410,9 @@
 # costs; enrolled coverage does (has_chip_disqualifying_health_coverage).
 # Case 23 is married parents with one child in 2026: the three-person FPG is
 # 15,960 + 2 x 5,680 = 27,320, so wages of 80,000 are 80,000 / 27,320 = 2.928
-# times the FPG, above the 2.66 Medi-Cal child limit (72,671.20) and at or
-# below the 3.22 CCHIP limit (87,970.40). The federal affordability line is
+# times the FPG. With ceil(27,320 / 12) = 2,277, wages exceed the Medi-Cal
+# limit of ceil(2,277 x 2.66) x 12 = 72,684 but fall below the CCHIP limit
+# of ceil(2,277 x 3.22) x 12 = 7,332 x 12 = 87,984. The affordability line is
 # 0.0996 x 80,000 = 7,968.
 - name: Case 23, an uninsured child whose parent is offered family coverage is eligible.
   period: 2026

@@ -1,18 +1,21 @@
-description: The state rounds the monthly federal poverty guideline up to a whole dollar before applying its MAGI Medicaid income limits if this is true.
+description: The state rounds the monthly federal poverty guideline up to a whole dollar before applying its MAGI Medicaid and CHIP income limits if this is true.
 metadata:
   unit: bool
   period: year
-  label: MAGI Medicaid income limits use the rounded-up monthly poverty guideline
+  label: MAGI Medicaid and CHIP income limits use the rounded-up monthly poverty guideline
   breakdown:
   - state_code
   reference:
     - title: California DHCS All County Welfare Directors Letter 26-01, Enclosure 1, 2026 FPL Calculation Chart, "MONTHLY FPL VALUES (Rounded up to next higher dollar)" (two people, $1,804 at 100%, $2,490 at 138%, $4,799 at 266%)
       href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Pages/ACWDL2601-Enclosure1.aspx
+    - title: Santa Clara County, 2026 FPL Calculation Chart (Monthly Values), ACA MCAP Infants & CCHIP 322% (two people, $5,809)
+      href: https://stgenssa.sccgov.org/debs/program_handbooks/charts/assets/5MediCal/FPLMonthIncomeCompare.htm
 
 # California's 2020 and 2021 charts round once. From the 2022 chart on,
-# percentages apply to the rounded-up monthly guideline. For one person in
-# 2025, the chart prints $1,801 (1,305 x 1.38 = 1,800.90), while rounding
-# only the result would give $1,800 (15,650 x 1.38 / 12 = 1,799.75).
+# Medicaid and CHIP percentages apply to the rounded-up monthly guideline.
+# For one person in 2025, the chart prints $1,801 (1,305 x 1.38 = 1,800.90),
+# while rounding only the result would give $1,800 (15,650 x 1.38 / 12
+# = 1,799.75).
 AK:
   0000-01-01: false
 AL:
