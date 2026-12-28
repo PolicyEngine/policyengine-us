@@ -1671,3 +1671,39 @@
       group: {members: [mother, teen, father], state_code: OR}
   output:
     is_basic_health_program_eligible: [true, false, true]
+
+- name: Oregon adds the claimed teen’s wages and business loss to the cent
+  # 23,280.02 + 90,000 - 70,000.02 = 43,280, exactly 200% for two.
+  # One cent more puts the father over the limit.
+  period: 2026
+  input:
+    people:
+      at_mother: {age: 41, is_tax_unit_head: true, employment_income: 60000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_teen: {age: 17, is_tax_unit_dependent: true, is_pregnant: true, current_pregnancies: 1, employment_income: 90000, self_employment_income: -70000.02, medicaid_claiming_tax_unit_id: 2, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_father: {age: 43, is_tax_unit_head: true, employment_income: 23280.02, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_mother: {age: 41, is_tax_unit_head: true, employment_income: 60000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_teen: {age: 17, is_tax_unit_dependent: true, is_pregnant: true, current_pregnancies: 1, employment_income: 90000.01, self_employment_income: -70000.02, medicaid_claiming_tax_unit_id: 4, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_father: {age: 43, is_tax_unit_head: true, employment_income: 23280.02, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      at_return: {members: [at_mother, at_teen], tax_unit_id: 1}
+      at_other: {members: [at_father], tax_unit_id: 2}
+      over_return: {members: [over_mother, over_teen], tax_unit_id: 3}
+      over_other: {members: [over_father], tax_unit_id: 4}
+    marital_units:
+      at_mother_unit: {members: [at_mother]}
+      at_teen_unit: {members: [at_teen]}
+      at_father_unit: {members: [at_father]}
+      over_mother_unit: {members: [over_mother]}
+      over_teen_unit: {members: [over_teen]}
+      over_father_unit: {members: [over_father]}
+    spm_units:
+      at_group: {members: [at_mother, at_teen, at_father]}
+      over_group: {members: [over_mother, over_teen, over_father]}
+    families:
+      at_group: {members: [at_mother, at_teen, at_father]}
+      over_group: {members: [over_mother, over_teen, over_father]}
+    households:
+      at_group: {members: [at_mother, at_teen, at_father], state_code: OR}
+      over_group: {members: [over_mother, over_teen, over_father], state_code: OR}
+  output:
+    is_basic_health_program_eligible: [false, false, true, false, false, false]

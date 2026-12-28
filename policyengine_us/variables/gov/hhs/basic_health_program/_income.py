@@ -94,13 +94,8 @@ def dependents_claimed_elsewhere(person, period):
     )
 
 
-def tax_family_income(tax_unit, period, parameters, side):
-    """aca_magi, the income of 26 CFR 1.36B-1(e)(1), added again in cents.
-
-    It can be negative, because a loss on one return lowers the income of the
-    family that claims this person.
-    """
-    person = tax_unit.members
+def person_income_and_gains(person, period, parameters, side):
+    """Rebuild each person's income, including dependents' own deductions."""
     irs = parameters(period).gov.irs
     filer = ~person("is_tax_unit_dependent", period)
     # Social Security counts in full, taxable or not, and so does exempt interest.
@@ -130,6 +125,19 @@ def tax_family_income(tax_unit, period, parameters, side):
         limits["SINGLE"],
     )
     own = own + where(filer, 0, max_(gains - losses, -limit) - gains)
+    deductions = cents(person("above_the_line_deductions_person", period), -side)
+    return own - where(filer, 0, deductions), gains
+
+
+def tax_family_income(tax_unit, period, parameters, side, own, gains):
+    """aca_magi, the income of 26 CFR 1.36B-1(e)(1), added again in cents.
+
+    It can be negative, because a loss on one return lowers the income of the
+    family that claims this person.
+    """
+    person = tax_unit.members
+    irs = parameters(period).gov.irs
+    filer = ~person("is_tax_unit_dependent", period)
     total = (
         tax_unit.sum(filer * own)
         + cents(tax_unit("other_net_gain", period), side)
@@ -154,8 +162,7 @@ def tax_family_income(tax_unit, period, parameters, side):
         & person("is_aca_tax_family_member", period)
         & person("medicaid_person_is_required_to_file", period)
     )
-    own_deductions = cents(person("above_the_line_deductions_person", period), -side)
-    total = total + tax_unit.sum(files * (own - own_deductions))
+    total = total + tax_unit.sum(files * own)
     # aca_magi stops at zero. Each person's own amount keeps its sign.
     signed = tax_unit.sum((filer | files) * person("medicaid_magi_person", period))
     stored = tax_unit("aca_magi", period)
@@ -260,8 +267,16 @@ def income_exceeds(person, period, parameters, *shares):
     others = tax_unit.project(tax_unit.sum(own != 0)) > (own != 0)
     bounds = []
     for side in [-1, 1]:
-        income = tax_unit.project(tax_family_income(tax_unit, period, parameters, side))
-        brought = files * where(others, cents(own, side), income)
+        rebuilt, gains = person_income_and_gains(person, period, parameters, side)
+        income = tax_unit.project(
+            tax_family_income(tax_unit, period, parameters, side, rebuilt, gains)
+        )
+        # A listed dependent brings their own return even when nobody else
+        # in their original tax unit has income.
+        dependent = person("is_tax_unit_dependent", period)
+        matches = np.abs(rebuilt - own) < STORED_ERROR
+        individual = where(dependent & matches, rebuilt, cents(own, side))
+        brought = files * where(dependent | others, individual, income)
         # 26 CFR 1.36B-1(e)(1) adds the returns up. Only the sum stops at zero.
         bounds.append(max_(with_claims(person, period, income, brought), 0))
     lowest, highest = bounds
