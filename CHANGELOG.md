@@ -1,3 +1,20 @@
+## [2.289.5] - 2026-12-28
+
+### Fixed
+
+- Nebraska's Low Income Home Energy Assistance Program counts strike pay, railroad retirement, trust and estate income, state paid leave, and partnership and S corporation profits, for heating and for cooling. It takes each income in whole cents when it compares the total with the income limit and the payment rows.
+- Use the state median income of the Texas contract year, October to September, for child care copayments and for income limits before October 2026. Round those limits to the nearest dollar from October 2020, as the Texas Workforce Commission prints them, and compare income with them in whole cents.
+- Fixed Wyoming child care aid that counted a charge entered for a child without care days toward another child's care, overstating aid by up to $3,600 a year.
+- Correct Alaska Adult Public Assistance payments for absent-parent child support, monthly income changes, spouses separated by Medicaid care, and shelter support for couples with one eligible spouse.
+- Puerto Rico's refundable Child Tax Credit now stops at $1,700 per qualifying child in 2024 through 2026 and excludes the $500 credit for other dependents. In 2026, a married couple earning $70,000 with one eight-year-old now receives $1,700 instead of $2,200.
+- Pennsylvania now assigns a partial HSA deduction's balance to the other spouse, identifies the only eligible spouse when possible, and limits joint deductions to each spouse's possible income. Use `pa_able_contributions_to_other_programs` to exclude contributions outside Pennsylvania. The largest annual tax change observed was a $675.40 increase in 2025. Two cases can still understate tax. Enter `health_savings_account_ald_person` when the lower-income spouse owns an otherwise unassigned HSA. Other additions belonging to the noncontributor can still leave tax up to $30.70 too low per $1,000.
+- Use each Michigan homestead owner’s assessed share when a missing taxable value is carried forward, preventing excess credits of up to $1,900 in 2025.
+- Minnesota Supplemental Aid now recognizes disaster displacement through `mn_msa_is_displaced_by_disaster` and continuous eligibility through `mn_msa_received_since_before_1994`. A displaced couple with two payees and two guardians can receive $5,100 more in 2026. A recipient with $222 a month in Social Security and an undocumented spouse receives $3,084 less in 2027. A couple arrangement entered for one spouse now applies to both, and homeless children whose parental income ends SSI regain the living-alone standard.
+- New Jersey WFNJ now assumes full-time school for dependent children aged 16 or 17 who are not parents unless their own entries say otherwise. In 2026, a family with a parent on SSI, a $190 monthly pension and a child earning $160 a month goes from $4,220 to $2,820 a year. A parent and a 17-year-old earning $600 a month go from $1,800 to $5,100. If the child left school, the latter grant is $3,300 a year too high. Entering `is_in_k12_school: false` for the child gives $1,940 and $1,800 respectively.
+
+  A part-time student of 18 no longer keeps the family's earlier grant when nothing identifies the parent in an otherwise settled family. With a $330 monthly pension and $300 of support paid, the annual grant rises from $2,748 to $4,740. A 16-year-old's own part-time entry lets the model count both wages with known hours and the SSI parent's pension, changing one annual grant from $3,450 to $2,250.
+
+
 ## [2.289.4] - 2026-12-28
 
 ### Fixed

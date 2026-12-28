@@ -1,1 +1,0 @@
-Puerto Rico's refundable Child Tax Credit now stops at $1,700 per qualifying child in 2024 through 2026 and excludes the $500 credit for other dependents. In 2026, a married couple earning $70,000 with one eight-year-old now receives $1,700 instead of $2,200.
