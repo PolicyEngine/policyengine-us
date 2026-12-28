@@ -15,7 +15,10 @@ class wy_power_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        exclude_earnings = person("wy_power_student_earnings_exempt", period)
+        # Section 507 leaves SSI recipients and their wages out of the unit.
+        exclude_earnings = person("wy_power_student_earnings_exempt", period) | ~person(
+            "wy_power_unit_member", period
+        )
         earnings = person("tanf_gross_earned_income", period)
         included = where(exclude_earnings, 0, earnings)
         disregard = spm_unit("wy_power_earned_income_disregard", period)

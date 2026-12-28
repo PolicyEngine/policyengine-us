@@ -10,7 +10,7 @@ class wy_power_student_earnings_exempt(Variable):
     documentation = (
         "W.S. 42-2-202(d)(iii) excludes a dependent full-time student's "
         "earnings before age 18, except for minor parents. An adult in the "
-        "same assistance unit is a proxy for a caretaker relative. Override "
+        "same SPM unit, on SSI or not, is a proxy for a caretaker relative. Override "
         "this flag for months when care, dependency or attendance differs."
     )
     defined_for = StateCode.WY
