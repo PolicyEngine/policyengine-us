@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._home import has_relative_at_home
+
+# Modeling assumption for units without parent information, not a legal age limit.
+ASSUMED_PARENT_AGE_GAP = 12
 
 
 class hi_tanf_independent_minor_parent(Variable):
@@ -13,12 +17,19 @@ class hi_tanf_independent_minor_parent(Variable):
     defined_for = StateCode.HI
     documentation = (
         "A parent under 18 who heads the household or is the head's spouse. By "
-        "default, a known parent under 18 whose family has no adult except a "
-        "spouse. Parent ids or own_children_in_household make a parent known."
+        "default, there must be no other adult relative at home except a spouse. "
+        "If the unit has no adult or known parent, the oldest minor stands for "
+        "the parent when another child is at least 12 years younger."
     )
 
     def formula(person, period, parameters):
         age = person("age_in_month", period)
         adult = age >= 18
-        other_adults = person.family.sum(adult) > person.marital_unit.sum(adult)
-        return (age < 18) & person("is_parent", period.this_year) & ~other_adults
+        other_adults = has_relative_at_home(person, adult)
+        parent = person("is_parent", period.this_year)
+        inferred_parent = (
+            ~person.spm_unit.any(adult | parent)
+            & (age == person.spm_unit.max(age))
+            & (age - person.spm_unit.min(age) >= ASSUMED_PARENT_AGE_GAP)
+        )
+        return (age < 18) & ~other_adults & (parent | inferred_parent)

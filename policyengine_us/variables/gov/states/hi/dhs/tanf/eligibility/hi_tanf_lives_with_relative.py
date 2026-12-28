@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._home import has_relative_at_home
 
 
 class hi_tanf_lives_with_relative(Variable):
@@ -12,14 +13,12 @@ class hi_tanf_lives_with_relative(Variable):
     )
     defined_for = StateCode.HI
     documentation = (
-        "Another adult or an independent minor parent in the same family stands "
-        "for the specified relative."
+        "An adult or independent minor parent in the same home and family or "
+        "SPM unit stands for the specified relative. A spouse does not count."
     )
 
     def formula(person, period, parameters):
         caretaker = (person("age_in_month", period) >= 18) | person(
             "hi_tanf_independent_minor_parent", period
         )
-        # A spouse isn't a specified relative.
-        self_and_spouse = person.marital_unit.sum(caretaker)
-        return person.family.sum(caretaker) > self_and_spouse
+        return has_relative_at_home(person, caretaker)
