@@ -1,0 +1,1 @@
+Round California’s monthly poverty guideline up before applying Medi-Cal income percentages from 2022. Affected limits rise by $1 to a few dollars a month. In 2026, a parent and infant with employer coverage and $46,110 in wages regain the infant’s Medicaid and $2,237 a year in WIC benefits.

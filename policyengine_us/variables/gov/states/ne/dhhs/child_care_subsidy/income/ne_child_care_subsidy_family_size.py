@@ -1,0 +1,41 @@
+from policyengine_us.model_api import *
+
+
+class ne_child_care_subsidy_family_size(Variable):
+    value_type = int
+    entity = SPMUnit
+    definition_period = MONTH
+    label = "Nebraska Child Care Subsidy family size"
+    documentation = (
+        "The SPM unit represents one subsidy applicant family. If parent IDs "
+        "identify one separate minor-parent family within that unit, its "
+        "parents and their children set the size for the income and fee limits. "
+        "A covered bill outside that family keeps the whole unit together. "
+        "Supply separate SPM units for multiple subsidy families "
+        "or when their relationships are unknown. Verified unborn children "
+        "count only in the family of the person expecting them."
+    )
+    defined_for = StateCode.NE
+    reference = (
+        # PDF pages 10-11
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=10",
+        "https://dhhs.ne.gov/Documents/Title-392-Complete.pdf#page=8",
+    )
+
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ne.dhhs.child_care_subsidy
+        year = period.this_year
+        born_members = spm_unit("spm_unit_size", year)
+        if not p.count_unborn_children:
+            return born_members
+
+        person = spm_unit.members
+        family_member = person("ne_child_care_subsidy_family_member", period)
+        unborn = max_(
+            person("ne_child_care_subsidy_verified_unborn_children", period), 0
+        )
+        return (
+            born_members
+            - spm_unit.sum(~family_member)
+            + spm_unit.sum(unborn * family_member)
+        )
