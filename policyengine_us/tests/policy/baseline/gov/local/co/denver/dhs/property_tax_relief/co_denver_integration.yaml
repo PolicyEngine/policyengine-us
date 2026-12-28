@@ -990,3 +990,29 @@
         in_denver: true
   output:
     co_denver_property_tax_relief: [1_000, 0]
+
+- name: Case 31, Old Age Pension supports a disabled owner's claim.
+  period: 2025
+  input:
+    age: 61
+    is_disabled: true
+    co_oap: 12_060
+    real_estate_taxes: 1_000
+    state_code: CO
+    in_denver: true
+  output:
+    co_denver_property_tax_relief: 1_000
+
+- name: Case 32, Old Age Pension counts as income and supports a disabled renter's claim.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 61
+    is_disabled: true
+    co_oap: 12_060
+    rent: 6_000
+    state_code: CO
+    in_denver: true
+  output:
+    # 372 + 628 * (29,450 - 12,060) / 29,450.
+    co_denver_property_tax_relief: 742.83
