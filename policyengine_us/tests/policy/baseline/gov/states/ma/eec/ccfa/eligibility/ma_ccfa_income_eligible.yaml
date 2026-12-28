@@ -1278,3 +1278,27 @@
       2027-10: [false, false, false, false, false, false, false, false, false, false, false, false]
       2027-12: [false, false, false, false, false, false, false, false, false, false, false, false]
       2028-01: [true, true, true, true, true, true, true, true, true, true, true, true]
+
+- name: The federal median estimate changes in October 2020 for an enrolled family of two.
+  # HHS FFY 2020 and 2021 medians times 68% for two, then 85% / 12.
+  # $119,744 gives $5,767.669... and $125,335 gives $6,036.969...
+  period: 2020
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        ma_ccfa_enrolled: true
+        ma_ccfa_countable_income:
+          2020-09: 5_767.68
+          2020-10: 5_900
+          2020-11: 6_036.96
+          2020-12: 6_036.98
+    households:
+      home: {members: [parent, child], state_code: MA}
+  output:
+    ma_ccfa_income_eligible: {2020-09: false, 2020-10: true, 2020-11: true, 2020-12: false}

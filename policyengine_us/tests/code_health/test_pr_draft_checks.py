@@ -1,9 +1,10 @@
 """A draft runs two short jobs, and a ready pull request runs the full set.
 
-Main has no required checks. The merge scripts accept a pull request only when
-the latest "Pull request" run at its head commit succeeded, so that workflow's
-run on a draft must end "skipped". Drafts ran nothing from #9993 and everything
-from #11160. "Draft checks" gives their authors early feedback on two runners.
+Main requires only PR validation, and GitHub counts a skipped required job as
+passed. The merge scripts accept a pull request only when the latest "Pull
+request" run at its head commit succeeded, so that workflow's run on a draft
+must end "skipped". Drafts ran nothing from #9993 and everything from #11160.
+"Draft checks" gives their authors early feedback on two runners.
 """
 
 import os
@@ -195,6 +196,8 @@ STEP_CONDITIONS = {
     "Install lint dependencies": AFTER_FAILURE,
     "Test system certificate trust guard": WITH_LINT,
     "Check formatting": WITH_LINT,
+    "Check the rules registry": WITH_LINT,
+    "Check formulas against core's shared rules": WITH_LINT,
     "Check changed changelog fragments": AFTER_FAILURE,
     "Validate changelog.d tree": AFTER_FAILURE,
     "Generate coverage report": "always()",

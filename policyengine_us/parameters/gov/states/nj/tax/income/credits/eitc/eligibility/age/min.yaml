@@ -25,5 +25,7 @@ metadata:
     - title: 2026 NJ-1040 Instructions (Line 58)
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=44
 values:
+  # No age exception from the first modeled year until P.L. 2020, c.98.
+  2015-01-01: .inf
   2020-01-01: 21
   2021-01-01: 18

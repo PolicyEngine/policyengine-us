@@ -1,0 +1,141 @@
+# The first modeled years. No Alaska schedule is on record before October 31, 2019,
+# so these months use HHS median income and the first percentages, carried back
+# to 2015. A certification can have begun in 2014, before any percentage.
+
+- name: A family without a certification date in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, employment_income: 1_800}
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # 1,800 / 12 = 150, under 9% of the two-person HHS median (about 5,000 a month),
+    # so the copay is 1% * 150 = 1.50. The bill is 9,600 / 12 = 800.
+    # 800 - 1.50 = 798.50. 12 * 798.50 = 9,582.
+    ak_ccap:
+      2015-01: 798.50
+      2015-12: 798.50
+    ak_child_care_subsidies: 9_582
+
+- name: A family without a certification date in 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, employment_income: 1_800}
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # As in 2015: 800 - 1% * 150 = 798.50. 12 * 798.50 = 9,582.
+    ak_ccap:
+      2016-01: 798.50
+      2016-12: 798.50
+    ak_child_care_subsidies: 9_582
+
+- name: A certification from July 2014, renewed in July 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, employment_income: 17_400}
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date:
+          2015-01: "2014-07-01"
+          2015-02: "2014-07-01"
+          2015-03: "2014-07-01"
+          2015-04: "2014-07-01"
+          2015-05: "2014-07-01"
+          2015-06: "2014-07-01"
+          2015-07: "2015-07-01"
+          2015-08: "2015-07-01"
+          2015-09: "2015-07-01"
+          2015-10: "2015-07-01"
+          2015-11: "2015-07-01"
+          2015-12: "2015-07-01"
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # 17,400 / 12 = 1,450, from 26% to under 35% of the HHS median, a 4% copay.
+    # 800 - 4% * 1,450 = 742. 12 * 742 = 8,904.
+    ak_ccap:
+      2015-01: 742
+      2015-12: 742
+    ak_child_care_subsidies: 8_904
+
+- name: A certification from July 2015, renewed in July 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, employment_income: 17_400}
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date:
+          2016-01: "2015-07-01"
+          2016-02: "2015-07-01"
+          2016-03: "2015-07-01"
+          2016-04: "2015-07-01"
+          2016-05: "2015-07-01"
+          2016-06: "2015-07-01"
+          2016-07: "2016-07-01"
+          2016-08: "2016-07-01"
+          2016-09: "2016-07-01"
+          2016-10: "2016-07-01"
+          2016-11: "2016-07-01"
+          2016-12: "2016-07-01"
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # 17,400 / 12 = 1,450, from 26% to under 35% of the HHS median, a 4% copay.
+    # 800 - 4% * 1,450 = 742. 12 * 742 = 8,904.
+    ak_ccap:
+      2016-01: 742
+      2016-12: 742
+    ak_child_care_subsidies: 8_904

@@ -1,0 +1,30 @@
+description: These states drop the cents of total shelter costs before subtracting half of income under the Supplemental Nutrition Assistance Program.
+values:
+  2005-01-01:
+    # "Drop cents from the total"
+    - IL
+    # "Do not drop cents when listing cost of each shelter item. Drop the
+    # cents only after adding the cost of these items."
+    - LA
+    # "Drop the cents from the total shelter and medical costs before
+    # determining the shelter and/or medical deduction."
+    - MD
+    # "The cents will be dropped from the total cost prior to determining the
+    # AG's net monthly income." Until March 2026 the rule dropped them "prior
+    # to determining the medical and shelter deductions".
+    - OH
+metadata:
+  unit: list
+  period: month
+  label: States dropping the cents of total SNAP shelter costs
+  reference:
+    - title: Illinois IDHS WAG 13-02-00, Computing Gross and Net Monthly Income
+      href: https://www.dhs.state.il.us/page.aspx?item=16176
+    - title: Louisiana form SNAP 1W, Supplemental Nutrition Assistance Application Worksheet, August 2026
+      href: https://public.powerdms.com/LADCFS/documents/394454#page=2
+    - title: Maryland SNAP Manual 213.6, Rounding, July 2023 (section page 10)
+      href: https://dhs.maryland.gov/documents/FIA/Manuals/Supplemental%20Nutrition%20Assistance%20Program%20(SNAP)/213%20Determining%20Income%20Deductions/213-Determining-Income-Deductions-JULY%202023.MW.docx
+    - title: "Ohio Administrative Code 5101:4-4-31(T) and (U), effective April 1, 2026 #page 9-10"
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20260401.pdf#page=9
+    - title: Ohio Administrative Code 5101:4-4-31(T), version effective October 1, 2024
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/4/5101$4-4-31_20241001.pdf#page=12
