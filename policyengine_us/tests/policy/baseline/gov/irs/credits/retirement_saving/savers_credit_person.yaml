@@ -708,6 +708,7 @@
         traditional_401k_contributions_desired: 23_500
         self_employment_income: 30_000
         self_employed_pension_contributions_desired: 5_000
+        self_employed_pension_elective_deferrals: 0
         retirement_distributions: 22_000
     tax_units:
       tax_unit:
