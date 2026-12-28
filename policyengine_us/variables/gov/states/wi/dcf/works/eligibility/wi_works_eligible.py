@@ -111,7 +111,11 @@ class wi_works_eligible(Variable):
         qualified = qualified & ~elsewhere
         pairs = split_family_pairs(person, period.this_year, children)
         selected = selected_coparents(
-            person, period, children, custodial & qualified, pairs
+            person,
+            period,
+            children,
+            custodial & qualified & spm_unit.project(income),
+            pairs,
         )
         has_applicant = spm_unit.any(
             family_eligible(person, period, parameters, children, selected, pairs)
