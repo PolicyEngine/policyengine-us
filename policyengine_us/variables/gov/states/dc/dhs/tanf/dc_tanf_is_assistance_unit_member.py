@@ -14,15 +14,30 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # births were to mothers under 15:
 # https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr74-1.pdf#page=16
 PARENT_AGE_GAP = 15
+# Somebody this much older than a child is seldom the parent. In the same table,
+# 1,217 births were to mothers of 50 to 54.
+GRANDPARENT_AGE_GAP = 50
+
+
+def dc_tanf_receives_ssi(person, period):
+    """Reported receipt counts too: the model can work out $0 for a recipient."""
+    return (person("ssi", period) > 0) | person("receives_ssi", period)
+
+
+def dc_tanf_earlier_sanction_rate(parameters, period):
+    """The work sanction's share a year ahead: the model had it a year early."""
+    p = parameters(period.offset(1, "year")).gov.states.dc.dhs.tanf
+    return p.work_requirement.sanction.rate
 
 
 def dc_tanf_parent_entries(person, period, child):
     """Read what ages and parent entries say about the children in a home.
 
     Returns, for each person, whether they are old enough to be a parent of one of
-    the children, whether an entry shows that they are, whether the ids of all
-    children name both parents and none is the person, and whether the entries show
-    that all children in the home are one family.
+    the children, whether they are much older than all of them, whether an entry
+    shows that they are a parent, whether the ids of all children name both parents
+    and none is the person, and whether the entries show that all children in the
+    home are one family.
     """
     year = period.this_year
     home = person.spm_unit
@@ -32,12 +47,15 @@ def dc_tanf_parent_entries(person, period, child):
     children = home.sum(child)
     younger = np.zeros(person.count)
     younger_children = np.zeros(person.count)
+    much_younger_children = np.zeros(person.count)
     siblings = np.zeros(person.count)
     for member in group_member_indices(home):
         here = (member >= 0) & ~gac_child[member]
-        far_younger = here & (age - age[member] >= PARENT_AGE_GAP)
+        gap = age - age[member]
+        far_younger = here & (gap >= PARENT_AGE_GAP)
         younger += far_younger
         younger_children += far_younger & child[member]
+        much_younger_children += here & child[member] & (gap >= GRANDPARENT_AGE_GAP)
         shared_ids = [(a != 0) & (a == b[member]) for a in ids for b in ids]
         siblings += here & child[member] & np.any(shared_ids, axis=0)
     # own_children_in_household also counts grown children, such as the mother
@@ -52,7 +70,9 @@ def dc_tanf_parent_entries(person, period, child):
     parent = parent_of_all | linked
     named = (children > 0) & ~home.any(parent_unknown)
     others_named = named & ~child & ~parent
-    return younger_children > 0, parent, others_named, one_family
+    old_enough = younger_children > 0
+    much_older = (children > 0) & (much_younger_children == children)
+    return old_enough, much_older, parent, others_named, one_family
 
 
 class dc_tanf_is_assistance_unit_member(Variable):
@@ -70,44 +90,63 @@ class dc_tanf_is_assistance_unit_member(Variable):
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
+        p = parameters(period).gov.states.dc.dhs.tanf
+        limits = parameters(period).gov.usda.snap.asset_test.limit
+        year = period.this_year
         # D.C. Code 4-205.15(e)(1) excludes "an individual who receives SSI
-        # benefits", a parent or a child. Reported receipt counts too, because
-        # the model can work out $0 for someone who gets SSI.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        # benefits", a parent or a child.
+        receives_ssi = dc_tanf_receives_ssi(person, period)
         # General Assistance for Children has an assistance unit of its own.
         gac_child = person("dc_gac_eligible_child", period)
-        # A parent is in the unit. A grown child or another relative isn't, but the
-        # model counts them. For somebody without a child on their own tax return,
-        # only own_children_in_household or a parent id tells which.
         home = person.spm_unit
         child = person("dc_pap_eligible_child", period)
         related_child = child & ~gac_child
-        old_enough, parent, others_named, one_family = dc_tanf_parent_entries(
-            person, period, related_child
+        old_enough, much_older, parent, others_named, one_family = (
+            dc_tanf_parent_entries(person, period, related_child)
         )
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        caretaker = head_or_spouse & person.tax_unit.any(child)
-        unknown = ~child & ~caretaker & ~parent
+        claims = head_or_spouse & person.tax_unit.any(related_child)
+
+        # An adult who claims only an unrelated child isn't in the unit of a child
+        # who lives with a parent (4-205.15(a) and (d)). The model leaves that adult
+        # out if the parent gets SSI and the entries show who the parents are. A
+        # count of 0 is an answer only if somebody else at home has a count.
+        own_children = person("own_children_in_household", year)
+        is_parent = person("is_parent", year)
+        counted = home.any(~child & (own_children > 0))
+        if has_input_for_period(person.simulation, "is_parent", year):
+            counted = counted | home.any(~child & is_parent)
+        no_parent = others_named | (counted & ~is_parent & (own_children == 0))
+        stranger = (
+            head_or_spouse
+            & person.tax_unit.any(gac_child)
+            & ~claims
+            & ~receives_ssi
+            & no_parent
+            & home.any(receives_ssi & (claims | parent))
+        )
+
+        # A parent is in the unit. A grown child or another relative isn't, but the
+        # model counts them. For somebody without a child on their own tax return,
+        # only own_children_in_household or a parent id tells which.
+        unknown = person("dc_tanf_is_possible_relative", period) & ~stranger
+        other_unknown = unknown & ~claims
+        unknown_adult = home.any(other_unknown & ~receives_ssi)
         # Until that is entered, people on SSI stay in the unit if the income of
         # either one, or the hours of the person on SSI, can change the grant.
         # Otherwise a relative's wages would count against a smaller payment.
-        income = add(
-            person,
-            period,
-            [
-                "dc_tanf_earned_income_after_disregard_person",
-                "dc_tanf_gross_unearned_income",
-            ],
-        )
-        hours = person("weekly_hours_worked", period.this_year)
+        earned = person("dc_tanf_earned_income_after_disregard_person", period)
+        unearned = person("dc_tanf_gross_unearned_income", period)
+        income = earned + unearned
+        hours = person("weekly_hours_worked", year)
         matters = (receives_ssi & ((income > 0) | (hours > 0))) | (
-            unknown & (income > 0)
+            other_unknown & (income > 0)
         )
         # The same goes for child support above the disregard, if some of it is
         # from a person on SSI who may be no parent of the children at home.
-        p = parameters(period).gov.states.dc.dhs.tanf.income.deductions
-        support = person("child_support_received", period.this_year).astype(np.float64)
-        above_disregard = np.round(home.sum(support) / 12, 2) > p.child_support
+        support = person("child_support_received", year).astype(np.float64) * ~stranger
+        disregard = p.income.deductions.child_support
+        above_disregard = np.round(home.sum(support) / 12, 2) > disregard
         # An adult's entry doesn't identify the beneficiary when only some
         # children receive SSI. Entries on the children settle their shares.
         mixed = home.any(related_child & receives_ssi) & home.any(
@@ -120,50 +159,145 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # And for savings, if an adult who may be no parent has some of them and only
         # the age or disability of a person on SSI keeps the total under the limit.
         accounts = dc_cash_assets(person, period)
-        savings = accounts * ~receives_ssi * ~gac_child
-        usda = parameters(period).gov.usda
-        limit = usda.snap.asset_test.limit.standard
-        over_limit = np.round(home.sum(savings), 2) > limit
-        savings_unknown = home.any(unknown & (savings > 0)) & over_limit
+        outside = receives_ssi | gac_child | stranger
+        savings = home.sum(accounts * ~outside)
+        over_limit = np.round(savings, 2) > limits.standard
+        savings_unknown = (
+            home.any(other_unknown & ~outside & (accounts > 0)) & over_limit
+        )
         # A pooled total can hide an SSI recipient's savings. Keep the
         # higher limit until their accounts are listed or the rest fits.
-        year = period.this_year
+        elderly_age = parameters(period).gov.usda.elderly_age_threshold
+        higher_limit = (person("age_in_month", period) >= elderly_age) | person(
+            "is_disabled", period
+        )
+        pooled_unknown = np.zeros(person.count, dtype=bool)
         if has_input_for_period(person.simulation, "spm_unit_cash_assets", year):
             total = home("spm_unit_cash_assets", year).astype(np.float64)
-            listed = home.sum(accounts * (receives_ssi | gac_child))
-            rest = np.round(np.round(total, 2) - listed, 2)
-            higher_limit = (
-                person("age_in_month", period) >= usda.elderly_age_threshold
-            ) | person("is_disabled", period)
-            savings_unknown |= (
+            rest = np.round(np.round(total, 2) - home.sum(accounts * outside), 2)
+            pooled_unknown = (
                 home.any(receives_ssi & higher_limit & ~gac_child)
-                & ~home.any(higher_limit & ~receives_ssi & ~gac_child)
+                & ~home.any(higher_limit & ~outside)
                 & home.any(receives_ssi & ~gac_child & (accounts == 0))
-                & (rest > limit)
+                & (rest > limits.standard)
             )
+            savings = where(total > 0, rest, savings)
+
+        def payment(size):
+            table = p.standard_payment
+            return table.amount[np.clip(size, 0, table.max_unit_size).astype(int)]
+
+        # Everybody together can be over the limit too, with the savings of people on SSI.
+        savings_of_ssi = accounts * (receives_ssi & ~gac_child)
+        limit_of_all = where(
+            home.any(higher_limit & ~gac_child),
+            limits.elderly_disabled,
+            limits.standard,
+        )
+        savings_of_all = np.round(savings + home.sum(savings_of_ssi), 2)
+        all_over_limit = savings_of_all > limit_of_all
+        # The model still pays for a relative who is in the unit. If the person on SSI may
+        # be a relative too, no grant is nearer to the law once the unit without the
+        # first relative would get less than that relative adds.
+        unit_size = home.sum(~outside)
+        added = payment(unit_size) - payment(unit_size - 1)
+        left = payment(unit_size - 1) - home.sum(income * ~outside)
+        savings_count = (
+            unknown_adult
+            & home.any(unknown & (savings_of_ssi > 0))
+            & all_over_limit
+            & (left < added)
+        )
+
         # A relative who claims a child is in the unit only on request (4-205.15(d)).
-        # Only two parent ids that name other people show such a relative.
-        claims = head_or_spouse & person.tax_unit.any(related_child)
+        # Two parent ids that name other people show such a relative.
         relative = claims & others_named & ~receives_ssi
         # Two families in one home are two units (4-205.15(a)). The model pays them
         # as one, so a smaller size would pay them even less. That may be so if the
         # children are on two tax returns, if another adult who could be a parent
         # lives with two or more children, if parent entries don't make the children
         # one family, or if the other adult is pregnant.
-        other_adult = ~child & ~claims
+        other_adult = ~child & ~claims & ~stranger
         returns = home.sum(claims & person("is_tax_unit_head", period))
         with_ids = related_child & has_parent_ids(person, year)
         entered = person("is_parent", year) | with_ids
         several = (home.sum(related_child) > 1) & (
             (returns > 1) | home.any((other_adult & old_enough) | entered)
         )
-        pregnant = person("is_pregnant", year) & other_adult & ~parent & ~receives_ssi
-        two_families = (several & ~one_family) | home.any(pregnant)
+        pregnant = person("is_pregnant", year) & ~receives_ssi
+        two_families = (several & ~one_family) | home.any(
+            pregnant & other_adult & ~parent
+        )
+        work = p.work_requirement
+        exempt_age = work.work_exempted.elderly_age_threshold
+        few_hours = (
+            home.sum(head_or_spouse * hours) < work.required_hours.two_parents.amount
+        )
+        heads = head_or_spouse & ~stranger
+        exempt = (person("age_in_month", period) > exempt_age) | person(
+            "is_full_time_college_student", period
+        )
+        meets_rule = ~few_hours | ~home.any(heads & ~exempt)
+        enrolled = home("is_tanf_enrolled", period)
+        cut_of_all = where(meets_rule, 0, where(enrolled, work.sanction.rate, 1))
+        payment_of_all = payment(home.sum(~gac_child & ~stranger))
+        # Somebody who claims the child and may be a grandparent is in the unit only on
+        # request (4-205.15(d)), and the child alone gets the payment without that adult.
+        # So people on SSI stay in if the grant for everybody is larger and nearer to that.
+        claimant = unknown & claims
+        without_support = unearned - add(person, period, ["child_support_received"])
+        claimant_income = home.sum((earned + without_support) * claimant)
+        ssi_income = home.sum(income * receives_ssi)
+        limit_of_unit = where(
+            home.any(higher_limit & ~outside),
+            limits.elderly_disabled,
+            limits.standard,
+        )
+        listed = np.round(home.sum(accounts * ~outside), 2)
+        childrens = np.round(home.sum(accounts * ~outside * ~claimant), 2)
+        smaller = max_(payment(unit_size) - claimant_income, 0)
+        smaller = smaller * (listed <= limit_of_unit)
+        larger = max_(payment_of_all - ssi_income - claimant_income, 0)
+        larger = larger * (1 - cut_of_all) * ~all_over_limit
+        alone = payment(unit_size - home.sum(claimant))
+        alone = alone * (childrens <= limits.standard)
+        grandparent_claims = (
+            home.any(claimant) & (larger > smaller) & (larger + smaller < 2 * alone)
+        )
+        # With the work sanction, everybody together can get less than the smaller unit
+        # with another adult in it who may be a relative (dc_tanf_work_sanction_rate).
+        other_filer = (
+            other_unknown & ~receives_ssi & head_or_spouse & ~person.tax_unit.any(child)
+        )
+        infant = (
+            person("age_in_month", period) < work.work_exempted.infant_age_threshold
+        )
+        exempt_alone = home.any(other_filer & exempt) & ~home.any(
+            heads & ~receives_ssi & ~exempt
+        )
+        cut = where(exempt_alone, 0, work.sanction.rate)
+        earlier_cut = dc_tanf_earlier_sanction_rate(parameters, period)
+        sanction_unknown = (
+            enrolled
+            & ~meets_rule
+            & ~home.any(infant)
+            & home.any(other_filer)
+            & (
+                payment(home.sum(~gac_child)) * (1 - earlier_cut)
+                < payment(unit_size) * (1 - cut)
+            )
+        )
         unsettled = home.any(child) & (
-            (home.any(unknown & ~receives_ssi) & home.any(matters))
+            (unknown_adult & home.any(matters))
+            | grandparent_claims
             | support_unknown
             | savings_unknown
+            | savings_count
             | home.any(relative)
             | two_families
+            | sanction_unknown
         )
-        return (~receives_ssi | unsettled) & ~gac_child
+        # A pregnant woman without a child at home has the same question of savings.
+        with_child = home.any(child | (pregnant & ~outside))
+        unsettled = unsettled | (with_child & pooled_unknown)
+        return (~receives_ssi & ~stranger | unsettled) & ~gac_child
