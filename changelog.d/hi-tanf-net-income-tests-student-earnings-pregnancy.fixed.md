@@ -1,1 +1,1 @@
-Correct Hawaii TANF income tests, student earnings, pregnancy-only units, payment standards and whole-dollar payments, and keep energy assistance for families whose TANF payment is below $10.
+Correct Hawaii TANF income tests, student earnings, pregnancy-only units, payment standards and whole-dollar payments, and keep energy assistance for families whose TANF payment is below $10. Without a history entry, a family with children counts as past its two months at the full standard ($7,524 in 2026 for a parent and child without income).

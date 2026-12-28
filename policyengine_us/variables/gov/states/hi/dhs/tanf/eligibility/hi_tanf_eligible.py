@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
+    full_standard_of_assistance,
+)
 
 
 class hi_tanf_eligible(Variable):
@@ -29,12 +32,24 @@ class hi_tanf_eligible(Variable):
         gross_income_eligible = spm_unit("hi_tanf_gross_income_eligible", period)
         # Net income above the standard ends eligibility. Income equal to it
         # leaves a $0 payment.
+        enrolled = spm_unit("is_tanf_enrolled", period)
         net_income = where(
-            spm_unit("is_tanf_enrolled", period),
+            enrolled,
             spm_unit("hi_tanf_countable_income", period),
             spm_unit("hi_tanf_applicant_net_income", period),
         )
-        net_income_eligible = net_income <= spm_unit("hi_tanf_payment_standard", period)
+        # HAR 17-680-9(1): screen applicants at the full standard unless
+        # their history shows they have used both full months.
+        p = parameters(period).gov.states.hi.dhs.tanf.standard_of_assistance
+        months = spm_unit("hi_tanf_full_months_received", period)
+        standard = where(
+            enrolled | (months >= p.full_months_before_reduction),
+            spm_unit("hi_tanf_payment_standard", period),
+            full_standard_of_assistance(
+                spm_unit("hi_tanf_standard_of_need", period), p
+            ),
+        )
+        net_income_eligible = net_income <= standard
         # NOTE: Hawaii disregards assets since April 18, 2013
         return (
             demographic_eligible

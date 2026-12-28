@@ -96,6 +96,8 @@
         social_security_dependents: 1_967.55
         social_security_retirement: 1_052.11
       child: {age: 8}
+    spm_units:
+      unit: {members: [parent, child], hi_tanf_full_months_received: 0}
     households:
       home: {members: [parent, child], state_code: HI}
   output:

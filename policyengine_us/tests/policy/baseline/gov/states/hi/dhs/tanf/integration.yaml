@@ -53,8 +53,8 @@
     # Continuing comparison standard: floor(1265 × 0.48 × 0.80) = 485.
     hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    # Applicant payment: floor(1,265 × .48) - 0 = 607.
-    hi_tanf: 607
+    # No history given. floor(1,265 × .48 × .80) - 0 = 485.
+    hi_tanf: 485
 
 - name: Case 2, single parent with child, moderate earned income.
   period: 2024-01
@@ -207,8 +207,8 @@
     # Continuing comparison standard: floor(1265 × 0.48 × 0.80) = 485.
     hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    # Applicant payment: floor(1,265 × .48) - 400 = 207.
-    hi_tanf: 207
+    # No history given. floor(1,265 × .48 × .80) - 400 = 85.
+    hi_tanf: 85
 
 - name: Case 6, family with both earned and unearned income.
   period: 2024-01
@@ -252,8 +252,8 @@
     # Continuing comparison standard: floor(1590 × 0.48 × 0.80) = 610.
     hi_tanf_maximum_benefit: 610
     hi_tanf_eligible: true
-    # Applicant payment: floor(1,590 × .48) - 570 = 193.
-    hi_tanf: 193
+    # No history given. floor(1,590 × .48 × .80) - 570 = 40.
+    hi_tanf: 40
 
 - name: Case 7, child care expenses do not reduce countable income in full pipeline.
   period: 2024-01

@@ -34,11 +34,13 @@ class hi_tanf_payment_standard(Variable):
             member & person("hi_tanf_work_eligible_person", period)
         )
         other_adult = spm_unit.any(member & adult & ~student_parent)
-        # The full months are granted once, so a family that comes back after a
-        # break has used them.
-        used_full_months = (
-            spm_unit("hi_tanf_full_months_received", period)
-            >= p.full_months_before_reduction
+        months = spm_unit("hi_tanf_full_months_received", period)
+        # Pregnancy alone qualifies only from month nine (HAR 17-656.1-15(e)).
+        new_pregnancy = spm_unit("hi_tanf_pregnancy_only", period) & ~spm_unit(
+            "is_tanf_enrolled", period
+        )
+        used_full_months = where(
+            months < 0, ~new_pregnancy, months >= p.full_months_before_reduction
         )
         need = spm_unit("hi_tanf_standard_of_need", period)
         return where(
