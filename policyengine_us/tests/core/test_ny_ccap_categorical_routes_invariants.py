@@ -251,12 +251,15 @@ def test_defaults_preserve_main_except_public_assistance_activity(system, year, 
         )
         eligible = _eligible_child(unit, activity)
         main_eligible = _eligible_child(unit, main_activity)
-        reimbursable = min(expenses, unit["market_rate"]) if unit["in_care"] else 0
         # 18 NYCRR 415.9(e)(3) and Social Services Law 410-x(10)(a): licensed
         # care, the default provider here, is paid a differential on top of the
         # lesser of cost and market rate for a child experiencing homelessness.
-        if unit["homeless"]:
-            reimbursable *= 1 + p.differentials.homelessness
+        differential = p.differentials.homelessness * unit["homeless"]
+        reimbursable = (
+            min(expenses, unit["market_rate"]) * (1 + differential)
+            if unit["in_care"]
+            else 0
+        )
         benefit = max(reimbursable * eligible - family_share, 0)
         main_benefit = max(reimbursable * main_eligible - family_share, 0)
         assert outputs["ny_ccap_activity_eligible"][actual_index] == activity
