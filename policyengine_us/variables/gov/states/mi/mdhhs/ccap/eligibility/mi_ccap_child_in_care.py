@@ -28,7 +28,8 @@ class mi_ccap_child_in_care(Variable):
         ):
             return has_hours | (person("pre_subsidy_childcare_expenses", year) > 0)
 
-        # With a pooled bill and no hours, spread the bill among potential
-        # recipients, including dependent 18-year-olds.
+        # With a pooled bill and no hours, the people who share the bill are in
+        # care. An 18-year-old shares it only if no one under 18 is in the unit.
         unit_bill = person.spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
-        return where(person.spm_unit.any(has_hours), has_hours, child & (unit_bill > 0))
+        shares_bill = person("shares_childcare_bill", year) & (unit_bill > 0)
+        return where(person.spm_unit.any(has_hours), has_hours, shares_bill)
