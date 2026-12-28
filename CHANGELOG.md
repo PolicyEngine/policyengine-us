@@ -1,3 +1,10 @@
+## [2.289.3] - 2026-12-28
+
+### Fixed
+
+- Rounded 2014 household income to whole percentages of the poverty line for the premium tax credit, as that year's Form 8962 instructions require, instead of truncating it as later years do.
+
+
 ## [2.289.2] - 2026-12-28
 
 ### Changed
