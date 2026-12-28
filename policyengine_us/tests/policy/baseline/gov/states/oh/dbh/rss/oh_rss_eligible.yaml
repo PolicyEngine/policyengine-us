@@ -237,20 +237,20 @@
     oh_rss_eligible: [false, false, true]
     oh_rss: [0, 0, 805.99]
 
-- name: December 14 determination rule first applies to the January 2021 monthly period
-  period: 2021
+- name: The state's decision counts from August 2016
+  period: 2016
   input:
     people:
       approved:
-        age: {2020: 65, 2021: 65}
-        oh_rss_certified: {2020-12: true, 2021-01: true}
-        medicaid_enrolled: {2020: false, 2021: false}
-        oh_rss_medicaid_eligible: {2021-01: true}
+        age: {2016: 65}
+        oh_rss_certified: {2016-07: true, 2016-08: true}
+        medicaid_enrolled: {2016: false}
+        oh_rss_medicaid_eligible: {2016-08: true}
       denied:
-        age: {2020: 65, 2021: 65}
-        oh_rss_certified: {2020-12: true, 2021-01: true}
-        medicaid_enrolled: {2020: true, 2021: true}
-        oh_rss_medicaid_eligible: {2021-01: false}
+        age: {2016: 65}
+        oh_rss_certified: {2016-07: true, 2016-08: true}
+        medicaid_enrolled: {2016: true}
+        oh_rss_medicaid_eligible: {2016-08: false}
     marital_units:
       first: {members: [approved]}
       second: {members: [denied]}
@@ -258,9 +258,10 @@
       first: {members: [approved]}
       second: {members: [denied]}
     households:
-      first: {members: [approved], state_code: {2020: OH, 2021: OH}}
-      second: {members: [denied], state_code: {2020: OH, 2021: OH}}
+      first: {members: [approved], state_code: {2016: OH}}
+      second: {members: [denied], state_code: {2016: OH}}
   output:
-    # December 1 precedes the rule. Only the enrolled person gets $1,100 + $200 - $783.
-    # January 1 follows it. Only the approved person gets $1,100 + $200 - $794.
-    oh_rss: {2020-12: [0, 517], 2021-01: [506, 0]}
+    # July uses enrollment. Only the enrolled person gets $1,300 - $733 = $567.
+    # August uses the state's decision and the $20 exclusion now covers SSI.
+    # Only the approved person gets $1,300 - ($733 - $20) = $587.
+    oh_rss: {2016-07: [0, 567], 2016-08: [587, 0]}
