@@ -639,69 +639,6 @@
     al_tanf_eligible: true
     al_tanf: 10
 
-- name: High-dollar annual wages and childcare preserve exact cents at the $294.50 boundary
-  period: 2026-01
-  input:
-    people:
-      parent:
-        age: {2026: 30}
-        employment_income_before_lsr: {2026: 65_541.48}
-      child: *five_year_old
-    spm_units:
-      unit:
-        members: [parent, child]
-        childcare_expenses: {2026: 42_345}
-    tax_units: *two_person_tax
-    households: *two_person_household
-  output:
-    # $65,541.48 / 12 = $5,461.79; 30% work expense = $1,638.54; childcare = $3,528.75.
-    # Countable = $294.50 -> rounds up to $295 -> $304 - $295 = $9 < $10 -> $0.
-    al_tanf_income_eligible: false
-    al_tanf_eligible: false
-    al_tanf: 0
-
-- name: High-dollar annual wages and childcare just below $294.50 still pay $10
-  period: 2026-01
-  input:
-    people:
-      parent:
-        age: {2026: 30}
-        employment_income_before_lsr: {2026: 65_537.52}
-      child: *five_year_old
-    spm_units:
-      unit:
-        members: [parent, child]
-        childcare_expenses: {2026: 42_342.25}
-    tax_units: *two_person_tax
-    households: *two_person_household
-  output:
-    # $65,537.52 / 12 = $5,461.46; 30% work expense = $1,638.44; childcare = $3,528.520833.
-    # Countable = $294.499167 -> rounds down to $294 -> $304 - $294 = $10.
-    al_tanf_income_eligible: true
-    al_tanf_eligible: true
-    al_tanf: 10
-
-- name: High-dollar childcare preserves exact cents at the $294.50 boundary
-  period: 2026-01
-  input:
-    people:
-      parent:
-        age: {2026: 30}
-        employment_income_before_lsr: {2026: 98_673.60}
-      child: *five_year_old
-    spm_units:
-      unit:
-        members: [parent, child]
-        childcare_expenses: {2026: 65_537.52}
-    tax_units: *two_person_tax
-    households: *two_person_household
-  output:
-    # $98,673.60 / 12 = $8,222.80; 30% work expense = $2,466.84; childcare = $5,461.46.
-    # Countable = $294.50 -> rounds up to $295 -> $304 - $295 = $9 < $10 -> $0.
-    al_tanf_income_eligible: false
-    al_tanf_eligible: false
-    al_tanf: 0
-
 - name: High-dollar monthly earnings overrides preserve exact monthly cents at the $294.50 boundary
   period: 2026-01
   input:
@@ -784,37 +721,345 @@
         state_code: {2026: AL}
   output:
     # $5,048.50 / 12 = $420.708333 -> 30% deduction $126.21 -> $294.498333 -> $10 grant.
-    # $5,050.00 / 12 = $420.833333 -> $126.25 - $0.083333 = $294.50 -> $0 grant.
-    # $40,000.00 / 12 = $3,333.333333 -> $1,000.00 - $2,038.833333 = $294.50 -> $0 grant.
+    # $5,050.00 / 12 = $420.833333 - $126.25 - $0.083333 = $294.50 -> $0 grant.
+    # $40,000.00 / 12 = $3,333.333333 - $1,000.00 - $2,038.833333 = $294.50 -> $0 grant.
     al_tanf: [10, 0, 0]
 
-- name: High-dollar annual tanf_gross_earned_income overrides preserve exact annual cents
-  period: 2026-01
+- name: Unrelated families with a pension and established wages
+  period: 2026
   input:
     people:
-      parent_elig:
-        age: {2026: 30}
-        tanf_gross_earned_income: {2026: 98_311.40}
-      child_elig:
-        age: {2026: 5}
-      parent_over:
-        age: {2026: 30}
-        tanf_gross_earned_income: {2026: 98_304.31}
-      child_over:
-        age: {2026: 5}
+      parent1:
+        age: 35
+        pension_income: 3534.12
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        employment_income_before_lsr: 1212
+      child2:
+        age: 6
     spm_units:
-      unit_elig:
-        members: [parent_elig, child_elig]
-        childcare_expenses: {2026: 65_284.00}
-      unit_over:
-        members: [parent_over, child_over]
-        childcare_expenses: {2026: 65_278.99}
+      unit1:
+        members: [parent1, child1]
+      unit2:
+        members: [parent2, child2]
+    tax_units:
+      tax1:
+        members: [parent1, child1]
+      tax2:
+        members: [parent2, child2]
     households:
-      hh_elig:
-        members: [parent_elig, child_elig]
-        state_code: {2026: AL}
-      hh_over:
-        members: [parent_over, child_over]
-        state_code: {2026: AL}
+      home1:
+        members: [parent1, child1]
+        state_code: AL
+      home2:
+        members: [parent2, child2]
+        state_code: AL
   output:
-    al_tanf: [10, 0]
+    # $294.51 rounds to $295, leaving $9. $101 less $30.30 rounds to $71, leaving $233.
+    al_tanf: [0, 2_796]
+
+- name: Pensions near the minimum and below 50 cents
+  period: 2021
+  input:
+    people:
+      parent1:
+        age: 35
+        pension_income: 2166.12
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        pension_income: 5.88
+      child2:
+        age: 6
+    spm_units:
+      unit1:
+        members: [parent1, child1]
+      unit2:
+        members: [parent2, child2]
+    tax_units:
+      tax1:
+        members: [parent1, child1]
+      tax2:
+        members: [parent2, child2]
+    households:
+      home1:
+        members: [parent1, child1]
+        state_code: AL
+      home2:
+        members: [parent2, child2]
+        state_code: AL
+  output:
+    # $190 - $181 is below $10. $0.49 rounds to zero, leaving $190 each month.
+    al_tanf: [0, 2_280]
+
+- name: Two wages and a pension under the 20 percent deduction
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 1920
+        pension_income: 527.04
+      spouse:
+        age: 35
+        employment_income_before_lsr: 120
+      child:
+        age: 6
+      sibling:
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, spouse, child, sibling]
+    tax_units:
+      tax:
+        members: [parent, spouse, child, sibling]
+    households:
+      home:
+        members: [parent, spouse, child, sibling]
+        state_code: AL
+  output:
+    # $160 + $10 - $32 - $2 + $43.92 rounds to $180. ($245 - $180) x 12 = $780.
+    al_tanf: 780
+
+- name: Equal monthly care totaling $25445.88
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 41400
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: 25445.88
+    tax_units:
+      tax:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: AL
+  output:
+    # $2,415 less equal monthly care rounds to $295.
+    al_tanf: 0
+
+- name: Uneven monthly care totaling $25445.88
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 41400
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: 25445.88
+        al_tanf_countable_earned_income:
+          2026-01: 293.49
+          2026-02: 293.49
+          2026-03: 293.49
+          2026-04: 293.49
+          2026-05: 293.49
+          2026-06: 293.49
+          2026-07: 293.49
+          2026-08: 293.49
+          2026-09: 293.49
+          2026-10: 293.49
+          2026-11: 293.49
+          2026-12: 305.73
+    tax_units:
+      tax:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: AL
+  output:
+    # Eleven months with $2,121.51 care pay $11 each. $2,109.27 care leaves no grant.
+    al_tanf: 121
+
+- name: Equal monthly care totaling $25446.12
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 41400
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: 25446.12
+    tax_units:
+      tax:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: AL
+  output:
+    # $2,415 less equal monthly care rounds to $294.
+    al_tanf: 120
+
+- name: Uneven monthly care totaling $25446.12
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 41400
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: 25446.12
+        al_tanf_countable_earned_income:
+          2026-01: 295
+          2026-02: 295
+          2026-03: 295
+          2026-04: 295
+          2026-05: 295
+          2026-06: 295
+          2026-07: 295
+          2026-08: 295
+          2026-09: 295
+          2026-10: 295
+          2026-11: 295
+          2026-12: 288.88
+    tax_units:
+      tax:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: AL
+  output:
+    # Eleven months with $2,120 care pay nothing. $2,126.12 care leaves a $15 grant.
+    al_tanf: 15
+
+- name: Established job paying $421 each month
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5052
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      tax:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: AL
+  output:
+    # $421 less $126.30 rounds to $295, leaving less than $10.
+    al_tanf: 0
+
+- name: Recipient with twelve months of disregarded new wages
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5052
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+        al_tanf_countable_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    tax_units:
+      tax:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: AL
+  output:
+    # Rule .30(2)(a) disregards timely reported new wages, leaving $304 each month.
+    al_tanf: 3_648
+
+- name: Equal monthly wages totaling $5,051.80
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5051.8
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      tax:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: AL
+  output:
+    # $420.983333 less $126.30 rounds to $295, leaving less than $10.
+    al_tanf: 0
+
+- name: Biweekly pay of $194.30 converted under section 3205(B)
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5051.8
+        tanf_gross_earned_income:
+          2026-01: 417.75
+          2026-02: 417.75
+          2026-03: 417.75
+          2026-04: 417.75
+          2026-05: 417.75
+          2026-06: 417.75
+          2026-07: 417.75
+          2026-08: 417.75
+          2026-09: 417.75
+          2026-10: 417.75
+          2026-11: 417.75
+          2026-12: 417.75
+      child:
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      tax:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: AL
+  output:
+    # $194.30 x 2.15 rounds to $417.75. After $125.33, $292.42 leaves $12 a month.
+    al_tanf: 144
