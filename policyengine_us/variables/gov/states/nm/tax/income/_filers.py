@@ -40,25 +40,36 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     marital_unit = person.marital_unit
     married = marital_unit.nb_persons() == 2
     tax_unit_id = tax_unit.members_entity_id
-    couple = (
+    couples = (
         married
         & marital_unit.any(first)
         & (marital_unit.min(tax_unit_id) == marital_unit.max(tax_unit_id))
     )
-    # Two couples can have oldest members of the same age. The one with more income
-    # files.
+    # Two couples can have oldest members of the same age. A dependent's income isn't
+    # in the return's adjusted gross income, so the couple whose income it is, within a
+    # dollar, files, even if somebody else has more. Without such a couple, look at the
+    # one with more income.
+    agi = tax_unit("adjusted_gross_income", period)
+    return_agi = tax_unit.project(agi)
     income = dependent_positive_income(person, period, parameters)
-    joint_income = couple * marital_unit.sum(income)
-    couple &= joint_income == tax_unit.project(tax_unit.max(joint_income))
+    joint_income = couples * marital_unit.sum(income)
+    richest = couples & (joint_income == tax_unit.project(tax_unit.max(joint_income)))
+    gap = where(
+        couples & (joint_income > return_agi / 2),
+        abs(joint_income - return_agi),
+        np.inf,
+    )
+    matches = (gap < 1) & (gap == tax_unit.project(tax_unit.min(gap)))
+    income_is_agi = tax_unit.any(matches)
+    couple = where(tax_unit.project(income_is_agi), matches, richest)
     # Beside an adult with a role, a spouse under 18 files on a joint return. Two
     # spouses under 18 without an adult are the filers if the return has nobody else,
     # or if it is a joint one and nobody else on it has income, or if the entries show
-    # it: nobody else has more income than the two together, and their income is most
-    # of the return's adjusted gross income. Otherwise they can be the dependents of a
-    # younger filer, or of one whose spouse died in the year, and the return keeps the
-    # model's roles.
-    agi = tax_unit("adjusted_gross_income", period)
-    any_couple = tax_unit.any(couple)
+    # it: their income is the return's adjusted gross income, or it is most of it and
+    # nobody else has more income than the two together. Otherwise they can be the
+    # dependents of a younger filer, or of one whose spouse died in the year, and the
+    # return keeps the model's roles.
+    any_couple = tax_unit.any(couples)
     couple_income = tax_unit.sum(couple * income)
     has_income = person("dependent_gross_income", period) > 0
     others_have_income = tax_unit.any(~couple & has_income)
@@ -66,11 +77,18 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
         ~couple & (income > tax_unit.project(couple_income))
     )
     couple_has_most = (
-        ~others_have_more & (couple_income > agi / 2) & (couple_income < agi + 1)
+        (income_is_agi | ~others_have_more)
+        & (couple_income > agi / 2)
+        & (couple_income < agi + 1)
     )
+    shown = ~others_have_income | couple_has_most
+    # If the entries don't show which of two couples files, both count, as long as
+    # nobody else on the return has income.
+    couple = where(tax_unit.project(shown), couple, couples)
+    only_couples_have_income = ~tax_unit.any(~couples & has_income)
     alone = tax_unit.nb_persons() == 2
     two_filers = any_couple & where(
-        has_adult, joint, alone | (joint & (~others_have_income | couple_has_most))
+        has_adult, joint, alone | (joint & (shown | only_couples_have_income))
     )
     # Somebody else can be the filer who claims that couple, or who claims the oldest
     # member, married to a person on another return. The entries show it if one member
@@ -79,8 +97,7 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     # dependent's support (IRC 152(d)(1)(C)). Beside an adult with a role that takes
     # a joint return, on which the adult then stands for the spouse who died in the
     # year. Without one it takes another status.
-    return_agi = tax_unit.project(agi)
-    claimed = where(tax_unit.project(any_couple), couple, oldest & married)
+    claimed = where(tax_unit.project(any_couple), richest, oldest & married)
     provider = (
         ~claimed
         & (income > tax_unit.project(tax_unit.sum(claimed * income)))
