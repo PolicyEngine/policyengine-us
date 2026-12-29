@@ -10,6 +10,7 @@ values:
     # Broadband subsidies.
     - acp
     - ebb
+    - lifeline
     - tanf
     - high_efficiency_electric_home_rebate
     - residential_efficiency_electrification_rebate
@@ -43,6 +44,7 @@ values:
     # Broadband subsidies.
     - acp
     - ebb
+    - lifeline
     - tanf
     - high_efficiency_electric_home_rebate
     - residential_efficiency_electrification_rebate
