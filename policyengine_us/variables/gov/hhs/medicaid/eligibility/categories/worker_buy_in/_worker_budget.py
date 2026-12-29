@@ -3,6 +3,9 @@
 import numpy as np
 from policyengine_us.model_api import MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
+    current_medicaid_household_income,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_established_spouse_indices,
 )
@@ -31,7 +34,7 @@ def student_disregard(person, period, parameters, earned, states):
         period
     ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
     policies = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     applies = (
         ((states == "AZ") & (age < p.age_limit))
         | ((states == "DE") & (age < policies.DE.minor_age))
@@ -134,7 +137,7 @@ def countable(person, period, parameters):
     unearned = other + np.where(combine, spouse_other, 0)
     if (state == "UT").any():
         ut = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.UT
-        minor = (state == "UT") & (person("monthly_age", period) < ut.minor_age)
+        minor = (state == "UT") & (person("age_in_month", period) < ut.minor_age)
         wages = wages + np.where(minor, parent_amount(person, year, earned), 0)
         unearned = unearned + np.where(minor, parent_amount(person, year, other), 0)
     unearned = np.where(np.isin(state, ["AZ", "OR", "NM"]), 0, unearned)
@@ -202,7 +205,7 @@ def countable(person, period, parameters):
             )
             income = np.where(mask, allocated, income)
         elif code == "RI":
-            senior = person("monthly_age", period) >= p.senior_age
+            senior = person("age_in_month", period) >= p.senior_age
             income = np.where(
                 mask & senior,
                 net_income(person, period, parameters, wages, 0 * unearned),
@@ -218,7 +221,7 @@ def eligible(person, period, parameters):
     states = person.household("state_code_str", year)
     result = np.zeros(person.count, dtype=bool)
     earned = np.maximum(person("medicaid_worker_buy_in_earnings", period), 0)
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     disabled = (
         person("meets_ssi_disability_criteria", year)
         | person("is_blind", year)
@@ -453,7 +456,7 @@ def eligible(person, period, parameters):
                 np.where(age >= p.adult_age, p.adult_fpl, p.young_adult_fpl),
             )
             n = person("medicaid_household_size", year)
-            household = person("medicaid_household_income_monthly", period)
+            household = current_medicaid_household_income(person, period)
             above_standard = (
                 household > poverty(n, code, p, period, parameters) * standard_rate
             )

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
+    current_medicaid_household_income,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
     schedules,
     listed,
@@ -43,7 +46,7 @@ class medicaid_family_medically_needy_income(Variable):
         other = max_(person("ssi_gross_unearned_income", period), 0)
         support = max_(person("child_support_received", period), 0)
         size = person("medicaid_family_medically_needy_budget_size", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         pregnant = person("is_pregnant", year)
         work = np.zeros(person.count)
         rate = np.zeros(person.count)
@@ -138,7 +141,7 @@ class medicaid_family_medically_needy_income(Variable):
             values = where(state == "RI", net, values)
         if magi.any():
             values = where(
-                magi, person("medicaid_household_income_monthly", period), values
+                magi, current_medicaid_household_income(person, period), values
             )
         return max_(
             0,

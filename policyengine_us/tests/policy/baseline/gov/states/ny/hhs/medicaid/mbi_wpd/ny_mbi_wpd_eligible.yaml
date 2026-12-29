@@ -205,3 +205,19 @@
     ny_mbi_wpd_gross_pay: {2026-04: 724.60, 2026-05: 724.40, 2026-06: 725}
   output:
     ny_mbi_wpd_eligible: {2026-04: true, 2026-05: false, 2026-06: false}
+
+- name: One eligible New York Medical Improvement month reaches Medicaid at zero premium.
+  period: 2026
+  input:
+    state_code: NY
+    age: 40
+    employment_income_before_lsr: 48_000
+    ny_mbi_wpd_medically_improved: {2026-03: true, 2026-04: true}
+    ny_mbi_wpd_hours_worked: {2026-03: 160, 2026-04: 39}
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    ny_mbi_wpd_eligible: {2026-03: true, 2026-04: false}
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_working_disabled_buy_in_premium: 0
+    medicaid_coverage_months_if_enrolled: 1
+    medicaid: 1_000

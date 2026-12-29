@@ -36,7 +36,7 @@ def family_total(person, period, parameters, values):
         period
     ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
     state = person.household("state_code_str", year)
-    child = person("monthly_age", period) < groups.child.age_limit[state]
+    child = person("age_in_month", period) < groups.child.age_limit[state]
     spouse = medicaid_established_spouse_indices(person, year)
     # A married Tennessee applicant does not have a parental budget.
     child = child & ~((state == "TN") & (spouse >= 0))

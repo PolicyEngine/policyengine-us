@@ -19,7 +19,7 @@ class medicaid_family_medically_needy_financially_eligible(Variable):
         year = period.this_year
         size = person("medicaid_family_medically_needy_budget_size", period)
         assets = person("medicaid_family_medically_needy_resources", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         pregnant = person("is_pregnant", year)
         categories = parameters(
             period
