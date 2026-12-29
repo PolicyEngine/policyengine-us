@@ -585,3 +585,27 @@
       disabled_couple: {members: [disabled_spouse1, disabled_spouse2], <<: *assisted_living}
   output:
     ma_maximum_state_supplement: [454.00, 340.50, 340.50, 454.00, 340.50, 340.50, 454.00, 340.50, 340.50]
+
+- name: Massachusetts blind individual in the household of another in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 52
+    is_blind: true
+    ma_state_living_arrangement: HOUSEHOLD_OF_ANOTHER
+  output:
+    # CY 2017 state payment levels, SLA C, blind individual.
+    ma_maximum_state_supplement: 394.74
+
+- name: Massachusetts blind individual in the household of another in 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 52
+    is_blind: true
+    ma_state_living_arrangement: HOUSEHOLD_OF_ANOTHER
+  output:
+    # CY 2026 state payment levels, SLA C, blind individual.
+    ma_maximum_state_supplement: 481.07
