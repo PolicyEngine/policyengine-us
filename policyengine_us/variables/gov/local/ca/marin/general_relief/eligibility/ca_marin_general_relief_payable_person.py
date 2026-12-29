@@ -34,7 +34,7 @@ class ca_marin_general_relief_payable_person(Variable):
         # The unit's CAPI is left out when somebody without CAPI in their own
         # case applies. The aid is then for that case, not for one with CAPI.
         capi_left_out = (spm_unit("ca_capi", year) > 0) & (
-            spm_unit("ca_marin_general_relief_countable_capi", year) == 0
+            spm_unit("ca_marin_general_relief_countable_capi", period) == 0
         )
         case_has_capi = person("ca_marin_general_relief_case_capi", period) > 0
         # Section 4.3: each applicant must be 18 or older.
