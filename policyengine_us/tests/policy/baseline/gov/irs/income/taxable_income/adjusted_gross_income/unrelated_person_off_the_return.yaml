@@ -1,0 +1,927 @@
+# IRC 61, 62, 86 and 1211. Only the filer's income and deductions count.
+# Retirement case: 22,000 + 50% of (22,000 + 10,000 - 25,000) = 25,500.
+# 35 ILCS 5/203(a)(2) allows no subtraction for a pension absent from AGI.
+# IRC 36B and Form 8962. Two people in Texas in 2027 have a ceiling of
+# 4 x 21,640. Below or at it subtract 10.22% of wages from 13,235.4936.
+# In 2025 subtract 8.5% of 107,913 from the benchmark of about 13,169.33.
+# IRC 151 and 152. In 2017 subtract 9,350 and two exemptions of 4,050.
+# In 2025 gross income must be below 5,200 and support over half.
+# 47 CFR 54.400(f): both adults count. 36,000 exceeds 1.5 x 21,150.
+# UT 59-2a-101, MT 15-30-2337 and RI 44-33-3 count the other adult's
+# wages as well as the claimant's pension. Montana reports each share.
+- name: Illinois pension
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 61, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_private_pension_income: 20000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: IL}
+  output:
+    il_base_income: 60000
+
+- name: Matching interest and withdrawal penalty belong to the unrelated child
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 13, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2500,
+          early_withdrawal_penalty: 2500}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    adjusted_gross_income: 60000
+
+- name: Neither the child’s interest nor the smaller withdrawal penalty counts
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 13, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 10000,
+          early_withdrawal_penalty: 200}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    adjusted_gross_income: 60000
+
+- name: A withdrawal penalty alone does not reduce the filer’s wages
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 13, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, early_withdrawal_penalty: 500}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    adjusted_gross_income: 60000
+
+- name: An unrelated adult’s business loss cannot offset the filer’s wages
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 3000,
+          self_employment_income: -3000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    adjusted_gross_income: 60000
+
+- name: Social Security combined income excludes both interest and the withdrawal deduction
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 22000, social_security_retirement: 20000}
+      u: {age: 13, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 4000,
+          early_withdrawal_penalty: 4000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    adjusted_gross_income: 25500
+
+- name: Wages 122184 with child and unrelated residents
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 54, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 122184}
+      p: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2135}
+      c: {age: 8, is_tax_unit_dependent: true}
+      u: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 8526}
+    tax_units:
+      t: {members: [f, p, c, u]}
+    households:
+      h: {members: [f, p, c, u], state_code: TX}
+  output:
+    aca_ptc: 0
+
+- name: Wages 122184 with child alone
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 54, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 122184}
+      c: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      t: {members: [f, c]}
+    households:
+      h: {members: [f, c], state_code: TX}
+  output:
+    aca_ptc: 0
+
+- name: Wages 83773 with child and unrelated residents
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 83773}
+      p: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c: {age: 5, is_tax_unit_dependent: true}
+      u: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+    tax_units:
+      t: {members: [f, p, c, u]}
+    households:
+      h: {members: [f, p, c, u], state_code: TX}
+  output:
+    aca_ptc: 4673.89
+
+- name: Wages 83773 with child alone
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 83773}
+      c: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      t: {members: [f, c]}
+    households:
+      h: {members: [f, c], state_code: TX}
+  output:
+    aca_ptc: 4673.89
+
+- name: Wages 107913 with child and unrelated residents
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 52, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 107913}
+      p: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2365}
+      c: {age: 3, is_tax_unit_dependent: true}
+      u: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 13673}
+    tax_units:
+      t: {members: [f, p, c, u]}
+    households:
+      h: {members: [f, p, c, u], state_code: TX}
+  output:
+    aca_ptc: 3996.73
+
+- name: Wages 107913 with child alone
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 52, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 107913}
+      c: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      t: {members: [f, c]}
+    households:
+      h: {members: [f, c], state_code: TX}
+  output:
+    aca_ptc: 3996.73
+
+- name: Wages 150362 with child and unrelated residents
+  period: 2017
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 46, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 150362}
+      p: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 1136}
+      c: {age: 8, is_tax_unit_dependent: true}
+      u: {age: 16, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 6863}
+    tax_units:
+      t: {members: [f, p, c, u]}
+    households:
+      h: {members: [f, p, c, u], state_code: TX}
+  output:
+    exemptions_count: 2
+    taxable_income: 132912
+
+- name: Wages 150362 with child alone
+  period: 2017
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 46, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 150362}
+      c: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      t: {members: [f, c]}
+    households:
+      h: {members: [f, c], state_code: TX}
+  output:
+    exemptions_count: 2
+    taxable_income: 132912
+
+- name: Texas shared broadband
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 27000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 9000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+    spm_units:
+      s: {members: [f, u], broadband_cost: 720}
+  output:
+    lifeline: 0
+
+- name: UT property relief
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: UT}
+  output:
+    ut_homeowner_renter_relief_household_income: 35000
+
+- name: MT property relief
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: MT}
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [15000, 20000]
+
+- name: RI property relief
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: RI}
+  output:
+    ri_property_tax_household_income: 35000
+
+- name: Four times poverty wages 86559 with two unrelated residents
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86559}
+      p: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c: {age: 5, is_tax_unit_dependent: true}
+      u: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+    tax_units:
+      t: {members: [f, p, c, u]}
+    households:
+      h: {members: [f, p, c, u], state_code: TX}
+  output:
+    aca_ptc: 4389.16
+
+- name: Four times poverty wages 86559 with the child alone
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86559}
+      c: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      t: {members: [f, c]}
+    households:
+      h: {members: [f, c], state_code: TX}
+  output:
+    aca_ptc: 4389.16
+
+- name: Four times poverty wages 86560 with two unrelated residents
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86560}
+      p: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c: {age: 5, is_tax_unit_dependent: true}
+      u: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+    tax_units:
+      t: {members: [f, p, c, u]}
+    households:
+      h: {members: [f, p, c, u], state_code: TX}
+  output:
+    aca_ptc: 4389.06
+
+- name: Four times poverty wages 86560 with the child alone
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86560}
+      c: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      t: {members: [f, c]}
+    households:
+      h: {members: [f, c], state_code: TX}
+  output:
+    aca_ptc: 4389.06
+
+- name: Four times poverty wages 86561 with two unrelated residents
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86561}
+      p: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c: {age: 5, is_tax_unit_dependent: true}
+      u: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+    tax_units:
+      t: {members: [f, p, c, u]}
+    households:
+      h: {members: [f, p, c, u], state_code: TX}
+  output:
+    aca_ptc: 0
+
+- name: Four times poverty wages 86561 with the child alone
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86561}
+      c: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      t: {members: [f, c]}
+    households:
+      h: {members: [f, c], state_code: TX}
+  output:
+    aca_ptc: 0
+
+- name: Four times poverty wages 86559.99 with two unrelated residents
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86559.99}
+      p: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c: {age: 5, is_tax_unit_dependent: true}
+      u: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+    tax_units:
+      t: {members: [f, p, c, u]}
+    households:
+      h: {members: [f, p, c, u], state_code: TX}
+  output:
+    aca_ptc: 4389.06
+
+- name: Four times poverty wages 86559.99 with the child alone
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86559.99}
+      c: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      t: {members: [f, c]}
+    households:
+      h: {members: [f, c], state_code: TX}
+  output:
+    aca_ptc: 4389.06
+
+- name: Four times poverty wages 86560.01 with two unrelated residents
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86560.01}
+      p: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c: {age: 5, is_tax_unit_dependent: true}
+      u: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+    tax_units:
+      t: {members: [f, p, c, u]}
+    households:
+      h: {members: [f, p, c, u], state_code: TX}
+  output:
+    aca_ptc: 0
+
+- name: Four times poverty wages 86560.01 with the child alone
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86560.01}
+      c: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      t: {members: [f, c]}
+    households:
+      h: {members: [f, c], state_code: TX}
+  output:
+    aca_ptc: 0
+
+- name: Default relationship keeps income
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 13, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 8000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    adjusted_gross_income: 68000
+
+- name: Possible qualifying relative with blank dependent flag
+  period: 2017
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      c: {age: 8, is_tax_unit_dependent: true}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true}
+    tax_units:
+      t: {members: [f, c, u]}
+    households:
+      h: {members: [f, c, u], state_code: TX}
+  output:
+    exemptions_count: 3
+    aca_tax_family_size: 3
+
+- name: Gross income test at 5199.99
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, taxable_interest_income: 5199.99}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    aca_tax_family_size: 2
+    exemptions_count: 2
+
+- name: Gross income test at 5200
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, taxable_interest_income: 5200}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    aca_tax_family_size: 1
+    exemptions_count: 1
+
+- name: Gross income test at 5200.01
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, taxable_interest_income: 5200.01}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    aca_tax_family_size: 1
+    exemptions_count: 1
+
+- name: Support of 4999.99 out of 10000
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, care_and_support_costs: 10000,
+          care_and_support_payments_from_tax_filer: 4999.99}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    aca_tax_family_size: 1
+    exemptions_count: 1
+
+- name: Support of 5000 out of 10000
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, care_and_support_costs: 10000,
+          care_and_support_payments_from_tax_filer: 5000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    aca_tax_family_size: 1
+    exemptions_count: 1
+
+- name: Support of 5000.01 out of 10000
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, care_and_support_costs: 10000,
+          care_and_support_payments_from_tax_filer: 5000.01}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    aca_tax_family_size: 2
+    exemptions_count: 2
+
+- name: Utah resident aged 17
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u: {age: 17, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: UT}
+  output:
+    ut_homeowner_renter_relief_household_income: 15000
+
+- name: Utah resident aged 18
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u: {age: 18, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: UT}
+  output:
+    ut_homeowner_renter_relief_household_income: 35000
+
+- name: Utah resident aged 19
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u: {age: 19, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: UT}
+  output:
+    ut_homeowner_renter_relief_household_income: 35000
+
+- name: Independent households for adjusted_gross_income
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u0: {age: 13, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2500,
+          early_withdrawal_penalty: 2500}
+      f1: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u1: {age: 13, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 10000,
+          early_withdrawal_penalty: 200}
+      f2: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u2: {age: 13, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, early_withdrawal_penalty: 500}
+      f3: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u3: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 3000,
+          self_employment_income: -3000}
+      f4: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 22000, social_security_retirement: 20000}
+      u4: {age: 13, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 4000,
+          early_withdrawal_penalty: 4000}
+      f5: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u5: {age: 13, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 8000}
+    tax_units:
+      t0: {members: [f0, u0]}
+      t1: {members: [f1, u1]}
+      t2: {members: [f2, u2]}
+      t3: {members: [f3, u3]}
+      t4: {members: [f4, u4]}
+      t5: {members: [f5, u5]}
+    households:
+      h0: {members: [f0, u0], state_code: TX}
+      h1: {members: [f1, u1], state_code: TX}
+      h2: {members: [f2, u2], state_code: TX}
+      h3: {members: [f3, u3], state_code: TX}
+      h4: {members: [f4, u4], state_code: TX}
+      h5: {members: [f5, u5], state_code: TX}
+  output:
+    adjusted_gross_income: [60000, 60000, 60000, 60000, 25500, 68000]
+
+- name: Two-person credit at and around the 2027 ceiling across households
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 54, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 122184}
+      p0: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2135}
+      c0: {age: 8, is_tax_unit_dependent: true}
+      u0: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 8526}
+      f1: {age: 54, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 122184}
+      c1: {age: 8, is_tax_unit_dependent: true}
+      f2: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 83773}
+      p2: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c2: {age: 5, is_tax_unit_dependent: true}
+      u2: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+      f3: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 83773}
+      c3: {age: 5, is_tax_unit_dependent: true}
+      f4: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86559}
+      p4: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c4: {age: 5, is_tax_unit_dependent: true}
+      u4: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+      f5: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86559}
+      c5: {age: 5, is_tax_unit_dependent: true}
+      f6: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86560}
+      p6: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c6: {age: 5, is_tax_unit_dependent: true}
+      u6: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+      f7: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86560}
+      c7: {age: 5, is_tax_unit_dependent: true}
+      f8: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86561}
+      p8: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c8: {age: 5, is_tax_unit_dependent: true}
+      u8: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+      f9: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86561}
+      c9: {age: 5, is_tax_unit_dependent: true}
+      f10: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86559.99}
+      p10: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c10: {age: 5, is_tax_unit_dependent: true}
+      u10: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+      f11: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86559.99}
+      c11: {age: 5, is_tax_unit_dependent: true}
+      f12: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86560.01}
+      p12: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2368}
+      c12: {age: 5, is_tax_unit_dependent: true}
+      u12: {age: 15, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 14000}
+      f13: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 86560.01}
+      c13: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [f0, p0, c0, u0]}
+      t1: {members: [f1, c1]}
+      t2: {members: [f2, p2, c2, u2]}
+      t3: {members: [f3, c3]}
+      t4: {members: [f4, p4, c4, u4]}
+      t5: {members: [f5, c5]}
+      t6: {members: [f6, p6, c6, u6]}
+      t7: {members: [f7, c7]}
+      t8: {members: [f8, p8, c8, u8]}
+      t9: {members: [f9, c9]}
+      t10: {members: [f10, p10, c10, u10]}
+      t11: {members: [f11, c11]}
+      t12: {members: [f12, p12, c12, u12]}
+      t13: {members: [f13, c13]}
+    households:
+      h0: {members: [f0, p0, c0, u0], state_code: TX}
+      h1: {members: [f1, c1], state_code: TX}
+      h2: {members: [f2, p2, c2, u2], state_code: TX}
+      h3: {members: [f3, c3], state_code: TX}
+      h4: {members: [f4, p4, c4, u4], state_code: TX}
+      h5: {members: [f5, c5], state_code: TX}
+      h6: {members: [f6, p6, c6, u6], state_code: TX}
+      h7: {members: [f7, c7], state_code: TX}
+      h8: {members: [f8, p8, c8, u8], state_code: TX}
+      h9: {members: [f9, c9], state_code: TX}
+      h10: {members: [f10, p10, c10, u10], state_code: TX}
+      h11: {members: [f11, c11], state_code: TX}
+      h12: {members: [f12, p12, c12, u12], state_code: TX}
+      h13: {members: [f13, c13], state_code: TX}
+  output:
+    aca_ptc: [0, 0, 4673.89, 4673.89, 4389.16, 4389.16, 4389.06, 4389.06, 0, 0, 4389.06, 4389.06, 0, 0]
+
+- name: Two-person credit with and without unrelated residents in 2025
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 52, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 107913}
+      p0: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 2365}
+      c0: {age: 3, is_tax_unit_dependent: true}
+      u0: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 13673}
+      f1: {age: 52, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 107913}
+      c1: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [f0, p0, c0, u0]}
+      t1: {members: [f1, c1]}
+    households:
+      h0: {members: [f0, p0, c0, u0], state_code: TX}
+      h1: {members: [f1, c1], state_code: TX}
+  output:
+    aca_ptc: [3996.73, 3996.73]
+
+- name: Independent households for exemptions_count, taxable_income
+  period: 2017
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 46, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 150362}
+      p0: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 1136}
+      c0: {age: 8, is_tax_unit_dependent: true}
+      u0: {age: 16, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 6863}
+      f1: {age: 46, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 150362}
+      c1: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [f0, p0, c0, u0]}
+      t1: {members: [f1, c1]}
+    households:
+      h0: {members: [f0, p0, c0, u0], state_code: TX}
+      h1: {members: [f1, c1], state_code: TX}
+  output:
+    exemptions_count: [2, 2]
+    taxable_income: [132912, 132912]
+
+- name: Independent households for aca_tax_family_size, exemptions_count
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u0: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, taxable_interest_income: 5199.99}
+      f1: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u1: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, taxable_interest_income: 5200}
+      f2: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u2: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, taxable_interest_income: 5200.01}
+      f3: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u3: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, care_and_support_costs: 10000,
+          care_and_support_payments_from_tax_filer: 4999.99}
+      f4: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u4: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, care_and_support_costs: 10000,
+          care_and_support_payments_from_tax_filer: 5000}
+      f5: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u5: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true, is_tax_unit_dependent: false, care_and_support_costs: 10000,
+          care_and_support_payments_from_tax_filer: 5000.01}
+    tax_units:
+      t0: {members: [f0, u0]}
+      t1: {members: [f1, u1]}
+      t2: {members: [f2, u2]}
+      t3: {members: [f3, u3]}
+      t4: {members: [f4, u4]}
+      t5: {members: [f5, u5]}
+    households:
+      h0: {members: [f0, u0], state_code: TX}
+      h1: {members: [f1, u1], state_code: TX}
+      h2: {members: [f2, u2], state_code: TX}
+      h3: {members: [f3, u3], state_code: TX}
+      h4: {members: [f4, u4], state_code: TX}
+      h5: {members: [f5, u5], state_code: TX}
+  output:
+    aca_tax_family_size: [2, 1, 1, 1, 1, 2]
+    exemptions_count: [2, 1, 1, 1, 1, 2]
+
+- name: Independent households for ut_homeowner_renter_relief_household_income
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u0: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+      f1: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u1: {age: 17, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+      f2: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u2: {age: 18, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+      f3: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u3: {age: 19, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+    tax_units:
+      t0: {members: [f0, u0]}
+      t1: {members: [f1, u1]}
+      t2: {members: [f2, u2]}
+      t3: {members: [f3, u3]}
+    households:
+      h0: {members: [f0, u0], state_code: UT}
+      h1: {members: [f1, u1], state_code: UT}
+      h2: {members: [f2, u2], state_code: UT}
+      h3: {members: [f3, u3], state_code: UT}
+  output:
+    ut_homeowner_renter_relief_household_income: [35000, 15000, 35000, 35000]
+
+- name: Independent households for il_base_income
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      u0: {age: 61, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_private_pension_income: 20000}
+      f1: {age: 41, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40000}
+    tax_units:
+      t0: {members: [f0, u0]}
+      t1: {members: [f1]}
+    households:
+      h0: {members: [f0, u0], state_code: IL}
+      h1: {members: [f1], state_code: IL}
+  output:
+    il_base_income: [60000, 40000]
+
+- name: Independent households for lifeline
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 27000}
+      u0: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, taxable_interest_income: 9000}
+      f1: {age: 41, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40000}
+    tax_units:
+      t0: {members: [f0, u0]}
+      t1: {members: [f1]}
+    households:
+      h0: {members: [f0, u0], state_code: TX}
+      h1: {members: [f1], state_code: TX}
+    spm_units:
+      s0: {members: [f0, u0], broadband_cost: 720}
+      s1: {members: [f1]}
+  output:
+    lifeline: [0, 0]
+
+- name: Independent households for mt_elderly_homeowner_or_renter_credit_gross_household_income
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u0: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+      f1: {age: 41, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40000}
+    tax_units:
+      t0: {members: [f0, u0]}
+      t1: {members: [f1]}
+    households:
+      h0: {members: [f0, u0], state_code: MT}
+      h1: {members: [f1], state_code: MT}
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [15000, 20000, 40000]
+
+- name: Independent households for ri_property_tax_household_income
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, taxable_private_pension_income: 15000}
+      u0: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 20000}
+      f1: {age: 41, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40000}
+    tax_units:
+      t0: {members: [f0, u0]}
+      t1: {members: [f1]}
+    households:
+      h0: {members: [f0, u0], state_code: RI}
+      h1: {members: [f1], state_code: RI}
+  output:
+    ri_property_tax_household_income: [35000, 40000]
+
+- name: Independent households for exemptions_count, aca_tax_family_size
+  period: 2017
+  absolute_error_margin: 0.005
+  input:
+    people:
+      f0: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 60000}
+      c0: {age: 8, is_tax_unit_dependent: true}
+      u0: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true}
+      f1: {age: 41, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40000}
+    tax_units:
+      t0: {members: [f0, c0, u0]}
+      t1: {members: [f1]}
+    households:
+      h0: {members: [f0, c0, u0], state_code: TX}
+      h1: {members: [f1], state_code: TX}
+  output:
+    exemptions_count: [3, 1]
+    aca_tax_family_size: [3, 1]
+
+- name: The investment income test counts interest only on the return
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 47423}
+      child: {age: 8, is_tax_unit_dependent: true}
+      resident: {age: 13, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, taxable_interest_income: 14000}
+      other: {age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 47423}
+      dependent: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [parent, child, resident]}
+      second: {members: [other, dependent]}
+    households:
+      home: {members: [parent, child, resident], state_code: TX}
+      elsewhere: {members: [other, dependent], state_code: TX}
+  output:
+    # IRC 32, Rev. Proc. 2026-35. 4,573 - 15.98% x (47,423 - 24,660).
+    eitc_relevant_investment_income: [0, 0]
+    eitc: [935.47, 935.47]
