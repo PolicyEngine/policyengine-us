@@ -220,6 +220,7 @@
     people:
       first:
         age: 70
+        is_medicare_eligible: true
         taxable_pension_income: 15_000
       second:
         age: 62
