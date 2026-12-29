@@ -12,7 +12,8 @@ def annual_with_monthly_input(annual, monthly):
     # A stored monthly input can override the calculation for just one
     # family. Ignore smaller differences from float32 storage.
     monthly = monthly.astype(np.float64)
-    entered = np.abs(monthly - annual / MONTHS_IN_YEAR) >= 0.005
+    average = (annual / MONTHS_IN_YEAR).astype(np.float32)
+    entered = np.abs(monthly - average) > np.abs(np.spacing(average))
     return where(entered, monthly * MONTHS_IN_YEAR, annual)
 
 

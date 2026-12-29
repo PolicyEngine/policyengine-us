@@ -27,7 +27,9 @@ class ks_ui_benefits_already_paid(Variable):
     it. If last year has zero weeks, it describes no claim either. The zero can be a
     blank, because a blank reads as zero once anybody
     in the simulation has weeks entered for that year. Without weeks, a payment entered
-    in ks_ui for last year counts if last year has no ks_ui_gross_weekly_earnings. If the
+    in ks_ui for last year counts if last year has no ks_ui_gross_weekly_earnings. It
+    then counts as full payments. If some weeks had earnings, enter those earnings and
+    the weeks too. If the
     year before is not entered, or describes no claim or another one, the amount is zero,
     and ks_ui says what the claim gets.
     """
