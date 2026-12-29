@@ -35,6 +35,12 @@ class pell_grant_student_is_parent(Variable):
     entity = Person
     definition_period = YEAR
     label = "Independent student is a parent for Pell Grant income limits"
+    documentation = """
+    A filer counts as a parent through is_parent, a parent link on the
+    return, or a younger dependent whose relationship permits parenthood.
+    If your child lives elsewhere on someone else's return, enter is_parent
+    as true. At $45,000 in 2026 this can give the $740 minimum instead of $0.
+    """
     reference = (
         "https://uscode.house.gov/us/usc/t20/s1070a/#a-2-D",
         "https://uscode.house.gov/us/usc/t20/s1070a/#b-1-C",
@@ -62,4 +68,5 @@ class pell_grant_student_is_parent(Variable):
         age = person("age", period)
         older_filer_age = person.tax_unit.max(where(dependent, -np.inf, age))
         presumed_child = unresolved & (age < older_filer_age)
+
         return ~dependent & (recorded_parent | person.tax_unit.any(presumed_child))
