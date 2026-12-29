@@ -11,8 +11,8 @@ class ut_fep_payment_history_complete(Variable):
     documentation = (
         "Mark true in the test month if all Utah FEP payments for this person "
         "in the preceding four calendar months are reported, including when "
-        "there were none. A reported payment suffices even if other months "
-        "are unknown. Leave false if the history is incomplete."
+        "there were none. Only reported payments then count. If false, "
+        "ut_fep_received_cash_assistance says how a month without an answer counts."
     )
 
     def formula(person, period, parameters):

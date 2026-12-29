@@ -177,7 +177,7 @@
     spm_units:
       family:
         members: [parent, child]
-        is_demographic_tanf_eligible: {2026-01: true, 2026-02: true}
+        ut_fep_demographic_eligible: {2026-01: true, 2026-02: true}
     households:
       home: {members: [parent, child], state_code: UT}
   output:

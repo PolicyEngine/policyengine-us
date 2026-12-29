@@ -9,7 +9,8 @@ class ut_fep_received_payment(Variable):
     reference = "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126"
     documentation = (
         "Report actual Utah FEP receipt for this person in the payment month. "
-        "False or blank means no payment reported. To confirm the absence of "
+        "True counts like RECEIVED in ut_fep_received_cash_assistance. False "
+        "or blank means no payment reported. To confirm the absence of "
         "payments, mark ut_fep_payment_history_complete in the test month."
     )
 

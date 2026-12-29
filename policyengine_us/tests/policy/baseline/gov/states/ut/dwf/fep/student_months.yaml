@@ -45,9 +45,9 @@
         ut_fep_child_in_required_activity: true
         tanf_gross_earned_income: 400
     spm_units:
-      a: {members: [parent_a, student_a], is_demographic_tanf_eligible: true}
-      b: {members: [parent_b, student_b], is_demographic_tanf_eligible: true}
-      c: {members: [parent_c, student_c], is_demographic_tanf_eligible: true}
+      a: {members: [parent_a, student_a], ut_fep_demographic_eligible: true}
+      b: {members: [parent_b, student_b], ut_fep_demographic_eligible: true}
+      c: {members: [parent_c, student_c], ut_fep_demographic_eligible: true}
     households:
       home_a: {members: [parent_a, student_a], state_code: {2026: UT}}
       home_b: {members: [parent_b, student_b], state_code: {2026: UT}}
@@ -167,7 +167,7 @@
     spm_units:
       unit_a:
         members: [parent_a, student_a]
-        is_demographic_tanf_eligible: &eligible_months
+        ut_fep_demographic_eligible: &eligible_months
           2026-01: true
           2026-02: true
           2026-03: true
@@ -176,7 +176,7 @@
           2026-06: true
       unit_b:
         members: [parent_b, student_b]
-        is_demographic_tanf_eligible: *eligible_months
+        ut_fep_demographic_eligible: *eligible_months
     tax_units:
       tax_a: {members: [parent_a, student_a]}
       tax_b: {members: [parent_b, student_b]}
@@ -196,3 +196,35 @@
       2026-04: [381, 381]
       2026-05: [531, 381]
       2026-06: [381, 381]
+
+- name: The school's answer at 18 takes wages from a required activity out of both tests
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: {2026: 40}}
+      verified:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        ut_fep_school_completion_verified: VERIFIED
+        ut_fep_child_in_required_activity: true
+        tanf_gross_earned_income: 600
+      parent_b: {age: {2026: 40}}
+      no_answer:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        ut_fep_child_in_required_activity: true
+        tanf_gross_earned_income: 600
+    spm_units:
+      a: {members: [parent_a, verified]}
+      b: {members: [parent_b, no_answer]}
+    households:
+      home_a: {members: [parent_a, verified], state_code: {2025: UT, 2026: UT}}
+      home_b: {members: [parent_b, no_answer], state_code: {2025: UT, 2026: UT}}
+  output:
+    # The verified pupil's $600 stays out: $531 - $0 = $531. Without the
+    # answer both pupils still make their home a family with a child, but
+    # the second one's $600 - $100 = $500 counts and fails at $456.
+    ut_fep_demographic_eligible: [true, true]
+    ut_fep_gross_income: [0, 600]
+    ut_fep_net_income_eligible: [true, false]
+    ut_fep: [531, 0]

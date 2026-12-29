@@ -6,14 +6,29 @@ class ut_fep_child_support_deduction(Variable):
     entity = SPMUnit
     label = "Child support deducted for Utah FEP"
     documentation = (
-        "Calculated result, not an input. Deduct child support paid only "
-        "when all adults appear to belong to the case."
+        "Calculated result, not an input. Deduct the year's child support "
+        "only when all adults appear to belong to the case. From March 2009 a "
+        "payer's ut_fep_child_support_paid for the month replaces it."
     )
     unit = USD
     definition_period = MONTH
-    reference = "https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=211"
+    reference = (
+        "https://rules.utah.gov/wp-content/uploads/uac09_03.pdf#page=270",
+        "https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=211",
+    )
     defined_for = StateCode.UT
 
     def formula(spm_unit, period, parameters):
         in_case = spm_unit("ut_fep_all_adults_in_case", period.this_year)
         return where(in_case, add(spm_unit, period, ["child_support_expense"]), 0)
+
+    def formula_2009_03_01(spm_unit, period, parameters):
+        person = spm_unit.members
+        in_case = person.spm_unit("ut_fep_all_adults_in_case", period.this_year)
+        share_of_year = person("child_support_expense", period)
+        paid_this_month = person("ut_fep_child_support_paid", period)
+        return spm_unit.sum(
+            where(
+                paid_this_month > 0, paid_this_month, where(in_case, share_of_year, 0)
+            )
+        )

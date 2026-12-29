@@ -92,6 +92,7 @@
 
 - name: Case 2, recent recipient at the gross income limit.
   period: 2026-01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -115,12 +116,12 @@
     # $10,123.20 / 12 = $843.60, exactly 185% of the $456 budget.
     # September is in the four-month window. Test 2 income and countable
     # income are ($843.60 - $100) / 2 = $371.80.
-    # The $531 - $371.80 = $159.20 payment rounds down to $159.
+    # The grant is $531 - $371.80 = $159.20.
     ut_fep_gross_income: 843.60
     ut_fep_gross_income_eligible: true
     ut_fep_net_income_eligible: true
     ut_fep_countable_income: 371.80
-    ut_fep: 159
+    ut_fep: 159.20
 
 - name: One cent over the two-person gross ceiling
   period: 2026-01

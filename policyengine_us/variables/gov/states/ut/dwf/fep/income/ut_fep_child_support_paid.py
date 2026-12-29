@@ -14,7 +14,8 @@ class ut_fep_child_support_paid(Variable):
     defined_for = StateCode.UT
     documentation = (
         "Report legally owed child support actually paid in the month for "
-        "someone outside the financial assistance unit. Exclude tax intercepts."
+        "someone outside the financial assistance unit. Exclude tax intercepts. "
+        "A positive amount replaces this month's share of child_support_expense."
     )
 
     def formula(person, period, parameters):

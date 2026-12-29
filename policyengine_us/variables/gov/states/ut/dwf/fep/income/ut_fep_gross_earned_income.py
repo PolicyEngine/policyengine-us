@@ -15,10 +15,10 @@ class ut_fep_gross_earned_income(Variable):
     defined_for = StateCode.UT
 
     def formula(person, period, parameters):
-        return person("tanf_gross_earned_income", period)
+        return person("ut_fep_gross_earned_income_person", period)
 
     def formula_2018_08_31(person, period, parameters):
-        earnings = person("tanf_gross_earned_income", period)
+        earnings = person("ut_fep_gross_earned_income_person", period)
         child = person("ut_fep_child_for_income", period)
         required_activity = person("ut_fep_child_in_required_activity", period)
         return where(child & required_activity, 0, earnings)
