@@ -13,8 +13,25 @@ from policyengine_us.variables.gov.states.wa.dcyf.wccc.payment.wa_wccc_provider_
 )
 
 
+class wa_wccc_approved_activity_hours(Variable):
+    value_type = float
+    entity = Person
+    definition_period = MONTH
+    unit = "hour"
+    quantity_type = STOCK
+    defined_for = StateCode.WA
+    default_value = -1
+    label = "Washington WCCC monthly approved activity hours"
+    documentation = (
+        "For a working parent attending college part time, enter total monthly "
+        "hours of work and approved study combined. Enter authorized child care "
+        "units separately for the child. Leave blank or enter -1 to use work hours."
+    )
+    reference = "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190"
+
+
 def has_part_time_activity(person, period, full_time_hours):
-    """Whether a head or spouse on the child's return has too few work hours.
+    """Whether a head or spouse on the child's return has too few activity hours.
 
     Two parents get care only while their activities overlap, so one parent
     with entered hours below the limit is enough. Hours that are blank or zero
@@ -28,10 +45,17 @@ def has_part_time_activity(person, period, full_time_hours):
         | person("wa_wccc_high_school_parent", period)
         | person("is_disabled", year)
     )
+    below_limit = hours * WEEKS_IN_YEAR < full_time_hours * MONTHS_IN_YEAR
+    if (period.start.year, period.start.month) >= (2023, 7):
+        approved = person("wa_wccc_approved_activity_hours", period)
+        studying = person("is_part_time_college_student", year)
+        below_limit = where(
+            studying & (approved >= 0), approved < full_time_hours, below_limit
+        )
     below = (
         person("is_tax_unit_head_or_spouse", year)
         & (hours > 0)
-        & (hours * WEEKS_IN_YEAR < full_time_hours * MONTHS_IN_YEAR)
+        & below_limit
         & ~other_activity
     )
     return person.tax_unit.any(below)
