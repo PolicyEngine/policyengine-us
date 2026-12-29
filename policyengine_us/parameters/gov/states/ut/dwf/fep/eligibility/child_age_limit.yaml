@@ -1,9 +1,12 @@
-description: Utah FEP applies additional requirements to count an assistance-unit member as a child at this age.
+description: Utah requires a minor dependent child to be younger than this age under the Family Employment Program unless the older student rule applies.
 values:
-  2009-03-01: 18
+  2004-04-01: 18
 metadata:
   unit: year
-  label: Utah FEP age below which the standard child definition applies
+  period: month
+  label: Utah FEP minor child age limit
   reference:
+    - title: Utah Administrative Code R986-200-204(1)(b)
+      href: https://rules.utah.gov/wp-content/uploads/uac04_04.pdf#page=142
     - title: Utah Administrative Code R986-200-202(1)(b)
       href: https://rules.utah.gov/wp-content/uploads/uac09_03.pdf#page=259

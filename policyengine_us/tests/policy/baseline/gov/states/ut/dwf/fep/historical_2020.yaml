@@ -70,7 +70,7 @@
     # After work expense = max(600 - 100, 0) = 500
     # Countable earned = 500 * 0.50 = 250
     # Countable income = 250
-    # Unknown history keeps $250 for Test 2, below the $568 limit.
+    # Net limit = $568 (100% SNB), $500 < $568 -> PASS
     # Payment standard = $498 (old value, not $662)
     # Benefit = $498 - $250 = $248
     ut_fep_payment_standard: 498
@@ -125,7 +125,7 @@
   input:
     state_code: {2019: UT}
     spm_unit_size: {2019: 2}
-    is_demographic_tanf_eligible: {2019-05: true, 2019-06: true}
+    ut_fep_demographic_eligible: {2019-05: true, 2019-06: true}
     tanf_gross_earned_income: {2019-05: 556, 2019-06: 556}
     ut_fep_payment_history_complete: {2019-05: true, 2019-06: true}
   output:
@@ -188,16 +188,17 @@
     state_code: {2008: UT}
     spm_unit_size: {2008: 2}
     spm_unit_cash_assets: {2008: 0}
-    is_demographic_tanf_eligible: true
+    ut_fep_demographic_eligible: true
     age: {2008: 17}
-    tanf_gross_earned_income: 400
-    tanf_gross_unearned_income: 0
+    ut_fep_gross_earned_income_person: 400
+    ut_fep_gross_unearned_income_person: 0
     ut_fep_payment_history_complete: true
     ut_fep_child_in_full_time_education: true
     ut_fep_child_support_paid: 60
   output:
-    # Before the March 2009 formulas the model counts ($400 - $100) / 2
-    # = $150 < $456. It pays $399 - $150 = $249. No later parameter applies.
+    # Test 2 counts $400 - $100 = $300 < $456. Before the March 2009 formulas
+    # the grant counts $300 / 2 = $150 and pays $399 - $150 = $249. The school
+    # exclusion and the month's own support entry start later.
     ut_fep_child_for_income: false
     ut_fep_countable_income: 150
     ut_fep_net_income_eligible: true
@@ -209,10 +210,10 @@
     state_code: {2009: UT}
     spm_unit_size: {2009: 2}
     spm_unit_cash_assets: {2009: 0}
-    is_demographic_tanf_eligible: true
+    ut_fep_demographic_eligible: true
     age: {2009: 35}
-    tanf_gross_earned_income: 600
-    tanf_gross_unearned_income: 0
+    ut_fep_gross_earned_income_person: 600
+    ut_fep_gross_unearned_income_person: 0
     ut_fep_payment_history_complete: true
     ut_fep_received_payment: {2009-02: true}
     ut_fep_child_support_paid: 60

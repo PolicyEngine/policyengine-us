@@ -11,9 +11,9 @@ class ms_wd_eligible(Variable):
         "pathway. The model covers paid work of at least 40 monthly hours, "
         "disability without an SGA screen, marital-unit earned and unearned "
         "income tests, the higher WD resource limit, and Medicaid immigration "
-        "status. Premium billing, retroactive-month processes, child "
-        "allocations, and specialized income/resource exclusions lacking "
-        "PolicyEngine inputs are not modeled."
+        "status. Premium billing, retroactive-month processes, and "
+        "specialized income/resource exclusions lacking PolicyEngine inputs "
+        "are not modeled."
     )
     reference = (
         "https://medicaid.ms.gov/medicaid-coverage/who-qualifies-for-coverage/working-disabled/",

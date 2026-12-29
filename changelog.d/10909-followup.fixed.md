@@ -1,3 +1,0 @@
-From claim year 2025, Minnesota homeowner refunds use the qualified bill first, then the current Schedule M1PR-SR bill adjusted for current home use. For a homeowner earning $50,000 with a $3,000 prior bill, paying $4,200 and reporting $3,500 changes the combined refund from $2,518 to $1,977. Paying $3,000 and reporting $4,000 changes it from $1,652 to $2,428. Without the next bill, paid taxes can include a cabin or business use and cannot reveal a later decrease. An omitted home share assumes full home use.
-
-Form M1PR line 5 now counts reported Worksheet 5 income once. With $50,000 in wages and $4,000 in taxes, a nondependent adult child’s $30,000 reduces the annual refund by $607, from $2,344 to $1,737.

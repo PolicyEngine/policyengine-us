@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
+    child_rule,
+)
 
 
 class dc_ccsp_first_child_copay(Variable):
@@ -25,4 +28,9 @@ class dc_ccsp_first_child_copay(Variable):
         attending_days_per_month = person(
             "childcare_attending_days_per_month", period.this_year
         )
-        return copay_per_day * attending_days_per_month
+        waived = child_rule(
+            person, period, "dc_ccsp_qualified_need_eligible", "dc_ccsp_child_need"
+        )
+        # Keep the scheduled fee visible before household exemptions.
+        individual_waiver = waived & person.spm_unit.any(~waived)
+        return where(individual_waiver, 0, copay_per_day * attending_days_per_month)

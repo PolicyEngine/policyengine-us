@@ -11,7 +11,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    tanf_gross_unearned_income: 0
+    ut_fep_test_2_income: 0
   output:
     # Net limit for size 3 = $568
     # Net income = 0 < 568 - eligible
@@ -22,7 +22,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    tanf_gross_unearned_income: 400
+    ut_fep_test_2_income: 400
   output:
     # Net limit for size 3 = $568
     # Net income = 400 < 568 - eligible
@@ -33,7 +33,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    tanf_gross_unearned_income: 568
+    ut_fep_test_2_income: 568
   output:
     # Net limit for size 3 = $568
     # Net income = 568 NOT < 568 - ineligible (strict less than)
@@ -44,7 +44,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    tanf_gross_unearned_income: 600
+    ut_fep_test_2_income: 600
   output:
     # Net limit for size 3 = $568
     # Net income = 600 > 568 - ineligible
@@ -55,7 +55,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    tanf_gross_unearned_income: 567
+    ut_fep_test_2_income: 567
   output:
     # Net limit for size 3 = $568
     # Net income = 567 < 568 - eligible
@@ -66,7 +66,7 @@
   input:
     state_code: UT
     spm_unit_size: 1
-    tanf_gross_unearned_income: 329
+    ut_fep_test_2_income: 329
   output:
     # Net limit for size 1 = $329
     # Net income = 329 NOT < 329 - ineligible (strict less than)
@@ -77,7 +77,7 @@
   input:
     state_code: UT
     spm_unit_size: 5
-    tanf_gross_unearned_income: 500
+    ut_fep_test_2_income: 500
   output:
     # Net limit for size 5 = $757
     # Net income = 500 < 757 - eligible
@@ -120,7 +120,7 @@
   input: &two_person_applicant
     state_code: {2025: UT, 2026: UT}
     spm_unit_size: 2
-    is_demographic_tanf_eligible: true
+    ut_fep_demographic_eligible: true
     tanf_gross_earned_income: 556
     ut_fep_payment_history_complete: true
     ut_fep_received_payment: {2025-08: true, 2026-01: true}
@@ -166,7 +166,7 @@
         ut_fep_payment_history_complete: true
       child: {age: 8}
     spm_units:
-      family: {members: [worker_a, worker_b, child], is_demographic_tanf_eligible: true}
+      family: {members: [worker_a, worker_b, child], ut_fep_demographic_eligible: true}
     households:
       home: {members: [worker_a, worker_b, child], state_code: {2025: UT, 2026: UT}}
   output:
@@ -188,6 +188,7 @@
 
 - name: A half cent below the strict net ceiling passes
   period: 2026-01
+  absolute_error_margin: 0.001
   input:
     <<: *two_person_applicant
     tanf_gross_earned_income: 101.01
@@ -195,6 +196,6 @@
     ut_fep_received_payment: {2025-09: true}
   output:
     # ($101.01 - $100) / 2 + $455.49 = $455.995 < $456.
-    # $531 - $455.995 = $75.005, issued as $75.
+    # The grant is $531 - $455.995 = $75.005.
     ut_fep_net_income_eligible: true
-    ut_fep: 75
+    ut_fep: 75.005

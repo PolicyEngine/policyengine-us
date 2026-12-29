@@ -7,7 +7,10 @@ class ut_fep_earned_income_after_work_expense(Variable):
     label = "Utah TANF earned income after work expense deduction"
     unit = USD
     definition_period = MONTH
-    reference = "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126"
+    reference = (
+        "https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=211",
+        "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126",
+    )
     defined_for = StateCode.UT
 
     def formula(person, period, parameters):

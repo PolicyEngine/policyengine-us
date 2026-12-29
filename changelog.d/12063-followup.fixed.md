@@ -1,1 +1,0 @@
-Count SNAP months for adults without dependents who enter their prior count in `snap_abawd_countable_months_used`. Without an entry, only adults short of the work requirement in July–December 2023 can gain SNAP, by up to $873 for one adult in the contiguous states. Only 2023 national estimates can change because survey files lack the entry.
