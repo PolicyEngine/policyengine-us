@@ -1956,3 +1956,34 @@
       home0: {members: [parent0, sister0, cousin0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
   output:
     il_ccap: 3595.5
+
+- name: Inactive adult with no reported role, as a guardian and outside the family
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 19000}
+      partner0: {age: 32, person_id: 3, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 0}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+      parent1: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 19000}
+      partner1: {age: 32, person_id: 3, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 0, il_ccap_family_role: RESPONSIBLE}
+      child1: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+      parent2: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 19000}
+      partner2: {age: 32, person_id: 3, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 0, il_ccap_family_role: OUTSIDE}
+      child2: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+      return0_3: {members: [partner0]}
+      return1_1: {members: [parent1, child1]}
+      return1_3: {members: [partner1]}
+      return2_1: {members: [parent2, child2]}
+      return2_3: {members: [partner2]}
+    spm_units:
+      unit0: {members: [parent0, partner0, child0]}
+      unit1: {members: [parent1, partner1, child1]}
+      unit2: {members: [parent2, partner2, child2]}
+    households:
+      home0: {members: [parent0, partner0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, partner1, child1], state_code: IL, county_str: COOK_COUNTY_IL}
+      home2: {members: [parent2, partner2, child2], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: [11988, 0, 11988]

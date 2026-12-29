@@ -917,3 +917,27 @@
   output:
     # $108,919 meets the exact ceiling. Both $108,920 totals exceed it.
     il_ccap_income_eligible: [true, false, false]
+
+- name: Two student parents share one claiming return and an entered month overrides the combined income.
+  period: 2026-07
+  input:
+    people:
+      head: {age: {2026: 50}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 35000}, il_ccap_family_role: {2026: OUTSIDE}}
+      first: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, il_ccap_family_role: {2026: RESPONSIBLE}}
+      second: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, il_ccap_family_role: {2026: RESPONSIBLE}}
+      baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+      filer: {age: {2026: 50}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 70000}, il_ccap_family_role: {2026: OUTSIDE}}
+      student: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, il_ccap_family_role: {2026: RESPONSIBLE}}
+      infant: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      first: {members: [head, first, second, baby]}
+      second: {members: [filer, student, infant]}
+    spm_units:
+      first: {members: [head, first, second, baby]}
+      second: {members: [filer, student, infant], il_ccap_countable_income: 1000}
+    households:
+      first: {members: [head, first, second, baby], state_code: {2026: IL}}
+      second: {members: [filer, student, infant], state_code: {2026: IL}}
+  output:
+    # The first test counts $35,000 once. The second uses only $1,000 a month.
+    il_ccap_income_eligible: [true, true]
