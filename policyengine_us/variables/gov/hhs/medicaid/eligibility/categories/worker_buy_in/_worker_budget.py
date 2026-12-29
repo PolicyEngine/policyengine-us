@@ -230,8 +230,11 @@ def eligible(person, period, parameters):
         person("medicaid_worker_buy_in_working", period),
         earned > 0,
     )
-    extension = person("medicaid_worker_buy_in_work_extension", period) & np.isin(
-        states, ["KS", "MD", "MN", "NC", "NV", "OH", "RI", "WA"]
+    # 405 IAC 2-9-7 requires a medical review team finding after basic
+    # participation. This input includes both facts for Indiana MADI.
+    madi = (states == "IN") & improved
+    extension = person("medicaid_worker_buy_in_work_extension", period) & (
+        np.isin(states, ["KS", "MD", "MN", "NC", "NV", "OH", "RI", "WA"]) | madi
     )
     if (
         not (working | extension | (states == "MA")).any()
@@ -320,6 +323,11 @@ def eligible(person, period, parameters):
             qualifies = (
                 mask & disabled & ((earned > 0) | (spouse_value(earned, spouse) > 0))
             )
+        if code == "IN":
+            # 405 IAC 2-9-5(b)-(g) allows an approved interruption of
+            # work in MADI. Age, resources and countable income still apply.
+            enough = earned >= wage * p.minimum_wage_multiplier
+            qualifies = (qualifies & enough) | (madi & (enough | extension))
         if "min_age" in p:
             qualifies = qualifies & (age >= p.min_age)
         if "max_age" in p and p.max_age is not None:
@@ -462,8 +470,6 @@ def eligible(person, period, parameters):
                 & above_standard
                 & (~senior | working | (history >= p.continuation_years))
             )
-        if code == "IN":
-            qualifies = qualifies & (earned >= wage * p.minimum_wage_multiplier)
         if code == "NC":
             # G.S. 108A-66.1(c)(4) requires more than the SSI earnings
             # disregard. With no reported hours, use verified wages.

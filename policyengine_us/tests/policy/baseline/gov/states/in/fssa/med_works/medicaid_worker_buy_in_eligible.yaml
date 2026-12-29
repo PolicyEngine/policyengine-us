@@ -1,0 +1,56 @@
+# IC 12-15-41-5 and 405 IAC 2-9-7. The medical review team's MADI
+# determination includes previous basic coverage and a continuing impairment.
+- name: Indiana requires verified medical improvement and earnings of at least forty times the federal minimum wage.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_earnings: {2026-08: 290, 2026-09: 289.99, 2026-10: 290}
+  output:
+    # $7.25 x 40 = $290. The worker has no MADI finding in August.
+    medicaid_worker_buy_in_eligible: {2026-08: false, 2026-09: false, 2026-10: true}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-10: true}
+
+# IC 12-15-41-6 and 405 IAC 2-9-5(b)-(g). The extension input denotes a
+# verified month within the approved 12-month period, including work attachment.
+- name: Indiana covers a medically improved worker on approved leave while retaining the financial tests.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true}
+    medicaid_worker_buy_in_work_extension: {2026-09: true, 2026-10: true, 2026-11: true}
+    medicaid_worker_buy_in_unearned_income: {2026-09: 4_675, 2026-10: 4_675.01, 2026-11: 4_675}
+    medicaid_worker_buy_in_resources: {2026-09: 2_000, 2026-11: 2_001}
+  output:
+    # $4,675 less $20 equals the 350% FPL limit. The $2,000 asset limit
+    # still applies. Gross income over $4,655 gives a $187 monthly quote.
+    medicaid_worker_buy_in_eligible: {2026-08: false, 2026-09: true, 2026-10: false, 2026-11: false}
+    medicaid_worker_buy_in_premium: {2026-09: 187}
+
+- name: Indiana retains basic MEDWorks and limits medically improved coverage to ages 16 through 64.
+  period: 2026
+  input:
+    people:
+      basic:
+        age: 45
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-10: 3_000}
+      young:
+        age: 16
+        medicaid_worker_buy_in_medically_improved: {2026-10: true}
+        medicaid_worker_buy_in_earnings: {2026-10: 3_000}
+      older:
+        age: 65
+        medicaid_worker_buy_in_medically_improved: {2026-10: true}
+        medicaid_worker_buy_in_earnings: {2026-10: 3_000}
+    households:
+      first: {members: [basic], state_code: IN}
+      second: {members: [young], state_code: IN}
+      third: {members: [older], state_code: IN}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: [true, true, false]}
+    medicaid_worker_buy_in_premium: {2026-10: [107, 107, 0]}
