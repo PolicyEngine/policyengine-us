@@ -1,4 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.dss.tfa.income._income import (
+    ANNUAL_CENTS,
+    application,
+    cents,
+    countable_unearned,
+    earnings,
+    entered,
+    guideline,
+    threshold,
+)
 
 
 class ct_tfa_income_eligible(Variable):
@@ -10,26 +20,53 @@ class ct_tfa_income_eligible(Variable):
     defined_for = StateCode.CT
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ct.dss.tfa.income.recipient
-        is_tanf_enrolled = spm_unit("is_tanf_enrolled", period)
-        # New applicant income check
-        countable_income_at_application = spm_unit(
-            "ct_tfa_countable_income_at_application", period
-        )
-        need_standard = spm_unit("ct_tfa_need_standard", period)
-        income_eligible_at_application = (
-            countable_income_at_application <= need_standard
-        )
-        # Existing recipient income check
-        # Pre 2024, gross earning <= 100% fpg
-        # Starting 2024, gross earning <= 230% FPL
-        gross_earnings = add(spm_unit, period, ["tanf_gross_earned_income"])
-        fpg = spm_unit("tanf_fpg", period)
+        # A claim can only be tracked within the calendar year. A first
+        # observed enrolled month need not have an observed application.
+        streak = np.zeros(spm_unit.count, dtype=int)
+        terminated = np.zeros(spm_unit.count, dtype=bool)
+        months = parameters(
+            period
+        ).gov.states.ct.dss.tfa.income.recipient.disregard_months
+        start = 1 - period.start.month if months else 0
+        for offset in range(start, 1):
+            month = period.offset(offset)
+            p = parameters(month).gov.states.ct.dss.tfa
+            recipient = p.income.recipient
+            enrolled = spm_unit("is_tanf_enrolled", month)
+            if offset and not np.any(enrolled | terminated):
+                streak.fill(0)
+                continue
 
-        fpg_limit = p.income_limit_rate * fpg
-        income_eligible_at_grant_calculation = gross_earnings <= fpg_limit
-        return where(
-            is_tanf_enrolled,
-            income_eligible_at_grant_calculation,
-            income_eligible_at_application,
-        )
+            # Earlier months only need the application test if a closed
+            # claim could start again. Earnings history is per unit.
+            qualifies = np.zeros(spm_unit.count, dtype=bool)
+            if not offset or np.any(terminated & ~enrolled):
+                need = spm_unit("ct_tfa_need_standard", month).astype(np.float64)
+                if not p.payment.regional_in_effect:
+                    need = np.ceil(need)
+                need_cents = np.rint(need * ANNUAL_CENTS)
+                name = "ct_tfa_countable_income_at_application"
+                income = application(spm_unit, month, parameters)
+                override = entered(spm_unit, name, month)
+                if override is not False:
+                    income = where(override, cents(spm_unit(name, month)) * 12, income)
+                qualifies = income < need_cents
+
+            gross = spm_unit.sum(earnings(spm_unit.members, month, parameters))
+            fpg = guideline(spm_unit, month)
+            limit = threshold(
+                fpg, recipient.income_limit_rate, p.payment.round_standards
+            )
+            continuing = gross <= limit
+            if not offset and recipient.unearned_test:
+                continuing &= (
+                    countable_unearned(spm_unit, month, parameters) < need_cents
+                )
+            if recipient.disregard_months:
+                streak = where(enrolled & (gross > fpg), streak + 1, 0)
+                expired = (gross > limit) | (streak > recipient.disregard_months)
+                terminated = where(
+                    enrolled, terminated | expired, terminated & ~qualifies
+                )
+                continuing &= ~terminated
+        return where(enrolled, continuing, qualifies)

@@ -1,0 +1,311 @@
+# 7 USC 2014(c) bars a household whose income exceeds the limit, so the net
+# income test uses actual net income where rounding made it higher. The FY 2026
+# net limit for three people is $2,221.
+
+- name: A Tennessee family whose actual net income is at the limit keeps its benefit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &retired_couple_and_grandchild
+      first: {age: 63, social_security_retirement: {2026: 14_586}} # 1,215.50 a month
+      second: {age: 62, social_security_retirement: {2026: 14_574}} # 1,214.50 a month
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units: &unit
+      spm_unit:
+        members: [first, second, child]
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+        snap_assets: 0
+    tax_units: &tax_unit
+      tax_unit:
+        members: [first, second, child]
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TN
+  output:
+    # Tennessee rounds each benefit: 1,216 + 1,215 - 209.
+    snap_net_income: 2_222
+    # 1,215.50 + 1,214.50 - 209
+    snap_net_test_income: 2_221
+    meets_snap_net_income_test: true
+    # 30% of 2,222 is 666.60. 785 - 667.
+    snap_normal_allotment: 118
+
+- name: A Texas family keeps its cents, so the two amounts are the same
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *retired_couple_and_grandchild
+    spm_units: *unit
+    tax_units: *tax_unit
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TX
+  output:
+    snap_net_income: 2_221
+    snap_net_test_income: 2_221
+    meets_snap_net_income_test: true
+
+- name: A Tennessee family a dollar over the limit fails
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 63, social_security_retirement: {2026: 14_598}} # 1,216.50 a month
+      second: {age: 62, social_security_retirement: {2026: 14_574}} # 1,214.50 a month
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units: *unit
+    tax_units: *tax_unit
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TN
+  output:
+    # 1,217 + 1,215 - 209
+    snap_net_income: 2_223
+    snap_net_test_income: 2_222
+    meets_snap_net_income_test: false
+    snap_normal_allotment: 0
+
+- name: An Ohio family at the limit passes, though dropping the cents of two costs adds a dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 63, social_security_retirement: {2026: 15_600}} # 1,300 a month
+      second: {age: 62, social_security_retirement: {2026: 15_372}, child_support_expense: {2026: 606}} # 1,281 and 50.50 a month
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        childcare_expenses: {2026: 1_206} # 100.50 a month
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+        snap_assets: 0
+    tax_units: *tax_unit
+    households:
+      household:
+        members: [first, second, child]
+        state_code: OH
+  output:
+    # 2,581 - 209 - 100 - 50
+    snap_net_income: 2_222
+    # 2,581 - 209 - 100.50 - 50.50
+    snap_net_test_income: 2_221
+    meets_snap_net_income_test: true
+
+- name: A Louisiana family at the limit passes, though dropping the cents of shelter costs adds a dollar
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 63, social_security_retirement: {2026: 21_600}} # 1,800 a month
+      second: {age: 62, social_security_retirement: {2026: 14_400}} # 1,200 a month
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        housing_cost: {2026: 23_586} # 1,965.50 a month
+        snap_utility_allowance: 0
+        tanf: 0
+        snap_assets: 0
+    tax_units: *tax_unit
+    households:
+      household:
+        members: [first, second, child]
+        state_code: LA
+  output:
+    # 3,000 - 209 = 2,791. 1,965 - 1,395.50 = 569.50.
+    snap_excess_shelter_expense_deduction: 569.50
+    # 2,221.50
+    snap_net_income: 2_222
+    # 2,791 - 570
+    snap_net_test_income: 2_221
+    meets_snap_net_income_test: true
+
+- name: An entered net income is tested as entered
+  period: 2026-01
+  input:
+    snap_net_income: 2_222
+    state_code: TN
+  output:
+    snap_net_test_income: 2_222
+
+- name: A Massachusetts household with $35.39 of medical costs gets no standard deduction in the net income test.
+  # Its costs count as $35 (DTA Online Guide, "Overview of Medical Expense
+  # Deduction"), so net income is 1,800 - 209 = 1,591. Actual income keeps the 39
+  # cents over $35: 1,590.61. It doesn't take the $155 standard deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: {age: {2026: 70}, social_security_retirement: {2026: 21_600}, other_medical_expenses: {2026: 424.68}}
+    spm_units:
+      spm_unit:
+        members: [person]
+        housing_cost: {2026: 0}
+        snap_utility_allowance: 0
+        tanf: 0
+    households:
+      household:
+        members: [person]
+        state_code: {2026: MA}
+  output:
+    snap_excess_medical_expense_deduction: 0
+    snap_net_income: 1_591
+    snap_net_test_income: 1_590.61
+
+- name: An entered net income is tested as entered, beside a household that enters nothing
+  # The wages would round up by $1.20 of net income in New Jersey. The entered
+  # income has no such rounding. The entry leaves the second household at zero.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_first: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40} # 1,000.50 a month
+      a_second: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+      a_child: {age: 8, is_tax_unit_dependent: true}
+      b_first: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40} # 1,000.50 a month
+      b_second: {age: 40, employment_income: {2026: 12_006}, weekly_hours_worked_before_lsr: 40}
+      b_child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      entered:
+        members: [a_first, a_second, a_child]
+        snap_net_income: 2_221.50
+      second_household:
+        members: [b_first, b_second, b_child]
+    tax_units:
+      entered:
+        members: [a_first, a_second, a_child]
+      second_household:
+        members: [b_first, b_second, b_child]
+    households:
+      entered:
+        members: [a_first, a_second, a_child]
+        state_code: NJ
+      second_household:
+        members: [b_first, b_second, b_child]
+        state_code: NJ
+  output:
+    snap_net_test_income: [2_221.50, 0]
+    meets_snap_net_income_test: [false, true]
+
+- name: Net income from an entered gross income is tested as it is
+  # The benefits would round up from 2,430 to 2,431 in Tennessee, but gross income
+  # was entered. 2,431.40 - 209 = 2,222.40.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: *retired_couple_and_grandchild
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        snap_gross_income: 2_431.40
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+        snap_assets: 0
+    tax_units: *tax_unit
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TN
+  output:
+    snap_net_income: 2_222
+    snap_net_test_income: 2_222
+    meets_snap_net_income_test: false
+
+- name: A Tennessee family at the limit with an entered deduction keeps its benefit
+  # The alimony rounds up from 2,530 to 2,531. The deduction counts as entered.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 63, alimony_income: {2026: 15_186}} # 1,265.50 a month
+      second: {age: 62, alimony_income: {2026: 15_174}} # 1,264.50 a month
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        snap_dependent_care_deduction: 100
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+        snap_assets: 0
+    tax_units: *tax_unit
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TN
+  output:
+    # 1,266 + 1,265 - 209 - 100
+    snap_net_income: 2_222
+    # 1,265.50 + 1,264.50 - 209 - 100
+    snap_net_test_income: 2_221
+    meets_snap_net_income_test: true
+    # 30% of 2,222 is 666.60. 785 - 667.
+    snap: 118
+
+- name: A Tennessee family at the limit with an entered earned income keeps its benefit
+  # Only the alimony rounds up, from 1,630 to 1,631. The entry has no cents.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, alimony_income: {2026: 9_786}, weekly_hours_worked_before_lsr: 40} # 815.50 a month
+      second: {age: 40, alimony_income: {2026: 9_774}, weekly_hours_worked_before_lsr: 40} # 814.50 a month
+      child: {age: 9, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        snap_earned_income: 1_000
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [first, second, child]
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TN
+  output:
+    # 1,000 + 816 + 815 - 200 - 209
+    snap_net_income: 2_222
+    # 1,000 + 815.50 + 814.50 - 200 - 209
+    snap_net_test_income: 2_221
+    snap: 118
+
+- name: A Tennessee family at the limit keeps the cents of its calculated deductions beside an entered one
+  # Wages of 500.50 twice round to 1,002, and the 20 percent deduction to 200.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 40, employment_income: {2026: 6_006}, weekly_hours_worked_before_lsr: 40} # 500.50 a month
+      second: {age: 40, employment_income: {2026: 6_006}, weekly_hours_worked_before_lsr: 40}
+      third: {age: 40, alimony_income: {2026: 20_750.40}, weekly_hours_worked_before_lsr: 40} # 1,729.20 a month
+    spm_units:
+      spm_unit:
+        members: [first, second, third]
+        snap_dependent_care_deduction: 100
+        housing_cost: 0
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [first, second, third]
+    households:
+      household:
+        members: [first, second, third]
+        state_code: TN
+  output:
+    # 1,002 + 1,729 - 200 - 209 - 100
+    snap_net_income: 2_222
+    # 1,001 + 1,729.20 - 200.20 - 209 - 100
+    snap_net_test_income: 2_221
+    snap: 118

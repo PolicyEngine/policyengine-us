@@ -1,0 +1,1 @@
+Correct Medicaid and Marketplace income for married dependents. For 2018–2025, a spouse's required self-employment return or explicitly entered separate return can each raise a claimant's income from $28,000 to $44,550. Married dependents living apart retain the $1,500 capital loss limit, restoring a claimant's income from $38,500 to $40,000.

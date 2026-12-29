@@ -1,3 +1,5 @@
+import numpy as np
+
 from policyengine_us.model_api import *
 
 # Each state program whose rules bar providers from collecting charges above
@@ -34,10 +36,21 @@ def listed_amounts(spm_unit, period, parameters, amounts):
     # child_care_subsidies credits only the listed programs, so a program
     # left off the list leaves its payment, its write-off and the rest out.
     programs = parameters(period).gov.hhs.ccdf.child_care_subsidy_programs
-    listed = [amount for program, amount in amounts.items() if program in programs]
+    listed = [program for program in amounts if program in programs]
     if not listed:
         return spm_unit.filled_array(0)
-    return add(spm_unit, period, listed)
+    subsidies = spm_unit("child_care_subsidies", period)
+    total = spm_unit.filled_array(0.0)
+    for program in listed:
+        payment = add(spm_unit, period, [program])
+        # A zero total when the program would pay means the family is outside
+        # the program. No fiscal agreement bars the provider's charges
+        # (8 CCR 1403-1 3.128(T)). Without an entry, the total sums the
+        # programs, so this cannot happen under the default formula.
+        # Ignore float residue when the fee exactly covers the county rate.
+        outside = (subsidies == 0) & (np.round(payment, 2) > 0)
+        total += where(outside, 0, add(spm_unit, period, [amounts[program]]))
+    return total
 
 
 class child_care_charges_providers_absorb(Variable):
@@ -51,7 +64,10 @@ class child_care_charges_providers_absorb(Variable):
         "for the programs child_care_subsidies counts, those in "
         "gov.hhs.ccdf.child_care_subsidy_programs. A reform that repeals "
         "child_care_subsidies, or a state program's own subsidy, removes "
-        "these charges with it."
+        "these charges with it. Entering zero for child_care_subsidies "
+        "ends the write-off if the program would pay the family. Entering "
+        "zero for co_child_care_subsidies keeps the write-off when the "
+        "parent fee uses up Colorado's payment."
     )
     unit = USD
     current_law_read = True
