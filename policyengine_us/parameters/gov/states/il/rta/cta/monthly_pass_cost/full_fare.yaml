@@ -1,5 +1,9 @@
 description: The Chicago Transit Authority charges the full fare 30-Day CTA/Pace Pass at this price. 
 values:
+  # Keep the old estimate before the first documented fare change.
+  2015-01-01: 75
+  2018-01-07: 105
+  2021-11-21: 75
   2023-01-01: 75
 
 metadata:
@@ -7,5 +11,7 @@ metadata:
   unit: currency-USD
   label: CTA 30-Day CTA/Pace Pass full cost 
   reference:
+  - title: Chicago Transit Authority 2023 Budget Book, fare history
+    href: https://www.transitchicago.com/finance/
   - title: Chicago Transit Authority Fare Chart 
     href: https://www.transitchicago.com/fares/

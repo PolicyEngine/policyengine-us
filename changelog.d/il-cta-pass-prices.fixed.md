@@ -1,0 +1,1 @@
+Correct Chicago Transit Authority 30-day pass prices to $105 full and $50 reduced from January 7, 2018, and $75 and $35 from November 21, 2021. A full year at the higher prices adds $360 in savings for a free rider or $180 for a reduced-fare rider. Earlier prices remain estimates of $75 and $35.
