@@ -5,6 +5,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     dependent_positive_income,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    dependent_line_1e,
+)
 
 
 def gross_income_with_dependents(person, period, parameters, excluded_sources=()):
@@ -12,11 +15,20 @@ def gross_income_with_dependents(person, period, parameters, excluded_sources=()
     filer_income = person("irs_gross_income", period)
     # A dependent can also be an inferred head, for whom
     # dependent_gross_income would return zero.
-    own = dependent_positive_income(person, period, parameters, excluded_sources)
+    modern = period.start.year >= 2016
+    own = dependent_positive_income(
+        person, period, parameters, excluded_sources, whole_cents=modern
+    )
+    if modern:
+        filer_income = np.round(np.float64(filer_income), 2)
+        # IRC 129(a)(2)(B). Unresolved exclusions stay open on the dependent's return.
+        own += dependent_line_1e(person, period, parameters)
     if "taxable_social_security" in parameters(period).gov.irs.gross_income.sources:
-        own += person("dependent_taxable_social_security", period)
+        taxable = person("dependent_taxable_social_security", period)
+        own += np.round(np.float64(taxable), 2) if modern else taxable
     # IRC 131 is a Part III exclusion under 47 CFR 54.400(f).
-    own -= person("excluded_medicaid_waiver_payments", period)
+    excluded = person("excluded_medicaid_waiver_payments", period)
+    own -= np.round(np.float64(excluded), 2) if modern else excluded
     return where(dependent, max_(filer_income, own), filer_income)
 
 
@@ -84,6 +96,7 @@ class fcc_gross_income_person(Variable):
         "https://www.ecfr.gov/current/title-47/section-54.400#p-54.400(f)",
         "https://www.govinfo.gov/content/pkg/CFR-2015-title47-vol3/pdf/CFR-2015-title47-vol3-sec54-400.pdf",
         "https://www.govinfo.gov/content/pkg/CFR-2014-title47-vol3/pdf/CFR-2014-title47-vol3-sec54-400.pdf",
+        "https://uscode.house.gov/us/usc/t26/s129/",
         # 77 FR 12967
         "https://www.govinfo.gov/content/pkg/FR-2012-03-02/pdf/2012-4978.pdf",
         # 81 FR 33026
