@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
+    ccap_family,
+    minor_at_certification,
+)
 
 
 class ak_ccap_countable_earned_income(Variable):
@@ -27,4 +31,12 @@ class ak_ccap_countable_earned_income(Variable):
         person = spm_unit.members
         is_adult = person("age", period.this_year) >= adult_age
         earned_per_person = add(person, period, p_income.earned_sources)
-        return spm_unit.sum(earned_per_person * is_adult)
+        member = person("ak_ccap_family_member", period)
+        # Manual §4220 excludes children's earnings until renewal.
+        settled, parents, _ = ccap_family(person, period, parameters)
+        if np.any(settled):
+            child = (
+                settled & ~parents & minor_at_certification(person, period, parameters)
+            )
+            is_adult = is_adult & ~child
+        return spm_unit.sum(earned_per_person * (is_adult & member))

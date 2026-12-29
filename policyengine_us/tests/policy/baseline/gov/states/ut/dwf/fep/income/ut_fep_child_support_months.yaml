@@ -1,0 +1,140 @@
+- name: Support for half the year, with zeros for the months without a payment
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        child_support_expense: {2026: 720}
+        ut_fep_child_support_paid:
+          2026-01: 120
+          2026-02: 120
+          2026-03: 120
+          2026-04: 120
+          2026-05: 120
+          2026-06: 120
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: {2026: 7}}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      return: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: UT}}
+  output:
+    # The payer reports every month. 6 x $120 = $720, the year's support.
+    ut_fep_child_support_deduction: {2026-01: 120, 2026-06: 120, 2026-07: 0, 2026-12: 0, 2026: 720}
+
+- name: One month entered leaves the rest of the year's support to the others
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        child_support_expense: {2026: 720}
+        ut_fep_child_support_paid: {2026-01: 115}
+      child: {age: {2026: 7}}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      return: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: UT}}
+  output:
+    # ($720 - $115) / 11 = $55 for each other month. $115 + 11 x $55 = $720.
+    ut_fep_child_support_deduction: {2026-01: 115, 2026-02: 55, 2026-12: 55, 2026: 720}
+
+- name: One month that already covers the year's support
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        child_support_expense: {2026: 120}
+        ut_fep_child_support_paid: {2026-01: 120}
+      child: {age: {2026: 7}}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      return: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: UT}}
+  output:
+    # $120 - $120 = $0 is left for the other eleven months.
+    ut_fep_child_support_deduction: {2026-01: 120, 2026-02: 0, 2026: 120}
+
+- name: A family without monthly entries beside a payer who enters each month
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      payer:
+        age: {2026: 32}
+        child_support_expense: {2026: 720}
+        ut_fep_child_support_paid: {2026-01: 120, 2026-02: 0}
+      child_a: {age: {2026: 7}}
+      other:
+        age: {2026: 32}
+        child_support_expense: {2026: 720}
+      child_b: {age: {2026: 7}}
+    spm_units:
+      first: {members: [payer, child_a]}
+      second: {members: [other, child_b]}
+    tax_units:
+      first_return: {members: [payer, child_a]}
+      second_return: {members: [other, child_b]}
+    marital_units:
+      first_payer: {members: [payer]}
+      first_child: {members: [child_a]}
+      second_payer: {members: [other]}
+      second_child: {members: [child_b]}
+    households:
+      first_home: {members: [payer, child_a], state_code: {2026: UT}}
+      second_home: {members: [other, child_b], state_code: {2026: UT}}
+  output:
+    # The payer: $120, $0, then ($720 - $120) / 10 = $60. The other family
+    # enters no month, so each month takes $720 / 12 = $60.
+    ut_fep_child_support_deduction: {2026-01: [120, 60], 2026-02: [0, 60], 2026-03: [60, 60]}
+
+- name: A monthly schedule gives the year's grant that the payments give
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent:
+        age: 32
+        employment_income: 3_600
+        taxable_private_pension_income: 1_200
+        child_support_expense: 720
+        ut_fep_payment_history_complete: true
+        ut_fep_child_support_paid:
+          2026-01: 120
+          2026-02: 120
+          2026-03: 120
+          2026-04: 120
+          2026-05: 120
+          2026-06: 120
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 7}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      return: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    # A month before support: $531 - (($300 - $100) / 2 + $100) = $331.
+    # 6 x ($331 + $120) + 6 x $331 = $4,692.
+    ut_fep: 4_692

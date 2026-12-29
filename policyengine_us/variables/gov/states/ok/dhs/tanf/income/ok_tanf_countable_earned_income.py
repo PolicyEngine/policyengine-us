@@ -1,36 +1,49 @@
 from policyengine_us.model_api import *
 
 
+def _earnings_after_work_expense(spm_unit, period):
+    # OAC 340:10-3-33(1) deducts a work expense from each member's earnings.
+    person = spm_unit.members
+    member = person("ok_tanf_is_assistance_unit_member", period)
+    return spm_unit.sum(
+        member * person("ok_tanf_earned_income_after_work_expense_person", period)
+    )
+
+
+def ordinary_countable_earned_income(spm_unit, period, parameters):
+    # OAC 340:10-3-33(2) exempts half of the rest, whatever the earnings.
+    rate = parameters(period).gov.states.ok.dhs.tanf.income.disregard.rate
+    return _earnings_after_work_expense(spm_unit, period) * (1 - rate)
+
+
 class ok_tanf_countable_earned_income(Variable):
     value_type = float
     entity = SPMUnit
     label = "Oklahoma TANF countable earned income"
     unit = USD
     definition_period = MONTH
-    reference = "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8"
+    reference = (
+        "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-33",
+        "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-31.1",
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8",
+        # PDF pages 63, 65
+        "https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=63",
+        "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=561",
+        # The income of somebody on SSI doesn't count: 2022 packet, item 15
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=35",
+    )
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
-        # NOTE: OAC 340:10-3-31.1 also provides a 3-month EID period where
-        # 100% of earned income is excluded. This applies once per rolling
-        # 12-month period when a recipient obtains employment. This 100%
-        # disregard is not currently implemented.
-
-        p = parameters(period).gov.states.ok.dhs.tanf.income
-
-        # Sum person-level earned income after work expense
-        # Per OAC 340:10-3-33(a): $120 for <30 hrs/week, $240 for 30+ hrs/week
-        person = spm_unit.members
-        member = person("ok_tanf_is_assistance_unit_member", period)
-        after_work_expense = spm_unit.sum(
-            member * person("ok_tanf_earned_income_after_work_expense_person", period)
-        )
-
-        # Apply 50% EID if eligible (gross earned <= $2,064)
+        after_work_expense = _earnings_after_work_expense(spm_unit, period)
+        rate = parameters(period).gov.states.ok.dhs.tanf.income.disregard.rate
         eid_eligible = spm_unit("ok_tanf_eid_eligible", period)
-        disregard_amount = where(
-            eid_eligible,
-            after_work_expense * p.disregard.rate,
-            0,
-        )
-        return max_(after_work_expense - disregard_amount, 0)
+        disregard = where(eid_eligible, after_work_expense * rate, 0)
+        return max_(after_work_expense - disregard, 0)
+
+    def formula_2020_07_01(spm_unit, period, parameters):
+        # OAC 340:10-3-31.1: a recipient who starts work can have all earnings
+        # disregarded for up to three months.
+        temporary_disregard = spm_unit("ok_tanf_temporary_disregard_eligible", period)
+        ordinary_earned = ordinary_countable_earned_income(spm_unit, period, parameters)
+        return where(temporary_disregard, 0, ordinary_earned)

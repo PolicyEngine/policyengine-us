@@ -38,7 +38,7 @@ class ga_tanf_gross_earned_income(Variable):
             | person("is_part_time_college_student", period.this_year)
         )
         under_student_age = (
-            person("monthly_age", period) < p.eligibility.age_limit.student
+            person("age_in_month", period) < p.eligibility.age_limit.student
         )
         student_child = is_child & is_student & under_student_age
         # A supplied monthly total takes the place of its component sources.

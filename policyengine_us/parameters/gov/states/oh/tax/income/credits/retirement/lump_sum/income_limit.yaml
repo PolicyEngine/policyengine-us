@@ -1,4 +1,4 @@
-description: Ohio limits its lump sum retirement income credit to filers with state adjusted gross income below this amount.
+description: Ohio limits its lump-sum retirement income credit to filers with Ohio modified adjusted gross income below this amount.
 values:
   2021-01-01: 100_000
 metadata:

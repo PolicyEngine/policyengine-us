@@ -1,0 +1,383 @@
+- name: Two-thirds of a disabled child's support payments count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 48_000
+        rental_income: -3_600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 5_400
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # 42 CFR 435.601(b)(2) and 20 CFR 416.1124(c)(11):
+    # ($4,000 - $20 - $65) / 2 - $994 = $963.50 is deemed.
+    # $963.50 + $450 x 2/3 - $20 = $1,243.50. $1,243.50 x 12 = $14,922.
+    # The limit is the 2026 poverty guideline for one, $15,960.
+    medicaid_optional_senior_or_disabled_countable_income: [0, 14_922]
+    is_optional_senior_or_disabled_income_eligible: [true, true]
+
+- name: Support that a parent pays comes off before deeming
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 60_000
+        rental_income: -3_600
+        child_support_expense: 3_600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # 20 CFR 416.1161(a)(10): ($5,000 - $300 - $20 - $65) / 2 - $994 = $1,313.50.
+    # $1,313.50 - $20 = $1,293.50. $1,293.50 x 12 = $15,522.
+    # The limit is the 2026 poverty guideline for one, $15,960.
+    medicaid_optional_senior_or_disabled_countable_income: [0, 15_522]
+    is_optional_senior_or_disabled_income_eligible: [true, true]
+
+- name: Without support payments, a parent's rental loss changes nothing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 60_000
+        rental_income: -3_600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # $1,463.50 - $20 = $1,443.50. $1,443.50 x 12 = $17,322.
+    # The limit is the 2026 poverty guideline for one, $15,960.
+    medicaid_optional_senior_or_disabled_countable_income: [0, 17_322]
+    is_optional_senior_or_disabled_income_eligible: [true, false]
+
+- name: Virginia applies both rules
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 48_000
+        child_support_expense: 1_200
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 5_400
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+  output:
+    # M0530.020 A and B.4: ($4,000 - $100 - $20 - $65) / 2 - $994 = $913.50.
+    # $913.50 + $450 x 2/3 - $20 = $1,193.50. $1,193.50 x 12 = $14,322
+    medicaid_optional_senior_or_disabled_countable_income: [0, 14_322]
+
+- name: Pennsylvania's medically needy test takes off the support that a parent pays
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 36_000
+        child_support_expense: 2_400
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # 20 CFR 416.1161(a)(10): ($3,000 - $200 - $20 - $65) / 2 - $994 = $363.50.
+    # $363.50 - $20 = $343.50. $343.50 x 12 = $4,122
+    medicaid_medically_needy_ssi_countable_income_monthly: [0, 4_122]
+
+- name: Connecticut's medically needy test still counts the income that pays support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 36_000
+        child_support_expense: 2_400
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    # Connecticut is a 209(b) state with its own methods.
+    # ($3,000 - $20 - $65) / 2 - $994 - $20 = $443.50. $443.50 x 12 = $5,322
+    medicaid_medically_needy_ssi_countable_income_monthly: [0, 5_322]
+
+- name: Four 209(b) states keep their division of a parent's income between two children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ct_parent:
+        age: 36
+        person_id: 1
+        employment_income: 48_012
+      ct_first:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 11_160
+      ct_second:
+        age: 7
+        person_id: 3
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+      il_parent:
+        age: 36
+        person_id: 4
+        employment_income: 48_012
+      il_first:
+        age: 9
+        person_id: 5
+        parent_1_id: 4
+        meets_ssi_disability_criteria: true
+        child_support_received: 11_160
+      il_second:
+        age: 7
+        person_id: 6
+        parent_1_id: 4
+        meets_ssi_disability_criteria: true
+      nh_parent:
+        age: 36
+        person_id: 7
+        employment_income: 48_012
+      nh_first:
+        age: 9
+        person_id: 8
+        parent_1_id: 7
+        meets_ssi_disability_criteria: true
+        child_support_received: 11_160
+      nh_second:
+        age: 7
+        person_id: 9
+        parent_1_id: 7
+        meets_ssi_disability_criteria: true
+      nd_parent:
+        age: 36
+        person_id: 10
+        employment_income: 48_012
+      nd_first:
+        age: 9
+        person_id: 11
+        parent_1_id: 10
+        meets_ssi_disability_criteria: true
+        child_support_received: 11_160
+      nd_second:
+        age: 7
+        person_id: 12
+        parent_1_id: 10
+        meets_ssi_disability_criteria: true
+      pa_parent:
+        age: 36
+        person_id: 13
+        employment_income: 48_012
+      pa_first:
+        age: 9
+        person_id: 14
+        parent_1_id: 13
+        meets_ssi_disability_criteria: true
+        child_support_received: 11_160
+      pa_second:
+        age: 7
+        person_id: 15
+        parent_1_id: 13
+        meets_ssi_disability_criteria: true
+    tax_units:
+      ct_tax_unit:
+        members: [ct_parent, ct_first, ct_second]
+      il_tax_unit:
+        members: [il_parent, il_first, il_second]
+      nh_tax_unit:
+        members: [nh_parent, nh_first, nh_second]
+      nd_tax_unit:
+        members: [nd_parent, nd_first, nd_second]
+      pa_tax_unit:
+        members: [pa_parent, pa_first, pa_second]
+    marital_units:
+      ct_unit0:
+        members: [ct_parent]
+      ct_unit1:
+        members: [ct_first]
+      ct_unit2:
+        members: [ct_second]
+      il_unit0:
+        members: [il_parent]
+      il_unit1:
+        members: [il_first]
+      il_unit2:
+        members: [il_second]
+      nh_unit0:
+        members: [nh_parent]
+      nh_unit1:
+        members: [nh_first]
+      nh_unit2:
+        members: [nh_second]
+      nd_unit0:
+        members: [nd_parent]
+      nd_unit1:
+        members: [nd_first]
+      nd_unit2:
+        members: [nd_second]
+      pa_unit0:
+        members: [pa_parent]
+      pa_unit1:
+        members: [pa_first]
+      pa_unit2:
+        members: [pa_second]
+    households:
+      ct_household:
+        members: [ct_parent, ct_first, ct_second]
+        state_code: CT
+      il_household:
+        members: [il_parent, il_first, il_second]
+        state_code: IL
+      nh_household:
+        members: [nh_parent, nh_first, nh_second]
+        state_code: NH
+      nd_household:
+        members: [nd_parent, nd_first, nd_second]
+        state_code: ND
+      pa_household:
+        members: [pa_parent, pa_first, pa_second]
+        state_code: PA
+  output:
+    # ($4,001 - $85) / 2 - $994 = $964 is deemed. The four states count the first
+    # child's $930 in full, so $994 + $20 - $930 = $84 brings that child to $994:
+    # $994 x 12 = $11,928. The second child gets $964 - $84 = $880, and
+    # ($880 - $20) x 12 = $10,320. No text of these states that we found says how
+    # to divide the parent's income when one child gets support.
+    # Pennsylvania follows SSI (20 CFR 416.1124(c)(11) and 416.1165(e)(3)): the
+    # first child counts $620 and takes $394, which is $11,928 again. The second
+    # gets $964 - $394 = $570, and ($570 - $20) x 12 = $6,600.
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      [0, 11_928, 10_320, 0, 11_928, 10_320, 0, 11_928, 10_320, 0, 11_928, 10_320, 0, 11_928, 6_600]
+
+- name: Minnesota leaves out one-third of a child's support payments
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 1
+        employment_income: 48_000
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 5_400
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # EPM 2.3.3.3.2.2. Minnesota has no $20 deduction, so
+    # ($4,000 - $65) / 2 - $994 = $973.50 is deemed.
+    # $973.50 + $450 x 2/3 = $1,273.50. $1,273.50 x 12 = $15,282
+    medicaid_optional_senior_or_disabled_countable_income: [0, 15_282]
