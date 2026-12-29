@@ -103,6 +103,25 @@ def support_rows(spm_unit, year, limit, member, supported, check=False):
     return result, spouse, uncertain
 
 
+def may_live_with_parent(person, year, limit):
+    """Whether an adult at home reports an own child who could be this person.
+
+    Own children named by parent IDs, or grown ones at home, use up the count.
+    """
+    age = person("age", year)
+    rows = np.stack(list(household_member_indices(person)), axis=1)
+    valid = (rows >= 0) & (rows != np.arange(person.count)[:, None])
+    older = valid & (age[rows] >= age[:, None] + PARENT_AGE_GAP)
+    grown = older & (age >= limit.non_student)[:, None]
+    explained = max_(
+        linked_child_count(person, year),
+        np.bincount(rows[grown], minlength=person.count),
+    )
+    open_count = person("own_children_in_household", year) > explained
+    parent = open_count & ~person("is_grandparent_raising_grandchild", year)
+    return (older & parent[rows]).any(axis=1)
+
+
 def reported_nonparent(person, year):
     """A missing row and a website zero for everyone supply no evidence."""
     flags = entered_values(person, "is_parent", year)

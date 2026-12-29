@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf
     dependent_allocation,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_support_ties_known import (
+    may_live_with_parent,
     reported_nonparent,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf._maine_tanf_standard import (
@@ -104,7 +105,9 @@ def _claim_income(spm_unit, period, gov):
     home_first, home_second = co_resident_parent_indices(person, year)
     no_parent = (first < 0) & (second < 0) & (home_first < 0) & (home_second < 0)
     identified = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
-    all_nonparents = ~person.tax_unit.any(filer & ~reported_nonparent(person, year))
+    all_nonparents = ~person.tax_unit.any(
+        filer & ~reported_nonparent(person, year)
+    ) & ~may_live_with_parent(person, year, limit)
     claimed = person.tax_unit.any(claimant) & no_parent & (identified | all_nonparents)
     children = spm_unit.sum(dependent & claimed).astype(int)
     return rate * chart_amount(tanf, tanf.standard_of_need, children, True)
