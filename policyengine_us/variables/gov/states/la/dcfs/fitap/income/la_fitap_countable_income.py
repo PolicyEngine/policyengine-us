@@ -6,13 +6,14 @@ class la_fitap_countable_income(Variable):
     entity = SPMUnit
     label = "Louisiana FITAP countable income"
     documentation = (
-        "Enter a child's support and Social Security with that child. Support "
-        "entered with a parent without SSI counts in full. Support entered "
-        "with an adult on SSI counts when all children are included, unless "
-        "the support belongs solely to an excluded recipient or the yearly "
-        "rule falls back. When la_fitap_ssi_income_rule_applies is false, "
-        "the previous income calculation is preserved for the year. Eligibility "
-        "can still change if the only child receives SSI."
+        "Enter a child's support and Social Security with that child. From "
+        "January 2011, an adult can identify all support recorded on them "
+        "as belonging to an excluded SSI recipient in the same SPM unit. "
+        "Exclude it in months with such a recipient, even under the previous "
+        "calculation when la_fitap_ssi_income_rule_applies is false. Under "
+        "the yearly rule, unmarked support reported by an adult on SSI "
+        "counts when all children are included. Eligibility can still change "
+        "if the only child receives SSI."
     )
     unit = USD
     definition_period = MONTH
@@ -35,12 +36,33 @@ class la_fitap_countable_income(Variable):
         excluded = person("la_fitap_ssi_recipient_excluded", period)
         child_support = add(person, period, ["child_support_received"])
         previous = income - spm_unit.sum(where(excluded, child_support, 0))
+        # Match the start of la_fitap_ssi_income_rule_applies.
+        if period.start < (2011, 1, 1):
+            return previous
+
+        # B-620-8 counts only the included children's share.
+        limit = p.hhs.tanf.cash.eligibility.age_limit
+        student = person("is_in_secondary_school", period)
+        child = person("age", period.this_year) < where(
+            student, limit.student, limit.non_student
+        )
+        for_excluded_recipient = person(
+            "la_fitap_support_for_excluded_recipient", period.this_year
+        )
+        identified = (
+            ~excluded
+            & ~child
+            & for_excluded_recipient
+            & spm_unit.project(spm_unit.any(excluded))
+        )
+        identified_support = where(identified, child_support, 0)
+        previous = previous - spm_unit.sum(identified_support)
         applies = spm_unit("la_fitap_ssi_income_rule_applies", period.this_year)
         if not np.any(applies):
             return previous
 
         earned = person("la_fitap_earned_income_after_disregard", period)
-        unearned = person("tanf_gross_unearned_income", period)
+        unearned = person("tanf_gross_unearned_income", period) - identified_support
         if p.states.la.dcfs.fitap.income.exclude_ssi_recipient_income:
             # B-620-49 excludes all income belonging solely to the recipient.
             earned = where(excluded, 0, earned)
@@ -60,16 +82,7 @@ class la_fitap_countable_income(Variable):
             ]
             unearned = where(excluded, add(person, period, sources), unearned)
 
-        # B-620-8 counts only the included children's share.
-        limit = p.hhs.tanf.cash.eligibility.age_limit
-        student = person("is_in_secondary_school", period)
-        child = person("age", period.this_year) < where(
-            student, limit.student, limit.non_student
-        )
         all_children_included = spm_unit.any(child) & ~spm_unit.any(child & excluded)
-        for_excluded_recipient = person(
-            "la_fitap_support_for_excluded_recipient", period.this_year
-        )
         adult_support = spm_unit.sum(
             where(excluded & ~child & ~for_excluded_recipient, child_support, 0)
         )
