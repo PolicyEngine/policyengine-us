@@ -32,16 +32,9 @@ class ssi_federal_living_arrangement(Variable):
 
         is_medical_facility = person("ssi_medical_facility_rate_applies", period)
 
-        # 20 CFR § 416.1165: Child under 18 with ineligible parent
-        # in the tax unit. Under-22 students are excluded because
-        # is_ssi_ineligible_parent keys off is_child (age < 18);
-        # extending to under-22 students requires updating the
-        # deeming framework.
-        has_ineligible_parent = (
-            person.tax_unit.sum(
-                person.tax_unit.members("is_ssi_ineligible_parent", period)
-            )
-            > 0
+        # 20 CFR 416.1160(d) and 416.1165 require the child's own parent.
+        has_ineligible_parent = person(
+            "ssi_has_ineligible_resident_parent", period.this_year
         )
         is_child_in_parental = (
             ~is_medical_facility

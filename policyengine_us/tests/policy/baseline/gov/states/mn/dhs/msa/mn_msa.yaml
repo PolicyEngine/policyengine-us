@@ -362,3 +362,68 @@
     mn_msa:
       2024-03: 81
       2024-04: 0
+
+- name: A displaced child shares a return with another child on SSI in four unrelated homes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: &aunt_1 {age: 40, employment_income: 10_800, person_id: 1}
+      own: &own_2 {age: 4, is_blind: true, person_id: 2, parent_1_id: 1}
+      guest: &guest_3 {age: 10, is_blind: true, person_id: 3, parent_1_id: 99, mn_msa_is_displaced_by_disaster: true}
+      second_aunt: *aunt_1
+      second_own: {<<: *own_2, parent_1_id: 0, parent_2_id: 1}
+      ward: {<<: *guest_3, parent_1_id: 0, parent_2_id: 99, mn_msa_uses_representative_payee: true, mn_msa_has_guardian: true}
+      mother: *aunt_1
+      sibling: *own_2
+      daughter: {<<: *guest_3, parent_1_id: 1}
+      adult: {<<: *aunt_1, own_children_in_household: 1}
+      younger: {<<: *own_2, parent_1_id: 0}
+      older: {<<: *guest_3, parent_1_id: 0}
+    marital_units:
+      aunt: {members: [aunt]}
+      own: {members: [own]}
+      guest: {members: [guest]}
+      second_aunt: {members: [second_aunt]}
+      second_own: {members: [second_own]}
+      ward: {members: [ward]}
+      mother: {members: [mother]}
+      sibling: {members: [sibling]}
+      daughter: {members: [daughter]}
+      adult: {members: [adult]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+    tax_units: &shared_returns
+      first: &first_members {members: [aunt, own, guest]}
+      second: &second_members {members: [second_aunt, second_own, ward]}
+      linked: &linked_members {members: [mother, sibling, daughter]}
+      unknown: &unknown_members {members: [adult, younger, older]}
+    spm_units: *shared_returns
+    households:
+      first: {<<: *first_members, state_code: MN}
+      second: {<<: *second_members, state_code: MN}
+      linked: {<<: *linked_members, state_code: MN}
+      unknown: {<<: *unknown_members, state_code: MN}
+  output:
+    ssi:
+      2026-01: [0, 994, 994, 0, 994, 994, 0, 994, 994, 0, 994, 994]
+    # Combined Manual 0020.21 requires A. Both children have $994 - $20
+    # = $974, above $755.33. Only the two guests get $1,055 - $974.
+    # The ward also gets $57 + 5% of $994, or $187.70 total per month.
+    mn_msa_person:
+      2026-01: [0, 0, 81, 0, 0, 187.70, 0, 0, 0, 0, 0, 0]
+    mn_msa: [972, 2_252.40, 0, 0]
+    ssi_federal_living_arrangement:
+      2026-01:
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
