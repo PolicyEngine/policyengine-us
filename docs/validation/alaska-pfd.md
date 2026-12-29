@@ -220,6 +220,19 @@ place. To exclude both transfers from a controlled comparison, set
 to zero, for **every person**. Overriding only tax-unit AGI leaves the underlying
 person income and benefit amounts unchanged.
 
+For a known nonapplicant, use this person input in a 2026 calculation:
+
+```yaml
+age: 40
+employment_income: 47000
+takes_up_ak_permanent_fund_dividend_if_eligible: false
+```
+
+Both payments are zero and gross income is \$47,000. A blank answer could
+also describe an applicant, so it defaults to true. With the same wages
+that gives \$48,200 in 2026 or \$48,702 in 2024. A zero regular dividend
+alone still leaves \$200 or \$298.17 of relief, respectively.
+
 This complete situation retains Alaska residence while excluding both payments:
 
 ```yaml
