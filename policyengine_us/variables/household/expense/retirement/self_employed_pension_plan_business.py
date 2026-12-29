@@ -33,8 +33,8 @@ class self_employed_pension_plan_business(Variable):
         "cannot name two of the three businesses."
     )
     reference = (
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartA-sec404.htm",
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartA-sec401.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartA-sec404.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartA-sec401.htm",
         # PDF pages 7, 39: with more than one business but only one plan,
         # only that business's earned income counts; a sole proprietor is
         # their own employer, and a partnership is each partner's employer;

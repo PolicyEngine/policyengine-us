@@ -56,15 +56,15 @@ class self_employed_pension_contribution_limit(Variable):
     reference = (
         # Subsections (a)(3)(A)(i)(I) and (iv), (a)(8), (a)(10), (a)(12),
         # (h)(1)(C) and (2), and (n).
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartA-sec404.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartA-sec404.htm",
         # Subsections (a)(2), (c)(1), (c)(3)(B) and (D), and (f)(1)(B): one
         # employer's defined contribution plans count as one plan.
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartB-sec415.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartB-sec415.htm",
         # Subsection (c), under which businesses under common control are one
         # employer for sections 401 and 415 among others, though not for
         # section 404, and (v)(2)(A) and (v)(3)(A), on catch-up
         # contributions.
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartB-sec414.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartB-sec414.htm",
         # Paragraphs (b)(2)(i), (c) and (e) Example 4: a sole proprietorship
         # and a partnership form a brother-sister group only when the
         # proprietor owns, directly or by attribution, at least 80 percent of

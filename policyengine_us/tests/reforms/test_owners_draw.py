@@ -209,6 +209,7 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "roth_403b_contributions": 0,
         "k401_catch_up_limit": 0,
         "k403b_long_service_catch_up_allowance": 0,
+        "k403b_usable_long_service_catch_up_allowance": 0,
         "self_employed_pension_roth_catch_up_required": False,
         # Only the QBI formulas read the rest.
         "self_employed_health_insurance_ald_person": 0,

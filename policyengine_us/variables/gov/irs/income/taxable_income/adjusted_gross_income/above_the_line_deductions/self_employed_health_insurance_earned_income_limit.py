@@ -63,8 +63,8 @@ class self_employed_health_insurance_earned_income_limit(Variable):
     definition_period = YEAR
     reference = (
         # Subsection (l)(2)(A), and (l)(5) for S corporation shareholders.
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartB-partVI-sec162.htm",
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartA-sec401.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec162.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartA-sec401.htm",
         # Subsections (a)(3)(A)(i)(I) and (iv), (a)(8), (a)(12), (h)(2) and
         # (n): the 25% limit on an employer's contributions, with one
         # employer's profit-sharing trusts as one trust and a SEP's deduction
@@ -73,13 +73,13 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         # earned income from the plan's business; each plan's contributions
         # within that earned income; and elective deferrals outside the
         # limit.
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartA-sec404.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartA-sec404.htm",
         # Subsection (f)(1)(B): one employer's defined contribution plans
         # count as one plan.
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartB-sec415.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartB-sec415.htm",
         # Subsection (c): businesses under common control are one employer
         # for section 415, though not for section 404.
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartB-sec414.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartB-sec414.htm",
         # Paragraphs (b)(2)(i), (c) and (e) Example 4: a sole proprietorship
         # and a partnership form a brother-sister group only when the
         # proprietor owns, directly or by attribution, at least 80 percent of
@@ -90,7 +90,7 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         "https://www.ecfr.gov/current/title-26/section-1.415(a)-1",
         # Subsection (g)(1)(A): one elective deferral limit for each
         # individual.
-        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subpartD-partI-subpartA-sec402.htm",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapD-partI-subpartA-sec402.htm",
         # PDF pages 7, 10: a sole proprietor is their own employer and a
         # partnership is each partner's, and the plans one employer maintains
         # count together.
