@@ -53,7 +53,10 @@ def _full_time_pupil(person, year, limits):
         school = school | person("is_in_k12_school", year)
     age_limit = where(secondary, limits.student, limits.non_student)
     return (
-        person("is_tax_unit_dependent", year)
+        (
+            person("is_tax_unit_dependent", year)
+            | person("claimed_as_dependent_on_another_return", year)
+        )
         & (person("age", year) < age_limit)
         & school
         & person("is_full_time_student", year)

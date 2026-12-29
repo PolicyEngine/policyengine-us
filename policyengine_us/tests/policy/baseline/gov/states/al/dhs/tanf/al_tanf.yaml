@@ -1594,3 +1594,39 @@
   output:
     # Manual §3230(H) excludes the wages. 12 x $190.
     al_tanf: 2_280
+
+- name: Separately filing pupils with and without a claim on another return
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35}
+      child1: {age: 6}
+      pupil1:
+        age: 16
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 5_400
+      parent2: {age: 35}
+      child2: {age: 6}
+      pupil2:
+        age: 16
+        is_tax_unit_dependent: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 5_400
+    spm_units:
+      family1: {members: [parent1, child1, pupil1]}
+      family2: {members: [parent2, child2, pupil2]}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      separate1: {members: [pupil1]}
+      family2: {members: [parent2, child2]}
+      separate2: {members: [pupil2]}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: AL}
+      home2: {members: [parent2, child2, pupil2], state_code: AL}
+  output:
+    # §3230(H) excludes the dependent's wages. 12 x $344 or 12 x ($344 - $315).
+    al_tanf: [4_128, 348]
