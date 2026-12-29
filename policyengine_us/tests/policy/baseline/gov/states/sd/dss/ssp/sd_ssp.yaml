@@ -816,3 +816,17 @@
     sd_ssp:
       2025-01: 1_359.55
       2025-07: 1_359.55
+
+- name: A South Dakota foster care resident at the resource limit qualifies in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 65
+    ssi_countable_resources: 2_000
+    sd_ssp_care_certified: true
+    sd_ssp_care_setting: ADULT_FOSTER_CARE
+    sd_ssp_approved_care_cost: 1_500
+  output:
+    # ARSD 67:46:05:30 and 67:46:06:03. Approved cost less $735 SSI.
+    sd_ssp: 765
