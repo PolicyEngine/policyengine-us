@@ -30,5 +30,7 @@ class tn_ecf_choices_worker_ssi_income(Variable):
             period,
             ["ssi_unearned_income", "ssi_in_kind_support_and_maintenance_monthly"],
         )
+        # Rule .06(3)(e)1 also excludes a share of absent-parent support.
+        unearned = unearned - person("ssi_child_support_exclusion", period)
         disregard = parameters(period).gov.ssa.ssi.income.exclusions.general
         return where(minor | married, -1, max_(unearned - disregard, 0))

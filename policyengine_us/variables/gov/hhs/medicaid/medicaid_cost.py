@@ -18,7 +18,13 @@ class medicaid_cost(Variable):
         )
         category = person("medicaid_category", period)
         ecf = category == category.possible_values.TN_ECF_CHOICES_WORKING_DISABLED
-        if ecf.any():
+        # Where a monthly category is available, its coverage count already
+        # includes waiver service months and any reported category switches.
+        if (
+            ecf.any()
+            and "medicaid_category_monthly"
+            not in person.simulation.tax_benefit_system.variables
+        ):
             months = person("tn_ecf_choices_worker_eligible_months", period)
             share = where(ecf, months / MONTHS_IN_YEAR, share)
         return person("medicaid_cost_if_enrolled", period) * share

@@ -148,6 +148,22 @@
         receives_medicaid_long_term_care_services: false
         medicaid_ltss_setting: {2026-10: HCBS}
         tn_ecf_choices_worker_requirements_met: {2026-10: true}
+    tax_units:
+      worker_tax_units: {members: [worker]}
+      neighbor_tax_units: {members: [neighbor]}
+      no_services_tax_units: {members: [no_services]}
+    families:
+      worker_families: {members: [worker]}
+      neighbor_families: {members: [neighbor]}
+      no_services_families: {members: [no_services]}
+    marital_units:
+      worker_marital_units: {members: [worker]}
+      neighbor_marital_units: {members: [neighbor]}
+      no_services_marital_units: {members: [no_services]}
+    spm_units:
+      worker_spm_units: {members: [worker]}
+      neighbor_spm_units: {members: [neighbor]}
+      no_services_spm_units: {members: [no_services]}
     households:
       one: {members: [worker], state_code: TN}
       two: {members: [neighbor], state_code: AL}
@@ -185,3 +201,18 @@
     tn_ecf_choices_worker_eligible_months: 1
     medicaid_category: PARENT
     medicaid_cost: 24_000
+
+- name: Both TennCare income tests leave out the student's allowed child support exclusion.
+  period: 2026
+  input:
+    state_code: TN
+    age: 20
+    is_full_time_student: true
+    ssi_unearned_income: 14_400
+    ssi_child_support_exclusion: {2026-06: 400}
+    tn_ecf_choices_worker_earnings: {2026-06: 265}
+    ssi_blind_or_disabled_working_student_exclusion_monthly: {2026-06: 0}
+  output:
+    # $1,200 less $400 and $20. Only the first test adds ($265 - $65) / 2.
+    tn_ecf_choices_worker_ssi_income: {2026-06: 780}
+    tn_ecf_choices_worker_countable_income: {2026-06: 880}

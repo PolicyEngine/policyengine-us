@@ -427,9 +427,6 @@ programs:
     status: complete
     coverage: US
     has_state_variation: true
-    variable: medicaid
-    parameter_prefix: gov.hhs.medicaid
-    verified_start_year: 2021
     state_implementations:
       - state: TN
         name: TennCare ECF CHOICES Working Disabled Group
@@ -444,6 +441,10 @@ programs:
           Supply assessed budgets for minors, spousal deeming and special exclusions.
           Patient liability and slot allocation are outside this screen.
         reference: TennCare III STCs 20(h)(ii) and 29(b), Tenn. Comp. R. & Regs. 1200-13-20-.08(6)(d)
+    variable: medicaid
+    parameter_prefix: gov.hhs.medicaid
+    verified_start_year: 2021
+    notes: 8 pathways
 
   - id: medicaid_ltss_financial_screen
     name: Medicaid LTSS financial screen
