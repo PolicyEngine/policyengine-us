@@ -1209,3 +1209,75 @@
   output:
     # $12,000 / 2 = $6,000 each. Both pass and receive $335 + $335.
     nd_tanf: 670
+
+- name: Shared children keep one budget beside independent families with links or exact counts.
+  period: 2026
+  input:
+    people:
+      a0: {age: 35, person_id: 1, own_children_in_household: 2}
+      b0: {age: 7, person_id: 2, parent_1_id: 1}
+      c0: {age: 36, person_id: 3, own_children_in_household: 2}
+      d0: {age: 6, person_id: 4, parent_1_id: 3}
+      a1: {age: 35, person_id: 1, own_children_in_household: 2}
+      b1: {age: 7, person_id: 2, parent_1_id: 1}
+      c1: {age: 36, person_id: 3, own_children_in_household: 2}
+      d1: {age: 6, person_id: 4, parent_1_id: 3}
+      a2: {age: 35, person_id: 1, own_children_in_household: 2, is_disabled: true, ssi: 0}
+      b2: {age: 7, person_id: 2, parent_1_id: 1}
+      c2: {age: 36, person_id: 3, own_children_in_household: 2}
+      d2: {age: 6, person_id: 4, parent_1_id: 3}
+      a3: {age: 35, person_id: 1, own_children_in_household: 1}
+      b3: {age: 7, person_id: 2, parent_1_id: 1}
+      c3: {age: 36, person_id: 3, own_children_in_household: 1}
+      d3: {age: 6, person_id: 4, parent_1_id: 3}
+      a4: {age: 35, person_id: 1, own_children_in_household: 1}
+      b4: {age: 7, person_id: 2}
+      c4: {age: 36, person_id: 3, own_children_in_household: 1}
+      d4: {age: 6, person_id: 4}
+    marital_units:
+      a0: {members: [a0]}
+      b0: {members: [b0]}
+      c0: {members: [c0]}
+      d0: {members: [d0]}
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      a3: {members: [a3]}
+      b3: {members: [b3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+      a4: {members: [a4]}
+      b4: {members: [b4]}
+      c4: {members: [c4]}
+      d4: {members: [d4]}
+    tax_units:
+      a0: {members: [a0, b0]}
+      c0: {members: [c0, d0]}
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+      a3: {members: [a3, b3]}
+      c3: {members: [c3, d3]}
+      a4: {members: [a4, b4]}
+      c4: {members: [c4, d4]}
+    spm_units:
+      shared: {members: [a0, b0, c0, d0]}
+      land: {members: [a1, b1, c1, d1]}
+      incapacity: {members: [a2, b2, c2, d2]}
+      independent: {members: [a3, b3, c3, d3]}
+      counts_only: {members: [a4, b4, c4, d4]}
+    households:
+      shared: {members: [a0, b0, c0, d0], state_code: ND, household_other_real_estate_equity: 0}
+      land: {members: [a1, b1, c1, d1], state_code: ND, household_other_real_estate_equity: 18000}
+      incapacity: {members: [a2, b2, c2, d2], state_code: ND, household_other_real_estate_equity: 0}
+      independent: {members: [a3, b3, c3, d3], state_code: ND, household_other_real_estate_equity: 0}
+      counts_only: {members: [a4, b4, c4, d4], state_code: ND, household_other_real_estate_equity: 0}
+  output:
+    # One combined grant is 12 x $1,175. Each separate grant is 12 x $739.
+    nd_tanf: [14100, 0, 14100, 17736, 17736]

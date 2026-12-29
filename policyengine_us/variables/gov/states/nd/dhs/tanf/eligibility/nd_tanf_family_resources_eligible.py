@@ -29,13 +29,22 @@ def family_heads(person, year):
     other = ((first >= 0) & (tax_id[first] != tax_id)) | (
         (second >= 0) & (tax_id[second] != tax_id)
     )
+    # Counts above the number of children show a shared child even
+    # when each child names only one parent. For missing links accept
+    # counts only when each return accounts for its own children exactly.
+    spm = person.spm_unit
+    dependent = child & ~filer
+    own = where(filer, person("own_children_in_household", year), 0)
+    shared = spm.sum(own) > spm.sum(dependent)
+    exact = ~spm.any(tax.sum(own) != tax.sum(dependent))
     # A tax unit head of 18 in secondary school isn't their own child.
     tested = (
         person("is_tax_unit_head", year)
         & ~minor
-        & tax.any(child & ~filer)
+        & tax.any(dependent)
+        & ~shared
         & (tax.min(unit) == tax.max(unit))
-        & ~tax.any(married_across_units | (child & ~filer & (~local | other)))
+        & ~tax.any(married_across_units | (dependent & (other | (~local & ~exact))))
     )
     # Keep the existing budget if any return cannot be assigned, including
     # a student filing separately. Only the members of this SPM unit decide.
@@ -55,8 +64,9 @@ class nd_tanf_family_resources_eligible(Variable):
     label = "North Dakota TANF resource eligibility of a parent-child filing unit"
     documentation = (
         "Tests each independent parent-child tax unit in a shared SPM unit "
-        "against its own limit, with or without land. Parent links are required "
-        "for each dependent child. Without them the unit keeps one budget."
+        "against its own limit, with or without land. Parent links or matching "
+        "own-child counts identify separate families. Shared children keep "
+        "the unit on one budget."
     )
     definition_period = MONTH
     defined_for = StateCode.ND
