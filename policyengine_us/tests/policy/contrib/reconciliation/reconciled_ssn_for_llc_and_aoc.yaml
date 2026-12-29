@@ -235,3 +235,47 @@
   output:
     is_eligible_for_american_opportunity_credit: [false, true]
     lifetime_learning_credit: 0
+
+# The bill gives "social security number" the meaning it has in section
+# 24(h)(7): issued to a citizen or to a noncitizen the law allows to work. In
+# 2025 the enacted number rule for these credits hasn't started, so only the
+# reform refuses anyone here.
+- name: A noncitizen whose status allows work meets the reform's number test
+  period: 2025
+  reforms: policyengine_us.reforms.reconciliation.reconciled_ssn_for_llc_and_aoc.reconciled_ssn_for_llc_and_aoc
+  input:
+    gov.contrib.reconciliation.ssn_for_llc_and_aoc.in_effect: true
+    people:
+      permanent_resident:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        qualified_tuition_expenses: 1_000
+        is_eligible_for_american_opportunity_credit: true
+      refugee:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+        qualified_tuition_expenses: 1_000
+        is_eligible_for_american_opportunity_credit: true
+      # A T visa for a trafficking survivor's spouse doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        qualified_tuition_expenses: 1_000
+        is_eligible_for_american_opportunity_credit: true
+      status_not_given:
+        ssn_card_type: OTHER_NON_CITIZEN
+        qualified_tuition_expenses: 1_000
+        is_eligible_for_american_opportunity_credit: true
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident]
+      refugee_unit:
+        members: [refugee]
+      visa_without_work_unit:
+        members: [visa_without_work]
+      status_not_given_unit:
+        members: [status_not_given]
+  output:
+    # 26 U.S.C. 25A(b)(1)(A): 100% of the first $2,000 of tuition.
+    american_opportunity_credit: [1_000, 1_000, 0, 0]

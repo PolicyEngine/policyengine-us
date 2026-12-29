@@ -1,0 +1,10 @@
+description: Louisiana limits the total family co-payment to this share of family gross income under the Child Care Assistance Program.
+values:
+  2024-10-01: 0.0525
+
+metadata:
+  unit: /1
+  label: Louisiana CCAP family co-payment cap rate
+  reference:
+    - title: Louisiana CCDF State Plan FFY 2025–2027, Section 3.1.1
+      href: https://doe.louisiana.gov/docs/default-source/early-childhood/approved-2025-2027-ccdf-state-plan.pdf#page=42

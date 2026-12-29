@@ -211,3 +211,49 @@
   output:
     # (24,000 + 12,000) / 12 = 3,000
     va_ccsp_countable_income: 3_000
+
+- name: Case 10, Virginia excludes a retroactive railroad lump sum.
+  # Manual Sec 3.4 F item 13 disregards "All lump sum payments".
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        railroad_benefits: 12_000
+        railroad_benefits_retroactive_lump_sum: 12_000
+      person2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    va_ccsp_countable_income: 0
+
+- name: Case 11, Virginia counts recurring railroad benefits and disregards lump sums.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        employment_income: 24_000
+        railroad_benefits: 18_000
+        railroad_benefits_retroactive_lump_sum: 6_000
+        railroad_benefits_nonretroactive_lump_sum: 3_000
+      person2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # earned 24,000 / 12 = 2,000
+    # railroad (18,000 - 6,000 - 3,000) / 12 = 9,000 / 12 = 750
+    # 2,000 + 750 = 2,750
+    va_ccsp_countable_income: 2_750

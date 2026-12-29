@@ -229,3 +229,491 @@
         state_code: NY
   output:
     nj_veteran_exemption: 0
+
+# Homes that enter military retired pay and nothing about being a veteran.
+
+- name: A working military retiree gets the exemption without the veteran entry in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # The pay isn't New Jersey income. 60,000 of wages less the 1,000 regular and
+    # the 6,000 veteran exemption = 53,000. The single schedule gives
+    # 280 + 262.50 + 175 + 5.525% * 13,000 (718.25) = 1,435.75.
+    nj_veteran_exemption: 6_000
+    nj_taxable_income: 53_000
+    nj_main_income_tax: 1_435.75
+
+- name: A working military retiree gets the exemption without the veteran entry in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # The pay isn't New Jersey income. 60,000 of wages less the 1,000 regular and
+    # the 6,000 veteran exemption = 53,000. The single schedule gives
+    # 280 + 262.50 + 175 + 5.525% * 13,000 (718.25) = 1,435.75.
+    nj_veteran_exemption: 6_000
+    nj_taxable_income: 53_000
+    nj_main_income_tax: 1_435.75
+
+- name: A military retiree with the veteran entry too gets the exemption once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        is_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # The pay isn't New Jersey income. 60,000 of wages less the 1,000 regular and
+    # the 6,000 veteran exemption = 53,000. The single schedule gives
+    # 280 + 262.50 + 175 + 5.525% * 13,000 (718.25) = 1,435.75.
+    nj_veteran_exemption: 6_000
+    nj_taxable_income: 53_000
+    nj_main_income_tax: 1_435.75
+
+- name: Retired pay from the NOAA or Public Health Service corps gives no veteran exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # 60,000 - 1,000 = 59,000: 280 + 262.50 + 175 + 5.525% * 19,000 (1,049.75)
+    # = 1,767.25.
+    nj_veteran_exemption: 0
+    nj_taxable_income: 59_000
+    nj_main_income_tax: 1_767.25
+
+- name: A survivor annuity gives no veteran exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay_survivors: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # 60,000 - 1,000 = 59,000: 280 + 262.50 + 175 + 5.525% * 19,000 (1,049.75)
+    # = 1,767.25.
+    nj_veteran_exemption: 0
+    nj_taxable_income: 59_000
+    nj_main_income_tax: 1_767.25
+
+- name: The website's default entries (0) give no exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay: 0
+        military_retirement_pay_survivors: 0
+        veterans_benefits: 0
+        years_in_military: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # 60,000 - 1,000 = 59,000: 280 + 262.50 + 175 + 5.525% * 19,000 (1,049.75)
+    # = 1,767.25.
+    nj_veteran_exemption: 0
+    nj_taxable_income: 59_000
+    nj_main_income_tax: 1_767.25
+
+- name: An ordinary private pension gives no veteran exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        taxable_private_pension_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # 40,000 - 1,000 = 39,000: 280 + 262.50 + 3.5% * 4,000 (140) = 682.50.
+    nj_veteran_exemption: 0
+    nj_taxable_income: 39_000
+    nj_main_income_tax: 682.50
+
+- name: A military retiree gets $3,000 in 2018, before P.L.2019, c.146.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        military_retirement_pay: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 3_000
+
+- name: A joint return with a military retiree as the head gets one exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        military_retirement_pay: 40_000
+      person2:
+        age: 44
+        is_tax_unit_spouse: true
+        employment_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # 60,000 - 2,000 - 6,000 = 52,000. The joint schedule gives
+    # 1.4% * 20,000 (280) + 1.75% * 30,000 (525) + 2.45% * 2,000 (49) = 854.
+    # Without the exemption: 280 + 525 + 2.45% * 8,000 (196) = 1,001.
+    nj_veteran_exemption: 6_000
+    nj_taxable_income: 52_000
+    nj_main_income_tax: 854
+
+- name: A joint return with the military retiree as the spouse gets the same exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 60_000
+      person2:
+        age: 44
+        is_tax_unit_spouse: true
+        military_retirement_pay: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # Who is listed first doesn't matter: 854 as in the case before.
+    nj_veteran_exemption: 6_000
+    nj_taxable_income: 52_000
+    nj_main_income_tax: 854
+
+- name: A joint return with two military retirees gets one exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        military_retirement_pay: 40_000
+      person2:
+        age: 44
+        is_tax_unit_spouse: true
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # As for two veterans: N.J.S.A. 54A:3-1(b)(7) names only the taxpayer.
+    nj_veteran_exemption: 6_000
+    nj_taxable_income: 52_000
+    nj_main_income_tax: 854
+
+- name: A separate return cannot claim the exemption for a military retiree spouse.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 60_000
+      person2:
+        age: 44
+        is_tax_unit_spouse: true
+        military_retirement_pay: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+
+- name: A dependent with military retired pay gives the filer no exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 60_000
+      person2:
+        age: 80
+        is_tax_unit_dependent: true
+        military_retirement_pay: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+
+- name: A negative answer affects only that retiree and that year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      answered:
+        age: {2025: 45, 2026: 46}
+        employment_income: {2025: 60_000, 2026: 60_000}
+        military_retirement_pay: {2025: 40_000, 2026: 40_000}
+        is_veteran: {2025: false}
+      omitted:
+        age: {2025: 45, 2026: 46}
+        employment_income: {2025: 60_000, 2026: 60_000}
+        military_retirement_pay: {2025: 40_000, 2026: 40_000}
+    tax_units:
+      answered:
+        members: [answered]
+      omitted:
+        members: [omitted]
+    households:
+      answered:
+        members: [answered]
+        state_code: {2025: NJ, 2026: NJ}
+      omitted:
+        members: [omitted]
+        state_code: {2025: NJ, 2026: NJ}
+  output:
+    # 60,000 less 1,000 and any veteran exemption. Tax above 40,000
+    # is 280 + 262.50 + 175 plus 5.525% of the excess.
+    nj_veteran_exemption:
+      2025: [0, 6_000]
+      2026: [6_000, 6_000]
+    nj_taxable_income:
+      2025: [59_000, 53_000]
+      2026: [53_000, 53_000]
+    nj_main_income_tax:
+      2025: [1_767.25, 1_435.75]
+      2026: [1_435.75, 1_435.75]
+
+- name: An explicit no rules out the retired pay presumption for a single filer.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        is_veteran: false
+    tax_units:
+      tax_unit:
+        members: [retiree]
+    households:
+      household:
+        members: [retiree]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+    nj_taxable_income: 59_000
+    nj_main_income_tax: 1_767.25
+
+- name: Zero benefits alone do not establish a negative answer.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        military_retirement_pay_is_armed_forces: true
+        veterans_benefits: 0
+    tax_units:
+      tax_unit:
+        members: [retiree]
+    households:
+      household:
+        members: [retiree]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 6_000
+    nj_taxable_income: 53_000
+    nj_main_income_tax: 1_435.75
+
+- name: Corps pay alone does not establish veteran service.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 45
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [retiree]
+    households:
+      household:
+        members: [retiree]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+    nj_taxable_income: 59_000
+    nj_main_income_tax: 1_767.25
+
+- name: Either retired spouse can qualify unless both explicitly answer no.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_no_head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        is_veteran: false
+      head_no_spouse:
+        age: 44
+        is_tax_unit_spouse: true
+        military_retirement_pay: 40_000
+      spouse_no_head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+      spouse_no_spouse:
+        age: 44
+        is_tax_unit_spouse: true
+        military_retirement_pay: 40_000
+        is_veteran: false
+      both_no_head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        is_veteran: false
+      both_no_spouse:
+        age: 44
+        is_tax_unit_spouse: true
+        military_retirement_pay: 40_000
+        is_veteran: false
+    tax_units:
+      head_no:
+        members: [head_no_head, head_no_spouse]
+        filing_status: JOINT
+      spouse_no:
+        members: [spouse_no_head, spouse_no_spouse]
+        filing_status: JOINT
+      both_no:
+        members: [both_no_head, both_no_spouse]
+        filing_status: JOINT
+    households:
+      head_no:
+        members: [head_no_head, head_no_spouse]
+        state_code: NJ
+      spouse_no:
+        members: [spouse_no_head, spouse_no_spouse]
+        state_code: NJ
+      both_no:
+        members: [both_no_head, both_no_spouse]
+        state_code: NJ
+  output:
+    # 60,000 less 2,000 and at most one 6,000 exemption.
+    # 280 + 525 + 2.45% of either 2,000 or 8,000.
+    nj_veteran_exemption: [6_000, 6_000, 0]
+    nj_taxable_income: [52_000, 52_000, 58_000]
+    nj_main_income_tax: [854, 854, 1_001]

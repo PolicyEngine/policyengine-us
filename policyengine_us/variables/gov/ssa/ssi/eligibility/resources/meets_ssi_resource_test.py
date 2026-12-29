@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_monthly_joint_claim,
     _ssi_resource_couple,
     _ssi_spouse_index,
 )
@@ -18,7 +19,7 @@ class meets_ssi_resource_test(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.ssa.ssi
-        joint_claim = person("ssi_claim_is_joint", period)
+        joint_claim = _ssi_monthly_joint_claim(person, period)
         personal_resources = person("ssi_countable_resources", period)
         spousal_deeming = person("is_ssi_spousal_resource_deeming_applies", period)
         deemed_resources = add(

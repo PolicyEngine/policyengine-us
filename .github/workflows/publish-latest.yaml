@@ -1,0 +1,37 @@
+# Upload main's newest tested version to PyPI about once a day
+# (.github/release_cadence.py). On main, choose "Run workflow" and enter a
+# tested version to upload now, or leave it empty for the newest tested version.
+name: Publish latest version
+on:
+  schedule:
+    - cron: "23 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (e.g. 2.240.3). Leave empty for the newest tested version."
+        type: string
+        required: false
+# One check at a time. Each waits for the upload it starts.
+concurrency: publish-latest
+jobs:
+  Publish-Latest:
+    name: Publish a tested version
+    if: github.repository == 'PolicyEngine/policyengine-us' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # An upload takes about two minutes, plus any wait for a runner.
+    timeout-minutes: 45
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Re-run the release's Publish job if needed, and wait
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WHEN: ${{ github.event_name == 'workflow_dispatch' && '--now' || '--if-due' }}
+          VERSION: ${{ inputs.version || '' }}
+        run: python .github/release_cadence.py "$WHEN"

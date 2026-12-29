@@ -1,6 +1,7 @@
 # Tests for CT TFA income eligibility
-# New applicants: countable income <= need standard (55% FPG)
-# Existing recipients 2024+: gross earned income <= 230% FPG
+# New applicants: countable income < need standard (55% FPG, whole dollars)
+# From January 2024, earnings above 100% and up to 230% FPG are disregarded
+# for at most six consecutive months of enrollment in Connecticut.
 # Existing recipients pre-2024: gross earned income <= 100% FPG
 
 - name: Case 1, new applicant, income below need standard.
@@ -133,3 +134,145 @@
     tanf_fpg: 1_919.17
     # 1,919.16 <= 1,919.1667, so eligible
     ct_tfa_income_eligible: true
+
+- name: October applicant below the published need standard
+  period: 2026-10
+  input:
+    state_code:
+      2026: CT
+    spm_unit_size:
+      2026: 2
+    employment_income_before_lsr:
+      2026: 12_984
+  output:
+    # $12,984 / 12 - $90 = $992, below the published $993 need standard.
+    ct_tfa_countable_income_at_application: 992
+    ct_tfa_income_eligible: true
+
+- name: October recipient at the published earnings ceiling
+  period: 2026-10
+  input:
+    state_code:
+      2026: CT
+    spm_unit_size:
+      2026: 2
+    is_tanf_enrolled: true
+    tanf_gross_earned_income: 4_150
+  output:
+    # Round $21,640 / 12 up to $1,804, then round 230% ($4,149.20) up.
+    ct_tfa_income_eligible: true
+
+- name: Two earners at the applicant need standard
+  period: 2026-03
+  input:
+    people:
+      a: {tanf_gross_earned_income: 600}
+      b: {tanf_gross_earned_income: 573}
+    spm_units:
+      family: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: {2026: CT}}
+  output:
+    # ($600 - $90) + ($573 - $90) = $993, equal to the DSS need standard.
+    ct_tfa_countable_income_at_application: 993
+    ct_tfa_income_eligible: false
+
+- name: January 2024 applicant below the whole-dollar need standard by cents
+  period: 2024-01
+  absolute_error_margin: 0.005
+  input:
+    state_code:
+      2024: CT
+    spm_unit_size:
+      2024: 2
+    employment_income_before_lsr:
+      2024: 11_926
+  output:
+    # $11,926 / 12 - $90 = $903.83, which is 55% of $19,720 / 12 to the cent.
+    # State plan p. 53 pays two people $661, which is 73% of a need standard
+    # of $905 rounded up. $903.83 is below $905.
+    ct_tfa_countable_income_at_application: 903.83
+    ct_tfa_income_eligible: true
+
+- name: January 2025 applicant at a whole-dollar need standard
+  period: 2025-01
+  absolute_error_margin: 0.005
+  input:
+    state_code:
+      2025: CT
+    spm_unit_size:
+      2025: 4
+    employment_income_before_lsr:
+      2025: 18_240
+  output:
+    # $18,240 / 12 - $90 = $1,430, equal to 55% of $31,200 / 12.
+    # State plan p. 10 requires income below the standard of need.
+    ct_tfa_countable_income_at_application: 1_430
+    ct_tfa_income_eligible: false
+
+- name: Two-person unearned income must be strictly below March need
+  period: 2026-03
+  input:
+    state_code: {2026: [CT, CT, CT]}
+    spm_unit_size: {2026: [2, 2, 2]}
+    is_tanf_enrolled: [true, true, true]
+    tanf_gross_unearned_income: [992.99, 993, 993.01]
+  output:
+    ct_tfa_income_eligible: [true, false, false]
+
+- name: Direct application income overrides calculated earnings only for the entering unit
+  period: 2026-03
+  input:
+    people:
+      one: {age: {2026: 34}, employment_income_before_lsr: {2026: 24000}}
+      two: {age: {2026: 36}, employment_income_before_lsr: {2026: 24000}}
+    spm_units:
+      first: {members: [one], spm_unit_size: {2026: 2}, ct_tfa_countable_income_at_application: 992.99}
+      second: {members: [two], spm_unit_size: {2026: 2}}
+    households:
+      first: {members: [one], state_code: {2026: CT}}
+      second: {members: [two], state_code: {2026: CT}}
+  output:
+    ct_tfa_income_eligible: [true, false]
+
+- name: June fractional proxy and July statutory whole dollar comparison
+  period: 2022-07
+  input:
+    state_code: {2022: CT}
+    spm_unit_size: {2022: 2}
+    ct_tfa_countable_income_at_application: {2022-06: 798.42, 2022-07: 798.42}
+  output:
+    # 55% of $17,420 / 12 is $798.4167. July's line is $799.
+    ct_tfa_income_eligible: {2022-06: false, 2022-07: true}
+
+- name: Before 2024 the unrounded poverty guideline caps gross earnings
+  period: 2023-01
+  input:
+    state_code: [CT, CT]
+    spm_unit_size: [3, 3]
+    is_tanf_enrolled: [true, true]
+    tanf_gross_earned_income: [1919.16, 1919.17]
+  output:
+    ct_tfa_income_eligible: [true, false]
+
+- name: Recipient unearned sources after the child support deduction at March need
+  period: 2026-03
+  input:
+    state_code: {2026: [CT, CT, CT]}
+    spm_unit_size: {2026: [2, 2, 2]}
+    is_tanf_enrolled: [true, true, true]
+    child_support_received: {2026: [1200, 1200, 1200]}
+    rental_income: {2026: [11315.99, 11316, 11316.01]}
+  output:
+    # $11,316 + $1,200 - 12 x $50 = 12 x $993.
+    ct_tfa_income_eligible: [true, false, false]
+
+- name: Recipient unearned test in the 2011 plan
+  period: 2011-01
+  input:
+    state_code: CT
+    spm_unit_size: 2
+    is_tanf_enrolled: true
+    tanf_gross_unearned_income: 1200
+  output:
+    ct_tfa_income_eligible: false

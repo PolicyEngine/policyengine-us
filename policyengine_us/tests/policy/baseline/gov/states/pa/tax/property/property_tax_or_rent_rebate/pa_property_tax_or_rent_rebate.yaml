@@ -140,6 +140,96 @@
     # SSI 12 * (994 - (800 - 20)) = 2,568; supplement 12 * 639.30 = 7,671.60.
     ssi: 2_568
     pa_ssp: 7_671.6
-    # Half of 9,600 + 2,568 + 7,671.60 = 9,919.80, above the 8,551 edge.
+    # Half of 9,600 + 2,568 + 7,671.60 = 9,919.80, above the 8,901 edge.
     pa_property_tax_or_rent_rebate_income: 9_919.8
     pa_property_tax_or_rent_rebate: 770
+
+# 2026: Department of Revenue notice, 56 Pa.B. 4456 (July 25, 2026), "CLAIM YEAR
+# 2026". Income of 0-8,900 pays up to 1,000; 8,901-16,700, 770; 16,701-20,030,
+# 460; 20,031-50,080, 380.
+# https://www.pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-30/56_30_not.pdf#page=63
+
+- name: Case 8, the maximum rebate steps down one dollar above each 2026 income limit.
+  period: 2026
+  input:
+    people:
+      # Property tax of 1,300 is above every maximum rebate, so the income band
+      # decides each result. It is under 15% of each income, so outside
+      # Philadelphia, Pittsburgh and Scranton no supplemental rebate, which the
+      # model leaves out, is due.
+      band_1_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_2_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_2_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_3_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_3_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_4_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      band_4_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+      over_limit: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
+    tax_units:
+      band_1_last: {members: [band_1_last], adjusted_gross_income: 8_900}
+      band_2_first: {members: [band_2_first], adjusted_gross_income: 8_901}
+      band_2_last: {members: [band_2_last], adjusted_gross_income: 16_700}
+      band_3_first: {members: [band_3_first], adjusted_gross_income: 16_701}
+      band_3_last: {members: [band_3_last], adjusted_gross_income: 20_030}
+      band_4_first: {members: [band_4_first], adjusted_gross_income: 20_031}
+      band_4_last: {members: [band_4_last], adjusted_gross_income: 50_080}
+      over_limit: {members: [over_limit], adjusted_gross_income: 50_081}
+    households:
+      band_1_last: {members: [band_1_last], state_code: PA}
+      band_2_first: {members: [band_2_first], state_code: PA}
+      band_2_last: {members: [band_2_last], state_code: PA}
+      band_3_first: {members: [band_3_first], state_code: PA}
+      band_3_last: {members: [band_3_last], state_code: PA}
+      band_4_first: {members: [band_4_first], state_code: PA}
+      band_4_last: {members: [band_4_last], state_code: PA}
+      over_limit: {members: [over_limit], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [1_000, 770, 770, 460, 460, 380, 380, 0]
+
+- name: Case 9, a renter with income between the 2025 and 2026 limits receives the 2026 rebate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 24_000
+        taxable_private_pension_income: 37_000
+        rent: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # Half of Social Security plus the pension: 24,000 / 2 + 37,000 = 49,000,
+    # over the 2025 limit of 48,110 and under the 2026 limit of 50,080.
+    pa_property_tax_or_rent_rebate_income: 49_000
+    # The band's 380 is below 20% of rent, 0.2 * 12,000 = 2,400.
+    pa_property_tax_or_rent_rebate: 380
+
+- name: Case 10, the 2026 rebate scale starts at zero income and ends one dollar above the limit.
+  period: 2026
+  input:
+    people:
+      # 20% of 10,000 of rent is 2,000, above every maximum rebate.
+      zero_income: {age: 65, ssi: 0, pa_ssp: 0, rent: 10_000}
+      at_limit: {age: 65, ssi: 0, pa_ssp: 0, rent: 10_000}
+      over_limit: {age: 65, ssi: 0, pa_ssp: 0, rent: 10_000}
+      further_over_limit: {age: 65, ssi: 0, pa_ssp: 0, rent: 10_000}
+    tax_units:
+      # Eligibility is set to true because the income limit also stops the rebate
+      # above 50,080, which would hide where the scale itself ends.
+      zero_income: {members: [zero_income], adjusted_gross_income: 0, pa_property_tax_or_rent_rebate_eligible: true}
+      at_limit: {members: [at_limit], adjusted_gross_income: 50_080, pa_property_tax_or_rent_rebate_eligible: true}
+      over_limit: {members: [over_limit], adjusted_gross_income: 50_081, pa_property_tax_or_rent_rebate_eligible: true}
+      further_over_limit: {members: [further_over_limit], adjusted_gross_income: 50_082, pa_property_tax_or_rent_rebate_eligible: true}
+    households:
+      zero_income: {members: [zero_income], state_code: PA}
+      at_limit: {members: [at_limit], state_code: PA}
+      over_limit: {members: [over_limit], state_code: PA}
+      further_over_limit: {members: [further_over_limit], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [1_000, 380, 0, 0]

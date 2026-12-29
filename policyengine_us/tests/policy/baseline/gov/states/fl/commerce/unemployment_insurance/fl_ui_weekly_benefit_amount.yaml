@@ -2,24 +2,24 @@
 # $32–$275.
 
 # floor($831 / 26) = $31, raised to the statutory $32 minimum.
-# Override eligibility to isolate the benefit floor: four quarters at
+# Override the base-period test to isolate the benefit floor: four quarters at
 # $831 each would still fall short of the $3,400 eligibility threshold.
 - name: Raw weekly benefit below minimum
   period: 2026
   input:
     state_code: FL
-    fl_ui_monetarily_eligible: true
+    fl_ui_meets_base_period_test: true
     fl_ui_high_quarter_wages: 831
   output:
     fl_ui_weekly_benefit_amount: 32
 
 # floor($832 / 26) = $32, exactly the statutory minimum.
-# Override monetary eligibility for the same reason as the case above.
+# Override the base-period test for the same reason as the case above.
 - name: Raw weekly benefit at minimum
   period: 2026
   input:
     state_code: FL
-    fl_ui_monetarily_eligible: true
+    fl_ui_meets_base_period_test: true
     fl_ui_high_quarter_wages: 832
   output:
     fl_ui_weekly_benefit_amount: 32

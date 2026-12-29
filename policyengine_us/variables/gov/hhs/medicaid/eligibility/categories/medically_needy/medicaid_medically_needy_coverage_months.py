@@ -1,8 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
-    couple_budget_total,
-    spouses_split_by_facility,
-)
 
 
 class medicaid_medically_needy_coverage_months(Variable):
@@ -24,75 +20,10 @@ class medicaid_medically_needy_coverage_months(Variable):
     )
 
     def formula(person, period, parameters):
-        in_category = person("is_in_medicaid_medically_needy_category", period)
-        is_aged_blind_or_disabled = person("is_ssi_aged_blind_disabled", period)
-        # SSI countable income, with the interest and dividends SSI excludes
-        # where the state counts them.
-        personal_income = person(
-            "medicaid_medically_needy_ssi_countable_income_monthly", period
-        )
-        medical_expenses = person("medicaid_medically_needy_medical_expenses", period)
-        # A child's resources include the excess of ineligible parents'
-        # resources (20 CFR 416.1202(b)), as SSI countable income already
-        # includes their deemed income. SSI's allocation gates apply: a child
-        # whose own resources exceed the SSI individual limit, or who fails
-        # SSI's immigration test, is deemed nothing.
-        personal_assets = person("ssi_countable_resources", period) + person(
-            "ssi_resources_deemed_from_ineligible_parent", period.first_month
-        )
-        # SSI financial responsibility rules (42 CFR 435.602): the unit is
-        # the individual or the married couple, plus parents for a child,
-        # not the tax filing unit.
-        marital_unit = person.marital_unit
-        parental_expense_share = person(
-            "medicaid_parental_medical_expense_share", period
-        )
-        uses_couple_standard = person(
-            "medicaid_medically_needy_uses_couple_standard", period
-        )
-        # 42 CFR 435.831(d) also deducts a spouse's expenses when the spouse's
-        # income is not counted, unless a facility splits the couple. A
-        # couple's totals leave out an unrelated member of a default marital
-        # unit, whose income ssi_countable_income also leaves out, and that
-        # member's own budget leaves out the couple.
-        expenses = where(
-            spouses_split_by_facility(person, period),
-            medical_expenses,
-            couple_budget_total(person, period, medical_expenses),
-        )
-        unit_income = personal_income + person(
-            "medicaid_medically_needy_income_from_spouse", period
-        )
-        income = (
-            where(
-                uses_couple_standard,
-                couple_budget_total(person, period, unit_income),
-                unit_income,
-            )
-            - expenses
-            - where(
-                uses_couple_standard,
-                couple_budget_total(person, period, parental_expense_share),
-                parental_expense_share,
-            )
-        )
-        assets = marital_unit.sum(personal_assets)
-        ma = parameters(period).gov.hhs.medicaid
-        mn = ma.eligibility.categories.medically_needy
-        is_joint = marital_unit.nb_persons() == 2
+        # Texas has no ABD spenddown. A disabled child still uses the family budget.
         state = person.household("state_code_str", period)
-        income_limit = person("medicaid_medically_needy_income_limit", period)
-        asset_limit = where(
-            is_joint,
-            mn.limit.assets.couple[state],
-            mn.limit.assets.individual[state],
-        )
-        under_limits = (income <= income_limit) & (assets <= asset_limit)
-        # Texas has no ABD spenddown. Disability alone cannot move a
-        # Texas child from the family budget to the SSI budget. Retain
-        # the legacy annual proxy in states without a family calculation.
-        ssi_budget = (
-            is_aged_blind_or_disabled & in_category & under_limits & (state != "TX")
+        ssi_budget = person("meets_medicaid_medically_needy_limits", period) & (
+            state != "TX"
         )
         family_months = person(
             "medicaid_family_medically_needy_coverage_months", period
