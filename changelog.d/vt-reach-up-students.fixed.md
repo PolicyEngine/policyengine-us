@@ -1,0 +1,1 @@
+Apply Vermont Reach Up student earnings exclusions under the historical child rules and the January 2024 extension. Account for full-time secondary attendance, expected completion, disability delays, birthday months, monthly withdrawal from school, and benefit-unit relationships. A monthly entry for full-time secondary attendance takes precedence over the monthly student entry.

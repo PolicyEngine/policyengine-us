@@ -9,8 +9,11 @@ class vt_reach_up_countable_earned_income_person(Variable):
     definition_period = MONTH
     reference = (
         "https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/ESD-Procedure-P2230A.pdf#page=3",
-        "https://law.justia.com/codes/vermont/title-33/chapter-11/section-1103/",
-        "https://www.law.cornell.edu/regulations/vermont/13-220-Code-Vt-R-13-170-220-X",
+        # Rule 2276(O), carried forward in Rule 2253(a)(16).
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules-Adopted/B11-04F.pdf#page=30",
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B23-04.pdf#page=90",
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2200-Reach-Up.pdf#page=78",
+        "https://legislature.vermont.gov/statutes/section/33/011/01103",
     )
     defined_for = StateCode.VT
 
@@ -18,6 +21,12 @@ class vt_reach_up_countable_earned_income_person(Variable):
         # Per Section 2252.3: Disregard applied to each eligible household member
         p = parameters(period).gov.states.vt.dcf.reach_up.income.earned_disregard
         gross_earned = person("tanf_gross_earned_income", period)
+        # Entered full-time attendance makes a student, whatever the student input says.
+        student = person("vt_reach_up_student", period) | person(
+            "vt_reach_up_full_time_secondary_student", period
+        )
+        dependent_child = person("vt_reach_up_dependent_child", period)
+        gross_earned = where(dependent_child & student, 0, gross_earned)
         # P-2230A p. 3. Work in cents so half-cent disregards round up.
         wages = np.floor(gross_earned.astype(np.float64) * 100 + 0.5)
         after_flat = max_(wages - p.flat * 100, 0)
