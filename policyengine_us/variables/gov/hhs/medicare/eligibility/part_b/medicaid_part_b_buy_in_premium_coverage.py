@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
+    meets_209b_medicaid_criteria,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_engaged_in_sga import (
     earnings_exceed_ssi_sga,
 )
@@ -33,8 +36,8 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "Medicare Savings Program coverage is msp_part_b_premium_coverage. "
         "SSI recipients in Section 1634 states are covered automatically. "
         "In SSI-criteria states coverage requires a Medicaid application, "
-        "and so are SSI recipients who qualify for Medicaid under a Section "
-        "209(b) state's more restrictive criteria, since 42 CFR "
+        "and SSI recipients must also meet the requirements of a Section "
+        "209(b) state if applicable, since 42 CFR "
         "407.42(b)(1)(i) includes SSI recipients covered as categorically "
         "needy. A month of section 1619(b) status counts as SSI receipt for "
         "Medicaid (42 U.S.C. 1382h(b)(1)), so 42 CFR 407.42(b)(1)(ii) places "
@@ -68,9 +71,17 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         # The Section 209(b) test reads Medicaid countable income and
         # medically needy expenses, which count the premium before this
         # buy-in (medicare_part_b_premium_before_buy_in), so there is no cycle.
-        ssi_medicaid_state = (is_covered & covered_classification) | (
-            applies & person("is_209b_ssi_recipient_for_medicaid", period.this_year)
-        )
+        year = period.this_year
+        ssi_medicaid_state = is_covered & covered_classification
+        if np.any(classified == classifications.SECTION_209B):
+            # Apply the extra state criteria to this month's SSI receipt.
+            if has_input_for_period(
+                person.simulation, "is_209b_ssi_recipient_for_medicaid", year
+            ):
+                eligible = person("is_209b_ssi_recipient_for_medicaid", year)
+            else:
+                eligible = meets_209b_medicaid_criteria(person, year, parameters)
+            ssi_medicaid_state = ssi_medicaid_state | (applies & eligible)
         # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
         # month while the person receives SSI.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
@@ -78,7 +89,6 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         # Medicaid, which 42 CFR 407.42(b)(1)(ii) places in buy-in group 1.
         section_1619b = person("medicaid_ltss_has_section_1619b_ssi_status", period)
         # Continuing disability-based status can persist past age 65.
-        year = period.this_year
         section_1619a = (
             receives_ssi
             & person("meets_ssi_disability_criteria", year)

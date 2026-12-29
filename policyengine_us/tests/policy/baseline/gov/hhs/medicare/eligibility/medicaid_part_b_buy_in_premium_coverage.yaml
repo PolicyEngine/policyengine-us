@@ -279,3 +279,16 @@
       household2: {members: [person2], state_code: TX}
   output:
     medicaid_part_b_buy_in_premium_coverage: [202.90, 2_434.80]
+
+- name: Minnesota applies its own criteria to January-only reported SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 68
+    ssi: 0
+    receives_ssi: {2026-01: true, 2026-02: false}
+    medicaid_enrolled: true
+    medicare_part_b_enrolled: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: {2026-01: 202.90, 2026-02: 0}
