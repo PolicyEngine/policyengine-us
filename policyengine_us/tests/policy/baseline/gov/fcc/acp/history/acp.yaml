@@ -602,3 +602,16 @@
     acp_monthly:
       2024-01: 25
       2024-02: 20
+
+- name: A reported annual ACP award leaves the January payment unknown
+  period: 2023
+  input:
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 600
+    acp: 180
+  output:
+    # January would pay min($600 / 12, $30) = $30.
+    # The $180 annual award has no payment dates, so January reports $0.
+    acp_monthly:
+      2023-01: 0
