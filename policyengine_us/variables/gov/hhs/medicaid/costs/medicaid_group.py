@@ -42,6 +42,7 @@ class medicaid_group(Variable):
             | (cat == cats.MEDICALLY_NEEDY)
             | (cat == cats.WORKING_DISABLED_BUY_IN)
             | (cat == cats.HEALTHIER_MISSISSIPPI_WAIVER)
+            | (cat == cats.TN_ECF_CHOICES_WORKING_DISABLED)
             | person("is_ssi_recipient_for_medicaid", period)
             | person("is_optional_senior_or_disabled_for_medicaid", period)
         )

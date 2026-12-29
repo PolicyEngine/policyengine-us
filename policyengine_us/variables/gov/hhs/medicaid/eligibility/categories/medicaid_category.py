@@ -22,6 +22,7 @@ class MedicaidCategory(Enum):
     OPTIONAL_TARGETED_CHILD = "Optional targeted low-income child"
     FORMER_FOSTER_YOUTH = "Former foster youth"
     TRANSITIONAL = "Transitional medical assistance"
+    TN_ECF_CHOICES_WORKING_DISABLED = "TennCare ECF CHOICES Working Disabled"
 
 
 class medicaid_category(Variable):
@@ -95,6 +96,12 @@ class medicaid_category(Variable):
             variable_to_category["is_transitional_for_medicaid"] = (
                 MedicaidCategory.TRANSITIONAL
             )
+
+        # TennCare III STC 20(h)(ii) makes this waiver a last resort.
+        # Its members receive full state plan benefits under STC 29(b).
+        variable_to_category["is_tn_ecf_choices_worker_for_medicaid"] = (
+            MedicaidCategory.TN_ECF_CHOICES_WORKING_DISABLED
+        )
 
         # Keyed by variable: two of them can lead to one category, as deemed
         # newborns and infants do.

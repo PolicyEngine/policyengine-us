@@ -42,6 +42,12 @@ Except in Illinois, enter `APPLICATION` in the submission month and `RENEWAL` as
 
 In states without a delay the federal requirement applies all year to applicable adults, even without a reported review. The delays expire January 1, 2028. The model does not schedule renewals or simulate each state’s verification process.
 
+### Tennessee ECF CHOICES Working Disabled
+
+[TennCare III](https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/tn-tenncare-iii-1115-overlay-09252026.pdf#page=16) covers certain workers with intellectual or developmental disabilities who receive home and community-based services. The model checks this waiver after other Medicaid categories. No worker buy-in premium applies.
+
+For each service month from 2026, set `medicaid_ltss_setting` to `HCBS` and report `tn_ecf_choices_worker_requirements_met` only after verification of the disability, level of care, available slot, other SSI requirements and waiver participation. Set `receives_medicaid_long_term_care_services` for the year. [Tennessee rule 1200-13-20-.08(6)(d)](https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08) requires both an individual income test and an SSI test without the worker's earnings. Enter the assessed amounts for minors and for households subject to deeming or a spousal resource assessment. The model counts a qualifying partial month as one month of coverage. It does not determine slot allocation or patient liability.
+
 ## Value per enrollee
 
 Three variables carry the value:

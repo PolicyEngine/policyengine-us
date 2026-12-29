@@ -430,7 +430,20 @@ programs:
     variable: medicaid
     parameter_prefix: gov.hhs.medicaid
     verified_start_year: 2021
-    notes: 8 pathways
+    state_implementations:
+      - state: TN
+        name: TennCare ECF CHOICES Working Disabled Group
+        status: partial
+        verified_start_year: 2026
+        verified_end_year: 2026
+        variable: tn_ecf_choices_worker_eligible
+        parameter_prefix: gov.states.tn.tenncare.medicaid.ecf_choices.worker
+        notes: >-
+          Section 1115 waiver coverage for workers receiving home and community-based
+          services. Requires verified program conditions and an available slot.
+          Supply assessed budgets for minors, spousal deeming and special exclusions.
+          Patient liability and slot allocation are outside this screen.
+        reference: TennCare III STCs 20(h)(ii) and 29(b), Tenn. Comp. R. & Regs. 1200-13-20-.08(6)(d)
 
   - id: medicaid_ltss_financial_screen
     name: Medicaid LTSS financial screen

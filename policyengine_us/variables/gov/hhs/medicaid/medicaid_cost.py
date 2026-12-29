@@ -16,4 +16,9 @@ class medicaid_cost(Variable):
             person("medicaid_transitional_coverage_fraction", period),
             1,
         )
+        category = person("medicaid_category", period)
+        ecf = category == category.possible_values.TN_ECF_CHOICES_WORKING_DISABLED
+        if ecf.any():
+            months = person("tn_ecf_choices_worker_eligible_months", period)
+            share = where(ecf, months / MONTHS_IN_YEAR, share)
         return person("medicaid_cost_if_enrolled", period) * share
