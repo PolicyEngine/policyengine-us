@@ -71,6 +71,8 @@ class id_aabd(Variable):
             state=StateCode.ID,
             earnings_adjustment=earnings_adjustment,
         )
-        # Section 514 pays any fractional remainder at the next dollar.
-        financial_need = np.ceil(max_(0, per_person_allowance - countable_income))
+        # Section 514 rounds a positive fraction of a dollar up. Express
+        # need in cents first so storage error cannot add a dollar.
+        need = max_(0, per_person_allowance - countable_income)
+        financial_need = np.ceil(np.round(need, 2))
         return min_(financial_need, per_person_max)

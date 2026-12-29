@@ -443,3 +443,41 @@
     # ($300 − $20) + ($6,400/12 − $65)/2 = $514.1667.
     # $545 − $514.1667 = $30.8333, rounded up to $31.
     id_aabd: 31
+
+- name: Idaho rounds monthly need to cents before applying the next whole dollar.
+  period: 2026-01
+  input:
+    people:
+      exact:
+        age: 70
+        employment_income: 13_083.60
+        pension_income: 388.20
+        id_aabd_living_arrangement: SINGLE
+      above:
+        age: 70
+        employment_income: 13_083.60
+        pension_income: 388.08
+        id_aabd_living_arrangement: SINGLE
+      below:
+        age: 70
+        employment_income: 13_083.60
+        pension_income: 388.32
+        id_aabd_living_arrangement: SINGLE
+    marital_units:
+      first: {members: [exact]}
+      second: {members: [above]}
+      third: {members: [below]}
+    tax_units:
+      first: {members: [exact]}
+      second: {members: [above]}
+      third: {members: [below]}
+    households:
+      first: {members: [exact], state_code: ID}
+      second: {members: [above], state_code: ID}
+      third: {members: [below], state_code: ID}
+  output:
+    # Wages count as ($13,083.60 / 12 - $65) / 2 = $512.65.
+    # Pensions less $20 count as $12.35, $12.34 and $12.36.
+    # Subtract both from $545 for needs of $20.00, $20.01 and $19.99.
+    # IDAPA 16.03.05.514 rounds the last two up to $21 and $20.
+    id_aabd: [20, 21, 20]
