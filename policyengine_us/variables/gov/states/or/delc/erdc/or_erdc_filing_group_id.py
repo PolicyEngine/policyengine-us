@@ -321,7 +321,7 @@ class or_erdc_filing_group_id(Variable):
         "the spouse is under 19 or a full-time student under 24, enter "
         "is_tax_unit_spouse for the spouse or put the couple in one marital "
         "unit. When marital units are entered, a place that only the "
-        "ages suggest doesn't. A married "
+        "ages suggest doesn't show a spouse. A married "
         "person isn't a child here, whatever the age. Any other "
         "adult is not taken for a parent and stays outside the group, even "
         "one who might be the child's other parent, until that adult's own "

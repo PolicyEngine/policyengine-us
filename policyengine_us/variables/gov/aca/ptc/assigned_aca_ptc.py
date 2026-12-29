@@ -23,10 +23,8 @@ class assigned_aca_ptc(Variable):
     reference = "https://uscode.house.gov/us/usc/t26/s36B/"
 
     def formula(tax_unit, period, parameters):
-        return (
-            tax_unit("aca_ptc", period)
-            * tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
-            * tax_unit("effective_takes_up_aca", period)
+        return tax_unit("aca_ptc_for_marketplace_months", period) * tax_unit(
+            "effective_takes_up_aca", period
         )
 
     def formula_2027(tax_unit, period, parameters):

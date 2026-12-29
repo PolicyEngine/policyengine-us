@@ -131,11 +131,11 @@
     households:
       h0: {members: [p0_0, p0_1, p0_2], state_code: AL}
   output:
-    # Medicaid totals 2,394.80 and CHIP is 5,238.0312 * 10/12 = 4,365.03.
+    # Medicaid totals 2,394.80 and CHIP is 6,680.2419 * 10/12 = 5,566.87.
     medicaid_cost: [1096.8354, 648.9821, 648.9821]
-    chip: [0, 2182.513, 2182.513]
+    chip: [0, 2783.4341, 2783.4341]
     used_aca_ptc: 4028.79
-    household_net_income_including_health_benefits: 58214.40
+    household_net_income_including_health_benefits: 59416.24
 
 - name: New York pays the Basic Health Program and CHIP for ten months
   period: 2026
@@ -150,11 +150,11 @@
     households:
       h0: {members: [p0_0, p0_1, p0_2], state_code: NY}
   output:
-    # Medicaid totals 2,797.96 and CHIP is 3,613.0979 * 10/12 = 3,010.91.
+    # Medicaid totals 2,797.96 and CHIP is 7,431.9907 * 10/12 = 6,193.33.
     medicaid_cost: [1051.2339, 873.3624, 873.3624]
-    chip: [0, 1505.4574, 1505.4574]
+    chip: [0, 3096.6628, 3096.6628]
     basic_health_program: 5229.27
-    household_net_income_including_health_benefits: 61538.18
+    household_net_income_including_health_benefits: 64720.59
 
 - name: Massachusetts uses the annual credit for ConnectorCare
   period: 2026
@@ -265,7 +265,7 @@
   output:
     lifeline: 111
 
-- name: Arkansas keeps the expansion rate when regular FMAP is missing
+- name: Arkansas blends four months of family Medicaid with eight expansion months
   period: 2016
   absolute_error_margin: 0.01
   input:
@@ -279,7 +279,8 @@
   output:
     people:
       p0_0:
-        medicaid_federal_cost: 3659.60
+        # 3,659.60 x (4/12 x 0.7000 + 8/12 x 1.00) = 3,293.64.
+        medicaid_federal_cost: 3293.64
 
 - name: Rhode Island retains full state-funded postpartum coverage
   period: 2026

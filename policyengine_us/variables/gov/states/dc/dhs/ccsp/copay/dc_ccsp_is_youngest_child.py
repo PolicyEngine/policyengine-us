@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.dc_ccsp_eligible import (
+    payment_children,
+)
 
 
 class dc_ccsp_is_youngest_child(Variable):
@@ -10,7 +13,7 @@ class dc_ccsp_is_youngest_child(Variable):
 
     def formula(person, period, parameters):
         # the copay applies to the two youngest children
-        eligible = person("dc_ccsp_eligible_child", period)
+        eligible = payment_children(person, period)
         age = person("age_in_month", period)
         spm_unit = person.spm_unit
         return person.get_rank(spm_unit, age, eligible) == 0

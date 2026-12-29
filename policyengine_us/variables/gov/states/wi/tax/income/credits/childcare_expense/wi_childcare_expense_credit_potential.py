@@ -48,7 +48,7 @@ class wi_childcare_expense_credit_potential(Variable):
             wi_capped_expenses = min_(net_expenses, wi_expense_limit)
             wi_relevant_expenses = min_(
                 wi_capped_expenses,
-                tax_unit("min_head_spouse_earned", period),
+                tax_unit("cdcc_credit_earned_income_limit", period),
             )
             cdcc_rate = tax_unit("cdcc_rate", period)
             # §71.07(9g)(c)4.: a claimant is subject to the special rules in
