@@ -13,9 +13,10 @@ class wa_birth_to_three_eceap_income_eligible(Variable):
     defined_for = StateCode.WA
     documentation = (
         "After family-of-one rules, use verified applicant cents, shared "
-        "application cents, then named parents or guardians. An adjusted "
-        "family without ECEAP IDs uses known resident parents. Otherwise "
-        "use shared SPM income. Enter wa_eceap_applicant_family_size to "
+        "application cents, then a verified annual total when prior-year "
+        "income is not itemized. Otherwise use the named parents' income. "
+        "Without ECEAP IDs the family is assessed together, even with a "
+        "reported size or unrelated placement. Enter wa_eceap_applicant_family_size to "
         "supply the PAO-43 count independently of parent IDs. "
         "Monthly application income test using the same income lookback and "
         "care arrangement rules as preschool ECEAP. The Birth to Three income "

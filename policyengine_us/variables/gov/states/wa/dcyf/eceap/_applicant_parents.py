@@ -7,7 +7,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def named_parent_income(person, income_year, year, parameters, unrelated, related_foster):
+def named_parent_income(
+    person, income_year, year, parameters, unrelated, related_foster
+):
     """Resolve PAO-44 links at application, then total PAO-45 lookback income."""
     parent_1 = person("wa_eceap_parent_or_guardian_1_id", year)
     parent_2 = person("wa_eceap_parent_or_guardian_2_id", year)
@@ -53,7 +55,9 @@ def named_parent_income(person, income_year, year, parameters, unrelated, relate
     )
     child = supported & ~unrelated
     counts = person("own_children_in_household", year)
-    reported = max_(where(first >= 0, counts[first], 0), where(second >= 0, counts[second], 0))
+    reported = max_(
+        where(first >= 0, counts[first], 0), where(second >= 0, counts[second], 0)
+    )
     linked = np.zeros(person.count, dtype=int)
     unlinked = np.zeros(person.count, dtype=int)
     rows = np.arange(person.count)
@@ -67,9 +71,8 @@ def named_parent_income(person, income_year, year, parameters, unrelated, relate
         size += sibling & (shared_parent | related_foster[member])
         # A count can fill missing links, but cannot reassign another
         # parent's children or turn a co-resident adult host into a child.
-        younger = (
-            ((first >= 0) & (age[first] - age[member] >= PARENT_AGE_GAP))
-            | ((second >= 0) & (age[second] - age[member] >= PARENT_AGE_GAP))
+        younger = ((first >= 0) & (age[first] - age[member] >= PARENT_AGE_GAP)) | (
+            (second >= 0) & (age[second] - age[member] >= PARENT_AGE_GAP)
         )
         unlinked += (
             sibling

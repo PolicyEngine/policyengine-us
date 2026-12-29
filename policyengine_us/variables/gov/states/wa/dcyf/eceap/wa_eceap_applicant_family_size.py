@@ -13,8 +13,10 @@ class wa_eceap_applicant_family_size(Variable):
         "income, with the child and the parents; without hosts, and without "
         "people of 19 or older whose own income covers half or more of their "
         "support. 0, the default, means not entered: the model then uses the "
-        "linked parents, applicant and linked minor siblings, or the SPM "
-        "unit when assessed jointly, excluding unrelated placements."
+        "applicant, named parents, siblings through age 18, supported older "
+        "siblings and supported related foster children. Own-child counts "
+        "can fill gaps in sibling links. Without ECEAP IDs the SPM unit is "
+        "assessed together. Both counts exclude unrelated placements."
     )
     reference = (
         "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=44",

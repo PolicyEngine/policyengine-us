@@ -1681,3 +1681,230 @@
     # Only the first applicant has a sibling. Shared totals are $120,000 and $40,000.
     wa_eceap_income_eligible:
       2026-01: [false, true, false, false, true, false, true]
+
+- name: An unrelated placement from July leaves both parents in shared income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 40, person_id: 1, employment_income: 20_000, own_children_in_household: 1}
+      second: {age: 41, person_id: 2, employment_income: 65_000, own_children_in_household: 1}
+      child: {age: 2, person_id: 3, parent_1_id: 1}
+      foster: {age: 9, person_id: 4, is_in_foster_care: {2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+    spm_units:
+      unit: {members: [first, second, child, foster], tanf: 0}
+    tax_units:
+      unit1: {members: [first, second, child, foster]}
+    households:
+      home: {members: [first, second, child, foster], state_code: WA}
+  output:
+    # $85,000 exceeds both the four-person and three-person limits.
+    wa_birth_to_three_eceap: [0, 0, 0, 0]
+
+- name: A reported size alone keeps both parents in shared income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 40, person_id: 1, employment_income: 20_000, own_children_in_household: 1}
+      second: {age: 41, person_id: 2, employment_income: 65_000, own_children_in_household: 1}
+      child: {age: 2, person_id: 3, parent_1_id: 1, wa_eceap_applicant_family_size: 3}
+    spm_units:
+      unit: {members: [first, second, child], tanf: 0}
+    tax_units:
+      unit1: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: WA}
+  output:
+    # $85,000 exceeds 130% of $25,820 for three.
+    wa_birth_to_three_eceap: [0, 0, 0]
+
+- name: The own-child count fills a missing link.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000, own_children_in_household: 2}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 10, person_id: 4}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A linked sibling aged 17 counts in the named family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 17, person_id: 4, parent_1_id: 1}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A linked sibling aged 18 counts in the named family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 18, person_id: 4, parent_1_id: 1}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A linked sibling aged 19 counts in the named family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 19, person_id: 4, parent_1_id: 1, care_and_support_costs: 12_000}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child]}
+      unit2: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A linked sibling aged 20 counts in the named family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 20, person_id: 4, parent_1_id: 1, care_and_support_costs: 12_000}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child]}
+      unit2: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A named family retains its verified yearly total without wages.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0, wa_eceap_family_income: 85_000}
+    tax_units:
+      unit1: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $85,000 exceeds the two-person limit of $26,572.
+    wa_birth_to_three_eceap: [0, 0]
+
+- name: An ECEAP entry excludes the host from the assessment.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      host: {age: 41, person_id: 2, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, host], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child]}
+      unit2: {members: [host]}
+    households:
+      home: {members: [parent, child, host], state_code: WA}
+  output:
+    # $20,000 is below $26,572. The host's $80,000 is excluded.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: Supported relatives and older siblings in separate homes use their own facts.
+  period: 2024
+  input:
+    people:
+      a: {age: 40, person_id: 1, employment_income: 30_000}
+      ca: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      foster: {age: 9, person_id: 3, wa_eceap_care_arrangement: {2024-07: RELATED_FOSTER_CARE}}
+      b: {age: 40, person_id: 1, employment_income: 30_000}
+      cb: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      below: {age: 19, person_id: 3, parent_1_id: 1, employment_income: 5_999.99, care_and_support_costs: 12_000}
+      c: {age: 40, person_id: 1, employment_income: 30_000}
+      cc: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      at: {age: 19, person_id: 3, parent_1_id: 1, employment_income: 6_000, care_and_support_costs: 12_000}
+      d: {age: 40, person_id: 1, employment_income: 30_000}
+      cd: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      above: {age: 19, person_id: 3, parent_1_id: 1, employment_income: 6_000.01, care_and_support_costs: 12_000}
+    spm_units:
+      one: {members: [a, ca, foster], tanf: 0}
+      two: {members: [b, cb, below], tanf: 0}
+      three: {members: [c, cc, at], tanf: 0}
+      four: {members: [d, cd, above], tanf: 0}
+    tax_units:
+      one: {members: [a, ca, foster]}
+      two: {members: [b, cb]}
+      three: {members: [c, cc]}
+      four: {members: [d, cd]}
+      five: {members: [below]}
+      six: {members: [at]}
+      seven: {members: [above]}
+    households:
+      one: {members: [a, ca, foster], state_code: WA}
+      two: {members: [b, cb, below], state_code: WA}
+      three: {members: [c, cc, at], state_code: WA}
+      four: {members: [d, cd, above], state_code: WA}
+  output:
+    # At $30,000 only families of three qualify. Half of $12,000 is $6,000.
+    wa_eceap_income_eligible:
+      2024-07: [true, true, true, false, true, false, false, false, false, false, false, false]
+
+- name: A verified annual total applies only to its own family and applicant cents take priority.
+  period: 2024
+  input:
+    people:
+      a: {age: 40, person_id: 1}
+      first: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_income_cents: {2024-08: 0}}
+      b: {age: 40, person_id: 1, employment_income: 85_000}
+      second: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_2_id: 1}
+    spm_units:
+      one: {members: [a, first], wa_eceap_family_income: 85_000, tanf: 0}
+      two: {members: [b, second], tanf: 0}
+    tax_units:
+      one: {members: [a, first]}
+      two: {members: [b, second]}
+    households:
+      one: {members: [a, first], state_code: WA}
+      two: {members: [b, second], state_code: WA}
+  output:
+    # Both families exceed $26,572 except for the first child's verified zero.
+    wa_eceap_income_eligible:
+      2024-07: [false, false, false, false]
+      2024-08: [false, true, false, false]

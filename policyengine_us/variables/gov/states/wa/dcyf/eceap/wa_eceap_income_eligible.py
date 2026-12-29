@@ -74,7 +74,9 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         )
     has_exact_income = reported_cents != UNREPORTED_INCOME
     annual = spm_unit("wa_eceap_family_income", income_year)
-    supplied = has_input_for_period(person.simulation, "wa_eceap_family_income", income_year)
+    supplied = has_input_for_period(
+        person.simulation, "wa_eceap_family_income", income_year
+    )
     verified = supplied & (annual >= 0)
     if income_year == year and has_input_for_period(
         person.simulation, "wa_eceap_family_income", prior_year
@@ -201,9 +203,10 @@ class wa_eceap_income_eligible(Variable):
     defined_for = StateCode.WA
     documentation = (
         "After family-of-one rules, use verified applicant cents, shared "
-        "application cents, then named parents or guardians. An adjusted "
-        "family without ECEAP IDs uses known resident parents. Otherwise "
-        "use shared SPM income. Enter wa_eceap_applicant_family_size to "
+        "application cents, then a verified annual total when prior-year "
+        "income is not itemized. Otherwise use the named parents' income. "
+        "Without ECEAP IDs the family is assessed together, even with a "
+        "reported size or unrelated placement. Enter wa_eceap_applicant_family_size to "
         "supply the PAO-43 count independently of parent IDs. "
         "Monthly application income test. Use a verified lookback income if "
         "provided, otherwise read the previous calendar year when historical "

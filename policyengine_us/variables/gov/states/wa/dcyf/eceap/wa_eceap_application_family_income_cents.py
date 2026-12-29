@@ -14,7 +14,7 @@ class wa_eceap_application_family_income_cents(Variable):
     documentation = (
         "One amount applies to the whole SPM unit. When applicants have "
         "different parents, enter wa_eceap_applicant_income_cents for each "
-        "verified family or supply ECEAP parent or guardian IDs. "
+        "verified family. Shared application cents override named income. "
         "Enter the countable family income from the previous calendar year or "
         "previous 12 months as verified for this application. Integer cents "
         "retain precision when adjacent cent amounts share the same float32 "
