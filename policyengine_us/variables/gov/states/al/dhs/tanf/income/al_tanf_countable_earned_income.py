@@ -35,6 +35,24 @@ def _monthly_wages(person, period, sources):
     return where((current != 0) | complete, current, annual / MONTHS_IN_YEAR)
 
 
+def _full_time_pupil(person, year, limits):
+    # Rule 660-2-2-.30(3), Manual §3230(H). Neither imputed K-12
+    # attendance nor an inferred full-time flag establishes the exclusion.
+    if not has_input_for_period(person.simulation, "is_full_time_student", year):
+        return False
+    secondary = person("is_in_secondary_school", year)
+    school = secondary
+    if has_input_for_period(person.simulation, "is_in_k12_school", year):
+        school = school | person("is_in_k12_school", year)
+    age_limit = where(secondary, limits.student, limits.non_student)
+    return (
+        person("is_tax_unit_dependent", year)
+        & (person("age", year) < age_limit)
+        & school
+        & person("is_full_time_student", year)
+    )
+
+
 class al_tanf_countable_earned_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -66,6 +84,11 @@ class al_tanf_countable_earned_income(Variable):
         else:
             cash = parameters(period).gov.hhs.tanf.cash
             wages = _monthly_wages(person, period, cash.income.sources.earned)
+            if period.start.date >= date(2022, 5, 15):
+                pupil = _full_time_pupil(
+                    person, period.this_year, cash.eligibility.age_limit
+                )
+                wages = where(pupil, 0, wages)
         # Manual §3115(B)(1) rounds each earner's deduction to cents.
         cents = np.round(wages * p.work_expense_rate * 100, 6)
         deductions = np.sign(cents) * np.floor(np.abs(cents) + 0.5) / 100

@@ -1385,3 +1385,55 @@
     al_tanf_countable_income:
       2026-01: [294, 294]
     al_tanf: [120, 120]
+
+- name: Full-time pupil wages and parent wages with December interest
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        interest_income: 12
+        tanf_gross_unearned_income: {2026-12: 12}
+      child1:
+        age: 6
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 5_040
+      parent2:
+        age: 35
+        interest_income: 12
+        tanf_gross_unearned_income: {2026-12: 12}
+        employment_income_before_lsr: 5_040
+      child2:
+        age: 6
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        is_full_time_student: true
+      parent3:
+        age: 35
+      child3:
+        age: 6
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 5_040
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+      unit3: {members: [parent3, child3], state_code: AL}
+  output:
+    # Pupil: 11 x $304 + $292. Parent: 11 x $10 + $0. No interest: 12 x $304.
+    al_tanf_countable_earned_income:
+      2026-01: [0, 294, 0]
+    al_tanf_countable_income:
+      2026-12: [12, 306, 0]
+    al_tanf: [3_636, 110, 3_648]
