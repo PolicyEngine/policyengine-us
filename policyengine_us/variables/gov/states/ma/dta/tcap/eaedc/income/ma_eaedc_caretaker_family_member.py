@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
     adults_who_care_for,
     children_in_home,
+    meets_custody_rule,
     countable_income_with,
     lowest_in_unit,
     meets_status_rule,
@@ -19,7 +20,7 @@ class ma_eaedc_caretaker_family_member(Variable):
         "when they qualify as a caretaker family. Nobody is a member when "
         "another child in the home passes TAFDC's age, relationship and tax "
         "dependent tests, even if income rules out a TAFDC grant. Nor is "
-        "anybody when a ward's custody is not shown or when no ward can join. "
+        "anybody when a ward fails the custody test or when no ward can join. "
         "The caretaker can be the only member when every ward and sibling "
         "gets SSI. A caretaker is counted unless reported as excluded."
     )
@@ -46,8 +47,8 @@ class ma_eaedc_caretaker_family_member(Variable):
         ) + person("ma_eaedc_deemed_spouse_income", period)
         caretaker_joins = lowest_in_unit(person, can_apply, income, unit)
 
-        # Every ward needs verified custody, even one who stays out of the unit.
-        custody = person("ma_eaedc_caretaker_custody_eligible", period)
+        # Every ward must pass the custody test, even one who stays out of the unit.
+        custody = meets_custody_rule(person, period)
         custody_shown = ~unit.any(ward & ~custody)
         # 703.700(C): "There must be at least one dependent child in an
         # assistance unit unless all the dependent children and siblings or

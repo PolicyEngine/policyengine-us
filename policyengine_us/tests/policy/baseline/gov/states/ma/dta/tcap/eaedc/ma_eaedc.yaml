@@ -801,3 +801,45 @@
   output:
     # March uses the model's $401 for one person with $0 deemed.
     ma_eaedc: 401
+
+- name: A new guardian providing proof and an unrelated family denied custody
+  period: 2025-05
+  input:
+    people:
+      guardian: *guardian
+      pending:
+        age: {2025: 6}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+        ma_eaedc_caretaker_custody_status: PENDING
+      other: *guardian
+      denied:
+        <<: *ward
+        ma_eaedc_caretaker_custody_eligible: false
+        ma_eaedc_caretaker_custody_status: DENIED
+    tax_units:
+      first: {members: &first_pair [guardian, pending]}
+      second: {members: &second_pair [other, denied]}
+    spm_units:
+      first: {members: *first_pair, ma_eaedc_living_arrangement: A}
+      second: {members: *second_pair, ma_eaedc_living_arrangement: A}
+    households:
+      first: {members: *first_pair, state_code: {2025: MA}}
+      second: {members: *second_pair, state_code: {2025: MA}}
+  output:
+    # During the first six months, row two less $0 pays $573.90.
+    # A failed determination leaves no eligible unit in the second home.
+    ma_eaedc: [573.90, 0]
+
+- name: Good cause after the verification period permits a caretaker grant
+  period: 2025-05
+  input:
+    <<: *guardian_family
+    people:
+      guardian: *guardian
+      child:
+        <<: *ward
+        ma_eaedc_caretaker_custody_eligible: false
+        ma_eaedc_caretaker_custody_status: GOOD_CAUSE
+  output:
+    # Good cause satisfies 703.700(A)(3). Row two less $0 pays $573.90.
+    ma_eaedc: 573.90

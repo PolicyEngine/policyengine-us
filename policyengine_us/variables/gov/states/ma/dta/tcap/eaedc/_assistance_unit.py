@@ -45,6 +45,18 @@ def receives_ssi_or_supplement(person, period):
     )
 
 
+def meets_custody_rule(person, period):
+    """Apply 106 CMR 703.700(A)(3) separately to each ward each month."""
+    status = person("ma_eaedc_caretaker_custody_status", period)
+    values = status.possible_values
+    verified = person("ma_eaedc_caretaker_custody_eligible", period)
+    return where(
+        status == values.UNSPECIFIED,
+        verified,
+        (status == values.PENDING) | (status == values.GOOD_CAUSE),
+    )
+
+
 def children_in_home(person, period):
     """Wards, wards with their siblings, and TAFDC dependent children.
 
