@@ -16,10 +16,14 @@ def coverage_family_selected_plan_premium(
     parameters,
     *,
     use_enrollment_gate: bool = True,
+    monthly: bool = False,
     take_up_variable: str = "takes_up_aca_if_eligible",
     include_active_price_response_draws: bool = False,
 ):
     """Allocate the selected Marketplace plan premium to the PTC coverage family.
+
+    With monthly=True, return the allocated premiums by month for use
+    after assignment, preserving any supplied annual selected premium.
 
     When ``use_enrollment_gate`` is False, derived monthly plan quotes use
     ``<take_up_variable> & pays_marketplace_premium`` instead of
@@ -89,7 +93,7 @@ def coverage_family_selected_plan_premium(
         premium_without_enrollment & ~tax_unit.any(enrolled) & tax_unit.any(tax_family)
     )
     every_enrollee_covered = ~tax_unit.any(enrolled & ~member)
-    if every_enrollee_covered.all():
+    if every_enrollee_covered.all() and not monthly:
         # No tax unit has an enrollee outside its tax family, so no
         # premium is allocated and the monthly benchmarks below are not
         # needed (as in aca_magi).
@@ -102,6 +106,7 @@ def coverage_family_selected_plan_premium(
         ]
     annual_proxy = sum(monthly_premiums)
     allocated_share = 0
+    allocated_months = {}
     for month, monthly_premium in zip(months, monthly_premiums):
         # Preserve a supplied annual premium while retaining the monthly
         # price pattern. With derived inputs this is the month's actual
@@ -112,6 +117,13 @@ def coverage_family_selected_plan_premium(
             out=np.full_like(annual_proxy, 1 / len(months)),
             where=annual_proxy > 0,
         )
+        if monthly:
+            price = premium * month_weight if annual_supplied else monthly_premium
+            if every_enrollee_covered.all():
+                allocated_months[month] = where(
+                    any_enrollee_covered | no_enrollee_found, price, 0
+                )
+                continue
         # Both benchmarks price Marketplace enrollees, so they split the same
         # policy; in Vermont aca_ptc_slcsp can count supplied premium payers
         # instead, as slcsp does. A supplied aca_ptc_slcsp is the tax family's
@@ -140,7 +152,16 @@ def coverage_family_selected_plan_premium(
             out=np.zeros_like(total),
             where=total > 0,
         )
-        allocated_share += month_weight * share
+        if monthly:
+            allocated_months[month] = where(
+                any_enrollee_covered,
+                price * where(every_enrollee_covered, 1, share),
+                where(no_enrollee_found, price, 0),
+            )
+        else:
+            allocated_share += month_weight * share
+    if monthly:
+        return allocated_months
     return where(
         any_enrollee_covered,
         premium * where(every_enrollee_covered, 1, allocated_share),

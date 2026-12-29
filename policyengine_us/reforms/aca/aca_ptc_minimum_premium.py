@@ -3,6 +3,9 @@ from policyengine_core.periods import period as period_
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium import (
     coverage_family_selected_plan_premium,
 )
+from policyengine_us.variables.gov.aca.ptc.used_aca_ptc import (
+    used_credit_for_marketplace_months,
+)
 
 
 def create_aca_ptc_minimum_premium() -> Reform:
@@ -108,18 +111,17 @@ def create_aca_ptc_minimum_premium() -> Reform:
             "The premium tax credit applied to the selected plan, up to the "
             "coverage family's share of its premium "
             "(aca_ptc_coverage_family_premium) less the minimum premium. "
-            "Both credit and minimum apply to Marketplace months only."
+            "For matched Marketplace months, subtract the minimum once per tax "
+            "unit from each month's family premium, floored at zero, before "
+            "limiting that month's credit. Otherwise prorate the annual minimum."
         )
 
         def formula(tax_unit, period, parameters):
-            share = tax_unit(
-                "marketplace_share_of_year_outside_family_medicaid", period
-            )
-            plan_premium = tax_unit("aca_ptc_coverage_family_premium", period)
-            minimum = tax_unit("aca_ptc_minimum_premium", period)
-            return min_(
-                tax_unit("aca_ptc_for_marketplace_months", period),
-                max_(0, plan_premium - minimum * share),
+            return used_credit_for_marketplace_months(
+                tax_unit,
+                period,
+                parameters,
+                tax_unit("aca_ptc_minimum_premium", period),
             )
 
     class reform(Reform):
