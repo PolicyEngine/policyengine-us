@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class ctc_phase_in_relevant_earnings(Variable):
@@ -31,7 +32,11 @@ class ctc_phase_in_relevant_earnings(Variable):
             exempt = tax_unit("puerto_rico_income", period)
             taxable = np.zeros_like(earnings)
             if (in_pr & (exempt > 0)).any():
-                gross = add(tax_unit, period, ["irs_gross_income"])
+                # Contribution limits, which gross income needs, start later.
+                if period.start.year < FIRST_MODELED_YEAR:
+                    gross = earnings
+                else:
+                    gross = add(tax_unit, period, ["irs_gross_income"])
                 taxable = where(exempt > 0, max_(0, gross - exempt), 0)
             earnings = where(in_pr, min_(earnings, taxable), earnings)
         earnings_over_threshold = max_(0, earnings - ctc.refundable.phase_in.threshold)

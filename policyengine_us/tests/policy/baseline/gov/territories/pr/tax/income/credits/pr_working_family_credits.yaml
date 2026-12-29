@@ -910,3 +910,40 @@
       pr: {members: [pr_parent, pr_child_1, pr_child_2], state_code: PR}
   output:
     ctc_phase_in_relevant_earnings: [2_550, 0]
+
+- name: Entered exempt income doesn't stop a calculation for 2014.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_exempt: {age: 40, employment_income: 20_000}
+      first_exempt: {age: 9}
+      second_exempt: {age: 8}
+      parent_cent: {age: 40, employment_income: 20_000}
+      first_cent: {age: 9}
+      second_cent: {age: 8}
+      parent_five: {age: 40, employment_income: 20_000}
+      first_five: {age: 9}
+      second_five: {age: 8}
+      parent_blank: {age: 40, employment_income: 20_000}
+      first_blank: {age: 9}
+      second_blank: {age: 8}
+      parent_texas: {age: 40, employment_income: 20_000}
+      first_texas: {age: 9}
+      second_texas: {age: 8}
+    tax_units:
+      exempt: {members: [parent_exempt, first_exempt, second_exempt], puerto_rico_income: 20000}
+      cent: {members: [parent_cent, first_cent, second_cent], puerto_rico_income: 0.01}
+      five: {members: [parent_five, first_five, second_five], puerto_rico_income: 5}
+      blank: {members: [parent_blank, first_blank, second_blank]}
+      texas: {members: [parent_texas, first_texas, second_texas]}
+    households:
+      exempt: {members: [parent_exempt, first_exempt, second_exempt], state_code: PR}
+      cent: {members: [parent_cent, first_cent, second_cent], state_code: PR}
+      five: {members: [parent_five, first_five, second_five], state_code: PR}
+      blank: {members: [parent_blank, first_blank, second_blank], state_code: PR}
+      texas: {members: [parent_texas, first_texas, second_texas], state_code: TX}
+  output:
+    # 15% x (taxable earnings - $3,000). $20,000 less $20,000, $0.01 or $5 exempt.
+    # A blank entry in Puerto Rico means local pay. Texas: 15% x $17,000 = $2,550.
+    ctc_phase_in_relevant_earnings: [0, 2_549.9985, 2_549.25, 0, 2_550]
