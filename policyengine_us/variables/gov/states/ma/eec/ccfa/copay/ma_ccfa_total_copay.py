@@ -34,9 +34,10 @@ class ma_ccfa_total_copay(Variable):
         income_rules = parameters(period).gov.states.ma.eec.ccfa.income.countable_income
         support = spm_unit.sum(parent * add(person, period, income_rules.deductions))
         # Individual incomes already include the amounts paid in support.
-        income = max_(
-            where(net_income > 0, net_income + support, net_income),
-            add(spm_unit, period, ["ma_ccfa_countable_income_person"]),
+        income = where(
+            net_income > 0,
+            net_income + support,
+            max_(net_income, add(spm_unit, period, ["ma_ccfa_countable_income_person"])),
         )
         cap_rate = p.maximum_income_share
         # Without positive income the fee chart already charges nothing, so
