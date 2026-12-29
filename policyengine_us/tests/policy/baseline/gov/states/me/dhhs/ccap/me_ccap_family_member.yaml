@@ -142,8 +142,8 @@
     households:
       home: {<<: *home, members: *three}
   output:
-    # $15,000 less 39 weeks at $80 and 13 weeks at $69.
-    me_ccap: 10_983
+    # $60,000 > 151% of $23,030. $15,000 - .10 x $60,000.
+    me_ccap: 9_000
 
 - name: Excluding an unmarried partner leaves a parent and child
   period: 2022
@@ -161,8 +161,8 @@
     households:
       home: {<<: *home, members: *trio}
   output:
-    # $13,680.16 less 39 weeks at $34 and 13 at $27.
-    me_ccap: 12_003.16
+    # $36,000 > 151% of $18,310. $13,680.16 - .10 x $36,000.
+    me_ccap: 10_080.16
 
 - name: A separate return does not establish an exclusion
   period: 2022
@@ -248,8 +248,8 @@
       child: *child
       partner: {<<: *partner, employment_income: 6_000}
   output:
-    # $13,680.16 less $88 a week.
-    me_ccap: 9_104.16
+    # $66,000 > 151% of $23,030. $13,680.16 - .10 x $66,000.
+    me_ccap: 7_080.16
 
 - name: A partner's exclusion applies only in that SPM unit
   period: 2022
@@ -274,7 +274,8 @@
       first: {<<: *home, members: *trio}
       second: {<<: *home, members: *others}
   output:
-    me_ccap: [12_003.16, 0]
+    # $13,680.16 - .10 x $36,000 for two. The second home exceeds its limit.
+    me_ccap: [10_080.16, 0]
 
 - name: Explicit defaults do not exclude anyone
   period: 2022
@@ -296,7 +297,8 @@
         me_ccap_outside_family: false
   output:
     me_ccap_family_member: {2022-01: [true, true]}
-    me_ccap: 12_003.16
+    # $36,000 > 151% of $18,310. $13,680.16 - .10 x $36,000.
+    me_ccap: 10_080.16
 
 - name: Ordinary working parent in 2022 without links
   period: 2022
@@ -307,7 +309,8 @@
       adult: *mother
       child: *child
   output:
-    me_ccap: 12_003.16
+    # $36,000 > 151% of $18,310. $13,680.16 - .10 x $36,000.
+    me_ccap: 10_080.16
 
 - name: Ordinary working parent in 2026 without links
   period: 2026
@@ -600,3 +603,87 @@
   output:
     # $70,000 exceeds the two-person limit, whichever home comes first.
     me_ccap: [0, 0]
+- name: The excluded partner's $15,000 does not set the poverty band
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *partners
+    people:
+      adult: *mother
+      child: *child
+      partner: {<<: *marked, employment_income: 15_000}
+  output:
+    # $36,000 exceeds 151% of $13,590 + $4,720. $13,680.16 - $3,600.
+    me_ccap: 10_080.16
+
+- name: Annual fee at 2% for two people with $4000
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, employment_income: 4000}
+      child: *child
+  output:
+    # $4000 / $18,310 = 21.8%, so $4000 x 2%.
+    me_ccap_parent_fee: 80
+
+- name: Annual fee at 4% for two people with $6000
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, employment_income: 6000}
+      child: *child
+  output:
+    # $6000 / $18,310 = 32.8%, so $6000 x 4%.
+    me_ccap_parent_fee: 240
+
+- name: Annual fee at 5% for two people with $10000
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, employment_income: 10000}
+      child: *child
+  output:
+    # $10000 / $18,310 = 54.6%, so $10000 x 5%.
+    me_ccap_parent_fee: 500
+
+- name: Annual fee at 6% for two people with $16000
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, employment_income: 16000}
+      child: *child
+  output:
+    # $16000 / $18,310 = 87.4%, so $16000 x 6%.
+    me_ccap_parent_fee: 960
+
+- name: Annual fee at 8% for two people with $20000
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, employment_income: 20000}
+      child: *child
+  output:
+    # $20000 / $18,310 = 109.2%, so $20000 x 8%.
+    me_ccap_parent_fee: 1600
+
+- name: Annual fee at 9% for two people with $25000
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, employment_income: 25000}
+      child: *child
+  output:
+    # $25000 / $18,310 = 136.5%, so $25000 x 9%.
+    me_ccap_parent_fee: 2250

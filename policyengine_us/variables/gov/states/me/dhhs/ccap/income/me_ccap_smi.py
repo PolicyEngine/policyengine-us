@@ -2,6 +2,15 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
+def family_size(spm_unit, period):
+    member = spm_unit.members("me_ccap_family_member", period)
+    return where(
+        spm_unit.any(~member),
+        spm_unit.sum(member),
+        spm_unit("spm_unit_size", period.this_year),
+    )
+
+
 class me_ccap_smi(Variable):
     value_type = float
     entity = SPMUnit
@@ -21,11 +30,6 @@ class me_ccap_smi(Variable):
             instant_str = f"{year}-10-01"
         else:
             instant_str = f"{year - 1}-10-01"
-        member = spm_unit.members("me_ccap_family_member", period)
-        size = where(
-            spm_unit.any(~member),
-            spm_unit.sum(member),
-            spm_unit("spm_unit_size", period.this_year),
-        )
+        size = family_size(spm_unit, period)
         state = spm_unit.household("state_code_str", period.this_year)
         return smi(size, state, instant_str, parameters) / MONTHS_IN_YEAR
