@@ -2,9 +2,11 @@ description: Louisiana provides the following refundable tax credits.
 values:
   2021-01-01:
     - la_refundable_cdcc
+    - la_refundable_school_readiness_credit
     - la_eitc
   2022-01-01:
     - la_refundable_cdcc
+    - la_refundable_school_readiness_credit
     - la_eitc
     - la_stillborn_child_credit
 metadata:
@@ -15,6 +17,9 @@ metadata:
     # CDCC reference
     - title: Louisiana legal code | RS 47:297.4 Reduction to tax due; certain child care expenses (B)(2)
       href: https://legis.la.gov/Legis/Law.aspx?d=101769
+    # School readiness credit reference
+    - title: Louisiana legal code | RS 47:6104 Child care expense tax credit (B)
+      href: https://legis.la.gov/Legis/Law.aspx?d=453233
     # EITC reference
     - title: Louisiana legal code | RS 47:297.8 Earned income tax credit (B)
       href: https://www.legis.la.gov/legis/Law.aspx?d=453085

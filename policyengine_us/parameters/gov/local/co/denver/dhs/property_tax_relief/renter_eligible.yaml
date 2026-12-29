@@ -1,0 +1,11 @@
+description: Denver offers property tax relief to eligible renters if this is true.
+values:
+  2023-01-01: true
+  2029-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Denver property tax relief available to renters
+  reference:
+    - title: Denver Council Bill 26-0096 (signed), D.R.M.C. 53-495(e), p. 5
+      href: https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=5

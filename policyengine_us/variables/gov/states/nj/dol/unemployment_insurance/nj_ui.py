@@ -157,9 +157,14 @@ class nj_ui(Variable):
     Claims that continue past January 1, and later claims. Each year's inputs
     describe one claim. For a continuing claim enter the number of days
     before January 1 as a negative unemployment_insurance_benefit_year_start_day.
-    Enter unemployment_insurance_benefits_already_paid for weeks ending
-    before January 1. If omitted, no payment is deducted. Count only weeks
-    ending in this calendar year in weeks_unemployed.
+    Enter actual unemployment_insurance_benefits_already_paid for this claim
+    before January 1, including zero if nothing was paid. A blank or -1 uses
+    last year's modeled benefit only when the starts and weeks match this
+    claim, capped at full weeks elapsed times last year's weekly payment.
+    Without a match nothing is deducted. In each year count only weeks on
+    this claim ending that year. For partial work enter each year's gross
+    weekly earnings, including zero when work stops. Enter actual payments
+    if a representative week would misstate the total.
     - The claim history does carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a continuing claim,
       keep the history it was filed with, and do not mark the claim's own
@@ -178,9 +183,11 @@ class nj_ui(Variable):
       entered. Set the history inputs to false and zero only if no New Jersey
       benefit year came before.
 
-    The maximum weekly rate, base-week amount and alternative earnings
-    threshold follow the calendar year the benefit year began. For starts
-    before 2024 the model keeps the simulated year's schedule.
+    The weekly maximum follows the year the claim begins (N.J.A.C.
+    12:15-1.2(a)). A 2014 claim keeps its $636 maximum in 2015.
+    Before 2014 the maximum is an unverified fallback.
+    The base-week and alternative earnings tests follow the start year back
+    to 2015. For earlier starts they use the modeled year's schedule.
 
     P.L.2026, c.47, approved and effective July 22, 2026, changed the
     § 43:21-19(m)(2) exclusion of county board of elections pay mid-year; no
@@ -263,8 +270,8 @@ class nj_ui(Variable):
             min_(person("weeks_unemployed", period), remaining),
             0,
         )
-        paid = person("unemployment_insurance_benefits_already_paid", period)
-        balance = max_(maximum_benefit_amount - where(start < 0, max_(paid, 0), 0), 0)
+        paid = person("nj_ui_benefits_already_paid", period)
+        balance = max_(maximum_benefit_amount - paid, 0)
         # § 43:21-3(d)(2) limits the dollar total, not the count of weeks.
         # § 43:21-6(b)(1) lets the division reduce a determination "to avoid
         # payment of benefits for a number of weeks in excess of the maximum

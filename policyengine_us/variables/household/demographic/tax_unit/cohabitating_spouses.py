@@ -12,6 +12,7 @@ class cohabitating_spouses(Variable):
         "Tax/Rent Rebate reads marital_unit_lived_apart instead of this entry. If "
         "no marital units are listed, false in every year doesn't separate two "
         "separate filers in one home for that rebate, because false is also the "
-        "default. If they lived apart, list a marital unit for each, or one for "
-        "both with marital_unit_lived_apart true."
+        "default. If they are not married to each other, list one marital unit "
+        "per person. For spouses who lived apart all year, list one unit for both "
+        "with marital_unit_lived_apart true."
     )

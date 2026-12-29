@@ -169,7 +169,7 @@
     wy_ccap: {2026-01: 100}
     wy_child_care_subsidies: 1_200
 
-- name: Attendees split unused shares by their original charges, including an ineligible attendee.
+- name: Each eligible attendee receives only their own charge.
   period: 2026-04
   absolute_error_margin: 0.01
   input:
@@ -206,13 +206,12 @@
         members: [parent, younger_attendee, older_attendee, ineligible_attendee, sibling]
         state_code: {2026: WY}
   output:
-    # Monthly charges of 40, 80 and 120 give weights of 1/6, 1/3 and 1/2.
-    # Split 120 by those weights to get monthly charges of 60, 120 and 180.
-    # Over 10 days the eligible charges are 6 and 12 per day, both below Table I.
-    wy_ccap_daily_benefit: [0, 6, 12, 0, 0]
-    wy_ccap: 180  # (6 + 12) x 10 with no copay.
+    # Manual §1101.M–N limits each child to their own authorized care.
+    # 480 and 960 / 12 give 40 and 80 monthly, or 4 and 8 per day over 10 days.
+    wy_ccap_daily_benefit: [0, 4, 8, 0, 0]
+    wy_ccap: 120  # (4 + 8) x 10 with no copay.
 
-- name: Attendees split unused shares equally when their original charges are zero.
+- name: Both attendees have free care and receive no benefit.
   period: 2026-04
   absolute_error_margin: 0.01
   input:
@@ -245,6 +244,1142 @@
         members: [parent, younger_attendee, older_attendee, sibling]
         state_code: {2026: WY}
   output:
-    # 1,440 / 12 / 2 / 10 = 6 per day per attendee, below both Table I rates.
-    wy_ccap_daily_benefit: [0, 6, 6, 0]
-    wy_ccap: 120  # (6 + 6) x 10 with no copay.
+    # Manual §1101.M–N caps each attendee at their own charge of 0 / 10 = 0.
+    wy_ccap_daily_benefit: [0, 0, 0, 0]
+    wy_ccap: 0  # (0 + 0) x 10 with no copay.
+
+- name: Free care stays free when a teenager has a charge and zero days
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 0
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 0
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 3600
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4, child_14]
+    households:
+      home:
+        members: [parent, child_3, child_4, child_14]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 0
+
+- name: A teenager with zero days keeps the entered charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 2640
+    spm_units:
+      unit:
+        members: [parent, child_3, child_14]
+    households:
+      home:
+        members: [parent, child_3, child_14]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 1200
+
+- name: A teenager with omitted days keeps the entered charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 2640
+    spm_units:
+      unit:
+        members: [parent, child_3, child_14]
+    households:
+      home:
+        members: [parent, child_3, child_14]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 1200
+
+- name: A paid place and a free place exclude a teenager's charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 0
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4, child_14]
+    households:
+      home:
+        members: [parent, child_3, child_4, child_14]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 1200
+
+- name: A one-cent charge counts as itemized care
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 0.01
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+    spm_units:
+      unit:
+        members: [parent, child_3, child_14]
+    households:
+      home:
+        members: [parent, child_3, child_14]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 0.01
+
+- name: Only the two covered attendees' own charges count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 600
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1800
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1800
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4, child_14, child_7]
+    households:
+      home:
+        members: [parent, child_3, child_4, child_14, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 1800
+
+- name: Covered sibling with omitted days and an entered charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 2640
+    spm_units:
+      unit:
+        members: [parent, child_3, child_7]
+    households:
+      home:
+        members: [parent, child_3, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 3840
+
+- name: Covered sibling with ten days and an entered charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 2640
+    spm_units:
+      unit:
+        members: [parent, child_3, child_7]
+    households:
+      home:
+        members: [parent, child_3, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 3840
+
+- name: Covered sibling with zero days and an entered charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 2640
+    spm_units:
+      unit:
+        members: [parent, child_3, child_7]
+    households:
+      home:
+        members: [parent, child_3, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 1200
+
+- name: Only the four-year-old attends on a family bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+    spm_units:
+      unit:
+        members: [parent, child_4, child_7]
+        spm_unit_pre_subsidy_childcare_expenses: 1200
+    households:
+      home:
+        members: [parent, child_4, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 1200
+
+- name: An entered zero charge excludes free care from the split
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 0
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, child_3, child_4]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 3600
+
+- name: A bill assigned to a child with zero days stays there
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        shares_childcare_bill: true
+    spm_units:
+      unit:
+        members: [parent, child_3, child_7]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, child_3, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 0
+
+- name: A covered child's assigned bill with missing days still counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        wy_ccap_provider_type: CENTER
+        shares_childcare_bill: true
+    spm_units:
+      unit:
+        members: [parent, child_3, child_7]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, child_3, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 3600
+
+- name: A single no leaves the other attendee on the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        shares_childcare_bill: false
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, child_3, child_4]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 3600
+
+- name: Nobody shares when both children opt out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        shares_childcare_bill: false
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        shares_childcare_bill: false
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, child_3, child_4]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 0
+
+- name: A yes selects only the four-year-old and Table I caps the charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        shares_childcare_bill: true
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child_3, child_4]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 3759.6
+
+- name: Entered charges take precedence over sharing choices
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+        shares_childcare_bill: false
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 2640
+        shares_childcare_bill: true
+    spm_units:
+      unit:
+        members: [parent, child_3, child_14]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, child_3, child_14]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 1200
+
+- name: Unequal charges apply the age-four cap only to the higher price
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 6000
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4, child_7]
+    households:
+      home:
+        members: [parent, child_3, child_4, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 4959.6
+
+- name: A teenager in care keeps the higher price
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1600
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 3200
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+    spm_units:
+      unit:
+        members: [parent, child_3, child_14, child_7]
+    households:
+      home:
+        members: [parent, child_3, child_14, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 1600
+
+- name: Another family's itemized charges leave the pooled bill intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      a_child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      a_child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+      b_parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      b_child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 1200
+      b_child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 2640
+    spm_units:
+      a_unit:
+        members: [a_parent, a_child_4, a_child_7]
+        spm_unit_pre_subsidy_childcare_expenses: 1200
+      b_unit:
+        members: [b_parent, b_child_3, b_child_14]
+    tax_units:
+      a_tax:
+        members: [a_parent, a_child_4, a_child_7]
+      b_tax:
+        members: [b_parent, b_child_3, b_child_14]
+    families:
+      a_family:
+        members: [a_parent, a_child_4, a_child_7]
+      b_family:
+        members: [b_parent, b_child_3, b_child_14]
+    households:
+      a_home:
+        members: [a_parent, a_child_4, a_child_7]
+        state_code: WY
+      b_home:
+        members: [b_parent, b_child_3, b_child_14]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: [1200, 1200]
+
+- name: Another family's sharing choices leave the pooled bill intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      a_child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      a_child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+      b_parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      b_child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      b_child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        shares_childcare_bill: false
+    spm_units:
+      a_unit:
+        members: [a_parent, a_child_4, a_child_7]
+        spm_unit_pre_subsidy_childcare_expenses: 1200
+      b_unit:
+        members: [b_parent, b_child_3, b_child_4]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    tax_units:
+      a_tax:
+        members: [a_parent, a_child_4, a_child_7]
+      b_tax:
+        members: [b_parent, b_child_3, b_child_4]
+    families:
+      a_family:
+        members: [a_parent, a_child_4, a_child_7]
+      b_family:
+        members: [b_parent, b_child_3, b_child_4]
+    households:
+      a_home:
+        members: [a_parent, a_child_4, a_child_7]
+        state_code: WY
+      b_home:
+        members: [b_parent, b_child_3, b_child_4]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: [1200, 3600]
+
+- name: Free care before and after the June switch
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 0
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 0
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+        pre_subsidy_childcare_expenses: 3600
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4, child_14]
+    households:
+      home:
+        members: [parent, child_3, child_4, child_14]
+        state_code: WY
+  output:
+    wy_ccap: {2025-05: 0, 2025-06: 0}
+
+- name: One attendee reaches the age-three daily cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+    spm_units:
+      unit:
+        members: [parent, child_3, child_7]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child_3, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 3840
+
+- name: Two attendees each receive thirty dollars per day
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_4:
+        age: 4
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4, child_7]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+    households:
+      home:
+        members: [parent, child_3, child_4, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 7200
+
+- name: Explicit default inputs preserve the two equal shares
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        # Plain inputs read by this calculation, shared across the four people.
+        <<: &wy_defaults
+          alimony_income: 0
+          child_support_expense: 0
+          child_support_received: 0
+          disability_benefits: 0
+          farm_operations_income: 0
+          has_developmental_delay: false
+          immigration_status_str: CITIZEN
+          is_disabled: false
+          is_full_time_college_student: false
+          is_household_head: false
+          is_household_spouse: false
+          is_in_foster_care: false
+          is_incapable_of_self_care: false
+          is_permanently_and_totally_disabled: false
+          is_separated: false
+          is_under_court_supervision: false
+          is_unmarried_partner_of_household_head: false
+          keogh_distributions: 0
+          long_term_capital_gains_before_response: 0
+          non_qualified_dividend_income: 0
+          own_children_in_household: 0
+          parent_1_id: 0
+          parent_2_id: 0
+          qualified_dividend_income: 0
+          railroad_benefits: 0.0
+          railroad_benefits_nonretroactive_lump_sum: 0.0
+          railroad_benefits_retroactive_lump_sum: 0.0
+          receives_or_needs_protective_services: false
+          rental_income: 0
+          self_employment_income_before_lsr: 0
+          short_term_capital_gains: 0
+          social_security_dependents_reported: 0
+          social_security_dependents_source: reported
+          social_security_disability_reported: 0
+          social_security_disability_source: reported
+          social_security_retirement_reported: 0
+          social_security_retirement_source: reported
+          social_security_survivors_reported: 0
+          social_security_survivors_source: reported
+          sstb_self_employment_income_before_lsr: 0
+          tax_exempt_401k_distributions: 0
+          tax_exempt_403b_distributions: 0
+          tax_exempt_interest_income: 0
+          tax_exempt_ira_distributions: 0
+          tax_exempt_private_pension_income: 0
+          tax_exempt_public_pension_income: 0
+          tax_exempt_sep_distributions: 0
+          tax_unit_role_input: UNSPECIFIED
+          taxable_401k_distributions: 0
+          taxable_403b_distributions: 0
+          taxable_interest_income: 0
+          taxable_ira_distributions: 0
+          taxable_private_pension_income: 0
+          taxable_public_pension_income: 0
+          taxable_sep_distributions: 0
+          unemployment_compensation: 0
+          unemployment_insurance_benefit_year_start_day: 0
+          veterans_benefits: 0
+          workers_compensation: 0
+          wy_ui_base_period_wages: 0.0
+          wy_ui_high_quarter_wages: 0.0
+          wy_ui_received_benefits_in_prior_benefit_year: false
+          wy_ui_wages_since_prior_benefit_year: 0.0
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+        childcare_hours_per_day: 0
+        childcare_attending_days_per_month: -0.0
+        wy_ccap_provider_type: CENTER
+      child_3:
+        <<: *wy_defaults
+        age: 3
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 0
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_4:
+        <<: *wy_defaults
+        age: 4
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 0
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_7:
+        <<: *wy_defaults
+        age: 7
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 0
+        childcare_hours_per_day: 0
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+    tax_units:
+      tax_unit:
+        members: [parent, child_3, child_4, child_7]
+        cohabitating_spouses: false
+    spm_units:
+      unit:
+        members: [parent, child_3, child_4, child_7]
+        meets_ccdf_activity_test: false
+        receives_tanf: false
+        spm_unit_assets: 0
+        wy_ccap_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+    households:
+      home:
+        members: [parent, child_3, child_4, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 7200
+
+- name: A teenager in care shares an unassigned bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_7:
+        age: 7
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 0
+        wy_ccap_provider_type: CENTER
+    spm_units:
+      unit:
+        members: [parent, child_3, child_14, child_7]
+        spm_unit_pre_subsidy_childcare_expenses: 4800
+    households:
+      home:
+        members: [parent, child_3, child_14, child_7]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 2400
+
+- name: A teenager with missing days takes no implicit share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        wy_ccap_provider_type: CENTER
+      child_14:
+        age: 14
+        childcare_hours_per_day: 8
+        wy_ccap_provider_type: CENTER
+    spm_units:
+      unit:
+        members: [parent, child_3, child_14]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, child_3, child_14]
+        state_code: WY
+  output:
+    wy_child_care_subsidies: 3600
+
+# Table I caps $50 days at $31.33. With no copay, 120 days cost DFS
+# $3,759.60 and leave $2,240.40. A $1,200 itemized bill is fully covered.
+
+- name: One free place leaves the family bill for the other attendee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+  output:
+    wy_child_care_subsidies: 3759.6
+    childcare_expenses: 2240.4
+
+- name: One excluded attendee leaves the other sharing the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, shares_childcare_bill: false}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+  output:
+    wy_child_care_subsidies: 3759.6
+    childcare_expenses: 2240.4
+
+- name: A free place beside another family itemizing care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER}
+      filer2: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby2: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 1200}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+      unit2: {members: [filer2, child2, baby2]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [filer2, child2, baby2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+      unit2: {members: [filer2, child2, baby2], state_code: WY}
+  output:
+    wy_child_care_subsidies: [3759.6, 1200]
+    childcare_expenses: [2240.4, 0]
+
+- name: An exclusion beside another family itemizing care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, shares_childcare_bill: false}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER}
+      filer2: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby2: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 1200}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+      unit2: {members: [filer2, child2, baby2]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [filer2, child2, baby2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+      unit2: {members: [filer2, child2, baby2], state_code: WY}
+  output:
+    wy_child_care_subsidies: [3759.6, 1200]
+    childcare_expenses: [2240.4, 0]
+
+- name: A positive individual charge takes priority over the family bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 1200}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+  output:
+    wy_child_care_subsidies: 1200
+    childcare_expenses: 0
