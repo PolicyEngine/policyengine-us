@@ -1,0 +1,15 @@
+description: Nebraska excludes the earnings of a child attending school through this age under the Aid to Dependent Children program.
+
+values:
+  2015-09-01: 18
+
+metadata:
+  unit: year
+  label: Nebraska ADC maximum age for the student earnings exclusion
+  reference:
+    - title: Neb. Rev. Stat. § 68-1726(3)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1726
+    - title: 468 NAC 2-009.09(A)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_468.pdf/223#page=27
+    - title: 468 NAC 2-016(1)(a) (2017)
+      href: https://dhhs.ne.gov/Documents/Title-468-Complete.pdf#page=62

@@ -352,7 +352,7 @@
         state_code: TX
   output:
     # B = 4 × $41,666.67 = $166,666.68. Float32 stores B as $166,666.6875,
-    # so the cent reading $166,666.69 exceeds 4 × H by the allowed $0.01.
+    # exactly 4 × the stored H of $41,666.671875.
     # WBA = min(ceil($41,666.67 / 25), $605) = $605, and B >= 37 × $605.
     # The 26-week claim reaches min($15,730, 27% × B) = $15,730.
     tx_ui_monetarily_eligible: true

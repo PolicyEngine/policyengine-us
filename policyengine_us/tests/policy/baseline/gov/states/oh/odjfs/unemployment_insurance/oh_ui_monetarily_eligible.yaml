@@ -49,3 +49,23 @@
     state_code: OH
   output:
     oh_ui_monetarily_eligible: false
+
+# 2027: 27.5% of $1,330 = $365.75. $7,320 / 20 = $366 >= $365.75.
+- name: 2027 wage at the minimum
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_qualifying_weeks: 20
+    oh_ui_base_period_wages: 7_320
+  output:
+    oh_ui_monetarily_eligible: true
+
+# $7,300 / 20 = $365 < $365.75, so the statutory test fails. ODJFS prints $365.
+- name: 2027 wage between the agency's whole-dollar minimum and 27.5%
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_qualifying_weeks: 20
+    oh_ui_base_period_wages: 7_300
+  output:
+    oh_ui_monetarily_eligible: false

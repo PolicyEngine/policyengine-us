@@ -19,15 +19,15 @@ def create_ut_ctc() -> Reform:
             person = tax_unit.members
             # Same child test as the baseline ut_ctc_potential: any section
             # 24 credit, including the credit for other dependents
-            # (IRC 24(h)(4)(C)), with a filer SSN or ITIN (IRC 24(e)(2)).
-            child = person("ctc_qualifying_child_ignoring_filer_identification", period)
-            filer_has_tin = person.tax_unit(
-                "filer_meets_ctc_identification_requirements", period
+            # (IRC 24(h)(4)), or a federal qualifying child if a reform sets
+            # section 24's amounts to 0.
+            child = person("ut_qualifying_dependent", period) | (
+                person("ctc_qualifying_child_ignoring_filer_identification", period)
+                & person.tax_unit("filer_meets_ctc_identification_requirements", period)
             )
-            ctc_eligible_child = child & filer_has_tin
             age = person("age", period)
             ut_child_age_eligible = p.child_age_threshold.calc(age)
-            return tax_unit.sum(ctc_eligible_child & ut_child_age_eligible)
+            return tax_unit.sum(child & ut_child_age_eligible)
 
     class ut_ctc_potential(Variable):
         value_type = float

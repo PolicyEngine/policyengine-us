@@ -6,10 +6,19 @@ class ca_ui_monetarily_eligible(Variable):
     entity = Person
     label = "Monetarily eligible for California Unemployment Insurance"
     definition_period = YEAR
+    documentation = """
+    Whether a claimant meets the base-period wage test of Cal. Unemp. Ins. Code
+    § 1281(a) and, with an earlier benefit year, the §§ 1277 and 1277.1 test of
+    pay and work in the 52 weeks after the earlier claim began
+    (ca_ui_meets_requalifying_test). A claimant who fails either one gets no
+    benefits.
+    """
     defined_for = StateCode.CA
     reference = (
         "https://www.leginfo.ca.gov/pub/07-08/bill/asm/ab_0751-0800/ab_798_bill_20071005_chaptered.html",
         "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/DE44.pdf#page=92",
+        "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1277.",
+        "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1277.1.",
     )
 
     def formula(person, period, parameters):
@@ -22,4 +31,6 @@ class ca_ui_monetarily_eligible(Variable):
         alternative_test = (
             high_quarter_wages >= p.alternative_high_quarter_minimum
         ) & (base_period_wages >= p.base_period_wages_multiplier * high_quarter_wages)
-        return high_quarter_test | alternative_test
+        # CUIC §§ 1277 and 1277.1: pay and work since an earlier claim began.
+        meets_requalifying_test = person("ca_ui_meets_requalifying_test", period)
+        return (high_quarter_test | alternative_test) & meets_requalifying_test

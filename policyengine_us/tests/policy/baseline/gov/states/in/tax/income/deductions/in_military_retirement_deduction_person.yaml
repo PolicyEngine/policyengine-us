@@ -1,0 +1,45 @@
+- name: Indiana applies the 2021 base separately to each spouse
+  period: 2021
+  input:
+    people:
+      filer:
+        age: 62
+        military_retirement_pay: 10_000
+      spouse:
+        age: 60
+        military_retirement_pay: 6_000
+    tax_units:
+      joint:
+        members: [filer, spouse]
+    households:
+      home:
+        members: [filer, spouse]
+        state_code: IN
+  output:
+    # $6,250 + 75% of $3,750 for the filer and all $6,000 for the spouse.
+    in_military_retirement_deduction_person: [9_062.50, 6_000]
+    in_military_retirement_deduction: 15_062.50
+
+- name: Only the surviving spouse on this return can deduct the survivor benefit
+  period: 2022
+  input:
+    people:
+      filer:
+        age: 65
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 10_000
+      child:
+        age: 15
+        military_retirement_pay_survivors: 5_000
+        military_retirement_pay: 2_000
+    tax_units:
+      return:
+        members: [filer, child]
+    households:
+      home:
+        members: [filer, child]
+        state_code: IN
+  output:
+    # $6,250 + 100% of $3,750 for the filer. Neither dependent amount counts.
+    in_military_retirement_deduction_person: [10_000, 0]
+    in_military_retirement_deduction: 10_000
