@@ -7,6 +7,7 @@ from policyengine_us.tools.alaska_pfd_inputs import (
     supplied_alaska_pfd_inputs,
 )
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.period_branch import _input_keys
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -174,11 +175,13 @@ class ak_permanent_fund_dividend_eligible(Variable):
         adopted = np.zeros(person.count, dtype=bool)
         # 15 AAC 23.154(f) sets no adoption cutoff. Check exact visible
         # inputs so a calculated or carried value cannot establish adoption.
-        holder = simulation.get_holder("adopted_this_year")
         years = {
             year
-            for _, year in holder.get_known_branch_periods()
-            if year.unit == YEAR and year.size == 1 and year.start <= period.start
+            for name, _, year in _input_keys(simulation)
+            if name == "adopted_this_year"
+            and year.unit == YEAR
+            and year.size == 1
+            and year.start <= period.start
         }
         for year in years:
             if has_input_for_period(simulation, "adopted_this_year", year):
