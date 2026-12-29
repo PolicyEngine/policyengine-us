@@ -26,6 +26,11 @@ class hi_itemizes(Variable):
         itemized = tax_unit("hi_itemized_deductions", period)
         standard = tax_unit("hi_standard_deduction", period)
         nonitemizer_charity = non_itemizer_charitable_deduction(
-            tax_unit, period, parameters, "hi_agi"
+            tax_unit,
+            period,
+            parameters,
+            "hi_agi",
+            # HRS §235-2.3(b)(1) excludes IRC §25F(e).
+            cash_variable="charitable_cash_donations_50_pct_after_state_credits",
         )
         return required | (eligible & (itemized > standard + nonitemizer_charity))
