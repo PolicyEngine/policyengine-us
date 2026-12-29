@@ -71,9 +71,11 @@ class nj_wfnj_family_settled(Variable):
     - The weekly hours of every earner in the months when they matter, February to
       July. Where somebody here pays support, wages without hours leave every month
       open, and so does self-employment that isn't enough to show them.
-    - School for earners of 10 or older. At 16 or 17 a dependent who isn't a
-      parent is presumed full-time unless their own is_in_k12_school or
-      is_full_time_student is false. A false on full-time school settles
+    - School for earners of 10 or older. N.J.A.C. 10:90-3.19(a)7 requires
+      full-time attendance. The model assumes it for dependent nonparents
+      aged 16 or 17 unless their own is_full_time_student is false or their
+      own K-12 answer is false without positive middle or secondary school
+      evidence. A false on full-time school settles
       the earnings rule even when another child could have left school.
       A K-12 false alone shows a school leaver only if nobody else in the
       unit is in K-12 by that entry, under 6, or 16 or 17.

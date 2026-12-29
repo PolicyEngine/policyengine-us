@@ -2370,8 +2370,8 @@
   output:
     nj_wfnj:
       # 425 - 500 x 50% = 175 from February. 425 + 11 x 175 = 2,350; 12 x 425 = 5,100.
-      # An entry for somebody makes is_full_time_student false where it is missing.
-      2026: [2_350, 5_100, 2_350, 5_100, 2_350]
+      # Under 3.19(a)7, e1's full-time middle school entry also gives 12 x 425.
+      2026: [2_350, 5_100, 2_350, 5_100, 5_100]
 
 - name: Without an entry on full-time school, a pupil's pay is exempt
   period: 2026
@@ -3481,3 +3481,100 @@
     # A stranger is due zero but keeps 12 x 559 - 300. With the relationship
     # omitted, the exemption gives 12 x 559, right only for the related pupil.
     nj_wfnj: [6_408, 6_708]
+
+- name: A full-time middle school pupil alone
+  period: 2026
+  input:
+    people:
+      middle: {age: 39}
+      middle1: {age: 13, nj_wfnj_is_middle_school_student: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+    marital_units:
+      middle: {members: [middle]}
+      middle1: {members: [middle1]}
+    tax_units:
+      middle: {members: [middle, middle1]}
+    spm_units:
+      middle: {members: [middle, middle1]}
+    households:
+      middle: {members: [middle, middle1], state_code: NJ}
+  output:
+    # 3.19(a)7 exempts the middle pupil. 12 x 425 with exemption, 425 + 11 x 175 without.
+    nj_wfnj: [5_100]
+
+- name: A middle school pupil before a part-time teen
+  period: 2026
+  input:
+    people:
+      middle: {age: 39}
+      middle1: {age: 13, nj_wfnj_is_middle_school_student: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+      teen: {age: 39}
+      teen1: {age: 17, is_in_secondary_school: true, is_full_time_student: false, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+    marital_units:
+      middle: {members: [middle]}
+      middle1: {members: [middle1]}
+      teen: {members: [teen]}
+      teen1: {members: [teen1]}
+    tax_units:
+      middle: {members: [middle, middle1]}
+      teen: {members: [teen, teen1]}
+    spm_units:
+      middle: {members: [middle, middle1]}
+      teen: {members: [teen, teen1]}
+    households:
+      middle: {members: [middle, middle1], state_code: NJ}
+      teen: {members: [teen, teen1], state_code: NJ}
+  output:
+    # 3.19(a)7 exempts the middle pupil. 12 x 425 with exemption, 425 + 11 x 175 without.
+    nj_wfnj: [5_100, 2_350]
+
+- name: A middle school pupil after a part-time teen
+  period: 2026
+  input:
+    people:
+      teen: {age: 39}
+      teen1: {age: 17, is_in_secondary_school: true, is_full_time_student: false, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+      middle: {age: 39}
+      middle1: {age: 13, nj_wfnj_is_middle_school_student: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+    marital_units:
+      teen: {members: [teen]}
+      teen1: {members: [teen1]}
+      middle: {members: [middle]}
+      middle1: {members: [middle1]}
+    tax_units:
+      teen: {members: [teen, teen1]}
+      middle: {members: [middle, middle1]}
+    spm_units:
+      teen: {members: [teen, teen1]}
+      middle: {members: [middle, middle1]}
+    households:
+      teen: {members: [teen, teen1], state_code: NJ}
+      middle: {members: [middle, middle1], state_code: NJ}
+  output:
+    # 3.19(a)7 exempts the middle pupil. 12 x 425 with exemption, 425 + 11 x 175 without.
+    nj_wfnj: [2_350, 5_100]
+
+- name: Secondary evidence overrides K-12 false unless the pupil reports part-time attendance
+  period: 2026
+  input:
+    people:
+      full: {age: 39}
+      full1: {age: 17, is_in_secondary_school: true, is_in_k12_school: false, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_student: true}
+      part: {age: 39}
+      part1: {age: 17, is_in_secondary_school: true, is_in_k12_school: false, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_student: false}
+    marital_units:
+      full: {members: [full]}
+      full1: {members: [full1]}
+      part: {members: [part]}
+      part1: {members: [part1]}
+    tax_units:
+      full: {members: [full, full1]}
+      part: {members: [part, part1]}
+    spm_units:
+      full: {members: [full, full1]}
+      part: {members: [part, part1]}
+    households:
+      full: {members: [full, full1], state_code: NJ}
+      part: {members: [part, part1], state_code: NJ}
+  output:
+    # 12 x 425 or 425 + 11 x (425 - 300).
+    nj_wfnj: [5_100, 1_800]
