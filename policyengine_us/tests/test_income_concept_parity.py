@@ -504,7 +504,6 @@ RULED_READS = {
         "ssi_if_takes_up",
     },
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
-    "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
     # branches copy the pre-response inputs, neutralize the behavioral
     # responses and keep the Social Security inputs when they drop inherited
