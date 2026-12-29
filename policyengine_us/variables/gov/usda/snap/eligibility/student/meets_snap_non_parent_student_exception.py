@@ -62,7 +62,15 @@ class meets_snap_non_parent_student_exception(Variable):
         "ar_tea_unit_member for monthly Arkansas family membership. "
         "In Missouri, use the calculated assistance case and months with a "
         "grant. Enter parent_1_id and parent_2_id to identify both parents. "
-        "An annual family payment does not identify the months paid."
+        "An annual family payment does not identify the months paid. "
+        "For SNAP under 7 USC 2015(e)(6) and 7 CFR 273.5(b)(3), count the "
+        "18th birthday month when successive monthly ages show the change. "
+        "Arkansas TEA retains the child under 20 CAR 502-909(a) (October "
+        "2024 manual). From January 2024, use Vermont Reach Up Rule "
+        "2221(b)-(c) for a child living with a caretaker. "
+        "In 2026 a missing share can restore $3,000 for a California "
+        "student parent and child. A Vermont family of three can gain "
+        "$246 in December when the student turns 18."
     )
     definition_period = MONTH
     defined_for = "is_snap_higher_ed_student"
@@ -133,11 +141,10 @@ class meets_snap_non_parent_student_exception(Variable):
             )
             # 20 CAR 502-909(a) keeps the child through the birthday month.
             in_ar = person.household("state_code_str", period) == "AR"
-            child = child | (
-                in_ar
-                & (age == limits.non_student)
-                & (person("age_in_month", period.last_month) < limits.non_student)
+            birthday = (np.floor(age) == limits.non_student) & (
+                np.floor(person("age_in_month", period.last_month)) < limits.non_student
             )
+            child = child | (in_ar & birthday)
             # Georgia TANF §§ 1305 and 1347 include full-time college students at 18.
             child = child | person("ga_tanf_child_age_eligible", period)
             dependent = child & person("is_tax_unit_dependent", year)
@@ -202,7 +209,17 @@ class meets_snap_non_parent_student_exception(Variable):
                     paid = paid & (
                         entered | ~in_mo | (person.spm_unit("mo_tanf", period) > 0)
                     )
-            receives_tanf = (paid & (entered | ~excluded)) | (withheld & ~excluded)
+            paid_member = entered | ~excluded
+            # Use the dated Reach Up determination for paid aid only.
+            if period.start.year >= 2024:
+                vt_birthday = birthday & (
+                    person.household("state_code_str", period) == "VT"
+                )
+                if vt_birthday.any():
+                    paid_member = paid_member | (
+                        vt_birthday & person("vt_reach_up_dependent_child", period)
+                    )
+            receives_tanf = (paid & paid_member) | (withheld & ~excluded)
         # Arizona's R6-12-705(C) says the same of its withheld grants. They cover the
         # parent or caretaker, unless only a child applied, but no grown child.
         filer = person("is_tax_unit_head_or_spouse", year)
