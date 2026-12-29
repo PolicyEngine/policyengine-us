@@ -25,8 +25,9 @@ class pa_ssp_care_home(Variable):
 
     A run for one year doesn't show the December before it, so someone in a
     personal or domiciliary care home in January counts as living there already
-    unless that December is entered. UNKNOWN marks people who leave a month out,
-    so that one household's entry says nothing about another household.
+    unless that December is entered. Enter every month of the year. An entry for
+    one month holds for the next ones only while no other household enters them.
+    Then UNKNOWN marks the people who leave a month out.
     """
     reference = (
         "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.1.html",

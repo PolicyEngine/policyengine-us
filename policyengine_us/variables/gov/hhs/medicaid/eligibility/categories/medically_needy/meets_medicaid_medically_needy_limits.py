@@ -58,8 +58,19 @@ class meets_medicaid_medically_needy_limits(Variable):
         return meets_limits(person, period, parameters, expenses)
 
 
-def meets_limits(person, period, parameters, medical_expenses, premium_removed=None):
-    """premium_removed: the Part B premium already taken out of medical_expenses."""
+def meets_limits(
+    person,
+    period,
+    parameters,
+    medical_expenses,
+    premium_removed=None,
+    couple_only=False,
+):
+    """premium_removed: the Part B premium already taken out of medical_expenses.
+
+    couple_only leaves out the one-person tests of a Pennsylvania couple that a
+    care home separates.
+    """
     in_category = person("is_in_medicaid_medically_needy_category", period)
     is_aged_blind_or_disabled = person("is_ssi_aged_blind_disabled", period)
     # SSI countable income, with the interest and dividends SSI excludes
@@ -131,6 +142,10 @@ def meets_limits(person, period, parameters, medical_expenses, premium_removed=N
         mn.limit.assets.individual[state],
     )
 
+    couple_passes = (income <= income_limit) & (assets <= asset_limit)
+    if couple_only:
+        return is_aged_blind_or_disabled & in_category & couple_passes
+
     # From the month after a Pennsylvania couple stops living together
     # because of a care home, each spouse is tested as one person (42 CFR
     # 435.602(a)(2)(iii)). The couple test stays for the months before. It
@@ -161,7 +176,6 @@ def meets_limits(person, period, parameters, medical_expenses, premium_removed=N
     couple_test_counts = spouse_costs_decide | (
         ~pa_ssp_spouse_is_individual_all_year(person, period)
     )
-    couple_passes = (income <= income_limit) & (assets <= asset_limit)
     if np.any(spouse_costs_decide):
         couple_passes = couple_passes | (
             spouse_costs_decide
