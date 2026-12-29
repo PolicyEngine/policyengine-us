@@ -38,17 +38,12 @@ def dependent_count(person, period, p):
     filer = person("is_tax_unit_head_or_spouse", year)
     dependent = person("is_tax_unit_dependent", year)
     family = _family_pair(person, year, filer, dependent)
-    status = tax_unit("filing_status", year)
-    married_return = (
-        tax_unit("tax_unit_married", year)
-        | (status == status.possible_values.JOINT)
-        | (status == status.possible_values.SEPARATE)
-    )
-    # AS 23.20.350(g) and Benefit Policy Manual, Miscellaneous 120.
+    # AS 23.20.350(g) and Benefit Policy Manual, Miscellaneous 120. The filing
+    # status can't be read here: it depends on unemployment compensation.
     married = (
         (state_is_married(person, year) & ~family)
         | person("is_separated", year)
-        | (filer & married_return)
+        | (filer & tax_unit("tax_unit_married", year))
     )
     child = (age < p.child_age_limit) & ~married
     first, second = co_resident_parent_indices(person, period)

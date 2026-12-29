@@ -8,8 +8,8 @@ class ak_ui_qualifying_children(Variable):
     the estimate before the three-child cap, even when a ward is grouped
     with a spouse. A married ward does not qualify under Benefit Policy
     Manual, Miscellaneous 120. Leave at -1 to count unmarried children
-    under 18 using parent links and tax dependents. Separation, the child's
-    own married filing status or a spouse in the marital unit indicates
+    under 18 using parent links and tax dependents. Separation, a spouse on
+    the child's own return or a spouse in the marital unit indicates
     marriage. A pair consisting of a dependent and their claiming filer
     or siblings sharing a nonzero parent ID does not establish marriage.
     Without parent IDs, a positive own_children_in_household
