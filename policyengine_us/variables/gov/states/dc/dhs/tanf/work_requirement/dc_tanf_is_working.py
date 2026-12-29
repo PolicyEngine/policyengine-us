@@ -5,6 +5,7 @@ class dc_tanf_is_working(Variable):
     value_type = bool
     entity = Person
     label = "Person is working under the work requirement for DC Temporary Assistance for Needy Families (TANF)"
+    documentation = "Paid hours alone indicate whether the hours threshold is met. Job search and training can also count toward a work plan."
     definition_period = MONTH
     reference = "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.19b"
     defined_for = StateCode.DC

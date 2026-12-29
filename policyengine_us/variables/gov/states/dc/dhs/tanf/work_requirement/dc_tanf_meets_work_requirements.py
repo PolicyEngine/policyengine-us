@@ -5,6 +5,7 @@ class dc_tanf_meets_work_requirements(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Work requirement satisfied for DC Temporary Assistance for Needy Families (TANF)"
+    documentation = "Reports paid hours and exemptions for the general TANF work indicator. It does not determine DC eligibility or sanctions."
     definition_period = MONTH
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.19b",

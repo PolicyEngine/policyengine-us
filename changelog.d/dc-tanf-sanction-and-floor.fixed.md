@@ -1,0 +1,1 @@
+D.C. TANF no longer denies applicants aid or imposes work penalties based on paid hours alone. An otherwise eligible parent with two children aged three and seven, no income and no paid work can receive $9,636 instead of $0 in 2026 when applying without a work penalty.
