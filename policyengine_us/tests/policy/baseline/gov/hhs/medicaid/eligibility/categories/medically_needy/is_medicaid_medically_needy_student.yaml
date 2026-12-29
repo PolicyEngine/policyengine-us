@@ -262,3 +262,25 @@
     medicaid_family_medically_needy_income: 0
   output:
     medicaid_family_medically_needy_coverage_months: 5
+
+- name: A known nineteenth birthday limits coverage when the program end date is missing.
+  period: 2026
+  input:
+    people:
+      first_day:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-01
+      mid_month:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-15
+    households:
+      first: {members: [first_day], state_code: UT}
+      second: {members: [mid_month], state_code: WV}
+  output:
+    medicaid_medically_needy_student_expected_to_finish_before_19: [true, true]
+    is_medicaid_medically_needy_student:
+      2026-04: [true, true]
+      2026-05: [false, true]
+      2026-06: [false, false]

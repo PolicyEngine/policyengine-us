@@ -32,17 +32,21 @@ class is_medicaid_medically_needy_student(Variable):
             "is_in_k12_school", year
         )
         end = person("medicaid_medically_needy_student_program_end_date", year)
-        # Count the final partial month. Regular breaks within a continuing
-        # program are distinct from the end of the program.
-        still_enrolled = (end == np.datetime64("1970-01-01")) | (
-            end >= np.datetime64(period.start.date)
-        )
+        birthday = person("medicaid_medically_needy_student_nineteenth_birthday", year)
+        missing = np.datetime64("1970-01-01")
+        start = np.datetime64(period.start.date)
+        # A partial month counts if the student is still enrolled and
+        # under 19 on its first day. An estimated completion date may
+        # be missing even when the birthday is known.
+        still_enrolled = (end == missing) | (end >= start)
+        before_birthday = (birthday == missing) | (start < birthday)
         student = (
             covered
             & (age >= p.age_limit[state])
             & (age < p.student_age_limit)
             & secondary
             & still_enrolled
+            & before_birthday
             & person("is_full_time_student", year)
             & person(
                 "medicaid_medically_needy_student_expected_to_finish_before_19", year
