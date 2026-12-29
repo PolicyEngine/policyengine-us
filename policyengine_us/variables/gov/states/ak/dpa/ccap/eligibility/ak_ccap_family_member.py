@@ -10,6 +10,7 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
+    linked_child_count,
 )
 
 
@@ -82,7 +83,14 @@ def ccap_family(person, period, parameters):
         for member in group_member_indices(person.household):
             gap = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
             younger += gap
-        inferred = adult & (own >= 1) & (own >= younger)
+        # Even a child outside care or below the age gap can account
+        # for a reported child. Only an unexplained count supports a link.
+        inferred = (
+            adult
+            & (own >= 1)
+            & (own >= younger)
+            & (own > linked_child_count(person, year))
+        )
         for member in group_member_indices(person.household):
             match = (
                 inferred
@@ -195,9 +203,11 @@ class ak_ccap_family_member(Variable):
         "Alaska counts parents, their spouses and their children under 18. "
         "Parents who share a minor child count together. Name both parents "
         "if both live in the home. A blank ID is unknown, though an own-child "
-        "count can identify a second parent. If any eligible child lacks an "
+        "count above the number of children naming that adult can identify "
+        "a second parent. If any eligible child lacks an "
         "ID linking them to an adult in the SPM unit, everyone in it counts. "
-        "Months after an 18th birthday during certification are not modeled."
+        "A child who turns 18 during certification can stay until renewal "
+        "when their age at certification is known."
     )
     definition_period = MONTH
     defined_for = StateCode.AK
