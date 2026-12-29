@@ -11,6 +11,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     household_member_indices,
     is_parent_of_child_in_spm_unit,
     linked_child_count,
+    possible_parent,
 )
 
 
@@ -79,9 +80,13 @@ def _family_members(
     # A child who names one parent may live with the other one, too.
     year = period.this_year
     one_id = (person("parent_1_id", year) != 0) ^ (person("parent_2_id", year) != 0)
-    reported = person("own_children_in_household", year) > linked_child_count(
-        person, year
-    )
+    if presume_parent:
+        reported = possible_parent(person, year)
+    else:
+        # For the AABD bar, a parent mark alone is insufficient.
+        reported = person("own_children_in_household", year) > linked_child_count(
+            person, year
+        )
     parent |= person.spm_unit.any(children & one_id) & reported
     married = (person.marital_unit.nb_persons() == 2) & (
         person.marital_unit.min(units) == person.marital_unit.max(units)
@@ -89,16 +94,11 @@ def _family_members(
     age = age_in_tafi_month(person, period)
     if presume_parent:
         named = max_(first, second)
-        # Only a report by someone other than the named parent fills the slot.
-        unresolved = (
-            children
-            & one_id
-            & linked
-            & ~married[named]
-            & (person.spm_unit.sum(reported) == reported[named])
-        )
+        unresolved = children & one_id & linked & ~married[named]
         if unresolved.any():
-            parent |= _presumed_parent(person, year, age, age_limit, unresolved, named)
+            presumed = _presumed_parent(person, year, age, age_limit, unresolved, named)
+            # Only a candidate's own report can displace the other candidates.
+            parent |= presumed & ~person.spm_unit.any(presumed & reported)
     minor = age < age_limit
     spouse = married & person.marital_unit.any(parent | minor | pregnancy)
     return ~resolved | minor | parent | spouse | pregnancy
