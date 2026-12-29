@@ -186,3 +186,20 @@
     mn_itemized_deductions: 44_501.50
     # 15,281.33 - 9.85% * 6,000.
     mn_income_tax: 14_690.33
+
+- name: Minnesota 2018 M1NC line 8 restores the federal tuition deduction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 60_000
+    real_estate_taxes: 4_000
+    home_mortgage_interest: 9_000
+    qualified_tuition_expenses: 4_000
+  output:
+    capped_qualified_tuition_expenses_ald: 4_000
+    adjusted_gross_income: 56_000
+    mn_additions: 4_000
+    # 2,298.795 + 7.05% * 4,000.
+    mn_income_tax: 2_580.80
