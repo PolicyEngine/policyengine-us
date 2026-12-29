@@ -29,7 +29,10 @@ class medicaid_in_parent_household(Variable):
         first, second = medicaid_parent_indices(person, period)
         is_spouse = _spouse_rule(person, period, first, second)
         family = person.family.reference_entity.members_entity_id
-        linked = household_has_parent_ids(person, period)
+        # A pair in a larger home cannot be the default whole-household unit.
+        use_spouse_rule = household_has_parent_ids(person, period) | (
+            person.marital_unit.nb_persons() < person.household.nb_persons()
+        )
         established = medicaid_established_spouse_indices(person, period)
         own = np.arange(person.count)
         parent = unlinked_parent(person, period)
@@ -40,7 +43,7 @@ class medicaid_in_parent_household(Variable):
                 & (family[member] == family)
                 & parent[member]
                 & (member != own)
-                & ~where(linked, is_spouse(member), member == established)
+                & ~where(use_spouse_rule, is_spouse(member), member == established)
             )
         return (
             (first >= 0)

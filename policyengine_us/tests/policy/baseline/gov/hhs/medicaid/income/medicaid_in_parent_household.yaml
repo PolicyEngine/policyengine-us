@@ -53,9 +53,9 @@
 
 - name: A Florida student in a separate non-filing tax unit keeps wages when only the student is named on the baby.
   period: 2026
-  input:
+  input: &student_household
     people:
-      student:
+      student: &student
         person_id: 101
         age: 20
         is_full_time_student: true
@@ -63,7 +63,7 @@
         own_children_in_household: 1
         employment_income_before_lsr: 12_000
         medicaid_cost_if_enrolled: 12_000
-      spouse:
+      spouse: &spouse
         person_id: 102
         age: 22
         tax_unit_role_input: HEAD
@@ -90,5 +90,19 @@
     medicaid_household_income_member: [12_000, 0, 0]
     medicaid_household_income: [12_000, 12_000, 12_000]
     medicaid_household_size: [3, 3, 3]
+    medicaid_enrolled: [false, false, true]
+    medicaid: [0, 0, 12_000]
+
+- name: The student's spouse in a separate marital pair is not a parent even with no child IDs.
+  period: 2026
+  input:
+    <<: *student_household
+    people:
+      student: *student
+      spouse: *spouse
+      baby: {age: 1, tax_unit_role_input: DEPENDENT, medicaid_cost_if_enrolled: 12_000}
+  output:
+    medicaid_in_parent_household: [false, false, true]
+    medicaid_household_income_member: [12_000, 0, 0]
     medicaid_enrolled: [false, false, true]
     medicaid: [0, 0, 12_000]
