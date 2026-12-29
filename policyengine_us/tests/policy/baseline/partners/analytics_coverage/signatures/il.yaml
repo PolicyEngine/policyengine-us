@@ -265,7 +265,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11322.0
+        il_tanf: 11331.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -516,7 +516,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11322.0
+        il_tanf: 11331.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -771,7 +771,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11322.0
+        il_tanf: 11331.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -1021,7 +1021,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11322.0
+        il_tanf: 11331.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -1275,7 +1275,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11322.0
+        il_tanf: 11331.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -1525,7 +1525,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11322.0
+        il_tanf: 11331.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -1775,7 +1775,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11322.0
+        il_tanf: 11331.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
