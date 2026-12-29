@@ -962,3 +962,20 @@
       home: {members: [student, spouse], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2024-08: 0}
+
+- name: An eighteenth birthday in one home leaves the other home's yearly age intact
+  # Before turning 18 the nonstudent gets min($1,200 / 12, $50) = $50,
+  # then $0. The other recipient is 19 both months, so $100 x 0 = $0.
+  period: 2026
+  input:
+    people:
+      younger: {age: 17, monthly_age: {2026-07: 17.92, 2026-08: 18}, child_support_received: 1200}
+      older: {age: 19, child_support_received: 1200}
+    spm_units:
+      first: {members: [younger]}
+      second: {members: [older]}
+    households:
+      first: {members: [younger], state_code: OR}
+      second: {members: [older], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-07: [50, 0], 2026-08: [0, 0]}

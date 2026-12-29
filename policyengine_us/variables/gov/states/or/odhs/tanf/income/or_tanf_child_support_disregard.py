@@ -17,7 +17,7 @@ class or_tanf_child_support_disregard(Variable):
         p = parameters(period).gov.states["or"].odhs.tanf
         person = spm_unit.members
         year = period.this_year
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         full_time_secondary_student = person("is_full_time_student", year) & person(
             "is_in_secondary_school", year
         )
