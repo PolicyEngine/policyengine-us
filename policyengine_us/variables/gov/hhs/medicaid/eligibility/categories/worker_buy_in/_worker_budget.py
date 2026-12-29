@@ -3,6 +3,9 @@
 import numpy as np
 from policyengine_us.model_api import MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._iowa_family import (
+    iowa_family_members,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_established_spouse_indices,
 )
@@ -87,7 +90,11 @@ def unit_size(person, period, state, married):
             "VT",
         ],
     )
-    household = np.isin(state, ["AK", "GA", "IA", "ND", "NE", "SC", "UT", "WI"])
+    if (state == "IA").any():
+        size = np.where(
+            state == "IA", person("ia_medicaid_worker_family_size", period), size
+        )
+    household = np.isin(state, ["AK", "GA", "ND", "NE", "SC", "UT", "WI"])
     return np.where(
         household, np.maximum(person.family.nb_persons(), 1), size + (couple & married)
     )
@@ -132,6 +139,16 @@ def countable(person, period, parameters):
     disregard = student_disregard(person, period, parameters, earned, state)
     wages = earned - disregard + np.where(combine, spouse_wages, 0)
     unearned = other + np.where(combine, spouse_other, 0)
+    if (state == "IA").any():
+        # 441 IAC 75.6(6)"a"(3). Apply the SSI exclusions once to family
+        # totals. Premiums still use only the applicant's gross income.
+        ia_wages = np.zeros(person.count)
+        ia_other = np.zeros(person.count)
+        for member, included in iowa_family_members(person, period, parameters, spouse):
+            ia_wages += np.where(included, earned[member], 0)
+            ia_other += np.where(included, other[member], 0)
+        wages = np.where(state == "IA", ia_wages, wages)
+        unearned = np.where(state == "IA", ia_other, unearned)
     if (state == "UT").any():
         ut = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.UT
         minor = (state == "UT") & (person("monthly_age", period) < ut.minor_age)
@@ -234,7 +251,7 @@ def eligible(person, period, parameters):
         earned > 0,
     )
     extension = person("medicaid_worker_buy_in_work_extension", period) & (
-        np.isin(states, ["KS", "MD", "MN", "NC", "NV", "OH", "RI", "WA"]) | madi
+        np.isin(states, ["IA", "KS", "MD", "MN", "NC", "NV", "OH", "RI", "WA"]) | madi
     )
     if (
         not (working | extension | (states == "MA")).any()

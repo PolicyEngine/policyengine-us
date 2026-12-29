@@ -4,8 +4,17 @@ metadata:
   reference:
   - title: Iowa Medicaid for Employed People with Disabilities — hhs.iowa.gov
     href: https://hhs.iowa.gov/medicaid/plans-programs/medicaid-employed-people-disabilities
-  - title: Iowa Medicaid for Employed People with Disabilities — hhs.iowa.gov
+  - title: "Iowa HHS Employees’ Manual 8-F, Medicaid for Employed People with Disabilities #page 112,114-118,120-121"
     href: https://hhs.iowa.gov/media/4012/download#page=112
+  - title: "441 IAC 75.6(6), Medicaid for employed people with disabilities #page 14-16"
+    href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=14
+minor_age:
+  description: Iowa uses the family of an unmarried minor below this age for Medicaid for Employed People with Disabilities.
+  metadata:
+    unit: year
+    label: Iowa MEPD family minor age limit
+  values:
+    2026-01-01: 18
 max_age:
   description: Iowa allows a worker to participate through this age.
   metadata:

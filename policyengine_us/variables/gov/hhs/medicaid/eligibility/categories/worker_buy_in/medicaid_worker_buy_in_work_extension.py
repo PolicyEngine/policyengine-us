@@ -14,6 +14,9 @@ class medicaid_worker_buy_in_work_extension(Variable):
         "This does not waive premiums or financial requirements."
     )
     reference = (
+        # PDF pages 116-118
+        "https://hhs.iowa.gov/media/4012/download#page=116",
+        "https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=16",
         "https://www.revisor.mn.gov/statutes/2026/cite/256B.057",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5",
     )
