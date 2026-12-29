@@ -377,3 +377,42 @@
   output:
     ne_liheap_cooling_eligible: true
     ne_liheap_cooling: 335
+
+# $6,000 of strike pay on top of $10,000 of retirement income moves the first household from
+# Tier 1 ($700) to Tier 3: 16,000 / 15,960 = 100.3%, which pays $525. The same income in an
+# apartment pays $300.
+- name: Case 17, strike pay counts for the FY2027 cooling payment.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [70, 70]
+    social_security_retirement: [10_000, 10_000]
+    strike_benefits: [6_000, 6_000]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    ne_liheap_dwelling_type: [SINGLE_FAMILY, MULTI_FAMILY]
+    has_cooling_expense: [true, true]
+  output:
+    ne_liheap_gross_income: [16_000, 16_000]
+    ne_liheap_cooling: [525, 300]
+
+# The payer is unknown, so the pilot payments do not enter gross income.
+# All three households have $14,000 / $15,960 = 87.7%.
+- name: Case 18, guaranteed income of unknown origin leaves cooling in tier two.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [70, 70, 70]
+    social_security_retirement: [14_000, 14_000, 14_000]
+    gi_cash_assistance: [9_939.99, 9_940, 9_940.01]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    has_cooling_expense: [true, true, true]
+  output:
+    ne_liheap_gross_income: [14_000, 14_000, 14_000]
+    ne_liheap_cooling_eligible: [true, true, true]
+    ne_liheap_cooling: [595, 595, 595]

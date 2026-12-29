@@ -22,3 +22,22 @@
   output:
     # min(round(100,000 * 0.011923), 720) = 720.
     ky_ui_weekly_benefit_amount: 720
+- name: An amount just below half a dollar rounds down
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_base_period_wages: 7_506.50
+  output:
+    # 7,506.50 * 0.011923 = 89.4999995, which rounds to 89. In single precision the
+    # product came out as 89.5 and rounded to 90.
+    ky_ui_weekly_benefit_amount: 89
+- name: An amount just below half a dollar rounds down from whole cents
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_base_period_wages: 11_951.69
+  output:
+    # 11,951.69 * 0.011923 = 142.49999987, which rounds to 142. Single precision holds
+    # the wages as 11,951.6904296875, and 1.1923% of that is 142.500005. Without going
+    # back to whole cents, it would round to 143 even in double precision.
+    ky_ui_weekly_benefit_amount: 142

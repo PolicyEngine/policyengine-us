@@ -6,7 +6,8 @@ class snap(Variable):
     entity = SPMUnit
     definition_period = MONTH
     documentation = (
-        "Final SNAP benefit amount, equal to net income minus food contribution"
+        "SNAP benefit: the regular benefit plus any emergency allotment and DC's "
+        "temporary local benefit"
     )
     label = "SNAP allotment"
     reference = "https://www.law.cornell.edu/uscode/text/7/2017#a"

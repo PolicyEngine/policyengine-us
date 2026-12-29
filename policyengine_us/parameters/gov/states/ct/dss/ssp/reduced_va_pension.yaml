@@ -1,0 +1,18 @@
+description: Connecticut protects this amount of a reduced Veterans pension when it sets what a resident pays toward Medicaid facility care, and the model also excludes it, as its own reading, under the State Supplement to the Aged, Blind or Disabled program.
+values:
+  # NOTE: DSS documents this protection for what a resident pays toward Medicaid
+  # care (UP-11-10, page 2). Using it in the State Supplement is the model's
+  # reading.
+  1999-02-01: 90
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut SSP reduced VA pension limit
+  reference:
+    - title: UPM 5050.13 - Benefits (SSA, SSI, V.A.), A.3
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5050_13.doc
+    - title: DSS UP-11-10 - Personal needs allowance decrease
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Policy-Transmittals/2011/11-10.pdf#page=2
+    - title: 38 U.S.C. 5503(d)(2), (d)(5)(A)
+      href: https://uscode.house.gov/us/usc/t38/s5503/#d

@@ -1,0 +1,10 @@
+Source: https://bfa.wv.gov/media/40020/download?inline#page=583
+Retrieved: 2026-11-30
+Native PDF SHA-256: 5fda652c9bf9c678ecbaf0d9ce42a2ff06fa8844498b08d652929a5ba7fb9cb0
+Extraction: pdftotext -layout, PDF page 583, section 4.5.2.A excerpt.
+
+West Virginia Income Maintenance Manual, Chapter 4, page 119
+4.5.2.A      Earned Income
+
+The earned income of a child or parent, under age 18, who is enrolled in secondary school or
+equivalent, is disregarded at all steps of the eligibility determination process.

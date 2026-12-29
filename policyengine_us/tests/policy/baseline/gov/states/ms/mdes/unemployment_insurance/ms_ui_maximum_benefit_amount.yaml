@@ -3,7 +3,8 @@
 # lower dollar for benefit years effective on or after October 1, 1983.
 # § 71-5-507 covers "Any otherwise eligible individual", so the MBA is $0
 # unless the § 71-5-511(e) tests hold: BPW >= 40 x WBA, wages in at least 2
-# base-period quarters, HQW >= $780. Each case's quarter count fits its wages
+# base-period quarters, HQW >= $780. These are first claims, so § 71-5-511(f)
+# does not apply. Each case's quarter count fits its wages
 # (BPW <= quarters x HQW). Column D of MDES form UI-505.A (R-7/2009) lists
 # 26 x WBA (https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf; the $235 row
 # is on file page 2).
