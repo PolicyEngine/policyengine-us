@@ -15,8 +15,6 @@ The tests set eligibility and the parent fee as inputs, so they exercise the
 payment formula alone.
 """
 
-from decimal import ROUND_HALF_UP, Decimal
-
 import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
@@ -37,11 +35,11 @@ ADAMS_CENTER_DAILY_RATES = ((18, 76.71), (36, 62.26), (72, 44.24))
 ADAMS_CENTER_SCHOOL_AGE_DAILY_RATE = 37.33
 DAYS_PER_MONTH = 5 * 52 / 12
 # A child in school (PolicyEngine puts ages 5 to 17 there) aged 6 or older
-# whose only charge comes after school takes the part-time unit, 55% of the
-# daily rate rounded half up to the cent (3.130(C)).
+# whose only charge comes after school gets the separate price in the
+# October 2025 Adams County plan, already a part-time rate.
 FIRST_GRADE_AGE = 6
 LAST_SCHOOL_AGE = 17
-PART_TIME_UNIT = Decimal("0.55")
+ADAMS_AFTER_SCHOOL_DAILY_RATE = 22.95
 
 
 def colorado(children, monthly_fee):
@@ -100,8 +98,7 @@ def county_rate(child):
         and child["after_school"] > 0
     )
     if after_school_only:
-        part_time = Decimal(str(daily)) * PART_TIME_UNIT
-        daily = float(part_time.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        daily = ADAMS_AFTER_SCHOOL_DAILY_RATE
     return daily * DAYS_PER_MONTH
 
 

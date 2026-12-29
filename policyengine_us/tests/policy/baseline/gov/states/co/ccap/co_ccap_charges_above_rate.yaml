@@ -146,11 +146,10 @@
         members: [parent, child, teenager]
         state_code: CO
   output:
-    # Care after school alone takes the part-time unit: 37.33 x 0.55 = $20.53
-    # a day, or $5,337.80 over 260 days. The fee covers it, and the provider
-    # absorbs $24,000 - $5,337.80.
+    # Adams after-school care costs $22.95 x 260 = $5,967. The fee covers
+    # it, so the provider absorbs $24,000 - $5,967 = $18,033.
     co_ccap_subsidy: 0
-    child_care_charges_providers_absorb: 18_662.20
+    child_care_charges_providers_absorb: 18_033
     regular_child_care_charges_providers_absorb: 0
     childcare_expenses: 12_000
 
@@ -306,11 +305,12 @@
         members: [parent, child, teenager]
         state_code: CO
   output:
-    # The part-time rate is $20.53 x 260 = $5,337.80 a year.
-    co_ccap_subsidy: 4_137.80
-    child_care_charges_providers_absorb: 662.20
+    # The part-time rate is $22.95 x 260 = $5,967 a year.
+    # Payment is $5,967 - $1,200. The provider absorbs $6,000 - $5,967.
+    co_ccap_subsidy: 4_767
+    child_care_charges_providers_absorb: 33
     regular_child_care_charges_providers_absorb: 0
-    # The SPM's bill is the $6,000 after school: $6,000 - $4,137.80 - $662.20.
+    # The SPM's bill is the $6,000 after school: $6,000 - $4,767 - $33.
     spm_unit_capped_work_childcare_expenses: 1_200
 
 - name: Case 11, an ineligible sibling's own charges don't cancel the write-off.
@@ -370,10 +370,10 @@
         members: [parent, younger, older]
         state_code: CO
   output:
-    # $44.24 x 260 + $20.53 x 260 - $1,824.
-    co_ccap_subsidy: 15_016.20
-    co_ccap_after_school_subsidy: 5_337.80
-    # $14,000 - ($15,016.20 - $5,337.80) - ($14,000 - $44.24 x 260).
+    # $44.24 x 260 + $22.95 x 260 - $1,824.
+    co_ccap_subsidy: 15_645.40
+    co_ccap_after_school_subsidy: 5_967
+    # $14,000 - ($15,645.40 - $5,967) - ($14,000 - $44.24 x 260).
     childcare_expenses: 1_824
 
 - name: Case 13, a Colorado family beside a Vermont family with a payment above one provider's bill.
@@ -425,12 +425,12 @@
         members: [vt_parent, vt_infant, vt_preschooler]
         state_code: VT
   output:
-    # Colorado pays 44.24 x 260 = $11,502.40 of the $14,000 and 20.53 x 260 =
-    # $5,337.80 of the $6,000, less the $1,824 fee.
-    child_care_subsidies: [15_016.20, 38_168]
+    # Colorado pays 44.24 x 260 = $11,502.40 of the $14,000 and 22.95 x 260 =
+    # $5,967 of the $6,000, less the $1,824 fee.
+    child_care_subsidies: [15_645.40, 38_168]
     child_care_subsidies_above_provider_bills: [0, 5_928]
     regular_child_care_charges_providers_absorb: [2_497.60, 0]
-    # The Colorado family owes the fee: $14,000 - ($15,016.20 - $5,337.80) -
+    # The Colorado family owes the fee: $14,000 - ($15,645.40 - $5,967) -
     # $2,497.60. The Vermont family owes $35,620 - ($38,168 - $5,928).
     childcare_expenses: [1_824, 3_380]
 
@@ -571,9 +571,9 @@
         co_ccap_parent_fee: 1_200
         child_care_subsidies: 0
   output:
-    # $20.53 x 260 - $1,200 = $4,137.80 would be payable. The family
-    # pays even the $6,000 - $5,337.80 = $662.20 above the rate.
-    co_child_care_subsidies: 4_137.80
+    # $22.95 x 260 - $1,200 = $4,767 would be payable. The family
+    # pays even the $6,000 - $5,967 = $33 above the rate.
+    co_child_care_subsidies: 4_767
     child_care_charges_providers_absorb: 0
 
 - name: Case 22, the October 2025 rate increase changes the write-off.
