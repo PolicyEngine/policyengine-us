@@ -52,17 +52,17 @@ class wi_unemployment_lived_with_spouse(Variable):
         return lived_together & ~unmarried_by_decree
 
 
-def _answered_for_year(answer, period, default):
+def _answer_for_year(answer, period, default):
     if isinstance(answer, dict):
-        return any(
-            value is not None and to_period(str(key)).start.year == period.start.year
-            for key, value in answer.items()
-        )
-    return (
-        answer is not None
-        and default is not None
-        and to_period(default).start.year == period.start.year
-    )
+        for key, value in answer.items():
+            if (
+                value is not None
+                and to_period(str(key)).start.year == period.start.year
+            ):
+                return value
+    elif default is not None and to_period(default).start.year == period.start.year:
+        return answer
+    return None
 
 
 class wi_unemployment_spouse_residence(Variable):
@@ -91,18 +91,36 @@ class wi_unemployment_spouse_residence(Variable):
             getattr(simulation, "_ltss_builder_default_period", None)
             or simulation.default_input_period
         )
-        supplied = np.array(
-            [
-                _answered_for_year(record.get(name), period, default)
-                for record in records.values()
-            ]
-        )
+        original = [
+            _answer_for_year(record.get(name), period, default)
+            for record in records.values()
+        ]
+        supplied = np.array([value is not None for value in original])
         if not supplied.any() or supplied.all():
             return answers
 
-        # Axes repeat the original returns in the same order.
-        supplied = np.tile(supplied, tax_unit.count // len(records))
+        # Axes repeat the original returns in the same order. A mismatch
+        # means set_input replaced the entire array. A replacement identical
+        # to the false-filled records is indistinguishable from those records.
+        repeats = tax_unit.count // len(records)
+        if np.any(answers != np.tile(np.asarray(original, dtype=bool), repeats)):
+            return answers
+        supplied = np.tile(supplied, repeats)
+
+        person = tax_unit.members
+        filer = person("is_tax_unit_head_or_spouse", period)
+        returns = person.tax_unit.reference_entity.members_entity_id
+        # On a blank return, a supplied answer in a two-person marital
+        # unit can only come from the other person's separate return.
+        pair = filer & (person.marital_unit.nb_persons() == 2)
+        partner_answered = tax_unit.any(
+            pair & person.marital_unit.any(supplied[returns])
+        )
+        partner_yes = tax_unit.any(pair & person.marital_unit.any(answers[returns]))
+        decree = tax_unit.any(filer & person("is_separated_under_decree", period))
         inferred = wi_unemployment_lived_with_spouse.formula(
             tax_unit, period, parameters
         )
-        return where(supplied, answers, inferred)
+        return where(
+            supplied, answers, where(partner_answered, partner_yes & ~decree, inferred)
+        )

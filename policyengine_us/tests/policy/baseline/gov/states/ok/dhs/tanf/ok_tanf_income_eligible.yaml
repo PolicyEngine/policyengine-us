@@ -449,3 +449,71 @@
   output:
     # $1,278.35 = $691 × 1.85, so the gross test fails even though $100 < $373.
     ok_tanf_income_eligible: false
+
+- name: A child's $400 in gross wages exceeds the child-only limit
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      child:
+        age: {2026: 17}
+        # Part-time, because the wages of a full-time student don't count.
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+        tanf_gross_earned_income: {2026-07: 400}
+        weekly_hours_worked: {2026: 30}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # $400 > $193 x 1.85 = $357.05; no grant even after wage deductions.
+    ok_tanf_income_eligible: false
+    ok_tanf: 0
+
+- name: Gross income at 185 percent of child-only need fails
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      child: {age: {2026: 17}, is_full_time_student: {2026: false}, tanf_gross_earned_income: {2026-07: 357.05}}
+    spm_units: {unit: {members: [parent, child], is_tanf_enrolled: {2026-07: true}}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # $357.05 = $193 x 1.85, so gross income meets the maximum.
+    ok_tanf_income_eligible: false
+
+- name: Gross income just below 185 percent of child-only need passes
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      child: {age: {2026: 17}, is_full_time_student: {2026: false}, tanf_gross_earned_income: {2026-07: 357.04}}
+    spm_units: {unit: {members: [parent, child], is_tanf_enrolled: {2026-07: true}}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # $357.04 < $193 x 1.85 = $357.05. The net test is for applicants only.
+    ok_tanf_income_eligible: true
+
+- name: Gross income at 185 percent of adult need fails
+  period: 2026-07
+  input:
+    people:
+      applicant: {age: {2026: 35}, is_pregnant: {2026: true}, tanf_gross_earned_income: {2026-07: 736.30}}
+    spm_units: {unit: {members: [applicant]}}
+    households: {home: {members: [applicant], state_code: {2026: OK}}}
+  output:
+    # $736.30 = $398 x 1.85, so gross income meets the maximum.
+    ok_tanf_income_eligible: false
+
+- name: Gross income uses 185 percent of need for three children
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}}
+      a: {age: {2026: 17}, is_full_time_student: {2026: false}, tanf_gross_earned_income: {2026-07: 989}}
+      b: {age: {2026: 12}}
+      c: {age: {2026: 8}}
+    spm_units: {unit: {members: [parent, a, b, c], is_tanf_enrolled: {2026-07: true}}}
+    households: {home: {members: [parent, a, b, c], state_code: {2026: OK}}}
+  output:
+    # $989 < $535 x 1.85 = $989.75; Appendix C-1 lists $987.
+    ok_tanf_income_eligible: true

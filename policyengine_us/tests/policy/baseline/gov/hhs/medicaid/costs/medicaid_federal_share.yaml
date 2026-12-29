@@ -97,7 +97,7 @@
   output:
     medicaid_federal_share: 0
 
-- name: Pre-FY2018 period returns zero federal share (sentinel prevents backward extrapolation)
+- name: Mississippi infant uses FY2016 regular FMAP
   period: 2016
   input:
     state_code: MS
@@ -105,7 +105,8 @@
     takes_up_medicaid_if_eligible: true
     medicaid_category: INFANT
   output:
-    medicaid_federal_share: 0
+    # FY2016 Table 1 gives 74.17 / 100 = 0.7417.
+    medicaid_federal_share: 0.7417
 
 - name: West Virginia pregnant enrollee (non-expansion category) uses state FY2026 FMAP (74.22%)
   period: 2026
@@ -560,3 +561,68 @@
     il_hbi_eligible: [false, true, false, false]
     medicaid_enrolled: [true, true, true, true]
     medicaid_federal_share: [0.9, 0, 0.9, 0.9]
+
+- name: DC caretaker with twelve months of family Medicaid uses FY2017 regular FMAP
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 155000, medicaid_transitional_coverage_months: 12}
+      child: {age: 16}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], snap: 0}
+    households:
+      home: {members: [parent, child], state_code: DC}
+  output:
+    people:
+      parent:
+        # 5,972.96 x 0.7000 = 4,181.07, with the remainder paid by DC.
+        medicaid_cost: 5972.96
+        medicaid_federal_cost: 4181.07
+        medicaid_state_cost: 1791.89
+
+- name: MO caretaker with twelve months of family Medicaid uses FY2017 regular FMAP
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 155000, medicaid_transitional_coverage_months: 12}
+      child: {age: 16}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], snap: 0}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    people:
+      parent:
+        # 4,681.99 x 0.6321 = 2,959.49, with the remainder paid by MO.
+        medicaid_cost: 4681.99
+        medicaid_federal_cost: 2959.49
+        medicaid_state_cost: 1722.50
+
+- name: Ohio children receive regular FY2015 matching funds
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 25955}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      unit: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: OH}
+  output:
+    # Each child's 2,854.984 x 0.6264 = 1,788.36.
+    # Multiplying the rounded combined cost of 5,709.97 gives 3,576.73.
+    people:
+      younger:
+        medicaid_cost: 2854.98
+        medicaid_federal_cost: 1788.36
+      older:
+        medicaid_cost: 2854.98
+        medicaid_federal_cost: 1788.36

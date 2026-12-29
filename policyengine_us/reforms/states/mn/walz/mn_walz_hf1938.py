@@ -236,7 +236,7 @@ def create_mn_walz_hf1938_repeal() -> Reform:
                 max_(p.maximum_expense * eligible_count - excluded_benefits, 0),
             )
             # ... cap expense by lower earnings of head and spouse if present
-            expense = min_(expense, tax_unit("min_head_spouse_earned", period))
+            expense = min_(expense, tax_unit("cdcc_credit_earned_income_limit", period))
             # calculate pre-phaseout credit amount
             agi = tax_unit("adjusted_gross_income", period)
             pre_po_amount = expense * p.expense_fraction.calc(agi)

@@ -1,0 +1,59 @@
+# The student's wages are over the 2026 standard deduction of 16,100, so they
+# count (42 CFR 435.603(d)(2)). Household income is 13,500 + 16,374 = 29,874 a
+# year, 2,489.50 a month. California prints $2,490 for two people at 138%:
+# 21,640 / 12 = 1,803.33 -> 1,804, x 1.38 = 2,489.52 -> 2,490, or 29,880 a year.
+# https://www.coveredca.com/pdfs/FPL-chart.pdf#page=1
+- name: A California parent who expects to file keeps Medi-Cal when the student's wages count.
+  period: 2026
+  input: &declared
+    people:
+      parent: &parent {age: 62, own_children_in_household: 1, taxable_pension_income: 13_500}
+      student: &student {age: 22, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 16_374}
+    tax_units:
+      unit:
+        members: [parent, student]
+        slcsp: 12_000
+        medicaid_applicant_expects_to_file: true
+    families:
+      family: {members: [parent, student]}
+    marital_units:
+      parent: {members: [parent]}
+      student: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: CA}
+  output:
+    medicaid_household_size: [2, 2]
+    medicaid_household_income: [29_874, 29_874]
+    is_medicaid_eligible: [true, true]
+    aca_ptc: 0
+
+- name: The California parent and student qualify at exactly 29,880.
+  period: 2026
+  input:
+    <<: *declared
+    people:
+      parent: {<<: *parent, taxable_pension_income: 13_500.45}
+      student: {<<: *student, employment_income: 16_379.55}
+  output:
+    is_medicaid_eligible: [true, true]
+
+- name: The California parent and student are over the limit at 29,880.12.
+  period: 2026
+  input:
+    <<: *declared
+    people:
+      parent: {<<: *parent, taxable_pension_income: 13_500.45}
+      student: {<<: *student, employment_income: 16_379.67}
+  output:
+    is_medicaid_eligible: [false, false]
+
+- name: The same parent and student in Nevada stay over the limit that is rounded once.
+  period: 2026
+  input:
+    <<: *declared
+    households:
+      home: {members: [parent, student], state_code: NV}
+  output:
+    # 21,640 x 1.38 / 12 = 2,488.60 -> 2,489, or 29,868 a year < 29,874.
+    medicaid_household_size: [2, 2]
+    is_medicaid_eligible: [false, false]

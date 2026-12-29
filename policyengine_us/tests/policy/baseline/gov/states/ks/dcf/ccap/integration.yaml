@@ -19,7 +19,7 @@
     people:
       person1:
         age: 30
-        employment_income: 24_000  # $2,000/month
+        employment_income_before_lsr: 24_000  # $2,000/month
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 1  # 12 months -> center Toddler
@@ -59,8 +59,8 @@
     people:
       person1:
         age: 28
-        employment_income: 12_000  # $1,000/month, below the size-2 FSD floor
-        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 12_000  # $1,000/month, below the size-2 FSD floor
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 0  # 0 months -> center Infant
         is_tax_unit_dependent: true
@@ -96,10 +96,11 @@
     people:
       person1:
         age: 35
-        employment_income: 36_000  # $3,000/month
+        employment_income_before_lsr: 18_000  # $3,000/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 33
+        employment_income_before_lsr: 18_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 3  # 36 months -> center Preschool
@@ -136,10 +137,11 @@
     people:
       person1:
         age: 36
-        employment_income: 36_000  # $3,000/month
+        employment_income_before_lsr: 18_000  # $3,000/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 34
+        employment_income_before_lsr: 18_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 1  # 12 months -> center Toddler ($5.26)
@@ -183,7 +185,7 @@
     people:
       person1:
         age: 30
-        employment_income: 24_000  # $2,000/month
+        employment_income_before_lsr: 24_000  # $2,000/month
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 4  # 48 months -> OOH relative over-18-months band
@@ -262,7 +264,7 @@
     people:
       person1:
         age: 35
-        employment_income: 24_000  # $2,000/month
+        employment_income_before_lsr: 24_000  # $2,000/month
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 6  # 72 months, disabled -> eligible under special-needs branch
@@ -301,7 +303,7 @@
     people:
       person1:
         age: 35
-        employment_income: 84_000  # $7,000/month, above the size-2 $5,439 limit
+        employment_income_before_lsr: 84_000  # $7,000/month, above the size-2 $5,439 limit
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 4
@@ -372,10 +374,11 @@
     people:
       person1:
         age: 30
-        employment_income: 36_000  # $3,000/month
+        employment_income_before_lsr: 18_000  # $3,000/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 28
+        employment_income_before_lsr: 18_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 0  # 0 months -> center Infant
@@ -412,10 +415,11 @@
     people:
       person1:
         age: 30
-        employment_income: 36_000  # $3,000/month
+        employment_income_before_lsr: 18_000  # $3,000/month combined
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 28
+        employment_income_before_lsr: 18_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 0  # 0 months -> center Infant
@@ -455,7 +459,7 @@
     people:
       person1:
         age: 30
-        employment_income: 24_000  # $2,000/month -> size-2 FSD $60
+        employment_income_before_lsr: 24_000  # $2,000/month -> size-2 FSD $60
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 2  # in-home relative flat $2.42/hr
@@ -494,10 +498,11 @@
     people:
       person1:
         age: 40
-        employment_income: 73_200  # $6,100/month -> size-11 FSD $182
+        employment_income_before_lsr: 37_200  # $6,100/month combined -> size-11 FSD $182
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 38
+        employment_income_before_lsr: 36_000
         weekly_hours_worked_before_lsr: 40
       person3:
         age: 1  # center Toddler Group 3 = $5.26/hr
@@ -599,13 +604,14 @@
     people:
       person1:
         age: 30
-        self_employment_income: -60_000  # -$5,000/month loss
+        self_employment_income_before_lsr: -60_000  # -$5,000/month loss
+        ks_ccap_new_self_employment_approved: {2026-05: true}
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 1  # center Toddler Group 3 = $5.26/hr
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
-        ks_ccap_provider_type: {2026-05: CENTER}
+        ks_ccap_provider_type: {2026-01: CENTER, 2026-05: CENTER}
         childcare_hours_per_week: 40
         pre_subsidy_childcare_expenses: 9_000  # $750/month
     tax_units:
@@ -613,6 +619,7 @@
         members: [person1, person2]
     spm_units:
       spm_unit:
+        is_tanf_enrolled: false
         members: [person1, person2]
         spm_unit_pre_subsidy_childcare_expenses: 9_000
     households:
@@ -621,9 +628,13 @@
         state_code: KS
         county: FINNEY_COUNTY_KS  # Group 3
   output:
-    ks_ccap_income_eligible: {2026-05: true}
+    ks_ccap_income_eligible: {2026-01: true, 2026-05: true}
+    # max(-$60,000, $0) / (40 x 52) = $0 per hour, below $7.25.
+    # Only May has DCF approval to waive the wage floor.
+    ks_ccap_activity_eligible: {2026-01: false, 2026-05: true}
+    ks_ccap_eligible: {2026-01: false, 2026-05: true}
     # FSD floors at $0 for negative income (first F-1 bracket).
     # Per-child = min($750, $911.73) = $750; benefit = max($750 - $0, 0) = $750,
     # capped at the $750 expense -> $750, NOT $750 + $5,000.
-    ks_ccap_family_share: {2026-05: 0}
-    ks_ccap: {2026-05: 750}
+    ks_ccap_family_share: {2026-01: 0, 2026-05: 0}
+    ks_ccap: {2026-01: 0, 2026-05: 750}

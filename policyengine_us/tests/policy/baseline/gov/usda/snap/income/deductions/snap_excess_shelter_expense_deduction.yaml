@@ -205,7 +205,8 @@
     snap_utility_allowance: 0
     weekly_hours_worked_before_lsr: 40
   output:
-    # Fla. Admin. Code 65A-1.603(4) prints $199.
+    # The federal $198.99. The state's rule, 65A-1.603, still printed the $190 of the
+    # year before in its version of February 5, 2025.
     snap_excess_shelter_expense_deduction: 199
 
 - name: Georgia rounds the homeless shelter deduction to the nearest dollar.

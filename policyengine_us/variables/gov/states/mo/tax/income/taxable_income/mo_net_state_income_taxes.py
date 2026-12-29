@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_line_5a import line_5a_state_income_tax
 
 
 class mo_net_state_income_taxes(Variable):
@@ -25,7 +26,10 @@ class mo_net_state_income_taxes(Variable):
         # $10,000 floor.
         salt_cap = tax_unit("salt_cap", period)
 
-        uncapped_itax = max_(0, add(tax_unit, period, ["state_withheld_income_tax"]))
+        # MO-A Part 2 lines 9 to 11: state and local income taxes on federal
+        # Schedule A line 5a, less the earnings taxes on it. Line 5a holds no
+        # income taxes after a sales tax election.
+        uncapped_itax = line_5a_state_income_tax(tax_unit, period)
         # Worksheet line 1 is federal Schedule A line 5d: income taxes
         # (including local earnings taxes) or sales taxes, plus real estate and
         # personal property taxes.
