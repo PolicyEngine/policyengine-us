@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.al.dhr.ccsp.al_ccsp_countable_income import (
+    family_size,
+)
 
 
 class al_ccsp_fpg(Variable):
@@ -16,7 +19,7 @@ class al_ccsp_fpg(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.al.dhr.ccsp.income
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = family_size(spm_unit, period)
         # The fact sheets print one row for families of eight or more.
         capped_size = min_(size, p.max_family_size)
         state_group = spm_unit.household("state_group_str", period.this_year)

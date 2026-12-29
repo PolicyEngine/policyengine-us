@@ -984,3 +984,235 @@
   output:
     # Continuing Eligibility Monthly Income Scale, 161-170% FPL column, sizes 2 to 8.
     al_ccsp_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+# June 2026 scale and 45 CFR 98.21. $5,200 / 52 = $100 per week,
+# below the Birmingham full-time preschool center ceiling. No waiver.
+- name: Only a continuing award that spans June keeps its benefit until renewal.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &worker
+        age: 32
+        weekly_hours_worked: 40
+        employment_income: 38_400
+      b: &preschool
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        al_ccsp_provider_type: CENTER
+        al_ccsp_quality_tier: STAR_3
+        pre_subsidy_childcare_expenses: 5_200
+      c: *worker
+      d: *preschool
+      e: *worker
+      f: *preschool
+      g: *worker
+      h: *preschool
+      i: *worker
+      j: *preschool
+    tax_units:
+      active: {members: [a, b]}
+      due: {members: [c, d]}
+      new: {members: [e, f]}
+      missing: {members: [g, h]}
+      unknown: {members: [i, j]}
+    spm_units:
+      active: {members: [a, b], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202701}
+      due: {members: [c, d], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202606}
+      new: {members: [e, f], al_ccsp_enrolled: false, al_ccsp_renewal_month: 202701}
+      missing: {members: [g, h], al_ccsp_enrolled: true}
+      unknown: {members: [i, j], al_ccsp_enrolled: true, al_ccsp_renewal_month: -1}
+    households:
+      active: &home {members: [a, b], state_code: AL, county_str: JEFFERSON_COUNTY_AL}
+      due: {<<: *home, members: [c, d]}
+      new: {<<: *home, members: [e, f]}
+      missing: {<<: *home, members: [g, h]}
+      unknown: {<<: *home, members: [i, j]}
+  output:
+    # $3,200 is below $3,525 in May but above $21,150 x 1.70 / 12
+    # ($2,996.25 printed as $2,996) at the June determination.
+    al_ccsp_income_eligible:
+      2026-05: [true, true, false, true, true]
+      2026-06: [true, false, false, false, false]
+    al_ccsp_weekly_copay_per_child:
+      2026-06: [42, 42, 42, 42, 42]
+    # ($100 - $42) x 52 x 7 / 12 = $1,759.33 over seven payments.
+    al_ccsp:
+      2026-06: &continuing [251.3333, 0, 0, 0, 0]
+      2026-07: *continuing
+      2026-08: *continuing
+      2026-09: *continuing
+      2026-10: *continuing
+      2026-11: *continuing
+      2026-12: *continuing
+
+- name: Active awards still stop above 85 percent of annual SMI, including split income.
+  period: 2026
+  input:
+    people:
+      below: {employment_income: 40_799.99}
+      equal: {employment_income: 40_800}
+      above: {employment_income: 40_800.01}
+      split: {employment_income: 40_799.99, interest_income: 0.02}
+    spm_units:
+      a: &award {members: [below], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202609, hhs_smi: 48_000}
+      b: {<<: *award, members: [equal]}
+      c: {<<: *award, members: [above]}
+      d: {<<: *award, members: [split]}
+    households:
+      a: {members: [below], state_code: AL}
+      b: {members: [equal], state_code: AL}
+      c: {members: [above], state_code: AL}
+      d: {members: [split], state_code: AL}
+  output:
+    # $48,000 x 85% = $40,800. In September the poverty test applies again.
+    al_ccsp_income_eligible:
+      2026-06: [true, true, false, false]
+      2026-09: [false, false, false, false]
+
+- name: A documented noncaregiver alone leaves the family for both the fee and income limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &earner {<<: *worker, employment_income: 31_200, al_ccsp_outside_family: false}
+      b: &child {<<: *preschool, al_ccsp_outside_family: false}
+      c: &relative
+        age: 67
+        is_tax_unit_dependent: true
+        social_security: 9_600
+        ssi: 0
+        al_ssp: 0
+        al_ccsp_outside_family: true
+        is_grandparent_raising_grandchild: false
+      d: *earner
+      e: *child
+      f: &unresolved {<<: *relative, al_ccsp_outside_family: false}
+      g: *earner
+      h: *child
+      i: {<<: *relative, is_grandparent_raising_grandchild: true}
+    tax_units:
+      outside: {members: [a, b, c]}
+      unresolved: {members: [d, e, f]}
+      caregiver: {members: [g, h, i]}
+    spm_units:
+      outside: &applicant {members: [a, b, c], al_ccsp_enrolled: false, al_ccsp_renewal_month: -1}
+      unresolved: {<<: *applicant, members: [d, e, f]}
+      caregiver: {<<: *applicant, members: [g, h, i]}
+    households:
+      outside: &three {<<: *home, members: [a, b, c]}
+      unresolved: {<<: *home, members: [d, e, f]}
+      caregiver: {<<: *home, members: [g, h, i]}
+  output:
+    # $2,600 <= $2,644 for two. Including $800 gives $3,400 > $3,331 for three.
+    al_ccsp_countable_income:
+      2026-06: [2_600, 3_400, 3_400]
+    al_ccsp_fpg:
+      2026-06: [1_762.50, 2_220.8333, 2_220.8333]
+    al_ccsp_income_eligible:
+      2026-06: [true, false, false]
+    # $2,600 / $1,762.50 is in the 141-150% band.
+    al_ccsp_weekly_copay_per_child:
+      2026-06: [30, 33, 33]
+    # ($100 - $30) x 52 x 7 / 12 = $2,123.33.
+    al_ccsp:
+      2026-06: &initial [303.3333, 0, 0]
+      2026-07: *initial
+      2026-08: *initial
+      2026-09: *initial
+      2026-10: *initial
+      2026-11: *initial
+      2026-12: *initial
+
+- name: The nonparticipating relative gives the same result alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *earner, b: *child, c: *relative}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: *applicant}
+    households: {h: *three}
+  output:
+    al_ccsp: {2026-06: 303.3333}
+
+- name: The unresolved adult gives the same result alone.
+  period: 2026
+  input:
+    people: {a: *earner, b: *child, c: *unresolved}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: *applicant}
+    households: {h: *three}
+  output:
+    al_ccsp: {2026-06: 0}
+
+- name: Monthly assessments and annual SMI overrides apply only to their own families.
+  period: 2026-06
+  input:
+    people:
+      a: {age: {2026: 32}}
+      b: {age: {2026: 32}, employment_income: {2026: 40_800.01}}
+      c: {age: {2026: 32}, employment_income: {2026: 60_000}}
+      d: {age: {2026: 4}}
+      e: {age: {2026: 67}, al_ccsp_outside_family: true}
+    spm_units:
+      direct: {members: [a], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202701, hhs_smi: {2026: 48_000}, al_ccsp_countable_income: 3_400}
+      wages: {members: [b], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202701, hhs_smi: {2026: 48_000}}
+      smaller: {members: [c, d, e], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202701}
+    households:
+      direct: {members: [a], state_code: {2026: AL}}
+      wages: {members: [b], state_code: {2026: AL}}
+      smaller: {members: [c, d, e], state_code: {2026: AL}}
+  output:
+    # $3,400 x 12 = $40,800. For two, $98,700 x 68% x 85% = $57,048.60.
+    al_ccsp_income_eligible: [true, false, false]
+
+- name: A grandparent raising the child remains in the family when calculated alone.
+  period: 2026
+  input:
+    people:
+      a: *earner
+      b: *child
+      c: {<<: *relative, is_grandparent_raising_grandchild: true}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: *applicant}
+    households: {h: *three}
+  output:
+    al_ccsp_countable_income: {2026-06: 3_400}
+    al_ccsp: {2026-06: 0}
+
+- name: The child's linked parent and that parent's spouse remain family across tax units.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 32, person_id: 1, employment_income: 12_000, al_ccsp_outside_family: true}
+      b: {age: 4, person_id: 2, parent_1_id: 1}
+      c: {age: 33, person_id: 3, employment_income: 24_000, al_ccsp_outside_family: true}
+    marital_units:
+      couple: {members: [a, c]}
+      single: {members: [b]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c]}
+    spm_units: {s: *applicant}
+    households: {h: *three}
+  output:
+    al_ccsp_countable_income: {2026-06: 3_000}
+    al_ccsp_fpg: {2026-06: 2_220.8333}
+
+- name: Invalid renewal months and awards starting in June cannot bypass the new scale.
+  period: 2026
+  input:
+    people: {a: *worker, b: *worker, c: *worker}
+    spm_units:
+      invalid: {<<: *award, members: [a], al_ccsp_renewal_month: 202613}
+      later: {<<: *award, members: [b], al_ccsp_renewal_month: 202706}
+      last: {<<: *award, members: [c], al_ccsp_renewal_month: 202705}
+    households:
+      invalid: {members: [a], state_code: AL}
+      later: {members: [b], state_code: AL}
+      last: {members: [c], state_code: AL}
+  output:
+    al_ccsp_income_eligible: {2026-06: [false, false, true]}
