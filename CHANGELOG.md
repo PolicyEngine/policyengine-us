@@ -1,3 +1,14 @@
+## [2.296.0] - 2026-12-29
+
+### Added
+
+- Deem the income of a Massachusetts TAFDC teen parent's parents above 200% of the federal poverty guidelines to the teen parent's own assistance unit, choose between that unit and the parents' unit as 106 CMR 704.320(B) allows (month by month when the parents' unit includes a sibling), pay the clothing allowance to each member of the unit under 19, including a young parent, and limit the unit's dependent care deduction to that month's members.
+
+### Fixed
+
+- Treat Massachusetts TAFDC countable income equal to 200% of the poverty level as qualifying for the full earned income disregard, since 106 CMR 704.281(A) says it must not exceed that level.
+
+
 ## [2.295.9] - 2026-12-29
 
 ### Fixed
