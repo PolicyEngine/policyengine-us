@@ -3,14 +3,15 @@ from importlib import import_module
 from policyengine_us.model_api import *
 
 # The Oregon package name is a Python keyword.
-caretaker_flags = import_module(
+_caretakers = import_module(
     "policyengine_us.variables.gov.states.or.odhs.tanf._caretakers"
-).caretaker_flags
+)
+caretaker_flags = _caretakers.caretaker_flags
+possible_second_parent = _caretakers.possible_second_parent
 
 
-def only_adult(spm_unit, period, parameters):
-    """Whether the unit has one adult, not counting a pupil of 18."""
-    person = spm_unit.members
+def adults(person, period, parameters):
+    """The adults, not counting a pupil of 18."""
     year = period.this_year
     ages = parameters(period).gov.states["or"].odhs.tanf.age_threshold
     age = person("age_in_month", period)
@@ -19,7 +20,7 @@ def only_adult(spm_unit, period, parameters):
         & person("is_full_time_student", year)
         & person("is_in_secondary_school", year)
     )
-    return spm_unit.sum((age >= ages.minor_child) & ~pupil) == 1
+    return (age >= ages.minor_child) & ~pupil
 
 
 class or_tanf(Variable):
@@ -56,9 +57,12 @@ class or_tanf(Variable):
                 max_(support - disregard, 0), max_(countable - earned, 0)
             )
             count = spm_unit.sum(caretakers)
-            # Without entries on parents, the only adult is the caretaker.
-            one_caretaker = (count == 1) | (
-                (count == 0) & only_adult(spm_unit, period, parameters)
+            # Without entries on parents, the only adult is the caretaker. An
+            # adult who may be the other parent keeps the rule for two.
+            adult = adults(person, period, parameters)
+            second = adult & possible_second_parent(person, period, caretakers)
+            one_caretaker = ((count == 1) & ~spm_unit.any(second)) | (
+                (count == 0) & (spm_unit.sum(adult) == 1)
             )
             adjusted_income = adjusted_income - where(one_caretaker, counted_support, 0)
         calculated_benefit = max_(payment_standard - adjusted_income, 0)
