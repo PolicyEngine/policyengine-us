@@ -140,6 +140,8 @@ def _parent_claim(spm_unit, period, parameters, stepparent, care):
         & spm_unit.any(stepparent & earns)
         & ~spm_unit.any(person("nd_tanf_receives_ssi", period))
     )
+    if not np.any(identified):
+        return identified
     payment = spm_unit("nd_tanf_parent_paid_for_care", period)
     confirmed = payment == payment.possible_values.YES
     other = (
@@ -153,7 +155,7 @@ def _parent_claim(spm_unit, period, parameters, stepparent, care):
     )
     # Use the roles from IDs. The calculated stepparent and standard of
     # need both depend on this budget decision.
-    left = income_left(person, period, parameters, stepparent)
+    left = income_left(person, period, parameters, stepparent, single_stepchild=True)
     excess = spm_unit.sum(where(stepparent, left, 0))
     counted = person("nd_tanf_countable_earned_income_person", period)
     before_care = excess + spm_unit.sum(where(parent, counted, 0))
