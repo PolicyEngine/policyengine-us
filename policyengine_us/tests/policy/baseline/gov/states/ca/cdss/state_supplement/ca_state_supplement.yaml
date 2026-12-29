@@ -945,3 +945,16 @@
     ssi: [707.50, 0]
     # SSP = 1,182.94 - 707.50 - 0 = 475.44.
     ca_state_supplement_person: [475.44, 0]
+
+# POMS SI 01415.049–051 B.2.a, code A. The federal rate rises from
+# $735 to $750 to $771 while the California share stays at $160.72.
+- name: California retains the independent living supplement as federal SSI rises.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2017: CA, 2018: CA, 2019: CA}
+    age: {2017: 70, 2018: 71, 2019: 72}
+    living_arrangements_allow_for_food_preparation: true
+  output:
+    ssi: {2017-01: 735, 2018-01: 750, 2019-01: 771}
+    ca_state_supplement: {2017-01: 160.72, 2018-01: 160.72, 2019-01: 160.72}
