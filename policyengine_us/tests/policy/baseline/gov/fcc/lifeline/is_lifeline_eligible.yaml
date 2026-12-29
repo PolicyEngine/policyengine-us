@@ -218,3 +218,231 @@
   output:
     is_lifeline_eligible: [true, false, true]
     lifeline: [111, 0, 60]
+
+# $15,900 + $2,700 = $18,600 > 135% x $11,770 = $15,889.50.
+# Only the LIHEAP recipient gets min($420, 12 x $9.25) = $111.
+- name: Florida retiree with reported energy assistance
+  period: 2015
+  input:
+    <<: &retiree
+      state_code: FL
+      age: 70
+      social_security: 15_900
+      taxable_pension_income: 2_700
+      phone_cost: 420
+      medicaid_enrolled: false
+      snap: 0
+      ssi: 0
+      head_start: 0
+      fdpir: 0
+      tanf: 0
+    liheap: 240
+  output:
+    fcc_gross_income_person: 18_600
+    is_lifeline_income_eligible: false
+    lifeline: 111
+
+- name: Same retiree without reported assistance
+  period: 2015
+  input: *retiree
+  output:
+    lifeline: 0
+
+# $36,000 exceeds 135% x $15,930 = $21,505.50. One qualifying
+# month gives the same $111 as two programs together.
+- name: Florida parent with only a June TANF report
+  period: 2015
+  input:
+    <<: &family
+      people:
+        parent: &adult {age: 37, employment_income: 36_000, medicaid_enrolled: false, ssi: 0, head_start: 0}
+        child: &student {age: 10, medicaid_enrolled: false, ssi: 0, head_start: 0}
+      households:
+        home: {members: [parent, child], state_code: FL}
+    spm_units:
+      unit:
+        <<: &unit {members: [parent, child], phone_cost: 420, snap: 0, tanf: 0, fdpir: 0}
+        receives_tanf: &june
+          2015-01: false
+          2015-02: false
+          2015-03: false
+          2015-04: false
+          2015-05: false
+          2015-06: true
+          2015-07: false
+          2015-08: false
+          2015-09: false
+          2015-10: false
+          2015-11: false
+          2015-12: false
+  output:
+    is_lifeline_income_eligible: false
+    lifeline: 111
+
+- name: Florida family reporting federal free lunch alone
+  period: 2015
+  input:
+    <<: *family
+    spm_units:
+      unit: {<<: *unit, received_federal_free_lunch: true}
+  output:
+    lifeline: 111
+
+- name: Federal free lunch and TANF give just one discount
+  period: 2015
+  input:
+    <<: *family
+    spm_units:
+      unit: {<<: *unit, receives_tanf: *june, received_federal_free_lunch: true}
+  output:
+    lifeline: 111
+
+- name: Florida family without reports
+  period: 2015
+  input:
+    <<: *family
+    spm_units:
+      unit: *unit
+  output:
+    lifeline: 0
+
+- name: Unrelated Florida families with reported lunch, state lunch, breakfast, reduced lunch or no assistance
+  period: 2015
+  input:
+    people:
+      p1: *adult
+      c1: *student
+      p2: *adult
+      c2: *student
+      p3: *adult
+      c3: *student
+      p4: *adult
+      c4: *student
+      p5: *adult
+      c5: *student
+    households:
+      h1: {members: [p1, c1], state_code: FL}
+      h2: {members: [p2, c2], state_code: FL}
+      h3: {members: [p3, c3], state_code: FL}
+      h4: {members: [p4, c4], state_code: FL}
+      h5: {members: [p5, c5], state_code: FL}
+    spm_units:
+      u1: {<<: *unit, members: [p1, c1], received_federal_free_lunch: true}
+      u2: {<<: *unit, members: [p2, c2], school_meal_lunch_tier: FREE, free_school_meals: 500}
+      u3: {<<: *unit, members: [p3, c3], school_meal_breakfast_tier: FREE, free_school_meals: 247}
+      u4: {<<: *unit, members: [p4, c4], school_meal_lunch_tier: REDUCED, reduced_price_school_meals: 400}
+      u5: {<<: *unit, members: [p5, c5]}
+  output:
+    lifeline: [111, 0, 0, 0, 0]
+
+- name: Federal lunch at the income limit or through a child category requires participation
+  period: 2015
+  input:
+    state_code: [FL, FL, FL, FL, FL, FL]
+    age: [10, 10, 10, 10, 10, 37]
+    phone_cost: [420, 420, 420, 420, 420, 420]
+    fcc_fpg_ratio: [2, 2, 2, 2, 2, 2]
+    school_meal_fpg_ratio: [1.3, 1.31, 2, 2, 1.3, 1.3]
+    is_migratory_child: [false, false, true, true, false, false]
+    takes_up_school_meals_if_eligible: [true, true, true, false, false, true]
+    received_federal_free_lunch: [false, false, false, false, false, false]
+    medicaid_enrolled: [false, false, false, false, false, false]
+    snap: [0, 0, 0, 0, 0, 0]
+    ssi: [0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0]
+    head_start: [0, 0, 0, 0, 0, 0]
+    fdpir: [0, 0, 0, 0, 0, 0]
+  output:
+    lifeline: [111, 0, 111, 0, 0, 0]
+
+- name: November TANF counts but December TANF cannot qualify a schoolchild through lunch
+  period: 2016
+  input:
+    people:
+      p1: *adult
+      c1: *student
+      p2: *adult
+      c2: *student
+    households:
+      h1: {members: [p1, c1], state_code: FL}
+      h2: {members: [p2, c2], state_code: FL}
+    spm_units:
+      u1:
+        <<: *unit
+        members: [p1, c1]
+        receives_tanf:
+          <<: &early
+            2016-01: false
+            2016-02: false
+            2016-03: false
+            2016-04: false
+            2016-05: false
+            2016-06: false
+            2016-07: false
+            2016-08: false
+            2016-09: false
+            2016-10: false
+          2016-11: true
+          2016-12: false
+      u2:
+        <<: *unit
+        members: [p2, c2]
+        receives_tanf:
+          <<: *early
+          2016-11: false
+          2016-12: true
+  output:
+    lifeline: [111, 0]
+
+- name: Annual assistance uses the January list and only positive payments count
+  period: 2016
+  input: &annual
+    state_code: [FL, FL, FL, FL, FL]
+    age: [37, 37, 37, 37, 37]
+    phone_cost: [420, 420, 420, 420, 420]
+    fcc_fpg_ratio: [2, 2, 2, 2, 2]
+    liheap: [240, 0, 0, -1, 0]
+    tanf: [0, 100, 0, 0, -1]
+    received_federal_free_lunch: [false, false, true, false, false]
+    medicaid_enrolled: [false, false, false, false, false]
+    snap: [0, 0, 0, 0, 0]
+    ssi: [0, 0, 0, 0, 0]
+    head_start: [0, 0, 0, 0, 0]
+    fdpir: [0, 0, 0, 0, 0]
+  output:
+    lifeline: [111, 111, 111, 0, 0]
+
+- name: Former programs no longer qualify non-Tribal families in 2017
+  period: 2017
+  input:
+    <<: *annual
+    receives_tanf:
+      2017-01: [false, false, false, true, false]
+      2017-02: &none [false, false, false, false, false]
+      2017-03: *none
+      2017-04: *none
+      2017-05: *none
+      2017-06: *none
+      2017-07: *none
+      2017-08: *none
+      2017-09: *none
+      2017-10: *none
+      2017-11: *none
+      2017-12: *none
+  output:
+    lifeline: [0, 0, 0, 0, 0]
+
+- name: Veterans pension is absent from the January 2016 list
+  period: 2016
+  input: &veteran
+    <<: *retiree
+    fcc_fpg_ratio: 2
+    receives_veterans_pension: true
+  output:
+    lifeline: 0
+
+- name: Veterans pension qualifies under the January 2017 list
+  period: 2017
+  input: *veteran
+  output:
+    lifeline: 111
