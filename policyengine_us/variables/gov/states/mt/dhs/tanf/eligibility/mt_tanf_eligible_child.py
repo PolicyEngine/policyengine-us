@@ -1,8 +1,33 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
 )
+
+
+class mt_tanf_full_time_equivalent_training(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = MONTH
+    default_value = False
+    label = "Full-time equivalent training for Montana TANF"
+    documentation = (
+        "Enter true for each month of full-time training equivalent to high "
+        "school. False supplies no extra evidence. ATTENDING describes school "
+        "only. With is_in_secondary_school true and is_in_k12_school false, "
+        "an explicit true for is_full_time_student also establishes training "
+        "alongside part-time school. An inferred true does not. Training alone "
+        "does not exclude wages because that requires school attendance."
+        " In 2026 a qualifying parent and 18-year-old with $75 monthly "
+        "countable income receive $6,000 for twelve eligible months."
+    )
+    reference = "https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.103"
+    defined_for = StateCode.MT
+
+    def formula(person, period, parameters):
+        # A confirmation applies only to the entered month.
+        return person.filled_array(False)
 
 
 class mt_tanf_eligible_child(Variable):
@@ -49,11 +74,14 @@ class mt_tanf_eligible_child(Variable):
         full_time_secondary = person("is_in_secondary_school", year) & person(
             "is_full_time_student", year
         )
-        # Monthly school attendance does not describe equivalent training, but
-        # someone who attends high school part time is not in that training.
         in_k12 = person("is_in_k12_school", year)
-        full_time_training = (
-            full_time_secondary & ~in_k12 & (attendance != status.ATTENDING)
+        # Secondary enrollment can impute full-time study. In a supplied
+        # array, only pupils explicitly marked true have a true value.
+        supplied = has_input_for_period(person.simulation, "is_full_time_student", year)
+        full_time_training = person("mt_tanf_full_time_equivalent_training", period) | (
+            full_time_secondary
+            & ~in_k12
+            & ((attendance != status.ATTENDING) | supplied)
         )
         full_time_school = where(
             attendance == status.USE_ANNUAL,

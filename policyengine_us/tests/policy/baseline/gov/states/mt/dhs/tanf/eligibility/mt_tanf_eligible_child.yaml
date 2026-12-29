@@ -178,3 +178,101 @@
     mt_tanf_school_attendance: {2026-10: ATTENDING}
   output:
     mt_tanf_eligible_child: {2026-09: true, 2026-10: false}
+
+- name: Case 13, full-time training alongside part-time school is specific to each dependent.
+  period: 2026
+  input:
+    people:
+      parent1: &parent
+        person_id: 1
+        age: 40
+        alimony_income: 900
+      trainee: &student
+        person_id: 2
+        parent_1_id: 1
+        age: 18.5
+        is_related_to_head_or_spouse: true
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_in_k12_school: false
+        is_full_time_student: true
+        mt_tanf_school_attendance: ATTENDING
+      parent2: {<<: *parent, person_id: 3}
+      part_time: {<<: *student, person_id: 4, parent_1_id: 3, is_full_time_student: false}
+      parent3: {<<: *parent, person_id: 5}
+      older: {<<: *student, person_id: 6, parent_1_id: 5, age: 19.5}
+      parent4: {<<: *parent, person_id: 7}
+      unconfirmed:
+        person_id: 8
+        parent_1_id: 7
+        age: 18.5
+        is_related_to_head_or_spouse: true
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        mt_tanf_school_attendance: ATTENDING
+    tax_units: &units
+      first: {members: [parent1, trainee]}
+      second: {members: [parent2, part_time]}
+      third: {members: [parent3, older]}
+      fourth: {members: [parent4, unconfirmed]}
+    spm_units: *units
+    households:
+      first: {members: [parent1, trainee], state_code: MT}
+      second: {members: [parent2, part_time], state_code: MT}
+      third: {members: [parent3, older], state_code: MT}
+      fourth: {members: [parent4, unconfirmed], state_code: MT}
+  output:
+    # $575 - $900 / 12 = $500 each month for the first family only.
+    mt_tanf: [6_000, 0, 0, 0]
+
+- name: Case 14, inferred full-time study needs independent evidence of training each month.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        alimony_income: 900
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 18.5
+        is_related_to_head_or_spouse: true
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        mt_tanf_school_attendance: ATTENDING
+        mt_tanf_full_time_equivalent_training: {2026-10: true}
+    households:
+      household: {members: [parent, child], state_code: MT}
+  output:
+    is_full_time_student: [false, true]
+    # Only October qualifies for $575 - $75.
+    mt_tanf:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 500
+      2026-11: 0
+      2026-12: 0
+
+- name: Case 15, a full-time entry for another year cannot establish training.
+  period: 2026-10
+  input:
+    state_code: {2025: MT, 2026: MT}
+    age: {2025: 18.5, 2026: 18.5}
+    is_tax_unit_dependent: {2025: true, 2026: true}
+    is_in_secondary_school: {2025: true, 2026: true}
+    is_in_k12_school: {2025: false, 2026: false}
+    is_full_time_student: {2025: true}
+    mt_tanf_school_attendance: {2025-10: ATTENDING, 2026-10: ATTENDING}
+    employment_income_before_lsr: {2025: 9_600, 2026: 9_600}
+  output:
+    mt_tanf_eligible_child: {2025-10: true, 2026-10: false}
+    # School attendance excludes the eligible child's wages only in 2025.
+    mt_tanf_gross_earned_income_person: {2025-10: 0, 2026-10: 800}
