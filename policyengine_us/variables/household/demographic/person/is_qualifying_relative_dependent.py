@@ -72,7 +72,14 @@ def relative_income_near_limit(
 
 
 def meets_qualifying_relative_income_test(
-    person, period, parameters, gross_income, income_limit, *, restore_gift=False
+    person,
+    period,
+    parameters,
+    gross_income,
+    income_limit,
+    *,
+    restore_gift=False,
+    includes_care_benefits=False,
 ):
     # IRC 152(d)(4) excludes only wages included in this income test.
     disabled = person("is_permanently_and_totally_disabled", period)
@@ -85,7 +92,9 @@ def meets_qualifying_relative_income_test(
     benefits = 0 if entered_total else entered_care_benefits(person, period, parameters)
     # Sums of float32 amounts can fall just short of an exact tie.
     tolerance = min_(2 * np.spacing(np.float32(income_limit)), 0.005)
-    stored = gross_income + benefits - excluded
+    # A filer's irs_gross_income holds the taxable benefits already.
+    added = 0 if includes_care_benefits else benefits
+    stored = gross_income + added - excluded
     difference = stored - income_limit
     passes = difference < -tolerance
     near = np.abs(difference) < 0.05

@@ -198,6 +198,7 @@ STEP_CONDITIONS = {
     "Check formatting": WITH_LINT,
     "Check the rules registry": WITH_LINT,
     "Check formulas against core's shared rules": WITH_LINT,
+    "Check the use of policyengine-core": WITH_LINT,
     "Check changed changelog fragments": AFTER_FAILURE,
     "Validate changelog.d tree": AFTER_FAILURE,
     "Generate coverage report": "always()",
