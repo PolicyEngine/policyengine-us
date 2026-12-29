@@ -31,10 +31,20 @@ def _pregnant_and_medically_unable_to_work(spm_unit, period):
 MAX_PARENT_AGE_DIFFERENCE = 16
 
 
+def _entered_dependent(person, year):
+    # Tax roles worked out from ages can change with another home's entries,
+    # so only an entry shows that somebody is a dependent.
+    role = person("tax_unit_role_input", year)
+    dependent = role == role.possible_values.DEPENDENT
+    if has_input_for_period(person.simulation, "is_tax_unit_dependent", year):
+        dependent = dependent | person("is_tax_unit_dependent", year)
+    return dependent
+
+
 def _presumed_parent(person, year, age, age_limit, unresolved, named):
     candidate = (
         (age >= age_limit)
-        & ~person("is_tax_unit_dependent", year)
+        & ~_entered_dependent(person, year)
         & ~person("claimed_as_dependent_on_another_return", year)
     )
     first = person("parent_1_id", year)

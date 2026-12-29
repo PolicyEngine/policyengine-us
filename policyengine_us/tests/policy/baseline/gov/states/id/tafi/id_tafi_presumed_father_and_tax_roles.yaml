@@ -1,0 +1,80 @@
+# IDAPA 16.03.08 §§ 125, 248-252 (2025). Three people get at most $389 less 60 percent
+# of wages, and no family gets more than $309 a month. The father has no parent entry.
+- name: Another home's tax roles don't take the father out of the family
+  period: 2025
+  input:
+    people:
+      a_mother: {age: {2025: 30}, person_id: {2025: 1}}
+      a_child: {age: {2025: 8}, person_id: {2025: 2}, parent_1_id: {2025: 1}}
+      a_father: {age: {2025: 32}, person_id: {2025: 3}, employment_income: {2025: 18000}}
+      b_mother: {age: {2025: 30}, person_id: {2025: 11}, employment_income: {2025: 6000}}
+      b_child: {age: {2025: 8}, person_id: {2025: 12}, parent_1_id: {2025: 11}}
+      b_father: {age: {2025: 32}, person_id: {2025: 13}}
+      c_first: {age: {2025: 45}, person_id: {2025: 21}, is_tax_unit_head: {2025: true}}
+      c_second: {age: {2025: 43}, person_id: {2025: 22}, is_tax_unit_spouse: {2025: true}}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_child: {members: [a_child]}
+      a_father: {members: [a_father]}
+      b_mother: {members: [b_mother]}
+      b_child: {members: [b_child]}
+      b_father: {members: [b_father]}
+      c: {members: [c_first, c_second]}
+    families:
+      a: {members: [a_mother, a_child, a_father]}
+      b: {members: [b_mother, b_child, b_father]}
+      c: {members: [c_first, c_second]}
+    tax_units:
+      a: {members: [a_mother, a_child, a_father]}
+      b: {members: [b_mother, b_child, b_father]}
+      c: {members: [c_first, c_second]}
+    spm_units:
+      a: {members: [a_mother, a_child, a_father]}
+      b: {members: [b_mother, b_child, b_father]}
+      c: {members: [c_first, c_second]}
+    households:
+      a: {members: [a_mother, a_child, a_father], state_code: {2025: ID}}
+      b: {members: [b_mother, b_child, b_father], state_code: {2025: ID}}
+      c: {members: [c_first, c_second], state_code: {2025: ID}}
+  output:
+    # a: 60 percent of $1,500 is $900, above $389.
+    # b: 12 x ($389 - 60 percent of $500) = $1,068.
+    # c: a couple without children gets nothing.
+    id_tafi: [0, 1_068, 0]
+
+- name: A father younger than the mother lives with her and a grandmother
+  period: 2025
+  input:
+    people:
+      a_mother: {age: {2025: 32}, person_id: {2025: 1}}
+      a_child: {age: {2025: 8}, person_id: {2025: 2}, parent_1_id: {2025: 1}}
+      a_father: {age: {2025: 30}, person_id: {2025: 3}, employment_income: {2025: 18000}}
+      a_grandmother: {age: {2025: 55}, person_id: {2025: 4}}
+      b_mother: {age: {2025: 32}, person_id: {2025: 11}, employment_income: {2025: 6000}}
+      b_child: {age: {2025: 8}, person_id: {2025: 12}, parent_1_id: {2025: 11}}
+      b_father: {age: {2025: 30}, person_id: {2025: 13}}
+      b_grandmother: {age: {2025: 55}, person_id: {2025: 14}}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_child: {members: [a_child]}
+      a_father: {members: [a_father]}
+      a_grandmother: {members: [a_grandmother]}
+      b_mother: {members: [b_mother]}
+      b_child: {members: [b_child]}
+      b_father: {members: [b_father]}
+      b_grandmother: {members: [b_grandmother]}
+    families:
+      a: {members: [a_mother, a_child, a_father, a_grandmother]}
+      b: {members: [b_mother, b_child, b_father, b_grandmother]}
+    tax_units:
+      a: {members: [a_mother, a_child, a_father, a_grandmother]}
+      b: {members: [b_mother, b_child, b_father, b_grandmother]}
+    spm_units:
+      a: {members: [a_mother, a_child, a_father, a_grandmother]}
+      b: {members: [b_mother, b_child, b_father, b_grandmother]}
+    households:
+      a: {members: [a_mother, a_child, a_father, a_grandmother], state_code: {2025: ID}}
+      b: {members: [b_mother, b_child, b_father, b_grandmother], state_code: {2025: ID}}
+  output:
+    # The grandmother is outside the family. The amounts are those of the case above.
+    id_tafi: [0, 1_068]
