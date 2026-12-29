@@ -1,6 +1,27 @@
 from policyengine_us.model_api import *
 
 
+def _pa_business_loss_offset(person, period):
+    # PA-40 IN (2025), pp. 15, 17, 20: line 4 nets business profits
+    # within one class and one owner (61 Pa. Code § 121.15(d)).
+    # Replace only the positive amounts included in federal gross income.
+    positive = np.zeros(person.count, dtype=np.float64)
+    if period.start.year < 2021:
+        return positive
+    net = np.zeros_like(positive)
+    for source in (
+        "self_employment_income",
+        "sstb_self_employment_income",
+        "farm_operations_income",
+        "partnership_s_corp_income",
+    ):
+        amount = person(source, period)
+        positive += max_(0, amount)
+        net += amount
+    filer = ~person("is_tax_unit_dependent", period)
+    return filer * (positive - max_(0, net))
+
+
 class pa_total_taxable_income(Variable):
     value_type = float
     entity = TaxUnit
@@ -23,6 +44,9 @@ class pa_total_taxable_income(Variable):
 
     def formula(tax_unit, period, parameters):
         us_gross_income = add(tax_unit, period, ["irs_gross_income"])
+        business_offset = tax_unit.sum(
+            _pa_business_loss_offset(tax_unit.members, period)
+        )
         other_additions = tax_unit("pa_other_additions", period)
         p = parameters(period).gov.states.pa.tax.income
         sources = p.nontaxable_income_sources
@@ -41,6 +65,7 @@ class pa_total_taxable_income(Variable):
         return max_(
             0,
             us_gross_income
+            - business_offset
             + pa_taxable_compensation_additions
             + other_additions
             - pa_nontaxable_income,
@@ -69,7 +94,10 @@ class pa_income_from_person_sources(Variable):
         deferrals = person("pa_taxable_elective_deferrals", period)
         waiver_pay = person("excluded_medicaid_waiver_payments", period)
         nontaxable = add(person, period, person_sources)
-        return max_(0, gross_income + deferrals + waiver_pay - nontaxable)
+        business_offset = _pa_business_loss_offset(person, period)
+        return max_(
+            0, gross_income - business_offset + deferrals + waiver_pay - nontaxable
+        )
 
 
 class pa_separate_taxable_income(Variable):

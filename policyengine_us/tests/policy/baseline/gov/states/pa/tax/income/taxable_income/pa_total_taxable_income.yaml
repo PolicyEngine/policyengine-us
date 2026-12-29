@@ -440,3 +440,78 @@
     # 30,000 x 3.07% = 921.
     pa_income_tax_before_forgiveness: 921
     pa_income_tax: 921
+
+- name: A Pennsylvania business loss cannot offset the other spouse's profits.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        self_employment_income: -50_000
+      person2:
+        age: 45
+        employment_income: 60_000
+        s_corp_income: 80_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: PA
+  output:
+    # 61 Pa. Code § 121.15(d): each spouse nets separately.
+    pa_income_from_person_sources: [0, 140_000]
+    pa_total_taxable_income: 140_000
+    pa_income_tax_before_forgiveness: 4_298
+
+- name: A net Pennsylvania business loss leaves wages taxable.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    state_code: PA
+    employment_income: 60_000
+    self_employment_income: -100_000
+    s_corp_income: 80_000
+  output:
+    # 60,000 + max(0, 80,000 - 100,000) = 60,000.
+    pa_income_from_person_sources: 60_000
+    pa_total_taxable_income: 60_000
+    pa_income_tax_before_forgiveness: 1_842
+
+- name: Pennsylvania nets one owner's self-employment loss against S corporation profit in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    state_code: PA
+    employment_income: 60_000
+    self_employment_income: -50_000
+    s_corp_income: 80_000
+  output:
+    # PA-40 line 4 is 80,000 - 50,000 = 30,000. Add wages and tax at 3.07%.
+    irs_gross_income: 140_000
+    pa_income_from_person_sources: 90_000
+    pa_total_taxable_income: 90_000
+    pa_income_tax_before_forgiveness: 2_763
+
+- name: Pennsylvania nets one owner's self-employment loss against S corporation profit in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    state_code: PA
+    employment_income: 60_000
+    self_employment_income: -50_000
+    s_corp_income: 80_000
+  output:
+    # PA-40 line 4 is 80,000 - 50,000 = 30,000. Add wages and tax at 3.07%.
+    irs_gross_income: 140_000
+    pa_income_from_person_sources: 90_000
+    pa_total_taxable_income: 90_000
+    pa_income_tax_before_forgiveness: 2_763
