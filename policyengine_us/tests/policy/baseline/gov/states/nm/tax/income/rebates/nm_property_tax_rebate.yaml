@@ -868,7 +868,8 @@
     housing_assistance: 1_500
     real_estate_taxes: 0
   output:
-    nm_property_tax_rebate: 180
+    # Exempt rent contributes nothing, so max($0, $0 - $180) = $0.
+    nm_property_tax_rebate: 0
 
 - name: An explicit zero on one return leaves the other household's fractional wages intact
   period: 2025
@@ -1017,3 +1018,106 @@
   output:
     # $200 less $20 at zero income and $150 at $15,000.
     nm_property_tax_rebate: [180, 50]
+
+- name: Taxable and public rentals with equal assistance in 2020
+  period: 2020
+  input:
+    people:
+      tenant: {age: 65, rent: 4_500}
+      neighbor: {age: 65, rent: 4_500}
+    tax_units:
+      one: {members: [tenant], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+      two: {members: [neighbor], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+    spm_units:
+      first: {members: [tenant], housing_assistance: 1_500}
+      second: {members: [neighbor], housing_assistance: 1_500}
+    households:
+      taxable: {members: [tenant], state_code: NM, is_in_public_housing: false}
+      public: {members: [neighbor], state_code: NM, is_in_public_housing: true}
+  output:
+    # 6% of $6,000 less $180. Exclude exempt rent starting in 2021.
+    nm_property_tax_rebate: [180, 180]
+
+- name: Taxable and public rentals with equal assistance in 2021
+  period: 2021
+  input:
+    people:
+      tenant: {age: 65, rent: 4_500}
+      neighbor: {age: 65, rent: 4_500}
+    tax_units:
+      one: {members: [tenant], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+      two: {members: [neighbor], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+    spm_units:
+      first: {members: [tenant], housing_assistance: 1_500}
+      second: {members: [neighbor], housing_assistance: 1_500}
+    households:
+      taxable: {members: [tenant], state_code: NM, is_in_public_housing: false}
+      public: {members: [neighbor], state_code: NM, is_in_public_housing: true}
+  output:
+    # 6% of $6,000 less $180. Exclude exempt rent starting in 2021.
+    nm_property_tax_rebate: [180, 0]
+
+- name: Taxable and public rentals with equal assistance in 2024
+  period: 2024
+  input:
+    people:
+      tenant: {age: 65, rent: 4_500}
+      neighbor: {age: 65, rent: 4_500}
+    tax_units:
+      one: {members: [tenant], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+      two: {members: [neighbor], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+    spm_units:
+      first: {members: [tenant], housing_assistance: 1_500}
+      second: {members: [neighbor], housing_assistance: 1_500}
+    households:
+      taxable: {members: [tenant], state_code: NM, is_in_public_housing: false}
+      public: {members: [neighbor], state_code: NM, is_in_public_housing: true}
+  output:
+    # 6% of $6,000 less $180. Exclude exempt rent starting in 2021.
+    nm_property_tax_rebate: [180, 0]
+
+- name: Taxable and public rentals with equal assistance in 2025
+  period: 2025
+  input:
+    people:
+      tenant: {age: 65, rent: 4_500}
+      neighbor: {age: 65, rent: 4_500}
+    tax_units:
+      one: {members: [tenant], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+      two: {members: [neighbor], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+    spm_units:
+      first: {members: [tenant], housing_assistance: 1_500}
+      second: {members: [neighbor], housing_assistance: 1_500}
+    households:
+      taxable: {members: [tenant], state_code: NM, is_in_public_housing: false}
+      public: {members: [neighbor], state_code: NM, is_in_public_housing: true}
+  output:
+    # 6% of $6,000 less $180. Exclude exempt rent starting in 2021.
+    nm_property_tax_rebate: [180, 0]
+
+- name: A rental subsidy alone leaves gross rent taxable in 2021
+  period: 2021
+  input:
+    state_code: NM
+    age: 65
+    filing_status: SINGLE
+    nm_modified_gross_income: 16_000
+    rent: 4_500
+    housing_assistance: 1_500
+  output:
+    nm_property_tax_rebate: 180
+
+- name: Public housing leaves separately qualifying property tax intact in 2021
+  period: 2021
+  input:
+    state_code: NM
+    age: 65
+    filing_status: SINGLE
+    nm_modified_gross_income: 16_000
+    rent: 4_500
+    housing_assistance: 1_500
+    is_in_public_housing: true
+    real_estate_taxes: 300
+  output:
+    # $300 - $180 = $120.
+    nm_property_tax_rebate: 120
