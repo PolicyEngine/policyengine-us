@@ -53,9 +53,15 @@ def student_earnings_status(person, year, p):
     # A count may include grown children. Require it to cover both groups.
     home = person.household
     younger = np.zeros(person.count, dtype=int)
+    others = np.zeros(person.count, dtype=int)
+    rows = np.arange(person.count)
     for member in household_member_indices(person):
-        younger += (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
-    others = home.sum(under_limit) - under_limit
+        other = (member >= 0) & (member != rows)
+        # Each known child occupies one place in either estimate, even
+        # when a grown child falls outside the imputed age gap.
+        named = (first[member] == rows) | (second[member] == rows)
+        younger += other & (named | (age - age[member] >= PARENT_AGE_GAP))
+        others += other & (named | under_limit[member])
     own = person("own_children_in_household", year)
     adult = person("is_adult", year)
     covers = adult & (own >= max_(1, max_(others, younger)))
