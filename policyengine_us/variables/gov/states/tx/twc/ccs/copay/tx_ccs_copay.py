@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.twc.ccs.copay.tx_ccs_board_copay import (
+    ccs_children_in_care,
+)
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_family_size import (
     ccs_monthly_smi,
 )
@@ -24,9 +27,7 @@ class tx_ccs_copay(Variable):
         smi = ccs_monthly_smi(spm_unit, period, parameters)
         smi_ratio = where(smi > 0, income / smi, 0)
 
-        eligible_children = spm_unit.sum(
-            spm_unit.members("tx_ccs_eligible_child", period)
-        )
+        eligible_children = spm_unit.sum(ccs_children_in_care(spm_unit.members, period))
 
         # Derive linear formula constants from PSoC chart brackets.
         # First child rate is linear: base + slope * (smi_ratio - min_smi)
