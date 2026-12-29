@@ -1090,3 +1090,228 @@
   output:
     # At most one cent a month remains after June. 6 x $362.
     ak_ssp: 2172
+
+- name: Spouse in a nursing home beside another household that reports June through December
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 7_200
+      spouse:
+        age: 60
+        pension_income: 9_000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      neighbor:
+        age: 70
+        pension_income: 14_400
+        ssi_marital_unearned_income:
+          2026-06: 1_100
+          2026-07: 1_100
+          2026-08: 1_100
+          2026-09: 1_100
+          2026-10: 1_100
+          2026-11: 1_100
+          2026-12: 1_100
+    marital_units:
+      home: {members: [claimant, spouse]}
+      neighbor: {members: [neighbor]}
+    tax_units:
+      home: {members: [claimant, spouse]}
+      neighbor: {members: [neighbor]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+      neighbor: {members: [neighbor], state_code: AK}
+  output:
+    # The spouse's $750 a month doesn't count. $580 of cash and $414 of SSI
+    # make $994. 12 x ($1,356 - $994) = $4,344.
+    ak_ssp: [4_344, 0, 2_112]
+
+- name: Spouse in a nursing home and pension entries through June
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 7_200
+        ssi_marital_unearned_income:
+          2026-01: 900
+          2026-02: 900
+          2026-03: 900
+          2026-04: 900
+          2026-05: 900
+          2026-06: 900
+      spouse:
+        age: 60
+        pension_income: 9_000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      home: {members: [claimant, spouse]}
+    tax_units:
+      home: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    # $900 through June and $300 afterward. Cash and SSI make $994 each month.
+    ak_ssp: [4_344, 0]
+
+- name: Spouse in a nursing home and business receipts that end in June
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        self_employment_income: 7_200
+        ssi_marital_earned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      spouse:
+        age: 60
+        pension_income: 9_000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      home: {members: [claimant, spouse]}
+    tax_units:
+      home: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    # $257.50 of cash and $736.50 of SSI make $994 each month.
+    ak_ssp: [4_344, 0]
+
+- name: Two claimants whose combined $1,800 a month is entered for one of them
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        pension_income: 10_800
+        ssi_marital_unearned_income:
+          2026-01: 1_800
+          2026-02: 1_800
+          2026-03: 1_800
+          2026-04: 1_800
+          2026-05: 1_800
+          2026-06: 1_800
+      second:
+        age: 68
+        pension_income: 10_800
+    marital_units:
+      home: {members: [first, second]}
+    tax_units:
+      home: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: AK}
+  output:
+    # $1,780 of cash leaves no SSI. 12 x ($2,019 - $1,780) / 2 = $1,434 each.
+    ak_ssp: [1_434, 1_434]
+
+- name: Two claimants whose combined $1,600 a month is entered for one of them
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        pension_income: 9_600
+        ssi_marital_unearned_income:
+          2026-01: 1_600
+          2026-02: 1_600
+          2026-03: 1_600
+          2026-04: 1_600
+          2026-05: 1_600
+          2026-06: 1_600
+      second:
+        age: 68
+        pension_income: 9_600
+    marital_units:
+      home: {members: [first, second]}
+    tax_units:
+      home: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: AK}
+  output:
+    # 12 x ($2,019 - $1,580) / 2 = $2,634 each.
+    ak_ssp: [2_634, 2_634]
+
+- name: Pension that ends in March with a zero entered for April and a spouse's pension of $17,400
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 1_500
+        ssi_marital_unearned_income:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 0
+      spouse:
+        age: 60
+        pension_income: 17_400
+      neighbor:
+        age: 70
+        pension_income: 14_400
+        ssi_marital_unearned_income:
+          2026-09: 1_100
+          2026-10: 1_100
+          2026-11: 1_100
+          2026-12: 1_100
+    marital_units:
+      home: {members: [claimant, spouse]}
+      neighbor: {members: [neighbor]}
+    tax_units:
+      home: {members: [claimant, spouse]}
+      neighbor: {members: [neighbor]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+      neighbor: {members: [neighbor], state_code: AK}
+  output:
+    # From April, $1,430 of cash and $61 of SSI make $1,491.
+    # 9 x ($1,515 - $1,491) = $216.
+    ak_ssp: [216, 0, 2_112]
+
+- name: Pension that ends in June with zeros entered and spouse income above the deeming threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        pension_income: 7_200
+        ssi_marital_unearned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      spouse:
+        age: 60
+        pension_income: 8_400
+    marital_units:
+      home: {members: [claimant, spouse]}
+    tax_units:
+      home: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    # The same as with blank months from July. 6 x ($1,515 - $1,491).
+    ak_ssp: [144, 0]

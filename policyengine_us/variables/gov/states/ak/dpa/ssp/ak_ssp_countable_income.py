@@ -32,12 +32,16 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             couple_computation, _ssi_couple_total(person, year, values), values
         )
 
+    def yearly_average(source, unearned=False):
+        average = budget(cents(person(source, year))) / 100 / MONTHS_IN_YEAR
+        if unearned:
+            average = average - person("ssi_child_support_exclusion", period)
+        return average
+
     def monthly_income(name, source, unearned=False):
         annual = cents(person(source, year))
         total = budget(annual)
-        average = total / 100 / MONTHS_IN_YEAR
-        if unearned:
-            average = average - person("ssi_child_support_exclusion", period)
+        average = yearly_average(source, unearned)
 
         # 7 AAC 40.300(c)-(d) counts wages and pensions when received.
         amount = person(name, period)
@@ -141,12 +145,21 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     )
     reduction = max_(0, max_(0, cash_ssi) - max_(0, person("uncapped_ssi", period)))
     if received is not None:
-        replaced = (
-            np.abs(budget_earned - person("ssi_marital_earned_income", period)) >= 0.01
-        ) | (
-            np.abs(budget_unearned - person("ssi_marital_unearned_income", period))
-            >= 0.01
+
+        def differs(values, compared):
+            return np.abs(values - compared) >= 0.01
+
+        replaced = differs(
+            budget_earned, person("ssi_marital_earned_income", period)
+        ) | differs(budget_unearned, person("ssi_marital_unearned_income", period))
+        # SSI's award beside a spouse's income takes a twelfth of the
+        # claimant's year, also in a month that was entered.
+        replaced |= deeming & (
+            differs(budget_earned, yearly_average("ssi_earned_income"))
+            | differs(budget_unearned, yearly_average("ssi_unearned_income", True))
         )
+        # A couple's combined income can be entered for one spouse only.
+        replaced = budget(replaced.astype(int)) > 0
         if np.any(replaced) and not any(
             has_input_for_period(person.simulation, name, when)
             for name, when in (
@@ -170,7 +183,10 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             payment = where(
                 one_eligible,
                 cash_ssi,
-                person("ssi_amount_if_eligible", period) - countable,
+                # The couple's rate goes with the spouse's income, which
+                # doesn't count here during a spouse's stay in care.
+                where(deeming, rate, person("ssi_amount_if_eligible", period))
+                - countable,
             )
             participates = person("is_ssi_eligible", period) & person(
                 "takes_up_ssi_if_eligible", year
