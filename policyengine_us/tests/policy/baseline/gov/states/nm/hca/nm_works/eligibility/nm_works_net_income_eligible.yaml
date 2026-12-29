@@ -150,7 +150,7 @@
   input:
     state_code: {2026: NM}
     spm_unit_size: {2026: 9}
-    is_demographic_tanf_eligible: true
+    nm_works_demographic_eligible: true
     nm_works_countable_income: 1_245
   output:
     # $1,245 < $1,134 + $112 = $1,246. The grant is $1,246 - $1,245 = $1.
@@ -163,7 +163,7 @@
   input:
     state_code: {2026: NM}
     spm_unit_size: {2026: 3}
-    is_demographic_tanf_eligible: true
+    nm_works_demographic_eligible: true
     nm_works_countable_income: 549
   output:
     # $549 < $550. The grant is $550 - $549 = $1.
