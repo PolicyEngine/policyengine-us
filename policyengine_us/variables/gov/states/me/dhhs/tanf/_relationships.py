@@ -75,12 +75,15 @@ def support_groups(person, period, group, member, supported, adult):
     named = has_parent_ids(person, year)
     first, second = co_resident_parent_indices(person, year)
     linked = np.zeros(person.count, dtype=bool)
+    duties = np.zeros(person.count, dtype=int)
     child_group = np.full(person.count, -1, dtype=int)
     for parent in (first, second):
         match = child & (parent >= 0) & payer[parent] & (units[parent] == units)
         assign = match & (child_group < 0)
         child_group[assign] = group[parent[assign]]
-        linked[parent[match & (group[parent] == child_group)]] = True
+        duty = match & (group[parent] == child_group)
+        linked[parent[duty]] = True
+        duties += duty
 
     # For a child without ids, prefer known parents on this return. Where
     # the entries give no further relationship, retain the established
@@ -98,7 +101,22 @@ def support_groups(person, period, group, member, supported, adult):
     )
     spouse = np.bincount(group, partner) > 0
     children = np.bincount(child_group[child_group >= 0], minlength=spouse.size)
-    return responsible, children, spouse
+    # Rule 120A IV B(4)(a). Only split a known pair of duties on
+    # separate returns. An unnamed child leaves the original cap intact.
+    returns = person.tax_unit.reference_entity.members_entity_id
+    shared = (duties == 2) & (returns[first] != returns[second])
+    single = (duties == 1) & ((first < 0) | (second < 0))
+    split = (
+        (children == 2)
+        & ~spouse
+        & (np.bincount(group, payer) == 2)
+        & (np.bincount(child_group[shared], minlength=spouse.size) == 1)
+        & (np.bincount(child_group[single], minlength=spouse.size) == 1)
+    )
+    sole_parent = np.where(first >= 0, first, second)
+    limited = np.full(spouse.size, -1, dtype=int)
+    limited[child_group[single]] = sole_parent[single]
+    return responsible, children, spouse, np.where(split, limited, -1)
 
 
 def annual_child_support(spm_unit, period):

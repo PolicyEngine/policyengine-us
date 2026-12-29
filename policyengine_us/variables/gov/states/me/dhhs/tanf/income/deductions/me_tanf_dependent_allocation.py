@@ -57,7 +57,7 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     )
     tanf = parameters(period).gov.states.me.dhhs.tanf
     adult = person("age_in_month", period) >= tanf.dependent_child_age_limit.non_student
-    responsible, children, spouse = support_groups(
+    responsible, children, spouse, sole_parent = support_groups(
         person, period, group, member, supported, adult
     )
     need = chart_amount(tanf, tanf.standard_of_need, children + spouse, ~spouse)
@@ -68,6 +68,12 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     if earned is not None:
         income = income + earned
     available = np.bincount(group, weights=where(responsible, income, 0))
+    # IV E(5). Either parent can cover the shared child's need. Only
+    # the other child's own parent can cover the remaining increment.
+    split = sole_parent >= 0
+    if np.any(split):
+        shared_need = chart_amount(tanf, tanf.standard_of_need, 1, True)
+        need = where(split, min_(need, shared_need + income[sole_parent]), need)
     return np.bincount(
         units[first], weights=min_(need, available), minlength=spm_unit.count
     )
