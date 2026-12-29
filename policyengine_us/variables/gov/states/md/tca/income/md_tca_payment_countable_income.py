@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.states.md.tca.income.md_tca_countable_earned_
     countable_earnings,
 )
 from policyengine_us.variables.gov.states.md.tca.income.md_tca_countable_income import (
-    net_countable_income,
+    income_before_unit_support,
 )
 
 
@@ -33,21 +33,23 @@ class md_tca_payment_countable_income(Variable):
         p = parameters(period).gov.states.md.tca.income.deductions.earned
         rate = spm_unit.filled_array(p.recipient)
         earnings = countable_earnings(spm_unit, period, parameters, rate)
-        # Support paid and the share of an undocumented member's income apply
-        # to the payment too (COMAR 07.03.03.13 A(3) and E(3)(d)). The income
-        # of the eligibility test already has them.
+        # Compare before unit support so its zero floor cannot hide the
+        # wage adjustment when the entered total includes other income.
         test_rate = where(
             spm_unit("is_tanf_enrolled", period), p.recipient, p.applicant
         )
-        tested = net_countable_income(
+        tested, _ = income_before_unit_support(
             spm_unit,
             period,
             parameters,
             spm_unit("md_tca_countable_earned_income", period),
             test_rate,
         )
-        payment = net_countable_income(spm_unit, period, parameters, earnings, rate)
-        return adjusted_total(spm_unit, period, payment - tested, payment)
+        payment, unit_support = income_before_unit_support(
+            spm_unit, period, parameters, earnings, rate
+        )
+        net_payment = payment - min_(unit_support, max_(payment, 0))
+        return adjusted_total(spm_unit, period, payment - tested, net_payment)
 
 
 def adjusted_total(spm_unit, period, change, payment):

@@ -36,6 +36,13 @@ class md_tca_countable_income(Variable):
 
 
 def net_countable_income(spm_unit, period, parameters, earnings, wage_rate):
+    income, unit_support = income_before_unit_support(
+        spm_unit, period, parameters, earnings, wage_rate
+    )
+    return income - min_(unit_support, max_(income, 0))
+
+
+def income_before_unit_support(spm_unit, period, parameters, earnings, wage_rate):
     person = spm_unit.members
     # "Remember to drop cents when calculating earnings and deductions" (the note
     # that ends TCA Manual 904). Rounding to cents first undoes float error.
@@ -67,7 +74,7 @@ def net_countable_income(spm_unit, period, parameters, earnings, wage_rate):
     # Support that a unit member pays comes off the unit's income (E(3)(d)).
     in_unit = ~(undocumented | on_ssi)
     unit_support = spm_unit.sum(support_paid * in_unit)
-    return income - min_(unit_support, max_(income, 0))
+    return income, unit_support
 
 
 def in_cents(amount):

@@ -772,3 +772,51 @@
       home: {members: [parent, child], state_code: MD}
   output:
     md_tca: 4464
+
+- name: Support paid against entered applicant totals including unitemized income.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4320}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 3600}
+      child2: {age: 4}
+      parent3: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4080}
+      child3: {age: 4}
+      parent4: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4092}
+      child4: {age: 4}
+      parent5: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4068}
+      child5: {age: 4}
+      parent6: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 1200}
+      child6: {age: 4}
+      parent7: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 1200, immigration_status: UNDOCUMENTED, tanf_gross_unearned_income: 1800}
+      child7: {age: 4, immigration_status: CITIZEN}
+      parent8: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4079.88}
+      child8: {age: 4}
+      parent9: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4080.12}
+      child9: {age: 4}
+    spm_units:
+      unit1: {members: [parent1, child1], is_tanf_enrolled: false, md_tca_countable_income: 720}
+      unit2: {members: [parent2, child2], is_tanf_enrolled: false, md_tca_countable_income: 480}
+      unit3: {members: [parent3, child3], is_tanf_enrolled: false, md_tca_countable_income: 960}
+      unit4: {members: [parent4, child4], is_tanf_enrolled: false, md_tca_countable_income: 948}
+      unit5: {members: [parent5, child5], is_tanf_enrolled: false, md_tca_countable_income: 972}
+      unit6: {members: [parent6, child6], is_tanf_enrolled: false, md_tca_countable_income: 4440}
+      unit7: {members: [parent7, child7], is_tanf_enrolled: false, md_tca_countable_income: 3120}
+      unit8: {members: [parent8, child8], is_tanf_enrolled: false, md_tca_countable_income: 972}
+      unit9: {members: [parent9, child9], is_tanf_enrolled: false, md_tca_countable_income: 960}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+      home3: {members: [parent3, child3], state_code: MD}
+      home4: {members: [parent4, child4], state_code: MD}
+      home5: {members: [parent5, child5], state_code: MD}
+      home6: {members: [parent6, child6], state_code: MD}
+      home7: {members: [parent7, child7], state_code: MD}
+      home8: {members: [parent8, child8], state_code: MD}
+      home9: {members: [parent9, child9], state_code: MD}
+  output:
+    # $400 x (80% - 60%) reduces each monthly total by $80, down to zero.
+    # With $100 other income, $339.99 paid drops to $339 and $340.01 to $340.
+    # For the undocumented parent the reduction is $80 / 2, leaving $220.
+    md_tca: [7344, 7344, 7344, 7344, 7332, 3864, 1536, 7332, 7344]
