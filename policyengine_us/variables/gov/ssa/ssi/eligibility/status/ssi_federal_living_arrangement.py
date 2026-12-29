@@ -22,15 +22,16 @@ class ssi_federal_living_arrangement(Variable):
         "https://www.law.cornell.edu/cfr/text/20/416.1132",
         "https://www.law.cornell.edu/cfr/text/20/416.1131",
         "https://www.law.cornell.edu/cfr/text/20/416.1165",
+        "https://www.ecfr.gov/current/title-20/section-416.212",
         "https://www.ecfr.gov/current/title-20/section-416.414",
     )
 
     def formula(person, period, parameters):
-        # Classification priority: medical facility first, then child
-        # in parental household, then another person's household,
-        # then own household as residual.
-
-        is_medical_facility = person("ssi_medical_facility_rate_applies", period)
+        # Section 416.212 continues the ordinary community calculation.
+        # Keep the underlying coverage test intact for section 416.211.
+        is_medical_facility = person(
+            "ssi_medical_facility_rate_applies", period
+        ) & ~person("ssi_temporary_institutionalization_applies", period)
 
         # 20 CFR § 416.1165: Child under 18 with ineligible parent
         # in the tax unit. Under-22 students are excluded because
