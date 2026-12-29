@@ -2,12 +2,6 @@ from math import prod
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.gov.states.nm.tax.income.nm_modified_gross_income_long_term_capital_gains import (
-    nm_modified_gross_income_long_term_capital_gains,
-)
-from policyengine_us.variables.gov.states.nm.tax.income.nm_modified_gross_income_partnership_s_corp_income import (
-    nm_modified_gross_income_partnership_s_corp_income,
-)
 
 
 def joint_return_amount(tax_unit, period, amount, couple=None, *, same_home=False):
@@ -47,10 +41,8 @@ _GROUP_SOURCES = {
     "section_911_excluded_income",
     "tanf",
 }
-_NM_SOURCES = {
-    "nm_modified_gross_income_long_term_capital_gains": nm_modified_gross_income_long_term_capital_gains,
-    "nm_modified_gross_income_partnership_s_corp_income": nm_modified_gross_income_partnership_s_corp_income,
-}
+_GAINS = "nm_modified_gross_income_long_term_capital_gains"
+_BUSINESS = "nm_modified_gross_income_partnership_s_corp_income"
 
 
 def _cents(amount):
@@ -59,6 +51,26 @@ def _cents(amount):
     scaled = amount.astype(np.float64) * 100
     nearest = np.rint(scaled)
     return where((nearest / 100).astype(amount.dtype) == amount, nearest, scaled)
+
+
+def _include_nonresident(person, period, source, amount):
+    # These two NM-only sources are zero outside NM. Apply the same
+    # PIT-RC lines 9 and 11 rules to the nonresident spouse’s inputs.
+    resident = person.household("state_code", period) == StateCode.NM
+    if np.all(resident):
+        return amount
+    if source == _GAINS:
+        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        other = person("long_term_capital_gains", period) + carryover
+    else:
+        partnership = person("partnership_income", period)
+        corporation = person("s_corp_income", period)
+        other = where(
+            (partnership != 0) | (corporation != 0),
+            max_(partnership, 0) + max_(corporation, 0),
+            person("partnership_s_corp_income", period),
+        )
+    return where(resident, amount, other)
 
 
 def modified_gross_income(tax_unit, period, parameters, *, rebate=False):
@@ -72,16 +84,8 @@ def modified_gross_income(tax_unit, period, parameters, *, rebate=False):
             total = total + max_(_cents(amount) if rebate else amount, 0)
         else:
             amount = person(source, period)
-            if rebate and source in _NM_SOURCES:
-                # The two NM-only components are otherwise zero for a
-                # nonresident spouse. Reuse their existing loss rules.
-                resident = person.household("state_code", period) == StateCode.NM
-                if not np.all(resident):
-                    amount = where(
-                        resident,
-                        amount,
-                        _NM_SOURCES[source].formula(person, period, parameters),
-                    )
+            if rebate and source in (_GAINS, _BUSINESS):
+                amount = _include_nonresident(person, period, source, amount)
             total = total + tax_unit.sum(max_(_cents(amount) if rebate else amount, 0))
     return total
 
