@@ -2089,3 +2089,168 @@
       home: {members: [mother, child], state_code: WA}
   output:
     wa_eceap_income_eligible: {2023-01: [true, true]}
+
+- name: A resident joint filer counts even when only the mother is named.
+  period: 2026
+  input:
+    people:
+      parent1: {person_id: 1, age: 35, employment_income: 20_000}
+      child1: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult1: {person_id: 3, age: 40, employment_income: 65_000}
+      parent2: {person_id: 1, age: 35, employment_income: 20_000}
+      child2: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3}
+      adult2: {person_id: 3, age: 40, employment_income: 65_000}
+      parent3: {person_id: 1, age: 35, employment_income: 20_000}
+      child3: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult3: {person_id: 3, age: 40, employment_income: 65_000}
+    spm_units:
+      unit1: {members: [parent1, child1, adult1], tanf: 0}
+      unit2: {members: [parent2, child2, adult2], tanf: 0}
+      unit3: {members: [parent3, child3, adult3], tanf: 0}
+    tax_units:
+      family1: {members: [parent1, child1, adult1], filing_status: JOINT}
+      family2: {members: [parent2, child2, adult2], filing_status: JOINT}
+      family3: {members: [parent3, child3]}
+      other3: {members: [adult3]}
+    households:
+      home1: {members: [parent1, child1, adult1], state_code: WA}
+      home2: {members: [parent2, child2, adult2], state_code: WA}
+      home3: {members: [parent3, child3, adult3], state_code: WA}
+  output:
+    # $85,000 exceeds $42,128.25 for three. On separate returns $20,000 is below $34,103.82 for two.
+    wa_eceap_income_eligible: {2026-01: [false, false, false, false, false, false, false, true, false]}
+    wa_eceap: [0, 0, 0, 0, 0, 0, 0, 15_638, 0]
+
+- name: An adult sibling's railroad annuity brings resources to half of support.
+  period: 2026
+  input:
+    people:
+      parent1: {person_id: 1, age: 35, employment_income: 40_000}
+      child1: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult1: {person_id: 3, age: 20, parent_1_id: 1, care_and_support_costs: 12_000, employment_income: 5_000, railroad_benefits: 999.99}
+      parent2: {person_id: 1, age: 35, employment_income: 40_000}
+      child2: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult2: {person_id: 3, age: 20, parent_1_id: 1, care_and_support_costs: 12_000, employment_income: 5_000, railroad_benefits: 1_000}
+      parent3: {person_id: 1, age: 35, employment_income: 40_000}
+      child3: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult3: {person_id: 3, age: 20, parent_1_id: 1, care_and_support_costs: 12_000, employment_income: 5_000, railroad_benefits: 1_000.01}
+    spm_units:
+      unit1: {members: [parent1, child1, adult1], tanf: 0}
+      unit2: {members: [parent2, child2, adult2], tanf: 0}
+      unit3: {members: [parent3, child3, adult3], tanf: 0}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      other1: {members: [adult1]}
+      family2: {members: [parent2, child2]}
+      other2: {members: [adult2]}
+      family3: {members: [parent3, child3]}
+      other3: {members: [adult3]}
+    households:
+      home1: {members: [parent1, child1, adult1], state_code: WA}
+      home2: {members: [parent2, child2, adult2], state_code: WA}
+      home3: {members: [parent3, child3, adult3], state_code: WA}
+  output:
+    # Only $5,999.99 is below half of $12,000. $40,000 passes for three but fails for two.
+    wa_eceap_income_eligible: {2026-01: [false, true, false, false, false, false, false, false, false]}
+
+- name: Verified prior income covers the entire named family.
+  period: 2024
+  input:
+    people:
+      parent: {person_id: 1, age: 35, pension_income: {2023: 20_000}}
+      child: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      unit: {members: [parent, child], tanf: {2023: 0, 2024: 0}, wa_eceap_family_income: {2023: 85_000}}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $85,000 exceeds $26,572 even though the only itemized payments are $20,000.
+    wa_eceap_income_eligible: {2024-01: [false, false]}
+
+- name: Prior wages before labor supply response count for the named parent.
+  period: 2024
+  input:
+    people:
+      parent: {person_id: 1, age: 35, employment_income: 20_000, employment_income_before_lsr: {2023: 85_000}}
+      child: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult: {person_id: 3, age: 40, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, adult], tanf: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: WA}
+  output:
+    # The $80,000 host is outside the family. Compare the parent's wages with $26,572.
+    wa_eceap_income_eligible: {2024-01: [false, false, false]}
+
+- name: Current wages alone fall below the two-person limit.
+  period: 2024
+  input:
+    people:
+      parent: {person_id: 1, age: 35, employment_income: 20_000}
+      child: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult: {person_id: 3, age: 40, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, adult], tanf: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: WA}
+  output:
+    # The $80,000 host is outside the family. Compare the parent's wages with $26,572.
+    wa_eceap_income_eligible: {2024-01: [false, true, false]}
+
+- name: Current wages alone exceed the two-person limit.
+  period: 2024
+  input:
+    people:
+      parent: {person_id: 1, age: 35, employment_income: 30_000}
+      child: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult: {person_id: 3, age: 40, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, adult], tanf: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: WA}
+  output:
+    # The $80,000 host is outside the family. Compare the parent's wages with $26,572.
+    wa_eceap_income_eligible: {2024-01: [false, false, false]}
+
+- name: Prior wages select the lookback only for their own family.
+  period: 2024
+  input:
+    people:
+      parent1: {person_id: 1, age: 35, employment_income: 20_000, employment_income_before_lsr: {2023: 85_000}}
+      child1: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult1: {person_id: 3, age: 40, employment_income: 80_000}
+      parent2: {person_id: 1, age: 35, employment_income: 20_000}
+      child2: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult2: {person_id: 3, age: 40, employment_income: 80_000}
+      parent3: {person_id: 1, age: 35, employment_income: 30_000}
+      child3: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult3: {person_id: 3, age: 40, employment_income: 80_000}
+    spm_units:
+      unit1: {members: [parent1, child1, adult1], tanf: 0}
+      unit2: {members: [parent2, child2, adult2], tanf: 0}
+      unit3: {members: [parent3, child3, adult3], tanf: 0}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      other1: {members: [adult1]}
+      family2: {members: [parent2, child2]}
+      other2: {members: [adult2]}
+      family3: {members: [parent3, child3]}
+      other3: {members: [adult3]}
+    households:
+      home1: {members: [parent1, child1, adult1], state_code: WA}
+      home2: {members: [parent2, child2, adult2], state_code: WA}
+      home3: {members: [parent3, child3, adult3], state_code: WA}
+  output:
+    # The $80,000 host is outside the family. Compare the parent's wages with $26,572.
+    wa_eceap_income_eligible: {2024-01: [false, false, false, false, true, false, false, false, false]}
