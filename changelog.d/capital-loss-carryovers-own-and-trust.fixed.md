@@ -1,0 +1,1 @@
+Capital loss carryovers can now be entered separately for personal losses and losses from a terminated estate or trust. Arizona now counts a member’s annual Schedule D loss of $1,999 with a $500 short-term carryover as a $1,499 loss for the property tax credit, previously $1,500.
