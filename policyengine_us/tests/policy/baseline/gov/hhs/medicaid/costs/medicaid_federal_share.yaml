@@ -654,15 +654,14 @@
       home1: {members: [adult1, child1], state_code: ME}
       home2: {members: [adult2, child2], state_code: ME}
   output:
+    medicaid_category: [ADULT, YOUNG_CHILD, ADULT, YOUNG_CHILD]
     people:
       adult1:
-        medicaid_category: ADULT
         medicaid_federal_share: 0.6129
         medicaid_cost: 7456.04
         medicaid_federal_cost: 4569.81
         medicaid_state_cost: 2886.23
       adult2:
-        medicaid_category: ADULT
         medicaid_federal_share: 0.6129
         medicaid_cost: 7456.04
         medicaid_federal_cost: 4569.81
@@ -695,19 +694,21 @@
       home2: {members: [adult2, child2], state_code: ME}
       home3: {members: [adult3], state_code: ME}
   output:
+    medicaid_category: [
+      ADULT, YOUNG_CHILD,
+      ADULT, YOUNG_CHILD,
+      ADULT
+    ]
     people:
       adult1:
-        medicaid_category: ADULT
         medicaid_federal_share: 0.6129
         medicaid_federal_cost: 6129
         medicaid_state_cost: 3871
       adult2:
-        medicaid_category: ADULT
         medicaid_federal_share: 0.6129
         medicaid_federal_cost: 6129
         medicaid_state_cost: 3871
       adult3:
-        medicaid_category: ADULT
         medicaid_federal_share: 0.90
         medicaid_federal_cost: 9000
         medicaid_state_cost: 1000
@@ -758,34 +759,36 @@
       home5: {members: [adult5, child5], state_code: ME}
       home6: {members: [adult6, child6], state_code: ME}
   output:
+    medicaid_category: [
+      PARENT, YOUNG_CHILD,
+      PARENT, YOUNG_CHILD,
+      ADULT, YOUNG_CHILD,
+      ADULT, YOUNG_CHILD,
+      ADULT, YOUNG_CHILD,
+      YOUNG_ADULT, YOUNG_CHILD
+    ]
     people:
       adult1:
-        medicaid_category: PARENT
         medicaid_federal_share: 0.6129
         medicaid_federal_cost: 6129
         medicaid_state_cost: 3871
       adult2:
-        medicaid_category: PARENT
         medicaid_federal_share: 0.6129
         medicaid_federal_cost: 6129
         medicaid_state_cost: 3871
       adult3:
-        medicaid_category: ADULT
         medicaid_federal_share: 0.6129
         medicaid_federal_cost: 6129
         medicaid_state_cost: 3871
       adult4:
-        medicaid_category: ADULT
         medicaid_federal_share: 0.6129
         medicaid_federal_cost: 6129
         medicaid_state_cost: 3871
       adult5:
-        medicaid_category: ADULT
         medicaid_federal_share: 0.6129
         medicaid_federal_cost: 6129
         medicaid_state_cost: 3871
       adult6:
-        medicaid_category: YOUNG_ADULT
         medicaid_federal_share: 0.6129
         medicaid_federal_cost: 6129
         medicaid_state_cost: 3871

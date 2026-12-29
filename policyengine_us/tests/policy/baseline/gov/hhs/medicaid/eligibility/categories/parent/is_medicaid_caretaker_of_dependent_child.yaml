@@ -71,10 +71,10 @@
     households:
       home: {members: [filer, adult, child], state_code: MA}
   output:
+    medicaid_category: [PARENT, PARENT, YOUNG_CHILD]
     people:
       adult:
         is_medicaid_caretaker_of_dependent_child: true
-        medicaid_category: PARENT
         medicaid_federal_share: 0.50
         medicaid_federal_cost: 500
         medicaid_state_cost: 500
@@ -96,10 +96,10 @@
     households:
       home: {members: [filer, adult, child], state_code: MA}
   output:
+    medicaid_category: [PARENT, ADULT, YOUNG_CHILD]
     people:
       adult:
         is_medicaid_caretaker_of_dependent_child: false
-        medicaid_category: ADULT
         medicaid_federal_share: 0.90
         medicaid_federal_cost: 900
         medicaid_state_cost: 100
@@ -175,40 +175,42 @@
       home5: {members: [filer5, adult5, child5], state_code: MA}
       home6: {members: [filer6, adult6, child6], state_code: MA}
   output:
+    medicaid_category: [
+      PARENT, PARENT, YOUNG_CHILD,
+      PARENT, ADULT, YOUNG_CHILD,
+      PARENT, PARENT, YOUNG_CHILD,
+      PARENT, PARENT, YOUNG_CHILD,
+      PARENT, ADULT, YOUNG_CHILD,
+      PARENT, ADULT, YOUNG_CHILD
+    ]
     people:
       adult1:
         is_medicaid_caretaker_of_dependent_child: true
-        medicaid_category: PARENT
         medicaid_federal_share: 0.50
         medicaid_federal_cost: 500
         medicaid_state_cost: 500
       adult2:
         is_medicaid_caretaker_of_dependent_child: false
-        medicaid_category: ADULT
         medicaid_federal_share: 0.90
         medicaid_federal_cost: 900
         medicaid_state_cost: 100
       adult3:
         is_medicaid_caretaker_of_dependent_child: true
-        medicaid_category: PARENT
         medicaid_federal_share: 0.50
         medicaid_federal_cost: 500
         medicaid_state_cost: 500
       adult4:
         is_medicaid_caretaker_of_dependent_child: true
-        medicaid_category: PARENT
         medicaid_federal_share: 0.50
         medicaid_federal_cost: 500
         medicaid_state_cost: 500
       adult5:
         is_medicaid_caretaker_of_dependent_child: false
-        medicaid_category: ADULT
         medicaid_federal_share: 0.90
         medicaid_federal_cost: 900
         medicaid_state_cost: 100
       adult6:
         is_medicaid_caretaker_of_dependent_child: false
-        medicaid_category: ADULT
         medicaid_federal_share: 0.90
         medicaid_federal_cost: 900
         medicaid_state_cost: 100
@@ -230,10 +232,10 @@
     households:
       home: {members: [filer, adult, child], state_code: MA}
   output:
+    medicaid_category: [ADULT, ADULT, YOUNG_CHILD]
     people:
       adult:
         is_medicaid_caretaker_of_dependent_child: false
-        medicaid_category: ADULT
         medicaid_federal_share: 0.90
         medicaid_federal_cost: 900
         medicaid_state_cost: 100
@@ -271,16 +273,15 @@
       home1: {members: [filer1, adult1, child1], state_code: MA}
       home2: {members: [filer2, adult2, child2], state_code: NY}
   output:
+    medicaid_category: [PARENT, PARENT, INFANT, PARENT, PARENT, INFANT]
     people:
       adult1:
         is_medicaid_caretaker_of_dependent_child: true
-        medicaid_category: PARENT
         medicaid_federal_share: 0.50
         medicaid_federal_cost: 500
         medicaid_state_cost: 500
       adult2:
         is_medicaid_caretaker_of_dependent_child: true
-        medicaid_category: PARENT
         medicaid_federal_share: 0.50
         medicaid_federal_cost: 500
         medicaid_state_cost: 500
