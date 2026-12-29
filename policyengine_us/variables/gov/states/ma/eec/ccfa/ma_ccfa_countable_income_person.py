@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_is_parent import (
+    OwnEntries,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
     household_member_indices,
@@ -46,6 +49,32 @@ def count_may_mean_others(person, year, child):
     return where(unnamed > 0, unnamed <= others, young_parent)
 
 
+def is_parent_of_child_in_care(person, period):
+    """Whether each person is a parent of a child who gets the care.
+
+    606 CMR 10.04(2)(a)3 counts the income of "the parents living with the child
+    receiving financial assistance". A child with parent ids belongs to the
+    residents they name. A child without ids belongs to a reported parent on the
+    same tax return, also if an is_parent entry in another household masks the
+    parent's child count. ma_ccfa_is_parent is broader: it also covers parents of
+    other residents and nonparent tax unit heads.
+    """
+    year = period.this_year
+    # Only a child with days in care receives assistance. If no eligible child in
+    # the family has days entered, any of them may be in care.
+    child = person("ma_ccfa_eligible_child", period)
+    in_care = child & (person("childcare_attending_days_per_month", year) > 0)
+    child = where(person.spm_unit.any(in_care), in_care, child)
+    # Each person's own newest entry holds, as in ma_ccfa_is_parent.
+    own = OwnEntries(person, year, period.start)
+    child_without_ids = child & ~has_parent_ids(own, year)
+    return (linked_child_count(own, year, child) > 0) | (
+        possible_parent(own, year)
+        & ~count_may_mean_others(own, year, child)
+        & (person.tax_unit.sum(child_without_ids) > 0)
+    )
+
+
 class ma_ccfa_countable_income_person(Variable):
     value_type = float
     entity = Person
@@ -70,26 +99,10 @@ class ma_ccfa_countable_income_person(Variable):
             gross = gross - where(minor, earned, 0)
 
         lottery = person("ma_ccfa_lottery_income", period)
-        # 606 CMR 10.04(2)(a)3 counts the income of "the parents living with
-        # the child receiving financial assistance". A child with parent ids
-        # belongs to the residents they name. A child without ids belongs to
-        # a reported parent on the same tax return, also if an is_parent entry
-        # in another household masks the parent's child count.
-        # ma_ccfa_is_parent is broader: it also covers parents of other
-        # residents and nonparent tax unit heads.
-        year = period.this_year
-        # Only a child with days in care receives assistance. If no eligible
-        # child in the family has days entered, any of them may be in care.
-        child = person("ma_ccfa_eligible_child", period)
-        in_care = child & (person("childcare_attending_days_per_month", year) > 0)
-        child = where(person.spm_unit.any(in_care), in_care, child)
-        child_without_ids = child & ~has_parent_ids(person, year)
-        is_childs_parent = (linked_child_count(person, year, child) > 0) | (
-            possible_parent(person, year)
-            & ~count_may_mean_others(person, year, child)
-            & (person.tax_unit.sum(child_without_ids) > 0)
-        )
-        parent_lottery = where(is_childs_parent, lottery, 0)
+        parent_lottery = lottery
+        if np.any(lottery > 0):
+            childs_parent = is_parent_of_child_in_care(person, period)
+            parent_lottery = where(childs_parent, lottery, 0)
         if p.only_parent_income_in_effect:
             return where(is_parent, gross + parent_lottery, 0)
 
