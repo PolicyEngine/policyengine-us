@@ -1,6 +1,18 @@
 from policyengine_us.model_api import *
 
 
+def family_unsettled_support(tax, period):
+    person = tax.members
+    ssi = person("nd_tanf_receives_ssi", period)
+    caretaker = person("nd_tanf_is_caretaker", period)
+    counts = caretaker & ssi if support_counts(period) else caretaker | ~ssi
+    return _support_left(tax, period, counts)
+
+
+def support_counts(period):
+    return period.start >= to_period("2026-04").start
+
+
 def _support_left(spm_unit, period, counts):
     person = spm_unit.members
     support = max_(person("nd_tanf_child_support_received", period), 0)
