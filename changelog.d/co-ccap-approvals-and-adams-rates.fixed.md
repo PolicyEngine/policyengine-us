@@ -1,0 +1,5 @@
+From September 2023, Colorado CCAP closes continuing authorized care at the first month above 85% of state median income. Enter a new successful application, review or approval to reopen the case. Monthly care reports alone no longer pay $2,742 in 2026 for the Denver family earning $6,800 a month. Earlier months are unchanged.
+
+From October 2025, enter each child's monthly `co_ccap_adams_after_school_authorization` for after-school care alone at Adams County tier 1 or 2 centers. With days but no hours, PART_TIME or FULL_TIME sets the unit. Without either hours or a decision, the full-day estimate remains. Reported hours control day length, including part time through five hours. Only matching DISABILITY_PART_TIME or DISABILITY_FULL_TIME approvals replace $22.95 with $41.06 or $74.66. Disability alone does not establish approval. Missing days and months before October 2025 keep the previous estimates.
+
+Increasing an existing bill cannot lower aid at fixed rates, days and fees. Adding a cent of regular care a month can switch the daily rate from $22.95 to $20.53, reducing aid by $464.64 a year for 16 short days a month.
