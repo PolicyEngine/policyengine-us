@@ -12,9 +12,6 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     selected_coparents,
     split_family_pairs,
 )
-from policyengine_us.variables.gov.states.wi.dcf.works.eligibility.wi_works_income_eligible import (
-    _annual_guideline,
-)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
     household_member_indices,
@@ -41,13 +38,13 @@ def source_cents(person, name, period):
     )
 
 
-def family_eligible(person, period, parameters, children, candidates, pairs, income_ok):
+def family_eligible(person, period, parameters, children, candidates, pairs):
     # Wis. Stat. 49.141(1)(s) and 49.145(3). Repeated links to the same
     # parent must not add that parent's income more than once.
     parent, other = pairs
     keep = candidates[parent]
     if not np.any(keep):
-        return candidates & income_ok
+        return candidates
     parent, other = parent[keep], other[keep]
     year = period.this_year
     p = parameters(period).gov.states.wi.dcf.works
@@ -63,7 +60,6 @@ def family_eligible(person, period, parameters, children, candidates, pairs, inc
     own_income = adult_income[parent].copy()
     own_size = np.ones_like(parent)
     other_size = np.ones_like(parent)
-    shared = np.zeros_like(parent, dtype=bool)
     relatives = np.zeros_like(parent)
     # Count each child once even if both parents have custody. The other
     # unit's children are already in size, but their income is still missing.
@@ -82,10 +78,6 @@ def family_eligible(person, period, parameters, children, candidates, pairs, inc
         dependent = (child >= 0) & children[child] & linked
         here = unit[child] == unit[parent]
         there = unit[child] == unit[other]
-        shared |= dependent & (
-            ((first[child] == parent) & (second[child] == other))
-            | ((first[child] == other) & (second[child] == parent))
-        )
         relatives += (
             (child >= 0)
             & here
@@ -111,29 +103,6 @@ def family_eligible(person, period, parameters, children, candidates, pairs, inc
     income = where(resolved, own_income, unit_income) + outside_income
     state = person.household("state_group_str", year)[parent]
     limit = np.rint(fpg(size, state, year, parameters) * p.income_limit.rate * 100)
-    # Without a child in this unit the local group may have selected
-    # the applicant's mother. Screen the applicant before choosing a parent.
-    correct = resolved & shared & (relatives > 0) & (own_size == 1)
-    if np.any(correct) and p.income_limit.fpg_adoption_month:
-        rate = p.income_limit
-        day = person.spm_unit("wi_works_application_day", period)[parent]
-        month = period.start.month
-        prior = (month < rate.fpg_adoption_month) | (
-            (month == rate.fpg_adoption_month)
-            & (day > 0)
-            & (day < rate.fpg_adoption_day)
-        )
-        guideline = where(
-            prior,
-            _annual_guideline(own_size, state, year.last_year, parameters),
-            _annual_guideline(own_size, state, year, parameters),
-        )
-        own_limit = np.rint(guideline.astype(np.float64) * rate.rate * 100)
-        income_ok[parent[correct]] = (own_income <= own_limit)[correct]
-
-    selected = selected_coparents(
-        person, period, children, candidates & income_ok, pairs
-    )
     # Only the applicant's resources include the home's vehicle allowance.
     accounts = (
         cents(person("bank_account_assets", year)[other])
@@ -143,7 +112,7 @@ def family_eligible(person, period, parameters, children, candidates, pairs, inc
     cash = cents(person.spm_unit("spm_unit_cash_assets", year)[other])
     resources = cents(person.spm_unit("wi_works_countable_resources", year)[parent])
     resources += where(other_known, max_(cash, accounts), accounts)
-    eligible = selected.copy()
+    eligible = candidates.copy()
     over_limit = (income > limit) | (resources > np.rint(p.asset.limit * 100))
     eligible[parent[over_limit]] = False
     return eligible
@@ -182,16 +151,17 @@ class wi_works_eligible(Variable):
         )
         qualified = qualified & ~elsewhere
         pairs = split_family_pairs(person, period.this_year, children)
-        applicants = family_eligible(
+        selected = selected_coparents(
             person,
             period,
-            parameters,
             children,
-            custodial & qualified,
+            custodial & qualified & spm_unit.project(income),
             pairs,
-            spm_unit.project(income).copy(),
         )
-        has_applicant = spm_unit.any(
+        applicants = family_eligible(
+            person, period, parameters, children, selected, pairs
+        )
+        has_applicant = spm_unit.any(applicants) | spm_unit.any(
             arp_applicants(person, period, p, custodial, qualified)
         )
 
@@ -210,4 +180,4 @@ class wi_works_eligible(Variable):
                 missing_family_details & demographic & spm_unit.any(qualified)
             )
 
-        return resources & (spm_unit.any(applicants) | (income & has_applicant))
+        return income & resources & has_applicant

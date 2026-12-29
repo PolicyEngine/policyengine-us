@@ -935,16 +935,17 @@
   period: 2026
   input:
     people:
-      # $34,000 > $31,418. Only the child's $19,000 counts in the second
-      # family, so A receives 12 x $653.
+      # $34,000 > $31,418. For the second family, counting four gives
+      # $17,000 + $21,000 = $38,000 > $37,950. Only the child's $21,000
+      # counts for three, below $31,418, so A receives 12 x $653.
       wages_a: {age: 36, person_id: 1, parent_1_id: 3}
       wages_g: {age: 64, person_id: 3}
       wages_b: {age: 34, person_id: 2, employment_income: 34000, weekly_hours_worked_before_lsr: 40}
       wages_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
       benefits_a: {age: 36, person_id: 1, parent_1_id: 3}
-      benefits_g: {age: 64, person_id: 3, social_security: 20000}
+      benefits_g: {age: 64, person_id: 3, social_security: 17000}
       benefits_b: {age: 34, person_id: 2}
-      benefits_c: {age: 5, parent_1_id: 1, parent_2_id: 2, social_security: 19000}
+      benefits_c: {age: 5, parent_1_id: 1, parent_2_id: 2, social_security: 21000}
     marital_units:
       wages_a: {members: [wages_a]}
       wages_g: {members: [wages_g]}
