@@ -46,6 +46,18 @@ programs:
     verified_start_year: 2021
     notes: Validated against NBER TAXSIM for 2021+
 
+  - id: ok_faculty_preceptor_credit
+    name: Oklahoma faculty preceptor credit
+    full_name: Oklahoma Credit for a Faculty Preceptor
+    category: Taxes
+    agency: Oklahoma Tax Commission
+    status: partial
+    coverage: OK
+    variable: ok_faculty_preceptor_credit
+    parameter_prefix: gov.states.ok.tax.income.credits.faculty_preceptor
+    verified_start_year: 2026
+    notes: Uses claimant-supplied approved awards and unexpired carryover. Does not determine eligibility, allocate awards, or track balances across returns.
+
   - id: wi_blind_worker_transportation_credit
     name: Wisconsin blind worker transportation credit
     full_name: Wisconsin Qualifying Transportation Services Credit

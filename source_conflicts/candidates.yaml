@@ -9586,6 +9586,37 @@ candidates:
     equal the SNAP limit in KEESM 5120 for a household with no elderly or disabled member. The four texts are captured
     in source_conflicts/sources/us-ks/ (kar-30-4-107.txt, keesm-5110-2024-07.txt, keesm-5110-2025-10.txt and
     tanf-state-plan-2024-2026-p28.txt).'
+- id: us-ks:tanf-shared-living-payment-standard
+  program: tanf
+  years:
+    from: 2024
+    to: 2026
+    type: federal-fiscal
+  question: How does Kansas calculate the shared-living TANF payment standard for assistance units with five or more people?
+  sources:
+  - kind: regulation
+    citation: K.A.R. 30-4-100(b)(2) and 30-4-101, PDF pages 29 and 30
+    url: https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=29
+  - kind: manual
+    citation: KEESM Appendix F-5, Table II
+    url: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-5_TABLEII-TAFSharedLiving.htm
+  - kind: plan
+    citation: Kansas TANF State Plan FFY 2024-2026, page 29
+    url: https://www.dcf.ks.gov/services/ees/Documents/Reports/TANF%20State%20Plan%20FFY%202024%20-%202026.pdf#page=29
+  readings:
+    statute: K.A.R. 30-4-100(b)(2) reduces the shelter allowance by 30% for five people and 20% for six or more.
+      Table II gives whole-dollar standards through size eight and adds $61 per person thereafter.
+    other: The state plan's shared-living summary adds $61 per person to the four-person standard.
+  example: Table II gives an eight-person shared-living unit in Johnson County a monthly standard of $714.
+    Adding $61 per person to the four-person standard gives $693.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ks/dcf/tanf/payment_standard/shared.yaml
+    - policyengine_us/variables/gov/states/ks/dcf/tanf/ks_tanf_maximum_benefit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11534
+  state: ruled
 - id: us-ks:ui-waiting-week-payment
   program: unemployment-insurance
   years:
@@ -20492,6 +20523,33 @@ candidates:
   note: 'Statute governs (2026-10-19 rule): PE-US follows the regulation. The guides and the FFY2026 ISD 017 card apply
     110%, and 8.150.620.10 C lets the secretary adjust point values, not the cutoff. Code not yet on main: nm_liheap,
     gov.states.nm.hca.liheap.payment.income_points.low_income_fpg_rate.'
+- id: us-nm:low-income-rebate-separate-return-exemptions
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Do spouses filing separately add or subtract the other spouse's exemptions for the low-income rebate?
+  sources:
+  - kind: statute
+    citation: NMSA 1978, Section 7-2-14(A)
+    url: https://law.justia.com/codes/new-mexico/chapter-7/article-2/section-7-2-14/
+  - kind: form
+    citation: 2022 New Mexico PIT-RC, lines 3 and 14
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/1afc56af-ea90-4d48-82e5-1f9aeb43255a/PITbook2022.pdf#page=58
+  - kind: form
+    citation: 2025 New Mexico PIT-RC, line 3
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf
+  readings:
+    statute: Each eligible spouse receives half the joint rebate. The 2022 form adds lines 2g and 2h on line 3 and halves the rebate on line 14.
+    form: Line 3 of the 2025 form subtracts the spouse's exemptions.
+  example: In 2025, two spouses aged 65 with $13,500 combined have six exemptions and each receives half of $448.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/tax/income/rebates/low_income_comprehensive/nm_low_income_comprehensive_tax_rebate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13749
+  state: open
 - id: us-nm:medical-care-credit-mixed-age-spouses
   program: income-tax
   years:
@@ -33668,12 +33726,15 @@ candidates:
   - kind: regulation
     citation: 7 CFR 273.24(c)(10), 89 FR 102362, effective January 16, 2025
     url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/pdf/2024-29072.pdf#page=21
+  - kind: rulemaking
+    citation: 89 FR 102342, 102362 (December 17, 2024), amends 7 CFR 273.24(c)(1) and adds (c)(10)
+    url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/html/2024-29072.htm
   readings:
     statute: Read age in completed years. The over-50 exception starts at age 51, consistent with the same section's over-15 work requirement starting at 16. A fractional age from 50 inclusive to 51 exclusive remains completed age 50.
     other: The CFR exempts people age 50 or older, making the 50th birthday sufficient. 7 CFR 273.24(c)(10) restates that age limit for the reversion on October 1, 2030.
-  example: A pre-FRA person aged 50 or 50.99 with no other exemption is not age-exempt under the adopted statutory reading, while the CFR reading exempts that person. At age 51 both readings exempt the person. Veteran or homeless status alone supplies no pre-FRA exemption.
+  example: A pre-FRA person aged 50 or 50.99 with no other exemption is exempt under the CFR reading, which PolicyEngine follows. Completed years would keep that person subject until age 51. Veteran or homeless status alone supplies no pre-FRA exemption.
   pe_us:
-    follows: statute
+    follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/age_threshold/pre_fra_common_exempted.yaml
     - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/fra_exemptions_apply.yaml
@@ -33682,7 +33743,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
     - https://github.com/PolicyEngine/policyengine-us/pull/11697
   state: ruled
-  note: PolicyEngine reads age in completed years from January 2015 through August 2023. We found the same age wording in the cited provisions in the 2015, 2016 and 2017 editions. People under 18 or aged 51 and older qualify by age. People aged at least 50 and under 51 do not qualify by age. Veteran, homeless or former-foster status alone supplies no pre-FRA exemption. USDA OIG favored consistent treatment of the two age clauses in finding 2. FNS defended its existing CFR interpretation and agreed to review it. PolicyEngine follows the statute for this pre-FRA ruling. The FRA changes cease to have effect on October 1, 2030 (P.L. 118-5 section 311(b)(2)), so a counterfactual without HR1 returns to the same pre-FRA reading from October 2030.
+  note: PolicyEngine follows the CFR from January 2015 through August 2023. People under 18 or aged 50 and older qualify by age. The statute's words, over 50, allow both readings, and USDA OIG favored completed years in finding 2 of its 2016 audit. Congress kept the words when it raised the age in 2023 and 2025, and the committee report on the House bill of 2025 (H. Rept. 119-106) describes over 65 as an age limit of 64, up from 54. The final rule of December 2024 gives 50 years of age or older as the limit before the FRA and again from October 2030. Where the text leaves a tie, the agency that runs the program decides, so this row and us:snap-abawd-upper-age-wording follow one reading. Veteran, homeless or former-foster status alone supplies no pre-FRA exemption. The FRA changes cease to have effect on October 1, 2030 (P.L. 118-5 section 311(b)(2)), so a counterfactual without HR1 returns to 50 or older from October 2030.
 - id: us:snap-abawd-upper-age-wording
   program: snap
   years:
@@ -33698,9 +33759,18 @@ candidates:
   - kind: rulemaking
     citation: 89 FR 102342, age-based exception discussion and amendment to 7 CFR 273.24(c)(1), effective January 16, 2025
     url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/html/2024-29072.htm
+  - kind: statute
+    citation: Public Law 119-21 section 10102(a), 139 Stat. 81
+    url: https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=11
+  - kind: guidance
+    citation: H. Rept. 119-106, part 1, on the House bill of 2025, "64 (up from 54 currently)"
+    url: https://www.govinfo.gov/content/pkg/CRPT-119hrpt106/html/CRPT-119hrpt106-pt1.htm
+  - kind: rulemaking
+    citation: 91 FR 72439 (November 10, 2026), proposed 7 CFR 273.24(c)(1), 65 years of age or older
+    url: https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22944.htm
   readings:
-    statute: FRA uses over 51, over 53 and over 55 by fiscal year. A completed-years reading gives exemption at 52, 54 and 56 respectively.
-    other: USDA describes the FRA phases as 51, 53 and 55 or older, treating the numbered birthday as sufficient.
+    statute: FRA uses over 51, over 53 and over 55 by fiscal year. HR1 uses over 65. A completed-years reading gives exemption at 52, 54, 56 and 66 respectively.
+    other: USDA describes the FRA phases as 51, 53 and 55 or older and the HR1 age as 65 or older, treating the numbered birthday as sufficient.
   example: In June 2025 an otherwise nonexempt person with completed age 55 is exempt under the inherited agency boundary, while a completed-years statutory reading would keep that person subject through age 55.
   pe_us:
     follows: conflicting-source
@@ -33709,8 +33779,8 @@ candidates:
     - policyengine_us/variables/gov/usda/snap/eligibility/work_requirements/is_snap_abawd_exempt.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
-  state: open
-  note: PolicyEngine uses the dated FNS age thresholds for the FRA phases and keeps the final threshold until each state adopts HR1. California uses the pre-HR1 branch through May 2026. The statute-versus-agency question for the FRA-era threshold remains open.
+  state: ruled
+  note: PolicyEngine follows FNS, 51 from September 2023, 53 from October 2023, 55 from October 2024 and 65 under HR1. It keeps 55 until each state adopts HR1, in California through May 2026. The statute's word over allows both readings. Congress used it again in 2023 and 2025 while FNS published or older for the same words, and the committee report on the House bill of 2025 describes the change as 64, up from 54. Where the text leaves a tie, the agency that runs the program decides.
 - id: us-sd:cca-initial-income-limit-equality
   program: ccdf
   years:
@@ -44113,7 +44183,7 @@ candidates:
   readings:
     statute: Each earner has a separate exemption of up to $400 a month.
     form: The monthly net income limit is $775 for two recipients.
-  example: Each spouse earns $559 a month and can exempt $391.80. Together they have $334.40 of countable income, leaving $40.60 of the $375 grant. The form excludes them at $1,016.59 net.
+  example: Each spouse earns $559 a month and can exempt $391.80. Before deductions, $375 - ($1,118 - 2 × $391.80) = $40.60. After deductions, $375 - ($1,016.59 - $783.60) = $142.01. The form still excludes them at $1,016.59 net.
   pe_us:
     follows: conflicting-source
     code:
@@ -44184,3 +44254,28 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11104
   state: unreviewed
   note: The code uses the printed amounts until this is ruled on. They look like misprints. $891 is $750 plus the $141 difference, where the maximum rose by $12, and $908 is $891 plus the next year's $17 rise. The 2017 plan prints $189 for each person past eight, and $184 once. In every other cell of both charts from November 2013 to October 2026 the difference stays the same. The sources still need capturing.
+- id: us-al:ssp-1995-couple-ceiling-captions
+  program: ssp
+  years:
+    from: 1995
+    to: 1995
+    type: calendar
+  question: Which January 1995 couple ceiling applies at the full federal rate?
+  sources:
+  - kind: regulation
+    citation: Alabama Administrative Code 660-2-4-.26a, January 1995 chart, page 26
+    url: https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=26
+  - kind: manual
+    citation: Alabama DHR Public Assistance Payment Manual, Appendix I, January 2021 chart, page 24
+    url: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-4-Public-Assistance-Payment-Manual.pdf#page=24
+  readings:
+    statute: The attachment repeats the reduced-rate caption for both couple rows.
+    other: The federal rates and the distinct 2021 labels identify $2,748 as full and $1,832.04 as reduced in 1995.
+  example: A full-rate couple with $2,000 gross passes the $2,748 screen and fails the $1,832.04 screen.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/al/dhr/ssp/al_ssp_gross_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11509
+  state: unreviewed
