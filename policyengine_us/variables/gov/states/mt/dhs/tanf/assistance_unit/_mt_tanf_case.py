@@ -292,8 +292,18 @@ def case_unearned_income(person, period, sources, couple=None):
     excluded = income_excluded(person, period)
     received = person("child_support_received", period)
     # The age limits of an eligible child start in July 2009.
-    if not received.any() or period.start < instant("2009-07-01"):
+    if not received.any():
         return where(excluded, 0, income)
+    if period.start < instant("2009-07-01"):
+        # Income only. Keep a child's support on the SSI parent who received it.
+        child = person("is_child", year) & ~excluded
+        unit = person.spm_unit.reference_entity.members_entity_id
+        parent = person.filled_array(False)
+        for index in _resident_parents(person, year, child):
+            linked = child & (index >= 0) & (unit[index] == unit)
+            parent[index[linked]] = True
+        collector = parent & _on_ssi(person, period) & person("is_adult", year)
+        return where(excluded, where(collector, received, 0), income)
     if couple is None:
         couple = _relative_couple(person, period)
     # Remove it before deeming or excluding either spouse. Share it among
@@ -308,9 +318,9 @@ def case_unearned_income(person, period, sources, couple=None):
     eligible = person("mt_tanf_eligible_child", period)
     collector = excluded & ~couple & ~eligible & (received != 0)
     if collector.any():
-        # Manual 201-1: a grown child or another adult whom the entries place
-        # outside the case collects for somebody else.
-        year = period.this_year
+        # A grown daughter on SSI outside the case may receive her own
+        # support. Without a link, the fallback can still count her $1,800
+        # against a mother and two younger children ($8,700 to $6,900).
         placed, _ = _placed_elsewhere(person, period)
         cares = (person("own_children_in_household", year) > 0) | (
             linked_child_count(person, year, eligible) > 0
@@ -334,10 +344,11 @@ def case_unearned_income(person, period, sources, couple=None):
         support = collector * on_ssi * received
         receipts = np.bincount(family, weights=support)
         income = income + included * (receipts / max_(children, 1))[family]
+        # A family with only excluded children still has a known recipient.
+        children = np.bincount(family, weights=eligible)
         unlinked = person.spm_unit.sum(where(children[family] == 0, support, 0))
         income = income + included * unlinked / max_(person.spm_unit.sum(included), 1)
 
-        children = np.bincount(family, weights=eligible)
         receipts = np.bincount(family, weights=collector * ~on_ssi * received)
         income = income + eligible * (receipts / max_(children, 1))[family]
     # Receipts entered directly on an excluded child stay excluded.

@@ -640,3 +640,41 @@
     # Manual 001 pays $575 less income through $493 inclusive.
     mt_tanf_gross_unearned_income_person: [492.99, 493, 493.01, 0, 0, 0]
     mt_tanf: [82.01, 82, 0]
+
+- name: Support for the only child in a family stays excluded with receives_ssi
+  period: 2026-01
+  input:
+    people:
+      collector: {age: {2026: 34}, person_id: {2026: 1}, receives_ssi: true, child_support_received: {2026: 3_600}}
+      child: {age: {2026: 7}, person_id: {2026: 2}, parent_1_id: {2026: 1}, receives_ssi: true}
+      other: {age: {2026: 32}, person_id: {2026: 3}, ssi: 0}
+      unrelated: {age: {2026: 6}, person_id: {2026: 4}, parent_1_id: {2026: 3}, ssi: 0}
+    tax_units:
+      first: {members: [collector, child]}
+      second: {members: [other, unrelated]}
+    spm_units:
+      unit: {members: [collector, child, other, unrelated]}
+    households:
+      home: {members: [collector, child, other, unrelated], state_code: {2026: MT}}
+  output:
+    # ARM 37.78.208(5) excludes the child's $300. None goes to the other family.
+    mt_tanf_gross_unearned_income_person: [0, 0, 0, 0]
+
+- name: Support for the only child in a family stays excluded with is_in_foster_care
+  period: 2026-01
+  input:
+    people:
+      collector: {age: {2026: 34}, person_id: {2026: 1}, receives_ssi: true, child_support_received: {2026: 3_600}}
+      child: {age: {2026: 7}, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_in_foster_care: true}
+      other: {age: {2026: 32}, person_id: {2026: 3}, ssi: 0}
+      unrelated: {age: {2026: 6}, person_id: {2026: 4}, parent_1_id: {2026: 3}, ssi: 0}
+    tax_units:
+      first: {members: [collector, child]}
+      second: {members: [other, unrelated]}
+    spm_units:
+      unit: {members: [collector, child, other, unrelated]}
+    households:
+      home: {members: [collector, child, other, unrelated], state_code: {2026: MT}}
+  output:
+    # ARM 37.78.208(5) excludes the child's $300. None goes to the other family.
+    mt_tanf_gross_unearned_income_person: [0, 0, 0, 0]
