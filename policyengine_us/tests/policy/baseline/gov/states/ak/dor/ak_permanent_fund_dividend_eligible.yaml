@@ -864,3 +864,51 @@
   output:
     ak_permanent_fund_dividend: 1_000
     ak_energy_relief: 200
+
+- name: Another worker's answer for the qualifying year leaves a worker without one alone
+  period: 2026
+  # The first worker answers for 2026 only, so that answer holds for 2025 too: 1,000 + 200.
+  # The source input says who entered an answer for 2025.
+  input:
+    people:
+      first:
+        immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+        ak_nonimmigrant_status_allows_us_domicile: {2026: true}
+      second:
+        immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+        ak_nonimmigrant_status_allows_us_domicile: {2025: true, 2026: true}
+        ak_pfd_domicile_input_source: {2025: 1, 2026: 1}
+      third:
+        immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+        ak_nonimmigrant_status_allows_us_domicile: {2025: false, 2026: true}
+        ak_pfd_domicile_input_source: {2025: 1, 2026: 1}
+    households:
+      first: {members: [first], state_code: {2025: AK, 2026: AK}}
+      second: {members: [second], state_code: {2025: AK, 2026: AK}}
+      third: {members: [third], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000, 0]
+    ak_energy_relief: [200, 200, 0]
+
+- name: A no for the qualifying year counts when only the dividend year's status is known
+  period: 2026
+  # 15 AAC 23.154(a). In 2025 the visa required a residence abroad, so the payment is 0 + 0.
+  input:
+    age: 40
+    state_code: {2025: AK, 2026: AK}
+    immigration_status: {2026: NONIMMIGRANT}
+    ak_nonimmigrant_status_allows_us_domicile: {2025: false, 2026: true}
+  output:
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: A no for the qualifying year doesn't touch a permanent resident
+  period: 2026
+  input:
+    age: 40
+    state_code: {2025: AK, 2026: AK}
+    immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+    ak_nonimmigrant_status_allows_us_domicile: {2025: false, 2026: false}
+  output:
+    ak_permanent_fund_dividend: 1_000
+    ak_energy_relief: 200

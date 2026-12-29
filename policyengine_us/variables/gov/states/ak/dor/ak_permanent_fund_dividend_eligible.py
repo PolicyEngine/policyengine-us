@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.alaska_pfd_inputs import (
+    DOMICILE_INPUTS,
+    DOMICILE_INPUT_SOURCE,
     STATE_INPUTS,
     STATE_INPUT_SOURCE,
     STATUS_INPUTS,
@@ -131,8 +133,7 @@ class ak_permanent_fund_dividend_eligible(Variable):
         p = parameters(period).gov.states.ak.dor
         statuses = p.permanent_fund_dividend_eligible_immigration_statuses
         status = person("immigration_status", period).decode_to_str()
-        domicile_input = "ak_nonimmigrant_status_allows_us_domicile"
-        allows_us_domicile = person(domicile_input, period)
+        allows_us_domicile = person("ak_nonimmigrant_status_allows_us_domicile", period)
         current_status = _eligible_status(
             person,
             period,
@@ -141,12 +142,26 @@ class ak_permanent_fund_dividend_eligible(Variable):
             _passes_status_test(status, statuses, allows_us_domicile),
         )
         qualifying_year = period.last_year
-        # Without an answer for the qualifying year, the dividend year's holds.
-        if has_input_for_period(simulation, domicile_input, qualifying_year):
-            allows_us_domicile = person(domicile_input, qualifying_year)
+        # Without a person's own answer for the qualifying year, the dividend
+        # year's holds.
+        answered_no = False
+        for alias, rows in supplied_alaska_pfd_inputs(
+            person, qualifying_year, DOMICILE_INPUTS, DOMICILE_INPUT_SOURCE
+        ):
+            answer = person(alias, qualifying_year)
+            allows_us_domicile = where(rows, answer, allows_us_domicile)
+            answered_no = rows & ~answer
+        # A no counts for a nonimmigrant whose qualifying-year status is unknown.
+        nonimmigrant = _eligible_status(
+            person, period, ["NONIMMIGRANT"], False, status == "NONIMMIGRANT"
+        )
         resident_in_qualifying_year = _alaska_residence(person, qualifying_year, True)
         status_in_qualifying_year = _eligible_status(
-            person, qualifying_year, statuses, allows_us_domicile, True
+            person,
+            qualifying_year,
+            statuses,
+            allows_us_domicile,
+            ~(nonimmigrant & answered_no),
         )
 
         # Age alone may place an infant in either calendar year.
