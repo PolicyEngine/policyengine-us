@@ -230,13 +230,14 @@
       first_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
       first_c: {age: 6, parent_1_id: 1}
       first_d: {age: 9, parent_1_id: 2}
-      # Mother puts A over its unit limit. Family income $0 gives B 12 x $653.
+      # A's mother isn't in the group, so her $60000 doesn't count. A wins the tie for 12 x $653.
       mother_a: {age: 38, person_id: 1, parent_1_id: 3}
       mother_b: {age: 35, person_id: 2}
       mother_c: {age: 6, parent_1_id: 1}
       mother_d: {age: 9, parent_1_id: 2}
       mother_g: {age: 61, employment_income: 60000, person_id: 3}
-      # A at or below $24886 wins the tie for 12 x $653.
+      # January uses the 2025 limit of $24322.50, so B gets 1 x $653.
+      # From February A at or below $24886 wins the tie for 11 x $653.
       unit_a: {age: 38, employment_income: 24886, weekly_hours_worked_before_lsr: 5, person_id: 1}
       unit_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
       unit_c: {age: 6, parent_1_id: 1}
@@ -362,7 +363,7 @@
       assets: {members: [assets_a, assets_b, assets_c, assets_d], state_code: WI}
       other_assets: {members: [other_assets_a, other_assets_b, other_assets_c, other_assets_d], state_code: WI}
   output:
-    wi_works: [0, 7836, 0, 7836, 7836, 0, 0, 7836, 0, 7836, 0, 7836, 0, 0, 0, 2616, 0, 0, 7836, 0]
+    wi_works: [0, 7836, 7836, 0, 7183, 653, 0, 7836, 0, 7836, 0, 7836, 0, 0, 0, 2616, 0, 0, 7836, 0]
 
 - name: Manual 7.4.1.5 uses the placed parent after the job ends
   period: 2026
