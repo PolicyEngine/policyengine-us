@@ -434,7 +434,7 @@
         premium_tax_credit: 0.0
         eitc: 3536.0
         eitc_eligible: true
-        ca_eitc: 3005.6
+        ca_eitc: 3001
         ca_eitc_eligible: true
         ctc: 4400.0
         refundable_ctc: 951.0
