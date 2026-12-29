@@ -1,0 +1,801 @@
+- name: Two unmarried sisters with their own children share one lot equally.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 6}
+    marital_units:
+      m1:
+        members: [a]
+      m2:
+        members: [b]
+      m3:
+        members: [c]
+      m4:
+        members: [d]
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18_000}
+  output:
+    # Each has $18,000 / 2 = $9,000, above $6,000 but below $15,000.
+    nd_tanf_resources_eligible:
+      2026-03: false
+      2026-04: true
+    nd_tanf_family_resources_eligible:
+      2026-03: [false, false]
+      2026-04: [true, true]
+    nd_tanf:
+      2026-03: 0
+      2026-04: 1_175
+
+- name: Each sister reaches the March two-person limit and then exceeds it by a cent.
+  period: 2026-03
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 6}
+    marital_units:
+      m1:
+        members: [a]
+      m2:
+        members: [b]
+      m3:
+        members: [c]
+      m4:
+        members: [d]
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+    axes:
+      - - name: household_other_real_estate_equity
+          period: "2026"
+          min: 11999.98
+          max: 12000.02
+          count: 3
+  output:
+    nd_tanf: [1_175, 1_175, 0]
+    # $12000 / 2 = $6000. A two-cent change moves each share by one cent.
+    nd_tanf_family_resources_eligible: [true, true, true, true, false, false]
+    nd_tanf_resources_eligible: [true, true, false]
+
+- name: Each sister reaches the April two-person limit and then exceeds it by a cent.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 6}
+    marital_units:
+      m1:
+        members: [a]
+      m2:
+        members: [b]
+      m3:
+        members: [c]
+      m4:
+        members: [d]
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+    axes:
+      - - name: household_other_real_estate_equity
+          period: "2026"
+          min: 29999.98
+          max: 30000.02
+          count: 3
+  output:
+    nd_tanf: [1_175, 1_175, 0]
+    # $30000 / 2 = $15000. A two-cent change moves each share by one cent.
+    nd_tanf_family_resources_eligible: [true, true, true, true, false, false]
+    nd_tanf_resources_eligible: [true, true, false]
+
+- name: Unequal ownership and personal cash affect only the owning family.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 500.01}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 6}
+    marital_units:
+      m1:
+        members: [a]
+      m2:
+        members: [b]
+      m3:
+        members: [c]
+      m4:
+        members: [d]
+    tax_units:
+      first:
+        members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.75}
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 20_000}
+  output:
+    # 75% of $20,000 + $500.01 exceeds $15,000. The remaining $5,000 passes.
+    nd_tanf_family_resources_eligible: [false, true]
+    nd_tanf_resources_eligible: true
+    nd_tanf: 739
+
+- name: A share in one home leaves equal ownership in the next home unchanged.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 34}
+      d:
+        age: {"2026": 7}
+      e:
+        age: {"2026": 34}
+      f:
+        age: {"2026": 7}
+      g:
+        age: {"2026": 34}
+      h:
+        age: {"2026": 7}
+    marital_units:
+      ma:
+        members: [a]
+      mb:
+        members: [b]
+      mc:
+        members: [c]
+      md:
+        members: [d]
+      me:
+        members: [e]
+      mf:
+        members: [f]
+      mg:
+        members: [g]
+      mh:
+        members: [h]
+    tax_units:
+      first:
+        members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 1}
+      second:
+        members: [c, d]
+      third:
+        members: [e, f]
+      fourth:
+        members: [g, h]
+    spm_units:
+      one:
+        members: [a, b, c, d]
+      two:
+        members: [e, f, g, h]
+    households:
+      sole_owner:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18_000}
+      equal_owners:
+        members: [e, f, g, h]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18_000}
+  output:
+    # $18,000 > $15,000. The other shares are $0, $9,000 and $9,000.
+    nd_tanf_family_resources_eligible: [false, true, true, true]
+    nd_tanf_resources_eligible: [true, true]
+    nd_tanf: [739, 1_175]
+
+- name: Unmarried parents each claim one common child and exceed the four-person limit.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        person_id: {"2026": 1}
+      b:
+        age: {"2026": 7}
+        person_id: {"2026": 2}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+      c:
+        age: {"2026": 33}
+        person_id: {"2026": 3}
+      d:
+        age: {"2026": 5}
+        person_id: {"2026": 4}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    nd_tanf: 0
+
+- name: One unmarried parent claims both common children and the same limit applies.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        person_id: {"2026": 1}
+      b:
+        age: {"2026": 7}
+        person_id: {"2026": 2}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+      c:
+        age: {"2026": 33}
+        person_id: {"2026": 3}
+      d:
+        age: {"2026": 5}
+        person_id: {"2026": 4}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b, d]
+      second:
+        members: [c]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    nd_tanf: 0
+
+- name: Each sister has $20,000 of unit cash plus $1,000 of land.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 5}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+        spm_unit_cash_assets: {"2026": 40000}
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 2000}
+  output:
+    nd_tanf: 0
+
+- name: Each sister has $5,000 of unit cash plus $9,000 of land.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 5}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+        spm_unit_cash_assets: {"2026": 10000}
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    nd_tanf: 1175
+
+- name: Only the sister who owns none of the $18,000 lot qualifies.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 5}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 1}
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    nd_tanf: 739
+
+- name: Only the sister without $20,000 in savings qualifies.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 20000}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 5}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 2000}
+  output:
+    nd_tanf: 739
+
+- name: The remaining family's $800 monthly unemployment exceeds its $739 standard.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 40000}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+        unemployment_compensation: {"2026": 9_600}
+      d:
+        age: {"2026": 5}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 2000}
+  output:
+    nd_tanf: 0
+
+- name: The remaining family's $2,300 monthly wages leave $839.50 countable.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 40000}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+        employment_income_before_lsr: {"2026": 27_600}
+      d:
+        age: {"2026": 5}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 2000}
+  output:
+    nd_tanf: 0
+
+- name: A sister whose only child is 18 and in secondary school shares the lot.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+      d:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    nd_tanf: 1175
+
+- name: A mother and her son of 18 with his own return stay one family.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {"2026": 41}
+      child:
+        age: {"2026": 7}
+      son:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [son]}
+    tax_units:
+      parent:
+        members: [mother, child]
+      student:
+        members: [son]
+    spm_units:
+      together:
+        members: [mother, child, son]
+    households:
+      home:
+        members: [mother, child, son]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    # The limit for three is $15,000 + $500 = $15,500, below $18,000.
+    nd_tanf: 0
+
+- name: A mother with $14,000 and a son of 18 with his own return have one limit.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {"2026": 41}
+        bank_account_assets: {"2026": 14000}
+      child:
+        age: {"2026": 7}
+      son:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [son]}
+    tax_units:
+      parent:
+        members: [mother, child]
+      student:
+        members: [son]
+    spm_units:
+      together:
+        members: [mother, child, son]
+    households:
+      home:
+        members: [mother, child, son]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 2000}
+  output:
+    # $14,000 + $2,000 = $16,000 exceeds the limit of $15,500 for three.
+    nd_tanf: 0
+
+- name: Unmarried parents of a student of 18 stay one family.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {"2026": 41}
+        person_id: {"2026": 1}
+      child:
+        age: {"2026": 7}
+        person_id: {"2026": 2}
+        parent_1_id: {"2026": 1}
+      father:
+        age: {"2026": 40}
+        person_id: {"2026": 3}
+      son:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+        person_id: {"2026": 4}
+        parent_1_id: {"2026": 1}
+        parent_2_id: {"2026": 3}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [father]}
+      m4: {members: [son]}
+    tax_units:
+      first:
+        members: [mother, child]
+      second:
+        members: [father, son]
+    spm_units:
+      together:
+        members: [mother, child, father, son]
+    households:
+      home:
+        members: [mother, child, father, son]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 18000}
+  output:
+    # The limit for four is $15,000 + 2 * $500 = $16,000, below $18,000.
+    nd_tanf: 0
+
+- name: The only family within its limit is undocumented.
+  period: 2026-04
+  input:
+    people:
+      a:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 40000}
+      b:
+        age: {"2026": 7}
+      c:
+        age: {"2026": 29}
+        immigration_status: {"2026": UNDOCUMENTED}
+      d:
+        age: {"2026": 5}
+        immigration_status: {"2026": UNDOCUMENTED}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+    tax_units:
+      first:
+        members: [a, b]
+      second:
+        members: [c, d]
+    spm_units:
+      together:
+        members: [a, b, c, d]
+    households:
+      home:
+        members: [a, b, c, d]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 2000}
+  output:
+    # The citizens have $41,000. The others have $1,000 but no eligible immigration status.
+    nd_tanf_family_resources_eligible: [false, true]
+    nd_tanf_resources_eligible: true
+    nd_tanf: 0
+
+- name: Two families over their limits, one through the savings of a student of 18 with his own return.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {"2026": 41}
+      child:
+        age: {"2026": 7}
+      son:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+        bank_account_assets: {"2026": 20000}
+      sister:
+        age: {"2026": 34}
+        bank_account_assets: {"2026": 40000}
+      cousin:
+        age: {"2026": 5}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [son]}
+      m4: {members: [sister]}
+      m5: {members: [cousin]}
+    tax_units:
+      first:
+        members: [mother, child]
+      second:
+        members: [son]
+      third:
+        members: [sister, cousin]
+    spm_units:
+      together:
+        members: [mother, child, son, sister, cousin]
+    households:
+      home:
+        members: [mother, child, son, sister, cousin]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 2000}
+  output:
+    # Manual 400-19-45-05 puts the student in his mother's household.
+    # It has $20,000 + $1,000, above $15,500 for three. The sister has $41,000.
+    nd_tanf: 0
+
+- name: A student of 18 with his own return whose mother is over the limit, next to a family with too much income.
+  period: 2026-04
+  input:
+    people:
+      mother:
+        age: {"2026": 41}
+        bank_account_assets: {"2026": 40000}
+      child:
+        age: {"2026": 7}
+      son:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+      sister:
+        age: {"2026": 34}
+        unemployment_compensation: {"2026": 9_600}
+      cousin:
+        age: {"2026": 5}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [child]}
+      m3: {members: [son]}
+      m4: {members: [sister]}
+      m5: {members: [cousin]}
+    tax_units:
+      first:
+        members: [mother, child]
+      second:
+        members: [son]
+      third:
+        members: [sister, cousin]
+    spm_units:
+      together:
+        members: [mother, child, son, sister, cousin]
+    households:
+      home:
+        members: [mother, child, son, sister, cousin]
+        state_code: {"2026": ND}
+        household_other_real_estate_equity: {"2026": 3000}
+  output:
+    # The mother's household has $41,500, above $15,500 for three.
+    # The sister's $800 a month is above the $739 standard for two.
+    nd_tanf: 0

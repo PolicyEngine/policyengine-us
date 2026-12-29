@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_family_resources_eligible import (
+    family_heads,
+    separate_family_test,
+    within_limit,
+)
 
 
 CENTS = 100
@@ -85,13 +90,14 @@ class nd_tanf_resources_eligible(Variable):
             unit_only = entered_amount(total) - spm_unit.sum(own_assets)
             cash_assets += where(lowest_total > highest_own, unit_only, 0)
         real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
-        # Compare in cents to remove floating-point error at the inclusive limit.
-        resources = np.round(cash_assets + real_estate_equity, 2)
         # The table starts at one person. A unit with nobody left gets no grant.
         unit_size = max_(
             spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside), 1
         )
-        capped_size = min_(unit_size, 2).astype(int)
-        base_limit = p.base[capped_size]
-        additional = max_(unit_size - 2, 0) * p.increment
-        return resources <= base_limit + additional
+        combined = within_limit(cash_assets, real_estate_equity, unit_size, p)
+        head = family_heads(person, period.this_year)
+        split = separate_family_test(real_estate_equity, spm_unit.sum(head))
+        if not np.any(split):
+            return combined
+        passes = person.tax_unit("nd_tanf_family_resources_eligible", period)
+        return where(split, spm_unit.any(head & passes), combined)

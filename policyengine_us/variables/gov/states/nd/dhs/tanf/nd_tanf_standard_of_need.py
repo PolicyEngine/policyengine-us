@@ -27,6 +27,7 @@ class nd_tanf_standard_of_need(Variable):
             | person("nd_tanf_is_left_out_child", period)
             | person("nd_tanf_is_stepparent", period)
             | person("nd_tanf_is_outside_household", period)
+            | person("nd_tanf_family_resources_ineligible", period)
         )
 
         # Caretakers: head or spouse of tax unit, or a minor parent without an adult
