@@ -177,8 +177,9 @@
 
 - name: TANF and GAC use separate members in two unrelated homes
   # Each parent owns $3,000 and each unrelated child owns $4,000.
-  # Only the second child receives SSI, so only that child's $4,000
-  # fits the $4,500 GAC limit. Both TANF units meet the $3,000 limit.
+  # The first child's $4,000 exceeds the $3,000 GAC limit. The second child
+  # receives SSI, so D.C. Code 4-205.15(e)(1) leaves the child and the $4,000
+  # out of GAC. Both TANF units meet the $3,000 limit.
   period: 2026-01
   input:
     people:
@@ -200,5 +201,5 @@
   output:
     dc_tanf_countable_resources: [3_000, 3_000]
     dc_tanf_resources_eligible: [true, true]
-    dc_gac_countable_resources: [4_000, 4_000]
+    dc_gac_countable_resources: [4_000, 0]
     dc_gac_resources_eligible: [false, true]

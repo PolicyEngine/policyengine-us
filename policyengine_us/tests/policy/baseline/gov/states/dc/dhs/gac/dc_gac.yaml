@@ -131,11 +131,11 @@
         state_code:
           2026: DC
   output:
-    # $4,750 meets the limit and pays $504 - $0 = $504.
+    # $4,750 meets the limit and pays $504 - $100 of SSDI = $404.
     # $4,751 exceeds $4,750 by $1 and pays $0.
     dc_gac_resources_eligible: [true, false]
     dc_gac_eligible: [true, false]
-    dc_gac: [504, 0]
+    dc_gac: [404, 0]
 
 - name: Disabled child with $4,501 in savings across the October 2026 increase
   # SSDI of $100 × 12 = $1,200 a year qualifies under 7 CFR 271.2.
@@ -165,7 +165,7 @@
           2026: DC
   output:
     # $4,501 exceeds September's $4,500 limit and pays $0.
-    # $4,501 is within October's $4,750 limit and pays $504 - $0 = $504.
+    # $4,501 is within October's $4,750 limit and pays $504 - $100 = $404.
     dc_gac_resources_eligible:
       2026-09: false
       2026-10: true
@@ -174,7 +174,7 @@
       2026-10: true
     dc_gac:
       2026-09: 0
-      2026-10: 504
+      2026-10: 404
 
 - name: The caretaker's savings do not count for General Assistance for Children
   period: 2026-10

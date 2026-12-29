@@ -49,34 +49,35 @@
   output: {dc_gac: 6_048}
 
 - name: Disability insurance at one cent below the higher limit
-  # $4,499.99 < $4,500, so 12 × $504 = $6,048 at the requested full rate.
+  # $4,499.99 < $4,500, so the year pays 12 × ($504 - $100) = $4,848.
   period: 2026
   input:
     <<: *home
     people:
       adult: *adult
       child: &insured {<<: *child, social_security_disability: 1_200, bank_account_assets: 4_499.99}
-  output: {dc_gac: 6_048}
+  output: {dc_gac: 4_848}
 
 - name: Disability insurance at the higher limit
-  # $4,500 = $4,500, so 12 × $504 = $6,048 at the requested full rate.
+  # $4,500 = $4,500, so the year pays 12 × ($504 - $100) = $4,848.
   period: 2026
   input:
     <<: *home
     people:
       adult: *adult
       child: {<<: *insured, bank_account_assets: 4_500}
-  output: {dc_gac: 6_048}
+  output: {dc_gac: 4_848}
 
 - name: Disability insurance one cent above the January limit
-  # $4,500.01 > $4,500. The requested annual result assumes 12 × $0 = $0.
+  # $4,500.01 > $4,500 through September. From October the limit is $4,750,
+  # so three months pay $504 - $100: 3 × $404 = $1,212.
   period: 2026
   input:
     <<: *home
     people:
       adult: *adult
       child: {<<: *insured, bank_account_assets: 4_500.01}
-  output: {dc_gac: 0}
+  output: {dc_gac: 1_212}
 
 - name: Parent and child enrolled in TANF
   # 12 × $629 × 94% = $7,095.12.
