@@ -432,3 +432,49 @@
       2018-12: [QMB, QMB, QMB]
     msp_part_b_premium_coverage: [1474, 1474, 1608]
     medicare_part_b_premium: [134, 134, 0]
+
+- name: Connecticut singles cross from QMB to SLMB at exactly 211 percent
+  # $33,915.60 - $240 = 2.11 x $15,960 = $33,675.60.
+  # Only QMB pays estimated cost sharing of $18,983 x 20% = $3,796.60 annually.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CT, CT, CT]
+    age: [70, 70, 70]
+    social_security_retirement: [33915.59, 33915.60, 33915.61]
+    bank_account_assets: [1000, 1000, 1000]
+  output:
+    msp_category:
+      2026-01: [QMB, SLMB, SLMB]
+    qmb_cost_sharing:
+      2026-01: [316.383333, 0, 0]
+    medicare_part_b_premium: [0, 0, 0]
+
+- name: Connecticut Medicare spouses at 211 percent both receive SLMB
+  # 2 x $22,950.20 - $240 = 2.11 x $21,640 = $45,660.40.
+  # SLMB removes 2 x $3,796.60 = $7,593.20 in estimated annual cost sharing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        social_security_retirement: 22_950.20
+        bank_account_assets: 1_000
+      b:
+        age: 70
+        social_security_retirement: 22_950.20
+        bank_account_assets: 1_000
+    marital_units:
+      couple:
+        members: [a, b]
+    households:
+      home:
+        members: [a, b]
+        state_code: CT
+  output:
+    msp_category:
+      2026-01: [SLMB, SLMB]
+    qmb_cost_sharing:
+      2026-01: [0, 0]
+    medicare_part_b_premium: [0, 0]
