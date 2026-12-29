@@ -416,3 +416,345 @@
   output:
     salt: 10000.01
     salt_deduction: 10000
+
+# Teen payer calculations (2024 head of household, Schedule A lines 5b and 11).
+# Gift = min(20,000, 60% x 260,000). Taxable = 260,000 - 28,000 = 232,000.
+# Tax = 37,417 + 32% x (232,000 - 191,950) = 50,233. The existing
+# dependent tax of 56,264.75 still brings the combined amount to 106,497.75.
+# With no payments, taxable = 260,000 - 21,900 - 1,950 = 236,150.
+# Tax = 37,417 + 32% x (236,150 - 191,950) = 51,561.
+- name: Teen payer with wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000}
+      relative: {age: 75}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 8000
+    charitable_deduction: 20000
+    income_tax: 50233
+    dependent_income_tax: [56264.75, 0]
+    spm_unit_federal_tax: 106497.75
+
+- name: Teen payer with AGI alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000}
+      relative: {age: 75}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+
+- name: Teen payer with declared teen head
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000, tax_unit_role_input: HEAD}
+      relative: {age: 75, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 8000
+    charitable_deduction: 20000
+    income_tax: 50233
+
+- name: Teen payer with declared older head
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000, tax_unit_role_input: DEPENDENT}
+      relative: {age: 75, tax_unit_role_input: HEAD}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+
+- name: Teen payer with older pension
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000}
+      relative: {age: 75, taxable_pension_income: 40000}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+
+- name: Teen payer with unspecified
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000, tax_unit_role_input: UNSPECIFIED}
+      relative: {age: 75, tax_unit_role_input: UNSPECIFIED}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 8000
+    charitable_deduction: 20000
+    income_tax: 50233
+    dependent_income_tax: [56264.75, 0]
+    spm_unit_federal_tax: 106497.75
+
+- name: Teen payer with direct dependent
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000, is_tax_unit_dependent: true}
+      relative: {age: 75}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+
+# Line 5a is zero. The 8,500 on line 5b does not move wages onto the return.
+- name: Parent pays property tax with omitted roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 65, employment_income: 160000, real_estate_taxes: 8500}
+      adult: {age: 40}
+      partner: {age: 38}
+    marital_units:
+      parent: {members: [parent]}
+      adult: {members: [adult, partner]}
+    tax_units:
+      unit: {members: [parent, adult, partner], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, adult, partner], state_name: TX}
+  output:
+    salt: 8500
+    income_tax: 0
+
+- name: Parent pays property tax with unspecified roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 65, employment_income: 160000, real_estate_taxes: 8500, tax_unit_role_input: UNSPECIFIED}
+      adult: {age: 40, tax_unit_role_input: UNSPECIFIED}
+      partner: {age: 38, tax_unit_role_input: UNSPECIFIED}
+    marital_units:
+      parent: {members: [parent]}
+      adult: {members: [adult, partner]}
+    tax_units:
+      unit: {members: [parent, adult, partner], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, adult, partner], state_name: TX}
+  output:
+    salt: 8500
+    income_tax: 0
+
+# IRC 170(b)(1)(I) subtracts 0.5% x 150,000 = 750 in 2026.
+# 30,000 - 750 = 29,250, or 33,000 - 750 = 32,250 with a direct false.
+# Line 5b follows the same membership, counting 2,000 or 2,000 + 3,000.
+- name: Couple with relative flag omitted alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+  output:
+    salt: 2000
+    charitable_deduction: 29250
+
+- name: Couple with relative flag omitted alongside a child on another return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000}
+      parent: {age: 35}
+      child: {age: 7, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+      other: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+      other: {members: [parent, child], state_name: MA}
+  output:
+    salt: [2000, 0]
+    charitable_deduction: [29250, 0]
+
+- name: Couple with relative flag true alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+  output:
+    salt: 2000
+    charitable_deduction: 29250
+
+- name: Couple with relative flag true alongside a child on another return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: true}
+      parent: {age: 35}
+      child: {age: 7, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+      other: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+      other: {members: [parent, child], state_name: MA}
+  output:
+    salt: [2000, 0]
+    charitable_deduction: [29250, 0]
+
+- name: Couple with relative flag false alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: false}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+  output:
+    salt: 5000
+    charitable_deduction: 32250
+
+- name: Couple with relative flag false alongside a child on another return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: false}
+      parent: {age: 35}
+      child: {age: 7, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+      other: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+      other: {members: [parent, child], state_name: MA}
+  output:
+    salt: [5000, 0]
+    charitable_deduction: [32250, 0]
+
+- name: A relative's false entry in 2025 does not answer for 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: {2025: false}}
+      parent: {age: 35}
+      child: {age: 7, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+      other: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+      other: {members: [parent, child], state_name: MA}
+  output:
+    salt: [2000, 0]
+    charitable_deduction: [29250, 0]

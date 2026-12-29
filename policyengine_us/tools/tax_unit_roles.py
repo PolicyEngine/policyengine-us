@@ -1,5 +1,8 @@
 """Complete unambiguous tax roles before Core defaults missing inputs."""
 
+import numpy as np
+
+from .general import has_input_for_period
 from .marital_units import (
     _ADULT_AGE,
     _LeaveToCore,
@@ -25,6 +28,44 @@ _PAY = (
     "sstb_self_employment_income_before_lsr",
     "farm_operations_income",
 )
+
+
+def payment_role_entries(person, period, variable):
+    """Identify direct answers, including false, before Core filled blank rows."""
+    simulation = person.simulation
+    if not has_input_for_period(simulation, variable, period):
+        return np.zeros(person.count, dtype=bool)
+
+    # Simulation and the YAML builder retain the original records separately.
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
+        simulation, "default_input_period", None
+    )
+    people = situation.get("people") or {}
+    entered = [
+        any(
+            start is None or start.year == period.start.year
+            for start, _ in _dated_values(row, variable, default)
+        )
+        for row in people.values()
+    ]
+    # Without matching original rows (e.g. a dataset or set_input), keep
+    # the entire supplied array. Charts repeat the people at each point.
+    if (
+        not any(entered)
+        or person.count % len(entered)
+        or any(
+            axis["name"] == variable
+            for dimension in situation.get("axes") or []
+            for axis in dimension
+        )
+    ):
+        return np.ones(person.count, dtype=bool)
+    return np.tile(entered, person.count // len(entered))
 
 
 def complete_missing_tax_unit_roles(situation, default_period=None):
