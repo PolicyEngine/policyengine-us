@@ -135,20 +135,25 @@ def parents(person, period, role, child):
     tax = person.tax_unit
     filer = person("is_tax_unit_head_or_spouse", year)
 
-    # A claiming grandparent's count can describe the dependent parent.
-    # Count a further child only if the dependent parents cannot explain
-    # all eligible children and the filer's count allows for another.
-    dependent_parent = ~filer & (candidate | linked | (role == 1))
+    # A claiming grandparent's count can describe the dependent parent, who is
+    # then younger than a filer. A claimed grandparent's own count describes
+    # the filer. Count a further child only if the dependent parents cannot
+    # explain all eligible children.
+    age_years = person("age", year)
+    oldest_filer = tax.max(np.where(filer, age_years, 0))
+    younger = age_years + PARENT_AGE_GAP <= oldest_filer
+    dependent_parent = ~filer & ((candidate & younger) | linked | (role == 1))
     claims_parent = filer & tax.any(dependent_parent)
     counts = person("own_children_in_household", year)
     explained = tax.sum(dependent_parent * np.maximum(counts, np.maximum(links, 1)))
-    own_child = (counts > tax.sum(dependent_parent)) & (tax.sum(child) > explained)
+    own_child = tax.sum(child) > explained
     local_child = tax.any(child & available & ~candidate)
-    local = candidate & local_child & (~claims_parent | own_child)
-    # Sections 1(28) and 4(1)(a): a dependent parent does not share
+    local = candidate & local_child & (~claims_parent | own_child) & (filer | younger)
+    # Sections 1(28) and 4(1)(a): a filer's grown child does not share
     # responsibility for the filer's own child unless they report role 1.
+    # A claimed second parent does.
     claiming_caregiver = claims_parent & (role != 2) & (linked | local)
-    excluded = dependent_parent & tax.any(claiming_caregiver)
+    excluded = dependent_parent & younger & tax.any(claiming_caregiver)
     known = (role == 1) | ((role != 2) & (linked | local) & ~excluded)
 
     # An unmarried co-parent may file separately. Only use an unexplained

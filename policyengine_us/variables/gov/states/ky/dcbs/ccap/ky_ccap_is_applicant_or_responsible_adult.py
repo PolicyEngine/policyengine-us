@@ -11,8 +11,9 @@ class ky_ccap_is_applicant_or_responsible_adult(Variable):
     defined_for = StateCode.KY
     documentation = (
         "Report 1 for the applicant, another resident natural or adoptive "
-        "parent, a stepparent or the spouse of a caregiver acting in loco "
-        "parentis. Report 2 for a non-caregiver. Zero or a blank leaves the "
+        "parent of the child who needs care, a stepparent or the spouse of a "
+        "caregiver acting in loco parentis. Report 2 for a non-caregiver, "
+        "such as a grown child of the applicant. Zero or a blank leaves the "
         "role unknown. Parent links, own-child counts and tax roles then "
         "help identify the caregivers. When relationships are ambiguous, "
         "report both roles, including for spouses filing separately. A "
