@@ -220,3 +220,80 @@
   output:
     nd_tanf_eligible: false
     nd_tanf: 0
+
+- name: A mother of 17 who may live apart qualifies when her only baby receives SSI.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother
+        age: {2026: 17}
+        is_mother: {2026: true}
+        tanf_gross_earned_income: 1_000
+        nd_tanf_minor_caretaker_may_live_apart: true
+      baby1: &baby {age: {2026: 0}, ssi: 450}
+      mother2: *mother
+      baby2: *baby
+      baby3: *baby
+      # No word on whether she may live without an adult.
+      mother3: {<<: *mother, nd_tanf_minor_caretaker_may_live_apart: false}
+      baby4: *baby
+    spm_units:
+      first: {members: [mother1, baby1]}
+      second: {members: [mother2, baby2, baby3]}
+      third: {members: [mother3, baby4]}
+    tax_units:
+      first_return: {members: [mother1, baby1]}
+      second_return: {members: [mother2, baby2, baby3]}
+      third_return: {members: [mother3, baby4]}
+    households:
+      first_home: {members: [mother1, baby1], state_code: {2026: ND}}
+      second_home: {members: [mother2, baby2, baby3], state_code: {2026: ND}}
+      third_home: {members: [mother3, baby4], state_code: {2026: ND}}
+  output:
+    nd_tanf_eligible: [true, false, true]
+    # One caretaker: $523 - ($1,000 - $270) * 50% = $158. Counted as a child:
+    # $366 - $365 = $1, below the $10 minimum.
+    nd_tanf: [158, 0, 0]
+
+- name: A pregnant caretaker qualifies when all her children receive SSI.
+  period: 2026-04
+  input:
+    people:
+      minor: &minor
+        age: {2026: 17}
+        is_mother: {2026: true}
+        is_pregnant: {2026: true}
+        nd_tanf_minor_caretaker_may_live_apart: true
+      baby1: &baby_on_ssi {age: {2026: 0}, ssi: 450}
+      baby2: &toddler_on_ssi {age: {2026: 1}, ssi: 450}
+      student: &student {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      baby3: *baby_on_ssi
+      baby4: *toddler_on_ssi
+      pregnant_student: {<<: *student, is_pregnant: {2026: true}}
+      baby5: *baby_on_ssi
+      baby6: *toddler_on_ssi
+      # No word on whether she may live without an adult.
+      minor_without_entry: {<<: *minor, nd_tanf_minor_caretaker_may_live_apart: false}
+      baby7: *baby_on_ssi
+      baby8: *toddler_on_ssi
+    spm_units:
+      first: {members: [minor, baby1, baby2]}
+      second: {members: [student, baby3, baby4]}
+      third: {members: [pregnant_student, baby5, baby6]}
+      fourth: {members: [minor_without_entry, baby7, baby8]}
+    tax_units:
+      first_return: {members: [minor, baby1, baby2]}
+      second_return: {members: [student, baby3, baby4]}
+      third_return: {members: [pregnant_student, baby5, baby6]}
+      fourth_return: {members: [minor_without_entry, baby7, baby8]}
+    households:
+      first_home: {members: [minor, baby1, baby2], state_code: {2026: ND}}
+      second_home: {members: [student, baby3, baby4], state_code: {2026: ND}}
+      third_home: {members: [pregnant_student, baby5, baby6], state_code: {2026: ND}}
+      fourth_home: {members: [minor_without_entry, baby7, baby8], state_code: {2026: ND}}
+  output:
+    # A household needs an eligible child, a pregnant woman, or an only child on
+    # SSI (N.D.A.C. 75-02-01.2-37(1)). One caretaker gets $523, and a minor who counts
+    # as a child $366.
+    nd_tanf_eligible: [true, false, true, true]
+    nd_tanf: [523, 0, 523, 366]

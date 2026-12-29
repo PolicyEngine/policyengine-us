@@ -11,13 +11,14 @@ class meets_snap_non_parent_student_exception(Variable):
         "https://uscode.house.gov/us/usc/t7/s2015/#e",
         "https://www.ecfr.gov/current/title-7/section-273.5#p-273.5(b)",
         "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(c)(2)",
+        "https://www.ecfr.gov/current/title-45/section-233.20#p-233.20(a)(3)(viii)",
     )
 
     def formula(person, period, parameters):
         # Exception 1: Under 18 or age 50 or older, in the month: the same age
         # that decides the other SNAP age rules, the monthly age if one was
-        # entered and the yearly age otherwise. The other exceptions are read
-        # for the year, as before.
+        # entered and the yearly age otherwise. Withheld TANF also uses the month.
+        # Other inputs use the year, as before.
         year = period.this_year
         age = person("age_in_month", period)
         p = parameters(period).gov.usda.snap.student
@@ -45,9 +46,14 @@ class meets_snap_non_parent_student_exception(Variable):
         # Exception 4: Employed at least 20 hours per week or work-study
         meets_work_hours_exception = person("meets_snap_work_exception", year)
 
-        # Exception 6: Receiving TANF benefits (part A of title IV)
+        # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs
+        # family whose grant is withheld under $10 is "a recipient of aid for
+        # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)).
         tanf = person("tanf_person", year)
-        receives_tanf = (tanf > 0) | (add(person.spm_unit, year, ["receives_tanf"]) > 0)
+        receipt = ["receives_tanf", "ca_calworks_receives_aid_with_take_up"]
+        receives_tanf = (tanf > 0) | (add(person.spm_unit, year, receipt) > 0)
+        # 7 CFR 273.2(j) counts grants withheld below the minimum.
+        receives_tanf |= person.spm_unit("tanf_grant_withheld", period)
 
         return (
             meets_age_exception
