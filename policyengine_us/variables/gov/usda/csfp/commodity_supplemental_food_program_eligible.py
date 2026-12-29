@@ -35,13 +35,9 @@ class commodity_supplemental_food_program_eligible(Variable):
         # certified, since Kansas certifies for three years (plan page 7).
         # Someone who left the program before applying also counts here. Read
         # each month: a year read of a monthly boolean takes December only.
-        first_month = period.first_month
-        ks_monthly_flags = [
-            person("ks_dcf_csfp_categorically_eligible", first_month.offset(m))
-            for m in range(MONTHS_IN_YEAR)
-        ]
-        ks_categorically_eligible = np.any(ks_monthly_flags, axis=0)
-        income_eligible = income_eligible | ks_categorically_eligible
+        income_eligible = income_eligible | any_month(
+            person, period, ["ks_dcf_csfp_categorically_eligible"]
+        )
         ks_county_eligible = person.household("ks_dcf_csfp_county_eligible", period)
         ma_county_eligible = person.household("ma_dese_csfp_county_eligible", period)
         il_county_eligible = person.household("il_dhs_csfp_county_eligible", period)

@@ -49,6 +49,7 @@
   # not. Minnesota applies its own Section 209(b) criteria.
   input:
     state_code: [TX, KS, KS, MN]
+    is_209b_ssi_recipient_for_medicaid: [false, false, false, false]
     ssi: [11_928, 11_928, 11_928, 11_928]
     receives_ssi: [false, false, false, false]
     takes_up_medicaid_if_eligible: [true, true, false, true]
@@ -56,3 +57,20 @@
   output:
     msp_participation:
       2026-01: [true, true, false, false]
+
+- name: Case 4, Minnesota enrolls a qualifying SSI recipient in QMB despite declining discretionary MSP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_code: MN
+    medicare_quarters_of_coverage: 0
+    ssi: 11_928
+    takes_up_medicaid_if_eligible: true
+    takes_up_msp_if_eligible: false
+  output:
+    medicaid_enrolled: true
+    is_209b_ssi_recipient_for_medicaid: true
+    msp_participation: {2026-01: true}
+    msp_part_a_premium_coverage: 6_780
+    medicare_part_a_premium: 0

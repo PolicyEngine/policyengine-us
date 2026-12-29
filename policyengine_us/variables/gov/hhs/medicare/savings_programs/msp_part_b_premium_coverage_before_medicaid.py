@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.msp_participation import (
+    ssi_brings_medicaid,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
     msp_tier_limits,
 )
@@ -36,6 +39,10 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
         immigration_eligible = person(
             "is_federal_medicaid_immigration_status_eligible", period
         )
+        takes_up = person("takes_up_msp_if_eligible", period)
+        automatic = ssi_brings_medicaid(
+            person, period, parameters, before_medicaid=True
+        )
         monthly_coverage = 0
         for month in period.get_subperiods(MONTH):
             qmb, slmb, federal_qi = msp_tier_limits(
@@ -43,7 +50,8 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
             )
             income_eligible = qmb | slmb | federal_qi
             asset_eligible = person("msp_asset_eligible", month)
-            participates = person("msp_participation", month)
+            receives_ssi = (person("ssi", month) > 0) | person("receives_ssi", month)
+            participates = takes_up | (receives_ssi & automatic)
             eligible_for_coverage = (
                 enrolled
                 & income_eligible
@@ -51,7 +59,7 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
                 & immigration_eligible
                 & participates
             )
-            monthly_coverage += where(
+            monthly_coverage = monthly_coverage + where(
                 eligible_for_coverage, monthly_standard_premium, 0
             )
         return monthly_coverage

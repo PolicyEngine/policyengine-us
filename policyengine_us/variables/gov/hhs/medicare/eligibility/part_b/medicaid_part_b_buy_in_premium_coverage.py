@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.msp_participation import (
+    ssi_brings_medicaid,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
     other_medicaid_buy_in,
 )
@@ -12,13 +15,13 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
     definition_period = YEAR
     defined_for = "medicare_part_b_enrolled"
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/407.42#b_3",
+        "https://www.law.cornell.edu/cfr/text/42/435.831#i_5",
         "https://www.law.cornell.edu/cfr/text/42/431.625#d",
-        # PDF pages 17, 37, 60-62
-        "https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=37",
+        # PDF pages 17,20-21,37,60-62
+        "https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=17",
         "https://www.law.cornell.edu/uscode/text/42/1395v#d",
         "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)(5)",
-        "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)(1)(i)",
+        "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)",
         "https://www.ecfr.gov/current/title-42/section-408.28",
         "https://secure.ssa.gov/poms.nsf/lnx/0600815001",
     )
@@ -52,20 +55,7 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
     def formula(person, period, parameters):
         # The Section 1634 and SSI-criteria test of is_ssi_recipient_for_medicaid.
         state = person.household("state_code_str", period)
-        categories = parameters(period).gov.hhs.medicaid.eligibility.categories
-        is_covered = categories.ssi_recipient.is_covered[state].astype(bool)
-        classified = person("medicaid_ssi_recipient_state_classification", period)
-        classifications = classified.possible_values
-        covered_classification = (classified == classifications.SECTION_1634) | (
-            classified == classifications.SSI_CRITERIA
-        )
-        # The Section 209(b) test reads Medicaid countable income and
-        # medically needy expenses, which count the premium before this
-        # buy-in (medicare_part_b_premium_before_buy_in), so there is no cycle.
-        # It tests eligibility, with no take-up step.
-        ssi_medicaid_state = (is_covered & covered_classification) | person(
-            "is_209b_ssi_recipient_for_medicaid", period
-        )
+        ssi_medicaid_state = ssi_brings_medicaid(person, period, parameters)
         # 42 CFR 407.42(b)(3): where the agreement covers all Medicaid groups,
         # the buy-in follows Medicaid enrollment, so a person who declines the
         # Medicare Savings Program keeps it.
@@ -90,6 +80,20 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
             ) as branch:
                 branch_person = branch.populations["person"]
                 keeps_buy_in = declines_msp & branch_person("medicaid_enrolled", period)
+                # Medicaid cannot pay the very expense used to meet spenddown
+                # (42 CFR 435.831(i)(5)). Keep independently established routes.
+                if not has_input_for_period(simulation, "medicaid_enrolled", period):
+                    category = branch_person("medicaid_category", period)
+                    needs_spenddown = (
+                        category == category.possible_values.MEDICALLY_NEEDY
+                    )
+                    keeps_buy_in = keeps_buy_in & (
+                        ~needs_spenddown
+                        | branch_person(
+                            "meets_medically_needy_limits_without_part_b_premium",
+                            period,
+                        )
+                    )
         # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
         # month while the person receives SSI.
         monthly_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
