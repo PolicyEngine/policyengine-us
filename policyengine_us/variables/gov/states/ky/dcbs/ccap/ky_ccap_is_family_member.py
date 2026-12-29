@@ -19,11 +19,16 @@ class ky_ccap_is_family_member(Variable):
         carer = person("ky_ccap_is_caretaker", period)
         uncertain = person("ky_ccap_may_be_caretaker", period)
         child = person("ky_ccap_eligible_child", period)
-        minor = person("age_in_month", period) < 18
+        age = person("age_in_month", period)
         first, second = co_resident_parent_indices(person, period.this_year)
         linked = ((first >= 0) & carer[first]) | ((second >= 0) & carer[second])
         # Retain the ordinary child roster when no caregiver is known,
         # including protective-services cases without an adult on the return.
         family = linked | person.tax_unit.any(carer) | ~person.spm_unit.any(carer)
-        dependent = (minor | child) & family
+        # A caregiver's 18-year-old dependent still counts for size,
+        # without adding a caregiver's income or work requirement.
+        older_dependent = (
+            (age == 18) & linked & person("is_tax_unit_dependent", period.this_year)
+        )
+        dependent = ((age < 18) | child | older_dependent) & family
         return carer | uncertain | dependent
