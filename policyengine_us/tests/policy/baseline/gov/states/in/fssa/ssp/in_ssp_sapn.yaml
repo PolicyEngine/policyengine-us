@@ -146,9 +146,13 @@
   absolute_error_margin: 0.01
   input:
     state_code: IN
-    in_ssp_sapn_eligible: true
-    ssi: 30
-    ssi_countable_income_monthly: 0
+    age: 70
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    is_in_medicaid_facility: true
   output:
+    ssi: 30
+    in_ssp_sapn_eligible: true
     # POMS SI CHI01401.001, $52 allowance less $30 federal SSI.
     in_ssp_sapn: 22
