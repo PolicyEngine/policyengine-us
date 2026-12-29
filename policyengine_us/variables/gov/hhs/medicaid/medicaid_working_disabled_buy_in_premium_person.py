@@ -15,7 +15,8 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
-        "https://medicaid.ms.gov/wp-content/uploads/2025/12/Title-23-Part-105-FCC-Budgeting-Chapters-Effective-12.01.25.pdf#page=12",
+        # PDF pages 33-35,42,53
+        "https://medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20400%20ABD%20and%20MAGI%20Eligibility%20Criteria%20and%20Budgeting.%20Revised%20July%202025.pdf#page=33",
     )
 
     def formula(person, period, parameters):
@@ -31,4 +32,12 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
         purchased = person("takes_up_medicaid_buy_in", period)
         eligible = person("is_working_disabled_buy_in_for_medicaid_monthly", period)
-        return where(enrolled & buy_in & purchased & eligible, quote, 0)
+        active = enrolled & buy_in & purchased & eligible
+        # Mississippi quotes one premium split across eligible spouses.
+        # Only those purchasing coverage share the actual bill.
+        in_ms = person.household("state_code", period.this_year) == StateCode.MS
+        if (active & in_ms).any():
+            invoice = person.marital_unit.sum(where(in_ms, quote, 0))
+            purchasers = person.marital_unit.sum(active & in_ms)
+            quote = where(in_ms, invoice / max_(purchasers, 1), quote)
+        return where(active, quote, 0)

@@ -26,7 +26,7 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 ### Working disabled Buy-In
 
-The annual Buy-In category considers eligibility in any month. The model selects one Medicaid category for the year. An eligible worker taking up Medicaid purchases each eligible Buy-In month by default. Use the monthly `takes_up_medicaid_buy_in` input to exclude declined or unpurchased months and set it back to true when coverage starts. An ordinary Medicaid category takes priority. A quoted state premium can be positive even if the person declines the offer. The household pays only for purchased months in the selected Buy-In category.
+The annual Buy-In category considers eligibility in any month. The model selects one Medicaid category for the year. An eligible worker taking up Medicaid purchases each eligible Buy-In month by default. Use the monthly `takes_up_medicaid_buy_in` input to exclude declined or unpurchased months and set it back to true when coverage starts. An ordinary Medicaid category takes priority. A quoted state premium can be positive even if the person declines the offer. The household pays only for purchased months in the selected Buy-In category. Mississippi charges one couple premium, shared by the spouses buying coverage that month.
 
 ### When the Medicaid work requirement can end coverage
 
@@ -51,7 +51,7 @@ In states without a delay the federal requirement applies all year to applicable
 Three variables carry the value:
 
 - `medicaid` adds `medicaid_cost`.
-- `medicaid_cost` is zero for people who do not enroll. For an enrollee the model multiplies `medicaid_cost_if_enrolled` by `medicaid_coverage_months_if_enrolled` divided by 12. This uses an even monthly cost approximation. Categories with annual eligibility retain a full year of costs.
+- `medicaid_cost` is zero for people who do not enroll. For someone with only part-year family coverage, it uses the reported [transitional family Medicaid](https://uscode.house.gov/us/usc/t42/s1396r-6/) fraction. The input gives a count without dates, so the model assigns these months from January and allows Buy-In purchases for the remaining months. Otherwise the model multiplies `medicaid_cost_if_enrolled` by `medicaid_coverage_months_if_enrolled` divided by 12. This uses an even monthly cost approximation. Categories with annual eligibility retain a full year of costs.
 - `medicaid_cost_if_enrolled` (`policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_cost_if_enrolled.py`) computes the annual value for person $i$ in state $s$ in year $t$:
 
 $$
