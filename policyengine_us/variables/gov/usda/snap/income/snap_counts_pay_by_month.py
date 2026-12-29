@@ -11,6 +11,20 @@ def entered_pay(person, year, variable):
     # The input flag covers the whole array. Another person's December
     # entry can leave this person's November amount carried into December.
     amounts = np.asarray([person(variable, m) for m in months], dtype=np.float64)
+    complete = np.all(amounts >= 0, axis=0)
+    situation = person.simulation.situation_input or {}
+    people = situation.get("people")
+    if people:
+        # Axes repeat the original people in the same order. Array inputs
+        # have no person dictionaries and already passed the period checks.
+        supplied = []
+        for inputs in people.values():
+            entries = inputs.get(variable, {})
+            supplied.append(
+                isinstance(entries, dict)
+                and all(entries.get(str(month)) is not None for month in months)
+            )
+        complete &= np.tile(supplied, person.count // len(people))
     annual_variable = (
         "employment_income"
         if variable == "monthly_employment_income"
@@ -18,8 +32,9 @@ def entered_pay(person, year, variable):
     )
     annual = np.asarray(person(annual_variable, year), dtype=np.float64)
     # Allow a dollar for rounding when reconciling each person's total.
-    difference = np.rint(amounts.sum(axis=0) * 100) - np.rint(annual * 100)
-    return np.all(amounts >= 0, axis=0) & (np.abs(difference) <= 100)
+    cents = np.rint(amounts * 100).astype(np.int64)
+    difference = cents.sum(axis=0) - np.rint(annual * 100).astype(np.int64)
+    return complete & (np.abs(difference) <= 100)
 
 
 def counted_pay(person, period, variable, average):
