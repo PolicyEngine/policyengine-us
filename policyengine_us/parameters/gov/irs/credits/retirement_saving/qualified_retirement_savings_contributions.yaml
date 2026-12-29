@@ -1,4 +1,7 @@
 description: The IRS sums the following elements as qualified retirement savings contributions when computing the saver's credit.
+# Model assumption: without a reported self-employed contribution split,
+# deductible contributions count as elective deferrals up to the unused
+# deferral limit after workplace deferrals.
 values:
   2017-01-01:
     - traditional_ira_contributions

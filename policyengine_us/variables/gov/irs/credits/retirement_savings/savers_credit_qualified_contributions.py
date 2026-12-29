@@ -17,6 +17,13 @@ class savers_credit_qualified_contributions(Variable):
         contributions = add(
             person, period, p.qualified_retirement_savings_contributions
         )
+        if "able_contributions_person" in p.qualified_retirement_savings_contributions:
+            total = person("able_contributions_person", period)
+            own_able = person("savers_credit_own_able_contributions", period)
+            # Section 25B(d)(1) counts only the beneficiary's contributions.
+            others = where(own_able == -1, 0, max_(total - max_(own_able, 0), 0))
+            contributions = contributions - others
+
         # Form 8880 line 4. The ABLE input already covers the testing
         # period and spouse. The list includes this year's own payments.
         distributions = add(person, period, p.distributions)
