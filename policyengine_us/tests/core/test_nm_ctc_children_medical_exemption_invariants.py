@@ -31,14 +31,12 @@ For households drawn by Hypothesis and a seeded population, in 2023-2026:
    dependents' care, are more than $28,000 (NMSA 7-2-5.9(A)), if the return's
    expenses allow that many payments of $28,000.01. So it never exceeds
    2 x $3,000. The reference works in half-cents from the household's
-   inputs. It takes the model's assumptions about who paid, and its federal
-   limits on long-term care premiums, as given.
+   inputs. Under 7-2-5.9(B)(4)(d) the full qualified premium counts.
 7. Moved payments: when some of one spouse's other expenses move to the other,
    who stays at or under $28,000, the exemption never rises.
 8. Single filers: the exemption equals $3,000 when the filer is 65 or older
-   and the federal subtotal plus its exclusion is, to the cent, more than
-   $28,000. Before spouses' payments were separated, that was the rule for
-   every return without payer reports.
+   and the federal subtotal plus its exclusion and premiums above the
+   federal limit is, to the cent, more than $28,000.
 9. Conservation: `nm_estimated_medical_expenses_paid` is each filer's
    reference payment, and 0 for dependents. Over the filers it adds up to the
    federal subtotal plus its exclusion, to that sum's float32 precision.
@@ -260,20 +258,18 @@ def _eligible_long_term_care(person, year):
     return min(person["payments"]["long_term_care"], cap)
 
 
-def _filer_payments(unit, year):
+def _filer_payments(unit, year, *, federal=False):
     """Each adult's own payments in half-cents, with an equal share of the
     dependents' care. A dependent's own health insurance premiums don't count."""
-    care = sum(
-        _eligible_long_term_care(d, year) + d["payments"]["other"]
-        for d in unit["dependents"]
-    )
+
+    def premium(person):
+        if federal:
+            return _eligible_long_term_care(person, year)
+        return person["payments"]["long_term_care"]
+
+    care = sum(premium(d) + d["payments"]["other"] for d in unit["dependents"])
     return [
-        2
-        * (
-            a["payments"]["premiums"]
-            + _eligible_long_term_care(a, year)
-            + a["payments"]["other"]
-        )
+        2 * (a["payments"]["premiums"] + premium(a) + a["payments"]["other"])
         + 2 * care // len(unit["adults"])
         for a in unit["adults"]
     ]
@@ -392,7 +388,7 @@ def _reference_payments(drawn_units, year):
     for unit in drawn_units:
         for copy in COPIES:
             source = _moved(unit, year) if copy == MOVED else unit
-            paid = _filer_payments(source, year)
+            paid = _filer_payments(source, year, federal=True)
             if copy == SWAPPED:
                 paid = paid[::-1]
             if unit["state"] != "NM":
@@ -525,7 +521,14 @@ def check_invariants(drawn_units, year):
         # the federal sum can miss them by less than half a cent.
         if single and unit["state"] == "NM":
             for copy in (DRAWN, SEPARATE):
-                over = np.round(gross[i, copy], 2) > MIN_EXPENSES
+                # Section 7-2-5.9(B)(4)(d) restores the amount above the
+                # age-based federal premium limit for each insured person.
+                excess = sum(
+                    person["payments"]["long_term_care"]
+                    - _eligible_long_term_care(person, year)
+                    for person in unit["adults"] + unit["dependents"]
+                )
+                over = round(gross[i, copy] * 100) + excess > MIN_EXPENSES * 100
                 assert exemption[i, copy] == EXEMPTION * (
                     unit["adults"][0]["age"] >= 65 and over
                 ), where

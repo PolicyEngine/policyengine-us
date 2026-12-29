@@ -27,7 +27,9 @@ class nm_medical_expense_exemption(Variable):
         "Payments are gross unreimbursed costs, including premiums deducted "
         "through the federal self-employed health insurance ALD. "
         "nm_estimated_medical_expenses_paid derives them from the person-level "
-        "inputs. A filer's nm_qualifying_medical_expenses_paid for the tax "
+        "inputs up to federal limits. The exemption includes the full "
+        "qualified long-term care premiums. A filer's "
+        "nm_qualifying_medical_expenses_paid for the tax "
         "year replaces them; if only one spouse reports it, the other paid the "
         "rest of the return's expenses, and at least their own health insurance "
         "premiums. A caller-supplied itemized_medical_expenses, plus any "
@@ -65,7 +67,21 @@ class nm_medical_expense_exemption(Variable):
         # dependent's care can end in half a cent.
         estimated = person("nm_estimated_medical_expenses_paid", period)
         paid = cents(2 * estimated) / 2
-        explained = cents(tax_unit.sum(estimated))
+        # NMSA 7-2-5.9(B)(4)(d) includes qualified long-term care insurance
+        # without the age limits in IRC 213(d)(10). Restore only the excess,
+        # sharing a dependent's premiums just as in the federal estimate.
+        excess = max_(
+            cents(person("long_term_health_insurance_premiums", period))
+            - cents(person("eligible_long_term_care_premiums", period)),
+            0,
+        )
+        dependent_excess = tax_unit.sum(
+            person("is_tax_unit_dependent", period) * excess
+        )
+        paid += filer * (
+            excess + tax_unit.project(dependent_excess / max_(tax_unit.sum(filer), 1))
+        )
+        explained = np.round(tax_unit.sum(paid))
         total = explained
         if any(
             has_input_for_period(simulation, name, period)

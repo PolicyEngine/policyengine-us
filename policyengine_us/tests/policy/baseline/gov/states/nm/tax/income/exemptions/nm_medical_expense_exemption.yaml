@@ -637,9 +637,8 @@
         members: [head, spouse]
         state_code: NM
   output:
-    # Eligible premiums are capped at 4,810 at ages 61 to 70 (Rev. Proc. 2024-40
-    # sec. 3.28, PDF page 15: https://www.irs.gov/pub/irs-drop/rp-24-40.pdf#page=15).
-    # Head: 24,000 + 4,810 = 28,810. Spouse: 24,000 + 4,000 = 28,000, not over.
+    # NMSA 7-2-5.9(B)(4)(d) counts the full qualified premiums.
+    # Head: 24,000 + 5,000 = 29,000. Spouse: 24,000 + 4,000 = 28,000, not over.
     nm_medical_expense_exemption: 3_000
 
 - name: New Mexico counts premiums a spouse deducted as self-employed health insurance
