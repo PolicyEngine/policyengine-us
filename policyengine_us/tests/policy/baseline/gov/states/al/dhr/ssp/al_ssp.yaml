@@ -1257,6 +1257,8 @@
       2026-03: NURSING_FACILITY
       2026-04: NURSING_FACILITY
     al_ssp_temporary_nursing_stay_amount:
+      # Anchor the start so Core does not carry a payment into December.
+      2025-12: 0
       2026-01: 60
       2026-02: 60
       2026-03: 60
@@ -1340,7 +1342,9 @@
     age: 80
     ssi: {"2026": 360}
     tanf: {"2026": 0}
-    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_care_setting:
+      2026-01: NURSING_FACILITY
+      2026-02: NONE
     al_ssp_1973_nursing_program: OAP
   output:
     # $30 + $23 in January. Annual SSI of $360 plus one $23 payment.
