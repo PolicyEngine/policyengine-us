@@ -17,8 +17,6 @@ from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_family_income i
 
 def eceap_has_prior_income(person, prior_year, parameters):
     simulation = person.simulation
-    if has_input_for_period(simulation, "wa_eceap_family_income", prior_year):
-        return True
     p = parameters(prior_year)
     eceap = p.gov.states.wa.dcyf.eceap
     if "income_sources" not in eceap:
@@ -75,11 +73,17 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
             applicant_cents != UNREPORTED_INCOME, applicant_cents, reported_cents
         )
     has_exact_income = reported_cents != UNREPORTED_INCOME
-    income = where(
-        has_exact_income,
-        reported_cents / 100,
-        spm_unit("wa_eceap_family_income", income_year),
-    )
+    annual = spm_unit("wa_eceap_family_income", income_year)
+    supplied = has_input_for_period(person.simulation, "wa_eceap_family_income", income_year)
+    verified = supplied & (annual >= 0)
+    if income_year == year and has_input_for_period(
+        person.simulation, "wa_eceap_family_income", prior_year
+    ):
+        # A prior total alone must not switch other families to an empty year.
+        prior_total = spm_unit("wa_eceap_family_income", prior_year)
+        annual = where(prior_total >= 0, prior_total, annual)
+        verified |= prior_total >= 0
+    income = where(has_exact_income, reported_cents / 100, annual)
 
     p = parameters(period).gov.states.wa.dcyf.eceap
     policy = p.income
@@ -113,13 +117,12 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
     size = where(~family_of_one & (entered > 0), entered, size)
 
     needs_adjusted_income = (
-        ((unrelated_children > 0) | (income_year != year))
+        ((unrelated_children > 0) | (income_year != year) | supplied)
         & ~family_of_one
         & ~has_exact_income
+        & ~verified
     )
-    if needs_adjusted_income.any() and not has_input_for_period(
-        person.simulation, "wa_eceap_family_income", income_year
-    ):
+    if needs_adjusted_income.any():
         income = where(
             needs_adjusted_income,
             eceap_countable_family_income(
@@ -141,7 +144,8 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         related_foster,
     )
     size = where(named & ~family_of_one & (entered <= 0), linked_size, size)
-    income = where(named & ~has_exact_income, amount, income)
+    use_named = named & ~has_exact_income & (~verified | (income_year != year))
+    income = where(use_named, amount, income)
 
     if policy.foster_child_family_of_one:
         # PAO-44 exceptions supersede even a verified family amount.

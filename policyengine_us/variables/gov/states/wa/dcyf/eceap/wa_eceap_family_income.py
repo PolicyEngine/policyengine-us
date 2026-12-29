@@ -39,6 +39,8 @@ class wa_eceap_family_income(Variable):
     label = "Washington ECEAP family income"
     unit = USD
     definition_period = YEAR
+    # A missing unit in a partially supplied array differs from verified zero.
+    default_value = -1
     documentation = (
         "An entered total covers the whole SPM unit. For a child with a "
         "named parent or guardian, the model reads the named people’s own "
