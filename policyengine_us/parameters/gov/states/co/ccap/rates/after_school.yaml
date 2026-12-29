@@ -5,7 +5,7 @@ metadata:
   period: day
   label: Colorado CCCAP licensed center after-school daily rate
   reference:
-    - title: Adams County Rate Plan effective October 1, 2025, Center, After School, Tier 1 and Tier 2
+    - title: Adams County Rate Plans effective October 1, 2025 and October 1, 2026, Center, School Age, Tier 1 and Tier 2, After School and Disability
       href: https://drive.google.com/drive/folders/1YSLL5Sn32NyKbp8Z0063ldFbAhQwfHW_
 TIER_1_2:
   ADAMS_COUNTY_CO:
@@ -13,3 +13,14 @@ TIER_1_2:
     # the first value to the start of the model.
     2024-10-01: 0
     2025-10-01: 22.95
+    2026-10-01: 22.95
+DISABILITY_PART_TIME:
+  ADAMS_COUNTY_CO:
+    2024-10-01: 0
+    2025-10-01: 41.06
+    2026-10-01: 41.06
+DISABILITY_FULL_TIME:
+  ADAMS_COUNTY_CO:
+    2024-10-01: 0
+    2025-10-01: 74.66
+    2026-10-01: 74.66
