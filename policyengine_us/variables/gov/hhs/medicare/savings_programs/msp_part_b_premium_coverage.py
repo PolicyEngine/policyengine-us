@@ -51,7 +51,8 @@ def covered_premium(person, period, parameters, excludes_qi=False):
                     period,
                     {"medicare_part_b_premium": provisional},
                 ) as branch:
-                    medicaid_eligible = branch.calculate("is_medicaid_eligible", period)
+                    applicant = branch.populations["person"]
+                    medicaid_eligible = applicant("is_medicaid_eligible", period)
             eligible_for_coverage = eligible_for_coverage & ~(
                 expanded_qi & medicaid_eligible
             )
