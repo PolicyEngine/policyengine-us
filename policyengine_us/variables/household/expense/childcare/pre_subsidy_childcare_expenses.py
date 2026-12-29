@@ -153,11 +153,20 @@ def childcare_charge_allocation(tax_unit, period):
     )
     bill = get_childcare_bill(spm_unit, period, minors_only=True)
     gross = np.rint(bill.astype(np.float64) * 100)
+    # A parent id or is_parent alone doesn't say whose care a teen's charge
+    # pays for. It is the child's bill only if the child has no charge of its
+    # own, a reported zero included. With is_parent alone, any child under 13
+    # can be the teen's.
+    has_charge = reports_childcare_charge(person, period)
+    linked = linked_child_count(person, period)
+    linked_with_charge = linked_child_count(person, period, has_charge)
+    young = person("age", period) < 13
+    other_charge = person.spm_unit.any(young & has_charge)
     # A direct is_parent input elsewhere masks both computed parent signals.
     parent = (
-        person("is_parent", period)
-        | (person("own_children_in_household", period) > 0)
-        | (linked_child_count(person, period) > 0)
+        (person("own_children_in_household", period) > 0)
+        | ((linked > 0) & (linked_with_charge == 0))
+        | (person("is_parent", period) & (linked == 0) & ~other_charge)
     )
     # IRC 21(b)(2): either filer can pay even when unable to care for
     # themselves. A dependent in that position has a charge for their care.
