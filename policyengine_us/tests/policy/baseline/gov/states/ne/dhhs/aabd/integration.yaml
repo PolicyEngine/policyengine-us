@@ -1831,3 +1831,58 @@
       p29a: {members: [p29a], state_code: {2026: NE}}
   output:
     ne_aabd: [0, 1447, 0, 0, 242, 0, 167, 0, 0, 0, 0, 0, 0, 0, 117, 0, 0, 0, 0, 0, 1447, 453, 453, 417, 367, 317, 267, 217, 167, 0, 453, 439.5, 389.5, 339.5, 289.5, 239.5, 189.5, 0, 453]
+
+- name: A preceding joint return cannot dilute the applicant's mortgage
+  period: 2026
+  input:
+    people:
+      first: &owner {age: 42, second_residence_value: 10000}
+      second: *owner
+      client: &resident {age: 75, second_residence_value: 10000, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY}
+      below: *resident
+      limit: *resident
+      above: *resident
+    marital_units: &units
+      pair: {members: [first, second]}
+      single: {members: [client]}
+      below: {members: [below]}
+      limit: {members: [limit]}
+      above: {members: [above]}
+    spm_units: *units
+    tax_units:
+      pair: {members: [first, second]}
+      single: {members: [client], second_home_mortgage_balance: 9000}
+      below: {members: [below], second_home_mortgage_balance: 8000.01}
+      limit: {members: [limit], second_home_mortgage_balance: 8000}
+      above: {members: [above], second_home_mortgage_balance: 7999.99}
+    households:
+      pair: {members: [first, second], state_code: NE}
+      single: {members: [client], state_code: NE}
+      below: {members: [below], state_code: NE}
+      limit: {members: [limit], state_code: NE}
+      above: {members: [above], state_code: NE}
+  output:
+    # Equity up to $2,000 permits 12 x ($1,447 - $994).
+    ne_aabd:
+      2026: [0, 0, 5436, 5436, 5436, 0]
+      2026-01: [0, 0, 453, 453, 453, 0]
+
+- name: A smaller preceding return cannot erase the pensioner's excess equity
+  period: 2026
+  input:
+    people:
+      a: &small_owner {age: 42, second_residence_value: 2500}
+      b: *small_owner
+      pensioner: {<<: *resident, taxable_pension_income: 13200}
+    marital_units: &two_units
+      pair: {members: [a, b]}
+      single: {members: [pensioner]}
+    spm_units: *two_units
+    tax_units:
+      pair: {members: [a, b]}
+      single: {members: [pensioner], second_home_mortgage_balance: 7000}
+    households:
+      pair: {members: [a, b], state_code: NE}
+      single: {members: [pensioner], state_code: NE}
+  output:
+    ne_aabd: [0, 0, 0]

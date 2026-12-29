@@ -57,9 +57,8 @@ def resources(person, period, parameters):
     value = cents(person("second_residence_value", year))
     if np.any(value > 0):
         debt = cents(person.tax_unit("second_home_mortgage_balance", year))
-        total = person.tax_unit.sum(value)[
-            person.tax_unit.reference_entity.members_entity_id
-        ]
+        # The tax-unit projector already returns one total per person.
+        total = person.tax_unit.sum(value)
         assets += max_(0, value - np.rint(debt * value / max_(1, total)))
     assets += cents(person("ssi_resources_deemed_from_ineligible_parent", period))
     verified = person("ne_aabd_monthly_resources", period)
