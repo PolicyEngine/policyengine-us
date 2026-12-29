@@ -18,7 +18,62 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def _is_caretaker(person, period, children, adult):
+def _filers(person, year, parameters, candidate, head, spouse):
+    """The adults who file each return, whatever other homes enter.
+
+    Once anybody in the calculation enters is_tax_unit_head or
+    is_tax_unit_spouse, everybody without an entry reads as false. A return
+    without a head, or without a spouse while somebody has a spouse entry,
+    gets the missing filer by the same rules as those two variables: the
+    head's partner, or else the next-oldest adult who can't be the head's
+    qualifying child by age or disability.
+    """
+    tax_unit = person.tax_unit
+    unit = tax_unit.reference_entity.members_entity_id
+    marriage = person.marital_unit
+    marital_unit = marriage.reference_entity.members_entity_id
+    pair = marriage.nb_persons() == 2
+    separated = person("is_separated", year)
+    age = person("age", year)
+
+    spouse_entered = has_input_for_period(person.simulation, "is_tax_unit_spouse", year)
+    has_head = tax_unit.any(head)
+    # Without a head, the spouse formula only names the oldest adult.
+    known_spouse = spouse & (has_head | spouse_entered)
+    settled = has_head & (tax_unit.any(known_spouse) | (not spouse_entered))
+
+    together = candidate & ~separated
+    joint = (
+        pair
+        & (marriage.sum(together) == 2)
+        & (marriage.min(unit) == marriage.max(unit))
+    )
+    pool = where(tax_unit.any(joint), joint, candidate) & ~known_spouse
+    oldest = person.get_rank(tax_unit, -age, pool) == 0
+    first = where(has_head, head, pool & oldest)
+
+    p = parameters(year).gov.irs.dependent.ineligible_age
+    age_limit = where(person("is_full_time_student", year), p.student, p.non_student)
+    first_age = tax_unit.max(where(first, age, 0))
+    may_be_claimed = ((age < age_limit) & (age < first_age)) | person(
+        "is_permanently_and_totally_disabled", year
+    )
+    others = candidate & ~first
+    first_marital_unit = tax_unit.max(where(first, marital_unit, -1))
+    partner = others & pair & (marital_unit == first_marital_unit)
+    others = where(tax_unit.any(partner), partner, others & ~may_be_claimed)
+    second = others & (person.get_rank(tax_unit, -age, others) == 0)
+    second &= ~tax_unit.any((first | second) & separated)
+    second = where(tax_unit.any(known_spouse), known_spouse, second)
+    filer = where(settled, head | spouse, first | second)
+    # Roles entered for every member of the return name its filers.
+    role = person("tax_unit_role_input", year)
+    roles = role.possible_values
+    entered = (role == roles.HEAD) | (role == roles.SPOUSE)
+    return candidate & where(tax_unit("tax_unit_roles_supplied", year), entered, filer)
+
+
+def _is_caretaker(person, period, parameters, children, adult):
     """Use parent links, a count of own children or the adults on the return."""
     year = period.this_year
     first, second = co_resident_parent_indices(person, year)
@@ -35,19 +90,12 @@ def _is_caretaker(person, period, children, adult):
         "is_couple_inferred_from_ages", year
     )
 
-    # Roles in another home can leave this return without a head. Only
+    # Roles in another home can leave this return without a filer. Only
     # entered dependents are informative then: the default marks everyone.
     candidate = adult.copy()
     if has_input_for_period(person.simulation, "is_tax_unit_dependent", year):
         candidate &= ~person("is_tax_unit_dependent", year)
-    joint = (
-        couple
-        & (marriage.sum(candidate) == 2)
-        & (marriage.min(tax_unit) == marriage.max(tax_unit))
-    )
-    eldest = person.get_rank(person.tax_unit, -age, candidate) < 2
-    fallback = where(person.tax_unit.any(joint), joint, eldest)
-    filer = candidate & where(person.tax_unit.any(head), head | spouse, fallback)
+    filer = _filers(person, year, parameters, candidate, head, spouse)
 
     # Inferred tax roles alone do not establish a marriage.
     entered_roles = person.tax_unit("tax_unit_roles_supplied", year) | (
@@ -56,16 +104,23 @@ def _is_caretaker(person, period, children, adult):
     )
     # A child can name one parent, or nobody, and live with an adult who
     # reports more own children than the ids name.
-    reported = person("own_children_in_household", year) > linked_child_count(
+    unmatched = person("own_children_in_household", year) - linked_child_count(
         person, year
     )
     blank_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     # An unmatched count need not refer to this child. A grown child
-    # without parent IDs can also account for it.
+    # without parent IDs can also account for it. Only people who don't
+    # qualify a caretaker matter: if the count is higher than their number,
+    # it refers to at least one child who does.
     unnamed = ~has_parent_ids(person, year)
     possible = np.zeros(person.count, dtype=int)
     for other in group_member_indices(person.household):
-        possible += (other >= 0) & unnamed[other] & (age >= age[other] + PARENT_AGE_GAP)
+        possible += (
+            (other >= 0)
+            & unnamed[other]
+            & ~children[other]
+            & (age >= age[other] + PARENT_AGE_GAP)
+        )
 
     index = np.arange(person.count)
     caretaker = np.zeros(person.count, dtype=bool)
@@ -89,10 +144,9 @@ def _is_caretaker(person, period, children, adult):
             & (married | joint_filers)
         )
         parent |= (
-            reported
+            (unmatched > possible)
             & blank_id[member]
             & (age >= age[member] + PARENT_AGE_GAP)
-            & (possible == unnamed[member])
         )
         same_return = tax_unit == tax_unit[member]
         caretaker |= (
@@ -136,7 +190,7 @@ class wa_sfa_eligible(Variable):
         )
         # A child on SSI can qualify a caretaker without receiving a grant.
         caretaker = _is_caretaker(
-            person, period, child & (sfa | tanf), age >= p.non_student
+            person, period, parameters, child & (sfa | tanf), age >= p.non_student
         )
         # In a one-person unit the demographic test below, including an
         # entered result, can only refer to that person.
