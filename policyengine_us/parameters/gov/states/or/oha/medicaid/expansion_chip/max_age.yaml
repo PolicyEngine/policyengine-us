@@ -1,0 +1,10 @@
+description: Oregon covers children below this age under Medicaid expansion CHIP.
+values:
+  2024-01-01: 19
+metadata:
+  unit: year
+  period: year
+  label: Oregon Medicaid expansion CHIP maximum age
+  reference:
+    - title: OAR 410-200-0410(2)(a)
+      href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=270080

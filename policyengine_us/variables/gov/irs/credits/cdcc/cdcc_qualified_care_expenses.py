@@ -8,8 +8,8 @@ class cdcc_qualified_care_expenses(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/21#b_2",
-        "https://www.law.cornell.edu/uscode/text/26/129#e_1",
+        "https://uscode.house.gov/us/usc/t26/s21/#b-2",
+        "https://uscode.house.gov/us/usc/t26/s129/#e-1",
         "https://www.irs.gov/pub/irs-prior/f2441--2017.pdf#page=2",
         "https://www.irs.gov/pub/irs-prior/f2441--2025.pdf#page=2",
     )

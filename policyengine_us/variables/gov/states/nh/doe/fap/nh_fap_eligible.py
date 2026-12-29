@@ -10,7 +10,7 @@ class nh_fap_eligible(Variable):
     reference = (
         # PDF pages 10-12,17-18,21,34-36,57,74,76-77.
         "https://www.energy.nh.gov/sites/g/files/ehbemt551/files/inline-documents/sonh/fuel-assistance-program-procedures-manual.pdf#page=10",
-        "https://www.law.cornell.edu/uscode/text/42/8624#b_2_B",
+        "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
     )
     defined_for = StateCode.NH
 

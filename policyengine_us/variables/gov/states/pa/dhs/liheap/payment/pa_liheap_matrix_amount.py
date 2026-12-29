@@ -41,6 +41,12 @@ class pa_liheap_matrix_amount(Variable):
         safe_region = max_(region, 1)
         heating_type = spm_unit("heating_type", period)
         fuel = heating_type.possible_values
+        # Handbook 638.3 fuel code 708, Blended Fuel, is strictly a 50/50
+        # blend of fuel oil and kerosene, so the flag applies only to those
+        # two heating types.
+        blended = spm_unit("pa_liheap_blended_fuel", period) & (
+            (heating_type == fuel.FUEL_OIL) | (heating_type == fuel.KEROSENE)
+        )
         # Handbook 638.3 fuel codes 701-708 have no solar code. A grid-tied
         # solar home pays an electricity bill, the pairing heating_expense uses,
         # so it takes the electric row. Propane shares the electric row.
@@ -50,6 +56,7 @@ class pa_liheap_matrix_amount(Variable):
             | (heating_type == fuel.PROPANE),
             heating_type == fuel.NATURAL_GAS,
             (heating_type == fuel.WOOD) | (heating_type == fuel.OTHER),
+            blended,
             heating_type == fuel.FUEL_OIL,
             heating_type == fuel.COAL,
             heating_type == fuel.KEROSENE,
@@ -60,6 +67,7 @@ class pa_liheap_matrix_amount(Variable):
                 p.base.electricity[safe_region],
                 p.base.natural_gas[safe_county],
                 p.base.wood_other[safe_region],
+                p.base.blended_fuel[safe_county],
                 p.base.fuel_oil[safe_county],
                 p.base.coal[safe_county],
                 p.base.kerosene[safe_county],
@@ -77,6 +85,5 @@ class pa_liheap_matrix_amount(Variable):
         # Half-up rounding to whole dollars reproduces every printed cell;
         # round-half-to-even does not.
         amount = np.clip(np.floor(uncapped + 0.5), p.minimum, p.maximum)
-        # This is an ungated table component, not the final award. Blended
-        # fuel has no input.
+        # This is an ungated table component, not the final award.
         return where(known_county & priced_fuel & (size > 0), amount, 0)

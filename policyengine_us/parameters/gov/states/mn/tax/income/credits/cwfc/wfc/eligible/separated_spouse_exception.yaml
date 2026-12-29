@@ -1,0 +1,34 @@
+description: Minnesota lets a married filer filing separately claim the working family credit and child tax credit under the federal earned income credit's separated-spouse exception if this is true.
+values:
+  # Minn. Stat. 290.0671, subd. 1(a) requires eligibility for the federal
+  # earned income credit. Laws 2023, ch. 1, sec. 5 moved Minnesota's Internal
+  # Revenue Code date to December 15, 2022, retroactive to when each federal
+  # change took effect, and ARPA sec. 9623(c) applies the IRC 32(d)(2)
+  # exception to taxable years beginning after December 31, 2020.
+  # Candidate: us-mn:wfc-separated-spouse-exception-2021-2022
+  2013-01-01: false
+  2021-01-01: true
+
+metadata:
+  period: year
+  unit: bool
+  label: Minnesota working family credit separated-spouse exception
+  reference:
+  - title: Minnesota Statutes 290.0671 MINNESOTA WORKING FAMILY CREDIT, Subd. 1(a)
+    href: https://www.revisor.mn.gov/statutes/cite/290.0671#stat.290.0671.1
+  - title: Minnesota Statutes 290.0661 MINNESOTA CHILD TAX CREDIT, Subd. 2
+    href: https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.2
+  - title: 26 U.S. Code § 32(d)(2)
+    href: https://www.law.cornell.edu/uscode/text/26/32#d_2
+  - title: Laws 2023, ch. 1, sec. 5 (Minn. Stat. 290.01, subd. 31, Internal Revenue Code as amended through December 15, 2022, and its effective date)
+    href: https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/1/#laws.0.5.0
+  - title: American Rescue Plan Act of 2021, sec. 9623(c), effective date of the separated-spouse exception
+    href: https://www.congress.gov/117/bills/hr1319/BILLS-117hr1319enr.pdf#page=151
+  - title: 2023 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-23.pdf#page=2
+  - title: 2024 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-24.pdf#page=3
+  - title: 2025 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf#page=4
+  - title: 2026 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cwfc-26_0.pdf#page=3

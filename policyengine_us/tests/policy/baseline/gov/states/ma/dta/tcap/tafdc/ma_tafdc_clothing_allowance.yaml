@@ -5,7 +5,7 @@
     ma_tafdc_eligible_dependent: true
     state_code: MA
   output:
-    # Clothing allowance effective 2024-09-01: $500
+    # Acts of 2025, Chapter 9, item 4403-2000: $500 for September 2025.
     ma_tafdc_clothing_allowance: 500
 
 - name: Ineligible child
@@ -14,7 +14,8 @@
     ma_tafdc_eligible_dependent: false
     state_code: MA
   output:
-    ma_tafdc_clothing_allowance: 0
+    ma_tafdc_clothing_allowance:
+      2025-09: 0
 
 # DTA pays the allowance for children under age 19 receiving TAFDC, and the
 # Table of Need and Payment Standards (106 CMR 704.410 and 704.420) adds it
@@ -114,3 +115,15 @@
   output:
     ma_tafdc_pregnancy_eligible: true
     ma_tafdc_clothing_allowance: 500
+
+- name: An eligible child receives the September 2022 amount in 2022
+  period: 2022
+  input:
+    age: 10
+    ma_tafdc_eligible_dependent: true
+    state_code: MA
+  output:
+    # Acts of 2022, Chapter 126, item 4403-2000.
+    # https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter126
+    ma_tafdc_clothing_allowance:
+      2022-09: 400

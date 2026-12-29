@@ -22,17 +22,15 @@ metadata:
     - title: 2020 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
     - title: 2019 IRS data release
-      href: https://www.irs.gov/pub/irs-drop/rp-18-57.pdf#page=12
-    - title: 2018 IRS data release
-      href: https://www.irs.gov/pub/irs-drop/rp-17-58.pdf#page=10
+      href: https://www.irs.gov/pub/irs-drop/rp-18-57.pdf#page=13
+    - title: IRS Rev. Proc. 2018-18, section 3.05(1)
+      href: https://www.irs.gov/irb/2018-10_IRB#RP-2018-18
     - title: 2017 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-16-55.pdf#page=11
-    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Feb 2024
-      # 1. Tax Parameters.
-      href: https://www.cbo.gov/system/files/2024-02/53724-2024-02-Tax-Parameters.xlsx
-    - title: CBO Tax Parameters and Effective Marginal Tax Rates | Jan 2025
-      # 1. Tax Parameters.
-      href: https://www.cbo.gov/system/files/2025-01/53724-2025-01-Tax-Parameters.xlsx
+    - title: IRS Rev. Proc. 2015-53, section 3.06(1)
+      href: https://www.irs.gov/pub/irs-drop/rp-15-53.pdf#page=10
+    - title: IRS Rev. Proc. 2014-61, section 3.06(1)
+      href: https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=10
 
 
 # Described in IRS data release as "Threshold Phaseout Amount".
@@ -44,8 +42,10 @@ brackets:
         unit: child
     amount:
       values:
+        2015-01-01: 8_240
+        2016-01-01: 8_270
         2017-01-01: 8_340
-        2018-01-01: 8_510
+        2018-01-01: 8_490
         2019-01-01: 8_650
         2020-01-01: 8_790
         2021-01-01:
@@ -53,24 +53,20 @@ brackets:
           metadata:
             reference:
               - title: 26 U.S. Code § 32(n)(4)(A)(ii)
-                href: https://www.law.cornell.edu/uscode/text/26/32#n_4_A_ii
+                href: https://uscode.house.gov/us/usc/t26/s32/#n-4-A-ii
         2022-01-01: 9_160
         2023-01-01: 9_800
         2024-01-01: 10_330
         2025-01-01: 10_620
         2026-01-01: 10_860
         2027-01-01: 11_210
-        # CBO forecast.
-        2028-01-01: 11_290
-        2029-01-01: 11_520
-        2030-01-01: 11_740
-        2031-01-01: 11_980
-        2032-01-01: 12_210
-        2033-01-01: 12_460
-        2034-01-01: 12_700
-        2035-01-01: 12_960
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
   - threshold:
       values:
         1995-01-01: 1
@@ -78,8 +74,10 @@ brackets:
         unit: child
     amount:
       values:
+        2015-01-01: 18_110
+        2016-01-01: 18_190
         2017-01-01: 18_340
-        2018-01-01: 18_700
+        2018-01-01: 18_660
         2019-01-01: 19_030
         2020-01-01: 19_330
         2021-01-01: 19_520
@@ -89,17 +87,13 @@ brackets:
         2025-01-01: 23_350
         2026-01-01: 23_890
         2027-01-01: 24_660
-        # CBO forecast.
-        2028-01-01: 24_830
-        2029-01-01: 25_320
-        2030-01-01: 25_820
-        2031-01-01: 26_340
-        2032-01-01: 26_860
-        2033-01-01: 27_390
-        2034-01-01: 27_930
-        2035-01-01: 28_490
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
   - threshold:
       values:
         1995-01-01: 2
@@ -107,8 +101,10 @@ brackets:
         unit: child
     amount:
       values:
+        2015-01-01: 18_110
+        2016-01-01: 18_190
         2017-01-01: 18_340
-        2018-01-01: 18_700
+        2018-01-01: 18_660
         2019-01-01: 19_030
         2020-01-01: 19_330
         2021-01-01: 19_520
@@ -118,17 +114,13 @@ brackets:
         2025-01-01: 23_350
         2026-01-01: 23_890
         2027-01-01: 24_660
-        # CBO forecast.
-        2028-01-01: 24_830
-        2029-01-01: 25_320
-        2030-01-01: 25_820
-        2031-01-01: 26_340
-        2032-01-01: 26_860
-        2033-01-01: 27_390
-        2034-01-01: 27_930
-        2035-01-01: 28_490
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10
   - threshold:
       values:
         1995-01-01: 3
@@ -136,8 +128,10 @@ brackets:
         unit: child
     amount:
       values:
+        2015-01-01: 18_110
+        2016-01-01: 18_190
         2017-01-01: 18_340
-        2018-01-01: 18_700
+        2018-01-01: 18_660
         2019-01-01: 19_030
         2020-01-01: 19_330
         2021-01-01: 19_520
@@ -147,14 +141,10 @@ brackets:
         2025-01-01: 23_350
         2026-01-01: 23_890
         2027-01-01: 24_660
-        # CBO forecast.
-        2028-01-01: 24_830
-        2029-01-01: 25_320
-        2030-01-01: 25_820
-        2031-01-01: 26_340
-        2032-01-01: 26_860
-        2033-01-01: 27_390
-        2034-01-01: 27_930
-        2035-01-01: 28_490
       metadata:
         unit: currency-USD
+        uprating:
+          parameter: gov.irs.uprating
+          rounding:
+            type: nearest
+            interval: 10

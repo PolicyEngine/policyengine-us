@@ -1,5 +1,6 @@
 # Tests for ri_ccap_maximum_weekly_benefit
-# Rates effective: center July 2024 until the July 2025 split, family July 2024, exempt Jan 2022
+# Rates effective: center July 2024, July 2025 age split, July 2026 infant increase;
+# family July 2024, exempt Jan 2022
 # Person-level variable; parent output is 0 (default), child gets rate
 
 - name: Case 1, licensed center full time star 1 preschool.
@@ -284,3 +285,149 @@
   output:
     # Exempt 3QT Step 2 School Age = $44.53
     ri_ccap_maximum_weekly_benefit: [0, 44.53]
+
+# 2026 Rhode Island Public Laws Chapter 84, Article 10, Section 7:
+# https://webserver.rilegislature.gov/PublicLaws/law26/law26084-10.htm
+# RI DHS licensed center weekly rates effective July 1, 2026:
+# https://dhs.ri.gov/media/11741/download?language=en#page=1
+- name: Case 13, licensed center full time star 5 infant and toddler at the July 2026 increase.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 1
+        childcare_hours_per_week: 40
+        ri_ccap_provider_type:
+          2026-06: LICENSED_CENTER
+          2026-07: LICENSED_CENTER
+        ri_ccap_star_rating:
+          2026-06: STAR_5
+          2026-07: STAR_5
+      person3:
+        age: 2
+        childcare_hours_per_week: 40
+        ri_ccap_provider_type:
+          2026-06: LICENSED_CENTER
+          2026-07: LICENSED_CENTER
+        ri_ccap_star_rating:
+          2026-06: STAR_5
+          2026-07: STAR_5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: RI
+  output:
+    # Infant rate increases from $378 to $397, toddler stays at $315.
+    ri_ccap_maximum_weekly_benefit:
+      2026-06: [0, 378, 315]
+      2026-07: [0, 397, 315]
+
+- name: Case 14, July 2026 licensed center full time star 1 infant.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+      person2:
+        age:
+          2026: 1
+        childcare_hours_per_week:
+          2026: 30
+        ri_ccap_provider_type: LICENSED_CENTER
+        ri_ccap_star_rating: STAR_1
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: RI
+  output:
+    ri_ccap_maximum_weekly_benefit: [0, 351]
+
+- name: Case 15, July 2026 licensed center three quarter time star 2 infant.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+      person2:
+        age:
+          2026: 1
+        childcare_hours_per_week:
+          2026: 20
+        ri_ccap_provider_type: LICENSED_CENTER
+        ri_ccap_star_rating: STAR_2
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: RI
+  output:
+    ri_ccap_maximum_weekly_benefit: [0, 268.50]
+
+- name: Case 16, July 2026 licensed center half time star 3 infant.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+      person2:
+        age:
+          2026: 1
+        childcare_hours_per_week:
+          2026: 10
+        ri_ccap_provider_type: LICENSED_CENTER
+        ri_ccap_star_rating: STAR_3
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: RI
+  output:
+    ri_ccap_maximum_weekly_benefit: [0, 186.50]
+
+- name: Case 17, July 2026 licensed center quarter time star 4 infant.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+      person2:
+        age:
+          2026: 1
+        childcare_hours_per_week:
+          2026: 9
+        ri_ccap_provider_type: LICENSED_CENTER
+        ri_ccap_star_rating: STAR_4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: RI
+  output:
+    ri_ccap_maximum_weekly_benefit: [0, 95.50]

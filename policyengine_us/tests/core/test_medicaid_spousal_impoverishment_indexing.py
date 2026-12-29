@@ -1,13 +1,4 @@
-"""Direct statutory 42 USC 1396r-5(g) CPI-U indexing and projection of federal spousal standards.
-
-These parameter-tree checks cannot use the YAML policy runner: they exercise
-projection coverage, direct statutory CPI-U ratio indexing, and forecast
-normalization without building additional simulations. Statute 42 USC 1396r-5(g)
-increases the September 1988 statutory bases ($12,000 / $60,000 / $1,500) by
-the exact September-to-September BLS CPI-U (CUUR0000SA0) ratio from September
-1988 (119.8) to September of the preceding year without extra-statutory 0.1%
-intermediate percentage rounding; final dollar amounts are rounded to cents.
-"""
+"""Check published federal spousal standards and CPI-U fallback projections."""
 
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -23,7 +14,7 @@ from policyengine_us.system import system
 FEDERAL = (
     system.parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
 )
-STATUTORY_STANDARDS = {
+CPI_U_STANDARDS = {
     # year: (prior_sept_cpi_u, CSRA minimum, CSRA maximum, MMMNA maximum)
     2020: ("256.759", 25_718.76, 128_593.82, 3_214.85),
     2021: ("260.280", 26_071.45, 130_357.26, 3_258.93),
@@ -34,16 +25,13 @@ STATUTORY_STANDARDS = {
 }
 
 
-@pytest.mark.parametrize("year, expected", STATUTORY_STANDARDS.items())
-def test_cumulative_indexing_reproduces_statute(year, expected):
+@pytest.mark.parametrize("year, expected", CPI_U_STANDARDS.items())
+def test_cumulative_indexing_from_statutory_bases(year, expected):
     cpi_str, minimum, maximum, mmmna = expected
     multiplier = get_cms_spousal_impoverishment_multiplier(system.parameters, year)
     expected_ratio = float(Decimal(cpi_str) / Decimal("119.8"))
     assert multiplier == pytest.approx(expected_ratio, rel=0.0, abs=1e-12)
     date = f"{year}-01-01"
-    assert FEDERAL.csra.minimum(date) == pytest.approx(minimum, rel=0.0, abs=1e-9)
-    assert FEDERAL.csra.maximum(date) == pytest.approx(maximum, rel=0.0, abs=1e-9)
-    assert FEDERAL.mmmna.maximum(date) == pytest.approx(mmmna, rel=0.0, abs=1e-9)
     assert round(FEDERAL.csra.minimum_base(date) * multiplier, 2) == pytest.approx(
         minimum, rel=0.0, abs=1e-9
     )
@@ -55,35 +43,29 @@ def test_cumulative_indexing_reproduces_statute(year, expected):
     )
 
 
-def test_published_and_projected_standards_are_january_parameters():
-    assert FEDERAL.csra.minimum("2026-01-01") == pytest.approx(
-        32_534.22, rel=0.0, abs=1e-9
-    )
-    assert FEDERAL.csra.maximum("2026-01-01") == pytest.approx(
-        162_671.12, rel=0.0, abs=1e-9
-    )
-    assert FEDERAL.mmmna.maximum("2026-01-01") == pytest.approx(
-        4_066.78, rel=0.0, abs=1e-9
-    )
-    assert FEDERAL.csra.minimum("2027-01-01") == pytest.approx(
-        33_750.25, rel=0.0, abs=1e-9
-    )
-    assert FEDERAL.csra.maximum("2027-01-01") == pytest.approx(
-        168_751.25, rel=0.0, abs=1e-9
-    )
-    assert FEDERAL.mmmna.maximum("2027-01-01") == pytest.approx(
-        4_218.78, rel=0.0, abs=1e-9
-    )
-    for month in ("02", "07", "12"):
-        assert FEDERAL.csra.minimum(f"2027-{month}-01") == pytest.approx(
-            33_750.25, rel=0.0, abs=1e-9
-        )
-        assert FEDERAL.csra.maximum(f"2027-{month}-01") == pytest.approx(
-            168_751.25, rel=0.0, abs=1e-9
-        )
-        assert FEDERAL.mmmna.maximum(f"2027-{month}-01") == pytest.approx(
-            4_218.78, rel=0.0, abs=1e-9
-        )
+# (Minimum CSRA, maximum CSRA, maximum MMMNA)
+PUBLISHED_STANDARDS = {
+    2020: (25_728, 128_640, 3_216),
+    2021: (26_076, 130_380, 3_259.50),
+    2022: (27_480, 137_400, 3_435),
+    2025: (31_584, 157_920, 3_948),
+    2026: (32_532, 162_660, 4_066.50),
+    2027: (33_744, 168_720, 4_218),
+}
+
+
+@pytest.mark.parametrize("year, expected", PUBLISHED_STANDARDS.items())
+def test_published_standards_apply_throughout_the_year(year, expected):
+    for month in ("01", "02", "07", "12"):
+        date = f"{year}-{month}-01"
+        assert (
+            FEDERAL.csra.minimum(date),
+            FEDERAL.csra.maximum(date),
+            FEDERAL.mmmna.maximum(date),
+        ) == expected
+
+
+def test_unpublished_standards_use_january_cpi_u_projections():
     for year in range(2028, 2041):
         multiplier = get_cms_spousal_impoverishment_multiplier(system.parameters, year)
         for parameter, statutory_base in (

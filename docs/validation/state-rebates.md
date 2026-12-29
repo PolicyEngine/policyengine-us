@@ -39,7 +39,7 @@ nonrefundable totals reduce tax before refundable credits.
 | Virginia rebates: `va_rebate` | 2021, 2022, and 2024 | 2022, 2023, and 2025, respectively | N: `va_non_refundable_credits`, limited by available tax liability. Amounts are zero in other years. |
 | Georgia surplus refund: `ga_surplus_tax_rebate` | 2021 only | Later than the eligibility return | R: `ga_refundable_credits`. The O.C.G.A. 48-7-20.2 refund is capped at income tax before credits; the amount is zero outside 2021. |
 | Arizona Families Tax Rebate: `az_families_tax_rebate` | 2021 only | 2023 | R: `az_refundable_credits`. The dated list excludes it before 2021 and removes it in 2022, even when its standalone formula returns a positive amount. |
-| New Mexico rebates: `nm_2021_income_rebate`, `nm_additional_2021_income_rebate`, `nm_supplemental_2021_income_rebate` | 2021 only | Enacted in 2022 and 2023 for the 2021 return | R: `nm_refundable_credits`, removed from the dated list in 2022. All filing-status amount branches are zero before 2021. The supplemental variable combines two payments. |
+| New Mexico rebates: `nm_2021_income_rebate`, `nm_additional_2021_income_rebate`, `nm_supplemental_2021_income_rebate` | 2021 only | Enacted in 2022 and 2023 for the 2021 return | R: `nm_refundable_credits`. All three amounts are zero outside tax year 2021. The supplemental variable combines two payments. |
 | Connecticut child rebate: `ct_child_tax_rebate` | 2021 only | 2022 | R: `ct_refundable_credits`. The amount and child cap are zero outside 2021. The model assumes full take-up and uses 2021 residence as a proxy for domicile at application in 2022. |
 | Rhode Island child rebate: `ri_child_tax_rebate`; helper `ri_child_tax_rebate_eligible` | 2021 only | 2022 | R: `ri_refundable_credits`. The amount is zero outside 2021; a true eligibility flag in another year does not imply a payment. |
 | Hawaii Act 115 refund: `hi_act_115_rebate` | 2021 only | 2022 | R: `hi_refundable_credits`, removed from the dated list in 2022. Both filing-status schedules are zero before 2021. |
@@ -59,17 +59,17 @@ that year's tiers in the DR 0104.
 
 ## Standalone amounts and comparison measures
 
-Illinois's two rebates, New Mexico's three rebates, and Hawaii's Act 115 refund
-can return positive standalone amounts after 2021 because their schedules
-persist. Their historical guards make the amounts zero before 2021, and the
-dated credit totals exclude them after 2021. Arizona and Massachusetts Chapter
-62F also have standalone formulas that can remain positive in other years,
-while their dated credit lists include them only in 2021.
+Illinois's two rebates and Hawaii's Act 115 refund can return positive
+standalone amounts after 2021 because their schedules persist. Their historical
+guards make the amounts zero before 2021, and the dated credit totals exclude
+them after 2021. Arizona and Massachusetts Chapter 62F also have standalone
+formulas that can remain positive in other years, while their dated credit
+lists include them only in 2021.
 
 California, Maine, Montana, South Carolina, Colorado Cash Back, Connecticut,
-Rhode Island, Georgia, New York, and Massachusetts premium pay have amount or
-formula end dates. Eligibility helpers and positive standalone amounts are not
-substitutes for checking the dated aggregation path and applied liability cap.
+Rhode Island, Georgia, New Mexico, New York, and Massachusetts premium pay have
+amount or formula end dates. Check the dated aggregation path and applied
+liability cap when using eligibility flags and standalone amounts.
 
 The [TAXSIM validation comparison](taxsim.md#how-agreement-is-measured) includes
 a rebate-adjusted metric. Its limitations and each program's aggregation path

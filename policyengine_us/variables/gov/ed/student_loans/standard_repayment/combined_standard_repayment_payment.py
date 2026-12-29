@@ -39,7 +39,7 @@ class combined_standard_repayment_payment(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-34/section-685.208#p-685.208(b)(1)",
         "https://www.ecfr.gov/current/title-34/section-685.208#p-685.208(b)(2)",
-        "https://www.law.cornell.edu/uscode/text/20/1087e#d_1_A",
+        "https://uscode.house.gov/us/usc/t20/s1087e/#d-1-A",
     )
 
     def formula(person, period, parameters):

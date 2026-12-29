@@ -2,6 +2,7 @@
   period: 2022
   input:
     state_code: VA
+    va_refundable_eitc_if_claimed: 100
     va_income_tax_if_claiming_refundable_eitc: 1_000
     va_income_tax_if_claiming_non_refundable_eitc: 500
   output:
@@ -11,7 +12,120 @@
   period: 2022
   input:
     state_code: VA
+    va_refundable_eitc_if_claimed: 100
     va_income_tax_if_claiming_refundable_eitc: 500
     va_income_tax_if_claiming_non_refundable_eitc: 501
   output:
     va_claims_refundable_eitc: true
+
+- name: The same tax either way goes to the refundable credit
+  period: 2026
+  input:
+    state_code: VA
+    va_refundable_eitc_if_claimed: 100
+    va_income_tax_if_claiming_refundable_eitc: 500
+    va_income_tax_if_claiming_non_refundable_eitc: 500
+  output:
+    va_claims_refundable_eitc: true
+
+- name: The same tax either way with no refundable credit to claim
+  period: 2026
+  input:
+    state_code: VA
+    va_refundable_eitc_if_claimed: 0
+    va_income_tax_if_claiming_refundable_eitc: 500
+    va_income_tax_if_claiming_non_refundable_eitc: 500
+  output:
+    va_claims_refundable_eitc: false
+
+- name: A tax two cents higher with the refundable credit goes to the non-refundable credit
+  period: 2026
+  input:
+    state_code: VA
+    va_refundable_eitc_if_claimed: 100
+    va_income_tax_if_claiming_refundable_eitc: 500.02
+    va_income_tax_if_claiming_non_refundable_eitc: 500
+  output:
+    va_claims_refundable_eitc: false
+
+# Virginia 2026 rates: 2% to 3,000, 3% to 5,000, 5% to 17,000, 5.75% above.
+
+- name: Head of household whose tax is more than the credit claims the refundable credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 55_000
+        traditional_401k_contributions: 3_087
+        traditional_ira_contributions: 144
+        taxable_interest_income: 800
+      child1:
+        age: 14
+      child2:
+        age: 11
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: VA
+  output:
+    # Federal AGI 55,000 - 3,087 - 144 + 800 = 52,569; federal EITC 7,316 -
+    # 21.06% x (52,569 - 23,890) = 1,276.20; Virginia credit 20% = 255.24.
+    # Taxable 52,569 - 8,750 standard - 3 x 930 exemptions = 41,029; tax 720 +
+    # 5.75% x 24,029 = 2,101.67, or 1,846.43 after either credit.
+    va_claims_refundable_eitc: true
+    va_refundable_eitc: 255.24
+    va_non_refundable_eitc: 0
+    va_eitc: 255.24
+    va_income_tax_before_refundable_credits: 2_101.67
+    va_income_tax: 1_846.43
+
+- name: Low-income filer whose non-refundable low-income credit is worth more
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Taxable 15,000 - 8,750 - 930 = 5,320; tax 60 + 60 + 5% x 320 = 136. The
+    # low-income credit is 300, so it takes the tax to 0. The refundable EITC,
+    # 20% of a childless federal EITC, is less than 136.
+    va_claims_refundable_eitc: false
+    va_refundable_eitc: 0
+    va_non_refundable_eitc: 136
+    va_income_tax: 0
+
+- name: No refundable credit existed in 2021
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+  output:
+    va_claims_refundable_eitc: false
+    va_refundable_eitc: 0

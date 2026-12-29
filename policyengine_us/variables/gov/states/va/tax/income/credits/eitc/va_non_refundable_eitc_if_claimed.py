@@ -12,7 +12,10 @@ class va_non_refundable_eitc_if_claimed(Variable):
         # PDF pages 31-32
         "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2022-760-instructions.pdf#page=31",
     )
-    defined_for = StateCode.VA
+    # Va. Code 58.1-339.8(D) bars every credit under subsection B, so the
+    # EITC (B 2 and B 3) has the same eligibility as the low-income credit
+    # (B 1), including the bar on a dependent's return.
+    defined_for = "va_low_income_tax_credit_eligible"
 
     def formula(tax_unit, period, parameters):
         federal_eitc = tax_unit("eitc", period)
@@ -20,9 +23,4 @@ class va_non_refundable_eitc_if_claimed(Variable):
         # The filer can either claim the non-refundable EITC or the low income credit.
         va_non_refundable_eitc = p.non_refundable * federal_eitc
         low_income_credit = tax_unit("va_low_income_tax_credit", period)
-        # Va. Code 58.1-339.8(B)(1) bars a dependent's return from both
-        # alternatives; either spouse being claimed bars a joint return.
-        dependent_filer = tax_unit("head_or_spouse_is_dependent_elsewhere", period)
-        return where(
-            dependent_filer, 0, max_(va_non_refundable_eitc, low_income_credit)
-        )
+        return max_(va_non_refundable_eitc, low_income_credit)

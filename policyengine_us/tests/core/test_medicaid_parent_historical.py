@@ -271,6 +271,20 @@ MS_FPG = {
     2026: (15_960, 5_680),
 }
 
+# Georgia DFCS Appendix A2. Published parent standards for sizes 2–12.
+GA_WITH_DISREGARD = {
+    2024: (543, 659, 783, 905, 1001, 1101, 1190, 1277, 1378, 1481, 1554),
+    2025: (546, 662, 787, 909, 1006, 1106, 1196, 1283, 1385, 1489, 1562),
+}
+GA_BASE = (457, 551, 653, 752, 826, 903, 970, 1034, 1113, 1194, 1244)
+
+# NC DHHS MA-3321 MAF-C/N row: sizes 1-10 and each additional person.
+# Monthly standards before the five-point MAGI disregard.
+NC_MONTHLY = (434, 569, 667, 744, 824, 901, 975, 1036, 1096, 1169)
+NC_ADDITIONAL = 78
+# ARSD 67:46:12:08: family sizes 1-10, before five percent of the guidelines.
+SD_MONTHLY = (563, 703, 796, 885, 977, 1070, 1160, 1249, 1340, 1431)
+
 # Wyoming Medicaid SFY2018 report p95 and SFY2025 report p103.
 # Family Care monthly standards before the five-point MAGI disregard.
 WY_MONTHLY = (529, 737, 873, 999)
@@ -385,6 +399,8 @@ def test_historical_limits_bound_income_and_preserve_size_schedules(year, size, 
 @example(year=2024, size=3)
 @example(year=2026, size=3)
 @example(year=2025, size=3)
+@example(year=2026, size=21)
+@example(year=2025, size=22)
 @given(
     year=st.sampled_from((2015, 2017, 2018, 2019, 2020, 2021, 2024, 2025, 2026)),
     size=st.integers(min_value=1, max_value=24),
@@ -405,14 +421,60 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
     parameters = simulation.tax_benefit_system.parameters(f"{year}-01-01")
     national = parameters.gov.hhs.medicaid.eligibility.categories.parent.income_limit
     expected = np.array([national[state] for state, _, _, _ in cases])
-    if year in MS_MONTHLY and 1 <= size <= 20:
+    if year >= 2024:
         first, additional = MS_FPG[year]
         guideline = first + (size - 1) * additional
-        expected[states.index("MS")] = MS_MONTHLY[year][size - 1] * 12 / guideline
+        if size == 1:
+            ga_limit = -np.inf
+        elif year in GA_WITH_DISREGARD:
+            monthly = (
+                GA_WITH_DISREGARD[year][min(size, 12) - 2] + max(size - 12, 0) * 173
+            )
+            ga_limit = monthly * 12 / guideline
+        else:
+            monthly = GA_BASE[min(size, 12) - 2] + max(size - 12, 0) * 150
+            ga_limit = monthly * 12 / guideline + 0.05
+        expected[states.index("GA")] = ga_limit
+    if year in MS_MONTHLY:
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        if size <= 20:
+            monthly = MS_MONTHLY[year][size - 1]
+        else:
+            # Above the published table, State Plan S14-1 sets $775 a month for
+            # eight people plus $78 for each additional person. 42 CFR
+            # 435.603(d)(4) adds five percent of the guideline. The amounts in
+            # Appendix A-3 round the monthly guideline up to a whole dollar
+            # first, and then the five percent to the nearest dollar.
+            disregard = (ceil(guideline / 12) * 5 + 50) // 100
+            monthly = 775 + (size - 8) * 78 + disregard
+        expected[states.index("MS")] = monthly * 12 / guideline
     if year in MS_FPG and 1 <= size <= 4:
         first, additional = MS_FPG[year]
         guideline = first + (size - 1) * additional
         expected[states.index("WY")] = WY_MONTHLY[size - 1] * 12 / guideline + 0.05
+    if 2021 <= year <= 2024:
+        # TN-21-0010 kept the TN-14-0005 schedule from October 1, 2021, and the
+        # 100% FPL standard began June 1, 2024. The annual variable reads the
+        # January 1 value, so Tennessee stays on the dollar schedule through
+        # 2024. The schedule adds nothing above size 20.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = TN_MONTHLY[min(size, 20) - 1]
+        expected[states.index("TN")] = monthly * 12 / guideline + 0.05
+    if 2021 <= year <= 2023:
+        # North Carolina's MAF-C/N route runs from 2021 until expansion on
+        # December 1, 2023.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        monthly = NC_MONTHLY[min(size, 10) - 1] + max(size - 10, 0) * NC_ADDITIONAL
+        expected[states.index("NC")] = monthly * 12 / guideline + 0.05
+    if year >= 2021 and size <= 10:
+        # South Dakota's rule lists family sizes 1-10; larger families keep
+        # the national entry.
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        expected[states.index("SD")] = SD_MONTHLY[size - 1] * 12 / guideline + 0.05
     if year < 2018:
         # Keep Utah's existing 0.49 input before the historical correction.
         expected[states.index("UT")] = 0.49

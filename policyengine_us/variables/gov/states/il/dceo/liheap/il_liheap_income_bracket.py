@@ -17,7 +17,7 @@ class il_liheap_income_bracket(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        income = add(spm_unit, period, ["irs_gross_income"])
+        income = spm_unit("il_liheap_countable_income", period)
         p_il = parameters(period).gov.states.il.dceo.liheap
         if p_il.payment.provider_matrix_in_effect:
             size = spm_unit("spm_unit_size", period)

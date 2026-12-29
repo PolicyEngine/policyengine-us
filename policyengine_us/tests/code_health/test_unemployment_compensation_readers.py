@@ -42,6 +42,13 @@ ALLOWED_PYTHON_FILES = {
     "variables/household/income/person/total_unemployment_compensation.py": (
         "total_unemployment_compensation formula"
     ),
+    # Check whether prior-year income inputs exist, so they name the input.
+    "variables/gov/states/va/dss/eap/va_eap_last_fall_known.py": (
+        "prior-year income record check"
+    ),
+    "variables/gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py": (
+        "prior-year income record check"
+    ),
 }
 
 # A raw entry in a block list (`- unemployment_compensation`) or a flow list

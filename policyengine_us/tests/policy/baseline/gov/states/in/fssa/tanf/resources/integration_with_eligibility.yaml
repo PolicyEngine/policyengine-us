@@ -6,7 +6,7 @@
         age: 30
         is_pregnant: false
         employment_income:
-          2024: 12_000  # $1_000/month
+          2024: 3_000  # $250/month; $250 - $90 = $160, below the $255 standard
       child:
         age: 5
     spm_units:
@@ -32,7 +32,7 @@
         age: 30
         is_pregnant: false
         employment_income:
-          2024: 12_000  # $1_000/month (low income)
+          2024: 3_000  # $250/month (low income)
       child:
         age: 5
     spm_units:

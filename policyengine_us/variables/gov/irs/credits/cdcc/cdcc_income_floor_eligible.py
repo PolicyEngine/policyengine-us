@@ -6,7 +6,7 @@ class cdcc_income_floor_eligible(Variable):
     entity = Person
     label = "Eligible for the CDCC spouse earned income floor"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/21#d_2"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/#d-2"
 
     def formula(person, period, parameters):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
