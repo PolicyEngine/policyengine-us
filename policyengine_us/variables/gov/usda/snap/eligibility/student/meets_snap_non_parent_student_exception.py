@@ -10,7 +10,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def entered_by_person(person, name, period):
-    # Core fills missing boolean entries with False. In a situation, check
+    # Core fills omitted amounts and flags with zero. In a situation, check
     # each person's own entry before applying the stored answer. Direct
     # array inputs supply one answer for every person.
     simulation = person.simulation
@@ -21,10 +21,11 @@ def entered_by_person(person, name, period):
         or {}
     )
     # An entry without a period is for the default period.
-    default = getattr(simulation, "_ltss_builder_default_period", None)
+    default = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
     people = situation.get("people", {})
-    if not people:
-        return np.ones(person.count, dtype=bool)
     month = str(period)
     year = str(period.this_year)
 
@@ -38,8 +39,11 @@ def entered_by_person(person, name, period):
 
     # A chart repeats the home and adds the copy's number to each name, so go by
     # the order of the people instead of their names.
-    copies = person.count // len(people)
-    return np.array([entered(row) for row in people.values()] * copies)
+    answers = [entered(row) for row in people.values()]
+    if not any(answers):
+        # A direct input array has no corresponding situation entries.
+        return np.full(person.count, has_input_for_period(simulation, name, period))
+    return np.tile(answers, person.count // len(people))
 
 
 class meets_snap_non_parent_student_exception(Variable):
@@ -52,7 +56,9 @@ class meets_snap_non_parent_student_exception(Variable):
         "Use own_children_in_household or parent ids to identify parents. The "
         "estimate can miss a grown child a state keeps in the assistance "
         "unit or an adult relative receiving aid for a child. Enter the "
-        "student's annual tanf_person amount to specify receipt, or "
+        "student's annual tanf_person amount to specify receipt. Zero rules "
+        "out a paid share, while omission uses the family grant divided by "
+        "family size and checks membership. Neither rules out withheld aid. Use "
         "ar_tea_unit_member for monthly Arkansas family membership. "
         "In Missouri, use the calculated assistance case and months with a "
         "grant. Enter parent_1_id and parent_2_id to identify both parents. "
@@ -104,8 +110,8 @@ class meets_snap_non_parent_student_exception(Variable):
         # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)), and 7 CFR 273.2(j)
         # counts grants withheld below the minimum. An entered zero rules out
         # a paid share, but not withheld aid or reported receipt.
+        entered = entered_by_person(person, "tanf_person", year)
         paid = person("tanf_person", year) > 0
-        entered = has_input_for_period(person.simulation, "tanf_person", year)
         withheld = (
             person.spm_unit("ca_calworks_receives_aid_with_take_up", year)
             & (person.spm_unit("tanf", year) == 0)
@@ -116,7 +122,9 @@ class meets_snap_non_parent_student_exception(Variable):
             & person("ne_adc_unit_member", period)
         )
         receives_tanf = paid
-        if not entered or np.any(withheld):
+        if np.any(~entered | withheld):
+            share = person.spm_unit("tanf", year) / person.spm_unit.nb_persons()
+            paid = where(entered, paid, share > 0)
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
             child = age < where(
                 person("is_in_secondary_school", year),
@@ -166,7 +174,7 @@ class meets_snap_non_parent_student_exception(Variable):
                     excluded,
                 )
             in_mo = person.household("state_code_str", period) == "MO"
-            if not entered and in_mo.any():
+            if (in_mo & ~entered).any():
                 in_case = person("mo_tanf_is_assistance_unit_member", period) & person(
                     "mo_tanf_immigration_status_eligible", period
                 )
@@ -182,17 +190,19 @@ class meets_snap_non_parent_student_exception(Variable):
                     & other_parent
                     & (age < youngest_open + work.parent_child_age_difference)
                 )
-                excluded = where(in_mo, ~in_case & (not_a_parent | named), excluded)
+                excluded = where(
+                    in_mo & ~entered, ~in_case & (not_a_parent | named), excluded
+                )
                 if not _payment_decides(
                     person.spm_unit.reference_entity,
                     year,
                     {"tanf", "tanf_if_takes_up"},
                     parameters,
                 ):
-                    paid = paid & (~in_mo | (person.spm_unit("mo_tanf", period) > 0))
-            receives_tanf = (paid | withheld) & ~excluded
-            if entered:
-                receives_tanf = paid | receives_tanf
+                    paid = paid & (
+                        entered | ~in_mo | (person.spm_unit("mo_tanf", period) > 0)
+                    )
+            receives_tanf = (paid & (entered | ~excluded)) | (withheld & ~excluded)
         # Arizona's R6-12-705(C) says the same of its withheld grants. They cover the
         # parent or caretaker, unless only a child applied, but no grown child.
         filer = person("is_tax_unit_head_or_spouse", year)

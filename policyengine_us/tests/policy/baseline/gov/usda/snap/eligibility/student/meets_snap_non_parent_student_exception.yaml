@@ -1357,3 +1357,100 @@
     meets_snap_non_parent_student_exception:
       2026-03: [false, false, false, true, false]
       2026-04: [false, false, false, false, false]
+
+# $100 monthly is below the standard deduction. Two members get
+# 9 x $546 + 3 x $562 = $6,600, one gets 9 x $298 + 3 x $306 = $3,600.
+- name: California student parents with missing personal shares
+  period: 2026
+  input:
+    people:
+      missing: {age: 37, is_full_time_college_student: true}
+      missing_child: {age: 13}
+    tax_units:
+      missing: {members: [missing, missing_child]}
+    spm_units:
+      missing: {members: [missing, missing_child], tanf: 1_200}
+    households:
+      missing: {members: [missing, missing_child], state_code: CA}
+  output:
+    snap: [6_600]
+
+- name: California student parents with paid personal shares
+  period: 2026
+  input:
+    people:
+      paid: {age: 37, is_full_time_college_student: true, tanf_person: {2026: 600}}
+      paid_child: {age: 13}
+    tax_units:
+      paid: {members: [paid, paid_child]}
+    spm_units:
+      paid: {members: [paid, paid_child], tanf: 1_200}
+    households:
+      paid: {members: [paid, paid_child], state_code: CA}
+  output:
+    snap: [6_600]
+
+- name: California student parents with zero personal shares
+  period: 2026
+  input:
+    people:
+      zero: {age: 37, is_full_time_college_student: true, tanf_person: 0}
+      zero_child: {age: 13}
+    tax_units:
+      zero: {members: [zero, zero_child]}
+    spm_units:
+      zero: {members: [zero, zero_child], tanf: 1_200}
+    households:
+      zero: {members: [zero, zero_child], state_code: CA}
+  output:
+    snap: [3_600]
+
+- name: California student parents with missing, paid, zero personal shares
+  period: 2026
+  input:
+    people:
+      missing: {age: 37, is_full_time_college_student: true}
+      missing_child: {age: 13}
+      paid: {age: 37, is_full_time_college_student: true, tanf_person: {2026: 600}}
+      paid_child: {age: 13}
+      zero: {age: 37, is_full_time_college_student: true, tanf_person: 0}
+      zero_child: {age: 13}
+    tax_units:
+      missing: {members: [missing, missing_child]}
+      paid: {members: [paid, paid_child]}
+      zero: {members: [zero, zero_child]}
+    spm_units:
+      missing: {members: [missing, missing_child], tanf: 1_200}
+      paid: {members: [paid, paid_child], tanf: 1_200}
+      zero: {members: [zero, zero_child], tanf: 1_200}
+    households:
+      missing: {members: [missing, missing_child], state_code: CA}
+      paid: {members: [paid, paid_child], state_code: CA}
+      zero: {members: [zero, zero_child], state_code: CA}
+  output:
+    snap: [6_600, 6_600, 3_600]
+
+- name: California student parents with zero, paid, missing personal shares
+  period: 2026
+  input:
+    people:
+      zero: {age: 37, is_full_time_college_student: true, tanf_person: 0}
+      zero_child: {age: 13}
+      paid: {age: 37, is_full_time_college_student: true, tanf_person: {"2026": 600}}
+      paid_child: {age: 13}
+      missing: {age: 37, is_full_time_college_student: true}
+      missing_child: {age: 13}
+    tax_units:
+      zero: {members: [zero, zero_child]}
+      paid: {members: [paid, paid_child]}
+      missing: {members: [missing, missing_child]}
+    spm_units:
+      zero: {members: [zero, zero_child], tanf: 1_200}
+      paid: {members: [paid, paid_child], tanf: 1_200}
+      missing: {members: [missing, missing_child], tanf: 1_200}
+    households:
+      zero: {members: [zero, zero_child], state_code: CA}
+      paid: {members: [paid, paid_child], state_code: CA}
+      missing: {members: [missing, missing_child], state_code: CA}
+  output:
+    snap: [3_600, 6_600, 6_600]
