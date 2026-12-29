@@ -11,6 +11,9 @@ from policyengine_us.entities import *
 from policyengine_us.parameters.gov.irs.uprating import (
     set_irs_uprating_parameter,
 )
+from policyengine_us.parameters.gov.states.ca.income_tax_uprating import (
+    uprate_ca_income_tax_parameters,
+)
 from policyengine_core.simulations import (
     Simulation as CoreSimulation,
     Microsimulation as CoreMicrosimulation,
@@ -32,6 +35,7 @@ from policyengine_us.tools.parameters import (
     backdate_parameters,
 )
 from policyengine_us.reforms import create_structural_reforms_from_parameters
+from policyengine_us.variables.input.employer_payroll import route_payroll_overrides
 from policyengine_us.parameters.uprating_extensions import (
     CURRENT_LAW_PAYROLL_CAP_COPIES,
 )
@@ -50,6 +54,7 @@ from policyengine_core.parameters.operations.propagate_parameter_metadata import
 from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
+from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
@@ -62,6 +67,7 @@ from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
+from .tools.sc_oss_inputs import mark_full_oss_income_input, mark_oss_income_inputs
 from .tools.section_911 import validate_section_911_batch_inputs
 from .tools.ltss_home_share_inputs import install_ltss_home_share_sync
 from .tools.ltss_inputs import (
@@ -1399,10 +1405,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import math
         import numpy as np
 
+        route_payroll_overrides(situation)
         situation = name_msp_months(situation)
         situation = put_everyone_in_only_household(situation)
         situation = complete_missing_tax_unit_roles(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
+        situation = mark_oss_income_inputs(situation, default_period)
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods
@@ -1508,6 +1516,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             if normalized_households is not None:
                 situation = {**situation, "households": normalized_households}
+            situation = record_alaska_pfd_input_sources(situation, default_period)
+            people = situation["people"]
             migrated_people, migrated_axes = _enter_inputs_before_response(
                 people, situation.get("axes"), default_period, self
             )
@@ -3201,6 +3211,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         self.parameters = interpolate_parameters(self.parameters)
         add_per_capita_parameters_for_parameter_uprating(self.parameters)
         self.parameters = uprate_parameters(self.parameters)
+        uprate_ca_income_tax_parameters(self.parameters)
         self.parameters = propagate_parameter_metadata(self.parameters)
         add_default_uprating(self)
 
@@ -4642,6 +4653,9 @@ def _backfill_state_code_from_str(simulation):
     state_code_str = simulation.get_holder(source)
     for known_period in state_code_str.get_known_periods():
         array = state_code_str.get_array(known_period)
+        # A sparse string array can have other geography inputs on its omitted rows.
+        if (array == "").any():
+            continue
         simulation.set_input(target, known_period, StateCode.encode(array))
         state_code_str.delete_arrays(known_period)
 
@@ -5486,6 +5500,7 @@ class Simulation(
             self, super().set_input, variable_name, period, value
         ):
             super().set_input(variable_name, period, value)
+        mark_full_oss_income_input(self, variable_name, period)
         if _is_noop_s:
             return
         if getattr(self, "_ltss_init_done", False) or (
@@ -5504,6 +5519,19 @@ class Simulation(
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
+        if variable_name in {
+            "receives_tanf",
+            "is_tanf_enrolled",
+            "ak_atap_received_benefits_person",
+            "ak_atap_earnings_month_status",
+            "ak_atap_prior_earnings_months",
+            "ak_atap_work_incentive_eligible_person",
+        } and self.get_holder(
+            "ak_atap_countable_earned_income_person"
+        ).get_known_periods(self.branch_name):
+            # Newly supplied history can change later ATAP amounts even when
+            # no calculation previously read that month.
+            self.drop_computed_arrays()
 
 
 def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):

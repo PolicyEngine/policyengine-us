@@ -20,13 +20,15 @@ class ky_ccap_daily_benefit(Variable):
         "Kentucky pays each covered child's daily rate, up to what the "
         "provider charges for that child. If a family enters one bill for all "
         "care, each person's shares_childcare_bill entry takes priority. "
-        "Otherwise children with care days share it equally. An 18-year-old "
+        "Otherwise children with care days share it equally. Blank care days "
+        "mean no care, so the other children in care carry the whole bill. "
+        "Enter a charge of $0 for free care. If prices differ, enter each "
+        "child's own charge (pre_subsidy_childcare_expenses). An 18-year-old "
         "must also meet the shared bill's caretaker rules, and then shares it "
         "even if a younger child lives there. If a child in care is "
         "outside the program, for example too old, each child of the family "
         "keeps an equal share instead, because the entries don't say how much "
-        "of the bill is for the covered child. An entered charge for each "
-        "child (pre_subsidy_childcare_expenses) settles it."
+        "of the bill is for the covered child."
     )
     reference = (
         # PDF pages 10-11.
@@ -50,16 +52,15 @@ class ky_ccap_daily_benefit(Variable):
         )
         under_court_supervision = person("is_under_court_supervision", period.this_year)
         age = person("age", period.this_year)
-        # Section 10(3)(b) also covers court-supervised children age 13 but
-        # under 19, the same band the Section 3(1)(b) eligibility age
-        # parameters set, so those parameters are reused here.
-        court_special_care = (
-            under_court_supervision
+        # Section 10(3)(b) uses the same age band as Section 3(1)(b).
+        incapable = person("is_incapable_of_self_care", period.this_year)
+        teen_special_care = (
+            (incapable | under_court_supervision)
             & (age >= p.eligibility.child_age_limit)
             & (age < p.eligibility.special_needs_child_age_limit)
         )
         special_care_supplement = where(
-            has_special_need | court_special_care, p.supplements.special_care, 0
+            has_special_need | teen_special_care, p.supplements.special_care, 0
         )
         # We don't track provider accreditation (Section 10(2)(a)) or
         # nontraditional-hours care (Section 10(2)(b)) at the moment, so those

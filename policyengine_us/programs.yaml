@@ -46,6 +46,32 @@ programs:
     verified_years: "2024-2025"
     notes: Uses claimant-supplied qualified net expenses on the standard tax path and the model's single-state geography.
 
+  - id: co_dac
+    name: Colorado DAC
+    full_name: Colorado Disability Assistance Credit
+    category: Taxes
+    agency: Colorado Department of Revenue
+    status: partial
+    coverage: Colorado
+    variable: co_dac
+    parameter_prefix: gov.states.co.tax.income.credits.disability_assistance
+    verified_years: "2025-2026"
+    notes: >-
+      Uses reported disability and residence facts. A credit election waives the rebate.
+      Years after 2026 use the last verified schedule pending annual indexing.
+
+  - id: mn_special_refund
+    name: Minnesota Special Property Tax Refund
+    full_name: Minnesota Special Property Tax Refund for Homeowners
+    category: Taxes
+    agency: Minnesota Department of Revenue
+    status: complete
+    coverage: Minnesota
+    variable: mn_special_refund
+    parameter_prefix: gov.states.mn.tax.property.special_refund
+    verified_years: "2025"
+    notes: Uses reported tax bills and homestead facts to calculate Minnesota Schedule M1PR-SR.
+
   - id: payroll_taxes
     name: Payroll taxes
     full_name: Payroll taxes
@@ -1174,9 +1200,10 @@ programs:
       - state: OH
         status: complete
         name: Ohio Publicly Funded Child Care
-        full_name: Ohio Child Care Assistance Program (Publicly Funded Child Care)
+        full_name: Ohio Child Care Assistance Program (Publicly Funded Child Care and Child Care Choice Voucher Program)
         variable: oh_child_care_subsidies
         parameter_prefix: gov.states.oh.dcy.ccap
+        notes: The Child Care Choice Voucher Program starts in November 2025 with Procedure Letter 36's monthly payment chart; the model leaves out the voucher from its April 2024 launch until then and the initial enrollment payment the letter adds on top of the monthly payments.
       - state: PA
         status: complete
         name: Pennsylvania CCW
@@ -1320,8 +1347,8 @@ programs:
         full_name: Alabama Low Income Home Energy Assistance Program
         variable: al_liheap
         parameter_prefix: gov.states.al.adeca.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating with the HUD allowance deduction and the funded IIJA supplement. Regular Cooling is a separate entry; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating with the HUD allowance deduction and the IIJA supplement funded through FY2026. Regular Cooling is a separate entry; crisis, weatherization and equipment assistance are out of scope.
       - state: AL
         status: partial
         name: Alabama LIHEAP cooling
@@ -1353,15 +1380,15 @@ programs:
         variable: ar_liheap_cooling
         parameter_prefix: gov.states.ar.ee.aeo.liheap
         verified_years: "2025-2027"
-        notes: FY2025-FY2027 summer regular benefit from the Electricity matrix, paid once per summer on the electric bill or, for unsubsidized renters, through utilities included in rent. Summer crisis and equipment are out of scope.
+        notes: FY2025-FY2027 summer regular benefit from the Electricity matrix, paid once per summer on a positive electric bill or through utilities included in unsubsidized rent. The bill also requires a reported cooling cost for public or assisted housing or a household with an 18-year-old high school student who has positive earnings. Summer crisis and equipment are out of scope.
       - state: AZ
         status: partial
         name: Arizona LIHEAP
         full_name: Arizona Low Income Home Energy Assistance Program
         variable: az_liheap
         parameter_prefix: gov.states.az.des.liheap
-        verified_years: "2026"
-        notes: FY2026 Standard benefit covering heating and cooling bills from the point-based benefit matrix. Crisis assistance, water for evaporative cooling and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 Standard benefit covering heating and cooling bills from the point-based benefit matrix. Crisis assistance, water for evaporative cooling and weatherization are out of scope.
       - state: CA
         status: partial
         name: California utility HEAP
@@ -1401,7 +1428,7 @@ programs:
         variable: ga_liheap_cooling
         parameter_prefix: gov.states.ga.dfcs.liheap
         verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test. Crisis cooling and air-conditioner purchase are out of scope.
+        notes: FY2025-FY2026 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test. A positive electric bill counts even with a housing allowance, as do reported cooling costs or unsubsidized rent including all utilities. Crisis cooling and air-conditioner purchase are out of scope.
       - state: HI
         status: partial
         name: Hawaii LIHEAP
@@ -1499,8 +1526,8 @@ programs:
         full_name: Iowa Low Income Home Energy Assistance Program
         variable: ia_liheap
         parameter_prefix: gov.states.ia.hhs.liheap
-        verified_years: "2026"
-        notes: FY2026 Regular Assistance heating benefit from the points matrix, with a flat amount for households that buy propane or fuel oil. Iowa has no regular cooling payment, and cooling help comes only through crisis Emergency Cooling; crisis assistance and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 Regular Assistance heating benefit from the points matrix, with a flat amount for households that buy propane or fuel oil. Iowa has no regular cooling payment, and cooling help comes only through crisis Emergency Cooling; crisis assistance and weatherization are out of scope.
       - state: IN
         status: partial
         name: Indiana EAP
@@ -1516,7 +1543,7 @@ programs:
         variable: ks_liheap
         parameter_prefix: gov.states.ks.dcf.liheap
         verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular heating only, with the FY2026 $130 minimum from the plan's estimated benefit levels. Kansas has no regular cooling payment, and cooling help comes only through weatherization; crisis and weatherization assistance are out of scope.
+        notes: FY2025-FY2026 regular heating only, within each plan's minimum and maximum; FY2027 keeps the FY2026 matrix within the FY2027 plan's $55 to $1,226 range. Kansas has no regular cooling payment, and cooling help comes only through weatherization; crisis and weatherization assistance are out of scope.
       - state: KY
         status: partial
         name: Kentucky LIHEAP
@@ -1539,16 +1566,16 @@ programs:
         full_name: Louisiana Low Income Home Energy Assistance Program
         variable: la_liheap
         parameter_prefix: gov.states.la.lhc.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating-season benefit from the energy burden matrix, including the $100 priority supplement. The cooling-season benefit is listed separately; crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating-season benefit from the energy burden matrix, including the $100 priority supplement. The cooling-season benefit is listed separately; crisis and weatherization assistance are out of scope.
       - state: LA
         status: partial
         name: Louisiana LIHEAP cooling
         full_name: Louisiana Low Income Home Energy Assistance Program cooling assistance
         variable: la_liheap_cooling
         parameter_prefix: gov.states.la.lhc.liheap
-        verified_years: "2026"
-        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with cooling costs or utilities included in rent. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with a positive electric bill, reported cooling costs or utilities included in rent. Subsidized households still need positive total energy cost, and their bill counts alone only with a positive utility allowance that is below the electric bill when no counted member is 60 or older, or with any positive allowance when every adult is 60 or older. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
       - state: MD
         status: partial
         name: Maryland MEAP
@@ -1626,8 +1653,8 @@ programs:
         full_name: Nebraska Low Income Home Energy Assistance Program
         variable: ne_liheap
         parameter_prefix: gov.states.ne.dhhs.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating, with the single-family and multifamily schedules and the earned-income disregard. Cooling is a separate entry; crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating, with the single-family and multifamily schedules and the earned-income disregard. Income follows the SNAP rules of 475 NAC 3, plus strike pay, railroad retirement, trust and estate income, paid leave, and active partnership and S-corporation profits. Passive shares count as unearned. Roomer and boarder payments reported as rent remain unearned because costs and reporting are unknown. Gains on business equipment and farm loss offsets are not modeled, because the inputs don't separate depreciation or tie a gain to a business. Not modeled, for lack of an input - a striker's income before the strike, business gains reported on Schedule D, rent from property a member manages 20 hours a week or more (counted as unearned), foster care, guardianship and adoption payments, the 49% expense disregard for a business without a tax return, automatic depreciation adjustments, and guaranteed income because the payer is unknown. Cooling is a separate entry; crisis and weatherization assistance are out of scope.
       - state: NE
         status: partial
         name: Nebraska LIHEAP cooling
@@ -1635,7 +1662,7 @@ programs:
         variable: ne_liheap_cooling
         parameter_prefix: gov.states.ne.dhhs.liheap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older or a child under 6 receiving ADC. The medical-statement route of 476 NAC 2-003(C) is modeled through has_medical_need_for_cooling. The prior-air-conditioner route of 2-003(D), crisis assistance and air conditioner purchase or repair are out of scope.
+        notes: FY2026-FY2027 cooling payment by dwelling type for households with a member age 70 or older or a child under 6 receiving ADC. The medical-statement route of 476 NAC 2-003(C) is modeled through has_medical_need_for_cooling. The prior-air-conditioner route of 2-003(D), crisis assistance and air conditioner purchase or repair are out of scope. Income is counted as in the heating entry, with the same items not modeled.
       - state: NH
         status: partial
         name: New Hampshire FAP

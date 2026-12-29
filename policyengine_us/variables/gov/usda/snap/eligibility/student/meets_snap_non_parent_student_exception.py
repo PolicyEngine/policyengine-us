@@ -9,11 +9,19 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def entered_tea_membership(person, period):
+def entered_by_person(person, name, period):
     # Core fills missing boolean entries with False. In a situation, check
     # each person's own entry before applying the stored answer. Direct
     # array inputs supply one answer for every person.
-    situation = getattr(person.simulation, "situation_input", None) or {}
+    simulation = person.simulation
+    # A household read from a YAML file keeps its entries under another name.
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    # An entry without a period is for the default period.
+    default = getattr(simulation, "_ltss_builder_default_period", None)
     people = situation.get("people", {})
     if not people:
         return np.ones(person.count, dtype=bool)
@@ -21,12 +29,17 @@ def entered_tea_membership(person, period):
     year = str(period.this_year)
 
     def entered(row):
-        value = row.get("ar_tea_unit_member")
-        if isinstance(value, dict):
-            return value.get(month) is not None or value.get(year) is not None
-        return value is not None
+        value = row.get(name)
+        if not isinstance(value, dict):
+            value = {default: value}
+        # The periods can be entered as text or as numbers.
+        stored = {str(when): answer for when, answer in value.items()}
+        return stored.get(month) is not None or stored.get(year) is not None
 
-    return np.array([entered(people.get(key, {})) for key in person.ids])
+    # A chart repeats the home and adds the copy's number to each name, so go by
+    # the order of the people instead of their names.
+    copies = person.count // len(people)
+    return np.array([entered(row) for row in people.values()] * copies)
 
 
 class meets_snap_non_parent_student_exception(Variable):
@@ -50,7 +63,6 @@ class meets_snap_non_parent_student_exception(Variable):
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2015/#e",
         "https://www.ecfr.gov/current/title-7/section-273.5#p-273.5(b)",
-        "https://dssmanuals.mo.gov/food-stamps/1135-000-00/1135-025-00/",
         "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(c)(2)",
         "https://www.ecfr.gov/current/title-45/section-233.20#p-233.20(a)(3)(viii)",
     )
@@ -58,7 +70,8 @@ class meets_snap_non_parent_student_exception(Variable):
     def formula(person, period, parameters):
         # Exception 1: Under 18 or age 50 or older, in the month: the same age
         # that decides the other SNAP age rules, the monthly age if one was
-        # entered and the yearly age otherwise.
+        # entered and the yearly age otherwise. Withheld TANF also uses the month.
+        # Other inputs use the year, as before.
         year = period.this_year
         age = person("age_in_month", period)
         p = parameters(period).gov.usda.snap.student
@@ -88,13 +101,15 @@ class meets_snap_non_parent_student_exception(Variable):
 
         # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs
         # family whose grant is withheld under $10 is "a recipient of aid for
-        # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)). An entered
-        # zero rules out a paid share, but not withheld aid or reported receipt.
+        # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)), and 7 CFR 273.2(j)
+        # counts grants withheld below the minimum. An entered zero rules out
+        # a paid share, but not withheld aid or reported receipt.
         paid = person("tanf_person", year) > 0
         entered = has_input_for_period(person.simulation, "tanf_person", year)
-        withheld = person.spm_unit("ca_calworks_receives_aid_with_take_up", year) & (
-            person.spm_unit("tanf", year) == 0
-        )
+        withheld = (
+            person.spm_unit("ca_calworks_receives_aid_with_take_up", year)
+            & (person.spm_unit("tanf", year) == 0)
+        ) | person.spm_unit("tanf_grant_withheld", period)
         receives_tanf = paid
         if not entered or np.any(withheld):
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
@@ -110,6 +125,8 @@ class meets_snap_non_parent_student_exception(Variable):
                 & (age == limits.non_student)
                 & (person("age_in_month", period.last_month) < limits.non_student)
             )
+            # Georgia TANF §§ 1305 and 1347 include full-time college students at 18.
+            child = child | person("ga_tanf_child_age_eligible", period)
             dependent = child & person("is_tax_unit_dependent", year)
             heads_family = person(
                 "is_tax_unit_head_or_spouse", year
@@ -123,13 +140,13 @@ class meets_snap_non_parent_student_exception(Variable):
             )
             other_parent = person.spm_unit.sum(parent) > person.marital_unit.sum(parent)
 
-            # Model assumption: a parent is at least 12 years older than
-            # their child. A missing parent id leaves that possibility open.
+            # A missing parent id leaves open the possibility of parenthood.
             missing_id = (person("parent_1_id", year) == 0) | (
                 person("parent_2_id", year) == 0
             )
             youngest = person.spm_unit.min(where(child & missing_id, age, np.inf))
-            could_be_parent = age >= youngest + 12
+            work = parameters(period).gov.usda.snap.work_requirements
+            could_be_parent = age >= youngest + work.parent_child_age_difference
             excluded = (
                 ~person.marital_unit.any(parent)
                 & other_parent
@@ -139,7 +156,7 @@ class meets_snap_non_parent_student_exception(Variable):
             )
             if has_input_for_period(person.simulation, "ar_tea_unit_member", period):
                 excluded = where(
-                    in_ar & entered_tea_membership(person, period),
+                    in_ar & entered_by_person(person, "ar_tea_unit_member", period),
                     ~person("ar_tea_unit_member", period),
                     excluded,
                 )
@@ -158,7 +175,7 @@ class meets_snap_non_parent_student_exception(Variable):
                 not_a_parent = (
                     ~person.marital_unit.any(parent)
                     & other_parent
-                    & (age < youngest_open + 12)
+                    & (age < youngest_open + work.parent_child_age_difference)
                 )
                 excluded = where(in_mo, ~in_case & (not_a_parent | named), excluded)
                 if not _payment_decides(

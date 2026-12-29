@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     caretaker_relative,
+    meets_status_test,
     outside_minor_parent_application,
     parent_or_stepparent,
     receives_ssi,
@@ -16,7 +17,9 @@ class ar_tea_unit_member(Variable):
         "relative of children whose parents live elsewhere. The caretaker is "
         "taken to join unless ar_tea_caretaker_relative_joins is false. SSI "
         "recipients, people without a qualifying immigration status and people "
-        "outside an application for a minor parent and her child stay out."
+        "outside an application for a minor parent and her child stay out. "
+        "Without a qualifying child there is no grant. Then this marks every "
+        "adult without SSI, whatever their status, for the amounts shown."
     )
     definition_period = MONTH
     defined_for = StateCode.AR
@@ -31,10 +34,10 @@ class ar_tea_unit_member(Variable):
         p = parameters(period).gov.states.ar.dhs.tea
         age_limit = p.eligibility.child_age_limit
         ssi = p.payment_standard.excludes_ssi_recipients & receives_ssi(person, period)
-        can_join = ~ssi & person("ar_tea_immigration_status_eligible", period.this_year)
+        can_join = ~ssi & meets_status_test(person, period)
         child = person("ar_tea_qualifying_child", period)
         adult_member = can_join & (
-            parent_or_stepparent(person, period, age_limit)
+            parent_or_stepparent(person, period, p.eligibility)
             | (
                 person.spm_unit("ar_tea_caretaker_relative_joins", period)
                 & caretaker_relative(person, period, age_limit, can_join)

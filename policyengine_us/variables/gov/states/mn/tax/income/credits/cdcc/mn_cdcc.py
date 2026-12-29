@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import (
+    credit_exclusion,
+)
 
 
 class mn_cdcc(Variable):
@@ -41,7 +44,7 @@ class mn_cdcc(Variable):
         # limit, and expenses paid with them do not count: IRC §21(c) through
         # 2025 (subd. 1(a) computed the credit under IRC §21) and subd. 1a(c)
         # from 2026. Schedule M1CD, Part 4, lines 28-32.
-        excluded_benefits = tax_unit("dependent_care_assistance_exclusion", period)
+        excluded_benefits = credit_exclusion(tax_unit, period, parameters)
         remaining_expenses = max_(expenses - excluded_benefits, 0)
         # ... cap expense by number of qualifying dependents
         eligible_count = min_(dep_count, p.maximum_dependents)
@@ -54,7 +57,7 @@ class mn_cdcc(Variable):
         # Line 2
         capped_expenses = min_(
             maximum_eligible_expenses,
-            tax_unit("min_head_spouse_earned", period),
+            tax_unit("cdcc_credit_earned_income_limit", period),
         )
         # calculate pre-phaseout credit amount
         # Line 5
