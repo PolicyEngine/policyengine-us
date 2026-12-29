@@ -399,3 +399,168 @@
     # $2,000 is above $1,696, so each unit depends on categorical eligibility.
     meets_snap_gross_income_test: [false, false]
     is_snap_eligible: [false, true]
+
+- name: Oklahoma TANF for a parent and child leaves the grandparent subject to SNAP tests
+  period: 2018
+  input: &ok_partial
+    people: &ok_people
+      parent: &ok_parent
+        age: 34
+        employment_income_before_lsr: 6_000
+        weekly_hours_worked_before_lsr: 15
+        bank_account_assets: 100
+        is_disabled: false
+        ssi: &zero_monthly {
+          2018-01: 0, 2018-02: 0, 2018-03: 0,
+          2018-04: 0, 2018-05: 0, 2018-06: 0,
+          2018-07: 0, 2018-08: 0, 2018-09: 0,
+          2018-10: 0, 2018-11: 0, 2018-12: 0}
+        receives_ssi: &no_monthly {
+          2018-01: false, 2018-02: false, 2018-03: false,
+          2018-04: false, 2018-05: false, 2018-06: false,
+          2018-07: false, 2018-08: false, 2018-09: false,
+          2018-10: false, 2018-11: false, 2018-12: false}
+      child: &ok_child
+        age: 12
+        is_disabled: false
+        ssi: *zero_monthly
+        receives_ssi: *no_monthly
+      grandparent: &ok_grandparent
+        age: 58
+        employment_income_before_lsr: 21_600
+        bank_account_assets: 1_000
+        is_disabled: false
+        ssi: *zero_monthly
+        receives_ssi: *no_monthly
+        ok_tanf_adult_outside_case: &yes_monthly {
+          2018-01: true, 2018-02: true, 2018-03: true,
+          2018-04: true, 2018-05: true, 2018-06: true,
+          2018-07: true, 2018-08: true, 2018-09: true,
+          2018-10: true, 2018-11: true, 2018-12: true}
+    families:
+      family: &three {members: [parent, child, grandparent]}
+    marital_units: &ok_singles
+      adult: {members: [parent]}
+      minor: {members: [child]}
+      elder: {members: [grandparent]}
+    tax_units: &ok_returns
+      return1: {members: [parent, child]}
+      return2: {members: [grandparent]}
+    spm_units:
+      partial: &ok_grant
+        <<: *three
+        takes_up_tanf_if_eligible: true
+        takes_up_snap_if_eligible: true
+        is_tanf_non_cash_eligible: *no_monthly
+        # Supply net income to isolate eligibility from deductions.
+        snap_net_income: {
+          2018-01: 1_616, 2018-02: 1_616, 2018-03: 1_616,
+          2018-04: 1_616, 2018-05: 1_616, 2018-06: 1_616,
+          2018-07: 1_616, 2018-08: 1_616, 2018-09: 1_616,
+          2018-10: 1_613, 2018-11: 1_613, 2018-12: 1_613}
+    households:
+      home: &ok_home {<<: *three, state_code: OK}
+  output:
+    # $225 - ($500 - $120) / 2 = $35. Gross is $500 + $1,800 + $35.
+    ok_tanf: {2018-09: 35, 2018-10: 35}
+    snap_gross_test_income: {2018-09: 2_335, 2018-10: 2_335}
+    # Round 130% of ($12,060 + 2 x $4,180) / 12 up to $2,213,
+    # then 130% of ($12,140 + 2 x $4,320) / 12 up to $2,252.
+    meets_snap_gross_income_test: *no_monthly
+    # $504 - ceil(0.30 x $1,616) = $19, then $505 - $484 = $21.
+    # 7 CFR 273.2(j)(2)(i)(A), (E): the grant doesn't cover everyone,
+    # so the failed gross test prevents 9 x $19 + 3 x $21 = $234.
+    snap_allotment_before_eligibility: {2018-09: 19, 2018-10: 21}
+    meets_snap_categorical_eligibility: *no_monthly
+    snap: *zero_monthly
+    # 7 CFR 273.8(e)(17): $1,100 - $100 of recipient savings.
+    is_snap_resource_excluded_person: {2018-09: [true, true, false]}
+    snap_countable_resources: {2018-09: 1_000}
+
+- name: SSI covers the grandparent outside the Oklahoma cash case
+  period: 2018
+  input:
+    <<: *ok_partial
+    people:
+      <<: *ok_people
+      grandparent: {<<: *ok_grandparent, receives_ssi: *yes_monthly}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: true}
+    is_snap_resource_excluded_person: {2018-09: [true, true, true]}
+    # $1,100 - $1,100 because SSI independently excludes the other $1,000.
+    snap_countable_resources: {2018-09: 0}
+
+- name: Noncash eligibility still covers the Oklahoma household with a partial grant
+  period: 2018
+  input:
+    <<: *ok_partial
+    spm_units:
+      partial: {<<: *ok_grant, is_tanf_non_cash_eligible: *yes_monthly}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: true}
+    snap_countable_resources: {2018-09: 1_000}
+
+- name: Oklahoma cash covers both members when the outside flag is omitted
+  period: 2018
+  input: &ok_full
+    people:
+      adult2: *ok_parent
+      child2: *ok_child
+    families:
+      family2: &two {members: [adult2, child2]}
+    marital_units: &two_singles
+      single2: {members: [adult2]}
+      minor2: {members: [child2]}
+    tax_units:
+      return3: *two
+    spm_units:
+      full: &full_grant {<<: *two, is_tanf_non_cash_eligible: *no_monthly}
+    households:
+      home2: &full_home {<<: *two, state_code: OK}
+  output: &full_result
+    ok_tanf: {2018-09: 35}
+    meets_snap_categorical_eligibility: {2018-09: true}
+    is_snap_resource_excluded_person: {2018-09: [true, true]}
+    snap_countable_resources: {2018-09: 0}
+
+- name: Oklahoma cash covers both members with explicit false outside flags
+  period: 2018
+  input:
+    <<: *ok_full
+    people:
+      adult2: {<<: *ok_parent, ok_tanf_adult_outside_case: *no_monthly}
+      child2: {<<: *ok_child, ok_tanf_adult_outside_case: *no_monthly}
+  output: *full_result
+
+- name: A partial Oklahoma grant does not affect the following full case
+  period: 2018
+  input:
+    people: {<<: *ok_people, adult2: *ok_parent, child2: *ok_child}
+    families: {family: *three, family2: *two}
+    marital_units: {<<: [*two_singles, *ok_singles]}
+    tax_units: {<<: *ok_returns, return3: *two}
+    spm_units: {partial: *ok_grant, full: *full_grant}
+    households: {home: *ok_home, home2: *full_home}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: [false, true]}
+    is_snap_resource_excluded_person: {2018-09: [true, true, false, true, true]}
+    snap_countable_resources: {2018-09: [1_000, 0]}
+
+- name: A partial Oklahoma grant does not affect the preceding full case
+  period: 2018
+  input:
+    people:
+      adult2: {<<: *ok_parent, ok_tanf_adult_outside_case: *no_monthly}
+      child2: {<<: *ok_child, ok_tanf_adult_outside_case: *no_monthly}
+      parent: *ok_parent
+      child: *ok_child
+      grandparent: *ok_grandparent
+    families: {family2: *two, family: *three}
+    marital_units: {<<: [*ok_singles, *two_singles]}
+    tax_units: {return3: *two, return1: {members: [parent, child]}, return2: {members: [grandparent]}}
+    spm_units: {full: *full_grant, partial: *ok_grant}
+    households: {home2: *full_home, home: *ok_home}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: [true, false]}
+    is_snap_resource_excluded_person: {2018-09: [true, true, true, true, false]}
+    snap_countable_resources: {2018-09: [0, 1_000]}
