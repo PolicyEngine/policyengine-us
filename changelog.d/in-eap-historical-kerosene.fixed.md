@@ -1,0 +1,1 @@
+Indiana now counts kerosene as a bulk heating fuel in program years 2021 through 2023. For a single adult earning $10,000 in a single-family home with kerosene and electricity bills, the 2023 yearly award rises from $150 to $700. The model also applies the 2021 minimum fuel points to unspecified heat included in rent and the four vulnerability points in 2020.
