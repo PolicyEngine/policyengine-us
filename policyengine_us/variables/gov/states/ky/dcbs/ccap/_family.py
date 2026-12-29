@@ -166,6 +166,8 @@ def parents(person, period, role, child):
         & ~claims_parent
         & (family_count(person, period, identified) < 2)
         & blank
+        # A blank filer cannot rely on a spouse who declined this month.
+        & ~tax.any(filer & (role == 2))
         & (linked_child_count(person, year) == 0)
         & (age >= 18)
         & (age >= youngest + PARENT_AGE_GAP)
