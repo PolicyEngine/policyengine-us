@@ -34,7 +34,12 @@ class il_fpp_income_level(Variable):
         "Security counts in full and a spouse's doesn't count. An entered "
         "medicaid_magi_person counts as entered. An entered AGI already "
         "contains the taxed part of the applicant's Social Security. If the "
-        "taxed part is missing, unexplained AGI counts as taxed benefits up "
+        "applicant reports taxable Social Security, that amount takes priority. "
+        "Otherwise a sole filer can report it on the tax return. A joint total "
+        "cannot establish each spouse's taxable share. In a 2026 caregiver "
+        "example the return raises counted income from $41,000 to $47,500, "
+        "ending income eligibility. These figures measure income, not cash "
+        "payments. Without a report, unexplained AGI counts as taxed benefits up "
         "to 85% of benefits. For dependents, the model calculates the untaxed "
         "part separately and always applies this estimate. Income "
         "excluded under section 911 is entered for the whole return, so it "
@@ -68,9 +73,10 @@ class il_fpp_income_level(Variable):
                 - person("taxable_social_security", period),
             )
             income = income - shared * equal_share + where(dependent, 0, untaxed)
+        filer = ~person("is_tax_unit_dependent", period)
+        filers = person.tax_unit.sum(filer)
         if "section_911_excluded_income" in additions:
             # No entry says which spouse earned the excluded income.
-            filers = person.tax_unit.sum(~person("is_tax_unit_dependent", period))
             excluded = person.tax_unit("section_911_excluded_income", period)
             income = income - where(filers > 1, excluded * equal_share, 0)
         # An entered amount is already the person's own and has no such halves.
@@ -101,7 +107,25 @@ class il_fpp_income_level(Variable):
                 _, has_taxed_benefits = reported_amount(
                     person, "taxable_social_security", period
                 )
-                guesses_taxed_benefits = has_agi & (dependent | ~has_taxed_benefits)
+                tax_unit = person.tax_unit.reference_entity
+                taxed, has_taxed = reported_amount(
+                    tax_unit, "tax_unit_taxable_social_security", period
+                )
+                use_return = (
+                    has_agi
+                    & filer
+                    & (filers == 1)
+                    & ~has_taxed_benefits
+                    & tax_unit.project(has_taxed)
+                )
+                untaxed = where(
+                    use_return,
+                    person("social_security", period) - tax_unit.project(taxed),
+                    untaxed,
+                )
+                guesses_taxed_benefits = has_agi & (
+                    dependent | ~(has_taxed_benefits | use_return)
+                )
                 unexplained = where(
                     guesses_taxed_benefits, max_(agi - calculated_agi, 0), 0
                 )
