@@ -1657,13 +1657,17 @@
   absolute_error_margin: 0.01
   input:
     people:
-      adult: {age: 35, employment_income: 24_000}
-      own: {age: 4, immigration_status: CITIZEN}
-      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 12_000}
+      adult: {age: {2024: 35}, employment_income: {2024: 24_000}}
+      own: {age: {2024: 4}, immigration_status: {2024: CITIZEN}}
+      foster:
+        age: {2024: 2}
+        immigration_status: {2024: CITIZEN}
+        is_in_foster_care: {2024-07: true}
+        social_security: {2024: 12_000}
     spm_units:
       unit: {members: [adult, own, foster]}
     households:
-      home: {members: [adult, own, foster], state_code: NV}
+      home: {members: [adult, own, foster], state_code: {2024: NV}}
   output:
     # Exclude the placement and its $1,000/month. The two-person chart
     # charges 1% from $1,977 through $2,309, so $2,000 costs $20.
