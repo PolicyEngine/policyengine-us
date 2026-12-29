@@ -1,5 +1,7 @@
 from policyengine_core.periods import period as parse_period
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_smi import (
     income_cents,
     monthly_smi_threshold_cents,
@@ -22,39 +24,47 @@ class ct_c4k_family_fee(Variable):
 
     def formula(spm_unit, period, parameters):
         scale = parameters(period).gov.states.ct.oec.c4k.family_fee.rate
-        return assessed_family_fee(spm_unit, period, period, scale, legacy=True)
+        standard = spm_unit("ct_c4k_smi", period)
+        return assessed_family_fee(spm_unit, period, standard, scale, legacy=True)
 
     def formula_2024_10_01(spm_unit, period, parameters):
         # The fee scale applies in the payment month, including the January
         # 2025 change for all families. The assessment fixes income and SMI.
         scale = parameters(period).gov.states.ct.oec.c4k.family_fee.rate
-        fee = assessed_family_fee(spm_unit, period, period, scale)
+        fee = assessed_family_fee(
+            spm_unit, period, spm_unit("ct_c4k_smi", period), scale
+        )
         assessment_dates = spm_unit("ct_c4k_family_fee_assessment_date", period)
         assessment_months = assessment_dates.astype("datetime64[M]")
+        # Dates outside model coverage follow the undated rules, including fall.
+        first_month = np.datetime64(f"{FIRST_MODELED_YEAR}-01")
+        assessment_months = np.where(
+            assessment_months < first_month,
+            np.datetime64(date.max, "M"),
+            assessment_months,
+        )
         current_month = np.datetime64(period.start.date, "M")
         # An undated family keeps September's standard unless it could
         # only qualify as a new applicant under the October limits.
         if period.start.month >= 10:
             september = parse_period(f"{period.start.year}-09")
             share = parameters(september).gov.states.ct.oec.c4k.income.initial_limit_smi
-            limit = monthly_smi_threshold_cents(
-                spm_unit("ct_c4k_smi", september), share
-            )
+            september_smi = spm_unit("ct_c4k_smi", september)
+            limit = monthly_smi_threshold_cents(september_smi, share)
             enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
             income = spm_unit("ct_c4k_countable_income", period)
             keep_prior = (assessment_months > current_month) & (
                 enrolled | (income_cents(income) < limit)
             )
             fee = where(
-                keep_prior, assessed_family_fee(spm_unit, period, september, scale), fee
+                keep_prior,
+                assessed_family_fee(spm_unit, period, september_smi, scale),
+                fee,
             )
 
         for month in np.unique(assessment_months[assessment_months < current_month]):
             assessment = parse_period(str(month))
-            standard = assessment
-            # The October 2023 chart first appears in January 2024 in the model.
-            if date(2023, 10, 1) <= assessment.start.date < date(2024, 1, 1):
-                standard = parse_period("2024-01")
+            standard = assessment_smi(spm_unit, period, assessment, parameters)
             assessed_fee = assessed_family_fee(spm_unit, assessment, standard, scale)
             if assessment.start.year < period.start.year:
                 # Prior-year wages can be missing. Keep a genuine unearned-only
@@ -69,9 +79,29 @@ class ct_c4k_family_fee(Variable):
         return fee
 
 
-def assessed_family_fee(spm_unit, period, standard, scale, legacy=False):
+def assessment_smi(spm_unit, period, assessment, parameters):
+    # The October 2023 chart first appears in January 2024 in the model.
+    if date(2023, 10, 1) <= assessment.start.date < date(2024, 1, 1):
+        assessment = parse_period("2024-01")
+    standard = spm_unit("ct_c4k_smi", assessment)
+    if assessment.start.year == period.start.year or np.all(standard > 0):
+        return standard
+
+    # CT may only be recorded in the payment year. Rebuild just the missing
+    # standards using the same program year and rounding as ct_c4k_smi.
+    size = spm_unit("spm_unit_size", period.this_year)
+    year = assessment.start.year
+    if assessment.start.date >= date(2024, 10, 1):
+        start = year if assessment.start.month >= 10 else year - 1
+        annual = smi(size, "CT", f"{start}-10-01", parameters)
+        fallback = np.floor(np.nextafter(annual, np.inf))
+    else:
+        fallback = smi(size, "CT", assessment.this_year, parameters)
+    return where(standard > 0, standard, fallback)
+
+
+def assessed_family_fee(spm_unit, period, annual_smi, scale, legacy=False):
     countable_income = spm_unit("ct_c4k_countable_income", period)
-    annual_smi = spm_unit("ct_c4k_smi", standard)
     if legacy:
         smi = annual_smi / MONTHS_IN_YEAR
         smi_ratio = np.divide(
