@@ -599,3 +599,47 @@
     # 9 * (786 - 250) + 3 * (805 - 250) = 6489.
     me_tanf_countable_unearned_income: {2026-01: [0, 1500, 250, 0]}
     me_tanf: {2026: [8289, 0, 6489, 8289]}
+
+- name: An aunt leaves the grant after receiving a January gift.
+  period: 2026
+  input:
+    people:
+      leaving_parent: {age: 35, social_security: 3600, me_tanf_cash_gifts: {2026-02: 150}}
+      leaving_child: {age: 6}
+      leaving_aunt: {age: 40, me_tanf_cash_gifts: {2026-01: 120, 2026-02: 0}, me_tanf_excluded_from_assistance_group: {2026-01: false, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    tax_units:
+      leaving0: {members: [leaving_parent, leaving_child]}
+      leaving1: {members: [leaving_aunt]}
+    marital_units:
+      leaving0: {members: [leaving_parent]}
+      leaving1: {members: [leaving_child]}
+      leaving2: {members: [leaving_aunt]}
+    spm_units:
+      leaving: {members: [leaving_parent, leaving_child, leaving_aunt]}
+    households:
+      leaving: {members: [leaving_parent, leaving_child, leaving_aunt], state_code: ME}
+  output:
+    # The 120 receipt leaves 30 exempt in February. 752 + 366 + 7 * 486 + 3 * 505 = 6035.
+    me_tanf: {2026: 6035, 2026-02: 366}
+
+- name: An aunt joins the grant after receiving a January gift.
+  period: 2026
+  input:
+    people:
+      joining_parent: {age: 35, social_security: 3600, me_tanf_cash_gifts: {2026-02: 150}}
+      joining_child: {age: 6}
+      joining_aunt: {age: 40, me_tanf_cash_gifts: {2026-01: 120, 2026-02: 0}, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    tax_units:
+      joining0: {members: [joining_parent, joining_child]}
+      joining1: {members: [joining_aunt]}
+    marital_units:
+      joining0: {members: [joining_parent]}
+      joining1: {members: [joining_child]}
+      joining2: {members: [joining_aunt]}
+    spm_units:
+      joining: {members: [joining_parent, joining_child, joining_aunt]}
+    households:
+      joining: {members: [joining_parent, joining_child, joining_aunt], state_code: ME}
+  output:
+    # The full 150 remains exempt in February. 486 + 8 * 752 + 3 * 778 = 8836.
+    me_tanf: {2026: 8836, 2026-02: 752}

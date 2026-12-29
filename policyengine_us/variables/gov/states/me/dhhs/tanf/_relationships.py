@@ -2,7 +2,6 @@ import numpy as np
 from policyengine_core.periods import period as to_period
 
 from policyengine_us.tools.general import has_input_for_period
-
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -31,7 +30,9 @@ def annual_entry(person, name, year):
         values = value if isinstance(value, dict) else {default: value}
         rows.append(
             any(
-                entry is not None and key is not None and to_period(key).contains(year)
+                entry is not None
+                and key is not None
+                and (to_period(key).contains(year) or year.contains(to_period(key)))
                 for key, entry in values.items()
             )
         )

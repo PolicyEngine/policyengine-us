@@ -20,8 +20,15 @@ def parents_raising_child(person, year, age):
     counted = (person("own_children_in_household", year) > 0) & (
         age >= home.min(age) + PARENT_AGE_GAP
     )
+    # A much older parent might instead be the pupil's own parent.
+    close_in_age = (
+        home.max(age) - home.min(where(counted, age, np.inf)) < PARENT_AGE_GAP
+    )
     inferred = (
-        counted & (home.sum(counted) == 2) & ~home.any(has_parent_ids(person, year))
+        counted
+        & (home.sum(counted) == 2)
+        & close_in_age
+        & ~home.any(has_parent_ids(person, year))
     )
     return (home.nb_persons() == 3) & (linked | inferred)
 
