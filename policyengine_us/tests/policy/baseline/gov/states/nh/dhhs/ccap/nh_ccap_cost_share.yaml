@@ -82,7 +82,7 @@
     # $4,442 * 0.07 / 4.33 = $310.94 / 4.33 = $71.81
     nh_ccap_cost_share: 71.81
 
-- name: Case 4, income exactly at 100% FPG boundary, step 1.
+- name: Case 4, January income between 100% and 138% of the July 2024 guideline costs $5 a week.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -90,31 +90,7 @@
       person1:
         age: 30
         employment_income: 26_650
-        # $26,650/yr = $2,220.83/mo = exactly 100% FPG
-      person2:
-        age: 5
-      person3:
-        age: 3
-    spm_units:
-      spm_unit:
-        members: [person1, person2, person3]
-    households:
-      household:
-        members: [person1, person2, person3]
-        state_code: NH
-  output:
-    nh_ccap_cost_share: 0
-
-- name: Case 5, income just below 138% FPG boundary, step 2.
-  period: 2025-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 30
-        employment_income: 36_600
-        # 138% FPG = $26,650 * 1.38 = $36,777/yr = $3,064.75/mo
-        # $36,600/yr = $3,050/mo < $3,064.75 → Step 2
+        # January still uses July 2024 FPG. $25,820 < $26,650 < $25,820 * 1.38, so Step 2 applies.
       person2:
         age: 5
       person3:
@@ -128,6 +104,30 @@
         state_code: NH
   output:
     nh_ccap_cost_share: 5
+
+- name: Case 5, January income above 138% of the July 2024 guideline triggers Step 3.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 36_600
+        # January still uses July 2024 FPG. $36,600 > $25,820 * 1.38 = $35,631.60.
+        # Step 3 costs $36,600 / 12 * 7% / 4.33 = $49.31 a week.
+      person2:
+        age: 5
+      person3:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NH
+  output:
+    nh_ccap_cost_share: 49.31
 
 # --- Edge Cases ---
 
@@ -199,7 +199,7 @@
     # $0 <= 100% FPG → Step 1 → $0
     nh_ccap_cost_share: 0
 
-- name: Case 9, single person household, income at 100% FPG boundary.
+- name: Case 9, one person above the July 2024 guideline owes $5 a week in January.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -207,7 +207,7 @@
       person1:
         age: 5
         employment_income: 15_650
-        # 2025 FPG family of 1: $15,650/yr = $1,304.17/mo
+        # January 2025 still uses the July 2024 one-person guideline of $15,060.
     spm_units:
       spm_unit:
         members: [person1]
@@ -216,8 +216,8 @@
         members: [person1]
         state_code: NH
   output:
-    # $1,304.17 <= $1,304.17 (100% FPG for 1) → Step 1 → $0
-    nh_ccap_cost_share: 0
+    # $15,060 < $15,650 < $15,060 * 1.38, so Step 2 costs $5 a week.
+    nh_ccap_cost_share: 5
 
 - name: Case 10, negative self-employment income, step 1, $0 cost share.
   period: 2025-01

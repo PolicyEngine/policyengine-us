@@ -126,16 +126,16 @@
 
 # --- Edge Cases ---
 
-- name: Case 6, income just below 85% SMI threshold, eligible.
+- name: Case 6, January income above the July 2024 two-person SMI limit is ineligible.
   period: 2025-01
   input:
     people:
       person1:
         age: 30
         employment_income: 84_724
-        # 2025 NH SMI family of 2: $146,582 * 0.68 = $99,675.76/yr
-        # 85% SMI = $84,724.40/yr = $7,060.37/mo
-        # $84,724/yr = $7,060.33/mo <= $7,060.37 → eligible
+        # January 2025 still uses the July 2024 four-person median of $133,449.
+        # The two-person limit is $133,449 * 0.68 * 0.85 = $77,133.52.
+        # $84,724 exceeds that limit, so the family fails the income test.
       person2:
         age: 5
     spm_units:
@@ -146,7 +146,7 @@
         members: [person1, person2]
         state_code: NH
   output:
-    nh_ccap_income_eligible: true
+    nh_ccap_income_eligible: false
 
 - name: Case 7, income just above 85% SMI threshold, ineligible.
   period: 2025-01
