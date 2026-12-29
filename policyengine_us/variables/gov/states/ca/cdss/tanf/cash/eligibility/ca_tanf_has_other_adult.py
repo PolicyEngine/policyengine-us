@@ -68,11 +68,13 @@ class ca_tanf_has_other_adult(Variable):
     entity = SPMUnit
     label = "CalWORKs unit counts an adult who isn't a child's parent or that parent's spouse"
     documentation = (
-        "The model counts everyone in the family unit who isn't on SSI. The manual "
-        "leaves out a grandparent, a grown child or a friend of the parent (MPP "
-        "82-820.3), and the father of an unborn child without another child in the "
-        "unit (MPP 82-832.1(c)). So the maximum aid payment of such a unit is too "
-        "high already. Its grant doesn't get an increase during the year. Parent ids "
+        "The unit excludes SSI/SSP recipients. Under MPP 82-820.3 it also excludes "
+        "a grown sibling and their income when both siblings name the same resident "
+        "parent and the adult has no qualifying role. In Los Angeles in 2026, "
+        "removing $6,900 of counted sibling wages raises the grant by $4,011 "
+        "because the two-person maximum is $2,889 lower. With no income the grant "
+        "falls by $2,889. Without shared parent links the model can still count "
+        "an extra adult and keep January's maximum all year. Parent ids "
         "name the parents. Without ids, the filers of the child's return come "
         "before an adult they claim. Two unmarried parents need ids. If "
         "only their ages suggest a couple and the two are at least 15 years apart, one "

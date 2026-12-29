@@ -1,5 +1,35 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.railroad_benefits import without_railroad_lump_sums
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def grown_sibling(person, period, parameters):
+    # MPP 82-820.3. Both siblings must name the same resident parent.
+    # A presumed parent or a parent in another SPM unit isn't evidence.
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    age = person("age", period)
+    child = age < where(
+        person("is_in_secondary_school", period), p.student, p.non_student
+    )
+    unit = person.spm_unit.reference_entity.members_entity_id
+    parents = co_resident_parent_indices(person, period)
+    named = np.zeros(person.count, dtype=bool)
+    for index in parents:
+        named[index[child & (index >= 0) & (unit[index] == unit)]] = True
+    shared = np.zeros(person.count, dtype=bool)
+    for index in parents:
+        shared |= (index >= 0) & (unit[index] == unit) & named[index]
+
+    protected = (
+        person("ca_tanf_parent_or_spouse", period)
+        | person("is_parent", period)
+        | (person("own_children_in_household", period) > 0)
+        | person("is_grandparent_raising_grandchild", period)
+        | person("is_pregnant", period)
+    )
+    return shared & (age >= p.student) & ~protected
 
 
 class ca_tanf_is_assistance_unit_member(Variable):
@@ -10,7 +40,8 @@ class ca_tanf_is_assistance_unit_member(Variable):
     default_value = True
     defined_for = StateCode.CA
     reference = (
-        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
+        # PDF pages 16, 20
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=16",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=48",
     )
 
@@ -31,4 +62,6 @@ class ca_tanf_is_assistance_unit_member(Variable):
             add(person, period, ["receives_ssi"]) > 0
         )
         receives_ssp = without_awards("ca_state_supplement_person", period) > 0
-        return ~(receives_ssi | receives_ssp)
+        return ~(
+            receives_ssi | receives_ssp | grown_sibling(person, period, parameters)
+        )

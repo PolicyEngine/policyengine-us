@@ -92,8 +92,10 @@
     # Without ids, the second couple could also be a parent and a friend. The grandparent's
     # unit keeps $930 x 12 = $11,160. The last child's other parent isn't known, so the
     # adult at home counts as that parent.
-    ca_tanf_has_other_adult: [false, true, true, true, false]
-    ca_tanf: [14_163, 14_100, 14_100, 11_160, 11_211]
+    # MPP 82-820.3 leaves out person 8, who shares parent 7 with person 9.
+    # Instead of 12 x $1,175 = $14,100, ACL 26-66 gives 9 x $930 + 3 x $947 = $11,211.
+    ca_tanf_has_other_adult: [false, true, false, true, false]
+    ca_tanf: [14_163, 14_100, 11_211, 11_160, 11_211]
 
 - name: Case 3, tax roles show another adult when marital units are left out.
   period: 2026
@@ -423,3 +425,99 @@
     ca_tanf_has_other_adult: [false, false]
     ca_tanf_exempt: [true, false]
     ca_tanf: [12_525, 14_163]
+
+- name: A working grown sibling, missing parent links, working parent and second parent.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45, person_id: 1}
+      child1: {age: 8, person_id: 2, parent_1_id: 1}
+      student1: {age: 20, person_id: 3, parent_2_id: 1, is_full_time_college_student: true, employment_income: 21_000}
+      parent2: {age: 45, person_id: 4}
+      child2: {age: 8, person_id: 5}
+      student2: {age: 20, person_id: 6, is_full_time_college_student: true, employment_income: 21_000}
+      parent3: {age: 45, person_id: 7, employment_income: 21_000}
+      child3: {age: 8, person_id: 8, parent_1_id: 7}
+      student3: {age: 20, person_id: 9, parent_2_id: 7, is_full_time_college_student: true}
+      parent4: {age: 45, person_id: 10}
+      child4: {age: 8, person_id: 11, parent_1_id: 10, parent_2_id: 12}
+      student4: {age: 20, person_id: 12, is_full_time_college_student: true, employment_income: 21_000}
+    spm_units:
+      student: {members: [parent1, child1, student1], is_tanf_enrolled: true}
+      unknown: {members: [parent2, child2, student2], is_tanf_enrolled: true}
+      parent: {members: [parent3, child3, student3], is_tanf_enrolled: true}
+      second: {members: [parent4, child4, student4], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1]}
+      student1: {members: [student1]}
+      parent2: {members: [parent2, child2]}
+      student2: {members: [student2]}
+      parent3: {members: [parent3, child3]}
+      student3: {members: [student3]}
+      parent4: {members: [parent4, child4]}
+      student4: {members: [student4]}
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      student1: {members: [student1]}
+      parent2: {members: [parent2]}
+      child2: {members: [child2]}
+      student2: {members: [student2]}
+      parent3: {members: [parent3]}
+      child3: {members: [child3]}
+      student3: {members: [student3]}
+      parent4: {members: [parent4]}
+      child4: {members: [child4]}
+      student4: {members: [student4]}
+    households:
+      student: {members: [parent1, child1, student1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      unknown: {members: [parent2, child2, student2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      parent: {members: [parent3, child3, student3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      second: {members: [parent4, child4, student4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.3 excludes the grown sibling and their wages. For a member,
+    # applicants count 12 x ($1,750 - $450), recipients 12 x ($1,750 - $600) x 50%.
+    ca_tanf_is_assistance_unit_member: [true, true, false, true, true, true, true, true, false, true, true, true]
+    ca_tanf_assistance_unit_size: [2, 3, 2, 3]
+    ca_tanf_has_other_adult: [false, true, false, false]
+    ca_tanf_countable_income_applicant: [0, 15_600, 15_600, 15_600]
+    ca_tanf_countable_income_recipient: [0, 6_900, 6_900, 6_900]
+    # Two get $11,211 less $575 x 12 if the parent earns. Without links,
+    # 12 x ($1,175 - $575). Two parents get 9 x ($1,175 - $575) + 3 x ($1,196 - $575).
+    ca_tanf: [11_211, 7_200, 4_311, 7_263]
+
+- name: An unlinked family before a linked family keeps its own income and grant.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45, person_id: 1}
+      child1: {age: 8, person_id: 2}
+      student1: {age: 20, person_id: 3, is_full_time_college_student: true, employment_income: 21_000}
+      parent2: {age: 45, person_id: 4}
+      child2: {age: 8, person_id: 5, parent_1_id: 4}
+      student2: {age: 20, person_id: 6, parent_2_id: 4, is_full_time_college_student: true, employment_income: 21_000}
+    spm_units:
+      unknown: {members: [parent1, child1, student1], is_tanf_enrolled: true}
+      student: {members: [parent2, child2, student2], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1]}
+      student1: {members: [student1]}
+      parent2: {members: [parent2, child2]}
+      student2: {members: [student2]}
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      student1: {members: [student1]}
+      parent2: {members: [parent2]}
+      child2: {members: [child2]}
+      student2: {members: [student2]}
+    households:
+      unknown: {members: [parent1, child1, student1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      student: {members: [parent2, child2, student2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_is_assistance_unit_member: [true, true, true, true, true, false]
+    ca_tanf_assistance_unit_size: [3, 2]
+    ca_tanf_has_other_adult: [true, false]
+    ca_tanf_countable_income_applicant: [15_600, 0]
+    ca_tanf_countable_income_recipient: [6_900, 0]
+    ca_tanf: [7_200, 11_211]
