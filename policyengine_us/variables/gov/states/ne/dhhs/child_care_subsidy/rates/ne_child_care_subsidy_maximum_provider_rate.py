@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_child_care_subsidy_authorized_weekly_hours import (
+    attendance_hours,
+    input_rows,
+)
 from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_child_care_subsidy_age_group import (
     NEChildCareSubsidyAgeGroup,
 )
@@ -96,7 +100,23 @@ class ne_child_care_subsidy_maximum_provider_rate(Variable):
         member_in_home = (
             member_provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
         ) & member_provider_eligible
-        member_hours = members("ne_child_care_subsidy_authorized_weekly_hours", period)
+        authorization = "ne_child_care_subsidy_authorized_weekly_hours"
+        member_hours = members(authorization, period)
+        direct = input_rows(members, authorization, period, member_hours)
+        if np.any(direct):
+            # 392 NAC 3-004.01(A): pay reported attendance up to the
+            # authorization. No separately billable absence is assumed.
+            attendance, known = attendance_hours(members, period.this_year, p.activity)
+            # A larger authorization can describe a combined shift unless
+            # it exceeds even the sum of all reported attendance.
+            shared = person.spm_unit.sum(member_in_home) > 1
+            incomplete = person.spm_unit.any(member_in_home & ~known)
+            total = person.spm_unit.sum(member_in_home * attendance)
+            combined = shared & (incomplete | (member_hours <= total))
+            capped = where(
+                known & ~combined, min_(member_hours, attendance), member_hours
+            )
+            member_hours = where(direct, capped, attendance)
         # One provider serves the family. Overlap the children's whole days
         # as much as possible, keeping the longest shift on each day.
         limit = p.activity.max_weekly_hours
