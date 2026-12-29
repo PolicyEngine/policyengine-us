@@ -3,7 +3,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      claimant: {age: 70, is_tax_unit_head: true, taxable_private_pension_income: 12_000}
+      claimant: {age: 70, is_tax_unit_head: true, taxable_private_pension_income: 24_000}
       spouse:
         age: 68
         is_tax_unit_dependent: true
@@ -20,5 +20,5 @@
     spm_units: {unit: {members: [claimant, spouse, grown_child]}}
     households: {home: {members: [claimant, spouse, grown_child], state_code: PA}}
   output:
-    # PA-1000 line 9 takes net rent. $12,000 + $3,800 = $15,800.
-    pa_property_tax_or_rent_rebate_income: [15_800, 40_000]
+    # PA-1000 line 9 takes net rent. $24,000 + $3,800 = $27,800, too much for SSI.
+    pa_property_tax_or_rent_rebate_income: [27_800, 40_000]
