@@ -1123,3 +1123,208 @@
   output:
     mn_ccap_activity_eligible: {2026-01: [true, false, false]}
     mn_child_care_subsidies: [10660, 0, 0]
+
+- name: Counts force a shared minor only if both adults can be parents and the child is under 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teenWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 2}
+      teenBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      teenPartner: {age: 34, weekly_hours_worked_before_lsr: 0, person_id: 2, is_unmarried_partner_of_household_head: true, own_children_in_household: 1}
+      teenOlder: {age: 14, is_tax_unit_dependent: true, person_id: 4}
+      lastWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 2}
+      lastBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      lastPartner: {age: 34, weekly_hours_worked_before_lsr: 0, person_id: 2, is_unmarried_partner_of_household_head: true, own_children_in_household: 1}
+      lastOlder: {age: 17, is_tax_unit_dependent: true, person_id: 4}
+      adultWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 2}
+      adultBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      adultPartner: {age: 34, weekly_hours_worked_before_lsr: 0, person_id: 2, is_unmarried_partner_of_household_head: true, own_children_in_household: 1}
+      adultOlder: {age: 18, is_tax_unit_dependent: true, person_id: 4}
+      equalWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 1}
+      equalBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      equalPartner: {age: 34, weekly_hours_worked_before_lsr: 0, person_id: 2, is_unmarried_partner_of_household_head: true, own_children_in_household: 1}
+      equalOlder: {age: 14, is_tax_unit_dependent: true, person_id: 4}
+      workingWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 2}
+      workingBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      workingPartner: {age: 34, weekly_hours_worked_before_lsr: 20, person_id: 2, is_unmarried_partner_of_household_head: true, own_children_in_household: 1}
+      workingOlder: {age: 14, is_tax_unit_dependent: true, person_id: 4}
+      closedWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 2}
+      closedBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      closedPartner: {age: 34, weekly_hours_worked_before_lsr: 0, person_id: 2, is_unmarried_partner_of_household_head: true, own_children_in_household: 1}
+      closedOlder: {age: 14, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1, parent_2_id: 99}
+      missingWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 2}
+      missingBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      missingPartner: {age: 34, weekly_hours_worked_before_lsr: 0, person_id: 2, is_unmarried_partner_of_household_head: true}
+      missingOlder: {age: 14, is_tax_unit_dependent: true, person_id: 4}
+    tax_units:
+      teenPartner: {members: [teenPartner]}
+      teen: {members: [teenWorker, teenBaby, teenOlder]}
+      lastPartner: {members: [lastPartner]}
+      last: {members: [lastWorker, lastBaby, lastOlder]}
+      adultPartner: {members: [adultPartner]}
+      adult: {members: [adultWorker, adultBaby, adultOlder]}
+      equalPartner: {members: [equalPartner]}
+      equal: {members: [equalWorker, equalBaby, equalOlder]}
+      workingPartner: {members: [workingPartner]}
+      working: {members: [workingWorker, workingBaby, workingOlder]}
+      closedPartner: {members: [closedPartner]}
+      closed: {members: [closedWorker, closedBaby, closedOlder]}
+      missingPartner: {members: [missingPartner]}
+      missing: {members: [missingWorker, missingBaby, missingOlder]}
+    marital_units:
+      teenWorker: {members: [teenWorker]}
+      teenBaby: {members: [teenBaby]}
+      teenPartner: {members: [teenPartner]}
+      teenOlder: {members: [teenOlder]}
+      lastWorker: {members: [lastWorker]}
+      lastBaby: {members: [lastBaby]}
+      lastPartner: {members: [lastPartner]}
+      lastOlder: {members: [lastOlder]}
+      adultWorker: {members: [adultWorker]}
+      adultBaby: {members: [adultBaby]}
+      adultPartner: {members: [adultPartner]}
+      adultOlder: {members: [adultOlder]}
+      equalWorker: {members: [equalWorker]}
+      equalBaby: {members: [equalBaby]}
+      equalPartner: {members: [equalPartner]}
+      equalOlder: {members: [equalOlder]}
+      workingWorker: {members: [workingWorker]}
+      workingBaby: {members: [workingBaby]}
+      workingPartner: {members: [workingPartner]}
+      workingOlder: {members: [workingOlder]}
+      closedWorker: {members: [closedWorker]}
+      closedBaby: {members: [closedBaby]}
+      closedPartner: {members: [closedPartner]}
+      closedOlder: {members: [closedOlder]}
+      missingWorker: {members: [missingWorker]}
+      missingBaby: {members: [missingBaby]}
+      missingPartner: {members: [missingPartner]}
+      missingOlder: {members: [missingOlder]}
+    spm_units:
+      teen: {members: [teenWorker, teenBaby, teenPartner, teenOlder], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      last: {members: [lastWorker, lastBaby, lastPartner, lastOlder], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      adult: {members: [adultWorker, adultBaby, adultPartner, adultOlder], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      equal: {members: [equalWorker, equalBaby, equalPartner, equalOlder], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      working: {members: [workingWorker, workingBaby, workingPartner, workingOlder], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      closed: {members: [closedWorker, closedBaby, closedPartner, closedOlder], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      missing: {members: [missingWorker, missingBaby, missingPartner, missingOlder], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+    households:
+      teen: {members: [teenWorker, teenBaby, teenPartner, teenOlder], state_code: MN, county: BECKER_COUNTY_MN}
+      last: {members: [lastWorker, lastBaby, lastPartner, lastOlder], state_code: MN, county: BECKER_COUNTY_MN}
+      adult: {members: [adultWorker, adultBaby, adultPartner, adultOlder], state_code: MN, county: BECKER_COUNTY_MN}
+      equal: {members: [equalWorker, equalBaby, equalPartner, equalOlder], state_code: MN, county: BECKER_COUNTY_MN}
+      working: {members: [workingWorker, workingBaby, workingPartner, workingOlder], state_code: MN, county: BECKER_COUNTY_MN}
+      closed: {members: [closedWorker, closedBaby, closedPartner, closedOlder], state_code: MN, county: BECKER_COUNTY_MN}
+      missing: {members: [missingWorker, missingBaby, missingPartner, missingOlder], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 2 + 1 > 2 forces sharing. A qualifying worker receives 52 x $205.
+    mn_ccap_activity_eligible: {2026-01: [false, false, true, true, true, true, true]}
+    mn_child_care_subsidies: [0, 0, 10660, 10660, 10660, 10660, 10660]
+
+- name: Only a known partner ID distinct from both parents excludes the partner.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blankWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 1}
+      blankBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      blankPartner: {age: 34, weekly_hours_worked_before_lsr: 0, is_unmarried_partner_of_household_head: true}
+      distinctWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 1}
+      distinctBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      distinctPartner: {age: 34, weekly_hours_worked_before_lsr: 0, person_id: 3, is_unmarried_partner_of_household_head: true}
+    tax_units:
+      blankPartner: {members: [blankPartner]}
+      blank: {members: [blankWorker, blankBaby]}
+      distinctPartner: {members: [distinctPartner]}
+      distinct: {members: [distinctWorker, distinctBaby]}
+    marital_units:
+      blankWorker: {members: [blankWorker]}
+      blankBaby: {members: [blankBaby]}
+      blankPartner: {members: [blankPartner]}
+      distinctWorker: {members: [distinctWorker]}
+      distinctBaby: {members: [distinctBaby]}
+      distinctPartner: {members: [distinctPartner]}
+    spm_units:
+      blank: {members: [blankWorker, blankBaby, blankPartner], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      distinct: {members: [distinctWorker, distinctBaby, distinctPartner], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+    households:
+      blank: {members: [blankWorker, blankBaby, blankPartner], state_code: MN, county: BECKER_COUNTY_MN}
+      distinct: {members: [distinctWorker, distinctBaby, distinctPartner], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    mn_ccap_activity_eligible: {2026-01: [false, true]}
+    mn_child_care_subsidies: [0, 10660]
+
+- name: A zero partner ID cannot rule out the second parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      zeroWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 1}
+      zeroBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      zeroPartner: {age: 34, weekly_hours_worked_before_lsr: 0, person_id: 0, is_unmarried_partner_of_household_head: true}
+    tax_units:
+      zeroPartner: {members: [zeroPartner]}
+      zero: {members: [zeroWorker, zeroBaby]}
+    marital_units:
+      zeroWorker: {members: [zeroWorker]}
+      zeroBaby: {members: [zeroBaby]}
+      zeroPartner: {members: [zeroPartner]}
+    spm_units:
+      zero: {members: [zeroWorker, zeroBaby, zeroPartner], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+    households:
+      zero: {members: [zeroWorker, zeroBaby, zeroPartner], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    mn_ccap_activity_eligible: {2026-01: false}
+    mn_child_care_subsidies: 0
+
+- name: Default relationship answers leave both separate filers in the activity test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      defaultWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20}
+      defaultBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      defaultPartner: {age: 34, weekly_hours_worked_before_lsr: 0}
+    tax_units:
+      defaultPartner: {members: [defaultPartner]}
+      default: {members: [defaultWorker, defaultBaby]}
+    marital_units:
+      defaultWorker: {members: [defaultWorker]}
+      defaultBaby: {members: [defaultBaby]}
+      defaultPartner: {members: [defaultPartner]}
+    spm_units:
+      default: {members: [defaultWorker, defaultBaby, defaultPartner], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+    households:
+      default: {members: [defaultWorker, defaultBaby, defaultPartner], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    mn_ccap_activity_eligible: {2026-01: false}
+    mn_child_care_subsidies: 0
+
+- name: Another child at home can explain the partner's count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      extraWorker: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, person_id: 1, own_children_in_household: 2}
+      extraBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      extraPartner: {age: 34, weekly_hours_worked_before_lsr: 0, person_id: 2, is_unmarried_partner_of_household_head: true, own_children_in_household: 1}
+      extraOlder: {age: 14, is_tax_unit_dependent: true, person_id: 4}
+      extraChild: {age: 16, is_tax_unit_dependent: true, person_id: 6}
+    tax_units:
+      extraPartner: {members: [extraPartner]}
+      extra: {members: [extraWorker, extraBaby, extraOlder, extraChild]}
+    marital_units:
+      extraChild: {members: [extraChild]}
+      extraWorker: {members: [extraWorker]}
+      extraBaby: {members: [extraBaby]}
+      extraPartner: {members: [extraPartner]}
+      extraOlder: {members: [extraOlder]}
+    spm_units:
+      extra: {members: [extraWorker, extraBaby, extraPartner, extraOlder, extraChild], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+    households:
+      extra: {members: [extraWorker, extraBaby, extraPartner, extraOlder, extraChild], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Three children can account for all three counts without sharing.
+    mn_ccap_activity_eligible: {2026-01: true}
+    mn_child_care_subsidies: 10660
