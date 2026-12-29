@@ -96,6 +96,7 @@
     medicare_part_a_enrolled: {2026-01: true}
     msp_part_a_premium_coverage: 0
     msp: {2026-01: 202.90}
+    qmb_cost_sharing: {2026-01: 316.38}
 
 - name: No Part A buy-in when the applicant holds neither Part A nor Part B.
   period: 2026
@@ -110,6 +111,7 @@
     gross_medicare_part_a_premium_if_enrolled: 0
     msp_part_b_premium_coverage: 0
     msp: 0
+    qmb_cost_sharing: {2026-01: 0}
 
 - name: Disability coverage beginning in July gives six gross Part B premiums and six payments.
   period: 2026

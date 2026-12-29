@@ -29,7 +29,9 @@ class qmb_cost_sharing(Variable):
             / MONTHS_IN_YEAR
         )
         # Medicare charges cost sharing only to a person enrolled in Medicare.
-        enrolled = person("medicare_enrolled", period.this_year)
+        enrolled = person("medicare_part_a_enrolled", period) | person(
+            "medicare_part_b_enrolled", period.this_year
+        )
         return (
             (category == MSPCategory.QMB)
             * enrolled
