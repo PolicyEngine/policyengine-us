@@ -74,3 +74,20 @@
     people:
       person1:
         nm_ssi_state_supplement: 0
+
+- name: New Mexico pays both spouses in residential care in 2021.
+  period: 2021-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 70, is_in_adult_residential_care: true}
+      second: {age: 72, is_in_adult_residential_care: true}
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      joint: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: NM}
+  output:
+    # 8.106.500.10 NMAC pays $100 to each eligible adult.
+    nm_ssi_state_supplement: [100, 100]
