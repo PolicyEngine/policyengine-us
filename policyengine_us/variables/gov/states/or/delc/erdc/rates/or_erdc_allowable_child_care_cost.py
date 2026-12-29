@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from importlib import import_module
+
+monthly_bill = import_module(
+    "policyengine_us.variables.gov.states.or.delc.erdc.hours.or_erdc_charged_hours"
+).monthly_bill
 
 
 class or_erdc_allowable_child_care_cost(Variable):
@@ -19,7 +24,9 @@ class or_erdc_allowable_child_care_cost(Variable):
         eligible_child = person("or_erdc_eligible_child", period) & person(
             "or_erdc_filing_group_member", period
         )
-        monthly_charge = person("or_erdc_monthly_billed_charge", period)
+        monthly_charge = monthly_bill(
+            person, period, "or_erdc_monthly_billed_charge", -1
+        )
         average_charge = person("pre_subsidy_childcare_expenses", period)
         charge = where(monthly_charge >= 0, monthly_charge, average_charge)
         # An hourly bill is paid at the provider's own hourly charge, up to the

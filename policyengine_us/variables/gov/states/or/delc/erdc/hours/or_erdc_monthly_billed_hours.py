@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 
 
+MISSING_HOURS = 1_000_000.0
+
+
 class or_erdc_monthly_billed_hours(Variable):
     value_type = float
     entity = Person
@@ -12,5 +15,5 @@ class or_erdc_monthly_billed_hours(Variable):
     label = "Oregon ERDC hours of care billed for the month"
     # One million hours is outside the range of a monthly bill and denotes
     # missing input. Zero is a valid bill.
-    default_value = 1_000_000.0
+    default_value = MISSING_HOURS
     reference = "https://www.oregon.gov/delc/providers/CCLD_Library/CCLD-1039-ERDC-Provider-Guide-EN.pdf#page=35"

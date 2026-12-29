@@ -117,3 +117,49 @@
     or_erdc_allowable_child_care_cost: 1_661
     # Less the copay of 5 for three people at 3,000 a month.
     or_erdc: 1_656
+
+- name: November's bill alone does not change December's fallback.
+  period: 2026-11
+  input:
+    people:
+      a: &november_only
+        age: {2026: 4}
+        or_erdc_monthly_care_hours: {2026-11: 215, 2026-12: 215}
+        or_erdc_provider_area: {2026-11: AREA_A, 2026-12: AREA_A}
+        or_erdc_monthly_billed_hours: {2026-11: 43}
+        or_erdc_monthly_billed_charge: {2026-11: 400}
+        pre_subsidy_childcare_expenses: {2026: 18_000}
+    spm_units:
+      first: &first_family
+        members: [a]
+        or_erdc_eligible: {2026-11: true, 2026-12: true}
+        or_erdc_copay: {2026-11: 10, 2026-12: 10}
+    households: {home: {members: [a], state_code: {2026: OR}}}
+  output:
+    # November pays min(43 * 11, 400) - 10 = 390. December has no
+    # bill, so min(1,563, 18,000 / 12) - 10 = 1,490.
+    or_erdc: {2026-11: 390, 2026-12: 1_490}
+
+- name: Another family's annual bill survives a monthly bill in the same calculation.
+  period: 2026-11
+  input:
+    people:
+      a: *november_only
+      b:
+        <<: *november_only
+        or_erdc_monthly_billed_hours: {2026: 20}
+        or_erdc_monthly_billed_charge: {2026: 200}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    spm_units:
+      first: *first_family
+      second: {<<: *first_family, members: [b]}
+    households:
+      home: {members: [a], state_code: {2026: OR}}
+      other: {members: [b], state_code: {2026: OR}}
+  output:
+    # A still gets 400 - 10 then 1,500 - 10. B gets
+    # min(20 * 11, 200) - 10 = 190 in each month.
+    or_erdc_charged_hours: {2026-11: [43, 20], 2026-12: [215, 20]}
+    or_erdc: {2026-11: [390, 190], 2026-12: [1_490, 190]}
