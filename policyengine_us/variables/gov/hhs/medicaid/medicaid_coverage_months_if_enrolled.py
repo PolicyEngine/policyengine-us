@@ -4,14 +4,13 @@ from policyengine_us.model_api import *
 class medicaid_coverage_months_if_enrolled(Variable):
     value_type = int
     entity = Person
-    label = "Months of coverage if enrolled in the selected Medicaid category"
+    label = "Months of Medicaid coverage if enrolled"
     definition_period = YEAR
     documentation = (
         "The annual model assumes a full year for categories without a "
         "monthly test. For Buy-In, count only eligible months purchased. "
         "A month with part-month spenddown coverage counts as one month. "
-        "The annual category priority and Medicaid take-up decision still "
-        "apply to the year as a whole."
+        "Use the category in each month when a worker changes pathways."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.831",
@@ -22,16 +21,26 @@ class medicaid_coverage_months_if_enrolled(Variable):
     def formula(person, period, parameters):
         category = person("medicaid_category", period)
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
-        months = np.full(category.shape, MONTHS_IN_YEAR, dtype=int)
-        if buy_in.any():
-            purchased = sum(
-                person("is_working_disabled_buy_in_for_medicaid_monthly", month)
-                & person("takes_up_medicaid_buy_in", month)
-                for month in period.get_subperiods(MONTH)
+        months = period.get_subperiods(MONTH)
+        # Other routes are annual unless the caller reports a change. Keep
+        # the aggregate budget shortcut when nobody needs a monthly switch.
+        reported = any(
+            has_input_for_period(person.simulation, name, m)
+            for name in (
+                "medicaid_category_monthly",
+                "medicaid_covered_in_month_if_enrolled",
             )
-            months = where(buy_in, purchased, months)
-        medically_needy = category == category.possible_values.MEDICALLY_NEEDY
-        if medically_needy.any():
-            spenddown = person("medicaid_medically_needy_coverage_months", period)
-            months = where(medically_needy, spenddown, months)
-        return months
+            for m in months
+        )
+        if not buy_in.any() and not reported:
+            needy = category == category.possible_values.MEDICALLY_NEEDY
+            if not needy.any():
+                return MONTHS_IN_YEAR
+            return where(
+                needy,
+                person("medicaid_medically_needy_coverage_months", period),
+                MONTHS_IN_YEAR,
+            )
+        return sum(
+            person("medicaid_covered_in_month_if_enrolled", month) for month in months
+        )

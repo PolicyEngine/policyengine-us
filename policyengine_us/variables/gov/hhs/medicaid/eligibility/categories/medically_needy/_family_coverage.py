@@ -115,8 +115,8 @@ def spenddown_budgets(person, period, parameters):
         yield active & (i + 1 >= first), due, np.round(paid, 2)
 
 
-def family_coverage(person, period, parameters):
-    """Count each qualifying month and identify direct eligibility for ACA."""
+def family_coverage(person, period, parameters, through_month=None):
+    """Return a requested month or the annual count, and direct ACA eligibility."""
     state = person.household("state_code_str", period)
     pregnancy = person("is_pregnant", period)
     annual_parent = person("is_medically_needy_caretaker_for_medicaid", period)
@@ -189,5 +189,8 @@ def family_coverage(person, period, parameters):
         )
         any_direct = any_direct | (direct & ~protected & ~earlier)
         protected = protected | (pregnant & qualifies)
-        count = count + (qualifies | protected | earlier)
+        covered = qualifies | protected | earlier
+        if through_month is not None and month == through_month:
+            return covered, any_direct
+        count = count + covered
     return count, any_direct

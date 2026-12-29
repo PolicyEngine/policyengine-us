@@ -41,10 +41,10 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         )
         if not (quote.any() or joint.any()):
             return quote
-        category = person("medicaid_category", period.this_year)
+        category = person("medicaid_category_monthly", period)
         enrolled = person("medicaid_enrolled", period.this_year)
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
-        purchased = person("takes_up_medicaid_buy_in", period)
+        purchased = person("medicaid_covered_in_month_if_enrolled", period)
         eligible = person("is_working_disabled_buy_in_for_medicaid_monthly", period)
         active = enrolled & buy_in & purchased & eligible
         if (joint & active).any() and not has_input_for_period(

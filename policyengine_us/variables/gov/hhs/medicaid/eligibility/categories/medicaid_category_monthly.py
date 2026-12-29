@@ -1,0 +1,61 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medicaid_category import (
+    MedicaidCategory,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_coverage import (
+    family_coverage,
+)
+
+
+class medicaid_category_monthly(Variable):
+    value_type = Enum
+    possible_values = MedicaidCategory
+    default_value = MedicaidCategory.NONE
+    entity = Person
+    definition_period = MONTH
+    label = "Medicaid category for the coverage month before take-up"
+    documentation = (
+        "Apply the worker buy-in and medically needy budgets in their own "
+        "months. Other categories follow the annual determination unless a "
+        "specific monthly category is reported. A declined purchase does "
+        "not change which category the person qualifies for."
+    )
+    reference = (
+        "https://www.law.cornell.edu/cfr/text/42/435.301",
+        "https://www.law.cornell.edu/cfr/text/42/435.831",
+        "https://www.law.cornell.edu/cfr/text/42/435.916",
+    )
+
+    def formula(person, period, parameters):
+        year = period.this_year
+        annual = person("medicaid_category", year)
+        group = annual.possible_values
+        worker = annual == group.WORKING_DISABLED_BUY_IN
+        needy = annual == group.MEDICALLY_NEEDY
+        if not (worker | needy).any():
+            return annual
+        # The annual buy-in indicator means eligible in at least one month.
+        # Set it aside only in months when the person cannot buy coverage.
+        active = worker & person(
+            "is_working_disabled_buy_in_for_medicaid_monthly", period
+        )
+        covered = parameters(year).gov.hhs.medicaid.eligibility.categories.covered
+        fallback = worker & ~active & ("is_medically_needy_for_medicaid" in covered)
+        candidate = needy | fallback
+        if not candidate.any():
+            return annual
+        months = person("medicaid_medically_needy_coverage_months", year)
+        qualifies = months == MONTHS_IN_YEAR
+        partial = candidate & (months > 0) & ~qualifies
+        if partial.any():
+            # The annual SSI budget covers all twelve months when it passes.
+            # Partial coverage must come from the family budget. Carry prior
+            # bills and pregnancy protection forward through the selected month.
+            current, _ = family_coverage(person, year, parameters, through_month=period)
+            qualifies = qualifies | (partial & current)
+        return select(
+            [candidate & qualifies, candidate] + [annual == value for value in group],
+            [MedicaidCategory.MEDICALLY_NEEDY, MedicaidCategory.NONE]
+            + list(MedicaidCategory),
+            default=MedicaidCategory.NONE,
+        )
