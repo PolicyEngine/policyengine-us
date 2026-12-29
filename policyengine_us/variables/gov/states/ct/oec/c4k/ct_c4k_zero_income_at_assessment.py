@@ -14,7 +14,7 @@ class ct_c4k_zero_income_at_assessment(Variable):
         "means unspecified. An identifiable zero entered directly for the "
         "assessment month also confirms zero. Otherwise a zero uses current "
         "income. Positive assessment income takes precedence. For nonzero pay "
-        "supply prior state and complete income, since benefits alone can "
+        "supply complete income, since benefits alone can "
         "look like a household without earnings."
     )
     reference = (

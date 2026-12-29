@@ -15,13 +15,12 @@ class ct_c4k_family_fee_assessment_date(Variable):
         "From October 2024, a missing or future date uses current income and, "
         "in October through December, September's standard unless the family "
         "could only enter under the October limit. Dates before model coverage "
-        "are treated as missing. Supply prior state and complete income for "
-        "nonzero prior pay. Positive benefits alone can look like an assessment "
-        "without earnings. For each covered month with a prior-year assessment, "
+        "are treated as missing. Enter complete prior income if it changed. "
+        "Benefits alone can look like an assessment without earnings. For each covered month with a prior-year assessment, "
         "confirm zero with ct_c4k_zero_income_at_assessment or enter zero "
         "countable income directly for the assessment month. An unconfirmed "
         "zero uses current income with the assessment standard, estimated "
-        "using current family size if the earlier CT standard is missing."
+        "using the assessment year's family size if available."
     )
     default_value = date.max
     reference = (
