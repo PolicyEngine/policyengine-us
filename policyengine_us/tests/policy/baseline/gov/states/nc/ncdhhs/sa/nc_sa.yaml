@@ -590,3 +590,128 @@
     # 1,517 - 1,516.51 = 0.49 -> 0, under the $1 minimum.
     nc_sa_eligible: false
     nc_sa: 0
+
+- name: Case 43, North Carolina basic facility with full SSI in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+  output:
+    # SA rate plus personal needs less federal SSI, 1,182 + 46 - 735.
+    nc_sa: 493
+
+- name: Case 44, North Carolina enhanced facility with full SSI in 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+  output:
+    # SA rate plus personal needs less federal SSI, 1,515 + 46 - 750.
+    nc_sa: 811
+
+- name: Case 45, North Carolina basic facility with full SSI in 2019.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+  output:
+    # SA rate plus personal needs less federal SSI, 1,182 + 46 - 771.
+    nc_sa: 457
+
+- name: Case 46, North Carolina enhanced facility with full SSI in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+  output:
+    # SA rate plus personal needs less federal SSI, 1,515 + 70 - 841.
+    nc_sa: 744
+
+- name: Case 47, North Carolina basic facility with full SSI in 2023.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+  output:
+    # SA rate plus personal needs less federal SSI, 1,285 + 70 - 914.
+    nc_sa: 441
+
+- name: Case 48, North Carolina enhanced facility with full SSI in 2024.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+  output:
+    # SA rate plus personal needs less federal SSI, 1,700 + 70 - 943.
+    nc_sa: 827
+
+- name: Case 49, North Carolina basic facility with full SSI in 2025.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+  output:
+    # SA rate plus personal needs less federal SSI, 1,359 + 70 - 967.
+    nc_sa: 462
+
+- name: Case 50, adult care home with $1228 countable income in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+    social_security_retirement: 14_976
+  output:
+    # SL 2021-180 Section 9A.2, income after $20 exclusion must meet the separate limit.
+    nc_sa: 24
+
+- name: Case 51, adult care home with $1229 countable income in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+    social_security_retirement: 14_988
+  output:
+    # SL 2021-180 Section 9A.2, income after $20 exclusion must meet the separate limit.
+    nc_sa: 0
+
+- name: Case 52, special care unit with $1561 countable income in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+    social_security_retirement: 18_972
+  output:
+    # SL 2021-180 Section 9A.2, income after $20 exclusion must meet the separate limit.
+    nc_sa: 24
+
+- name: Case 53, special care unit with $1562 countable income in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+    social_security_retirement: 18_984
+  output:
+    # SL 2021-180 Section 9A.2, income after $20 exclusion must meet the separate limit.
+    nc_sa: 0

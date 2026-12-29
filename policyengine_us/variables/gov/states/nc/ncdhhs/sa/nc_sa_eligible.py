@@ -8,6 +8,9 @@ class nc_sa_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.NC
     reference = (
+        # SL 2021-180, Section 9A.2(b), separate facility income test in 2022.
+        "https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2021-2022/SL2021-180.html",
+        "https://www.ncdhhs.gov/daas042022dcdl-pna-change21822pdf-3/open#page=2",
         "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-41.pdf#page=1",
         # PDF pages 6-7, 40-41, 61, 190-191, 207, 209
         "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=6",
@@ -74,7 +77,10 @@ class nc_sa_eligible(Variable):
         # measured at the published rate. The two readings differ only in a
         # prorated first month, where income is not deducted. The model follows
         # the manual.
-        income_eligible = person("nc_sa_full_month_amount", period) >= 1
+        income = person("nc_sa_countable_income", period)
+        income_eligible = (person("nc_sa_full_month_amount", period) >= 1) & (
+            income <= p.facility_income_limit[setting]
+        )
         return (
             (setting != settings.NONE)
             & age_eligible

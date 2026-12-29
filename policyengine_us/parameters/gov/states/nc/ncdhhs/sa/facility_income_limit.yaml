@@ -1,0 +1,36 @@
+description: North Carolina limits monthly countable income to this amount for facility residents under the State-County Special Assistance program when a separate income test applies.
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: North Carolina SA separate facility income limit
+  breakdown:
+    - nc_sa_care_setting
+  reference:
+    - title: North Carolina Session Law 2021-180, Sections 9A.2(b) and 9A.3A(b)
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2021-2022/SL2021-180.html
+    - title: North Carolina Session Law 2025-25, Sections 27 and 28 (retroactive to January 2023)
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2025-25.html
+    - title: NC DHHS, Special Assistance personal needs allowance increase and income limits
+      href: https://www.ncdhhs.gov/daas042022dcdl-pna-change21822pdf-3/open#page=2
+
+# In 2022 the PNA increased but the income limits stayed at the old
+# maintenance amounts. In other years the payment test alone applies.
+ADULT_CARE_HOME:
+  2015-01-01: .inf
+  2022-01-01: 1_228
+  2023-01-01: .inf
+
+SPECIAL_CARE_UNIT:
+  2015-01-01: .inf
+  2022-01-01: 1_561
+  2023-01-01: .inf
+
+IN_HOME:
+  2015-01-01: .inf
+
+IN_HOME_ENHANCED:
+  2015-01-01: .inf
+
+NONE:
+  2015-01-01: .inf
