@@ -1,3 +1,24 @@
+## [2.292.10] - 2026-12-29
+
+### Fixed
+
+- The inputs for a household's bills now say whom to enter them for in SNAP when a member is ineligible: the person who pays them or is billed for them, an ineligible student or child included.
+
+
+## [2.292.9] - 2026-12-29
+
+### Fixed
+
+- Apply the $55 minimum and $1,226 maximum from Kansas's fiscal year 2027 plan to the Low Income Energy Assistance Program from October 2026.
+
+
+## [2.292.8] - 2026-12-29
+
+### Changed
+
+- Record that Alabama, Arizona, Iowa and Louisiana energy assistance rules are checked through fiscal year 2027, and cite Utah's current target group rule.
+
+
 ## [2.292.7] - 2026-12-29
 
 ### Fixed
