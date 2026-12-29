@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
+    annual_entry,
+    spouse_in_unit,
+)
 from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
     counts_income,
 )
@@ -37,10 +41,15 @@ class me_tanf_unearned_income_person(Variable):
         preceding_gifts = 0
         for months in (1, 2):
             receipt_month = period.offset(-months)
-            preceding_gifts += person.household.sum(
-                counts_income(person, receipt_month)
-                * cash_gift_receipts(person, receipt_month)
-            )
+            receipts = cash_gift_receipts(person, receipt_month)
+            if not np.any(receipts):
+                continue
+            counted_then = counts_income(person, receipt_month)
+            if receipt_month.this_year != period.this_year:
+                counted_then = prior_year_income_status(
+                    person, receipt_month, counted_then
+                )
+            preceding_gifts += person.household.sum(counted_then * receipts)
         p = parameters(period).gov.states.me.dhhs.tanf.income
         remaining = max_(p.cash_gift_exclusion - preceding_gifts, 0)
         # Share the remaining household exclusion in proportion to current gifts.
@@ -51,3 +60,21 @@ class me_tanf_unearned_income_person(Variable):
 
         income = max_(gross_unearned - child_support - gift_exclusion, 0)
         return where(counted, income, 0)
+
+
+def prior_year_income_status(person, month, counted):
+    """An omitted prior state can mask all Maine membership in November/December."""
+    home = person.household.reference_entity
+    year = month.this_year
+    missing = ~home.project(annual_entry(home, "state_code", year)) & (
+        person.household("state_code", year) != StateCode.ME
+    )
+    if not np.any(missing):
+        return counted
+    # Apply the receipt month's SSI and group exclusions even when Core
+    # defaults the state to California. Keep Rule 120A spousal deeming.
+    excluded = person("me_tanf_excluded_from_assistance_group", month)
+    ssi = person("receives_ssi", month) | (person("ssi", month) > 0)
+    member = ~ssi & ~excluded
+    deemed = excluded & ~ssi & spouse_in_unit(person, month, member)
+    return where(missing, member | deemed, counted)

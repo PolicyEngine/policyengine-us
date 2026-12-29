@@ -11,11 +11,11 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def annual_entry(person, name, year):
+def annual_entry(entity, name, year):
     """Identify supplied rows of a calculated input, including repeated axes."""
-    sim = person.simulation
+    sim = entity.simulation
     if not has_input_for_period(sim, name, year):
-        return np.zeros(person.count, dtype=bool)
+        return np.zeros(entity.count, dtype=bool)
     situation = (
         getattr(sim, "situation_input", None)
         or getattr(sim, "_ltss_builder_input", None)
@@ -25,7 +25,7 @@ def annual_entry(person, name, year):
         getattr(sim, "_ltss_builder_default_period", None) or sim.default_input_period
     )
     rows = []
-    for record in situation.get("people", {}).values():
+    for record in situation.get(entity.entity.plural, {}).values():
         value = (record or {}).get(name)
         values = value if isinstance(value, dict) else {default: value}
         rows.append(
@@ -47,8 +47,9 @@ def annual_entry(person, name, year):
                 rows[axis.get("index", 0)] = True
     if not any(rows):
         # A flat array or a later set_input supplies every row.
-        return np.ones(person.count, dtype=bool)
-    return np.tile(rows, points)
+        return np.ones(entity.count, dtype=bool)
+    missing = entity.count // points - len(rows)
+    return np.tile(rows + [False] * missing, points)
 
 
 def reported_caretaker(person, year):
