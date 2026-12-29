@@ -4137,3 +4137,209 @@
     # b: 200,000 - 29,200 - 40,000 - 4,000 = 126,800. 768 + 4.9% x 102,800.
     # d: 150,000 - 29,200 - 34,000 = 86,800. 768 + 4.9% x 62,800.
     nm_income_tax_before_non_refundable_credits: [3_649.20, 5_805.20, 3_649.20, 3_845.20]
+
+- name: 2024 two minor couples, losses on either spouse and competing wages around the dollar boundary
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      same_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      same_spouse: {age: 16}
+      same_child: {age: 17}
+      same_partner: {age: 16, employment_income: 119999.25}
+      split_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000}
+      split_spouse: {age: 16, short_term_capital_gains: -10000}
+      split_child: {age: 17}
+      split_partner: {age: 16, employment_income: 119999.25}
+      cent_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      cent_spouse: {age: 16}
+      cent_child: {age: 17}
+      cent_partner: {age: 16, employment_income: 119999.99}
+      dollar_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      dollar_spouse: {age: 16}
+      dollar_child: {age: 17}
+      dollar_partner: {age: 16, employment_income: 119999}
+      over_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      over_spouse: {age: 16}
+      over_child: {age: 17}
+      over_partner: {age: 16, employment_income: 119998.99}
+      control_older: {age: 17, employment_income: 10000, long_term_capital_gains: 110000}
+      control_spouse: {age: 16}
+      control_child: {age: 17}
+      control_partner: {age: 16, employment_income: 130000}
+    tax_units:
+      same:
+        members: [same_older, same_spouse, same_child, same_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      split:
+        members: [split_older, split_spouse, split_child, split_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      cent:
+        members: [cent_older, cent_spouse, cent_child, cent_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      dollar:
+        members: [dollar_older, dollar_spouse, dollar_child, dollar_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      over:
+        members: [over_older, over_spouse, over_child, over_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      control:
+        members: [control_older, control_spouse, control_child, control_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+    marital_units:
+      same_pair: {members: [same_older, same_spouse]}
+      same_other: {members: [same_child, same_partner]}
+      split_pair: {members: [split_older, split_spouse]}
+      split_other: {members: [split_child, split_partner]}
+      cent_pair: {members: [cent_older, cent_spouse]}
+      cent_other: {members: [cent_child, cent_partner]}
+      dollar_pair: {members: [dollar_older, dollar_spouse]}
+      dollar_other: {members: [dollar_child, dollar_partner]}
+      over_pair: {members: [over_older, over_spouse]}
+      over_other: {members: [over_child, over_partner]}
+      control_pair: {members: [control_older, control_spouse]}
+      control_other: {members: [control_child, control_partner]}
+    households:
+      same_home:
+        members: [same_older, same_spouse, same_child, same_partner]
+        state_code: NM
+      split_home:
+        members: [split_older, split_spouse, split_child, split_partner]
+        state_code: NM
+      cent_home:
+        members: [cent_older, cent_spouse, cent_child, cent_partner]
+        state_code: NM
+      dollar_home:
+        members: [dollar_older, dollar_spouse, dollar_child, dollar_partner]
+        state_code: NM
+      over_home:
+        members: [over_older, over_spouse, over_child, over_partner]
+        state_code: NM
+      control_home:
+        members: [control_older, control_spouse, control_child, control_partner]
+        state_code: NM
+  output:
+    # 40% of 110,000. Tax is 768 + 4.9% of (42,800 - 24,000) less 77.
+    nm_net_capital_gains_deduction: [44000, 44000, 44000, 44000, 44000, 44000]
+    nm_taxable_income: [42800, 42800, 42800, 42800, 42800, 42800]
+    nm_income_tax: [1612.20, 1612.20, 1612.20, 1612.20, 1612.20, 1612.20]
+
+- name: 2025 HB252 section 8 limits the percentage option to a qualifying business sale
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sale_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      sale_spouse: {age: 16}
+      sale_child: {age: 17}
+      sale_partner: {age: 16, employment_income: 119999.25}
+      ordinary_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      ordinary_spouse: {age: 16}
+      ordinary_child: {age: 17}
+      ordinary_partner: {age: 16, employment_income: 119999.25}
+    tax_units:
+      sale:
+        members: [sale_older, sale_spouse, sale_child, sale_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+        nm_business_sale_net_capital_gain: 110000
+      ordinary:
+        members: [ordinary_older, ordinary_spouse, ordinary_child, ordinary_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+    marital_units:
+      sale_pair: {members: [sale_older, sale_spouse]}
+      sale_other: {members: [sale_child, sale_partner]}
+      ordinary_pair: {members: [ordinary_older, ordinary_spouse]}
+      ordinary_other: {members: [ordinary_child, ordinary_partner]}
+    households:
+      sale_home:
+        members: [sale_older, sale_spouse, sale_child, sale_partner]
+        state_code: NM
+      ordinary_home:
+        members: [ordinary_older, ordinary_spouse, ordinary_child, ordinary_partner]
+        state_code: NM
+  output:
+    # 120,000 less 31,500, 4,000 and the gains deduction.
+    nm_net_capital_gains_deduction: [44000, 2500]
+    nm_taxable_income: [40500, 82000]
+    # 664 + 4.3% of 15,500 or 1,739 + 4.7% of 32,000, each less 79.
+    nm_income_tax: [1251.50, 3164]
+
+- name: 2024 the couple matches AGI more closely than a child with fifty cents more
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      match_older: {age: 40, employment_income: 110000, long_term_capital_gains: 10000}
+      match_spouse: {age: 17}
+      match_child: {age: 16, long_term_capital_gains: 120000.5}
+    tax_units:
+      match:
+        members: [match_older, match_spouse, match_child]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+    marital_units:
+      match_pair: {members: [match_older, match_spouse]}
+      match_other: {members: [match_child]}
+    households:
+      match_home:
+        members: [match_older, match_spouse, match_child]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 4000
+    nm_taxable_income: 86800
+    # 768 + 4.9% of 62,800 less 77.
+    nm_income_tax: 3768.20
+
+- name: 2024 joint loss limits, distributions and a missing AGI in one calculation
+  period: 2024
+  input:
+    people:
+      cap_a: {age: 17, employment_income: 123000, short_term_capital_gains: -5000}
+      cap_b: {age: 16, short_term_capital_gains: -5000}
+      cap_c: {age: 17, long_term_capital_gains: 119999.25}
+      cap_d: {age: 16}
+      trade_a: {age: 17, employment_income: 630000, long_term_capital_gains: 100000, rental_income: 100000}
+      trade_b: {age: 16, rental_income: -720000}
+      trade_c: {age: 17, employment_income: 119999.25}
+      trade_d: {age: 16}
+      dist_a: {age: 17, employment_income: 10000.01, non_sch_d_capital_gains: 120000}
+      dist_b: {age: 16, short_term_capital_gains: -10000.01}
+      dist_c: {age: 17, employment_income: 119999.99}
+      dist_d: {age: 16}
+      missing_a: {age: 17, employment_income: 10000, long_term_capital_gains: 110000}
+      missing_b: {age: 16}
+      missing_c: {age: 17, long_term_capital_gains: 10000}
+      missing_d: {age: 16}
+    tax_units:
+      cap: {members: [cap_a, cap_b, cap_c, cap_d], filing_status: JOINT, adjusted_gross_income: 120000}
+      trade: {members: [trade_a, trade_b, trade_c, trade_d], filing_status: JOINT, adjusted_gross_income: 120000}
+      dist: {members: [dist_a, dist_b, dist_c, dist_d], filing_status: JOINT, adjusted_gross_income: 120000}
+      missing: {members: [missing_a, missing_b, missing_c, missing_d], filing_status: JOINT}
+    marital_units:
+      cap_first: {members: [cap_a, cap_b]}
+      cap_second: {members: [cap_c, cap_d]}
+      trade_first: {members: [trade_a, trade_b]}
+      trade_second: {members: [trade_c, trade_d]}
+      dist_first: {members: [dist_a, dist_b]}
+      dist_second: {members: [dist_c, dist_d]}
+      missing_first: {members: [missing_a, missing_b]}
+      missing_second: {members: [missing_c, missing_d]}
+    households:
+      cap_home: {members: [cap_a, cap_b, cap_c, cap_d], state_code: NM}
+      trade_home: {members: [trade_a, trade_b, trade_c, trade_d], state_code: NM}
+      dist_home: {members: [dist_a, dist_b, dist_c, dist_d], state_code: NM}
+      missing_home: {members: [missing_a, missing_b, missing_c, missing_d], state_code: NM}
+  absolute_error_margin: 0.01
+  output:
+    # IRC 1211(b) permits one 3,000 loss. IRC 461(l) limits the net
+    # 620,000 rental loss to 610,000. The distribution nets to 109,999.99.
+    # Without AGI neither couple is identified, so both still count.
+    nm_net_capital_gains_deduction: [0, 40000, 43999.996, 48000]
