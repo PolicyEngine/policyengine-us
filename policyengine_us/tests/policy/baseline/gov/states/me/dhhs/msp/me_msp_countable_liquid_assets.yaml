@@ -46,18 +46,23 @@
         age: 68
         bank_account_assets: {2023: 100_000, 2023-11: 0}
         ssi_countable_resources: 100_000
+      monthly_only:
+        age: 69
+        bank_account_assets: {2023-11: 0}
+        ssi_countable_resources: 100_000
       aggregate_only:
         age: 70
         ssi_countable_resources: 100_000
     households:
       first: {members: [depositor], state_code: ME}
-      second: {members: [aggregate_only], state_code: ME}
+      second: {members: [monthly_only], state_code: ME}
+      third: {members: [aggregate_only], state_code: ME}
   output:
     me_msp_countable_liquid_assets:
-      2023-10: [92_000, 92_000]
-      2023-11: [0, 92_000]
-      2023-12: [92_000, 92_000]
+      2023-10: [92_000, 92_000, 92_000]
+      2023-11: [0, 0, 92_000]
+      2023-12: [92_000, 92_000, 92_000]
     msp_asset_eligible:
-      2023-10: [false, false]
-      2023-11: [true, false]
-      2023-12: [false, false]
+      2023-10: [false, false, false]
+      2023-11: [true, true, false]
+      2023-12: [false, false, false]
