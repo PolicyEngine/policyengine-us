@@ -129,6 +129,8 @@ class wa_pte_combined_disposable_income(Variable):
             include | filing_partner | (~dependent & ~person.tax_unit.any(claimant))
         )
         itemized = tax_unit.sum(count_costs * costs)
+        rent = annual_amount(tax_unit, "wa_pte_qualifying_room_rent", period)
+        itemized = itemized + min_(max_(0, rent), p.deductions.room_rent_limit)
         # RCW 84.36.383(14): one additional deduction for a spouse or partner.
         joint = use_filers & tax_unit("tax_unit_is_joint", period)
         couple = joint | tax_unit.any((partner & ~claimant) | filing_partner)

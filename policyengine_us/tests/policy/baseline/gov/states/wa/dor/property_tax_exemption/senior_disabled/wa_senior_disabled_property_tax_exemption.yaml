@@ -982,3 +982,48 @@
     # No federal deduction means no addition to 67,500.
     wa_pte_combined_disposable_income: [67500, 67500]
     wa_senior_disabled_property_tax_exemption: [2960, 2960]
+
+- name: Room receipts cannot increase itemized deductions before 2027
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {tax_unit_role_input: HEAD, age: 64, employment_income: 84_000, rental_income: -2_000, prescription_expense: 5_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+    tax_units:
+      claim1: {members: [f1], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_qualifying_room_rent: 6000}
+    households:
+      home1: {members: [f1], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 84,000 less only 5,000 for prescriptions.
+    wa_pte_combined_disposable_income: [79000]
+    wa_senior_disabled_property_tax_exemption: [2400]
+
+- name: Room receipts above the standard deduction and around the annual cap
+  period: 2027
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {tax_unit_role_input: HEAD, age: 64, employment_income: 84_000, rental_income: -2_000, prescription_expense: 5_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f2: {tax_unit_role_input: HEAD, age: 64, employment_income: 84_000, rental_income: -2_000, prescription_expense: 5_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f3: {tax_unit_role_input: HEAD, age: 64, employment_income: 84_000, rental_income: -2_000, prescription_expense: 5_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f4: {tax_unit_role_input: HEAD, age: 64, employment_income: 84_000, rental_income: -2_000, prescription_expense: 5_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f5: {tax_unit_role_input: HEAD, age: 64, employment_income: 84_000, rental_income: -2_000, prescription_expense: 5_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f6: {tax_unit_role_input: HEAD, age: 64, employment_income: 84_000, rental_income: -2_000, prescription_expense: 5_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+    tax_units:
+      claim1: {members: [f1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [f2], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_qualifying_room_rent: -1}
+      claim3: {members: [f3], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_qualifying_room_rent: 0}
+      claim4: {members: [f4], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_qualifying_room_rent: 6000}
+      claim5: {members: [f5], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_qualifying_room_rent: 5999.99}
+      claim6: {members: [f6], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_qualifying_room_rent: 6000.01}
+    households:
+      home1: {members: [f1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [f3], state_code: WA, county: KING_COUNTY_WA}
+      home4: {members: [f4], state_code: WA, county: KING_COUNTY_WA}
+      home5: {members: [f5], state_code: WA, county: KING_COUNTY_WA}
+      home6: {members: [f6], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 84,000 less the greater of 7,500 or 5,000 plus up to 6,000 of reported rent.
+    wa_pte_combined_disposable_income: [76500, 76500, 76500, 73000, 73000.01, 73000]
+    wa_senior_disabled_property_tax_exemption: [4000, 4000, 4000, 6880, 6880, 6880]
