@@ -831,3 +831,34 @@
   output:
     ne_adc_eligible: [false, true, false]
     ne_adc: [0, 463, 0]
+
+- name: Case 29, a parent's federal determination leaves the Compact child eligible in April.
+  period: 2024-04
+  input:
+    people:
+      parent:
+        age: {2024: 35}
+        immigration_status: {2024: CITIZEN}
+        is_citizen_or_legal_immigrant: {2024: true}
+      child:
+        age: {2024: 8}
+        immigration_status: {2024: COFA_RESIDENT}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: NE}}
+  output:
+    # The parent qualifies explicitly and the child qualifies under April's Compact rule.
+    ne_adc_unit_member: [true, true]
+
+- name: Case 30, a federal denial applies to a Compact child in April.
+  period: 2024-04
+  input:
+    is_person_demographic_tanf_eligible: true
+    age: {2024: 8}
+    state_code: {2024: NE}
+    immigration_status: {2024: COFA_RESIDENT}
+    is_citizen_or_legal_immigrant: {2024: false}
+  output:
+    # The explicit federal denial overrides the child's April Compact qualification.
+    ne_adc_unit_member: false
