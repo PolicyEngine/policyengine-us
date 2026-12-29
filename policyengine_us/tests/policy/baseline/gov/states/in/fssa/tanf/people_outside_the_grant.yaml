@@ -430,3 +430,99 @@
   output:
     in_tanf_gross_income: 0
     in_tanf: 513
+
+- name: Only links to participating minors establish parenthood
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h0_mother: {age: {2026: 40}, person_id: {2026: 1}, parent_1_id: {2026: 2}}
+      h0_adult: {age: {2026: 60}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 416}
+      h0_child: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h0_sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h1_mother: {age: {2026: 40}, person_id: {2026: 1}, parent_1_id: {2026: 2}, parent_2_id: {2026: 91}}
+      h1_adult: {age: {2026: 60}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h1_child: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 92}}
+      h2_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h2_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h2_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h2_sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+    marital_units:
+      h0_mother: {members: [h0_mother]}
+      h0_adult: {members: [h0_adult]}
+      h0_child: {members: [h0_child]}
+      h0_sibling: {members: [h0_sibling]}
+      h1_mother: {members: [h1_mother]}
+      h1_adult: {members: [h1_adult]}
+      h1_child: {members: [h1_child]}
+      h2_mother: {members: [h2_mother]}
+      h2_adult: {members: [h2_adult]}
+      h2_child: {members: [h2_child]}
+      h2_sibling: {members: [h2_sibling]}
+    tax_units:
+      h0_separate: {members: [h0_adult]}
+      h0_return: {members: [h0_mother, h0_child, h0_sibling]}
+      h1_separate: {members: [h1_adult]}
+      h1_return: {members: [h1_mother, h1_child]}
+      h2_separate: {members: [h2_adult]}
+      h2_return: {members: [h2_mother, h2_child, h2_sibling]}
+    spm_units:
+      h0_family: {members: [h0_mother, h0_adult, h0_child, h0_sibling]}
+      h1_family: {members: [h1_mother, h1_adult, h1_child]}
+      h2_family: {members: [h2_mother, h2_adult, h2_child, h2_sibling]}
+    households:
+      h0_home: {members: [h0_mother, h0_adult, h0_child, h0_sibling], state_code: {2026: IN}}
+      h1_home: {members: [h1_mother, h1_adult, h1_child], state_code: {2026: IN}}
+      h2_home: {members: [h2_mother, h2_adult, h2_child, h2_sibling], state_code: {2026: IN}}
+  output:
+    # Neither the grown daughter nor the excluded child brings in wages.
+    in_tanf: [513, 409, 409]
+
+- name: Only the 17-year-old establishes a link to a minor
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h26_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h26_adult: {age: {2026: 42}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h26_child: {age: {2026: 17}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      h26_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+      h27_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h27_adult: {age: {2026: 42}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h27_child: {age: {2026: 18}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      h27_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+      h28_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h28_adult: {age: {2026: 42}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h28_child: {age: {2026: 19}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      h28_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+    marital_units:
+      h26_mother: {members: [h26_mother]}
+      h26_adult: {members: [h26_adult]}
+      h26_child: {members: [h26_child]}
+      h26_sibling: {members: [h26_sibling]}
+      h27_mother: {members: [h27_mother]}
+      h27_adult: {members: [h27_adult]}
+      h27_child: {members: [h27_child]}
+      h27_sibling: {members: [h27_sibling]}
+      h28_mother: {members: [h28_mother]}
+      h28_adult: {members: [h28_adult]}
+      h28_child: {members: [h28_child]}
+      h28_sibling: {members: [h28_sibling]}
+    tax_units:
+      h26_separate: {members: [h26_adult]}
+      h26_return: {members: [h26_mother, h26_child, h26_sibling]}
+      h27_separate: {members: [h27_adult]}
+      h27_return: {members: [h27_mother, h27_child, h27_sibling]}
+      h28_separate: {members: [h28_adult]}
+      h28_return: {members: [h28_mother, h28_child, h28_sibling]}
+    spm_units:
+      h26_family: {members: [h26_mother, h26_adult, h26_child, h26_sibling]}
+      h27_family: {members: [h27_mother, h27_adult, h27_child, h27_sibling]}
+      h28_family: {members: [h28_mother, h28_adult, h28_child, h28_sibling]}
+    households:
+      h26_home: {members: [h26_mother, h26_adult, h26_child, h26_sibling], state_code: {2026: IN}}
+      h27_home: {members: [h27_mother, h27_adult, h27_child, h27_sibling], state_code: {2026: IN}}
+      h28_home: {members: [h28_mother, h28_adult, h28_child, h28_sibling], state_code: {2026: IN}}
+  output:
+    # At 17, $513 - ($600 - $90 - $248) = $251. At 18 and 19 no wages count.
+    in_tanf: [251, 513, 513]

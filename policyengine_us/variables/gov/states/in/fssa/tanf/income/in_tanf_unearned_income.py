@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     has_parent_ids,
     linked_child_count,
     possible_parent,
@@ -43,8 +44,17 @@ class in_tanf_unearned_income(Variable):
         # Use each child's links first. Without links, use the parent's
         # reported child count within the unit.
         child = minor & outside
-        linked = linked_child_count(person, year)
-        parent = (linked > 0) | possible_parent(person, year)
+        first, second = co_resident_parent_indices(person, year)
+        unit = person.spm_unit.members_entity_id
+        in_unit = minor & participating
+        linked = linked_child_count(person, year, minor)
+        parent = np.zeros(person.count, dtype=bool)
+        for index in (first, second):
+            valid = in_unit & (index >= 0) & (unit[index] == unit)
+            parent[index[valid]] = True
+        parent |= possible_parent(person, year) & person.spm_unit.any(
+            in_unit & ~has_parent_ids(person, year)
+        )
         without_ids = ~has_parent_ids(person, year)
         # If nothing shows whose the children are, the adults who are nobody's
         # tax dependents count as their parents. An imputation, not a rule.
