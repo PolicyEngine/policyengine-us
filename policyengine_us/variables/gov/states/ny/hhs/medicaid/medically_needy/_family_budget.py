@@ -6,8 +6,11 @@ can include a child without making the child's income mandatory.
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
-    medicaid_established_spouse_indices,
+    medicaid_parent_indices,
     medicaid_step_parent_index,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
+    household_spouse_rule,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -41,7 +44,20 @@ def family_budget(person, period, parameters):
     child = age < medicaid.categories.medically_needy.categories.child.age_limit.NY
     pregnant = person("is_pregnant", year)
     first, second = co_resident_parent_indices(person, year)
-    spouse = medicaid_established_spouse_indices(person, year)
+    is_spouse = household_spouse_rule(
+        person, year, *medicaid_parent_indices(person, year)
+    )
+    spouse = np.full(person.count, -1, dtype=int)
+    for member in household_member_indices(person):
+        spouse = where((member >= 0) & is_spouse(member), member, spouse)
+    # MRG, Other Eligibility Requirements. Parental responsibility ends
+    # at 18 for certified blind or disabled applicants.
+    certified = (
+        person("is_blind", year)
+        | person("meets_ssi_disability_criteria", year)
+        | (person("social_security_disability", period) > 0)
+    )
+    count_parents = child & ~pregnant & ~((age >= 18) & certified)
     step = medicaid_step_parent_index(person, year)
     supported = person("ny_medicaid_excess_income_stepparent_provides_support", period)
     linked = has_parent_ids(person, year)
@@ -64,7 +80,8 @@ def family_budget(person, period, parameters):
             period,
             ["ssi_unearned_income", "interest_income", "dividend_income"],
         )
-        - support,
+        - support
+        - max_(person("ssi_rental_income", period), 0),
         0,
     )
     care = min_(
@@ -90,7 +107,7 @@ def family_budget(person, period, parameters):
         inferred_parent = (
             ~linked & same_unit & (parent[member] | (dependent & filer[member]))
         )
-        required_parent = child & ~pregnant & (resident_parent | inferred_parent)
+        required_parent = count_parents & (resident_parent | inferred_parent)
         mandatory = valid & (required_parent | (member == spouse))
         own_child = (first[member] == row) | (second[member] == row)
         own_child = own_child | (

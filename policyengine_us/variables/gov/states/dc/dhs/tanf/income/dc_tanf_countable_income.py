@@ -95,25 +95,17 @@ class dc_tanf_countable_income(Variable):
     label = "DC Temporary Assistance for Needy Families (TANF) countable income"
     unit = USD
     definition_period = MONTH
+    reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15",
+    )
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        income_sources = add(
-            spm_unit,
-            period,
-            [
-                "dc_tanf_countable_earned_income",
-                "dc_tanf_countable_unearned_income",
-            ],
-        )
-        # The earned income is the TANF unit's own. The unearned income still
-        # holds that of unrelated children, who get General Assistance for
-        # Children, so take theirs off.
-        gac_unearned_income = add(
-            spm_unit, period, ["dc_gac_countable_unearned_income_person"]
-        )
+        # Both totals already exclude GAC children. Care offsets only earnings.
+        earned_income = spm_unit("dc_tanf_countable_earned_income", period)
+        unearned_income = spm_unit("dc_tanf_countable_unearned_income", period)
         childcare_deduction = spm_unit("dc_tanf_childcare_deduction", period)
+        # Pay that an SSI parent outside the unit deems to it isn't the unit's earnings.
         deemed = spm_unit.sum(deemed_parent_wages(spm_unit.members, period, parameters))
-        return max_(
-            income_sources + deemed - gac_unearned_income - childcare_deduction, 0
-        )
+        return max_(earned_income - childcare_deduction, 0) + unearned_income + deemed
