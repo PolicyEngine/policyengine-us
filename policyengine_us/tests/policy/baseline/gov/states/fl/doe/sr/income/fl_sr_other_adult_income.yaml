@@ -806,3 +806,42 @@
     # Count assistance once. $56684.66 exceeds $56,684.65.
     fl_sr_countable_income: 4723.72
     fl_sr: 0
+
+- name: Mixed care keeps family income and each worker can exclude only their own wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 35}
+        employment_income: {"2026": 36000}
+        fl_sr_temporary_overtime: {"2026": -1200}
+        weekly_hours_worked_before_lsr: {"2026": 40}
+      spouse:
+        age: {"2026": 32}
+        employment_income: {"2026": 1200}
+        fl_sr_temporary_overtime: {"2026": 2400}
+        weekly_hours_worked_before_lsr: {"2026": 20}
+      placed:
+        age: {"2026": 4}
+        fl_sr_child_only_unit: {"2026": true}
+        childcare_attending_days_per_month: {"2026": 20}
+        childcare_hours_per_day: {"2026": 8}
+      sibling:
+        age: {"2026": 5}
+        childcare_attending_days_per_month: {"2026": 20}
+        childcare_hours_per_day: {"2026": 8}
+    tax_units:
+      unit: {members: [parent, spouse, placed, sibling]}
+    spm_units:
+      unit: {members: [parent, spouse, placed, sibling]}
+    households:
+      unit:
+        members: [parent, spouse, placed, sibling]
+        state_code: {"2026": FL}
+        county_str: {"2026": MIAMI_DADE_COUNTY_FL}
+  output:
+    # Only the spouse's $1,200 is excluded. Four members use 100% of SMI.
+    fl_sr_countable_income: 3000
+    fl_sr_smi: 8588.58
+    fl_sr_copay_waived: true

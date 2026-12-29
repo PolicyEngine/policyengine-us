@@ -60,9 +60,8 @@ class fl_sr_countable_income(Variable):
         is_adult = ~person("is_child", period.this_year)
         placed, count = child_only_members(spm_unit, period, parameters)
         family_adult = is_adult & spm_unit.project(count == 0)
-        overtime = max_(
-            whole_cents(person, "fl_sr_temporary_overtime", period.this_year), 0
-        )
+        temporary = person("fl_sr_temporary_overtime", period.this_year)
+        overtime = max_(np.round(temporary.astype(np.float64), 2), 0)
         enrollment = person("fl_sr_school_enrollment", period)
         school = enrollment.possible_values
         is_disabled = person("is_disabled", period.this_year)
