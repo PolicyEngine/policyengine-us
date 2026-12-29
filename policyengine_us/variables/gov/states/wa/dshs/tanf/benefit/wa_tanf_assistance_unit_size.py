@@ -219,11 +219,63 @@ def _part_time_student_counts(person, student, period, parameters):
     )
 
 
+def get_wa_left_out_for_status(person, period, parameters):
+    """Exclude undocumented members when another member can receive TANF or SFA.
+
+    WAC 388-450-0106(3) distinguishes the two payment standards. Keep the
+    whole family for display, a qualifying business loss or if nobody has a status.
+
+    WAC 388-408-0020(2)(b)(ii) counts income of "a child who does not meet
+    the exclusions in WAC 388-450-0070" for the exclusions in subsection (1).
+    Immigration status is a separate exclusion under WAC 388-450-0106,
+    which counts income only from financially responsible people. An
+    undocumented child is not one under WAC 388-450-0100(2).
+    """
+    if period.start < instant("2015-01-01"):
+        return np.zeros(person.count, dtype=bool)
+    status = person("immigration_status", period.this_year)
+    undocumented = status == status.possible_values.UNDOCUMENTED
+    if not np.any(undocumented):
+        return undocumented
+
+    from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+        get_wa_loss_keeps_grant,
+    )
+
+    eligible = person("wa_tanf_immigration_status_eligible", period) | person(
+        "wa_sfa_immigration_status_eligible", period
+    )
+    in_unit = (
+        eligible
+        & ~get_wa_on_ssi(person, period)
+        & ~get_wa_left_out_for_school(person, period, parameters)
+    )
+    return (
+        undocumented
+        & ~eligible
+        & person.spm_unit.any(in_unit)
+        & ~person.spm_unit("wa_show_all_cash_assistance_programs", period)
+        & ~get_wa_loss_keeps_grant(person.spm_unit, period, parameters)
+    )
+
+
 def get_wa_income_left_out(person, period, parameters):
-    """Whether somebody's income doesn't count because the person isn't in the unit."""
-    return get_wa_ssi_income_left_out(
+    """Exclude income for SSI, part-time school or a child left out for status.
+
+    A child is not financially responsible under WAC 388-450-0100(2). The
+    model lacks relationships to distinguish other adults from parents.
+    """
+    left_out = get_wa_ssi_income_left_out(
         person, period, parameters
     ) | get_wa_left_out_for_school(person, period, parameters)
+    for_status = get_wa_left_out_for_status(person, period, parameters)
+    if not np.any(for_status):
+        return left_out
+    from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
+        _is_child_in_unit,
+    )
+
+    return left_out | (for_status & _is_child_in_unit(person, period, parameters))
 
 
 def get_wa_payment_standard(size, period, parameters):
@@ -234,11 +286,12 @@ def get_wa_payment_standard(size, period, parameters):
 
 
 def get_wa_ssi_income_deduction(spm_unit, period, parameters):
-    """The most that the adults' income is reduced by for members on SSI.
+    """Maximum reduction for members excluded for SSI or immigration status.
 
-    They stay out of the unit, but WAC 388-408-0020(2)(a) counts them in the
+    WAC 388-408-0020(2)(a) counts people on SSI in the
     household size for income deductions. WAC 388-450-0130(3) takes off the
-    difference between the payment standard with and without them. For TANF and
+    difference between the payment standards with and without them. WAC
+    388-450-0106(3) does the same for immigration status. For TANF and
     SFA, get_wa_ssi_deduction_from_adults keeps it within the adults' income.
     """
     # The payment standards start on this day: the model carries its first values
@@ -266,8 +319,12 @@ class wa_tanf_assistance_unit_size(Variable):
         "wa_tanf_attends_school_part_time for that student, who still counts next to "
         "support paid, care costs, or somebody else who may be outside the unit. "
         "Enter receives_ssi or ssi for somebody on SSI. An amount that the model "
-        "works out counts only once takes_up_ssi_if_eligible is entered. Everybody "
-        "counts while a "
+        "works out counts only once takes_up_ssi_if_eligible is entered. From "
+        "January 2015, exclude undocumented people without TANF or SFA status "
+        "when another member with either status remains after SSI and school "
+        "exclusions. DACA, TPS and five-year bar cases still count for status. "
+        "For an eligible survivor of certain crimes, enter "
+        "wa_sfa_immigration_status_eligible as true. SSI alone excludes nobody when a "
         "dependent of 21 or older on SSI, who has other income, could be the parent "
         "of a child in the family. Parent ids or own_children_in_household show "
         "whether that is so. Everybody also counts if a business loss lowers "
@@ -278,13 +335,16 @@ class wa_tanf_assistance_unit_size(Variable):
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-404-0005",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0106",
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        left_out = get_wa_left_out_for_ssi(
-            person, period, parameters
-        ) | get_wa_left_out_for_school(person, period, parameters)
+        left_out = (
+            get_wa_left_out_for_ssi(person, period, parameters)
+            | get_wa_left_out_for_school(person, period, parameters)
+            | get_wa_left_out_for_status(person, period, parameters)
+        )
         return max_(
             spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(left_out), 0
         )

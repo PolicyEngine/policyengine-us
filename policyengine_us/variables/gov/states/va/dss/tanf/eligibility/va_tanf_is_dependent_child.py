@@ -13,6 +13,9 @@ class va_tanf_is_dependent_child(Variable):
     documentation = (
         "Use linked parents across SPM units in the same household. Otherwise "
         "related adults in the same SPM unit approximate caretaker relatives. "
+        "In an SPM unit with no tax unit head or spouse, all members count as "
+        "related to each other regardless of what is_related_to_head_or_spouse "
+        "says about their relationship to the person claiming them. "
         "Supply va_tanf_authorized_placement for other known arrangements. "
         "The model assumes that a secondary school student attends full time "
         "unless is_full_time_student is false. "
@@ -40,7 +43,9 @@ class va_tanf_is_dependent_child(Variable):
         age_eligible = (age >= 0) & (age < where(student, p.student, p.non_student))
 
         first, second = co_resident_parent_indices(person, year)
-        related = person("is_related_to_head_or_spouse", year)
+        related = person("is_related_to_head_or_spouse", year) | ~person.spm_unit.any(
+            person("is_tax_unit_head_or_spouse", year)
+        )
         adult = age >= p.non_student
         relative = related & adult
         with_relative = related & (person.spm_unit.sum(relative) > relative)
