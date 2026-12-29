@@ -391,24 +391,41 @@ def dependent_care(spm_unit, period, parameters, outside):
     # A bill on the payer cannot be for an included adult if all are outside.
     all_out = spm_unit.any(excluded) & ~spm_unit.any(adult & ~excluded)
     recipient = where(spm_unit.project(all_out), child & ~foster, ~excluded)
-    adult_cost = spm_unit.sum(recipient * person("care_expenses", period))
+    care = person("care_expenses", period)
+    adult_cost = spm_unit.sum(recipient * care)
     child_cost = spm_unit("childcare_expenses", period)
+    p = parameters(period).gov.states.mt.dhs.tanf.income.deductions.dependent_care
+    pooled = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year) > 0
+    bills = person("pre_subsidy_childcare_expenses", year)
+    total = spm_unit.sum(bills)
+    itemized = ~pooled & (total > 0)
+    # Manual 602-1. A payer's bill or an unallocated subsidy leaves the
+    # split unknown. Compare annual amounts within each assistance unit.
+    if period.start >= instant("2018-01-01"):
+        paid = spm_unit("childcare_expenses", year)
+        known = itemized & (
+            np.rint(total * 100) == np.rint(paid.astype(np.float64) * 100)
+        )
+        known &= ~spm_unit.any((~child & (bills > 0)) | (~child & ~adult & (care > 0)))
+        individual = spm_unit.sum(
+            (child & ~foster) * min_(bills / MONTHS_IN_YEAR + care, p.amount)
+        )
+        adults = adult & ~child & ~excluded
+        individual += min_(spm_unit.sum(adults * care), p.amount * spm_unit.sum(adults))
     # Candidate: us-mt:tanf-care-costs-of-a-child-outside-the-case
     # A household total can be split evenly by the model. Only individual
     # bills identify a foster child's share of what the family actually paid.
     if foster.any() and not has_input_for_period(
         spm_unit.simulation, "childcare_expenses", year
     ):
-        pooled = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year) > 0
-        bills = person("pre_subsidy_childcare_expenses", year)
-        total = spm_unit.sum(bills)
-        itemized = ~pooled & (total > 0)
         share = spm_unit.sum(foster * bills) / where(total > 0, total, 1)
         child_cost = where(itemized, child_cost * (1 - share), child_cost)
         child = child & ~(foster & spm_unit.project(itemized))
-    p = parameters(period).gov.states.mt.dhs.tanf.income.deductions.dependent_care
     cap = p.amount * spm_unit.sum(child | (adult & ~excluded))
-    return min_(child_cost + adult_cost, cap)
+    deduction = min_(child_cost + adult_cost, cap)
+    if period.start < instant("2018-01-01"):
+        return deduction
+    return where(known, individual, deduction)
 
 
 def _case_grant(person, period, parameters, outside, deemed):
