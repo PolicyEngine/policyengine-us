@@ -17,7 +17,7 @@ class nm_works_earned_income_deduction_person(Variable):
             period
         ).gov.states.nm.hca.nm_works.income.deductions.work_incentive
 
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("nm_works_earned_income_person", period)
 
         # Count adults in the SPM unit to determine single vs two-parent
         spm_unit = person.spm_unit

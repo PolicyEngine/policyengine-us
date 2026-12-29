@@ -11,12 +11,13 @@ class oh_rss_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.OH
     documentation = (
-        "From the December 14, 2020 rule, enter a Chapter 5160:1-3 determination as "
+        "From August 1, 2016, enter a Chapter 5160:1-3 determination as "
         "oh_rss_medicaid_eligible. Earlier months use Medicaid enrollment. "
         "An applicant who meets SSI's criteria other than income can also meet "
         "the Medicaid requirement through Ohio's state-supplement-only group."
     )
     reference = (
+        "https://web.archive.org/web/20160904235325/http://codes.ohio.gov:80/oac/5160:1-5-01v1",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20201214.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20231201.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20250801.pdf#page=2",
@@ -29,7 +30,10 @@ class oh_rss_eligible(Variable):
     def formula(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=True)
 
-    def formula_2020_12_14(person, period, parameters):
+    # Paragraph (C) requires a determination in both August 2016 and
+    # December 2020. We assume continuity because the June 2018 edition
+    # could not be opened.
+    def formula_2016_08_01(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=False)
 
 

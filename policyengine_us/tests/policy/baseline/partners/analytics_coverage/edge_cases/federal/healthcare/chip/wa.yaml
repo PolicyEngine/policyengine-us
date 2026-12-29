@@ -1,6 +1,7 @@
 # WA state divergence: separate-CHIP child limit 3.17 FPL (TX 2.06, CO 2.65) and
-# WA per-capita separate CHIP = 176,312,854 / 82,068 = 2,148.38
-# (calibration.gov.hhs.cms.chip spending / enrollment, 2024 entries).
+# WA per-capita separate CHIP = 204,757,740 / 83,311 x 5,158 / 4,788 = 2,647.68
+# (calibration.gov.hhs.cms.chip spending / enrollment, 2025 entries, times the
+# growth in CMS CHIP spending per enrollee from 2025 to 2026).
 # 80,000 / 27,320 = 2.9283 FPL: ineligible in TX and CO, eligible in WA.
 - name: chip_eligible_child_at_293_pct_fpl_within_wa_limit (wa)
   period: 2026
@@ -105,8 +106,8 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         # 2.9283 FPL in (2.15 WA older-child Medicaid limit, 3.17 WA CHIP limit]
-        # -> chip = WA per-capita 176,312,854 / 82,068 = 2,148.38.
-        chip: 2_148.38
+        # -> chip = WA per-capita 204,757,740 / 83,311 x 5,158 / 4,788 = 2,647.68.
+        chip: 2_647.68
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false

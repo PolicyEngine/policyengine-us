@@ -460,7 +460,8 @@
 
 - name: Case 13, separate insurance payments keep ordinary proceeds countable.
   period: 2026
-  # Each couple has $49,000 in wages and $2,000 in ordinary proceeds.
+  # The first two couples have $49,000 in wages and $2,000 in ordinary
+  # proceeds, the third has $48,000 and $3,000.
   # The $3,000 death benefit is fully excluded, so $51,000 yields $0.
   # The second household's general proceeds include the death benefit.
   # The legacy household counts $50,000 + max($0, $4,000 - $5,000)

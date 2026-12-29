@@ -14,6 +14,8 @@ class nm_works_gross_income(Variable):
         person = spm_unit.members
         member = person("nm_works_benefit_group_member", period)
         income = add(
-            person, period, ["tanf_gross_earned_income", "tanf_gross_unearned_income"]
+            person,
+            period,
+            ["nm_works_earned_income_person", "tanf_gross_unearned_income"],
         )
         return spm_unit.sum(where(member, income, 0))
