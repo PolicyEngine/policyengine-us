@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -36,65 +37,33 @@ def _parent_and_child(other, first, second):
     )
 
 
-def _marital_units_entered(simulation):
-    """Whether the marital units come from the caller, not from a guess.
-
-    Both attributes hold the situation as it was entered. Datasets have none,
-    and their marital units always stand.
-    """
-    situation = getattr(simulation, "situation_input", None) or getattr(
-        simulation, "_ltss_builder_input", None
-    )
-    return not situation or situation.get("marital_units") is not None
-
-
-def _partner_rows(person, year, age, shared_return, related, claimed):
+def _partner_rows(person, year, age, related, claimed):
     """The row of each person's spouse in the unit, or -1.
 
-    Entered marital units stand. Without them the model pairs the two oldest
-    adults of a tax unit by age. If the tax units are missing too, several homes
-    share one, and it finds no pair in most of them. So a home without a pair
-    gets its own here, by the same ages. Ages make no couple of relatives or of
-    somebody entered as a dependent.
+    Entered marital units stand, and so does a couple that a tax role or a
+    joint return names. Without them the model pairs two adults of a return by
+    age. That guess can change with another home's entries, so each home is
+    looked at by itself. Ages make no couple of relatives or of somebody
+    entered as a dependent, and none of two people with far apart ages.
     """
     row = np.arange(person.count)
     unit = person.spm_unit.members_entity_id
-    marital = person.marital_unit
-    together = (marital.nb_persons() == 2) & (marital.min(unit) == marital.max(unit))
-    guessed = marital("is_couple_inferred_from_ages", year)
-    close = marital.max(age) - marital.min(age) < PARTNER_AGE_GAP
-    other = where(together, marital.sum(row) - row, -1).astype(int)
+    couples = couples_by_household(person.simulation)
+    if couples is None:
+        marital = person.marital_unit
+        other = where(marital.nb_persons() == 2, marital.sum(row) - row, -1).astype(int)
+        guessed = marital("is_couple_inferred_from_ages", year)
+    else:
+        # A chart repeats the people in the same order.
+        rows, from_ages = couples
+        start = row // len(rows) * len(rows)
+        other = np.tile(rows, person.count // len(rows))
+        other = where(other >= 0, other + start, -1)
+        guessed = np.tile(from_ages, person.count // len(rows))
+    together = (other >= 0) & (unit[other] == unit)
+    close = np.abs(age - age[other]) < PARTNER_AGE_GAP
     likely = close & ~related(other) & ~claimed & ~claimed[other]
-    partner = where(~guessed | likely, other, -1)
-    if _marital_units_entered(person.simulation):
-        return partner
-
-    open_home = shared_return & ~person.spm_unit.any(marital.nb_persons() == 2)
-    if not open_home.any():
-        return partner
-    apart = person("is_separated", year)
-    student = person("is_full_time_student", year)
-    first_age = person.spm_unit.max(where(age >= 18, age, -1))
-    first = person.spm_unit.max(where(age == first_age, row, -1)).astype(int)
-    # A pupil under 24 or anyone under 19 can be the older adult's child.
-    grown = (age >= 24) | ((age >= 19) & ~student)
-    others = grown & (row != first)
-    second_age = person.spm_unit.max(where(others, age, -1))
-    oldest_other = where(others & (age == second_age), row, -1)
-    second = person.spm_unit.max(oldest_other).astype(int)
-    pair = (
-        open_home
-        & (first_age >= 18)
-        & (second >= 0)
-        & (first_age - second_age < PARTNER_AGE_GAP)
-        & ~apart[first]
-        & ~apart[second]
-        & ~related(second)[first]
-        & ~claimed[first]
-        & ~claimed[second]
-    )
-    partner = where(pair & (row == first), second, partner)
-    return where(pair & (row == second), first, partner).astype(int)
+    return where(together & (~guessed | likely), other, -1)
 
 
 class in_tanf_unearned_income(Variable):
@@ -128,9 +97,10 @@ class in_tanf_unearned_income(Variable):
         p = gov.states["in"].fssa.tanf
         earned = person("tanf_gross_earned_income", period)
         after_expense = max_(earned - p.income.deductions.work_expense.amount, 0)
-        minor = (
-            person("age", year) < gov.hhs.tanf.cash.eligibility.age_limit.non_student
-        )
+        # The federal age limit starts in July 2010. Earlier months use it too.
+        dated = parameters("2010-07-01").gov if period.start < (2010, 7, 1) else gov
+        limit = dated.hhs.tanf.cash.eligibility.age_limit.non_student
+        minor = person("age", year) < limit
         # Use each child's links first. Without links, use the parent's
         # reported child count within the unit.
         child = minor & outside
@@ -194,11 +164,13 @@ class in_tanf_unearned_income(Variable):
         claimed = role == role.possible_values.DEPENDENT
         if has_input_for_period(person.simulation, "is_tax_unit_dependent", year):
             claimed = claimed | person("is_tax_unit_dependent", year)
+        elsewhere = person("claimed_as_dependent_on_another_return", year)
+        claimed = claimed | elsewhere
 
         def relatives(other):
             return _siblings(other, id1, id2) | _parent_and_child(other, first, second)
 
-        partner = _partner_rows(person, year, age, shared_return, relatives, claimed)
+        partner = _partner_rows(person, year, age, relatives, claimed)
         open_child = in_unit & free_slot & (anchor >= 0) & (unit[anchor] == unit)
         presumed = np.zeros(person.count, dtype=bool)
         minor_parent = (
@@ -254,13 +226,7 @@ class in_tanf_unearned_income(Variable):
             grandparent_home |= between & grandparent
         middle &= ~minor & ~claimed
         presumed &= minor_parent | (~minor & ~claimed)
-        presumed = (
-            (presumed | middle)
-            & outside
-            & ~parent
-            & (linked == 0)
-            & ~person("claimed_as_dependent_on_another_return", year)
-        )
+        presumed = (presumed | middle) & outside & ~parent & (linked == 0) & ~elsewhere
         grandparent_home &= presumed
         # FSSA 3450.45.05: a spouse of a participating parent. In the
         # absence of links use the participating spouse of a presumed parent.
