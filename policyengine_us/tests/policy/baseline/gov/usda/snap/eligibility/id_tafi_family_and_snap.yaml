@@ -34,7 +34,8 @@
       first: {age: 2, person_id: 52, parent_1_id: 51}
       second: {age: 6, person_id: 53, parent_1_id: 51}
       third: {age: 9, person_id: 54, parent_1_id: 51}
-      grandmother: {age: 69, person_id: 55, bank_account_assets: 2000}
+      # Over SSI's limit of $2,000, so she gets no SSI.
+      grandmother: {age: 69, person_id: 55, bank_account_assets: 3000}
     tax_units:
       home: {members: [mother, first, second, third, grandmother]}
     spm_units:
@@ -63,7 +64,7 @@
       first_2: {age: 2, person_id: 72, parent_1_id: 71}
       second_2: {age: 6, person_id: 73, parent_1_id: 71}
       third_2: {age: 9, person_id: 74, parent_1_id: 71}
-      grandmother_2: {age: 69, person_id: 75, bank_account_assets: 2000}
+      grandmother_2: {age: 69, person_id: 75, bank_account_assets: 3000}
     tax_units:
       home_1: {members: [mother_1, first_1, second_1, third_1, grandmother_1]}
       home_2: {members: [mother_2, first_2, second_2, third_2, grandmother_2]}
