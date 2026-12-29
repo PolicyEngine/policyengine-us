@@ -207,6 +207,9 @@
         child_support_received: 240  # $20/month (YEAR variable)
       person2:
         age: 5
+        # Both parents live elsewhere, so the caretaker has no allocation.
+        parent_1_id: 101
+        parent_2_id: 102
         receives_ssi: true
         social_security: 2_400  # $200/month (YEAR variable)
         child_support_received: 720  # $60/month (YEAR variable)
@@ -254,19 +257,19 @@
   period: 2026
   input:
     people:
-      parent_1: {age: 22, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 18_000}
+      parent_1: {age: 22, tax_unit_role_input: HEAD, employment_income_before_lsr: 18_000}
       # $300/month of child support
-      spouse_on_ssi_1: {age: 18, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
-      child_1: {age: 1, is_tax_unit_head_or_spouse: false}
-      parent_2: {age: 22, is_tax_unit_head_or_spouse: true, employment_income_before_lsr: 18_000}
-      spouse_on_ssi_2: {age: 18, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true}
-      child_2: {age: 1, is_tax_unit_head_or_spouse: false, child_support_received: 3_600}
-      grandparent_3: {age: 45, is_tax_unit_head_or_spouse: true}
-      parent_on_ssi_3: {age: 18, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
-      child_3: {age: 1, is_tax_unit_head_or_spouse: false}
-      aunt_4: {age: 40, is_tax_unit_head_or_spouse: true}
-      cousin_4: {age: 8, is_tax_unit_head_or_spouse: false}
-      student_on_ssi_4: {age: 18, is_tax_unit_head_or_spouse: true, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
+      spouse_on_ssi_1: {age: 18, tax_unit_role_input: SPOUSE, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
+      child_1: {age: 1, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 22, tax_unit_role_input: HEAD, employment_income_before_lsr: 18_000}
+      spouse_on_ssi_2: {age: 18, tax_unit_role_input: SPOUSE, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true}
+      child_2: {age: 1, tax_unit_role_input: DEPENDENT, child_support_received: 3_600}
+      grandparent_3: {age: 45, tax_unit_role_input: HEAD}
+      parent_on_ssi_3: {age: 18, tax_unit_role_input: HEAD, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
+      child_3: {age: 1, tax_unit_role_input: DEPENDENT}
+      aunt_4: {age: 40, tax_unit_role_input: HEAD}
+      cousin_4: {age: 8, tax_unit_role_input: DEPENDENT}
+      student_on_ssi_4: {age: 18, tax_unit_role_input: HEAD, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
     spm_units:
       paid_to_the_spouse:
         members: [parent_1, spouse_on_ssi_1, child_1]

@@ -15,10 +15,8 @@ class me_tanf_countable_income(Variable):
     )
     defined_for = StateCode.ME
 
-    def formula(spm_unit, period, parameters):
-        income = add(
-            spm_unit,
-            period,
-            ["me_tanf_countable_earned_income", "me_tanf_countable_unearned_income"],
-        )
-        return max_(income - spm_unit("me_tanf_dependent_allocation", period), 0)
+    # Each component already deducts its share of the dependent allocation.
+    adds = [
+        "me_tanf_countable_earned_income",
+        "me_tanf_countable_unearned_income",
+    ]

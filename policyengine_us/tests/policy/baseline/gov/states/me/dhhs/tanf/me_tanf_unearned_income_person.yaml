@@ -11,7 +11,13 @@
       child: {age: 8, social_security: 2_400, rental_income: -600}
       # Child support is counted separately.
       grandparent: {age: 60, rental_income: -1_200, child_support_received: 2_400}
-      person_on_ssi: {age: 5, social_security: 1_200, receives_ssi: true}
+      # Neither parent lives here, so no adult can allocate income for this child.
+      person_on_ssi:
+        age: 5
+        social_security: 1_200
+        receives_ssi: true
+        parent_1_id: 101
+        parent_2_id: 102
     spm_units:
       spm_unit:
         members: [parent, other_parent, child, grandparent, person_on_ssi]

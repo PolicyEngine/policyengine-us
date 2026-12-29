@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
+    counts_income,
+)
 
 
 class me_tanf_earned_income_after_disregard_person(Variable):
@@ -13,8 +16,7 @@ class me_tanf_earned_income_after_disregard_person(Variable):
         # 10-144 C.M.R. Ch. 331, Ch. IV, Section E(4)
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=9",
     )
-    # Only the earnings of people in the assistance unit count.
-    defined_for = "me_tanf_is_assistance_unit_member"
+    defined_for = StateCode.ME
 
     def formula(person, period, parameters):
         # Per 22 M.R.S. Section 3762(3)(B)(7-D)(c):
@@ -29,4 +31,5 @@ class me_tanf_earned_income_after_disregard_person(Variable):
         after_flat = max_(gross_earned - p.flat_deduction, 0)
 
         # Apply percentage disregard (50% excluded = 50% counted)
-        return after_flat * (1 - p.percentage_disregard)
+        counted = after_flat * (1 - p.percentage_disregard)
+        return where(counts_income(person, period), counted, 0)
