@@ -926,3 +926,59 @@
     # 100,000 less 15,000 gets 2,400 + 5,600 x 200,000 / 700,000. The younger owner fails the age test.
     wa_pte_combined_disposable_income: [85000, 11500]
     wa_senior_disabled_property_tax_exemption: [4000, 0]
+
+- name: Restore only losses deducted on the dependent partner or owner return
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {tax_unit_role_input: HEAD, age: 63, employment_income: 61_000, real_estate_taxes: 8_100, assessed_property_value: 600_000}
+      d1: {tax_unit_role_input: DEPENDENT, age: 45, wa_pte_is_spouse_or_domestic_partner: true, self_employment_income: -4_000}
+      f2: {tax_unit_role_input: HEAD, age: 63, employment_income: 61_200, real_estate_taxes: 8_100, assessed_property_value: 600_000}
+      d2: {tax_unit_role_input: DEPENDENT, age: 45, wa_pte_is_spouse_or_domestic_partner: true, capital_gains: -2_200}
+      f3: {tax_unit_role_input: HEAD, age: 63, employment_income: 72_500}
+      d3: {tax_unit_role_input: DEPENDENT, age: 84, wa_pte_claimant: true, tax_exempt_interest_income: 61_000, self_employment_income: -5_000, real_estate_taxes: 8_100, assessed_property_value: 600_000}
+      f4: {tax_unit_role_input: HEAD, age: 63, employment_income: 70_000}
+      d4: {tax_unit_role_input: DEPENDENT, age: 84, wa_pte_claimant: true, tax_exempt_interest_income: 65_000, rental_income: -9_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f5: {tax_unit_role_input: HEAD, age: 63, employment_income: 61_200, real_estate_taxes: 8_100, assessed_property_value: 600_000}
+      d5: {tax_unit_role_input: DEPENDENT, age: 45, wa_pte_is_spouse_or_domestic_partner: true, capital_gains: -8_000, non_sch_d_capital_gains: 1_000}
+      f6: {tax_unit_role_input: HEAD, age: 63, employment_income: 61_000, real_estate_taxes: 8_100, assessed_property_value: 600_000}
+      d6: {tax_unit_role_input: DEPENDENT, age: 45, wa_pte_is_spouse_or_domestic_partner: true, rental_income: -500_000}
+    tax_units:
+      claim1: {members: [f1, d1], wa_pte_levies_exempt_for_all_tiers: 2_100}
+      claim2: {members: [f2, d2], wa_pte_levies_exempt_for_all_tiers: 2_100}
+      claim3: {members: [f3, d3], wa_pte_levies_exempt_for_all_tiers: 2_100}
+      claim4: {members: [f4, d4], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim5: {members: [f5, d5], wa_pte_levies_exempt_for_all_tiers: 2_100}
+      claim6: {members: [f6, d6], wa_pte_levies_exempt_for_all_tiers: 2_100}
+    households:
+      home1: {members: [f1, d1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, d2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [f3, d3], state_code: WA, county: KING_COUNTY_WA}
+      home4: {members: [f4, d4], state_code: WA, county: KING_COUNTY_WA}
+      home5: {members: [f5, d5], state_code: WA, county: KING_COUNTY_WA}
+      home6: {members: [f6, d6], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 57,000 + 4,000, 59,000 + 2,200, 56,000 + 5,000 and 56,000 + 9,000. Federal caps bind in the last two homes.
+    wa_pte_combined_disposable_income: [61000, 61200, 61000, 65000, 61200, 61000]
+    wa_senior_disabled_property_tax_exemption: [2800, 2800, 2800, 2960, 2800, 2800]
+
+- name: Repealed loss and savings deductions leave wages intact
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      f1: {tax_unit_role_input: HEAD, age: 63, employment_income: 67_500, rental_income: -9_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f2: {tax_unit_role_input: HEAD, age: 63, employment_income: 67_500, early_withdrawal_penalty: 8_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      d2: {tax_unit_role_input: DEPENDENT, age: 45, wa_pte_is_spouse_or_domestic_partner: true, rental_income: -9_000}
+    tax_units:
+      claim1: {members: [f1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [f2, d2], wa_pte_levies_exempt_for_all_tiers: 2_400}
+    households:
+      home1: {members: [f1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, d2], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # No federal deduction means no addition to 67,500.
+    wa_pte_combined_disposable_income: [67500, 67500]
+    wa_senior_disabled_property_tax_exemption: [2960, 2960]
