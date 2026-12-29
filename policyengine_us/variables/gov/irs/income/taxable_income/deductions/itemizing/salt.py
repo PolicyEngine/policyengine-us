@@ -1,4 +1,42 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import _dated_values
+
+
+def payment_dependents(tax_unit, period):
+    person = tax_unit.members
+    name = "is_tax_unit_dependent"
+    dependent = person(name, period)
+    simulation = tax_unit.simulation
+    if tax_unit.count < 2 or not has_input_for_period(simulation, name, period):
+        return dependent
+
+    # Core fills omitted answers with false when anyone supplies this input.
+    # Only the original records distinguish an omission from an explicit false.
+    situation = (
+        simulation.situation_input
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    default = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
+    entered = [
+        any(
+            start is None or start.year == period.start.year
+            for start, _ in _dated_values(record, name, default)
+        )
+        for record in (situation.get("people") or {}).values()
+    ]
+    # A direct input array answers for everyone. Axes repeat the people in order.
+    if not any(entered) or person.count % len(entered):
+        return dependent
+    supplied = tax_unit.any(np.tile(entered, person.count // len(entered)))
+    if supplied.all():
+        return dependent
+    head = person("is_tax_unit_head", period)
+    spouse = person("is_tax_unit_spouse", period)
+    return where(tax_unit.project(supplied), dependent, ~head & ~spouse)
 
 
 def payments_count_on_return(tax_unit, period):
@@ -6,7 +44,7 @@ def payments_count_on_return(tax_unit, period):
     # a filer: no identified filer, a missing joint filer, or a spouse
     # treated as a dependent in a two-person marriage on this return.
     person = tax_unit.members
-    dependent = person("is_tax_unit_dependent", period)
+    dependent = payment_dependents(tax_unit, period)
     filers = tax_unit.sum(~dependent)
     status = tax_unit("filing_status", period)
     joint = status == status.possible_values.JOINT

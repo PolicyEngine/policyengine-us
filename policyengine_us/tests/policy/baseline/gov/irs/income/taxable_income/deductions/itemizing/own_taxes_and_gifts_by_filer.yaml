@@ -416,3 +416,65 @@
   output:
     salt: 10000.01
     salt_deduction: 10000
+
+- name: TX counts only the spouses’ real estate taxes with inferred roles alone
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, real_estate_taxes: 5_000}
+      spouse: {age: 39, employment_income: 70_000}
+      dependent: {age: 75, real_estate_taxes: 3_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_and_local_sales_or_income_tax: 1_600}
+    households:
+      home: {members: [head, spouse, dependent], state_name: TX}
+  output:
+    # 26 CFR 1.164-1: $1,600 + $5,000, excluding the dependent’s $3,000.
+    salt: 6_600
+
+- name: TX counts only the spouses’ real estate taxes with inferred roles beside another return
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, real_estate_taxes: 5_000}
+      spouse: {age: 39, employment_income: 70_000}
+      dependent: {age: 75, real_estate_taxes: 3_000}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+      other: {members: [other]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [head, spouse, dependent], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # 26 CFR 1.164-1: $1,600 + $5,000, excluding the dependent’s $3,000.
+    salt: [6_600, 0]
+
+- name: TX counts only the spouses’ real estate taxes with declared roles beside another return
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, tax_unit_role_input: HEAD, real_estate_taxes: 5_000}
+      spouse: {age: 39, employment_income: 70_000, tax_unit_role_input: SPOUSE, real_estate_taxes: 3_000}
+      dependent: {age: 75, tax_unit_role_input: DEPENDENT}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+      other: {members: [other]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [head, spouse, dependent], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # 26 CFR 1.164-1: $1,600 + $5,000 + $3,000 paid by the spouse.
+    salt: [9_600, 0]
