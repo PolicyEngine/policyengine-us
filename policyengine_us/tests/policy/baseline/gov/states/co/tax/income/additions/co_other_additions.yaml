@@ -40,3 +40,67 @@
     co_other_additions: 1_200
     co_additions: 1_200
     co_taxable_income: 31_200
+
+- name: Qualifying bond interest supplies the default line 9 amount
+  period: 2025
+  input:
+    state_code: CO
+    taxable_income: 30_000
+    co_taxable_state_local_bond_interest: 2_001
+  output:
+    # Line 9 defaults to the bond addition. 30_000 + 2_001 = 32_001.
+    co_other_additions: 2_001
+    co_taxable_income: 32_001
+
+- name: An explicit line 9 total already includes the bond component
+  period: 2025
+  input:
+    state_code: CO
+    taxable_income: 30_000
+    co_taxable_state_local_bond_interest: 2_001
+    co_other_additions: 3_000
+  output:
+    # Line 9 includes 2_001 of bond interest and 999 of other additions.
+    # The full 3_000 goes into taxable income once: 30_000 + 3_000 = 33_000.
+    co_other_additions: 3_000
+    co_taxable_income: 33_000
+
+- name: One return's line 9 entry leaves the bond interest of the returns around it alone
+  period: 2025
+  input:
+    people:
+      filer_1:
+        age: 40
+      other:
+        age: 40
+      filer_2:
+        age: 40
+    tax_units:
+      return_1:
+        members: [filer_1]
+        taxable_income: 30_000
+        co_taxable_state_local_bond_interest: 3_000
+      return_other:
+        members: [other]
+        taxable_income: 30_000
+        co_taxable_state_local_bond_interest: 3_000
+        co_other_additions: 3_999
+      return_2:
+        members: [filer_2]
+        taxable_income: 30_000
+        co_taxable_state_local_bond_interest: 3_000
+    households:
+      home_1:
+        members: [filer_1]
+        state_code: CO
+      home_other:
+        members: [other]
+        state_code: CO
+      home_2:
+        members: [filer_2]
+        state_code: CO
+  output:
+    # The other return's line 9 holds its 3_000 of bond interest and 999 more.
+    # The returns around it enter no line 9, so theirs is the 3_000.
+    co_additions: [3_000, 3_999, 3_000]
+    co_taxable_income: [33_000, 33_999, 33_000]

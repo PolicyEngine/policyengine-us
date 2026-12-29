@@ -154,14 +154,12 @@
     # reduced and the full $20,000 of taxable benefits is subtracted.
     mn_social_security_subtraction: 20_000
 
+# Schedule M1M worksheets: line 40 (2017), 37 (2018) and 39 (2019 and 2020).
+# The 2020 amounts for a single filer are 62,090 and 4,090.
 - name: MN social security subtraction 2020 worksheet step 8 leaves out Form 1040 line 10b
   absolute_error_margin: 0.01
   period: 2020
   input:
-    # 2020 Worksheet for line 39 constants (2020 M1M instructions, file
-    # page 8), as the parameters start in 2021.
-    gov.states.mn.tax.income.subtractions.social_security.income_amount.SINGLE: 62_090
-    gov.states.mn.tax.income.subtractions.social_security.alternative_amount.SINGLE: 4_090
     people:
       person1:
         age: 67
@@ -240,3 +238,67 @@
     # = 85,000, which is 2,230 above 82,770, so 5,450 - 20% * 2,230.
     above_the_line_deductions: 7_500
     mn_social_security_subtraction: 5_004
+
+- name: Minnesota social security subtraction in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, SEPARATE, SINGLE]
+    social_security: [20_000, 30_000, 12_000, 20_000]
+    taxable_social_security: [17_000, 25_500, 10_200, 17_000]
+    irs_gross_income: [50_000, 70_000, 40_000, 73_400]
+    adjusted_gross_income: [50_000, 70_000, 40_000, 73_400]
+  output:
+    # The first three stay below the income amounts and get 3,500, 4,500 and
+    # 2,250. The last: 73,400 - 17,000 + 10,000 = 66,400, and
+    # 3,500 - 20% * (66,400 - 60,200).
+    mn_social_security_subtraction: [3_500, 4_500, 2_250, 2260.00]
+
+- name: Minnesota social security subtraction in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, SEPARATE, SINGLE]
+    social_security: [20_000, 30_000, 12_000, 20_000]
+    taxable_social_security: [17_000, 25_500, 10_200, 17_000]
+    irs_gross_income: [50_000, 70_000, 40_000, 73_400]
+    adjusted_gross_income: [50_000, 70_000, 40_000, 73_400]
+  output:
+    # The first three stay below the income amounts and get 3,500, 4,500 and
+    # 2,250. The last: 73,400 - 17,000 + 10,000 = 66,400, and
+    # 3,500 - 20% * (66,400 - 61,400).
+    mn_social_security_subtraction: [3_500, 4_500, 2_250, 2500.00]
+
+- name: Minnesota social security subtraction in 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, SEPARATE, SINGLE]
+    social_security: [20_000, 30_000, 12_000, 20_000]
+    taxable_social_security: [17_000, 25_500, 10_200, 17_000]
+    irs_gross_income: [50_000, 70_000, 40_000, 73_400]
+    adjusted_gross_income: [50_000, 70_000, 40_000, 73_400]
+  output:
+    # The first three stay below the income amounts and get 4,020, 5,150 and
+    # 2,575. The last: 73,400 - 17,000 + 10,000 = 66,400, and
+    # 4,020 - 20% * (66,400 - 61,080).
+    mn_social_security_subtraction: [4_020, 5_150, 2_575, 2956.00]
+
+- name: Minnesota social security subtraction in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN]
+    filing_status: [SINGLE, JOINT, SEPARATE, SINGLE]
+    social_security: [20_000, 30_000, 12_000, 20_000]
+    taxable_social_security: [17_000, 25_500, 10_200, 17_000]
+    irs_gross_income: [50_000, 70_000, 40_000, 73_400]
+    adjusted_gross_income: [50_000, 70_000, 40_000, 73_400]
+  output:
+    # The first three stay below the income amounts and get 4,090, 5,240 and
+    # 2,620. The last: 73,400 - 17,000 + 10,000 = 66,400, and
+    # 4,090 - 20% * (66,400 - 62,090).
+    mn_social_security_subtraction: [4_090, 5_240, 2_620, 3228.00]

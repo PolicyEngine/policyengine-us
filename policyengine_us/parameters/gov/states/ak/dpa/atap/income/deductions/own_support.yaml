@@ -1,0 +1,15 @@
+description: Alaska allows an excluded spouse to retain this monthly amount for personal support under the Alaska Temporary Assistance Program.
+
+# 7 AAC 45.465(b)(2) gives a $589 base, subject to adjustment under (c).
+# Zero preserves the existing model from the start of the work deduction
+# series when no adjusted figure is documented. It is not a statutory rate.
+values:
+  2005-01-01: 0
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Alaska ATAP excluded spouse own support allowance
+  reference:
+    - title: 7 AAC 45.465(b)(2) and (c) - Income of excluded spouses
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.465&secEnd=7.45.465
