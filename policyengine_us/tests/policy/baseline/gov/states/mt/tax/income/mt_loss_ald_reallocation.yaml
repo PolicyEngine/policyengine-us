@@ -1,8 +1,7 @@
-# Through 2023 the model divides a couple's business and capital losses equally
-# between spouses who file separately on the same form. A reform that takes
-# loss_ald off gov.irs.ald.deductions leaves no loss to divide.
+# Schedule C losses follow the owner in separate Form 2 columns.
+# Removing loss_ald from gov.irs.ald.deductions leaves no loss to allocate.
 
-- name: Current law divides one spouse's loss equally.
+- name: The spouse keeps the full Schedule C loss on Form 2.
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -21,9 +20,11 @@
         members: [head, spouse]
         state_code: MT
   output:
-    # Own loss less half of the 10,000: 0 - 5,000 and 10,000 - 5,000.
+    # Form 2 p. 12: $0 - $0 and $10,000 - $10,000. Only the spouse's
+    # negative AGI is floored, leaving the head's $50,000 unchanged.
     adjusted_gross_income_person: [50_000, -10_000]
-    mt_loss_ald_reallocation: [-5_000, 5_000]
+    mt_loss_ald_reallocation: [0, 0]
+    mt_agi_indiv: [50_000, 0]
 
 - name: After a repeal there is no loss to divide.
   period: 2023
@@ -50,3 +51,92 @@
     adjusted_gross_income_person: [50_000, 0]
     mt_loss_ald_reallocation: [0, 0]
     mt_agi_indiv: [50_000, 0]
+
+- name: In 2022 each Schedule C owner applies the single limit on Form 2.
+  period: 2022
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      owner:
+        age: 40
+        self_employment_income: -300_000
+      spouse:
+        age: 40
+      below:
+        age: 40
+        self_employment_income: -270_000
+        sstb_self_employment_income: 0.01
+      spouse_below:
+        age: 40
+      at:
+        age: 40
+        self_employment_income: -270_000
+        sstb_self_employment_income: 0
+      spouse_at:
+        age: 40
+      above:
+        age: 40
+        self_employment_income: -270_000
+        sstb_self_employment_income: -0.01
+      spouse_above:
+        age: 40
+    tax_units:
+      couple:
+        members: [owner, spouse]
+      below_limit:
+        members: [below, spouse_below]
+      at_limit:
+        members: [at, spouse_at]
+      above_limit:
+        members: [above, spouse_above]
+    households:
+      first:
+        members: [owner, spouse]
+        state_code: MT
+      second:
+        members: [below, spouse_below]
+        state_code: MT
+      third:
+        members: [at, spouse_at]
+        state_code: MT
+      fourth:
+        members: [above, spouse_above]
+        state_code: MT
+  output:
+    # Form 461 line 15 permits 2 x $270,000 jointly. The federal float32
+    # total loses the extra cent of loss in the last couple.
+    loss_ald_person: [300_000, 0, 270_000, 0, 270_000, 0, 270_000, 0]
+    # Form 2 p. 21: $300,000 - $270,000 = $30,000. Net losses of
+    # $269,999.99, $270,000 and $270,000.01 exceed the limit by 0, 0 and 1 cent.
+    mt_loss_ald_reallocation: [30_000, 0, 0, 0, 0, 0, 0.01, 0]
+
+- name: Montana keeps the sole proprietor's loss in the first column of Form 2.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 40
+        employment_income: 30_000
+        self_employment_income: -20_000
+      spouse:
+        age: 40
+        employment_income: 80_000
+    tax_units:
+      couple:
+        members: [owner, spouse]
+        mt_tax_unit_itemizes: false
+    households:
+      household:
+        members: [owner, spouse]
+        state_code: MT
+  output:
+    # Form 2 p. 11: only the owner deducts $20,000 from $30,000.
+    mt_agi_indiv: [10_000, 80_000]
+    # Clamp 20% of AGI to $2,260–$5,090, then deduct $2,710 per person.
+    mt_standard_deduction_indiv: [2_260, 5_090]
+    mt_taxable_income_indiv: [5_030, 72_200]
+    # $33 + 2% x $1,730 and $734 + 6.75% x $52,400 total $4,338.60.
+    mt_regular_income_tax_indiv: [67.60, 4_271]
+    # $734 + 6.75% x ($90,000 - $10,180 - $5,420 - $19,800).
+    mt_regular_income_tax_joint: 4_419.50

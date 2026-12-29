@@ -31,8 +31,8 @@ class mt_applicable_ald_deductions(Variable):
         # contribution (former MCA 15-30-2110(8)). MCA 15-30-2110(9)(a) also
         # lets spouses split student loan interest equally or by AGI; the
         # instructions have each spouse claim their own, which is what this
-        # uses. The return's business and capital losses are divided equally
-        # (mt_loss_ald_reallocation), pending Montana's own loss allocation.
+        # uses. mt_loss_ald_reallocation assigns eligible Schedule C losses
+        # to their owners and retains the equal division of capital losses.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         deductions = person("above_the_line_deductions_person", period) - person(
             "mt_loss_ald_reallocation", period

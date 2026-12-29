@@ -18,8 +18,8 @@ class mt_pension_exemption_indiv(Variable):
         exemption = person("mt_pension_exemption_before_phase_out", period)
         # Lines 4-6: a single filer, or each spouse filing separately, reduces
         # the exemption by their own federal adjusted gross income. Spouses
-        # filing separately on the same form divide the return's losses
-        # equally, as in mt_agi_indiv.
+        # filing separately on the same form use the same loss allocation
+        # as in mt_agi_indiv.
         agi = person("adjusted_gross_income_person", period) + person(
             "mt_loss_ald_reallocation", period
         )
