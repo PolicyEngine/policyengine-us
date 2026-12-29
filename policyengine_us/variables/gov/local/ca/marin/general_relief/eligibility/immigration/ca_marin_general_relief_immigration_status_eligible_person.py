@@ -25,6 +25,10 @@ class ca_marin_general_relief_immigration_status_eligible_person(Variable):
         # claimed on another person's return. Each must qualify individually.
         year = period.this_year
         head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        # Before the revised standards the separate-case threshold
+        # does not exist. Preserve the prior applicant test.
+        if period.start < (2025, 7, 1):
+            return qualified & head_or_spouse
         dependent = person("is_tax_unit_dependent", year)
         old_enough = person("age_in_month", period) >= p.eligibility.separate_case_age
         return qualified & (head_or_spouse | (dependent & old_enough))
