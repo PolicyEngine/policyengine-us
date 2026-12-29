@@ -50,7 +50,7 @@ class ga_medicaid_has_deprived_child(Variable):
         earnings = person("earned_income", period)
 
         # 45 CFR 233.100(a)(3)(vi)(A) picks the principal earner "in a home in
-        # which both parents of the child are living", not on one tax return.
+        # which both parents of such child are living", not on one tax return.
         # Candidate: us-ga:medicaid-parent-principal-earner-hours
         # Parents with equal earnings both count, since the agency picks one.
         # An unresolved row is -1, so each lookup is masked below.

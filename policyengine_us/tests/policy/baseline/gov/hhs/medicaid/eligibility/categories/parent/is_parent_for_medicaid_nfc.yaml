@@ -1781,3 +1781,23 @@
   output:
     is_parent_for_medicaid_nfc: [false, false, true, false, true, false, true, false]
     medicaid_enrolled: [false, false, true, true, true, false, true, true]
+
+- name: Case 40, a single parent in Wyoming met the deprivation requirement in 2020.
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 7_200
+        weekly_hours_worked_before_lsr: 15
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WY
+  output:
+    is_parent_for_medicaid_nfc: [true, false]

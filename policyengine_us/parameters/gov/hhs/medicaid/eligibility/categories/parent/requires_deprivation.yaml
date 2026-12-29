@@ -139,8 +139,8 @@ metadata:
 # the election. is_parent_for_medicaid_nfc applies the requirement through
 # single-parent status, so true excludes married parents, filing jointly
 # or separately, and a parent who does not head a tax unit that claims
-# the children. Georgia's married parents can also qualify through
-# ga_medicaid_has_deprived_child.
+# the children. In Georgia, ga_medicaid_has_deprived_child takes the
+# place of single-parent status.
 #
 # A state with one value has it from 2014-01-01, when the MAGI-based
 # group began. Where the cited page is a later one that replaced the

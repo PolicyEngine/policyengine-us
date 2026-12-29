@@ -303,3 +303,78 @@
   output:
     ga_medicaid_has_deprived_child: [true, false]
     is_parent_for_medicaid_nfc: [true, false, false]
+
+- name: Case 19, unmarried parents live together, and the one on another return is the principal earner and works under 100 hours a month.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 33, employment_income: 3_770, weekly_hours_worked_before_lsr: 10}
+      # $12 an hour.
+      person2: {person_id: 2, age: 35, employment_income: 12_480, weekly_hours_worked_before_lsr: 20}
+      person3: {person_id: 3, age: 8, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    # The second parent named: 20 * 52 / 12 = 86.7 hours a month.
+    ga_medicaid_has_deprived_child: [true, false]
+    is_parent_for_medicaid_nfc: [true, false, false]
+
+- name: Case 20, either unmarried parent can be the principal earner when their earnings are equal, whichever is named first.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 33, self_employment_income: 4_000, weekly_hours_worked_before_lsr: 20}
+      person2: {person_id: 2, age: 35, self_employment_income: 4_000, weekly_hours_worked_before_lsr: 30}
+      person3: {person_id: 3, age: 8, parent_1_id: 1, parent_2_id: 2}
+      person4: {person_id: 4, age: 4, parent_1_id: 2, parent_2_id: 1}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    # Only person1 works 100 hours or less, 86.7 against 130 a month. The older
+    # child names person1 first and the younger child names person1 second.
+    ga_medicaid_has_deprived_child: [true, true]
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+- name: Case 21, unmarried parents live together, and the disabled one is named first.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 33, employment_income: 11_310, weekly_hours_worked_before_lsr: 30}
+      person2: {person_id: 2, age: 35, is_disabled: true}
+      person3: {person_id: 3, age: 8, parent_1_id: 2, parent_2_id: 1}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    ga_medicaid_has_deprived_child: [true, false]
+    is_parent_for_medicaid_nfc: [true, false, false]
+
+- name: Case 22, a spouse at home on another return counts when no filing status is entered.
+  period: 2026
+  input:
+    people:
+      # $7.25 an hour.
+      person1: {age: 33, employment_income: 3_770, weekly_hours_worked_before_lsr: 10}
+      # $12 an hour.
+      person2: {age: 35, employment_income: 19_968, weekly_hours_worked_before_lsr: 32}
+      person3: {age: 8}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    # The spouse is the principal earner: 32 * 52 / 12 = 138.7 hours a month.
+    ga_medicaid_has_deprived_child: [false, false]
+    is_parent_for_medicaid_nfc: [false, false, false]

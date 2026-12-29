@@ -1,1 +1,1 @@
-Let two-parent families qualify for Georgia's parent and caretaker relative Medicaid when the principal earner works 100 hours a month or less or a parent is incapacitated.
+Let two-parent families qualify for Georgia's parent and caretaker relative Medicaid when the principal earner works 100 hours a month or less or a parent is incapacitated. Families in which both parents live with the child but don't share its tax return now take the same test, instead of counting as single-parent families.
