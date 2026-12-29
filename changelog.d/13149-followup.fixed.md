@@ -1,1 +1,0 @@
-For 2020 and 2021, when parent IDs show the relationship, the 2019 earnings of a parent, grown child, brother or sister who can only be the filer's dependent no longer raise the federal earned income credit, reducing a 55-year-old mother's 2021 credit from $3,618 to $3,060 when she earns $9,000 in both years and her adult daughter earned $14,000 only in 2019.

@@ -1,1 +1,0 @@
-Illinois CCAP and Mississippi CCPP exclude a grandparent's military retired pay when a child's named parent lives with them and the grandparent is neither parent nor spouse of a parent. Eligible children no longer count their own military income just because they head a return.

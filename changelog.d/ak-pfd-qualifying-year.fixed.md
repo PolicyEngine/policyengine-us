@@ -1,1 +1,0 @@
-From 2026 on, Alaska’s Permanent Fund Dividend and energy relief use the prior year’s state and immigration status, birth year, parent links and adoption history. A missing entry preserves the previous result for that test, but omitting a qualifying parent elsewhere or entering an allowable absence as a change of residence can cost an eligible person $1,200 in 2026.

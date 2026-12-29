@@ -1,1 +1,0 @@
-Idaho child care assistance now counts parents of eligible 18-year-olds and grown children claimed as dependents who file separately. It excludes grandparents and their spouses when parent IDs show they are outside the family. A partner keeps counting until both parent IDs for every child at home or a yes in `id_iccp_outside_family` show the partner is outside the family.
