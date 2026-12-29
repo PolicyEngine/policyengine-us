@@ -73,7 +73,8 @@ def create_mn_walz_hf1938_repeal() -> Reform:
         )
         defined_for = StateCode.MN
 
-        def formula(tax_unit, period, parameters):
+        # Through 2018 the baseline formula applies.
+        def formula_2019(tax_unit, period, parameters):
             p = parameters(period).gov.states.mn.tax.income.deductions.standard
             # ... calculate pre-limitation amount
             filing_status = tax_unit("filing_status", period)
@@ -128,7 +129,8 @@ def create_mn_walz_hf1938_repeal() -> Reform:
         )
         defined_for = StateCode.MN
 
-        def formula(tax_unit, period, parameters):
+        # Through 2018 the baseline formula applies.
+        def formula_2019(tax_unit, period, parameters):
             # 2021 Form M1 instructions say:
             #   You may claim the Minnesota standard deduction or itemize
             #   your deductions on your Minnesota return. You will generally
@@ -163,8 +165,13 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             federal_educator_expenses = tax_unit(
                 "itemized_educator_expense_deduction", period
             )
+            # Subd. 7 (employee expenses) also stands under the repeal.
+            federal_misc = tax_unit("misc_deduction", period)
+            mn_misc = tax_unit("mn_misc_deduction", period)
             mn_itm_deds = (
                 itm_deds_less_salt
+                - federal_misc
+                + mn_misc
                 - federal_casualty_loss
                 + mn_casualty_loss
                 - federal_medical

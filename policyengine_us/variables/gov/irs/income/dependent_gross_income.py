@@ -39,11 +39,13 @@ def gross_capital_gains(person, period):
     return max_(long_term + short_term, person("capital_gains", period))
 
 
-def dependent_positive_income(person, period, parameters):
+def dependent_positive_income(person, period, parameters, excluded_sources=()):
     """Positive sources before Social Security, on the same basis as
     dependent_income_and_deductions but before business and capital losses.
     """
     sources = parameters(period).gov.irs.gross_income.sources
+    if excluded_sources:
+        sources = [source for source in sources if source not in excluded_sources]
     gross_income = 0
     for source in sources:
         components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
@@ -78,7 +80,8 @@ class dependent_gross_income(Variable):
     The dependent's gross income for the qualifying relative income test
     under IRC 152(d)(1)(B). Both this test and the Medicaid filing test
     count capital gains before losses and only the Social Security taxable
-    under IRC 86 on the dependent's own return.
+    under IRC 86 on the dependent's own return. If you enter the total,
+    include taxable dependent care benefits even if reported separately.
     """
     definition_period = YEAR
     reference = (

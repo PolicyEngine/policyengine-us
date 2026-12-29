@@ -234,8 +234,9 @@ def _open_link_parent_served(person, period, served):
     unit = person.spm_unit.reference_entity.members_entity_id
     home = person.household.reference_entity.members_entity_id
     own_index = np.arange(person.count)
-    # Survey counts for people who served: without another adult at home who
-    # can be the parent, the child is the filer's own nine times in ten or more.
+    # Without another possible parent at home, the survey shows at least nine
+    # parents per other claimant overall among those who served. Among recent
+    # noncitizens the weighted ratio is 2.7 own children per other child.
     # With one, it's as often someone else's, except beside an unmarried partner
     # (4.9 to one the filer's own). The filer's spouse isn't another adult here.
     old_enough = np.zeros(person.count, dtype=int)
@@ -289,23 +290,55 @@ def _entered_zero_children(person, year):
     people = (situation or {}).get("people") or {}
     entries = [_latest_entry(inputs.get(name), year) for inputs in people.values()]
     # Values set for everyone at once, as from a dataset, are all answers.
-    if all(entry is None for entry in entries) or person.count % len(entries):
+    if not entries or person.count % len(entries):
         return person(name, year) == 0
-    # Axes repeat the people in order.
-    zero = [entry == 0 for entry in entries]
-    return np.tile(zero, person.count // len(entries))
+    holder = simulation.get_holder(name)
+    visible = simulation._get_visible_branch_names()
+    writes = [
+        period
+        for branch, period in getattr(holder, "_ltss_set_inputs", ())
+        if period.start <= year.start
+        and branch in visible
+        and has_input_for_period(simulation, name, period)
+    ]
+    # An axis replaces only its selected person's rows, even when no other
+    # person supplied an answer. Later full arrays replace every row.
+    axes = {}
+    for group in (situation or {}).get("axes") or []:
+        for axis in group:
+            if axis["name"] == name:
+                period = to_period(axis.get("period") or year)
+                index = axis.get("index", 0)
+                if period.start <= year.start and (
+                    index not in axes or period.start > axes[index].start
+                ):
+                    axes[index] = period
+    if not axes and not writes and all(value is None for _, value in entries):
+        return person(name, year) == 0
+    full = max(writes, key=lambda p: p.start, default=None)
+    zero = np.zeros(person.count, dtype=bool)
+    for index, (start, value) in enumerate(entries):
+        source = axes.get(index)
+        if full and (not source or full.start >= source.start):
+            source = full
+        rows = slice(index, None, len(entries))
+        if source and (start is None or source.start >= start):
+            zero[rows] = person(name, source)[rows] == 0
+        else:
+            zero[rows] = value == 0
+    return zero
 
 
 def _latest_entry(value, year):
     # Core carries an earlier year's entry forward and reads one for January as
     # the year's.
     if not isinstance(value, dict):
-        return value
+        return (year.start if value is not None else None), value
     starts = {
         to_period(key).start: entry for key, entry in value.items() if entry is not None
     }
     known = [start for start in starts if start <= year.start]
-    return starts[max(known)] if known else None
+    return (max(known), starts[max(known)]) if known else (None, None)
 
 
 def _share_a_parent(person, year, one, other):

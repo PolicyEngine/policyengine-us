@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
+    _payment_decides,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     linked_child_count,
 )
 
@@ -49,7 +53,10 @@ class meets_snap_non_parent_student_exception(Variable):
         "estimate can miss a grown child a state keeps in the assistance "
         "unit or an adult relative receiving aid for a child. Enter the "
         "student's annual tanf_person amount to specify receipt, or "
-        "ar_tea_unit_member for monthly Arkansas family membership."
+        "ar_tea_unit_member for monthly Arkansas family membership. "
+        "In Missouri, use the calculated assistance case and months with a "
+        "grant. Enter parent_1_id and parent_2_id to identify both parents. "
+        "An annual family payment does not identify the months paid."
     )
     definition_period = MONTH
     defined_for = "is_snap_higher_ed_student"
@@ -158,6 +165,31 @@ class meets_snap_non_parent_student_exception(Variable):
                     ~person("ar_tea_unit_member", period),
                     excluded,
                 )
+            in_mo = person.household("state_code_str", period) == "MO"
+            if not entered and in_mo.any():
+                in_case = person("mo_tanf_is_assistance_unit_member", period) & person(
+                    "mo_tanf_immigration_status_eligible", period
+                )
+                mo_child = person("mo_tanf_dependent_child", period)
+                first, second = co_resident_parent_indices(person, year)
+                # Keep the age proxy only when no parent resolves at home
+                # and a blank slot could still name the student.
+                open_child = mo_child & (first < 0) & (second < 0) & missing_id
+                youngest_open = person.spm_unit.min(where(open_child, age, np.inf))
+                named = linked_child_count(person, year, mo_child) > 0
+                not_a_parent = (
+                    ~person.marital_unit.any(parent)
+                    & other_parent
+                    & (age < youngest_open + work.parent_child_age_difference)
+                )
+                excluded = where(in_mo, ~in_case & (not_a_parent | named), excluded)
+                if not _payment_decides(
+                    person.spm_unit.reference_entity,
+                    year,
+                    {"tanf", "tanf_if_takes_up"},
+                    parameters,
+                ):
+                    paid = paid & (~in_mo | (person.spm_unit("mo_tanf", period) > 0))
             receives_tanf = (paid | withheld) & ~excluded
             if entered:
                 receives_tanf = paid | receives_tanf

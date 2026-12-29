@@ -5,6 +5,14 @@ class nj_veteran_exemption(Variable):
     value_type = float
     entity = TaxUnit
     label = "New Jersey veteran exemption"
+    documentation = (
+        "An explicit is_veteran answer of false rules out this person’s "
+        "retired pay as evidence of veteran service for that year. Without "
+        "an answer, armed forces retired pay still qualifies. Set "
+        "military_retirement_pay_is_armed_forces to false for NOAA or Public "
+        "Health Service commissioned corps pay, including in datasets without "
+        "individual situation entries."
+    )
     unit = USD
     definition_period = YEAR
     reference = (
@@ -43,6 +51,8 @@ class nj_veteran_exemption(Variable):
         # filing jointly chooses who is listed first, so a retiree on either
         # side of a joint return gives the one exemption.
         retiree = person("armed_forces_retirement_pay", period) > 0
+        entered = person("nj_veteran_status_entered", period)
+        retiree = retiree & (~entered | veteran)
         spouse = person("is_tax_unit_spouse", period)
         filing_status = tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT

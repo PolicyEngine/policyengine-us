@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.cdhs.tanf.income.co_tanf_current_child_support_received import (
+    cents,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -26,7 +29,11 @@ class co_tanf_countable_gross_earned_income(Variable):
     def formula_2013(spm_unit, period, parameters):
         p = parameters(period).gov.states.co.cdhs.tanf.income
         person = spm_unit.members
-        earnings = add(person, period, p.earned)
+        earnings = np.sum(
+            [cents(person(source, period)) for source in p.earned],
+            axis=0,
+            dtype=np.float64,
+        )
         # A minor raising a child independently receives assistance as an adult.
         first, second = co_resident_parent_indices(person, period)
         residence = person("co_tanf_caretaker_residence", period)
