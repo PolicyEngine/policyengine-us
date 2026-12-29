@@ -23,7 +23,7 @@ def eceap_countable_family_income(
     # excluded; a net repayment still counts, as before.
     is_child = person("is_child", period)
     benefit = person("social_security", period)
-    child_benefit = where(is_child & ~unrelated, min_(benefit, 0), benefit)
+    child_benefit = where(is_child, min_(benefit, 0), benefit)
     social_security = spm_unit.sum(where(unrelated, 0, child_benefit))
     # PAO-45(3): the input is limited to documented, court-ordered payments
     # made by parents or guardians of ECEAP applicants in the family.

@@ -65,10 +65,15 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         prior_year if eceap_has_prior_income(person, prior_year, parameters) else year
     )
     reported_cents = spm_unit("wa_eceap_application_family_income_cents", period)
-    applicant_cents = person("wa_eceap_applicant_income_cents", period)
-    reported_cents = where(
-        applicant_cents != UNREPORTED_INCOME, applicant_cents, reported_cents
-    )
+    # Verification applies to this application only. Core otherwise carries
+    # even a verified zero forward to months without an application entry.
+    if has_input_for_period(
+        person.simulation, "wa_eceap_applicant_income_cents", period
+    ):
+        applicant_cents = person("wa_eceap_applicant_income_cents", period)
+        reported_cents = where(
+            applicant_cents != UNREPORTED_INCOME, applicant_cents, reported_cents
+        )
     has_exact_income = reported_cents != UNREPORTED_INCOME
     income = where(
         has_exact_income,
