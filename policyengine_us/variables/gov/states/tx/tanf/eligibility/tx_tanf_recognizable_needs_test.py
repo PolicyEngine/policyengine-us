@@ -120,13 +120,11 @@ def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
         part_a = max_(earnings * (1 - fraction) - care, 0) + other
         passes = (part_a < quarter) & (part_a <= ceiling)
 
-    # A-1425.3. The earlier parameter series may lack the duration or amount.
+    # A-1425.3.
     d = p.disregards
-    months = getattr(d, "continuing_recipient_months", None)
-    rate = getattr(d, "continuing_recipient_rate", None)
-    cap = getattr(d, "continuing_recipient_cap", None)
-    if months is None or rate is None or cap is None:
-        return passes
+    months = d.continuing_recipient_months
+    rate = d.continuing_recipient_rate
+    cap = d.continuing_recipient_cap
 
     used = person("tx_tanf_disregard_months_used", period)
     barred = person("tx_tanf_disregard_unavailable", period) | (used >= months)
