@@ -35,4 +35,5 @@ class ma_tafdc_countable_earned_income(Variable):
             full_disregard,
             partially_disregarded_income * p.full_disregard.applicable_months,
         )
-        return first_6_months + last_6_months
+        member = person("ma_tafdc_assistance_unit_member", period)
+        return where(member, first_6_months + last_6_months, 0)

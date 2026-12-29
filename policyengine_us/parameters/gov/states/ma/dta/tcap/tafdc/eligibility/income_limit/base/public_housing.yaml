@@ -11,12 +11,12 @@ metadata:
     href: https://www.mass.gov/doc/tafdc-and-eaedc-benefit-increase-report/download#page=4
   - title: 2022 Transitional Aid to Families with Dependent Children Consolidated Report
     href: https://www.mass.gov/doc/tafdc-consolidated-report-march-2022/download#page=4
-  - title: 2023 Transitional Aid to Families with Dependent Children Consolidated Report
-    href: https://www.mass.gov/doc/tafdc-consolidated-report-march-2022/download#page=4
   - title: Mass Legal Services, 2024 TAFDC Advocacy Guide, 73. How much income can you have and still qualify for TAFDC?
     href: https://www.masslegalservices.org/content/73-how-much-income-can-you-have-and-still-qualify-tafdc
   - title: DTA Online Guide Transmittal 2025-10, TAFDC & EAEDC Grant Increase (April 1, 2025 effective date)
     href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/olgtm/2025/10.pdf#page=1
+  - title: DTA Helpful Charts and Figures, TAFDC payment standards
+    href: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/guides/Helpful%20Charts%20and%20Figures.pdf#page=2
 
 brackets:
   - threshold:
@@ -90,7 +90,7 @@ brackets:
       2021-01-01: 1_317
       2021-07-01: 1_436
       2022-10-01: 1_580
-      2025-04-01: 1_746
+      2025-04-01: 1_738
   - threshold:
       2000-01-01: 10
     amount:
@@ -98,4 +98,4 @@ brackets:
       2021-01-01: 1_428
       2021-07-01: 1_558
       2022-10-01: 1_714
-      2025-04-01: 1_899
+      2025-04-01: 1_885

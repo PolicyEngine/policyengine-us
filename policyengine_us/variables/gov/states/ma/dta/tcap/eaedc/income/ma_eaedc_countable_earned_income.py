@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    counted_people,
+    earned_income_parts,
+)
 
 
 class ma_eaedc_countable_earned_income(Variable):
@@ -15,40 +19,21 @@ class ma_eaedc_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        earned_income_after_disregard = person(
-            "ma_eaedc_earned_income_after_disregard_person", period
+        counted = counted_people(person, period)
+        earnings, deductible_earnings, care = earned_income_parts(
+            person, period, parameters
         )
-        total_earned_income_after_disregard = spm_unit.sum(
-            earned_income_after_disregard
+        # One unit pools its members' care. A separate applicant's care
+        # deduction reduces only their own earnings.
+        pooled_deduction = min_(
+            spm_unit("ma_eaedc_dependent_care_deduction", period),
+            spm_unit.sum(where(counted, deductible_earnings, 0)),
         )
-        # dependent care deduction
-        dependent_care_deduction = add(
-            spm_unit, period, ["ma_eaedc_dependent_care_deduction_person"]
+        separate_deduction = spm_unit.sum(
+            where(counted, min_(care, deductible_earnings), 0)
         )
-        # Per 106 CMR 704.275(B)(3), the dependent care deduction is not
-        # applied to income from a renter, roomer, or boarder. It reduces only
-        # each member's other earned income after the work-related expense
-        # deduction and the disregards. The work-related expense deduction and
-        # the flat disregard come off the other earned income first, so the
-        # part of the member's income after disregard that comes from roomers
-        # and boarders is that income after the percentage disregard (applied
-        # in the same months as in ma_eaedc_earned_income_after_disregard_person),
-        # up to the member's total.
-        p = parameters(period).gov.states.ma.dta.tcap.eaedc.deductions.income_disregard
-        roomer_and_boarder_income = person("ma_tcap_roomer_and_boarder_income", period)
-        if period.start.month <= p.percentage.months:
-            roomer_and_boarder_income = roomer_and_boarder_income * (
-                1 - p.percentage.rate
-            )
-        countable_roomer_and_boarder_income = min_(
-            earned_income_after_disregard, roomer_and_boarder_income
+        has_separate_applicants = spm_unit.any(
+            person("ma_eaedc_separate_applicant", period)
         )
-        deductible_earned_income = spm_unit.sum(
-            earned_income_after_disregard - countable_roomer_and_boarder_income
-        )
-        applied_dependent_care_deduction = min_(
-            dependent_care_deduction, deductible_earned_income
-        )
-        return max_(
-            total_earned_income_after_disregard - applied_dependent_care_deduction, 0
-        )
+        deduction = where(has_separate_applicants, separate_deduction, pooled_deduction)
+        return max_(spm_unit.sum(where(counted, earnings, 0)) - deduction, 0)

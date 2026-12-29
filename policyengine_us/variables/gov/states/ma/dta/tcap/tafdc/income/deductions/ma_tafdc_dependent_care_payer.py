@@ -26,5 +26,9 @@ class ma_tafdc_dependent_care_payer(Variable):
         earnings = person("ma_tcap_gross_earned_income", period) - person(
             "ma_tcap_roomer_and_boarder_income", period
         )
-        rank = person.get_rank(person.spm_unit, -earnings, head_or_spouse)
+        rank = person.get_rank(
+            person.spm_unit,
+            -earnings,
+            head_or_spouse & person("ma_tafdc_assistance_unit_member", period),
+        )
         return rank == 0

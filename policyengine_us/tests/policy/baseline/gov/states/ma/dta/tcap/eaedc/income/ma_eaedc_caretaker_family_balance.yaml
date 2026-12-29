@@ -1,0 +1,49 @@
+# May 2026, arrangement A: $573.90 for two people.
+
+- name: The caretaker family's standard less its income, whoever applies in the end
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      guardian1: &elder {age: {2026: 70}, is_ssi_eligible: false}
+      ward1: &ward
+        age: {2026: 6}
+        is_tafdc_related_to_head_or_spouse: {2026: false}
+        ma_eaedc_caretaker_custody_eligible: true
+        ma_tcap_gross_unearned_income: 500
+      guardian2: *elder
+      ward2: {<<: *ward, ma_tcap_gross_unearned_income: 700}
+      guardian3: {age: {2026: 40}, is_ssi_eligible: false, ma_tcap_gross_earned_income: 430}
+      spouse3: {age: {2026: 40}, is_ssi_eligible: false, ma_tcap_gross_unearned_income: 794.10}
+      ward3: {<<: *ward, ma_tcap_gross_unearned_income: 0}
+      elder4: *elder
+    tax_units:
+      one: {members: &one [guardian1, ward1]}
+      two: {members: &two [guardian2, ward2]}
+      three: {members: &three [guardian3, spouse3, ward3], filing_status: {2026: JOINT}}
+      four: {members: &four [elder4]}
+    marital_units:
+      guardian1: {members: [guardian1]}
+      ward1: {members: [ward1]}
+      guardian2: {members: [guardian2]}
+      ward2: {members: [ward2]}
+      three: {members: [guardian3, spouse3]}
+      ward3: {members: [ward3]}
+      elder4: {members: [elder4]}
+    spm_units:
+      one: {members: *one, ma_eaedc_living_arrangement: A}
+      two: {members: *two, ma_eaedc_living_arrangement: A}
+      three: {members: *three, ma_eaedc_living_arrangement: A}
+      four: {members: *four, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one, state_code: {2026: MA}}
+      two: {members: *two, state_code: {2026: MA}}
+      three: {members: *three, state_code: {2026: MA}}
+      four: {members: *four, state_code: {2026: MA}}
+  output:
+    # $573.90 - $500 = $73.90 and $573.90 - $700 = -$126.10. In the third home
+    # the earner counts $430 - $200 - $30 = $200 and the spouse deems
+    # $794.10 - $294.10 = $500, so $573.90 - $700 = -$126.10. As the caretaker,
+    # the spouse would count $794.10. The last home has no family.
+    ma_eaedc_caretaker_family_balance: [73.90, -126.10, -126.10, 0]
+    ma_eaedc: [441.10, 441.10, 0, 441.10]

@@ -1,0 +1,139 @@
+# May 2026, arrangement A: $441.10 for one person and $573.90 for two. A spouse
+# who does not apply deems income above $294.10. 106 CMR 704.250(A): "All income
+# of any member of the household" who gets SSI (1) or the State Supplement (2) is
+# never countable, and 704.335(B)(1) leaves such income out of deeming. SSI in
+# 2026 is $994 for one person and $1,491 for a couple.
+
+- name: A 70-year-old who cannot get SSI, and a spouse on SSI with $600 of Social Security
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_elder: &elder {age: {2026: 70}, is_ssi_eligible: false}
+      b_spouse: &on_ssi {age: {2026: 70}, is_ssi_eligible: true, social_security_retirement: {2026: 7_200}}
+      c_spouse: *on_ssi
+      d_elder: *elder
+    tax_units:
+      one: {members: &one [a_elder, b_spouse], filing_status: {2026: JOINT}}
+      two: {members: &two [c_spouse, d_elder], filing_status: {2026: JOINT}}
+    marital_units:
+      one: {members: *one}
+      two: {members: *two}
+    spm_units:
+      one: {members: *one, ma_eaedc_living_arrangement: A}
+      two: {members: *two, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one, state_code: {2026: MA}}
+      two: {members: *two, state_code: {2026: MA}}
+  output:
+    # The spouse's SSI is above zero: ($1,491 - ($600 - $20)) / 2 = $455.50. So
+    # none of the $600 is deemed. $441.10 - $0 = $441.10.
+    ma_eaedc_deemed_spouse_income: [0, 0, 0, 0]
+    ma_eaedc_assistance_unit_member: [true, false, false, true]
+    ma_eaedc: [441.10, 441.10]
+
+- name: A guardian of 40 with a ward, and the guardian's spouse on SSI with $600 of Social Security
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_guardian: &guardian {age: {2026: 40}, is_ssi_eligible: false}
+      b_spouse: *on_ssi
+      c_ward: &ward
+        age: {2026: 6}
+        is_tafdc_related_to_head_or_spouse: {2026: false}
+        ma_eaedc_caretaker_custody_eligible: true
+      d_spouse: *on_ssi
+      e_guardian: *guardian
+      f_ward: *ward
+    tax_units:
+      one: {members: &one_2 [a_guardian, b_spouse, c_ward], filing_status: {2026: JOINT}}
+      two: {members: &two_2 [d_spouse, e_guardian, f_ward], filing_status: {2026: JOINT}}
+    marital_units:
+      one: {members: [a_guardian, b_spouse]}
+      c: {members: [c_ward]}
+      two: {members: [d_spouse, e_guardian]}
+      f: {members: [f_ward]}
+    spm_units:
+      one: {members: *one_2, ma_eaedc_living_arrangement: A}
+      two: {members: *two_2, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_2, state_code: {2026: MA}}
+      two: {members: *two_2, state_code: {2026: MA}}
+  output:
+    # SSI: $994 - ($600 - $20) = $414, above zero. The guardian and the ward get
+    # $573.90 - $0 = $573.90.
+    ma_eaedc_net_income: [0, 0]
+    ma_eaedc: [573.90, 573.90]
+
+- name: A spouse who gets the State Supplement only, is reported to get SSI, or gets neither
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      guardian1: *guardian
+      supplement: {age: {2026: 70}, is_ssi_eligible: true, receives_ssi: false, social_security_retirement: {2026: 12_600}}
+      ward1: *ward
+      guardian2: *guardian
+      reported: &younger_spouse {age: {2026: 50}, is_ssi_eligible: false, receives_ssi: true, social_security_disability: {2026: 7_200}}
+      ward2: *ward
+      guardian3: *guardian
+      neither: {<<: *younger_spouse, receives_ssi: false}
+      ward3: *ward
+    tax_units:
+      one: {members: &one_3 [guardian1, supplement, ward1], filing_status: {2026: JOINT}}
+      two: {members: &two_3 [guardian2, reported, ward2], filing_status: {2026: JOINT}}
+      three: {members: &three_3 [guardian3, neither, ward3], filing_status: {2026: JOINT}}
+    marital_units:
+      one: {members: [guardian1, supplement]}
+      ward1: {members: [ward1]}
+      two: {members: [guardian2, reported]}
+      ward2: {members: [ward2]}
+      three: {members: [guardian3, neither]}
+      ward3: {members: [ward3]}
+    spm_units:
+      one: {members: *one_3, ma_eaedc_living_arrangement: A}
+      two: {members: *two_3, ma_eaedc_living_arrangement: A}
+      three: {members: *three_3, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one_3, state_code: {2026: MA}}
+      two: {members: *two_3, state_code: {2026: MA}}
+      three: {members: *three_3, state_code: {2026: MA}}
+  output:
+    # $12,600 / 12 = $1,050 of Social Security. $1,050 - $20 = $1,030 is above
+    # $994, so there is no SSI, and the supplement is $128.82 - $36 = $92.82.
+    # Either payment leaves $573.90 - $0. Without one the spouse deems
+    # $7,200 / 12 - $294.10 = $305.90. $573.90 - $305.90 = $268.00.
+    ma_eaedc_net_income: [0, 0, 305.90]
+    ma_eaedc: [573.90, 573.90, 268]
+
+- name: A spouse who meets the SSI tests apart from income, with a $2,000 pension
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_elder: *elder
+      b_spouse: &pensioner
+        age: {2026: 70}
+        is_ssi_eligible: true
+        taxable_private_pension_income: {2026: 24_000}
+      c_spouse: *pensioner
+      d_elder: *elder
+    tax_units:
+      one: {members: *one, filing_status: {2026: JOINT}}
+      two: {members: *two, filing_status: {2026: JOINT}}
+    marital_units:
+      one: {members: *one}
+      two: {members: *two}
+    spm_units:
+      one: {members: *one, ma_eaedc_living_arrangement: A}
+      two: {members: *two, ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one, state_code: {2026: MA}}
+      two: {members: *two, state_code: {2026: MA}}
+  output:
+    # The pension is too high for SSI and the supplement, so it is deemed.
+    # $2,000 - $294.10 = $1,705.90, above the elder's $441.10.
+    ma_eaedc_deemed_spouse_income: [1_705.90, 0, 0, 1_705.90]
+    ma_eaedc_eligible: [false, false]
+    ma_eaedc: [0, 0]
