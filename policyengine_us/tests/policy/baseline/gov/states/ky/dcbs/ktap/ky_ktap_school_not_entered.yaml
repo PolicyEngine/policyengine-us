@@ -50,7 +50,7 @@
     ky_ktap: [3_144, 0]
 
 - name: A student of 18 needs an entry, as before
-  period: 2022-05
+  period: 2022-01
   input:
     people:
       without_entry: {age: 18}
