@@ -6,14 +6,12 @@ metadata:
     href: https://secure.in.gov/fssa/ompp/files/3010.20.15SPECIAL-INCOME-LEVEL-USED-FOR-INSTITUTIONAL-RESIDENTS-PACEmembersWAIVER-SERVICES-MED1.pdf#page=2
   - title: Indiana M.E.D. Works — www.in.gov
     href: https://www.in.gov/fssa/ompp/files/MEDWorksFactsSheet.pdf#page=1
-  - title: 'Indiana Medicaid manual 3010.20.20 #page 11-12'
+  - title: 'Indiana Medicaid Policy Manual 3010.20.20 and 3047.00.00, financial standards and MADI earnings #page 11-12,21'
     href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=11
   - title: 405 IAC 2-9-7, medically improved disability
     href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-7
   - title: 405 IAC 2-9-5(b)-(g), MADI earnings and continuing eligibility
     href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5
-  - title: Indiana Medicaid Policy Manual 3047.00.00, minimum earnings for MADI
-    href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=21
 min_age:
   description: Indiana allows a worker to join beginning at this age.
   metadata:
