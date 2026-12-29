@@ -345,3 +345,18 @@
       low: {is_adult_for_medicaid: true, medicaid: 9_799.74}
       unknown: {is_adult_for_medicaid: false, medicaid: 0}
   absolute_error_margin: 0.01
+
+# Ohio rounds 133% and the disregard separately, $1,769 + $67.
+# $28,000 / 12 exceeds $1,836 but $1,200 passes. Full-year
+# modeled coverage replaces the applicant's entire annual PTC.
+- name: Ohio adult reports current income at a monthly renewal
+  period: 2026
+  input:
+    state_code: OH
+    age: 35
+    employment_income: 28000
+    medicaid_current_monthly_household_income: 1200
+  output:
+    medicaid: 9799.74
+    premium_tax_credit: 0
+  absolute_error_margin: 0.01

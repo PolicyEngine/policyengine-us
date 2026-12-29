@@ -78,3 +78,60 @@
   output:
     is_medicaid_eligible: [false, true, false, true, false, true, false, false, false, false, false, false, false, false, false, false]
     is_chip_eligible_child: [false, false, false, false, false, false, false, true, false, true, false, true, false, true, false, false]
+
+# ACWDL 26-01: ceil($21,640 / 12) = $1,804. Round up again
+# at 266% ($4,799) and 322% ($5,809). The first two children
+# receive the full annual modeled child amount, with no proration.
+- name: California uses inclusive monthly Medi-Cal and county CHIP ceilings
+  period: 2026
+  input:
+    people:
+      a0: {age: 35, employment_income: 75000}
+      c0: {age: 9, medicaid_current_monthly_household_income: 4798.99}
+      a1: {age: 35, employment_income: 75000}
+      c1: {age: 9, medicaid_current_monthly_household_income: 4799}
+      a2: {age: 35, employment_income: 75000}
+      c2: {age: 9, medicaid_current_monthly_household_income: 4799.01}
+      a3: {age: 35, employment_income: 75000}
+      c3: {age: 9, medicaid_current_monthly_household_income: 5809}
+      a4: {age: 35, employment_income: 75000}
+      c4: {age: 9, medicaid_current_monthly_household_income: 5809.01}
+    households:
+      h0: {members: [a0, c0], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      h1: {members: [a1, c1], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      h2: {members: [a2, c2], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      h3: {members: [a3, c3], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      h4: {members: [a4, c4], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+    tax_units:
+      u0: {members: [a0, c0]}
+      u1: {members: [a1, c1]}
+      u2: {members: [a2, c2]}
+      u3: {members: [a3, c3]}
+      u4: {members: [a4, c4]}
+    families:
+      u0: {members: [a0, c0]}
+      u1: {members: [a1, c1]}
+      u2: {members: [a2, c2]}
+      u3: {members: [a3, c3]}
+      u4: {members: [a4, c4]}
+    spm_units:
+      u0: {members: [a0, c0]}
+      u1: {members: [a1, c1]}
+      u2: {members: [a2, c2]}
+      u3: {members: [a3, c3]}
+      u4: {members: [a4, c4]}
+    marital_units:
+      a0: {members: [a0]}
+      c0: {members: [c0]}
+      a1: {members: [a1]}
+      c1: {members: [c1]}
+      a2: {members: [a2]}
+      c2: {members: [c2]}
+      a3: {members: [a3]}
+      c3: {members: [c3]}
+      a4: {members: [a4]}
+      c4: {members: [c4]}
+  output:
+    medicaid: [0, 5657.88, 0, 5657.88, 0, 0, 0, 0, 0, 0]
+    ca_cchip_eligible: [false, false, false, false, false, true, false, true, false, false]
+  absolute_error_margin: 0.01

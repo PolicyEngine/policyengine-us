@@ -86,7 +86,7 @@ def medicaid_income_eligible(
     financial-criteria variables that call this helper. Non-MAGI pathways
     (the optional senior or disabled group and the medically needy group)
     and other direct consumers of medicaid_income_level (state programs and
-    CHIP premiums) are unchanged and compare the raw ratio against their
+    most CHIP premiums) are unchanged and compare the raw ratio against their
     limits; a follow-up issue tracks them. The Basic Health Program compares
     the raw ratio in Minnesota, and elsewhere only if it can't tell the income
     of the tax family.
@@ -214,7 +214,7 @@ def medicaid_income_eligible(
                 entered = entered | use_medicaid
             else:
                 entered = use_medicaid
-    reported = person("medicaid_current_monthly_household_income", period)
+    reported = person("medicaid_current_monthly_household_income", period.this_year)
     if entered is not None and entered.all() and not (reported >= 0).any():
         return income <= ratio_limit
 
@@ -243,6 +243,10 @@ def medicaid_income_eligible(
     if not has_reported.any():
         return annual_test
 
+    # Before MAGI budgeting took effect, keep the existing test.
+    threshold = rules.taxable_year_income_threshold
+    if threshold == 0:
+        return annual_test
     monthly_test = reported <= monthly_limit
     # For 435.603(i), use the taxpayer's family under 26 CFR 1.36B-1(d)-(e).
     # We retain Medicaid's family size, including expected children, because
@@ -259,14 +263,10 @@ def medicaid_income_eligible(
             claimant_level.astype(taxable_year_level.dtype),
             taxable_year_level,
         )
-    threshold = parameters(period).gov.hhs.medicaid.income.taxable_year_income_threshold
     taxable_year_test = (
         (known_claim | ~claimed_elsewhere)
         & (taxable_year_level < threshold)
-        & (
-            taxable_year_level
-            <= np.asarray(ratio_limit, dtype=taxable_year_level.dtype)
-        )
+        & (taxable_year_level <= ratio_limit)
     )
     return where(has_reported, monthly_test | taxable_year_test, annual_test)
 

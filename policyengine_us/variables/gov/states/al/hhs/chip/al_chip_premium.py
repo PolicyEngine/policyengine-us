@@ -26,9 +26,10 @@ class al_chip_premium(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
-        n_chip_children = tax_unit.sum(
-            person("is_chip_eligible_child", period) & person("chip_enrolled", period)
+        enrolled = person("is_chip_eligible_child", period) & person(
+            "chip_enrolled", period
         )
+        reported = person("medicaid_current_monthly_household_income", period)
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         family_size = tax_unit("tax_unit_size", period)
         pregnant_count = add(tax_unit, period, ["current_pregnancies"])
@@ -51,9 +52,16 @@ class al_chip_premium(Variable):
                     monthly_limit * MONTHS_IN_YEAR / annual_fpg,
                     dtype=income_level.dtype,
                 )
-                amount = where(income_level > effective_limit, fee, amount)
+                above = where(
+                    reported >= 0,
+                    reported > tax_unit.project(monthly_limit),
+                    tax_unit.project(income_level > effective_limit),
+                )
+                amount = where(above, fee, amount)
             return amount
 
-        return min_(
-            n_chip_children * rounded_fee(p.per_child), rounded_fee(p.family_cap)
-        )
+        # Price each enrolled child separately. For mixed tiers apply
+        # the highest applicable family maximum once.
+        fees = tax_unit.sum(enrolled * rounded_fee(p.per_child))
+        cap = tax_unit.max(enrolled * rounded_fee(p.family_cap))
+        return min_(fees, cap)

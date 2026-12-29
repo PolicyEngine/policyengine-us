@@ -1,5 +1,6 @@
 description: Medicaid uses taxable-year household income after a failed MAGI income test when that income falls below this share of the federal poverty level.
 values:
+  0000-01-01: 0
   2014-01-01: 1
 metadata:
   unit: /1
