@@ -18,6 +18,21 @@ from policyengine_us.variables.gov.states.va.dss.eap.va_eap_income_eligible impo
 )
 
 
+def _wage_records(spm_unit, period, parameters, months):
+    person = spm_unit.members
+    wages = [person("va_eap_cooling_wages", month.offset(-1)) for month in months]
+    # A zero is an affirmative report. Never pool months across workers.
+    reported = np.asarray(wages) >= 0
+    adult = (
+        person("age", period)
+        >= parameters(period).gov.states.va.dss.eap.income.child_earnings_age_limit
+    )
+    provided = adult & reported.any(axis=0)
+    required = provided | (adult & (person("employment_income", period) > 0))
+    complete = spm_unit.any(provided) & ~spm_unit.any(required & ~reported.all(axis=0))
+    return complete, wages
+
+
 def _passes(spm_unit, period, parameters, month, **income_basis):
     """The income and vulnerability tests of an application in that month."""
     person = spm_unit.members
@@ -42,7 +57,10 @@ class va_eap_cooling_eligible(Variable):
     label = "Eligible for Virginia EAP cooling assistance electric bill payment"
     documentation = (
         "Manual A.9 and J.3–4 allow repeat applications June 15 through August 15. "
-        "A positive reported balance supports an August application. With no bill "
+        "With complete May through July gross wages, C.5.a uses the preceding "
+        "month's pay and SSI with that application's B.6.c deductions and "
+        "vulnerability. Other annual sources remain estimates. A positive balance "
+        "supports August. With neither a complete wage record nor a bill "
         "report, retain the June and July annual income proxy and prior-month "
         "test, including the existing June exception. J.7.g excludes paid accounts."
     )
@@ -89,6 +107,25 @@ class va_eap_cooling_eligible(Variable):
             eligible_in_window |= outstanding & _passes(
                 spm_unit, period, parameters, august, income_month=july
             )
+        # The repository dates the C.5.a income sources to May 2025.
+        if period.start.year >= 2025:
+            months = (june, july, july.offset(1))
+            complete, wages = _wage_records(spm_unit, period, parameters, months)
+            if complete.any():
+                passes = spm_unit.filled_array(False)
+                for month, pay in zip(months, wages):
+                    qualifies = _passes(
+                        spm_unit,
+                        period,
+                        parameters,
+                        month,
+                        income_month=month.offset(-1),
+                        monthly_wages=pay,
+                    )
+                    if month == months[-1]:
+                        qualifies &= outstanding
+                    passes |= qualifies
+                eligible_in_window = where(complete, passes, eligible_in_window)
         # Manual J.3.f.1: households without a regular cooling expense
         # (living arrangements B and F) receive equipment only. Plan 3.3:
         # subsidized households whose cooling is in rent are not eligible.

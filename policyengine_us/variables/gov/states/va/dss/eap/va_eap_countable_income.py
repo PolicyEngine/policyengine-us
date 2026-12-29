@@ -76,6 +76,7 @@ def va_eap_income_after_deductions(
     income_month=None,
     as_stored=False,
     round_monthly=False,
+    monthly_wages=None,
 ):
     # With income_month, that month's SSI and a twelfth of its year's other income
     # count, in whole dollars, times twelve. as_stored skips the rounding to cents.
@@ -89,6 +90,8 @@ def va_eap_income_after_deductions(
         # Manual C.5.a.1: "count regular income received in the calendar month
         # prior to the month of application". SSI is known by the month, the
         # other sources by the year.
+        if monthly_wages is not None and source == "employment_income":
+            return _cents(max_(monthly_wages, 0)) * MONTHS_IN_YEAR
         if income_month is not None and source == "ssi":
             return cents(person(source, income_month)) * MONTHS_IN_YEAR
         return max_(cents(person(source, year)), 0)
