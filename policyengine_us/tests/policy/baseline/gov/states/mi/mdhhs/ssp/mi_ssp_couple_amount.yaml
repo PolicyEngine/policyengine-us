@@ -109,3 +109,58 @@
   output:
     # 2016 rate $540 / 2 = $270 per person
     mi_ssp_couple_amount: 270
+
+- name: Michigan domiciliary care amount per spouse in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 70
+    mi_ssp_living_arrangement: DOMICILIARY_CARE
+  output:
+    # SSA POMS SI 01415.049 G.2.b, code D. Split $541 equally.
+    mi_ssp_couple_amount: 270.5
+
+- name: Michigan domiciliary care amount per spouse in 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 70
+    mi_ssp_living_arrangement: DOMICILIARY_CARE
+  output:
+    # SSA POMS SI 01415.050 G.2.b, code D. Split $549 equally.
+    mi_ssp_couple_amount: 274.5
+
+- name: Michigan domiciliary care amount per spouse in 2021.
+  period: 2021-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 70
+    mi_ssp_living_arrangement: DOMICILIARY_CARE
+  output:
+    # SSA POMS SI 01415.053 G.2.b, code D. Split $571 equally.
+    mi_ssp_couple_amount: 285.5
+
+- name: Michigan domiciliary care amount per spouse in 2023.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 70
+    mi_ssp_living_arrangement: DOMICILIARY_CARE
+  output:
+    # SSA POMS SI 01415.055 G.2.b, code D. Split $631 equally.
+    mi_ssp_couple_amount: 315.5
+
+- name: Michigan domiciliary care amount per spouse in 2025.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 70
+    mi_ssp_living_arrangement: DOMICILIARY_CARE
+  output:
+    # SSA POMS SI 01415.057 G.2.b, code D. Split $658 equally.
+    mi_ssp_couple_amount: 329.0
