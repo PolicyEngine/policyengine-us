@@ -704,6 +704,8 @@ _CHUNK_SAFE_POPULATION_READERS = {
     # units when the file stores either amount this applies to.
     "gov/states/wa/dor/property_tax_exemption/senior_disabled/income/"
     "wa_pte_tax_exempt_social_security.py": "chunk guard",
+    # The same for an entered federal child tax credit or filer role.
+    "gov/states/ne/tax/income/exemptions/ne_exemptions.py": "chunk guard",
 }
 _POPULATION_SIGNAL = re.compile(
     r"MicroSeries|[\"'](?:"
@@ -900,22 +902,34 @@ def test_rejects_stored_names_only_the_factory_system_defines(tmp_path, dataset)
 
 
 @pytest.mark.parametrize(
-    "name", ["filer_tax_exempt_social_security", "tax_exempt_social_security"]
+    "name",
+    [
+        "filer_tax_exempt_social_security",
+        "tax_exempt_social_security",
+        "refundable_ctc",
+        "is_tax_unit_spouse",
+    ],
 )
 @pytest.mark.parametrize("layout", ["single_year", "multi_year", "variable_centric"])
-def test_rejects_one_tax_unit_chunk_if_untaxed_benefits_are_stored(
+def test_rejects_one_tax_unit_chunk_if_an_answer_is_stored(
     tmp_path, dataset, layout, name
 ):
+    def store(data):
+        if name == "is_tax_unit_spouse":
+            data.person[name] = False
+        else:
+            data.tax_unit[name] = [0.0, 0.0]
+
     # Each default chunk holds one of the file's two tax units.
     source = dataset
     if layout == "multi_year":
         # Only the second year stores the amount.
         later = dataset.copy()
         later.time_period = str(YEAR + 1)
-        later.tax_unit[name] = [0.0, 0.0]
+        store(later)
         source = USMultiYearDataset(datasets=[dataset, later])
     else:
-        dataset.tax_unit[name] = [0.0, 0.0]
+        store(dataset)
     if layout == "variable_centric":
         source = str(write_variable_centric(tmp_path / "population.h5", dataset))
     with pytest.raises(ValueError, match=f"exactly one tax unit.* {name} differently"):

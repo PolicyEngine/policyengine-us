@@ -47,11 +47,18 @@ POPULATION_AGGREGATE_VARIABLES = STATE_AGGREGATE_VARIABLES | frozenset(
     )
 )
 _POPULATION_AGGREGATES = POPULATION_AGGREGATE_VARIABLES
-# wa_pte_tax_exempt_social_security.py takes a zero entered for these amounts as
-# an answer only when the simulation holds one tax unit.
+# Two formulas take a zero or false entered for these inputs as an answer only
+# when the simulation holds one tax unit: wa_pte_tax_exempt_social_security.py for
+# the first two and ne_exemptions.py for the others.
 _SINGLE_TAX_UNIT_INPUTS = (
     "filer_tax_exempt_social_security",
     "tax_exempt_social_security",
+    "ctc",
+    "ctc_value",
+    "refundable_ctc",
+    "is_tax_unit_head",
+    "is_tax_unit_spouse",
+    "is_tax_unit_head_or_spouse",
 )
 
 
@@ -495,8 +502,9 @@ def calculate_chunked(
     links, and a chunk holding exactly one of several marital units (which
     can pair SSI spouses differently), are rejected before any chunk is built.
     So is a chunk holding exactly one of several tax units when the file stores
-    ``filer_tax_exempt_social_security`` or ``tax_exempt_social_security``: the
-    Washington property tax exemption can read a stored zero differently.
+    ``filer_tax_exempt_social_security`` or ``tax_exempt_social_security``, which
+    the Washington property tax exemption can read differently, or a federal
+    child tax credit or filer role, which Nebraska's personal exemption can.
     Custom reform formulas must also be household-local: population
     reductions, ranking and random draws depending on population order are
     not supported.
@@ -550,7 +558,7 @@ def calculate_chunked(
         raise ValueError(
             "A chunk holding exactly one tax unit can read a stored zero of "
             f"{' or '.join(stored)} differently from the whole file "
-            "(wa_pte_tax_exempt_social_security.py); use fewer chunks or "
+            "(wa_pte_tax_exempt_social_security.py, ne_exemptions.py); use fewer chunks or "
             "different household_chunks."
         )
     tables = {}

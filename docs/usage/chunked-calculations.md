@@ -91,8 +91,10 @@ differently from the whole file; such partitions are rejected before any chunk
 is built. A file that is a single marital unit is accepted. The Washington
 property tax exemption (`wa_pte_tax_exempt_social_security`) takes a zero entered
 for `filer_tax_exempt_social_security` or `tax_exempt_social_security` as an
-answer only when the simulation holds one tax unit. If the file stores either
-amount, a chunk holding exactly one of several tax units is rejected in the same
+answer only when the simulation holds one tax unit. Nebraska's
+personal exemption (`ne_exemptions`) does the same with an entered federal child
+tax credit or filer role. If the file stores one of these inputs, a chunk
+holding exactly one of several tax units is rejected in the same
 way. Amounts that the factory itself enters are not checked. Custom reform
 formulas remain the caller's responsibility: cross-household reductions,
 order-dependent random draws and other global dependencies are unsupported.
