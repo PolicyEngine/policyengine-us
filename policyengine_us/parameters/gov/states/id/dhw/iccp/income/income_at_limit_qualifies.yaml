@@ -1,0 +1,17 @@
+description: Idaho uses this indicator to determine whether income equal to the initial limit qualifies under the Idaho Child Care Program.
+# IDAPA 16.06.12.070 required income to "be less than" 130% of the poverty guideline
+# until March 2, 2017, and that it "not exceed" 130% from that date. The model reads the
+# rule on the first of each month, so March 2017 still has the older test.
+values:
+  2015-01-01: false
+  2017-03-02: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Idaho Child Care Program income at the initial limit qualifies
+  reference:
+    - title: IDAPA 16.06.12.070, Income Limits (2014 compilation, effective April 4, 2013)
+      href: https://adminrules.idaho.gov/rules/2014/16/0612.pdf#page=7
+    - title: IDAPA 16.06.12.070.01, Income at Application (2019 archive, effective March 2, 2017)
+      href: https://adminrules.idaho.gov/rules/2019%20Archive%20C2/16/160612.pdf#page=8

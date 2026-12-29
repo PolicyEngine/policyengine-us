@@ -12,10 +12,10 @@ class is_chip_immigration_status_eligible(Variable):
     # Under 42 USC 1397gg(e)(1)(Q), states that elected the lawfully residing
     # option for a group in both Medicaid and CHIP also cover that group.
     reference = (
-        "https://www.law.cornell.edu/uscode/text/8/1611#a",
-        "https://www.law.cornell.edu/uscode/text/8/1613",
-        "https://www.law.cornell.edu/uscode/text/42/1397gg#e_1_Q",
-        "https://www.law.cornell.edu/uscode/text/42/1397gg#e_1_R",
+        "https://uscode.house.gov/us/usc/t8/s1611/#a",
+        "https://uscode.house.gov/us/usc/t8/s1613/",
+        "https://uscode.house.gov/us/usc/t42/s1397gg/#e-1-Q",
+        "https://uscode.house.gov/us/usc/t42/s1397gg/#e-1-R",
         "https://downloads.cms.gov/cmsgov/archived-downloads/smdl/downloads/sho10006.pdf#page=2",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/SHO-12-002.pdf#page=1",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho21007.pdf#page=17",
@@ -41,8 +41,11 @@ class is_chip_immigration_status_eligible(Variable):
         child_eligible_regardless_of_status = age < regardless.child_age_limit[state]
         # Some states cover undocumented children in CHIP alone. These
         # children pass the Medicaid immigration test only through the
-        # pregnancy term.
-        undocumented = status == status.possible_values.UNDOCUMENTED
+        # pregnancy term. Asylum applicants without lawful presence follow the
+        # same rules.
+        undocumented = (status == status.possible_values.UNDOCUMENTED) | person(
+            "is_asylum_applicant_without_lawful_presence", period
+        )
         undocumented_child = (
             undocumented
             & p.chip.undocumented.child[state].astype(bool)

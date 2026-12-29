@@ -9,14 +9,16 @@ class irs_gross_income(Variable):
     documentation = "Gross income, as defined in the Internal Revenue Code."
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/61",
-        "https://www.law.cornell.edu/uscode/text/26/131",
+        "https://uscode.house.gov/us/usc/t26/s61/",
+        "https://uscode.house.gov/us/usc/t26/s131/",
         "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
     )
 
     def formula(person, period, parameters):
         sources = parameters(period).gov.irs.gross_income.sources
-        total = 0
+        # Add in 64 bits. Each addition in 32 bits can round by a fraction of a
+        # cent, and gross income is compared with filing levels to the cent.
+        total = np.zeros(person.count, dtype=np.float64)
         not_dependent = ~person("is_tax_unit_dependent", period)
         for source in sources:
             # Add positive values only - losses are deducted later.

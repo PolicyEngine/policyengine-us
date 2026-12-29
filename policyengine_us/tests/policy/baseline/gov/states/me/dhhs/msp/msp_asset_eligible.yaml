@@ -163,7 +163,41 @@
     age: 68
     bank_account_assets: 90_000
   output:
-    # $90,000 exceeds the $6,600 federal limit in January.
+    # $90,000 exceeds the $4,000 federal limit in January.
     msp_asset_eligible:
       2006-01: false
       2006-02: true
+
+- name: Maine uses reported aggregate SSI savings in the absence of component balances.
+  period: 2023-01
+  input:
+    state_code: ME
+    ssi_countable_resources: 100_000
+  output:
+    me_msp_countable_liquid_assets: 92_000
+    msp_asset_eligible: false
+
+- name: A parent with a resident child has the larger exclusion and individual limit.
+  period: 2023-01
+  input:
+    people:
+      person1: {age: 68, bank_account_assets: 60_000}
+      person2: {age: 12}
+    households:
+      household: {members: [person1, person2], state_code: ME}
+  output:
+    me_msp_countable_liquid_assets: [48_000, 0]
+    msp_asset_eligible: [true, true]
+
+- name: Both spouses report the same monthly assistance unit balance over the couple ceiling.
+  period: 2023-01
+  input:
+    people:
+      person1: {age: 68, me_msp_countable_liquid_assets: 80_000}
+      person2: {age: 70, me_msp_countable_liquid_assets: 80_000}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: ME}
+  output:
+    msp_asset_eligible: [false, false]

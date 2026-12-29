@@ -35,17 +35,20 @@ def _wi_standard_deduction_at_income(income, filing_status, standard):
     phase_out = standard.phase_out
     single_phase_out = phase_out.single.calc(income)
     joint_phase_out = phase_out.joint.calc(income)
+    # Wis. Stat. 71.01(5m) includes qualifying surviving spouses in head of
+    # household.
+    uses_head_schedule = (filing_status == statuses.HEAD_OF_HOUSEHOLD) | (
+        filing_status == statuses.SURVIVING_SPOUSE
+    )
     phase_out_amount = select(
         [
             filing_status == statuses.SINGLE,
             filing_status == statuses.JOINT,
-            filing_status == statuses.SURVIVING_SPOUSE,
             filing_status == statuses.SEPARATE,
-            filing_status == statuses.HEAD_OF_HOUSEHOLD,
+            uses_head_schedule,
         ],
         [
             single_phase_out,
-            joint_phase_out,
             joint_phase_out,
             phase_out.separate.calc(income),
             phase_out.head_of_household.calc(income),
@@ -56,7 +59,7 @@ def _wi_standard_deduction_at_income(income, filing_status, standard):
     hoh_switch = phase_out.head_of_household.thresholds[2]
     single_amount = standard.max.SINGLE - single_phase_out
     amount = where(
-        (filing_status == statuses.HEAD_OF_HOUSEHOLD) & (income > hoh_switch),
+        uses_head_schedule & (income > hoh_switch),
         single_amount,
         amount,
     )

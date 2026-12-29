@@ -55,3 +55,17 @@
     ct_msp_qi_only_resource_waiver_applies:
       2001-03: false
       2001-04: true
+
+- name: Connecticut applies its historical waiver only above the federal limit.
+  period: 2008-01
+  input:
+    people:
+      person1: {ssi_countable_resources: 4_000}
+      person2: {ssi_countable_resources: 4_001}
+    marital_units:
+      single1: {members: [person1]}
+      single2: {members: [person2]}
+    households:
+      household: {members: [person1, person2], state_code: CT}
+  output:
+    ct_msp_qi_only_resource_waiver_applies: [false, true]

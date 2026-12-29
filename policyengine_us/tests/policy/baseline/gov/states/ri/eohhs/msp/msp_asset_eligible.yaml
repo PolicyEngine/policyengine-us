@@ -215,3 +215,16 @@
         # the 14,910 couple limit.
         msp_asset_eligible: {2026-04: true}
         msp_qmb_slmb_asset_eligible: {2026-04: true}
+
+- name: A child already over the limit cannot share parental resources with a sibling.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 45, person_id: 101, bank_account_assets: 18_000, ri_msp_is_applicant: false}
+      person2: {age: 15, parent_1_id: 101, is_medicare_eligible: true, ri_msp_is_applicant: true}
+      person3: {age: 14, parent_1_id: 101, is_medicare_eligible: true, ri_msp_is_applicant: true, bank_account_assets: 20_000}
+    households:
+      household: {members: [person1, person2, person3], state_code: RI}
+  output:
+    # The second child already exceeds $9,950. The first counts all $16,000.
+    msp_asset_eligible: [false, false, false]

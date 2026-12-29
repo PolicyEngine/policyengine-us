@@ -1,0 +1,18 @@
+description: New Mexico uses this indicator to recognize receipt of TANF as a qualifying status for the Child Care Assistance Program.
+values:
+  0000-01-01: false
+  2026-05-20: true
+
+metadata:
+  unit: bool
+  period: month
+  label: New Mexico CCAP TANF receipt qualifies
+  reference:
+    - title: 8.9.3.11(H)(2) NMAC, as amended effective November 4, 2025 (p. 11)
+      href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=11
+    - title: 2026 New Mexico Laws, Chapter 63 (SB 241), Section 4(C)(5) (p. 8)
+      href: https://www.nmlegis.gov/Sessions/26%20Regular/final/SB0241.pdf#page=8
+    - title: New Mexico Legislature session dates for 2026 (p. 1)
+      href: https://www.nmlegis.gov/Publications/Session_Dates.pdf#page=1
+    - title: 8.9.3.10(H)(5) NMAC, effective September 9, 2026 (p. 11)
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=11

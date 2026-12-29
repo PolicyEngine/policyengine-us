@@ -172,3 +172,336 @@
   output:
     # $1,000 unearned, no child support
     me_tanf_countable_unearned_income: 1_000
+
+- name: Cash gifts at the exclusion limit leave Social Security countable.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        financial_assistance: 600
+        social_security: 3_600
+        is_tax_unit_head_or_spouse: true
+        immigration_status: CITIZEN
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        me_tanf_standard_of_need: 769
+        me_tanf_maximum_benefit: 669
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # Chapter III B(2)(k): $600 / 12 = $50 per month, or $150 over three months.
+    # Countable income is ($600 + $3,600) / 12 - $50 = $300.
+    me_tanf_gross_unearned_income: [350, 0]
+    me_tanf_countable_unearned_income: 300
+    me_tanf_countable_income: 300
+    # Two-person grant: min($669, $769 - $300) = $469.
+    me_tanf: 469
+
+- name: Cash gifts share one exclusion limit across assistance unit members.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        financial_assistance: 360
+        child_support_received: 1_200
+      child:
+        age: 8
+        financial_assistance: 360
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # January gifts of $60 fit within the unused $150 household cap.
+    # Child support is $100 per month, of which $50 is excluded.
+    me_tanf_countable_unearned_income: 50
+
+- name: Cash gift cap rolls over two prior months and preserves the January grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        financial_assistance: {2025: 0, 2026: 1_200}
+        social_security: 9_120
+        immigration_status: CITIZEN
+      child: {age: 8, immigration_status: CITIZEN}
+    spm_units:
+      assistance:
+        members: [parent, child]
+        me_tanf_standard_of_need: 786
+        me_tanf_maximum_benefit: 686
+    households:
+      home: {members: [parent, child], state_code: ME}
+  output:
+    # $100 gifts per month with $0, $100, then $200 in prior receipts.
+    # Countable gifts are $0, $50, $100, in addition to $760 Social Security.
+    me_tanf_countable_unearned_income: {2026-01: 760, 2026-02: 810, 2026-03: 860}
+    # min($686, $786 - $760) = $26.
+    me_tanf: 26
+
+- name: Two assistance units share one household gift cap.
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 35, financial_assistance: {2025: 0, 2026: 450}}
+      child_a: {age: 8}
+      parent_b: {age: 35, financial_assistance: {2025: 0, 2026: 450}}
+      child_b: {age: 8}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    households:
+      home: {members: [parent_a, child_a, parent_b, child_b], state_code: ME}
+  output:
+    # Two units received $37.50 each in January and February, using all $150.
+    # Each counts its full $37.50 in March.
+    me_tanf_countable_unearned_income: {2026-03: [37.5, 37.5]}
+
+- name: Unequal current gifts share only the unused household cap.
+  period: 2026-01
+  input:
+    people:
+      a:
+        me_tanf_cash_gifts: {2025-11: 0, 2025-12: 80, 2026-01: 60}
+      b:
+        financial_assistance: {2025: 120, 2026: 0}
+        me_tanf_cash_gifts: {2026-01: 40}
+    spm_units:
+      unit_a: {members: [a]}
+      unit_b: {members: [b]}
+    households:
+      home: {members: [a, b], state_code: ME}
+  output:
+    # Prior gifts are $80 in December and $10 each in November and December.
+    # $150 - $100 = $50 remains. Allocate $30 and $20 by the 60:40 split.
+    me_tanf_countable_unearned_income: [30, 20]
+
+- name: A cash gift is excluded before Rule 118A.
+  period: 2024-05
+  input:
+    state_code: {2024: ME}
+    financial_assistance: {2024: 12}
+  output:
+    # $1 per month for three months totals $3, below the $150 cap.
+    me_tanf_gross_unearned_income: 1
+    me_tanf_countable_unearned_income: 0
+
+- name: Negative gift and workers' compensation corrections do not offset Social Security.
+  period: 2026-01
+  input:
+    state_code: ME
+    social_security: 3_600
+    workers_compensation: -1_200
+    financial_assistance: -120
+  output:
+    # The -$100 and -$10 corrections are $0 receipts. $3,600 / 12 = $300.
+    me_tanf_countable_unearned_income: 300
+
+- name: Entries for one month stay in it if somebody else at home enters zero for the whole year.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        bank_account_assets: 5_000
+        workers_compensation: 12_000
+        me_tanf_workers_compensation_lump_sum: {2026-03: 6_000}
+        me_tanf_workers_compensation_withholding: {2026-02: 100}
+        me_tanf_cash_gifts: {2026-05: 200}
+      child:
+        age: 8
+        workers_compensation: 0
+        me_tanf_workers_compensation_lump_sum: {2026: 0}
+        me_tanf_workers_compensation_withholding: {2026: 0}
+        me_tanf_cash_gifts: {2026: 0}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: ME}
+  output:
+    # ($12,000 - $6,000) / 12 = $500 a month, less $100 withheld in February.
+    # May adds $200 - $150 = $50 of the gift.
+    me_tanf_countable_unearned_income: {2026-01: 500, 2026-02: 400, 2026-03: 500, 2026-04: 500, 2026-05: 550, 2026-06: 500}
+    # $5,000 + $6,000 exceeds $10,000 in March alone.
+    me_tanf_resources_eligible: {2026-02: true, 2026-03: false, 2026-04: true}
+
+- name: A gift to a grandparent on SSI leaves the family's income as it is.
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 70
+        ssi: {2026: 6_000}
+        me_tanf_cash_gifts: {2026-01: 120}
+      parent:
+        age: 35
+        social_security: {2026: 3_600}
+      child:
+        age: 8
+    marital_units:
+      grandparent_alone: {members: [grandparent]}
+      parent_alone: {members: [parent]}
+      child_alone: {members: [child]}
+    tax_units:
+      grandparent_return: {members: [grandparent]}
+      parent_return: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [grandparent, parent, child]}
+    households:
+      household: {members: [grandparent, parent, child], state_code: ME}
+  output:
+    # The grandparent isn't a member, so neither the $120 nor an exclusion
+    # for it counts. $3,600 / 12 = $300.
+    me_tanf_countable_unearned_income: 300
+
+- name: Case 9, a caretaker on SSI has income and receives child support.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        receives_ssi: true
+        social_security: 3_600  # $300/month (YEAR variable)
+        child_support_received: 1_200  # $100/month (YEAR variable)
+      person2:
+        age: 5
+        social_security: 2_400  # $200/month (YEAR variable)
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: ME
+  output:
+    # The caretaker is outside the unit, so the caretaker's $300 is not counted.
+    # The child's income: $200 (SS) + $100 (child support) - $50 = $250
+    me_tanf_countable_unearned_income: 250
+
+- name: Case 10, a child on SSI has income and child support.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        social_security: 1_200  # $100/month (YEAR variable)
+        child_support_received: 240  # $20/month (YEAR variable)
+      person2:
+        age: 5
+        # Both parents live elsewhere, so the caretaker has no allocation.
+        parent_1_id: 101
+        parent_2_id: 102
+        receives_ssi: true
+        social_security: 2_400  # $200/month (YEAR variable)
+        child_support_received: 720  # $60/month (YEAR variable)
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: ME
+  output:
+    # The child on SSI is outside the unit, with that child's own $200 and $60.
+    # Counted: $100 (SS) + $20 (child support) - $20 = $100
+    me_tanf_countable_unearned_income: 100
+
+- name: Case 11, a student aged 18 on SSI has child support.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 8
+      person3:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        receives_ssi: true
+        child_support_received: 3_600  # $300/month (YEAR variable)
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: ME
+  output:
+    # The student is a dependent child, so the $300 is the student's own
+    # income, outside the unit.
+    me_tanf_countable_unearned_income: 0
+
+- name: Case 12, child support paid to a student aged 18 on SSI who has a child.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 22, tax_unit_role_input: HEAD, employment_income_before_lsr: 18_000}
+      # $300/month of child support
+      spouse_on_ssi_1: {age: 18, tax_unit_role_input: SPOUSE, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
+      child_1: {age: 1, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 22, tax_unit_role_input: HEAD, employment_income_before_lsr: 18_000}
+      spouse_on_ssi_2: {age: 18, tax_unit_role_input: SPOUSE, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true}
+      child_2: {age: 1, tax_unit_role_input: DEPENDENT, child_support_received: 3_600}
+      grandparent_3: {age: 45, tax_unit_role_input: HEAD}
+      parent_on_ssi_3: {age: 18, tax_unit_role_input: HEAD, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
+      child_3: {age: 1, tax_unit_role_input: DEPENDENT}
+      aunt_4: {age: 40, tax_unit_role_input: HEAD}
+      cousin_4: {age: 8, tax_unit_role_input: DEPENDENT}
+      student_on_ssi_4: {age: 18, tax_unit_role_input: HEAD, ssi: {2026-10: 600}, is_in_secondary_school: true, is_full_time_student: true, child_support_received: 3_600}
+    spm_units:
+      paid_to_the_spouse:
+        members: [parent_1, spouse_on_ssi_1, child_1]
+        spm_unit_cash_assets: 0
+      entered_on_the_child:
+        members: [parent_2, spouse_on_ssi_2, child_2]
+        spm_unit_cash_assets: 0
+      paid_to_a_single_parent:
+        members: [grandparent_3, parent_on_ssi_3, child_3]
+        spm_unit_cash_assets: 0
+      student_without_a_child:
+        members: [aunt_4, cousin_4, student_on_ssi_4]
+        spm_unit_cash_assets: 0
+    tax_units:
+      tax_unit_1:
+        members: [parent_1, spouse_on_ssi_1, child_1]
+      tax_unit_2:
+        members: [parent_2, spouse_on_ssi_2, child_2]
+      tax_unit_3_grandparent:
+        members: [grandparent_3]
+      tax_unit_3:
+        members: [parent_on_ssi_3, child_3]
+      tax_unit_4_aunt:
+        members: [aunt_4, cousin_4]
+      tax_unit_4:
+        members: [student_on_ssi_4]
+    households:
+      household:
+        members: [parent_1, spouse_on_ssi_1, child_1, parent_2, spouse_on_ssi_2, child_2, grandparent_3, parent_on_ssi_3, child_3, aunt_4, cousin_4, student_on_ssi_4]
+        state_code: ME
+  output:
+    # Units 1 to 3: the support is the included child's, $300 - $50 = $250.
+    # Unit 4: the student's tax unit has no child, so it is the student's own.
+    me_tanf_countable_unearned_income: {2026-10: [250, 250, 250, 0]}
+    # Units 1 and 2: ($1,500 - $108) * 0.5 - $512 + $250 = $434
+    me_tanf_countable_income: {2026-10: [434, 434, 250, 0]}
+    # Rule 127A, PDF page 4, adult included, size 2: $805 need, $705 maximum
+    me_tanf: {2026-10: [371, 371, 555, 705]}

@@ -24,9 +24,13 @@ class me_msp_countable_liquid_assets(Variable):
     lowest combined countable balance during the month directly. Supply this
     monthly amount for January when it differs from the annual asset record:
     Core stores a January observation on a yearly stock and the calendar-year
-    observation under the same period.
+    observation under the same period. Supply the same combined amount for
+    both spouses and a value for every person in the simulation for each
+    reported month. Omitted entries default to zero. An explicit annual SSI
+    resource total is treated as liquid savings when components are absent.
     """
     reference = (
+        "https://legislature.maine.gov/statutes/22/title22sec3174-AA.html",
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-19-0001_0.pdf#page=22",
         "https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-16-4",
     )
@@ -40,6 +44,14 @@ class me_msp_countable_liquid_assets(Variable):
             + max_(asset_balance(person, period, "stock_assets"), 0)
             + max_(asset_balance(person, period, "bond_assets"), 0)
         )
+        if has_input_for_period(
+            person.simulation, "ssi_countable_resources", period.this_year
+        ):
+            savings = where(
+                savings > 0,
+                savings,
+                max_(person("ssi_countable_resources", period.this_year), 0),
+            )
         # Remove vouchered funds before applying the savings exclusion. A
         # couple receives one exclusion across both spouses.
         savings = savings - np.clip(
@@ -48,4 +60,7 @@ class me_msp_countable_liquid_assets(Variable):
         spouse = _ssi_spouse_index(person, period.this_year)
         savings = savings + msp_spouse_value(savings, spouse)
         p = parameters(period).gov.states.me.dhhs.medicaid.savings_exclusion
-        return max_(savings - where(spouse >= 0, p.couple, p.individual), 0)
+        # 22 M.R.S. § 3174-AA(2) uses household size for this exclusion,
+        # while the liquid asset ceiling separately tests couple status.
+        multiple = person.household.nb_persons() > 1
+        return max_(savings - where(multiple, p.couple, p.individual), 0)

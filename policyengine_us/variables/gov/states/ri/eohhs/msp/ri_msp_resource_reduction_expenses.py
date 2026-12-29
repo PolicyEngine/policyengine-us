@@ -13,9 +13,11 @@ class ri_msp_resource_reduction_expenses(Variable):
     documentation = (
         "Qualifying expenses paid from this person's countable month-start resources "
         "during the eligibility month. Include allowable unreimbursable health care, "
-        "eligible home health care at Medicaid rates, assessed taxes, court-approved "
-        "guardianship costs, and legal fees to access or dispose of resources. "
-        "Enter each payment once, for the person whose assets paid it."
+        "certified home health care at Medicaid rates, assessed taxes, "
+        "fees for court-appointed guardians or conservators, and legal fees to access or dispose of resources. "
+        "Report the expense and proof of payment within 30 days of notice. "
+        "Allocate joint payments between people according to the amount "
+        "paid from each person's resources, counting each dollar once."
     )
     reference = (
         "https://rules.sos.ri.gov/regulations/part/210-40-00-3",

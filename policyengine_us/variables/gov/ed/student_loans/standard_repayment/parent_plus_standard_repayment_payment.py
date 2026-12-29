@@ -41,7 +41,7 @@ class parent_plus_standard_repayment_payment(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087e#d_1_A",
+        "https://uscode.house.gov/us/usc/t20/s1087e/#d-1-A",
         "https://www.ecfr.gov/current/title-34/section-685.208#p-685.208(b)(1)",
         "https://www.ecfr.gov/current/title-34/section-685.208#p-685.208(b)(2)",
         "https://www.ecfr.gov/current/title-34/section-685.220#p-685.220(i)(2)(ii)",

@@ -20,8 +20,8 @@ class ok_gross_income_state_eitc_received(Variable):
     reference = (
         # 68 O.S. 5012 (sales tax credit) and 2904(3) (property tax credit):
         # income "received by all persons occupying the same household".
-        # PDF pages 1373, 1635
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=1373",
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93283",
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93066",
         # 2025 Form 538-S line 9, "Earned Income Credit (EIC) received in
         # 2025 (if applicable, combine federal and Oklahoma amounts)", and the
         # definition: "Income that is exempt must be included in the year

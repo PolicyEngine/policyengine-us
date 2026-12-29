@@ -1,4 +1,4 @@
-description: Filers (and/or spouses) must be at or above this age to subtract retirement income from taxable income
+description: Filers (and/or spouses) must be at or above this age to subtract retirement income from taxable income, including the special exclusion for those not covered by Social Security or Railroad Retirement.
 metadata:
   period: year
   type: single_amount
@@ -9,10 +9,14 @@ metadata:
     - title: 2022 NJ-1040 Instructions Line 28a 28b
       href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2022/1040i.pdf#page=22
     - title: 2023 NJ-1040 Instructions Line 28a 28b
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=21
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2023/1040i.pdf#page=22
     - title: 2024 NJ-1040 Instructions Line 28a 28b
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=22
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf#page=22
     - title: 2025 NJ-1040 Instructions (Lines 28a-28b)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=22
+    - title: "2026 NJ-1040 Instructions (Lines 28a-28b; Worksheet D, Age Requirement) #page 22-23"
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=22
+    - title: New Jersey Division of Taxation GIT-1 & 2, Retirement Income (January 2026), Special Exclusion
+      href: https://www.nj.gov/treasury/taxation/pdf/pubs/tgi-ee/git1&2.pdf#page=26
 values:
   2021-01-01: 62

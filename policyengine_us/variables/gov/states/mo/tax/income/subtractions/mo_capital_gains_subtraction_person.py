@@ -24,9 +24,12 @@ class mo_capital_gains_subtraction_person(Variable):
         # over-allocate the unit total. A tax unit dependent's gains are on
         # the dependent's own return and get no share.
         not_dependent = ~person("is_tax_unit_dependent", period)
-        own_gains = person("capital_gains", period) + max_(
-            0, person("non_sch_d_capital_gains", period)
-        )
+        own_gains = person("capital_gains", period)
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # As in mo_capital_gains_subtraction, a loss offsets no gain when a
+            # reform repeals the loss deduction.
+            own_gains = max_(0, own_gains)
+        own_gains = own_gains + max_(0, person("non_sch_d_capital_gains", period))
         person_positive_cg = not_dependent * max_(0, own_gains)
         tax_unit_positive_cg = tax_unit.sum(person_positive_cg)
         # Without a filer's positive gain included in federal AGI, there is

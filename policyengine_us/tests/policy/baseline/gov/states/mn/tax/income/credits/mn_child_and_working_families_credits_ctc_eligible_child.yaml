@@ -53,3 +53,47 @@
     state_code: MN
   output:
     mn_child_and_working_families_credits_ctc_eligible_child: true
+
+- name: A dependent under 18 who fails the relationship test is not a qualifying child
+  # Minn. Stat. 290.0661, subd. 1 takes the IRC 32(c) qualifying child, whose
+  # IRC 152(c)(2) relationship test excludes the filer's parents (2026
+  # Schedule M1DQC, page 3, step 1).
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+      person2:
+        is_tax_unit_dependent: true
+        age: 17
+        is_parent_of_filer_or_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_child_and_working_families_credits_ctc_eligible_child: [false, false]
+
+- name: A dependent child under 18 is a qualifying child
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+      person2:
+        is_tax_unit_dependent: true
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_child_and_working_families_credits_ctc_eligible_child: [false, true]

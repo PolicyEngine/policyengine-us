@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tn.dhs.ccap.tn_ccap import (
+    assigned_paid_care,
+)
 
 
 class tn_ccap_copay(Variable):
@@ -23,12 +26,13 @@ class tn_ccap_copay(Variable):
         # 4.3 and floored again to the whole-dollar weekly copay. Chart example:
         # $1,895 x 0.05 = $94.75 -> $94 -> / 4.3 = $21.86 -> $21 per week.
         monthly_dollar_copay = np.floor(max_(countable_income, 0) * p.rate)
-        weekly_copay = np.floor(monthly_dollar_copay / p.weeks_per_month)
+        # Float32 puts exact quotients such as $129 / 4.3 just below $30.
+        weekly_copay = np.floor(
+            monthly_dollar_copay.astype(np.float64) / p.weeks_per_month
+        )
 
         person = spm_unit.members
         is_eligible_child = person("tn_ccap_eligible_child", period)
-        # Reported care days or hours establish participation independently
-        # of the missing-hours pricing fallback.
         weekly_hours = person("childcare_hours_per_week", period.this_year)
         daily_hours = person("childcare_hours_per_day", period.this_year)
         monthly_days = person("childcare_attending_days_per_month", period.this_year)
@@ -38,6 +42,7 @@ class tn_ccap_copay(Variable):
             | (daily_hours > 0)
             | (monthly_days > 0)
             | (weekly_days > 0)
+            | assigned_paid_care(person, period.this_year)
         )
         is_paying_child = is_eligible_child & in_care
         n_paying = spm_unit.sum(is_paying_child)

@@ -1,0 +1,12 @@
+description: Tennessee deducts this work expense from each ineligible immigrant parent's earnings when deeming income under Families First.
+
+values:
+  2008-11-01: 150
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Tennessee Families First deemed income work expense
+  reference:
+    - title: Tennessee Administrative Code § 1240-01-50-.13(7)(d)1(ii)
+      href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20210701.pdf#page=17

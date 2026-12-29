@@ -17,6 +17,7 @@
     msp_asset_eligible:
       2026-03: [false, false]
       2026-04: [true, false]
+      2026-05: [false, false]
 
 - name: Case 2, a spouse entering a nursing facility has a separate resource budget.
   period: 2026
@@ -54,3 +55,16 @@
     msp_asset_eligible:
       2023-11: [false, false]
       2023-12: [true, false]
+
+- name: Case 4, an institutional LTSS setting separates the spouses for the resource test.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 70, ssi_countable_resources: 8_000}
+      person2: {age: 68, ssi_countable_resources: 8_000, medicaid_ltss_setting: INSTITUTIONAL}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    msp_asset_eligible: [true, true]

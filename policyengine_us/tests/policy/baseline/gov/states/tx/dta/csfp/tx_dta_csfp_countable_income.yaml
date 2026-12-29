@@ -1,0 +1,27 @@
+# 7 CFR 247.9(d)(1) and Texas CSFP Handbook, Section 3, p. 14:
+# Count gross household income, including cash alimony.
+# Texas's 2026 CSFP guidelines set the one-person annual limit at $20,748.
+# https://squaremeals.org/FandN-Resources/Income-Eligibility-Guidelines
+- name: Alimony puts a senior over the direct income limit
+  period: 2026
+  input:
+    age: 62
+    state_code: TX
+    employment_income_before_lsr: 18_000
+    alimony_income: 4_000
+  output:
+    # $18,000 + $4,000 = $22,000 > $20,748.
+    tx_dta_csfp_countable_income: 22_000
+    tx_dta_csfp_income_eligible: false
+
+- name: Wages and alimony exactly at the direct income limit
+  period: 2026
+  input:
+    age: 62
+    state_code: TX
+    employment_income_before_lsr: 18_000
+    alimony_income: 2_748
+  output:
+    # $18,000 + $2,748 = $20,748, which is eligible.
+    tx_dta_csfp_countable_income: 20_748
+    tx_dta_csfp_income_eligible: true

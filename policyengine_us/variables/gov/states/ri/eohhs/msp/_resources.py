@@ -44,8 +44,17 @@ def ri_msp_resource_test(person, period, parameters, deem_spouse):
             excess = max_(
                 total - where(parents > 1, reserve.couple, reserve.individual), 0
             )
-            count = np.bincount(pool, weights=applicant)[pool]
-            resources = resources + where(applicant, excess / max_(count, 1), 0)
+            # POMS SI 01330.200 B divides excess only among eligible
+            # children. Reallocate if the share disqualifies a sibling.
+            active = applicant & (resources <= limits.individual)
+            for _ in range(int(np.max(person.household.nb_persons(), initial=0))):
+                count = np.bincount(pool, weights=active)[pool]
+                share = excess / max_(count, 1)
+                remaining = active & (resources + share <= limits.individual)
+                if np.array_equal(active, remaining):
+                    break
+                active = remaining
+            resources = resources + where(applicant, share, 0)
     count_spouse = deem_spouse | msp_spouse_value(
         person("ri_msp_is_applicant", period), spouse
     )
