@@ -1516,3 +1516,35 @@
   output:
     # The default includes the partner's 4,000 of wages.
     mt_military_retirement_exemption: [4_000, 0]
+
+- name: Survivor receipts are capped by annual benefits even with no earnings
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      missing: &beneficiary {age: 45, military_retirement_pay_survivors: 12_000}
+      negative: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: -0.01}
+      zero: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 0}
+      cent: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 0.01}
+      below: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 11999.99}
+      annual: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 12000}
+      above: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 12000.01}
+    tax_units:
+      missing: {members: [missing]}
+      negative: {members: [negative]}
+      zero: {members: [zero]}
+      cent: {members: [cent]}
+      below: {members: [below]}
+      annual: {members: [annual]}
+      above: {members: [above]}
+    households:
+      missing: {members: [missing], state_name: MT}
+      negative: {members: [negative], state_name: MT}
+      zero: {members: [zero], state_name: MT}
+      cent: {members: [cent], state_name: MT}
+      below: {members: [below], state_name: MT}
+      annual: {members: [annual], state_name: MT}
+      above: {members: [above], state_name: MT}
+  output:
+    # Form WMRE Part III exempts half the taxable resident benefits.
+    mt_military_retirement_exemption: [6_000, 6_000, 0, 0.005, 5_999.995, 6_000, 6_000]

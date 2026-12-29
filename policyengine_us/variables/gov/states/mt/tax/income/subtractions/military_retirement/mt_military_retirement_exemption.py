@@ -9,7 +9,8 @@ class mt_military_retirement_exemption(Variable):
     definition_period = YEAR
     documentation = (
         "The tax unit head carries the return's Form WMRE exemption. Enter "
-        "actual resident receipts in mt_military_retirement_pay_while_resident. "
+        "resident receipts in mt_military_retirement_pay_while_resident and "
+        "mt_military_survivor_benefits_while_resident. "
         "Set military_retirement_pay_is_armed_forces or "
         "military_retirement_pay_survivors_is_armed_forces to false for NOAA "
         "or Public Health Service payments. Use a negative "
@@ -48,6 +49,14 @@ class mt_military_retirement_exemption(Variable):
             resident_pay >= 0, min_(taxable_pay, resident_pay), taxable_pay
         )
         taxable_survivor = max_(0, survivor + min_(0, all_pay))
+        resident_survivor = person(
+            "mt_military_survivor_benefits_while_resident", period
+        )
+        taxable_survivor = where(
+            resident_survivor >= 0,
+            min_(taxable_survivor, resident_survivor),
+            taxable_survivor,
+        )
         eligible_pay = taxable_pay * person(
             "mt_military_retirement_exemption_eligible", period
         )
