@@ -17,7 +17,7 @@ class loss_limited_net_capital_gains(Variable):
     reference = (
         dict(
             title="26 U.S. Code § 1211(b) - Limitation on capital losses",
-            href="https://www.law.cornell.edu/uscode/text/26/1211#b",
+            href="https://uscode.house.gov/us/usc/t26/s1211/#b",
         ),
         dict(
             title="2025 Schedule D (Form 1040), lines 13, 16 and 21",
@@ -36,7 +36,7 @@ class loss_limited_net_capital_gains(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs
         filing_status = tax_unit("filing_status", period)
-        loss_limit = p.capital_gains.loss_limit[filing_status]
+        loss_limit = p.ald.loss.capital.max[filing_status]
         net_capital_gains = tax_unit("net_capital_gains", period)
         # Capital gain distributions reported without Schedule D. A filer with
         # capital losses or other capital gains files Schedule D and enters

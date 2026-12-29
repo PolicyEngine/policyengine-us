@@ -12,8 +12,8 @@ class ira_active_participant(Variable):
         "year ending within the tax year in a plan covered by section 219(g)(5), "
         "including defined benefit, 401(a), 403(a), 403(b), SEP and SIMPLE plans. "
         "By default, positive traditional or Roth 401(k) or 403(b) contributions "
-        "or self-employed pension contributions establish this person's own "
-        "coverage. An explicitly supplied value always overrides this default, "
+        "or self-employed pension contributions or elective deferrals establish "
+        "this person's coverage. An explicitly supplied value overrides this default, "
         "including false. Supply defined-benefit coverage and coverage from "
         "employer contributions not represented by these amounts explicitly, "
         "generally using Form W-2 box 13. Do not include a spouse's coverage or "
@@ -23,7 +23,7 @@ class ira_active_participant(Variable):
         "core stores a population input array and defaults omitted rows to false."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/219#g_5",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVII-sec219.htm",
         "https://www.irs.gov/publications/p590a",
         "https://www.irs.gov/instructions/iw2w3",
     )
@@ -38,4 +38,5 @@ class ira_active_participant(Variable):
             | (person("traditional_403b_contributions", period) > 0)
             | (person("roth_403b_contributions", period) > 0)
             | (person("self_employed_pension_contributions", period) > 0)
+            | (person("self_employed_pension_elective_deferrals", period) > 0)
         )

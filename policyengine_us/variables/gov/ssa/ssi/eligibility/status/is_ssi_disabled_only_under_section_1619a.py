@@ -13,8 +13,8 @@ class is_ssi_disabled_only_under_section_1619a(Variable):
         "nor blind. States choose whether to supplement this group."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1382h#a_1",
-        "https://www.law.cornell.edu/cfr/text/20/416.261",
+        "https://uscode.house.gov/us/usc/t42/s1382h/#a-1",
+        "https://www.ecfr.gov/current/title-20/section-416.261",
         "https://secure.ssa.gov/poms.nsf/lnx/0502302010#b",
     )
 

@@ -20,7 +20,7 @@ class ss_aime(Variable):
     unit = USD
     reference = (
         "https://www.ssa.gov/OACT/COLA/Benefits.html#aime",
-        "https://www.law.cornell.edu/uscode/text/42/415#b",
+        "https://uscode.house.gov/us/usc/t42/s415/#b",
     )
 
     def formula(person, period, parameters):

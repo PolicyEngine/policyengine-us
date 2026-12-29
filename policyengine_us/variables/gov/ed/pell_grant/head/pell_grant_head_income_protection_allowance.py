@@ -16,9 +16,9 @@ class pell_grant_head_income_protection_allowance(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087oo#c_3",
-        "https://www.law.cornell.edu/uscode/text/20/1087pp#b",
-        "https://www.law.cornell.edu/uscode/text/20/1087qq#b",
+        "https://uscode.house.gov/us/usc/t20/s1087oo/#c-3",
+        "https://uscode.house.gov/us/usc/t20/s1087pp/#b",
+        "https://uscode.house.gov/us/usc/t20/s1087qq/#b",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=14",
     )
 

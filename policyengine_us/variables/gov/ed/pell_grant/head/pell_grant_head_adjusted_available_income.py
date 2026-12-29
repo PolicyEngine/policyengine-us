@@ -13,7 +13,7 @@ class pell_grant_head_adjusted_available_income(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087oo#b_1",
+        "https://uscode.house.gov/us/usc/t20/s1087oo/#b-1",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=12",
     )
     adds = [

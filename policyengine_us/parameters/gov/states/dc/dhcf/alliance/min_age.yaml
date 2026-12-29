@@ -1,0 +1,16 @@
+description: The District of Columbia excludes residents at or above this age from the Health Care Alliance if they have other minimum essential coverage.
+values:
+  # Annual calculations first see the October change on January 1, 2027.
+  0000-01-01: .inf
+  2026-10-01: 19
+metadata:
+  unit: year
+  period: year
+  label: DC Health Care Alliance minimum age for the other coverage exclusion
+  reference:
+    - title: D.C. Law 26-189, sections 5122, 5123(a)(1) and 9001
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-189
+    - title: D.C. Law 26-55, section 5044
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-55
+    - title: 22-B DCMR 3300.5
+      href: https://www.dcregs.dc.gov/Common/DCMR/RuleList.aspx?ChapterNum=22-B33

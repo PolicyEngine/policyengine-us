@@ -96,3 +96,18 @@
         state_code: TX
   output:
     is_snap_state_discretion_ineligible_alien: false
+
+- name: Arizona counts all earnings and Texas prorates for both statuses.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35, immigration_status: NONIMMIGRANT}
+      applicant: {age: 35, immigration_status: ASYLUM_APPLICANT}
+      tx_worker: {age: 35, immigration_status: NONIMMIGRANT}
+      tx_applicant: {age: 35, immigration_status: ASYLUM_APPLICANT}
+    households:
+      az: {members: [worker, applicant], state_code: AZ}
+      tx: {members: [tx_worker, tx_applicant], state_code: TX}
+  output:
+    is_snap_state_discretion_ineligible_alien: [true, true, true, true]
+    is_snap_prorated_income_member: [false, false, true, true]

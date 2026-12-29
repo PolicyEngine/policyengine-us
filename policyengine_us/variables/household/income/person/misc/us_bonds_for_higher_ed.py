@@ -7,4 +7,4 @@ class us_bonds_for_higher_ed(Variable):
     label = "Income from U.S. bonds spent on higher education"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/135"
+    reference = "https://uscode.house.gov/us/usc/t26/s135/"

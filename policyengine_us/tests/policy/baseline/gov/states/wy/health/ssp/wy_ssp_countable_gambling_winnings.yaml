@@ -1,0 +1,157 @@
+# W.S. 42-2-103(d) requires zero other income. M1804 pays $20 if eligible.
+- name: Fully allocated prizes leave no March income.
+  period: 2026-03
+  input:
+    state_code: {2026: WY}
+    age: {2026: 65}
+    gambling_winnings: {2026: 30.03}
+    wy_ssp_monthly_gambling_winnings: {2026-01: 19.99, 2026-02: 10.04}
+  output:
+    # 3,003 - 1,999 - 1,004 = 0 cents remaining.
+    wy_ssp_countable_gambling_winnings: 0
+    wy_ssp_eligible: true
+    wy_ssp: 20
+
+- name: One cent of unallocated annual income still counts.
+  period: 2026-03
+  input:
+    state_code: {2026: WY}
+    receives_ssi: true
+    gambling_winnings: {2026: 30.04}
+    wy_ssp_monthly_gambling_winnings: {2026-01: 19.99, 2026-02: 10.04}
+  output:
+    # ($30.04 - $30.03) / 12 > $0 in March.
+    wy_ssp_eligible: false
+    wy_ssp: 0
+
+- name: Dated cash takes precedence when the annual total is one cent short.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    age: {2026: 65}
+    gambling_winnings: {2026: 119.99}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 120}
+  output:
+    # max($119.99 - $120, 0) = $0 to spread. July retains $120.
+    wy_ssp_countable_gambling_winnings: {2026-06: 0, 2026-07: 120, 2026-08: 0}
+    wy_ssp: {2026-06: 20, 2026-07: 0, 2026-08: 20}
+
+- name: A negative entry cannot cancel another month's gross receipt.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    age: {2026: 65}
+    gambling_winnings: {2026: 120}
+    wy_ssp_monthly_gambling_winnings: {2026-06: -120, 2026-07: 120}
+  output:
+    # M200 counts money received. $120 - ($0 + $120) leaves $0 to spread.
+    wy_ssp_countable_gambling_winnings: {2026-06: 0, 2026-07: 120, 2026-08: 0}
+    wy_ssp: {2026-06: 20, 2026-07: 0, 2026-08: 20}
+
+- name: The zero income test applies separately across households.
+  period: 2026-07
+  input:
+    people:
+      a:
+        receives_ssi: {2026-07: true}
+        age: {2026: 65}
+        wy_ssp_monthly_gambling_winnings: {2026-07: -0.01}
+      b:
+        receives_ssi: {2026-07: true}
+        age: {2026: 65}
+        wy_ssp_monthly_gambling_winnings: {2026-07: 0.01}
+    households:
+      first:
+        members: [a]
+        state_code: {2026: WY}
+      second:
+        members: [b]
+        state_code: {2026: WY}
+  output:
+    # max(-1, 0) = 0 cents for a. One cent for b exceeds zero.
+    wy_ssp_eligible: [true, false]
+    wy_ssp: [20, 0]
+
+- name: Excess fees on a July prize leave recurring cash intact.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    age: {2026: 65}
+    gambling_winnings: {2026: 240}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 120}
+    wy_ssp_gambling_winnings_deductions: {2026-07: 130}
+  output:
+    # M200 nets the payment. max($120 - $130, 0) + ($240 - $120) / 12 = $10.
+    wy_ssp_countable_gambling_winnings: 10
+    wy_ssp_eligible: false
+    wy_ssp: 0
+
+- name: Deductions stop at the amount of the dated prize.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    age: {2026: 65}
+    wy_ssp_monthly_gambling_winnings: {2026-06: 120, 2026-07: 120, 2026-08: 120}
+    wy_ssp_gambling_winnings_deductions: {2026-06: 119.99, 2026-07: 120, 2026-08: 120.01}
+  output:
+    # $120 less fees, floored at zero, leaves one cent, zero and zero.
+    wy_ssp_countable_gambling_winnings: {2026-06: 0.01, 2026-07: 0, 2026-08: 0}
+    wy_ssp: {2026-06: 0, 2026-07: 20, 2026-08: 20}
+
+- name: An in-kind raffle prize with no cash option stays in tax gross.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    age: {2026: 65}
+    gambling_winnings: {2026: 120}
+    wy_ssp_noncash_gambling_winnings: {2026: 120}
+  output:
+    # IRS Topic 419 includes $120. M200 money received = $120 - $120 = $0.
+    gambling_winnings: {2026: 120}
+    wy_ssp_countable_gambling_winnings: 0
+    wy_ssp_eligible: true
+    wy_ssp: 20
+
+- name: Dated cash and noncash prizes both reduce the undated balance.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    age: {2026: 65}
+    gambling_winnings: {2026: 300}
+    wy_ssp_noncash_gambling_winnings: {2026: 60}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 120}
+  output:
+    # ($300 - $60 - $120) / 12 = $10, plus July's $120.
+    wy_ssp_countable_gambling_winnings: {2026-06: 10, 2026-07: 130}
+
+- name: A supplied countable amount determines eligibility.
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    age: {2026: 65}
+    gambling_winnings: {2026: 120}
+    wy_ssp_countable_gambling_winnings: 0
+  output:
+    # Supplied $0 replaces the $120 / 12 estimate.
+    wy_ssp_eligible: true
+    wy_ssp: 20
+
+- name: Sole SSI pays the same across the manual's July 2021 date.
+  period: 2021-07
+  input:
+    state_code: {2021: WY}
+    age: {2021: 65}
+  output:
+    # $0 of other income in both months. The model backdates M1804's $20.
+    wy_ssp: {2021-06: 20, 2021-07: 20}
+
+- name: Cash counts on both sides of the September 2018 chapter date.
+  period: 2018-09
+  input:
+    state_code: {2018: WY}
+    age: {2018: 65}
+    gambling_winnings: {2018: 12}
+  output:
+    # The model applies the sole-income test throughout. $12 / 12 = $1 > $0.
+    wy_ssp_eligible: {2018-08: false, 2018-09: false, 2018-10: false}
+    wy_ssp: {2018-08: 0, 2018-09: 0, 2018-10: 0}
