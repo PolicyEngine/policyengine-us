@@ -1,4 +1,7 @@
 import numpy as np
+from policyengine_core.periods import period as to_period
+
+from policyengine_us.tools.general import has_input_for_period
 
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -7,6 +10,53 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     is_parent_of_child_in_spm_unit,
     possible_parent,
 )
+
+
+def annual_entry(person, name, year):
+    """Identify supplied rows of a calculated input, including repeated axes."""
+    sim = person.simulation
+    if not has_input_for_period(sim, name, year):
+        return np.zeros(person.count, dtype=bool)
+    situation = (
+        getattr(sim, "situation_input", None)
+        or getattr(sim, "_ltss_builder_input", None)
+        or {}
+    )
+    default = (
+        getattr(sim, "_ltss_builder_default_period", None) or sim.default_input_period
+    )
+    rows = []
+    for record in situation.get("people", {}).values():
+        value = (record or {}).get(name)
+        values = value if isinstance(value, dict) else {default: value}
+        rows.append(
+            any(
+                entry is not None and key is not None and to_period(key).contains(year)
+                for key, entry in values.items()
+            )
+        )
+    points = 1
+    for group in situation.get("axes") or []:
+        if group:
+            points *= group[0]["count"]
+        for axis in group:
+            if axis["name"] == name and to_period(axis.get("period", default)).contains(
+                year
+            ):
+                rows[axis.get("index", 0)] = True
+    if not any(rows):
+        # A flat array or a later set_input supplies every row.
+        return np.ones(person.count, dtype=bool)
+    return np.tile(rows, points)
+
+
+def reported_caretaker(person, year):
+    """Only an explicit home-maintenance answer overrides the child proxy."""
+    name = "me_tanf_minor_maintains_home"
+    supplied = annual_entry(person, name, year)
+    if not np.any(supplied):
+        return supplied
+    return supplied & person(name, year)
 
 
 def spouse_in_unit(person, period, member):

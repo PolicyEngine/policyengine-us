@@ -62,11 +62,12 @@
     households:
       home: {members: [pupil, default, blank], state_code: ME}
   output:
-    # Below 19, secondary school suffices absent a positive part-time report.
+    # Rule 124A II A(2)(b). At 18 the second pupil's annual false applies
+    # all year. Only October overrides the first pupil's presumed attendance.
     me_tanf_is_dependent_child:
-      2026-09: [true, true, true]
-      2026-10: [false, true, true]
-      2026-11: [true, true, true]
+      2026-09: [true, false, true]
+      2026-10: [false, false, true]
+      2026-11: [true, false, true]
 
 - name: Case 3, an axis supplies just one pupil's part-time status.
   period: 2026
@@ -209,3 +210,63 @@
     me_tanf:
       2026-10: [705, 509]
       2026-11: [509, 509]
+
+- name: Full-time answers follow each secondary pupil through the October birthday.
+  period: 2026
+  input:
+    people:
+      nineteen_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      nineteen_student: {age: 19, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      twenty_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      twenty_student: {age: 20, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      oldest_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      oldest_student: {age: 21, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      birthday_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      birthday_student: {age: 18, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false, monthly_age: {2026-10: 19, 2026-11: 19, 2026-12: 19}}
+      full_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      full_student: {age: 21, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: true}
+      blank_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      blank_student: {age: 19, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true}
+    tax_units:
+      nineteen0: {members: [nineteen_adult, nineteen_student]}
+      twenty0: {members: [twenty_adult, twenty_student]}
+      oldest0: {members: [oldest_adult, oldest_student]}
+      birthday0: {members: [birthday_adult, birthday_student]}
+      full0: {members: [full_adult, full_student]}
+      blank0: {members: [blank_adult, blank_student]}
+    spm_units:
+      nineteen: {members: [nineteen_adult, nineteen_student]}
+      twenty: {members: [twenty_adult, twenty_student]}
+      oldest: {members: [oldest_adult, oldest_student]}
+      birthday: {members: [birthday_adult, birthday_student]}
+      full: {members: [full_adult, full_student]}
+      blank: {members: [blank_adult, blank_student]}
+    households:
+      nineteen: {members: [nineteen_adult, nineteen_student], state_code: ME}
+      twenty: {members: [twenty_adult, twenty_student], state_code: ME}
+      oldest: {members: [oldest_adult, oldest_student], state_code: ME}
+      birthday: {members: [birthday_adult, birthday_student], state_code: ME}
+      full: {members: [full_adult, full_student], state_code: ME}
+      blank: {members: [blank_adult, blank_student], state_code: ME}
+  output:
+    # Rule 124A II A(2)(b) and section 3762(3)(B)(4). A negative answer bars payment.
+    # Full-time or presumed full-time under 22 gives 9 * 260 + 3 * 267 = 3141.
+    me_tanf: {2026: [0, 0, 0, 0, 3141, 3141]}
+
+- name: An annual attendance axis changes just the pupil it names.
+  period: 2026
+  input:
+    people:
+      swept: {age: 19, is_in_secondary_school: true}
+      blank: {age: 19, is_in_secondary_school: true}
+    households:
+      home: {members: [swept, blank], state_code: ME}
+    axes:
+      - - name: is_full_time_student
+          period: 2026
+          min: 0
+          max: 1
+          count: 2
+  output:
+    # Rule 124A II A(2)(b). Only the first row reports false at the first point.
+    me_tanf_is_dependent_child: {2026-01: [false, true, true, true]}

@@ -122,7 +122,7 @@
     # the school entry. 18 without it and 19 need more.
     me_tanf_demographic_eligible: [true, true, false, false]
 
-- name: A pupil who turns 19 during the year stays a child on the school entry alone.
+- name: A pupil who turns 19 during the year needs a relative from that month.
   period: 2026-08
   input:
     state_code: {2026: ME}
@@ -130,8 +130,8 @@
     monthly_age: 19
     is_in_secondary_school: {2026: true}
   output:
-    # The yearly age of 18 is below 19, and 19 in August is below 22.
-    me_tanf_demographic_eligible: true
+    # Rule 118A II E(1). At 19 in August the pupil has no resident relative.
+    me_tanf_demographic_eligible: false
 
 - name: Without a due date, months 7 to 10 of pregnancy count.
   period: 2026-01

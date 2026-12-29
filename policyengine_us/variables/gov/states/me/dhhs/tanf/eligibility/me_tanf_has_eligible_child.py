@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
+    reported_caretaker,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+)
 
 
 class me_tanf_has_eligible_child(Variable):
@@ -18,26 +25,30 @@ class me_tanf_has_eligible_child(Variable):
         year = period.this_year
         child = person("me_tanf_is_dependent_child", period)
         age_limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
-        # Keep the school-only presumption through the year a pupil turns
-        # 19. The actual child age limits use the month of assistance.
-        january_age = person("age_in_month", year.first_month)
-        below_federal_limit = january_age < age_limit.federal_student
-        # From 19 on, a pupil needs full-time attendance and a relative in the unit.
-        # For a pregnant pupil the school entry alone counts, because without an entry
-        # of full-time attendance the model can't tell.
-        # NOTE: The model has no child-only amount for a pupil whose relatives are
-        # all ineligible noncitizens, so that pupil doesn't count.
-        # A full-time answer elsewhere can suppress this pupil's calculated
-        # school default. Keep the sources of that default for this pupil.
-        full_time = (
-            person("is_full_time_student", year)
-            | person("is_in_k12_school", year)
-            | person("is_full_time_college_student", year)
+        age = person("age_in_month", period)
+        # Attendance is already tested for each dependent child.
+        older_pupil = person("is_citizen_or_legal_immigrant", year) & person(
+            "me_tanf_pupil_lives_with_relative", year
         )
-        older_pupil = (
-            (full_time | person("is_pregnant", year))
-            & person("is_citizen_or_legal_immigrant", year)
-            & person("me_tanf_pupil_lives_with_relative", year)
+        # Rule 124A II E(1), E(3)(b). Look throughout the home, including
+        # excluded caretakers. Preserve the proxy when parentage is unknown.
+        home = person.household
+        alone = (
+            (age < age_limit.non_student)
+            & (home.nb_persons() == 1)
+            & person("is_pregnant", year)
         )
-        minor = person("age_in_month", period) < age_limit.non_student
-        return spm_unit.any(child & (minor | below_federal_limit | older_pupil))
+        first, second = co_resident_parent_indices(person, year)
+        absent = has_parent_ids(person, year) & (first < 0) & (second < 0)
+        no_caretaker = (
+            (home.nb_persons() == 2)
+            & ~home.any(age >= age_limit.non_student)
+            & home.any(absent & (age < home.max(age)))
+            & ~home.any(reported_caretaker(person, year))
+        )
+        return spm_unit.any(
+            child
+            & ~alone
+            & ~no_caretaker
+            & ((age < age_limit.federal_student) | older_pupil)
+        )

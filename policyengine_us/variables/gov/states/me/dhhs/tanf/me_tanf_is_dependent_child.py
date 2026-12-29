@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
+    annual_entry,
+    reported_caretaker,
+)
 
 
 class me_tanf_is_dependent_child(Variable):
@@ -13,10 +17,18 @@ class me_tanf_is_dependent_child(Variable):
     def formula_1997_06_12(person, period, parameters):
         limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
         age = person("age_in_month", period)
-        # The chart treats a secondary pupil as full time unless part-time
-        # attendance is reported. A stored false for is_full_time_student
-        # is also the default for a blank answer from age 18.
-        student = person("is_in_secondary_school", period.this_year) & ~person(
-            "me_tanf_part_time_secondary_student", period
+        # Rule 124A II A(2)(b). Presume full-time secondary attendance
+        # only for a pupil who left the annual answer blank.
+        year = period.this_year
+        student = (
+            person("is_in_secondary_school", year)
+            & (
+                ~annual_entry(person, "is_full_time_student", year)
+                | person("is_full_time_student", year)
+            )
+            & ~person("me_tanf_part_time_secondary_student", period)
         )
-        return age < where(student, limit.student, limit.non_student)
+        # A minor who explicitly maintains the home is its caretaker,
+        # even when an excluded adult also lives there (II E(3)(b)).
+        caretaker = (age < limit.non_student) & reported_caretaker(person, year)
+        return (age < where(student, limit.student, limit.non_student)) & ~caretaker
