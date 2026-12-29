@@ -23,10 +23,10 @@ metadata:
       href: http://services.dpw.state.pa.us/oimpolicymanuals/ltc/450_Income/450_2_Countable_Income.htm#450.243_SSI_Benefits
 
 INDEPENDENT:
-  2026-01-01: 33.3
+  2011-07-01: 33.3
 
 HOUSEHOLD_OF_ANOTHER:
-  2026-01-01: 38.44
+  2011-07-01: 38.44
 
 DOMICILIARY_CARE:
   2015-01-01: 947.4
@@ -42,7 +42,7 @@ PERSONAL_CARE:
 # Unused: pa_ssp pays the per-person Supplement for Personal Needs from
 # individual.yaml, so this key only completes the breakdown.
 MEDICAID_INSTITUTION:
-  2026-01-01: 0
+  2011-07-01: 0
 
 NONE:
-  2026-01-01: 0
+  2011-07-01: 0

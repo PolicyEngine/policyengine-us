@@ -529,3 +529,38 @@
       # Residuals of 0.01, 0 and -0.01 give 1, 0 and 0 (SI 02001.005).
       2022-12: [1, 0, 0]
       2023-01: [1, 0, 0]
+
+- name: January 2017 independent living and personal care home amounts.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      single1: {members: [person1]}
+      single2: {members: [person2]}
+    households:
+      home: {members: [person1], state_code: PA}
+      care: {members: [person2], state_code: PA}
+  output:
+    # 55 Pa. Code 299.37 and POMS SI 01415.049 K.2.a, OS H.
+    pa_ssp: [22.1, 439.3]
+
+- name: Institutional supplement for an ongoing SSI recipient before and after January 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: {2024: 70, 2025: 71}
+    state_code: {2024: PA, 2025: PA}
+    ssi_lives_in_medical_treatment_facility: {2024-12: true, 2025-01: true}
+    ssi_medicaid_pays_majority_of_care: {2024-12: true, 2025-01: true}
+  output:
+    # Pennsylvania DHS Operations Memorandum 24-10-02, SSP for Institutionalized
+    # SSI Recipients. The $30 federal payment is unchanged.
+    ssi:
+      2024-12: 30
+      2025-01: 30
+    pa_ssp:
+      2024-12: 15
+      2025-01: 22.1
