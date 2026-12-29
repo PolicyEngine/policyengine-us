@@ -241,6 +241,13 @@
         employment_income_before_lsr: 40_800
         weekly_hours_worked_before_lsr: 40
         pre_subsidy_rent: 24_000
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [daughter]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+      third: {members: [daughter]}
     spm_units:
       unit: {members: [parent, child, daughter]}
     households:
