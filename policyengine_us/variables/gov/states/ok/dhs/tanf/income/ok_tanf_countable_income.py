@@ -11,6 +11,8 @@ class ok_tanf_countable_income(Variable):
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8",
         # PDF pages 564-565
         "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=564",
+        # The income of somebody on SSI doesn't count: 2022 packet, item 15
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=35",
     )
     defined_for = StateCode.OK
 

@@ -1,1 +1,0 @@
-Split the Louisiana school readiness tax credit into separate `la_refundable_school_readiness_credit`, `la_non_refundable_school_readiness_credit_potential`, and `la_non_refundable_school_readiness_credit` variables and included both credits in Louisiana's refundable and non-refundable income tax credit trees.
