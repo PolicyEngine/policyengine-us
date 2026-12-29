@@ -1,1 +1,0 @@
-Count each qualifying child’s own care charges in Virginia, Massachusetts, Hawaii, Colorado, D.C., Montana and New Mexico when families enter individual bills. Include adult care in New York City’s total when the under-four expense is known. Treat a bill entered on a teenage parent as a family bill.
