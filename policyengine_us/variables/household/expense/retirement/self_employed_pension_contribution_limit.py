@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.retirement._elective_deferral_scales import (
+    reaches_regular_limit,
+)
 
 
 class self_employed_pension_contribution_limit(Variable):
@@ -67,19 +70,22 @@ class self_employed_pension_contribution_limit(Variable):
         other_401k = person("traditional_401k_contributions", period) + person(
             "roth_401k_contributions", period
         )
-        other_403b = person("traditional_403b_contributions", period) + person(
-            "roth_403b_contributions", period
-        )
+        traditional_403b = person("traditional_403b_contributions", period)
+        roth_403b = person("roth_403b_contributions", period)
+        other_403b = traditional_403b + roth_403b
         other_deferrals = other_401k + other_403b
         catch_up_limit = person("k401_catch_up_limit", period)
         elective_deferral_limit = person("elective_deferral_limit", period)
         regular_limit = elective_deferral_limit - catch_up_limit
         # The 403(b) long-service increase applies before the age catch-up.
+        # Deferrals that were entered directly count as made.
+        allowance = where(
+            reaches_regular_limit(traditional_403b, roth_403b, regular_limit),
+            max_(person("k403b_long_service_catch_up_allowance", period), 0),
+            person("k403b_usable_long_service_catch_up_allowance", period),
+        )
         long_service_deferrals = min_(
-            min_(
-                max_(person("k403b_long_service_catch_up_allowance", period), 0),
-                other_403b,
-            ),
+            min_(allowance, other_403b),
             max_(other_deferrals - regular_limit, 0),
         )
         deferral_room = max_(

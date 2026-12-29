@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_deprivation_requirement import (
     _is_able,
     entered_left_out_child,
@@ -177,7 +178,16 @@ class nd_tanf_is_stepparent(Variable):
     documentation = (
         "The spouse of a parent, without an eligible child of their own at home. "
         "Parent ids show this, or this entry. If an eligible child has no id, only an "
-        "entry shows a stepparent. A spouse whom an eligible child names isn't one. A "
+        "entry shows a stepparent. A true entry for the month overrides an id "
+        "naming that spouse alongside a parent at home, unless the child is "
+        "entered as left out or another eligible child at home names the same parent "
+        "without naming that spouse. The ids also stand if another eligible child has "
+        "no parent ids and isn't entered as left out. With parent ids for all children, "
+        "enter both counts of own children including grown children but excluding "
+        "stepchildren (own_children_in_household). When the counts agree with the "
+        "parent's links and the stepparent's positive count is lower, it tells how "
+        "many of the youngest naming both are children of both, skipping children "
+        "receiving support. A "
         "spouse whom only a left-out child of both names is one "
         "(nd_tanf_is_left_out_child). If a child's ids name only one of "
         "two parents at home, the other one counts as a stepparent, so enter both. "
@@ -208,6 +218,9 @@ class nd_tanf_is_stepparent(Variable):
     )
 
     def formula(person, period, parameters):
+        if period.start.year < FIRST_MODELED_YEAR:
+            # The ages of the deprivation test have no value before then.
+            return person.filled_array(False)
         return is_stepparent_by_ids(person, period, parameters) & person.spm_unit(
             "nd_tanf_budgets_stepfamily", period
         )

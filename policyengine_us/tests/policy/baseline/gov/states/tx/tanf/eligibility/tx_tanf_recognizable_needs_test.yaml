@@ -330,3 +330,187 @@
     # The model retains cents in the grant: 477 - 230.99 = 246.01.
     tx_tanf_recognizable_needs_test: true
     tx_regular_tanf: 246.01
+
+- name: Part A arithmetic reaches the recognizable-needs calculation
+  period: 2025-01
+  input:
+    state_code: TX
+    is_tanf_enrolled: false
+    tx_tanf_gross_earned_income: 600
+    tx_tanf_dependent_care_deduction: 0
+    tx_tanf_countable_unearned_income: 0
+    tx_tanf_budgetary_needs: 1282
+  output:
+    # ($600 - $120) x 2/3 = $320, below the synthetic $1,282 x 25% = $320.50.
+    tx_tanf_recognizable_needs_test: true
+
+- name: An exact Part A match to recognizable needs leaves no unmet need
+  period: 2025-01
+  input:
+    state_code: TX
+    is_tanf_enrolled: false
+    tx_tanf_gross_earned_income: 420
+    tx_tanf_dependent_care_deduction: 0
+    tx_tanf_countable_unearned_income: 0
+    tx_tanf_budgetary_needs: 800
+  output:
+    # ($420 - $120) x 2/3 = $200, equal to the synthetic $800 x 25% = $200.
+    tx_tanf_part_a_earned_income_after_disregard_person: 200
+    tx_tanf_recognizable_needs_test: false
+
+- name: Applicant recognizable needs applies the October 2015 revision
+  period: 2015
+  input:
+    state_code: TX
+    is_tanf_enrolled:
+      2015-09: false
+      2015-10: false
+    tx_tanf_gross_earned_income:
+      2015-09: 600
+      2015-10: 600
+    tx_tanf_dependent_care_deduction:
+      2015-09: 0
+      2015-10: 0
+    tx_tanf_countable_unearned_income:
+      2015-09: 0
+      2015-10: 0
+    tx_tanf_budgetary_needs:
+      2015-09: 1282
+      2015-10: 1282
+  output:
+    # Synthetic limit = $1,282 x 25% = $320.50 in each month.
+    tx_tanf_recognizable_needs_test:
+      2015-09: false  # ($600 - $120) x (1 - 0.33) = $321.60.
+      2015-10: true  # ($600 - $120) x 2/3 = $320.
+
+- name: Applicant couple with one child at the yearly limit, a cent below it and a dollar above it.
+  period: 2026
+  input:
+    people:
+      below: &worker {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 5_147.99}
+      below_parent: &spouse {age: 28, is_tax_unit_head_or_spouse: true}
+      below_child: &young {age: 5}
+      at: {<<: *worker, employment_income: 5_148}
+      at_parent: *spouse
+      at_child: *young
+      above: {<<: *worker, employment_income: 5_149}
+      above_parent: *spouse
+      above_child: *young
+    spm_units:
+      below: {members: &below [below, below_parent, below_child]}
+      at: {members: &at [at, at_parent, at_child]}
+      above: {members: &above [above, above_parent, above_child]}
+    tax_units:
+      below: {members: *below}
+      at: {members: *at}
+      above: {members: *above}
+    households:
+      below: {members: *below, state_code: TX}
+      at: {members: *at, state_code: TX}
+      above: {members: *above, state_code: TX}
+  output:
+    # C-111: recognizable needs are $206 before and from October 1, 2026.
+    # A-1425.2: (5,148 / 12 - 120) * 2/3 = 206, which leaves no unmet need.
+    # 5,147.99 leaves 205.9994 and 5,149 leaves 206.0556.
+    # A-1341 asks for "an unmet need of one cent or more".
+    tx_tanf_recognizable_needs_test:
+      2026-01: [true, false, false]
+      2026-09: [true, false, false]
+      2026-10: [true, false, false]
+      2026-12: [true, false, false]
+
+- name: Two working applicants whose income adds up to exactly the limit have no unmet need.
+  period: 2026
+  input:
+    people:
+      p1: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 1_732}
+      p2: {age: 28, is_tax_unit_head_or_spouse: true, employment_income: 4_856}
+      c1: {age: 5}
+      p3: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 1_732}
+      p4: {age: 28, is_tax_unit_head_or_spouse: true, employment_income: 4_855.99}
+      c2: {age: 5}
+    spm_units:
+      at: {members: &pair_at [p1, p2, c1]}
+      below: {members: &pair_below [p3, p4, c2]}
+    tax_units:
+      at: {members: *pair_at}
+      below: {members: *pair_below}
+    households:
+      at: {members: *pair_at, state_code: TX}
+      below: {members: *pair_below, state_code: TX}
+  output:
+    # (1,732 / 12 - 120) * 2/3 + (4,856 / 12 - 120) * 2/3 = 16.2222 + 189.7778 = 206.
+    tx_tanf_recognizable_needs_test:
+      2026-09: [false, true]
+      2026-10: [false, true]
+
+- name: From October 2026 an applicant takes off 1/3 and a family paid in the last four months 90 percent.
+  period: 2026
+  input:
+    people:
+      p1: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 5_148}
+      p2: {age: 28, is_tax_unit_head_or_spouse: true}
+      c1: {age: 5}
+      p3: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 5_148}
+      p4: {age: 28, is_tax_unit_head_or_spouse: true}
+      c2: {age: 5}
+    spm_units:
+      applicant: {members: &applicant [p1, p2, c1], receives_tanf: {2026-06: false}}
+      recent: {members: &recent [p3, p4, c2], receives_tanf: {2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false}}
+    tax_units:
+      applicant: {members: *applicant}
+      recent: {members: *recent}
+    households:
+      applicant: {members: *applicant, state_code: TX}
+      recent: {members: *recent, state_code: TX}
+  output:
+    # Part A for the applicant: (429 - 120) * 2/3 = 206, no unmet need.
+    # Part B for the family paid in June: (429 - 120) * 0.1 = 30.90, below $206.
+    # In November, June is five months back and both are applicants.
+    tx_tanf_recognizable_needs_test:
+      2026-10: [false, true]
+      2026-11: [false, false]
+
+- name: Applicants with income above the printed whole-dollar amount do not pass.
+  period: 2026
+  input:
+    people:
+      p1: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 5_598}
+      p2: &second {age: 28, is_tax_unit_head_or_spouse: true}
+      c1: &ten {age: 10}
+      c2: &eight {age: 8}
+      p3: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 5_600}
+      p4: *second
+      c3: *ten
+      c4: *eight
+      p5: {age: 30, is_tax_unit_head_or_spouse: true, veterans_benefits: 2_772}
+      p6: *second
+      c5: *ten
+      c6: *eight
+      p7: {age: 30, is_tax_unit_head_or_spouse: true, veterans_benefits: 2_773.20}
+      p8: *second
+      c7: *ten
+      c8: *eight
+    spm_units:
+      wages_at: {members: &wages_at [p1, p2, c1, c2]}
+      wages_above: {members: &wages_above [p3, p4, c3, c4]}
+      other_at: {members: &other_at [p5, p6, c5, c6]}
+      other_above: {members: &other_above [p7, p8, c7, c8]}
+    tax_units:
+      wages_at: {members: *wages_at}
+      wages_above: {members: *wages_above}
+      other_at: {members: *other_at}
+      other_above: {members: *other_above}
+    households:
+      wages_at: {members: *wages_at, state_code: TX}
+      wages_above: {members: *wages_above, state_code: TX}
+      other_at: {members: *other_at, state_code: TX}
+      other_above: {members: *other_above, state_code: TX}
+  output:
+    # C-111 prints $231 for two parents and two children. 925 * 0.25 = 231.25.
+    # (5,598 / 12 - 120) * 2/3 = 231 and 2,772 / 12 = 231 pass, as § 372.408(a)(2)
+    # passes income "equal to or less than" the amount.
+    # (5,600 / 12 - 120) * 2/3 = 231.11 and 2,773.20 / 12 = 231.10 do not.
+    tx_tanf_recognizable_needs_test:
+      2026-09: [true, false, true, false]
+      2026-10: [true, false, true, false]

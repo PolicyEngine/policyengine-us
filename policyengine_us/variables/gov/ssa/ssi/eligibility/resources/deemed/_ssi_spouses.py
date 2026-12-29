@@ -67,12 +67,32 @@ def _ssi_established_spouse_indices(person, period, first, second):
 
 
 def _ssi_spouse_index(person, period):
-    """The row of each person's co-resident spouse, or -1.
+    """Use the cached yearly spouse row, excluding monthly separations."""
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    if period.unit == MONTH:
+        spouse = where(_ssi_spouses_separated(person, period), -1, spouse)
+    return spouse
 
-    The row is a person-level variable, so a simulation runs the test in
-    _ssi_established_spouse_indices once a year however many formulas ask.
+
+def _ssi_spouses_separated(person, period):
+    """Whether SSI treats the household's spouses as separate for the month.
+
+    Placement in Pennsylvania personal care separates them. So does a month
+    in which a public institution bars one of them from SSI: that spouse is
+    neither an eligible spouse nor a member of the other's household
+    (20 CFR 416.1801(c)).
     """
-    return person("ssi_co_resident_spouse_index", period.this_year)
+    barred = person("ssi_public_institution_exclusion_applies", period)
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    spouse_barred = (spouse >= 0) & barred[np.maximum(spouse, 0)]
+    return person("pa_ssp_personal_care_separation", period) | barred | spouse_barred
+
+
+def _ssi_monthly_joint_claim(person, period):
+    """Apply the month's separation status to the household's joint claim."""
+    return person("ssi_claim_is_joint", period) & ~_ssi_spouses_separated(
+        person, period
+    )
 
 
 def _ssi_eligible_apart_from_means(person, period):
@@ -101,7 +121,7 @@ def _ssi_resource_couple(person, period):
     """
     eligible = _ssi_eligible_apart_from_means(person, period)
     spouse = np.maximum(_ssi_spouse_index(person, period), 0)
-    return person("ssi_claim_is_joint", period) & eligible & eligible[spouse]
+    return _ssi_monthly_joint_claim(person, period) & eligible & eligible[spouse]
 
 
 def _ssi_couple_total(person, period, values):

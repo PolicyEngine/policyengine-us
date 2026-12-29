@@ -12,9 +12,9 @@ def _eligible_before_custody(person, period):
     # blindness when the client has been denied SSI on the basis of too
     # much income." So blind persons are also covered.
     #
-    # is_ssi_eligible checks categorical (aged/blind/disabled), resources,
-    # and immigration status for SSI. If True, person qualifies for IL AABD
-    # regardless of whether they actually receive SSI (income may be too high).
+    # This screens for SSI's age, blindness or disability, resource and
+    # immigration rules. The separate cash status test also checks whether
+    # the person receives SSI or income rules it out.
     ssi_status_eligible = person("is_ssi_eligible", period)
 
     # IL AABD has additional qualified noncitizen categories beyond SSI

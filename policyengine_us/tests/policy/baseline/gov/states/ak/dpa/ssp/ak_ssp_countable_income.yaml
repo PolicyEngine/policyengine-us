@@ -74,7 +74,7 @@
     ak_ssp_eligible: [true, false]
     ak_ssp: [170, 0]
 
-- name: Known limit - claimant at home keeps the couple standard when the spouse enters care
+- name: Claimant at home gets the individual standard when the spouse enters care
   period: 2026-01
   input:
     people:
@@ -88,8 +88,8 @@
       home: {members: [claimant, spouse], state_code: AK}
   output:
     ak_ssp_countable_income: [994, 0]
-    # The individual standard would pay $362 under 7 AAC 40.240(c)(3).
-    ak_ssp: [521, 0]
+    # Under 7 AAC 40.240(c)(3), the individual standard pays $1,356 - $994 = $362.
+    ak_ssp: [362, 0]
 
 - name: Above SSI standards a small spouse pension is excluded and the cap does not bind
   period: 2026-01
