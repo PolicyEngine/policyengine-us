@@ -31,18 +31,18 @@ class me_tanf_countable_unearned_income(Variable):
         support = person("child_support_received", period.this_year) / 12
         gross = person("me_tanf_gross_unearned_income", period)
         # Rule 120A IV E(4): preserve support whoever reports it.
-        gross_unearned = spm_unit.sum(
-            where(counts_income(person, period), gross, support)
-        )
+        counted = counts_income(person, period)
+        gross_unearned = spm_unit.sum(where(counted, gross, support))
         child_support = spm_unit.sum(support)
         child_support_deduction = min_(child_support, p.child_support_deduction)
 
         allocated = dependent_allocation(spm_unit, period, parameters)
-        gifts = cash_gift_receipts(spm_unit.members, period)
+        # A gift to somebody whose income doesn't count takes no exclusion.
+        gifts = counted * cash_gift_receipts(person, period)
         household_gifts = spm_unit.household.sum(gifts)
         preceding_gifts = sum(
             spm_unit.household.sum(
-                cash_gift_receipts(spm_unit.members, period.offset(-months))
+                counted * cash_gift_receipts(person, period.offset(-months))
             )
             for months in (1, 2)
         )
