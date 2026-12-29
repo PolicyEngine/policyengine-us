@@ -1,3 +1,21 @@
+## [2.295.0] - 2026-12-29
+
+### Added
+
+- Model valid nonimmigrant status and pending asylum applications for health coverage, SNAP income counting, cash assistance and the Alaska dividend. Apply the narrower premium tax credit status list from 2027. Give asylum applicants without lawful presence the state-funded coverage of undocumented residents.
+  California keeps Medi-Cal for already enrolled visa holders and asylum applicants with work permits. Washington’s waiver lets asylum applicants buy full-price Marketplace plans from 2024 through 2028, and Cascade Care Savings reaches visa holders and qualifying applicants who lose federal credits from 2027.
+
+### Fixed
+
+- Arizona TANF now uses the monthly child-only application to select the 130% poverty guideline limit. An aunt applying with her niece in 2026 faces a modeled annual limit of $21,640 instead of $28,132, with no change to their grant.
+- From October 2025, Colorado child care assistance uses Adams County's $22.95 daily ceiling for after-school care alone with reported days at tier 1 and 2 centers, including unrated centers. In 2026, an Adams family billed $400 monthly for 16 three-hour days with a $5 monthly fee receives $4,346.40 instead of $3,881.76. Unrecognized county names use Denver rates.
+- Indiana now counts kerosene as a bulk heating fuel in program years 2021 through 2023. For a single adult earning $10,000 in a single-family home with kerosene and electricity bills, the 2023 yearly award rises from $150 to $700. The model also applies the 2021 minimum fuel points to solar or unspecified heat included in rent and the four vulnerability points in 2020.
+- Nebraska child care aid for a child who turns 13 ends at the next eligibility review, even when a sibling stays enrolled into the next year. For children aged 12 and 13 who split a $2,400 annual bill with no fee and have a February review, annual aid falls from $2,400 to $1,300.
+- Vermont Reach Up now excludes eligible student children’s earnings and covers qualifying full-time secondary students under 22 from January 2024. For a Washington County parent paying $308 monthly rent with a qualifying 20-year-old and no income in 2026, annual benefits rise from $0 to $7,440. A reported partner’s wages now count. In the same county with the same rent, two partners and an infant receive $0 instead of $9,180 a year when the student partner earns $1,400 a month. Without a partner entry, tax dependency or the older adult’s own-child count can still cause a mistaken payment, including $7,440 a year for two childless partners.
+- Wisconsin’s itemized deduction credit now excludes identifiable out-of-state second-home purchase interest, including in earlier years. From 2026, qualifying excess acquisition debt shares the home equity limit, and supplied deductions without gross payments avoid a second limit. For a separate filer with $5,000 of interest on $100,000 of home equity debt and no standard deduction, the annual credit falls from $250 to $125.
+- Count Nebraska ADC grants withheld below $10 a month for Head Start, WIC, cooling assistance, free school meals and SNAP student eligibility. This includes applicants who take up aid and live with someone whose income does not count toward their ADC grant. For SNAP, a withheld grant covers only the ADC unit: a grown student outside it does not meet the student exception, and the household is categorically eligible only if every member receives ADC or SSI. For cooling assistance, a child under 6 has to be in the unit.
+
+
 ## [2.294.0] - 2026-12-29
 
 ### Added
