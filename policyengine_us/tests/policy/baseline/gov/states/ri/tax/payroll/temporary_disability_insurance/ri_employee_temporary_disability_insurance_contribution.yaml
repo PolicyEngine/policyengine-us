@@ -132,3 +132,45 @@
     ri_employee_temporary_disability_insurance_contribution: 0
     ri_employee_state_payroll_tax: 0
     employee_state_payroll_tax: 0
+
+- name: Rhode Island town employees have independent TDI coverage in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      uncovered:
+        age: 40
+        irs_employment_income: 60_000
+        ri_temporary_disability_insurance_excluded: true
+      covered:
+        age: 40
+        irs_employment_income: 60_000
+        ri_temporary_disability_insurance_excluded: false
+      default_coverage:
+        age: 40
+        irs_employment_income: 60_000
+    families:
+      a: {members: [uncovered]}
+      b: {members: [covered]}
+      c: {members: [default_coverage]}
+    households:
+      first: {members: [uncovered], state_code: RI}
+      second: {members: [covered], state_code: RI}
+      third: {members: [default_coverage], state_code: RI}
+  output:
+    ri_temporary_disability_insurance_taxable_wages: [0, 60_000, 60_000]
+    # 2022 DLT quick reference: 1.1% of $0 is $0 and of $60,000 is $660.
+    ri_employee_temporary_disability_insurance_contribution: [0, 660, 660]
+
+- name: Rhode Island covered town employee reaches the 2022 TDI wage cap.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 40
+    irs_employment_income: 100_000
+    ri_temporary_disability_insurance_excluded: false
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 81_500
+    # 1.1% of min($100,000, $81,500) is $896.50.
+    ri_employee_temporary_disability_insurance_contribution: 896.50
