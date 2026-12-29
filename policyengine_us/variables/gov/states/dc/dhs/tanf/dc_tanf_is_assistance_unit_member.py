@@ -20,6 +20,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 PARENT_AGE_GAP = 15
 # Above the highest age of a dependent child, a student of 18.
 CHILD_AGE_LIMIT = 19
+# D.C. Law 12-241's limit for students, which dc_pap_eligible_child reads.
+FIRST_STUDENT_LIMIT_YEAR = 1999
 
 
 def dc_tanf_receives_ssi(person, period):
@@ -41,6 +43,9 @@ def dc_tanf_unrelated_child(person, period):
 def dc_tanf_unrelated_dependent(person, period):
     # D.C. Code § 4-205.15(a), (d) excludes unrelated dependents even
     # when they do not qualify for General Assistance for Children.
+    if period.start.year < FIRST_STUDENT_LIMIT_YEAR:
+        # The ages of a child can't be tested yet, so only an entry tells.
+        return person("dc_gac_eligible_child", period)
     year = period.this_year
     claimed = person("is_tax_unit_dependent", period) & ~person(
         "is_related_to_head_or_spouse", period
