@@ -8,7 +8,6 @@ class meets_medicare_disability_entitlement(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/426#b",
-        "https://www.law.cornell.edu/uscode/text/42/426#h",
         "https://www.law.cornell.edu/cfr/text/42/406.12",
     )
 

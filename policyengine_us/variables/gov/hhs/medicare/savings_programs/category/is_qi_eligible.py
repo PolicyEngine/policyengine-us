@@ -30,6 +30,9 @@ class is_qi_eligible(Variable):
         part_a_entitled = person("is_premium_free_part_a", period.this_year) | person(
             "medicare_enrolled", period.this_year
         )
+        part_a_entitled = part_a_entitled & ~person(
+            "is_before_medicare_disability_entitlement", period
+        )
         # QMB, SLMB and QI are federal Medicaid benefits, so the federal Medicaid
         # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
         # applies. State-funded Medicaid coverage does not open them.

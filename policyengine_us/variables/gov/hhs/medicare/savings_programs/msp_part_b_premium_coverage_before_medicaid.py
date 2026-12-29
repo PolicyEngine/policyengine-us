@@ -43,9 +43,13 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
             income_eligible = qmb | slmb | federal_qi
             asset_eligible = person("msp_asset_eligible", month)
             eligible_for_coverage = (
-                enrolled & income_eligible & asset_eligible & immigration_eligible
+                enrolled
+                & ~person("is_before_medicare_disability_entitlement", month)
+                & income_eligible
+                & asset_eligible
+                & immigration_eligible
             )
-            monthly_coverage += where(
+            monthly_coverage = monthly_coverage + where(
                 eligible_for_coverage, monthly_standard_premium, 0
             )
         return monthly_coverage

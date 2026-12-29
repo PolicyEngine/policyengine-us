@@ -1,7 +1,7 @@
 - name: Case 1, 40 quarters of coverage at 65 is premium-free.
   period: 2026
   input:
-    age: 70
+    age: 65
     medicare_quarters_of_coverage: 40
   output:
     is_premium_free_part_a: true
@@ -9,7 +9,7 @@
 - name: Case 2, 39 quarters of coverage at 65 is not premium-free.
   period: 2026
   input:
-    age: 70
+    age: 65
     medicare_quarters_of_coverage: 39
   output:
     is_premium_free_part_a: false
@@ -74,4 +74,14 @@
     medicare_quarters_of_coverage: 0
   output:
     is_medicare_eligible: true
+    is_premium_free_part_a: true
+
+- name: Case 8, an insured SSDI recipient at 65 does not need 24 months of disability benefits.
+  period: 2026
+  input:
+    age: 65
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 10
+    medicare_quarters_of_coverage: 20
+  output:
     is_premium_free_part_a: true
