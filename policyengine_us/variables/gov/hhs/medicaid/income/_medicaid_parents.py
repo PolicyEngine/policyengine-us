@@ -75,12 +75,13 @@ def medicaid_established_spouse_indices(person, period):
     return np.where(candidates == 1, spouse, -1)
 
 
-def medicaid_step_parent_index(person, period):
+def medicaid_step_parent_index(person, period, spouse=None):
     """Row of each person's inferred co-resident step parent, or -1.
 
     When the ids name exactly one distinct parent the person lives with, this
     is that parent's established co-resident spouse, unless the spouse is the
-    person or someone whose ids name the person as their parent.
+    person or someone whose ids name the person as their parent. A state
+    budget can supply its own co-resident spouse indices.
     """
     first, second = co_resident_parent_indices(person, period)
     step = np.full(person.count, -1, dtype=int)
@@ -88,7 +89,8 @@ def medicaid_step_parent_index(person, period):
     if not np.any(one_parent):
         return step
     parent = np.where(first >= 0, first, second)
-    spouse = medicaid_established_spouse_indices(person, period)
+    if spouse is None:
+        spouse = medicaid_established_spouse_indices(person, period)
     step = np.where(one_parent, spouse[parent], -1)
     own_index = np.arange(person.count)
     names_person = (first[step] == own_index) | (second[step] == own_index)
