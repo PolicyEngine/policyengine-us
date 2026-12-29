@@ -26,6 +26,11 @@ class co_ccap_adams_after_school_authorization(Variable):
         "https://drive.google.com/drive/folders/1YSLL5Sn32NyKbp8Z0063ldFbAhQwfHW_"
     )
 
+    def set_input(holder, period, array):
+        # A custom handler keeps Core from extending one child's January
+        # decision when another child supplies an annual value.
+        set_input_dispatch_by_period(holder, period, array)
+
     def formula(person, period, parameters):
         # A decision for one month must not carry into the next.
         return person.filled_array(
