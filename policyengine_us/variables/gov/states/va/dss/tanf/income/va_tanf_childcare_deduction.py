@@ -68,7 +68,7 @@ class va_tanf_childcare_deduction(Variable):
     definition_period = MONTH
     defined_for = StateCode.VA
     reference = (
-        # PDF pages 4, 53-55
+        # PDF pages 4, 53-56
         "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=4",
         "https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-233/section-233.20",
     )
@@ -128,7 +128,18 @@ class va_tanf_childcare_deduction(Variable):
         use_part_time, valid_payer, payer_hours = care_payer_status(
             person, period, part_time, inferred_part_time, hours_entered
         )
-        full_time_cap = p.full_time.calc(age)
+        # Manual 305.3 B.5 keeps the infant limit through the birthday
+        # month. Neither side of the transition can be a yearly fallback.
+        marker = "medicaid_ltss_monthly_age_explicit_marker"
+        previous = period.last_month
+        previous_age = person("age_in_month", previous)
+        turns_two = (
+            person(marker, previous)
+            & person(marker, period)
+            & (previous_age == 1)
+            & (age == 2)
+        )
+        full_time_cap = p.full_time.calc(where(turns_two, previous_age, age))
         cap = where(
             valid_payer,
             where(use_part_time, getattr(p, "part_time", full_time_cap), full_time_cap),
