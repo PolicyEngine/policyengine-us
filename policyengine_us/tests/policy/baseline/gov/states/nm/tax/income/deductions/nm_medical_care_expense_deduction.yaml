@@ -1547,8 +1547,8 @@
   output:
     # 25% of 2,000 without the premiums, 25% of 1,200, 25% of 800 + 1,200, and
     # 25% of the parent's 500. By law the last filer gets 10% of 2,000 at an
-    # AGI of 40,000, but the model's AGI leaves these wages out: $0 as before.
-    nm_medical_care_expense_deduction: [500, 300, 500, 125, 0]
+    # AGI of 40,000, so the deduction is $200.
+    nm_medical_care_expense_deduction: [500, 300, 500, 125, 200]
 
 - name: 2024 the entered adjusted gross income of a filer of 17 sets the rate
   period: 2024
