@@ -118,3 +118,98 @@
         is_in_secondary_school: true
   output:
     is_eitc_qualifying_child: [false, true]
+
+# IRC 32(c)(3) and 152(c)(3). At $22,000, 34% gives $7,480, capped at
+# $4,573 before phaseout at $24,660. Without a qualifying child,
+# $685 - 7.65% x ($22,000 - $11,210) is below zero.
+- name: Washington part-time attendance affects only the older secondary pupil's return
+  period: 2027
+  input:
+    people:
+      parent1: &earner
+        age: 40
+        employment_income: 22_000
+        is_tax_unit_head: true
+      part_time: &wa_part_time
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        wa_tanf_attends_school_part_time: true
+      parent2: *earner
+      younger:
+        <<: *wa_part_time
+        age: 18
+      parent3: *earner
+      college:
+        <<: *wa_part_time
+        is_full_time_college_student: true
+      parent4: *earner
+      unanswered: &secondary
+        age: 20
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      parent5: *earner
+      default_student:
+        <<: *secondary
+        wa_tanf_attends_school_part_time: false
+    tax_units: &returns
+      first: {members: [parent1, part_time]}
+      second: {members: [parent2, younger]}
+      third: {members: [parent3, college]}
+      fourth: {members: [parent4, unanswered]}
+      fifth: {members: [parent5, default_student]}
+    families: *returns
+    spm_units: *returns
+    households:
+      first: {members: [parent1, part_time], state_code: WA}
+      second: {members: [parent2, younger], state_code: WA}
+      third: {members: [parent3, college], state_code: WA}
+      fourth: {members: [parent4, unanswered], state_code: WA}
+      fifth: {members: [parent5, default_student], state_code: WA}
+  output:
+    is_eitc_qualifying_child: [false, false, false, true, false, true, false, true, false, true]
+    eitc: [0, 4_573, 4_573, 4_573, 4_573]
+
+- name: Montana part-time attendance throughout the year rebuts the student assumption
+  period: 2027
+  input:
+    people:
+      parent: *earner
+      pupil:
+        <<: *secondary
+        mt_tanf_school_attendance: {2027: ATTENDING}
+    households:
+      home: {members: [parent, pupil], state_code: MT}
+  output:
+    is_eitc_qualifying_child: [false, false]
+    eitc: 0
+
+- name: Montana reports leave five possible full-time months, four, or a blank year
+  period: 2027
+  input:
+    people:
+      parent: *earner
+      five:
+        <<: *secondary
+        mt_tanf_school_attendance: &seven_months
+          2027-01: ATTENDING
+          2027-02: ATTENDING
+          2027-03: ATTENDING
+          2027-04: ATTENDING
+          2027-05: ATTENDING
+          2027-06: ATTENDING
+          2027-07: ATTENDING
+      four:
+        <<: *secondary
+        mt_tanf_school_attendance:
+          <<: *seven_months
+          2027-08: NONE
+          2027-12: FULL_TIME_HIGH_SCHOOL
+      blank:
+        <<: *secondary
+        mt_tanf_school_attendance: {2026: ATTENDING}
+    households:
+      home: {members: [parent, five, four, blank], state_code: MT}
+  output:
+    # IRC 152(f)(2) requires five calendar months.
+    is_eitc_qualifying_child: [false, true, false, true]

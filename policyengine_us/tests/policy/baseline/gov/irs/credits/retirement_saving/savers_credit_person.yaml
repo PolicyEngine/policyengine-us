@@ -761,3 +761,38 @@
     # The distributions offset the solo deferrals exactly.
     traditional_401k_contributions: [0.25, 0.50]
     savers_credit_qualified_contributions: [0.25, 0.50]
+
+- name: Washington part-time and full-time students filing separate returns
+  period: 2026
+  input:
+    people:
+      part_time: &saver
+        age: 20
+        is_tax_unit_head: true
+        claimed_as_dependent_on_another_return: false
+        employment_income: 20_000
+        roth_ira_contributions_desired: 800
+        is_in_secondary_school: true
+        wa_tanf_attends_school_part_time: true
+      full_time:
+        <<: *saver
+        is_full_time_student: true
+      unanswered:
+        <<: *saver
+        wa_tanf_attends_school_part_time: false
+    tax_units: &separate
+      first: {members: [part_time]}
+      second: {members: [full_time]}
+      third: {members: [unanswered]}
+    families: *separate
+    spm_units: *separate
+    households:
+      first: {members: [part_time], state_code: WA}
+      second: {members: [full_time], state_code: WA}
+      third: {members: [unanswered], state_code: WA}
+  output:
+    adjusted_gross_income: [20_000, 20_000, 20_000]
+    savers_credit_qualified_contributions: [800, 800, 800]
+    # IRC 25B(c) excludes full-time students. Before the tax limit,
+    # the eligible filer gets 50% of $800.
+    savers_credit_person: [400, 0, 0]
