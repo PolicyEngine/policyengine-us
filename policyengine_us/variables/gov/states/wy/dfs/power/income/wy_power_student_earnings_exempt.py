@@ -11,7 +11,8 @@ class wy_power_student_earnings_exempt(Variable):
         "W.S. 42-2-202(d)(iii) excludes a dependent full-time student's "
         "earnings before age 18, except for minor parents. Ages 5 through 17 "
         "in the month default to full-time attendance unless is_full_time_student "
-        "or is_in_k12_school is entered. "
+        "or is_in_k12_school is entered for anybody in the calculation. Then "
+        "enter true for each full-time pupil, and false for each school leaver. "
         "Every adult in the SPM unit, on SSI or not, is presumed to be a caretaker. "
         "Set wy_power_student_earnings_exempt to false if none provides care."
     )
