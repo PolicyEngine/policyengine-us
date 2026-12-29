@@ -26,9 +26,11 @@ class pa_line_nine_remainder_owned(Variable):
     entity = Person
     label = "Filer's share of the Pennsylvania line 9 remainder"
     documentation = (
-        "Own dollars of a directly entered joint line 9 above personal income "
-        "net of pooled Treasury interest. Both spouses must report their "
-        "amounts, including zero. Minus one means unknown."
+        "From 2025, enter each spouse's share of the joint line 9 remainder "
+        "above personal income net of pooled Treasury interest. Supply line 9 "
+        "directly with pa_total_taxable_income or let it include "
+        "pa_other_additions. The shares identify income already in line 9. "
+        "Enter both amounts, including zero. Use -1 for an unknown share."
     )
     unit = USD
     definition_period = YEAR
@@ -69,7 +71,13 @@ def schedule_o(tax_unit, period):
     pooled = np.round(max_(0, max_(additions, total - combined)), 2)
     separate = tax_unit("pa_separate_incomes_available", period)
     limit = income + tax_unit.project(where(separate, 0, pooled))
-    if has_input_for_period(tax_unit.simulation, "pa_total_taxable_income", period):
+    # 2025 Schedule O, lines 8–11, limits each spouse to their own line 9.
+    # Previously only a direct total with pooled Treasury interest used shares.
+    use_shares = period.start.year >= 2025
+    if use_shares or has_input_for_period(
+        tax_unit.simulation, "pa_total_taxable_income", period
+    ):
+        status = tax_unit("filing_status", period)
         parts = annual_amount(person("pa_line_nine_remainder_owned", period))
         room = (
             max_(
@@ -83,7 +91,8 @@ def schedule_o(tax_unit, period):
         other_room = tax_unit.project(tax_unit.sum(room)) - room
         excluded = min_(room, max_(0, tax_unit.project(interest) - other_room))
         allocated = (
-            (interest > 0)
+            (use_shares | (interest > 0))
+            & (status == status.possible_values.JOINT)
             & (tax_unit.sum(filer) == 2)
             & ~tax_unit.any(filer & ((parts < 0) | (excluded > income + 0.005)))
             & (np.round(tax_unit.sum(excluded), 2) == interest)
