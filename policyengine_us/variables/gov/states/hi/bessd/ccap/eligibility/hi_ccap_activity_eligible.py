@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_f
     family_entered,
     family_members,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class hi_ccap_activity_eligible(Variable):
@@ -67,7 +70,7 @@ def dependent_caretakers(spm_unit, year, parameters):
     )
 
 
-def activity_eligible(spm_unit, period, is_caretaker, dependents=False):
+def activity_eligible(spm_unit, period, is_caretaker, dependents=None):
     person = spm_unit.members
     # Approved activities (HAR 17-798.2-9(b)(2)). We model the core work,
     # education/training, and protective-services pathways. Activity
@@ -91,14 +94,16 @@ def activity_eligible(spm_unit, period, is_caretaker, dependents=False):
     is_disabled = person("is_disabled", period.this_year)
     # A caretaker who is neither in a real activity nor disabled disqualifies
     # the unit outright.
-    n_inactive_nondisabled = spm_unit.sum(
-        (is_caretaker | dependents) & ~real_activity & ~is_disabled
-    )
-    # A dependent cannot establish a two-parent family under (G).
-    # A disabled, non-active filer is covered only if another filer
-    # is in a real activity.
-    n_disabled_inactive = spm_unit.sum(is_caretaker & ~real_activity & is_disabled)
-    n_real_active = spm_unit.sum(is_caretaker & real_activity)
-    return (n_inactive_nondisabled == 0) & (
-        (n_disabled_inactive == 0) | (n_real_active >= 1)
-    )
+    tested = is_caretaker if dependents is None else is_caretaker | dependents
+    inactive = tested & ~real_activity
+    active = is_caretaker & real_activity
+    available = person.spm_unit.sum(active)
+    if dependents is not None:
+        # HAR 17-798.3-9(b)(3). For each disabled caretaker, exclude
+        # their own parents from the possible active second parents.
+        unit = spm_unit.members_entity_id
+        for parent in co_resident_parent_indices(person, period.this_year):
+            available = available - (
+                (parent >= 0) & (unit[parent] == unit) & active[parent]
+            )
+    return ~spm_unit.any(inactive & (~is_disabled | (available == 0)))
