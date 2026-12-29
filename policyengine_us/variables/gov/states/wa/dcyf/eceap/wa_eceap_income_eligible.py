@@ -85,7 +85,7 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
     policy = p.income
     spm_size = spm_unit("spm_unit_size", year)
     size = spm_size
-    unrelated = family_of_one = np.zeros(person.count, dtype=bool)
+    unrelated = related_foster = family_of_one = np.zeros(person.count, dtype=bool)
     unrelated_children = 0
     if policy.foster_child_family_of_one:
         care = person("wa_eceap_care_arrangement", period)
@@ -96,9 +96,10 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         )
         unrelated_kinship = care == WAECEAPCareArrangement.UNRELATED_KINSHIP_CARE
         unrelated = unrelated_foster | unrelated_kinship
+        related_foster = care == WAECEAPCareArrangement.RELATED_FOSTER_CARE
         family_of_one = (
             unrelated
-            | (care == WAECEAPCareArrangement.RELATED_FOSTER_CARE)
+            | related_foster
             | (care == WAECEAPCareArrangement.KINSHIP_CARE)
             | legacy_kinship
             | (care == WAECEAPCareArrangement.ADOPTED_FROM_CARE)
@@ -137,6 +138,7 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         year,
         parameters,
         unrelated,
+        related_foster,
     )
     size = where(named & ~family_of_one & (entered <= 0), linked_size, size)
     income = where(named & ~has_exact_income, amount, income)
