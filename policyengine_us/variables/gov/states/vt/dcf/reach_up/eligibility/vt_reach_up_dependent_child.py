@@ -20,19 +20,19 @@ class vt_reach_up_dependent_child(Variable):
 
     def formula(person, period, parameters):
         limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        return _qualifies(person, period, limits.non_student, limits.student)
+        return _qualifies(person, period, limits, limits.student)
 
     def formula_2024_01_01(person, period, parameters):
         gov = parameters(period).gov
         limit = (
             gov.states.vt.dcf.reach_up.eligibility.full_time_secondary_student_age_limit
         )
-        return _qualifies(
-            person, period, gov.hhs.tanf.cash.eligibility.age_limit.non_student, limit
-        )
+        limits = gov.hhs.tanf.cash.eligibility.age_limit
+        return _qualifies(person, period, limits, limit)
 
 
-def _qualifies(person, period, child_limit, student_limit):
+def _qualifies(person, period, federal_limits, student_limit):
+    child_limit = federal_limits.non_student
     # Compare whole years: 17.95 in May and 18.03 in June make June the birthday month.
     age = np.floor(person("age_in_month", period))
     previous_age = np.floor(person("age_in_month", period.offset(-1)))
@@ -53,5 +53,7 @@ def _qualifies(person, period, child_limit, student_limit):
         person,
         period,
         "vt_reach_up_lives_with_caretaker",
-        caretaker_relationship,
+        lambda people, month: caretaker_relationship(
+            people, month, federal_limits.student
+        ),
     ) & (minor | (student & qualifies))

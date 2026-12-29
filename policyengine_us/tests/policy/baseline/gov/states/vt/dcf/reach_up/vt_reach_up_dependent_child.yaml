@@ -506,3 +506,134 @@
   output:
     # May excludes $1,200, leaving $620. June has no child or disability delay.
     vt_reach_up: {2023-05: 620, 2023-06: 0}
+
+- name: A partner in school earns $1,400 monthly and only the older parent is linked.
+  period: 2026
+  input: &co_parents
+    people:
+      older: &older_partner {age: 34, person_id: 1, pre_subsidy_rent: 3_696}
+      younger: &partner_student
+        age: 21
+        person_id: 2
+        is_unmarried_partner_of_household_head: true
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 16_800
+      infant: &baby {age: 0, person_id: 3, parent_1_id: 1}
+    marital_units:
+      a: {members: [older]}
+      b: {members: [younger]}
+      c: {members: [infant]}
+    tax_units:
+      a: {members: [older, infant]}
+      b: {members: [younger]}
+    spm_units:
+      home: {members: [older, younger, infant]}
+    households:
+      home: {members: [older, younger, infant], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output: &partner_wages
+    # ($1,400 - $350) * 0.75 = $787.50 exceeds ($1,236 + $308) * 0.496.
+    vt_reach_up_dependent_child: {2026-01: [false, false, true]}
+    vt_reach_up_countable_earned_income_person: {2026-01: [0, 787.50, 0]}
+    vt_reach_up: 0
+
+- name: Linking the infant to both parents leaves the same wages countable.
+  period: 2026
+  input:
+    <<: *co_parents
+    people:
+      older: *older_partner
+      younger: *partner_student
+      infant: {<<: *baby, parent_2_id: 2}
+  output: *partner_wages
+
+- name: A 20-year-old partner in secondary school does not qualify a childless couple.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *older_partner
+      youth: &partner_without_wages
+        <<: *partner_student
+        age: 20
+        employment_income_before_lsr: 0
+  output:
+    vt_reach_up: 0
+
+- name: A 20-year-old full-time pupil names the 45-year-old parent.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: &parent45 {<<: *adult, age: 45, own_children_in_household: 1}
+      youth: &child20 {<<: *youth, age: 20, employment_income_before_lsr: 0}
+  output:
+    # ($942 + $308) * 0.496 * 12 = $7,440.
+    vt_reach_up: 7_440
+
+- name: A partner in another home leaves the linked pupil eligible.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      adult1: *parent45
+      youth1: *child20
+      adult2: *older_partner
+      youth2: *partner_without_wages
+  output:
+    vt_reach_up: [7_440, 0]
+
+- name: Separate filers need evidence of a caretaker at the 12-year gap.
+  period: 2026
+  input: &separate_students
+    <<: *two_homes
+    people:
+      adult1: &age32 {age: 32, pre_subsidy_rent: 3_696}
+      youth1: *older_student
+      adult2: {<<: *age32, own_children_in_household: 1}
+      youth2: *older_student
+    tax_units:
+      a: {members: [adult1]}
+      b: {members: [youth1]}
+      c: {members: [adult2]}
+      d: {members: [youth2]}
+  output:
+    # The second pupil's wages are excluded, leaving $620 a month.
+    vt_reach_up: [0, 7_440]
+
+- name: An own-child count supports a pupil 13 years younger but not 11.
+  period: 2026
+  input:
+    <<: *separate_students
+    people:
+      adult1: {<<: *age32, age: 31, own_children_in_household: 1}
+      youth1: *older_student
+      adult2: {<<: *age32, age: 33, own_children_in_household: 1}
+      youth2: *older_student
+  output:
+    vt_reach_up: [0, 7_440]
+
+- name: Household spouse and tax spouse roles override an older adult's child count.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      adult1: {<<: *age32, own_children_in_household: 1}
+      youth1: {<<: *older_student, is_household_spouse: true}
+      adult2: {<<: *age32, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      youth2: {<<: *older_student, tax_unit_role_input: SPOUSE}
+  output:
+    vt_reach_up_dependent_child: {2026-01: [false, false, false, false]}
+    vt_reach_up: [0, 0]
+
+- name: A student's own child prevents inference but a parent ID establishes the link.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      adult1: *parent45
+      youth1: {<<: *child20, parent_1_id: 0, own_children_in_household: 1}
+      adult2: *parent45
+      youth2: {<<: *child20, own_children_in_household: 1}
+  output:
+    vt_reach_up: [0, 7_440]
