@@ -16234,6 +16234,36 @@ candidates:
     - policyengine_us/variables/gov/states/mt/tax/income/credits/eitc/mt_eitc.py
     prs: []
   state: unreviewed
+- id: us-mo:ccs-transitional-level-three
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Can an enrolled family still receive Transitional Level 3 from July 1, 2026?
+  sources:
+  - kind: guidance
+    citation: DESE Child Care Eligibility Income Guidelines and Sliding Fee Chart, July 2026 update
+    url: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2026/07/Income%20Elig%20_Updated%206.29.26.pdf#page=1
+  - kind: manual
+    citation: DESE Child Care Manual 2010.045.00, Income Eligibility Guidelines
+    url: https://dese.mo.gov/childhood/quality-programs/child-care-subsidy/child-care-manual/2010/045/00
+  - kind: plan
+    citation: Missouri CCDF State Plan FFY 2025–2027, approved March 2026, page 35
+    url: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2026/04/ACF-118%20CCDF%20FFY%202025-2027%20For%20Missouri%20-%20Approved%203.26.2026.pdf#page=35
+  readings:
+    statute: No statute supplied. The manual and approved plan retain Level 3 for "216 percent of poverty but
+      not to exceed 242 percent of poverty".
+    other: The updated chart says "Transitional Level 3 removed July 1, 2026".
+  example: An enrolled family at 225% of poverty in July 2026 qualifies under the manual but exceeds the chart's 215% ceiling.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/mo/dese/ccs/income/fpl_rate/transitional.yaml
+    - policyengine_us/parameters/gov/states/mo/dese/ccs/transitional/funding_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10670
+  state: open
+  note: The model follows the later chart because it explicitly dates the removal of Level 3.
 - id: us-mt:best-beginnings-graduated-income-limit
   program: child-care-assistance
   years:
@@ -16298,6 +16328,7 @@ candidates:
     statute: Under MCA 52-2-715(1), the department shall "set a qualifying income threshold at no less than 185%
       of the federal poverty level for each family size".
     other: ARM 37.80.202(1) still makes a household with income below 150% of the poverty guideline eligible.
+      The department's July 2025 scale uses the 2025 federal poverty guideline through 2026.
   example: A family of three that applies in March 2026 with $3,500 a month qualifies at 185% (limit $4,109) but
     not under the rule's 150% (limit $3,331).
   pe_us:
