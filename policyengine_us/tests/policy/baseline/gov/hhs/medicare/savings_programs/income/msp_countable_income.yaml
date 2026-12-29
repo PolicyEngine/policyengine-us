@@ -1233,7 +1233,7 @@
     age: 70
     social_security_retirement: 37_320
   output:
-    # 328.746 / 317.265 gives 3.6%. $3,110 / 1.036 - $20 is below $2,992.50.
+    # 328.746 / 317.265 gives 3.6%. $3,110 / 1.036 - $20 is below $2,993.
     msp_countable_income:
       2027-01: 2_981.93
       2027-02: 2_981.93
@@ -1252,11 +1252,17 @@
     social_security_retirement_entitlement_month: [1, 7, 1, 1]
     social_security_retirement_first_cola_year: [2027, 2027, 2027, 2026]
   output:
-    # Annual inputs still spread evenly across twelve months.
+    # The first two checks start in February and August. $36,000 / 11
+    # less $20 gives $3,252.73. $18,000 / 5 less $20 gives $3,580.
+    # The third person has no COLA until 2027, and Texas counts the full check.
     msp_countable_income:
-      2026-02: [2_980, 1_480, 2_980, 2_980]
+      2026-01: [0, 0, 2_980, 2_980]
+      2026-02: [3_252.73, 0, 2_980, 2_980]
+      2026-07: [3_252.73, 0, 2_980, 2_980]
+      2026-08: [3_252.73, 3_580, 2_980, 2_980]
     msp_category:
       2026-02: [NONE, QMB, NONE, NONE]
+      2026-08: [NONE, NONE, QI, NONE]
 
 - name: Case 43, Massachusetts excludes the deemed spouse's increase before comparing budgets.
   period: 2026
@@ -1272,8 +1278,92 @@
     households:
       household: {members: [person1, person2], state_code: MA}
   output:
-    # $2,000 plus $1,400 / 1.028 less $20 is below $3,348.75 (190%).
+    # $2,000 plus $1,400 / 1.028 less $20 is below the $3,349 rounded limit.
     msp_countable_income:
       2026-02: [3_341.87, 3_341.87]
     msp_category:
       2026-02: [QMB, NONE]
+
+- name: Case 44, Massachusetts deeming cannot turn a single SLMB budget into QMB.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, pension_income: 30_564.12, is_tax_unit_head: true}
+      person2: {age: 60, pension_income: 10_799.88, is_tax_unit_spouse: true}
+    tax_units:
+      family: {members: [person1, person2]}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: MA}
+  output:
+    # $2,527.01 exceeds the single QMB ceiling by a cent. The deemed
+    # $3,427 meets the couple ceiling of ceil($21,640 x 1.90 / 12).
+    msp_tests_as_couple:
+      2026-03: [false, true]
+    msp_countable_income:
+      2026-03: [2_527.01, 3_427]
+    msp_category:
+      2026-03: [SLMB, NONE]
+
+- name: Case 45, Massachusetts uses the deemed budget when it alone exceeds the rounded QI ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, pension_income: 35_460, is_tax_unit_head: true}
+      person2: {age: 60, pension_income: 12_372.12, is_tax_unit_spouse: true}
+    tax_units:
+      family: {members: [person1, person2]}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: MA}
+  output:
+    # $2,935 meets the single February ceiling of ceil($15,650 x 2.25 / 12).
+    # With the spouse, $3,966.01 exceeds ceil($21,150 x 2.25 / 12).
+    msp_tests_as_couple:
+      2026-02: [true, true]
+    msp_countable_income:
+      2026-02: [3_966.01, 3_966.01]
+    msp_category:
+      2026-02: [NONE, NONE]
+
+- name: Case 46, Massachusetts counts a pension before the first check on a dated total benefit.
+  period: 2026
+  input:
+    state_code: MA
+    age: 70
+    pension_income: 18_000
+    social_security: 18_000
+    social_security_retirement_entitlement_year: 2026
+    social_security_retirement_entitlement_month: 7
+  output:
+    # $1,500 less $20 until August, then add $18,000 / 5.
+    msp_countable_income:
+      2026-02: 1_480
+      2026-07: 1_480
+      2026-08: 5_080
+    msp_category:
+      2026-02: QMB
+      2026-07: QMB
+      2026-08: NONE
+
+- name: Case 47, Massachusetts budgets continuing and newly paid components separately.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 70
+    social_security_retirement: 12_336
+    social_security_survivors: 18_000
+    social_security_survivors_entitlement_year: 2026
+    social_security_survivors_entitlement_month: 7
+  output:
+    # Remove the COLA only from the continuing $1,028 check in February.
+    # The $3,600 survivor check starts in August.
+    msp_countable_income:
+      2026-02: 980
+      2026-07: 1_008
+      2026-08: 4_608
