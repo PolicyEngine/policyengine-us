@@ -639,3 +639,311 @@
   output:
     nh_ccap_student_earnings_unsettled: false
     nh_ccap_countable_income: 12000
+
+# He-C 6910.06(c)(1), (5). $280 x 52 = $14,560.
+# $86,000 exceeds January's $84,724.396 but qualifies in July.
+# Without exclusion ($14,560 - $86,000 x 7% x 52 / 51.96) / 2 = $4,267.68.
+- name: A grandparent raising the child and a qualifying caretaker each exclude $86,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 60, employment_income: 86000, weekly_hours_worked_before_lsr: 40, is_grandparent_raising_grandchild: true}
+      first: *care14560
+      caretaker: {age: 45, employment_income: 86000, weekly_hours_worked_before_lsr: 40, nh_ccap_caretaker_relative_status: EXCLUDED}
+      second: *care14560
+      worker: {age: 45, employment_income: 86000, weekly_hours_worked_before_lsr: 40, nh_ccap_caretaker_relative_status: UNKNOWN}
+      third: *care14560
+    tax_units: &relative_units
+      grand: {members: [grandparent, first]}
+      relative: {members: [caretaker, second]}
+      ordinary: {members: [worker, third]}
+    spm_units: *relative_units
+    households:
+      grand: {members: [grandparent, first], state_code: NH}
+      relative: {members: [caretaker, second], state_code: NH}
+      ordinary: {members: [worker, third], state_code: NH}
+  output:
+    # $86,000 - $86,000 = $0. No fee in the first two homes.
+    nh_ccap: [14560, 14560, 4267.68]
+
+- name: Two resident links identify the grandparent but the working parent counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, parent_1_id: 3, employment_income: 20000, weekly_hours_worked_before_lsr: 40}
+      child: {<<: *care14560, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      grandparent: {age: 60, person_id: 3, employment_income: 86000, weekly_hours_worked_before_lsr: 40}
+    tax_units: &generations
+      family: {members: [parent, child, grandparent]}
+    spm_units: *generations
+    households:
+      home: {members: [parent, child, grandparent], state_code: NH}
+  output:
+    # $106,000 - $86,000 = $20,000, below 100% FPG.
+    nh_ccap_countable_income: 20000
+    nh_ccap: 14560
+
+# He-C 6910.07(q). $27,699 + $8,695 = $36,394, between
+# $25,820 x 1.38 = $35,631.60 and $26,650 x 1.38 = $36,777.
+- name: A sibling on another return cannot shorten the parent's week or veto care
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &working_parent {age: 39, person_id: 1, employment_income: 27699, weekly_hours_worked_before_lsr: 40}
+      child: &one_parent {<<: *care13000, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      pupil: &sibling {age: 19, person_id: 3, parent_1_id: 1, employment_income: 8695, weekly_hours_worked_before_lsr: 12, is_full_time_student: false}
+    tax_units: &separate
+      first: {members: [parent, child]}
+      second: {members: [pupil]}
+    spm_units: *returns3
+    households: *homes3
+  output:
+    # $13,000 - $36,394 x 7% x 26 / 51.96 - 26 x $5 = $11,595.23.
+    nh_ccap: 11595.23
+    nh_ccap_authorized_activity_hours: {2025-07: 40}
+
+- name: An idle sibling on another return leaves the same fee
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_parent
+      child: *one_parent
+      pupil: {<<: *sibling, weekly_hours_worked_before_lsr: 0}
+    tax_units: *separate
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 11595.23
+
+- name: An identified idle second parent fails activity across returns
+  period: 2025
+  input:
+    people:
+      parent: *working_parent
+      child: &two_parents {<<: *one_parent, parent_2_id: 3}
+      pupil: &other_parent {age: 35, person_id: 3, employment_income: 8695, weekly_hours_worked_before_lsr: 0}
+    tax_units: *separate
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 0
+
+- name: The second parent's shorter week controls across returns
+  period: 2025
+  input:
+    people:
+      parent: *working_parent
+      child: *two_parents
+      pupil: {<<: *other_parent, weekly_hours_worked_before_lsr: 12}
+    tax_units: *separate
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap_authorized_activity_hours: {2025-07: 12}
+
+# The children aged 4 and 25 exhaust the count even though 39 - 25 < 15.
+# $14,560 - ($93,000 + $12,000) x 7% x 52 / 51.96 = $7,204.34.
+# $14,560 - $93,000 x 7% x 52 / 51.96 = $8,044.99.
+- name: Foster placement alone does not establish kinship
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &foster_home
+      parent: &earner {age: 39, person_id: 1, employment_income: 93000, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: &linked_child {<<: *care14560, person_id: 2, parent_1_id: 1}
+      grown: {age: 25, person_id: 3, parent_1_id: 1, weekly_hours_worked_before_lsr: 40}
+      pupil: &foster {age: 17, person_id: 4, is_in_foster_care: true, employment_income: 12000, weekly_hours_worked_before_lsr: 12}
+    tax_units: &foster_units
+      family: {members: [parent, child, grown, pupil]}
+    spm_units: *foster_units
+    households: &foster_households
+      family: {members: [parent, child, grown, pupil], state_code: NH}
+  output:
+    nh_ccap: 7204.34
+
+- name: An unrelated foster pupil counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *foster_home
+      pupil: {<<: *foster, nh_ccap_specified_relative_status: NO_RELATIVE}
+    tax_units: *foster_units
+    spm_units: *foster_units
+    households: *foster_households
+  output:
+    nh_ccap: 7204.34
+
+- name: A foster pupil living with a specified relative excludes earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *foster_home
+      pupil: {<<: *foster, nh_ccap_specified_relative_status: LIVES_WITH_RELATIVE}
+    tax_units: *foster_units
+    spm_units: *foster_units
+    households: *foster_households
+  output:
+    nh_ccap: 8044.99
+
+- name: Only the linked 19-year-old with both school answers excludes wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *earner
+      child: *linked_child
+      pupil: {age: 19, person_id: 3, parent_1_id: 1, weekly_hours_worked_before_lsr: 40, employment_income: 12000}
+      worker: {<<: *earner, person_id: 4}
+      baby: {<<: *linked_child, person_id: 5, parent_1_id: 4}
+      student: {age: 19, person_id: 6, parent_1_id: 4, weekly_hours_worked_before_lsr: 40, employment_income: 12000, is_in_secondary_school: true, is_full_time_student: true}
+    tax_units: &school_units
+      first: {members: [parent, child, pupil]}
+      second: {members: [worker, baby, student]}
+    spm_units: *school_units
+    households:
+      first: {members: [parent, child, pupil], state_code: NH}
+      second: {members: [worker, baby, student], state_code: NH}
+  output:
+    # $105,000 qualifies only in July, so $7,204.34 / 2 = $3,602.17.
+    nh_ccap: [3602.17, 8044.99]
+
+# $133,449 x .84 x .85 = $95,282.586.
+# $14,560 - $95,282.5855 x 7% x 52 / 51.96 = $7,885.08.
+- name: Three-person households retain fractions of a cent in annual interest
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &interest_worker {age: 39, employment_income: 95000, weekly_hours_worked_before_lsr: 40, interest_income: 282.5855}
+      child: *care14560
+      pupil: &older_child {age: 9}
+      lower: {<<: *interest_worker, interest_income: 282.58}
+      second: *care14560
+      sibling: *older_child
+      higher: {<<: *interest_worker, interest_income: 282.59}
+      third: *care14560
+      other: *older_child
+    tax_units: &interest_units
+      fractional: {members: [parent, child, pupil]}
+      below: {members: [lower, second, sibling]}
+      above: {members: [higher, third, other]}
+    spm_units: *interest_units
+    households:
+      fractional: {members: [parent, child, pupil], state_code: NH}
+      below: {members: [lower, second, sibling], state_code: NH}
+      above: {members: [higher, third, other], state_code: NH}
+  output:
+    nh_ccap: [7885.08, 7885.08, 0]
+
+# January $146,582 x 1.32 x .85 = $164,465.004.
+# July $152,580 x 1.32 x .85 = $171,194.76.
+# ($14,560 - wages x 7% x 52 / 51.96) / 2 = $1,283.57 through equality.
+- name: Exact cents distinguish adjacent wages stored alike in six-person homes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &limit_worker {age: 39, employment_income: 171194.75, weekly_hours_worked_before_lsr: 40, nh_ccap_employment_income_cents: 17119475}
+      child: *care14560
+      a: *older_child
+      b: *older_child
+      c: *older_child
+      d: *older_child
+    tax_units: &six_people
+      family: {members: [parent, child, a, b, c, d]}
+    spm_units: *six_people
+    households:
+      family: {members: [parent, child, a, b, c, d], state_code: NH}
+    axes:
+      - - {name: employment_income, period: 2026, min: 171194.75, max: 171194.77, count: 3}
+        - {name: nh_ccap_employment_income_cents, period: 2026, min: 17119475, max: 17119477, count: 3}
+  output:
+    nh_ccap: [1283.57, 1283.57, 0]
+
+- name: Both colliding wages retain the July award without evidence of original cents
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 171194.76, weekly_hours_worked_before_lsr: 40}
+      child: *care14560
+      a: *older_child
+      b: *older_child
+      c: *older_child
+      d: *older_child
+    tax_units: *six_people
+    spm_units: *six_people
+    households:
+      family: {members: [parent, child, a, b, c, d], state_code: NH}
+    axes:
+      - - {name: employment_income, period: 2026, min: 171194.76, max: 171194.77, count: 2}
+  output:
+    nh_ccap: [1283.57, 1283.57]
+
+- name: An open second parent slot preserves both tests for a possible second carer
+  period: 2025
+  input:
+    people:
+      parent: *working_parent
+      child: {<<: *one_parent, parent_2_id: 0}
+      pupil: {<<: *sibling, weekly_hours_worked_before_lsr: 0}
+    tax_units: *separate
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap_activity_eligible: {2025-07: false}
+    nh_ccap_authorized_activity_hours: {2025-07: 0}
+    nh_ccap: 0
+
+- name: Exact cents in one home cannot change an unknown wage or replace another wage
+  period: 2026-07
+  input:
+    people:
+      first: {employment_income: {2026: 171194.77}, nh_ccap_employment_income_cents: {2026: 17119477}}
+      second: {employment_income: {2026: 171194.77}, nh_ccap_employment_income_cents: {2026: -1}, nh_ccap_caretaker_relative_status: {2026: UNKNOWN}, nh_ccap_specified_relative_status: {2026: UNKNOWN}}
+      third: {employment_income: {2026: 171194.77}}
+      fourth: {employment_income: {2026: 171195}, nh_ccap_employment_income_cents: {2026: 17119476}}
+    spm_units:
+      exact: {members: [first], spm_unit_size: {2026: 6}}
+      defaults: {members: [second], spm_unit_size: {2026: 6}}
+      omitted: {members: [third], spm_unit_size: {2026: 6}}
+      inconsistent: {members: [fourth], spm_unit_size: {2026: 6}}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [third]}
+      d: {members: [fourth]}
+    households:
+      a: {members: [first], state_code: {2026: NH}}
+      b: {members: [second], state_code: {2026: NH}}
+      c: {members: [third], state_code: {2026: NH}}
+      d: {members: [fourth], state_code: {2026: NH}}
+  output:
+    # Only the verified higher cent and $171,195 exceed $171,194.76 unambiguously.
+    nh_ccap_income_eligible: [false, true, true, false]
+
+- name: Fractional interest just over the July fee boundaries moves to the next step
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first: {employment_income: {2026: 27320}, interest_income: {2026: 0.0005}}
+      second: {employment_income: {2026: 37701.60}, interest_income: {2026: 0.0005}}
+    spm_units:
+      lower: {members: [first], spm_unit_size: {2026: 3}}
+      higher: {members: [second], spm_unit_size: {2026: 3}}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first], state_code: {2026: NH}}
+      b: {members: [second], state_code: {2026: NH}}
+  output:
+    # $27,320 x 1.38 = $37,701.60. $37,701.6005 x .07 / 51.96 = $50.79.
+    nh_ccap_cost_share: [5, 50.79]
