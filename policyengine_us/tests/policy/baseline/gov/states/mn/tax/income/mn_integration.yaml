@@ -152,3 +152,18 @@
   output:
     mn_renters_credit: 455
     mn_refundable_credits: 455
+
+- name: Minnesota 2017 regular itemization allows job expenses that M1MT excludes
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 150_000
+    unreimbursed_business_employee_expenses: 60_000
+  output:
+    misc_deduction: 57_000
+    mn_amt_taxable_income: 150_000
+    # M1MT exemption = 55,710 - 25% * (150,000 - 112,500) = 46,335.
+    # Gross minimum tax = 6.75% * (150,000 - 46,335).
+    mn_income_tax: 6_997.39

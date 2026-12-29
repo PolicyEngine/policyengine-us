@@ -342,8 +342,8 @@
   output:
     # Employee expenses only: 5,000 - 2% * 100,000.
     misc_deduction: 3_000
-    # The child's fees take nothing off that deduction: 100,000 - 3,000.
-    mn_amt_taxable_income: 97_000
+    # M1MT lines 9-13 allow neither expense: 100,000 - 0.
+    mn_amt_taxable_income: 100_000
 
 # The 2018 M1MT has no line for job expenses (lines 9-13).
 - name: Minnesota AMT income does not subtract job expenses in 2018
