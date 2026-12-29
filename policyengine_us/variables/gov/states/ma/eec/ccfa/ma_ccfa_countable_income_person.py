@@ -63,7 +63,7 @@ class ma_ccfa_countable_income_person(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ma.eec.ccfa.income.countable_income
         gross = add(person, period, p.sources.earned + p.sources.unearned)
-        is_parent = person("ma_ccfa_is_parent", period.this_year)
+        is_parent = person("ma_ccfa_is_parent_in_month", period)
         earned = add(person, period, p.sources.earned)
         if p.exclusions.minor_earnings_in_effect:
             minor = person("is_child", period.this_year)

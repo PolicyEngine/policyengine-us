@@ -1109,6 +1109,14 @@ until = "The program has an entity of its own for a filing group, or core gives 
 
 [[include.exception]]
 rule = "core.formulas.population-calls"
+path = "policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_itemized_deductions.py"
+function = "itemized_deductions_at_agi"
+finding = "federal_return.calculate('itemized_taxable_income_deductions_reduction', period)"
+reason = "D.C. needs the section 68 reduction from the same federal return as the itemization election so the section 199A cap also reflects allowable investment interest."
+until = "The federal interest deduction applies the section 163(d) limit."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
 path = "policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_deduction_joint.py"
 function = "dc_itemizes"
 finding = "federal_return.calculate('tax_unit_itemizes', period)"

@@ -1,1 +1,0 @@
-Counted monthly mortgage obligations toward Connecticut State Supplement shelter costs, applied the per-spouse cap to total shelter costs and limited shelter to $200 a month for people who share a home.

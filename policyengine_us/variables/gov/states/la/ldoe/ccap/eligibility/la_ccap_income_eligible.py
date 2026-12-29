@@ -8,6 +8,7 @@ class la_ccap_income_eligible(Variable):
     label = "Louisiana CCAP income eligible"
     reference = (
         "https://www.doa.la.gov/media/043btqeh/28v165.docx",
+        "https://www.ecfr.gov/current/title-45/section-98.20#p-98.20(a)(2)(i)",
         "https://www.louisianabelieves.com/docs/default-source/early-childhood/ccap-sliding-fee-scale.pdf",
     )
     defined_for = StateCode.LA

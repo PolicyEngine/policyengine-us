@@ -40,8 +40,10 @@ class nd_renters_refund_income(Variable):
         "premiums were already deducted. Premium inputs record the payer, "
         "including family coverage regardless of whom it covers. Under "
         "NDCC 57-02-08.1(5)(c), the formula restores the applicant's "
-        "dependents' health premiums to a derived subtotal or a supplied "
-        "subtotal identified by itemized_medical_expenses_is_schedule_a. "
+        "dependents' health premiums and the other bills they paid "
+        "(tax_unit_dependent_paid_other_medical_expenses) to a derived "
+        "subtotal or a supplied subtotal identified by "
+        "itemized_medical_expenses_is_schedule_a. "
         "A positive applied exclusion alone does not establish that dependent "
         "payments are omitted. A supplied subtotal defaults to including those "
         "payments. The itemized_medical_expenses_filer_only input also restores "
@@ -143,6 +145,9 @@ class nd_renters_refund_income(Variable):
                 0,
             )
         )
+        dependent_other_expenses = tax_unit(
+            "tax_unit_dependent_paid_other_medical_expenses", period
+        )
         if has_input_for_period(
             tax_unit.simulation, "itemized_medical_expenses", period
         ):
@@ -152,7 +157,12 @@ class nd_renters_refund_income(Variable):
             schedule_a = tax_unit("itemized_medical_expenses_is_schedule_a", period)
             filer_only = tax_unit("itemized_medical_expenses_filer_only", period)
             dependent_premiums = where(schedule_a | filer_only, dependent_premiums, 0)
-        medical_expenses = medical_expenses + dependent_premiums
+            # Only the Schedule A marker says that the subtotal also omits the
+            # other bills dependents paid.
+            dependent_other_expenses = where(schedule_a, dependent_other_expenses, 0)
+        medical_expenses = (
+            medical_expenses + dependent_premiums + dependent_other_expenses
+        )
         return max_(
             add(tax_unit, period, p.income_sources)
             + net_losses

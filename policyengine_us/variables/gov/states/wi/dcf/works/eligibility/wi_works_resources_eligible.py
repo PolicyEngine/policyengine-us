@@ -15,4 +15,5 @@ class wi_works_resources_eligible(Variable):
     def formula(spm_unit, period, parameters):
         countable = spm_unit("wi_works_countable_resources", period)
         p = parameters(period).gov.states.wi.dcf.works.asset
-        return countable <= p.limit
+        # A sum of float32 balances can fall a fraction of a cent above the cap.
+        return np.round(countable.astype(np.float64), 2) <= p.limit
