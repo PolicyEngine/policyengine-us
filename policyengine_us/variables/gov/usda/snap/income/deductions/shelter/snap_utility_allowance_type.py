@@ -151,7 +151,7 @@ class snap_utility_allowance_type(Variable):
             deemed_sua = always_sua & keeps_sua
         # Some states also give the standard allowance to a household with more than
         # $20 a year of energy assistance.
-        complete = has_complete_utility_inputs(spm_unit, period)
+        complete = has_complete_utility_inputs(spm_unit, period, p)
         assisted_sua = (
             complete
             & energy_assistance_could_count(spm_unit, period, p)

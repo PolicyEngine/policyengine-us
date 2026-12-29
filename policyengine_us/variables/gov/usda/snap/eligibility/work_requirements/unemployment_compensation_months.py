@@ -1,4 +1,50 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+
+def _calculated_months(person, year):
+    # Reported unemployment compensation, or modeled state unemployment
+    # insurance when none is reported.
+    receives = person("total_unemployment_compensation", year) > 0
+    weeks = person("weeks_unemployed", year)
+    # NOTE: multiplying before dividing keeps whole weeks exact, so 13
+    # weeks gives exactly 3 months before rounding up.
+    months_from_weeks = np.ceil(
+        clip(weeks, 0, WEEKS_IN_YEAR) * MONTHS_IN_YEAR / WEEKS_IN_YEAR
+    )
+    months = where(weeks > 0, months_from_weeks, MONTHS_IN_YEAR)
+    return where(receives, months, 0).astype(int)
+
+
+def entered_months(person, year):
+    """Who has an entry of their own for the year's months."""
+    name = "unemployment_compensation_months"
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, year):
+        return np.zeros(person.count, dtype=bool)
+    # A dataset's column, and an array set once the simulation stood, as a
+    # reloaded snapshot does, hold everybody's months.
+    set_later = getattr(simulation.get_holder(name), "_ltss_set_inputs", None) or ()
+    if simulation.is_over_dataset or any(when == year for _, when in set_later):
+        return np.ones(person.count, dtype=bool)
+    return reported(person, name, year)
+
+
+def months_of_receipt(person, year):
+    """Each person's months, whoever else in the calculation enters theirs.
+
+    Once one person has an entry, Core gives everybody else 0 months
+    (PolicyEngine/policyengine-core#810). They keep the calculated months.
+    """
+    name = "unemployment_compensation_months"
+    months = person(name, year)
+    entered = entered_months(person, year)
+    if entered.all() or not entered.any():
+        return months
+    return where(entered, months, _calculated_months(person, year))
 
 
 class unemployment_compensation_months(Variable):
@@ -25,14 +71,4 @@ class unemployment_compensation_months(Variable):
     reference = "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(v)"
 
     def formula(person, period, parameters):
-        # Reported unemployment compensation, or modeled state unemployment
-        # insurance when none is reported.
-        receives = person("total_unemployment_compensation", period) > 0
-        weeks = person("weeks_unemployed", period)
-        # NOTE: multiplying before dividing keeps whole weeks exact, so 13
-        # weeks gives exactly 3 months before rounding up.
-        months_from_weeks = np.ceil(
-            clip(weeks, 0, WEEKS_IN_YEAR) * MONTHS_IN_YEAR / WEEKS_IN_YEAR
-        )
-        months = where(weeks > 0, months_from_weeks, MONTHS_IN_YEAR)
-        return where(receives, months, 0).astype(int)
+        return _calculated_months(person, period)
