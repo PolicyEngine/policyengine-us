@@ -1367,140 +1367,140 @@
   period: 2026-03
   input:
     people:
-      s2_below: {age: 35, employment_income: 76_116.99}
-      s2_at: {age: 35, employment_income: 76_117.00}
-      s2_cent: {age: 35, employment_income: 76_117.01}
-      s2_dollar: {age: 35, employment_income: 76_118.00}
-      s3_below: {age: 35, employment_income: 94_025.99}
-      s3_at: {age: 35, employment_income: 94_026.00}
-      s3_cent: {age: 35, employment_income: 94_026.01}
-      s3_dollar: {age: 35, employment_income: 94_027.00}
-      s4_below: {age: 35, employment_income: 111_935.99}
-      s4_at: {age: 35, employment_income: 111_936.00}
-      s4_cent: {age: 35, employment_income: 111_936.01}
-      s4_dollar: {age: 35, employment_income: 111_937.00}
-      s5_below: {age: 35, employment_income: 129_845.99}
-      s5_at: {age: 35, employment_income: 129_846.00}
-      s5_cent: {age: 35, employment_income: 129_846.01}
-      s5_dollar: {age: 35, employment_income: 129_847.00}
-      s6_below: {age: 35, employment_income: 147_755.99}
-      s6_at: {age: 35, employment_income: 147_756.00}
-      s6_cent: {age: 35, employment_income: 147_756.01}
-      s6_dollar: {age: 35, employment_income: 147_757.00}
-      s7_below: {age: 35, employment_income: 151_113.99}
-      s7_at: {age: 35, employment_income: 151_114.00}
-      s7_cent: {age: 35, employment_income: 151_114.01}
-      s7_dollar: {age: 35, employment_income: 151_115.00}
-      s8_below: {age: 35, employment_income: 154_471.99}
-      s8_at: {age: 35, employment_income: 154_472.00}
-      s8_cent: {age: 35, employment_income: 154_472.01}
-      s8_dollar: {age: 35, employment_income: 154_473.00}
-      s9_below: {age: 35, employment_income: 157_829.99}
-      s9_at: {age: 35, employment_income: 157_830.00}
-      s9_cent: {age: 35, employment_income: 157_830.01}
-      s9_dollar: {age: 35, employment_income: 157_831.00}
-      s10_below: {age: 35, employment_income: 161_187.99}
-      s10_at: {age: 35, employment_income: 161_188.00}
-      s10_cent: {age: 35, employment_income: 161_188.01}
-      s10_dollar: {age: 35, employment_income: 161_189.00}
-      s11_below: {age: 35, employment_income: 164_545.99}
-      s11_at: {age: 35, employment_income: 164_546.00}
-      s11_cent: {age: 35, employment_income: 164_546.01}
-      s11_dollar: {age: 35, employment_income: 164_547.00}
-      s12_below: {age: 35, employment_income: 167_903.99}
-      s12_at: {age: 35, employment_income: 167_904.00}
-      s12_cent: {age: 35, employment_income: 167_904.01}
-      s12_dollar: {age: 35, employment_income: 167_905.00}
+      s2_below: {age: {2026: 35}, employment_income: {2026: 76_116.99}}
+      s2_at: {age: {2026: 35}, employment_income: {2026: 76_117.00}}
+      s2_cent: {age: {2026: 35}, employment_income: {2026: 76_117.01}}
+      s2_dollar: {age: {2026: 35}, employment_income: {2026: 76_118.00}}
+      s3_below: {age: {2026: 35}, employment_income: {2026: 94_025.99}}
+      s3_at: {age: {2026: 35}, employment_income: {2026: 94_026.00}}
+      s3_cent: {age: {2026: 35}, employment_income: {2026: 94_026.01}}
+      s3_dollar: {age: {2026: 35}, employment_income: {2026: 94_027.00}}
+      s4_below: {age: {2026: 35}, employment_income: {2026: 111_935.99}}
+      s4_at: {age: {2026: 35}, employment_income: {2026: 111_936.00}}
+      s4_cent: {age: {2026: 35}, employment_income: {2026: 111_936.01}}
+      s4_dollar: {age: {2026: 35}, employment_income: {2026: 111_937.00}}
+      s5_below: {age: {2026: 35}, employment_income: {2026: 129_845.99}}
+      s5_at: {age: {2026: 35}, employment_income: {2026: 129_846.00}}
+      s5_cent: {age: {2026: 35}, employment_income: {2026: 129_846.01}}
+      s5_dollar: {age: {2026: 35}, employment_income: {2026: 129_847.00}}
+      s6_below: {age: {2026: 35}, employment_income: {2026: 147_755.99}}
+      s6_at: {age: {2026: 35}, employment_income: {2026: 147_756.00}}
+      s6_cent: {age: {2026: 35}, employment_income: {2026: 147_756.01}}
+      s6_dollar: {age: {2026: 35}, employment_income: {2026: 147_757.00}}
+      s7_below: {age: {2026: 35}, employment_income: {2026: 151_113.99}}
+      s7_at: {age: {2026: 35}, employment_income: {2026: 151_114.00}}
+      s7_cent: {age: {2026: 35}, employment_income: {2026: 151_114.01}}
+      s7_dollar: {age: {2026: 35}, employment_income: {2026: 151_115.00}}
+      s8_below: {age: {2026: 35}, employment_income: {2026: 154_471.99}}
+      s8_at: {age: {2026: 35}, employment_income: {2026: 154_472.00}}
+      s8_cent: {age: {2026: 35}, employment_income: {2026: 154_472.01}}
+      s8_dollar: {age: {2026: 35}, employment_income: {2026: 154_473.00}}
+      s9_below: {age: {2026: 35}, employment_income: {2026: 157_829.99}}
+      s9_at: {age: {2026: 35}, employment_income: {2026: 157_830.00}}
+      s9_cent: {age: {2026: 35}, employment_income: {2026: 157_830.01}}
+      s9_dollar: {age: {2026: 35}, employment_income: {2026: 157_831.00}}
+      s10_below: {age: {2026: 35}, employment_income: {2026: 161_187.99}}
+      s10_at: {age: {2026: 35}, employment_income: {2026: 161_188.00}}
+      s10_cent: {age: {2026: 35}, employment_income: {2026: 161_188.01}}
+      s10_dollar: {age: {2026: 35}, employment_income: {2026: 161_189.00}}
+      s11_below: {age: {2026: 35}, employment_income: {2026: 164_545.99}}
+      s11_at: {age: {2026: 35}, employment_income: {2026: 164_546.00}}
+      s11_cent: {age: {2026: 35}, employment_income: {2026: 164_546.01}}
+      s11_dollar: {age: {2026: 35}, employment_income: {2026: 164_547.00}}
+      s12_below: {age: {2026: 35}, employment_income: {2026: 167_903.99}}
+      s12_at: {age: {2026: 35}, employment_income: {2026: 167_904.00}}
+      s12_cent: {age: {2026: 35}, employment_income: {2026: 167_904.01}}
+      s12_dollar: {age: {2026: 35}, employment_income: {2026: 167_905.00}}
     spm_units:
-      s2_below: {members: [s2_below], spm_unit_size: 2}
-      s2_at: {members: [s2_at], spm_unit_size: 2}
-      s2_cent: {members: [s2_cent], spm_unit_size: 2}
-      s2_dollar: {members: [s2_dollar], spm_unit_size: 2}
-      s3_below: {members: [s3_below], spm_unit_size: 3}
-      s3_at: {members: [s3_at], spm_unit_size: 3}
-      s3_cent: {members: [s3_cent], spm_unit_size: 3}
-      s3_dollar: {members: [s3_dollar], spm_unit_size: 3}
-      s4_below: {members: [s4_below], spm_unit_size: 4}
-      s4_at: {members: [s4_at], spm_unit_size: 4}
-      s4_cent: {members: [s4_cent], spm_unit_size: 4}
-      s4_dollar: {members: [s4_dollar], spm_unit_size: 4}
-      s5_below: {members: [s5_below], spm_unit_size: 5}
-      s5_at: {members: [s5_at], spm_unit_size: 5}
-      s5_cent: {members: [s5_cent], spm_unit_size: 5}
-      s5_dollar: {members: [s5_dollar], spm_unit_size: 5}
-      s6_below: {members: [s6_below], spm_unit_size: 6}
-      s6_at: {members: [s6_at], spm_unit_size: 6}
-      s6_cent: {members: [s6_cent], spm_unit_size: 6}
-      s6_dollar: {members: [s6_dollar], spm_unit_size: 6}
-      s7_below: {members: [s7_below], spm_unit_size: 7}
-      s7_at: {members: [s7_at], spm_unit_size: 7}
-      s7_cent: {members: [s7_cent], spm_unit_size: 7}
-      s7_dollar: {members: [s7_dollar], spm_unit_size: 7}
-      s8_below: {members: [s8_below], spm_unit_size: 8}
-      s8_at: {members: [s8_at], spm_unit_size: 8}
-      s8_cent: {members: [s8_cent], spm_unit_size: 8}
-      s8_dollar: {members: [s8_dollar], spm_unit_size: 8}
-      s9_below: {members: [s9_below], spm_unit_size: 9}
-      s9_at: {members: [s9_at], spm_unit_size: 9}
-      s9_cent: {members: [s9_cent], spm_unit_size: 9}
-      s9_dollar: {members: [s9_dollar], spm_unit_size: 9}
-      s10_below: {members: [s10_below], spm_unit_size: 10}
-      s10_at: {members: [s10_at], spm_unit_size: 10}
-      s10_cent: {members: [s10_cent], spm_unit_size: 10}
-      s10_dollar: {members: [s10_dollar], spm_unit_size: 10}
-      s11_below: {members: [s11_below], spm_unit_size: 11}
-      s11_at: {members: [s11_at], spm_unit_size: 11}
-      s11_cent: {members: [s11_cent], spm_unit_size: 11}
-      s11_dollar: {members: [s11_dollar], spm_unit_size: 11}
-      s12_below: {members: [s12_below], spm_unit_size: 12}
-      s12_at: {members: [s12_at], spm_unit_size: 12}
-      s12_cent: {members: [s12_cent], spm_unit_size: 12}
-      s12_dollar: {members: [s12_dollar], spm_unit_size: 12}
+      s2_below: {members: [s2_below], spm_unit_size: {2026: 2}}
+      s2_at: {members: [s2_at], spm_unit_size: {2026: 2}}
+      s2_cent: {members: [s2_cent], spm_unit_size: {2026: 2}}
+      s2_dollar: {members: [s2_dollar], spm_unit_size: {2026: 2}}
+      s3_below: {members: [s3_below], spm_unit_size: {2026: 3}}
+      s3_at: {members: [s3_at], spm_unit_size: {2026: 3}}
+      s3_cent: {members: [s3_cent], spm_unit_size: {2026: 3}}
+      s3_dollar: {members: [s3_dollar], spm_unit_size: {2026: 3}}
+      s4_below: {members: [s4_below], spm_unit_size: {2026: 4}}
+      s4_at: {members: [s4_at], spm_unit_size: {2026: 4}}
+      s4_cent: {members: [s4_cent], spm_unit_size: {2026: 4}}
+      s4_dollar: {members: [s4_dollar], spm_unit_size: {2026: 4}}
+      s5_below: {members: [s5_below], spm_unit_size: {2026: 5}}
+      s5_at: {members: [s5_at], spm_unit_size: {2026: 5}}
+      s5_cent: {members: [s5_cent], spm_unit_size: {2026: 5}}
+      s5_dollar: {members: [s5_dollar], spm_unit_size: {2026: 5}}
+      s6_below: {members: [s6_below], spm_unit_size: {2026: 6}}
+      s6_at: {members: [s6_at], spm_unit_size: {2026: 6}}
+      s6_cent: {members: [s6_cent], spm_unit_size: {2026: 6}}
+      s6_dollar: {members: [s6_dollar], spm_unit_size: {2026: 6}}
+      s7_below: {members: [s7_below], spm_unit_size: {2026: 7}}
+      s7_at: {members: [s7_at], spm_unit_size: {2026: 7}}
+      s7_cent: {members: [s7_cent], spm_unit_size: {2026: 7}}
+      s7_dollar: {members: [s7_dollar], spm_unit_size: {2026: 7}}
+      s8_below: {members: [s8_below], spm_unit_size: {2026: 8}}
+      s8_at: {members: [s8_at], spm_unit_size: {2026: 8}}
+      s8_cent: {members: [s8_cent], spm_unit_size: {2026: 8}}
+      s8_dollar: {members: [s8_dollar], spm_unit_size: {2026: 8}}
+      s9_below: {members: [s9_below], spm_unit_size: {2026: 9}}
+      s9_at: {members: [s9_at], spm_unit_size: {2026: 9}}
+      s9_cent: {members: [s9_cent], spm_unit_size: {2026: 9}}
+      s9_dollar: {members: [s9_dollar], spm_unit_size: {2026: 9}}
+      s10_below: {members: [s10_below], spm_unit_size: {2026: 10}}
+      s10_at: {members: [s10_at], spm_unit_size: {2026: 10}}
+      s10_cent: {members: [s10_cent], spm_unit_size: {2026: 10}}
+      s10_dollar: {members: [s10_dollar], spm_unit_size: {2026: 10}}
+      s11_below: {members: [s11_below], spm_unit_size: {2026: 11}}
+      s11_at: {members: [s11_at], spm_unit_size: {2026: 11}}
+      s11_cent: {members: [s11_cent], spm_unit_size: {2026: 11}}
+      s11_dollar: {members: [s11_dollar], spm_unit_size: {2026: 11}}
+      s12_below: {members: [s12_below], spm_unit_size: {2026: 12}}
+      s12_at: {members: [s12_at], spm_unit_size: {2026: 12}}
+      s12_cent: {members: [s12_cent], spm_unit_size: {2026: 12}}
+      s12_dollar: {members: [s12_dollar], spm_unit_size: {2026: 12}}
     households:
-      s2_below: {members: [s2_below], state_code: MD}
-      s2_at: {members: [s2_at], state_code: MD}
-      s2_cent: {members: [s2_cent], state_code: MD}
-      s2_dollar: {members: [s2_dollar], state_code: MD}
-      s3_below: {members: [s3_below], state_code: MD}
-      s3_at: {members: [s3_at], state_code: MD}
-      s3_cent: {members: [s3_cent], state_code: MD}
-      s3_dollar: {members: [s3_dollar], state_code: MD}
-      s4_below: {members: [s4_below], state_code: MD}
-      s4_at: {members: [s4_at], state_code: MD}
-      s4_cent: {members: [s4_cent], state_code: MD}
-      s4_dollar: {members: [s4_dollar], state_code: MD}
-      s5_below: {members: [s5_below], state_code: MD}
-      s5_at: {members: [s5_at], state_code: MD}
-      s5_cent: {members: [s5_cent], state_code: MD}
-      s5_dollar: {members: [s5_dollar], state_code: MD}
-      s6_below: {members: [s6_below], state_code: MD}
-      s6_at: {members: [s6_at], state_code: MD}
-      s6_cent: {members: [s6_cent], state_code: MD}
-      s6_dollar: {members: [s6_dollar], state_code: MD}
-      s7_below: {members: [s7_below], state_code: MD}
-      s7_at: {members: [s7_at], state_code: MD}
-      s7_cent: {members: [s7_cent], state_code: MD}
-      s7_dollar: {members: [s7_dollar], state_code: MD}
-      s8_below: {members: [s8_below], state_code: MD}
-      s8_at: {members: [s8_at], state_code: MD}
-      s8_cent: {members: [s8_cent], state_code: MD}
-      s8_dollar: {members: [s8_dollar], state_code: MD}
-      s9_below: {members: [s9_below], state_code: MD}
-      s9_at: {members: [s9_at], state_code: MD}
-      s9_cent: {members: [s9_cent], state_code: MD}
-      s9_dollar: {members: [s9_dollar], state_code: MD}
-      s10_below: {members: [s10_below], state_code: MD}
-      s10_at: {members: [s10_at], state_code: MD}
-      s10_cent: {members: [s10_cent], state_code: MD}
-      s10_dollar: {members: [s10_dollar], state_code: MD}
-      s11_below: {members: [s11_below], state_code: MD}
-      s11_at: {members: [s11_at], state_code: MD}
-      s11_cent: {members: [s11_cent], state_code: MD}
-      s11_dollar: {members: [s11_dollar], state_code: MD}
-      s12_below: {members: [s12_below], state_code: MD}
-      s12_at: {members: [s12_at], state_code: MD}
-      s12_cent: {members: [s12_cent], state_code: MD}
-      s12_dollar: {members: [s12_dollar], state_code: MD}
+      s2_below: {members: [s2_below], state_code: {2026: MD}}
+      s2_at: {members: [s2_at], state_code: {2026: MD}}
+      s2_cent: {members: [s2_cent], state_code: {2026: MD}}
+      s2_dollar: {members: [s2_dollar], state_code: {2026: MD}}
+      s3_below: {members: [s3_below], state_code: {2026: MD}}
+      s3_at: {members: [s3_at], state_code: {2026: MD}}
+      s3_cent: {members: [s3_cent], state_code: {2026: MD}}
+      s3_dollar: {members: [s3_dollar], state_code: {2026: MD}}
+      s4_below: {members: [s4_below], state_code: {2026: MD}}
+      s4_at: {members: [s4_at], state_code: {2026: MD}}
+      s4_cent: {members: [s4_cent], state_code: {2026: MD}}
+      s4_dollar: {members: [s4_dollar], state_code: {2026: MD}}
+      s5_below: {members: [s5_below], state_code: {2026: MD}}
+      s5_at: {members: [s5_at], state_code: {2026: MD}}
+      s5_cent: {members: [s5_cent], state_code: {2026: MD}}
+      s5_dollar: {members: [s5_dollar], state_code: {2026: MD}}
+      s6_below: {members: [s6_below], state_code: {2026: MD}}
+      s6_at: {members: [s6_at], state_code: {2026: MD}}
+      s6_cent: {members: [s6_cent], state_code: {2026: MD}}
+      s6_dollar: {members: [s6_dollar], state_code: {2026: MD}}
+      s7_below: {members: [s7_below], state_code: {2026: MD}}
+      s7_at: {members: [s7_at], state_code: {2026: MD}}
+      s7_cent: {members: [s7_cent], state_code: {2026: MD}}
+      s7_dollar: {members: [s7_dollar], state_code: {2026: MD}}
+      s8_below: {members: [s8_below], state_code: {2026: MD}}
+      s8_at: {members: [s8_at], state_code: {2026: MD}}
+      s8_cent: {members: [s8_cent], state_code: {2026: MD}}
+      s8_dollar: {members: [s8_dollar], state_code: {2026: MD}}
+      s9_below: {members: [s9_below], state_code: {2026: MD}}
+      s9_at: {members: [s9_at], state_code: {2026: MD}}
+      s9_cent: {members: [s9_cent], state_code: {2026: MD}}
+      s9_dollar: {members: [s9_dollar], state_code: {2026: MD}}
+      s10_below: {members: [s10_below], state_code: {2026: MD}}
+      s10_at: {members: [s10_at], state_code: {2026: MD}}
+      s10_cent: {members: [s10_cent], state_code: {2026: MD}}
+      s10_dollar: {members: [s10_dollar], state_code: {2026: MD}}
+      s11_below: {members: [s11_below], state_code: {2026: MD}}
+      s11_at: {members: [s11_at], state_code: {2026: MD}}
+      s11_cent: {members: [s11_cent], state_code: {2026: MD}}
+      s11_dollar: {members: [s11_dollar], state_code: {2026: MD}}
+      s12_below: {members: [s12_below], state_code: {2026: MD}}
+      s12_at: {members: [s12_at], state_code: {2026: MD}}
+      s12_cent: {members: [s12_cent], state_code: {2026: MD}}
+      s12_dollar: {members: [s12_dollar], state_code: {2026: MD}}
   output:
     # For each size, test maximum − $0.01, maximum, maximum + $0.01 and maximum + $1.
     md_ccs_income_eligible: [
@@ -1521,140 +1521,140 @@
   period: 2026-03
   input:
     people:
-      s2_below: {age: 35, employment_income: 86_265.99}
-      s2_at: {age: 35, employment_income: 86_266.00}
-      s2_cent: {age: 35, employment_income: 86_266.01}
-      s2_dollar: {age: 35, employment_income: 86_267.00}
-      s3_below: {age: 35, employment_income: 106_562.99}
-      s3_at: {age: 35, employment_income: 106_563.00}
-      s3_cent: {age: 35, employment_income: 106_563.01}
-      s3_dollar: {age: 35, employment_income: 106_564.00}
-      s4_below: {age: 35, employment_income: 126_860.99}
-      s4_at: {age: 35, employment_income: 126_861.00}
-      s4_cent: {age: 35, employment_income: 126_861.01}
-      s4_dollar: {age: 35, employment_income: 126_862.00}
-      s5_below: {age: 35, employment_income: 147_158.99}
-      s5_at: {age: 35, employment_income: 147_159.00}
-      s5_cent: {age: 35, employment_income: 147_159.01}
-      s5_dollar: {age: 35, employment_income: 147_160.00}
-      s6_below: {age: 35, employment_income: 167_456.99}
-      s6_at: {age: 35, employment_income: 167_457.00}
-      s6_cent: {age: 35, employment_income: 167_457.01}
-      s6_dollar: {age: 35, employment_income: 167_458.00}
-      s7_below: {age: 35, employment_income: 171_261.99}
-      s7_at: {age: 35, employment_income: 171_262.00}
-      s7_cent: {age: 35, employment_income: 171_262.01}
-      s7_dollar: {age: 35, employment_income: 171_263.00}
-      s8_below: {age: 35, employment_income: 175_067.99}
-      s8_at: {age: 35, employment_income: 175_068.00}
-      s8_cent: {age: 35, employment_income: 175_068.01}
-      s8_dollar: {age: 35, employment_income: 175_069.00}
-      s9_below: {age: 35, employment_income: 178_873.99}
-      s9_at: {age: 35, employment_income: 178_874.00}
-      s9_cent: {age: 35, employment_income: 178_874.01}
-      s9_dollar: {age: 35, employment_income: 178_875.00}
-      s10_below: {age: 35, employment_income: 182_679.99}
-      s10_at: {age: 35, employment_income: 182_680.00}
-      s10_cent: {age: 35, employment_income: 182_680.01}
-      s10_dollar: {age: 35, employment_income: 182_681.00}
-      s11_below: {age: 35, employment_income: 186_485.99}
-      s11_at: {age: 35, employment_income: 186_486.00}
-      s11_cent: {age: 35, employment_income: 186_486.01}
-      s11_dollar: {age: 35, employment_income: 186_487.00}
-      s12_below: {age: 35, employment_income: 190_291.99}
-      s12_at: {age: 35, employment_income: 190_292.00}
-      s12_cent: {age: 35, employment_income: 190_292.01}
-      s12_dollar: {age: 35, employment_income: 190_293.00}
+      s2_below: {age: {2026: 35}, employment_income: {2026: 86_265.99}}
+      s2_at: {age: {2026: 35}, employment_income: {2026: 86_266.00}}
+      s2_cent: {age: {2026: 35}, employment_income: {2026: 86_266.01}}
+      s2_dollar: {age: {2026: 35}, employment_income: {2026: 86_267.00}}
+      s3_below: {age: {2026: 35}, employment_income: {2026: 106_562.99}}
+      s3_at: {age: {2026: 35}, employment_income: {2026: 106_563.00}}
+      s3_cent: {age: {2026: 35}, employment_income: {2026: 106_563.01}}
+      s3_dollar: {age: {2026: 35}, employment_income: {2026: 106_564.00}}
+      s4_below: {age: {2026: 35}, employment_income: {2026: 126_860.99}}
+      s4_at: {age: {2026: 35}, employment_income: {2026: 126_861.00}}
+      s4_cent: {age: {2026: 35}, employment_income: {2026: 126_861.01}}
+      s4_dollar: {age: {2026: 35}, employment_income: {2026: 126_862.00}}
+      s5_below: {age: {2026: 35}, employment_income: {2026: 147_158.99}}
+      s5_at: {age: {2026: 35}, employment_income: {2026: 147_159.00}}
+      s5_cent: {age: {2026: 35}, employment_income: {2026: 147_159.01}}
+      s5_dollar: {age: {2026: 35}, employment_income: {2026: 147_160.00}}
+      s6_below: {age: {2026: 35}, employment_income: {2026: 167_456.99}}
+      s6_at: {age: {2026: 35}, employment_income: {2026: 167_457.00}}
+      s6_cent: {age: {2026: 35}, employment_income: {2026: 167_457.01}}
+      s6_dollar: {age: {2026: 35}, employment_income: {2026: 167_458.00}}
+      s7_below: {age: {2026: 35}, employment_income: {2026: 171_261.99}}
+      s7_at: {age: {2026: 35}, employment_income: {2026: 171_262.00}}
+      s7_cent: {age: {2026: 35}, employment_income: {2026: 171_262.01}}
+      s7_dollar: {age: {2026: 35}, employment_income: {2026: 171_263.00}}
+      s8_below: {age: {2026: 35}, employment_income: {2026: 175_067.99}}
+      s8_at: {age: {2026: 35}, employment_income: {2026: 175_068.00}}
+      s8_cent: {age: {2026: 35}, employment_income: {2026: 175_068.01}}
+      s8_dollar: {age: {2026: 35}, employment_income: {2026: 175_069.00}}
+      s9_below: {age: {2026: 35}, employment_income: {2026: 178_873.99}}
+      s9_at: {age: {2026: 35}, employment_income: {2026: 178_874.00}}
+      s9_cent: {age: {2026: 35}, employment_income: {2026: 178_874.01}}
+      s9_dollar: {age: {2026: 35}, employment_income: {2026: 178_875.00}}
+      s10_below: {age: {2026: 35}, employment_income: {2026: 182_679.99}}
+      s10_at: {age: {2026: 35}, employment_income: {2026: 182_680.00}}
+      s10_cent: {age: {2026: 35}, employment_income: {2026: 182_680.01}}
+      s10_dollar: {age: {2026: 35}, employment_income: {2026: 182_681.00}}
+      s11_below: {age: {2026: 35}, employment_income: {2026: 186_485.99}}
+      s11_at: {age: {2026: 35}, employment_income: {2026: 186_486.00}}
+      s11_cent: {age: {2026: 35}, employment_income: {2026: 186_486.01}}
+      s11_dollar: {age: {2026: 35}, employment_income: {2026: 186_487.00}}
+      s12_below: {age: {2026: 35}, employment_income: {2026: 190_291.99}}
+      s12_at: {age: {2026: 35}, employment_income: {2026: 190_292.00}}
+      s12_cent: {age: {2026: 35}, employment_income: {2026: 190_292.01}}
+      s12_dollar: {age: {2026: 35}, employment_income: {2026: 190_293.00}}
     spm_units:
-      s2_below: {members: [s2_below], spm_unit_size: 2, md_ccs_enrolled: true}
-      s2_at: {members: [s2_at], spm_unit_size: 2, md_ccs_enrolled: true}
-      s2_cent: {members: [s2_cent], spm_unit_size: 2, md_ccs_enrolled: true}
-      s2_dollar: {members: [s2_dollar], spm_unit_size: 2, md_ccs_enrolled: true}
-      s3_below: {members: [s3_below], spm_unit_size: 3, md_ccs_enrolled: true}
-      s3_at: {members: [s3_at], spm_unit_size: 3, md_ccs_enrolled: true}
-      s3_cent: {members: [s3_cent], spm_unit_size: 3, md_ccs_enrolled: true}
-      s3_dollar: {members: [s3_dollar], spm_unit_size: 3, md_ccs_enrolled: true}
-      s4_below: {members: [s4_below], spm_unit_size: 4, md_ccs_enrolled: true}
-      s4_at: {members: [s4_at], spm_unit_size: 4, md_ccs_enrolled: true}
-      s4_cent: {members: [s4_cent], spm_unit_size: 4, md_ccs_enrolled: true}
-      s4_dollar: {members: [s4_dollar], spm_unit_size: 4, md_ccs_enrolled: true}
-      s5_below: {members: [s5_below], spm_unit_size: 5, md_ccs_enrolled: true}
-      s5_at: {members: [s5_at], spm_unit_size: 5, md_ccs_enrolled: true}
-      s5_cent: {members: [s5_cent], spm_unit_size: 5, md_ccs_enrolled: true}
-      s5_dollar: {members: [s5_dollar], spm_unit_size: 5, md_ccs_enrolled: true}
-      s6_below: {members: [s6_below], spm_unit_size: 6, md_ccs_enrolled: true}
-      s6_at: {members: [s6_at], spm_unit_size: 6, md_ccs_enrolled: true}
-      s6_cent: {members: [s6_cent], spm_unit_size: 6, md_ccs_enrolled: true}
-      s6_dollar: {members: [s6_dollar], spm_unit_size: 6, md_ccs_enrolled: true}
-      s7_below: {members: [s7_below], spm_unit_size: 7, md_ccs_enrolled: true}
-      s7_at: {members: [s7_at], spm_unit_size: 7, md_ccs_enrolled: true}
-      s7_cent: {members: [s7_cent], spm_unit_size: 7, md_ccs_enrolled: true}
-      s7_dollar: {members: [s7_dollar], spm_unit_size: 7, md_ccs_enrolled: true}
-      s8_below: {members: [s8_below], spm_unit_size: 8, md_ccs_enrolled: true}
-      s8_at: {members: [s8_at], spm_unit_size: 8, md_ccs_enrolled: true}
-      s8_cent: {members: [s8_cent], spm_unit_size: 8, md_ccs_enrolled: true}
-      s8_dollar: {members: [s8_dollar], spm_unit_size: 8, md_ccs_enrolled: true}
-      s9_below: {members: [s9_below], spm_unit_size: 9, md_ccs_enrolled: true}
-      s9_at: {members: [s9_at], spm_unit_size: 9, md_ccs_enrolled: true}
-      s9_cent: {members: [s9_cent], spm_unit_size: 9, md_ccs_enrolled: true}
-      s9_dollar: {members: [s9_dollar], spm_unit_size: 9, md_ccs_enrolled: true}
-      s10_below: {members: [s10_below], spm_unit_size: 10, md_ccs_enrolled: true}
-      s10_at: {members: [s10_at], spm_unit_size: 10, md_ccs_enrolled: true}
-      s10_cent: {members: [s10_cent], spm_unit_size: 10, md_ccs_enrolled: true}
-      s10_dollar: {members: [s10_dollar], spm_unit_size: 10, md_ccs_enrolled: true}
-      s11_below: {members: [s11_below], spm_unit_size: 11, md_ccs_enrolled: true}
-      s11_at: {members: [s11_at], spm_unit_size: 11, md_ccs_enrolled: true}
-      s11_cent: {members: [s11_cent], spm_unit_size: 11, md_ccs_enrolled: true}
-      s11_dollar: {members: [s11_dollar], spm_unit_size: 11, md_ccs_enrolled: true}
-      s12_below: {members: [s12_below], spm_unit_size: 12, md_ccs_enrolled: true}
-      s12_at: {members: [s12_at], spm_unit_size: 12, md_ccs_enrolled: true}
-      s12_cent: {members: [s12_cent], spm_unit_size: 12, md_ccs_enrolled: true}
-      s12_dollar: {members: [s12_dollar], spm_unit_size: 12, md_ccs_enrolled: true}
+      s2_below: {members: [s2_below], spm_unit_size: {2026: 2}, md_ccs_enrolled: true}
+      s2_at: {members: [s2_at], spm_unit_size: {2026: 2}, md_ccs_enrolled: true}
+      s2_cent: {members: [s2_cent], spm_unit_size: {2026: 2}, md_ccs_enrolled: true}
+      s2_dollar: {members: [s2_dollar], spm_unit_size: {2026: 2}, md_ccs_enrolled: true}
+      s3_below: {members: [s3_below], spm_unit_size: {2026: 3}, md_ccs_enrolled: true}
+      s3_at: {members: [s3_at], spm_unit_size: {2026: 3}, md_ccs_enrolled: true}
+      s3_cent: {members: [s3_cent], spm_unit_size: {2026: 3}, md_ccs_enrolled: true}
+      s3_dollar: {members: [s3_dollar], spm_unit_size: {2026: 3}, md_ccs_enrolled: true}
+      s4_below: {members: [s4_below], spm_unit_size: {2026: 4}, md_ccs_enrolled: true}
+      s4_at: {members: [s4_at], spm_unit_size: {2026: 4}, md_ccs_enrolled: true}
+      s4_cent: {members: [s4_cent], spm_unit_size: {2026: 4}, md_ccs_enrolled: true}
+      s4_dollar: {members: [s4_dollar], spm_unit_size: {2026: 4}, md_ccs_enrolled: true}
+      s5_below: {members: [s5_below], spm_unit_size: {2026: 5}, md_ccs_enrolled: true}
+      s5_at: {members: [s5_at], spm_unit_size: {2026: 5}, md_ccs_enrolled: true}
+      s5_cent: {members: [s5_cent], spm_unit_size: {2026: 5}, md_ccs_enrolled: true}
+      s5_dollar: {members: [s5_dollar], spm_unit_size: {2026: 5}, md_ccs_enrolled: true}
+      s6_below: {members: [s6_below], spm_unit_size: {2026: 6}, md_ccs_enrolled: true}
+      s6_at: {members: [s6_at], spm_unit_size: {2026: 6}, md_ccs_enrolled: true}
+      s6_cent: {members: [s6_cent], spm_unit_size: {2026: 6}, md_ccs_enrolled: true}
+      s6_dollar: {members: [s6_dollar], spm_unit_size: {2026: 6}, md_ccs_enrolled: true}
+      s7_below: {members: [s7_below], spm_unit_size: {2026: 7}, md_ccs_enrolled: true}
+      s7_at: {members: [s7_at], spm_unit_size: {2026: 7}, md_ccs_enrolled: true}
+      s7_cent: {members: [s7_cent], spm_unit_size: {2026: 7}, md_ccs_enrolled: true}
+      s7_dollar: {members: [s7_dollar], spm_unit_size: {2026: 7}, md_ccs_enrolled: true}
+      s8_below: {members: [s8_below], spm_unit_size: {2026: 8}, md_ccs_enrolled: true}
+      s8_at: {members: [s8_at], spm_unit_size: {2026: 8}, md_ccs_enrolled: true}
+      s8_cent: {members: [s8_cent], spm_unit_size: {2026: 8}, md_ccs_enrolled: true}
+      s8_dollar: {members: [s8_dollar], spm_unit_size: {2026: 8}, md_ccs_enrolled: true}
+      s9_below: {members: [s9_below], spm_unit_size: {2026: 9}, md_ccs_enrolled: true}
+      s9_at: {members: [s9_at], spm_unit_size: {2026: 9}, md_ccs_enrolled: true}
+      s9_cent: {members: [s9_cent], spm_unit_size: {2026: 9}, md_ccs_enrolled: true}
+      s9_dollar: {members: [s9_dollar], spm_unit_size: {2026: 9}, md_ccs_enrolled: true}
+      s10_below: {members: [s10_below], spm_unit_size: {2026: 10}, md_ccs_enrolled: true}
+      s10_at: {members: [s10_at], spm_unit_size: {2026: 10}, md_ccs_enrolled: true}
+      s10_cent: {members: [s10_cent], spm_unit_size: {2026: 10}, md_ccs_enrolled: true}
+      s10_dollar: {members: [s10_dollar], spm_unit_size: {2026: 10}, md_ccs_enrolled: true}
+      s11_below: {members: [s11_below], spm_unit_size: {2026: 11}, md_ccs_enrolled: true}
+      s11_at: {members: [s11_at], spm_unit_size: {2026: 11}, md_ccs_enrolled: true}
+      s11_cent: {members: [s11_cent], spm_unit_size: {2026: 11}, md_ccs_enrolled: true}
+      s11_dollar: {members: [s11_dollar], spm_unit_size: {2026: 11}, md_ccs_enrolled: true}
+      s12_below: {members: [s12_below], spm_unit_size: {2026: 12}, md_ccs_enrolled: true}
+      s12_at: {members: [s12_at], spm_unit_size: {2026: 12}, md_ccs_enrolled: true}
+      s12_cent: {members: [s12_cent], spm_unit_size: {2026: 12}, md_ccs_enrolled: true}
+      s12_dollar: {members: [s12_dollar], spm_unit_size: {2026: 12}, md_ccs_enrolled: true}
     households:
-      s2_below: {members: [s2_below], state_code: MD}
-      s2_at: {members: [s2_at], state_code: MD}
-      s2_cent: {members: [s2_cent], state_code: MD}
-      s2_dollar: {members: [s2_dollar], state_code: MD}
-      s3_below: {members: [s3_below], state_code: MD}
-      s3_at: {members: [s3_at], state_code: MD}
-      s3_cent: {members: [s3_cent], state_code: MD}
-      s3_dollar: {members: [s3_dollar], state_code: MD}
-      s4_below: {members: [s4_below], state_code: MD}
-      s4_at: {members: [s4_at], state_code: MD}
-      s4_cent: {members: [s4_cent], state_code: MD}
-      s4_dollar: {members: [s4_dollar], state_code: MD}
-      s5_below: {members: [s5_below], state_code: MD}
-      s5_at: {members: [s5_at], state_code: MD}
-      s5_cent: {members: [s5_cent], state_code: MD}
-      s5_dollar: {members: [s5_dollar], state_code: MD}
-      s6_below: {members: [s6_below], state_code: MD}
-      s6_at: {members: [s6_at], state_code: MD}
-      s6_cent: {members: [s6_cent], state_code: MD}
-      s6_dollar: {members: [s6_dollar], state_code: MD}
-      s7_below: {members: [s7_below], state_code: MD}
-      s7_at: {members: [s7_at], state_code: MD}
-      s7_cent: {members: [s7_cent], state_code: MD}
-      s7_dollar: {members: [s7_dollar], state_code: MD}
-      s8_below: {members: [s8_below], state_code: MD}
-      s8_at: {members: [s8_at], state_code: MD}
-      s8_cent: {members: [s8_cent], state_code: MD}
-      s8_dollar: {members: [s8_dollar], state_code: MD}
-      s9_below: {members: [s9_below], state_code: MD}
-      s9_at: {members: [s9_at], state_code: MD}
-      s9_cent: {members: [s9_cent], state_code: MD}
-      s9_dollar: {members: [s9_dollar], state_code: MD}
-      s10_below: {members: [s10_below], state_code: MD}
-      s10_at: {members: [s10_at], state_code: MD}
-      s10_cent: {members: [s10_cent], state_code: MD}
-      s10_dollar: {members: [s10_dollar], state_code: MD}
-      s11_below: {members: [s11_below], state_code: MD}
-      s11_at: {members: [s11_at], state_code: MD}
-      s11_cent: {members: [s11_cent], state_code: MD}
-      s11_dollar: {members: [s11_dollar], state_code: MD}
-      s12_below: {members: [s12_below], state_code: MD}
-      s12_at: {members: [s12_at], state_code: MD}
-      s12_cent: {members: [s12_cent], state_code: MD}
-      s12_dollar: {members: [s12_dollar], state_code: MD}
+      s2_below: {members: [s2_below], state_code: {2026: MD}}
+      s2_at: {members: [s2_at], state_code: {2026: MD}}
+      s2_cent: {members: [s2_cent], state_code: {2026: MD}}
+      s2_dollar: {members: [s2_dollar], state_code: {2026: MD}}
+      s3_below: {members: [s3_below], state_code: {2026: MD}}
+      s3_at: {members: [s3_at], state_code: {2026: MD}}
+      s3_cent: {members: [s3_cent], state_code: {2026: MD}}
+      s3_dollar: {members: [s3_dollar], state_code: {2026: MD}}
+      s4_below: {members: [s4_below], state_code: {2026: MD}}
+      s4_at: {members: [s4_at], state_code: {2026: MD}}
+      s4_cent: {members: [s4_cent], state_code: {2026: MD}}
+      s4_dollar: {members: [s4_dollar], state_code: {2026: MD}}
+      s5_below: {members: [s5_below], state_code: {2026: MD}}
+      s5_at: {members: [s5_at], state_code: {2026: MD}}
+      s5_cent: {members: [s5_cent], state_code: {2026: MD}}
+      s5_dollar: {members: [s5_dollar], state_code: {2026: MD}}
+      s6_below: {members: [s6_below], state_code: {2026: MD}}
+      s6_at: {members: [s6_at], state_code: {2026: MD}}
+      s6_cent: {members: [s6_cent], state_code: {2026: MD}}
+      s6_dollar: {members: [s6_dollar], state_code: {2026: MD}}
+      s7_below: {members: [s7_below], state_code: {2026: MD}}
+      s7_at: {members: [s7_at], state_code: {2026: MD}}
+      s7_cent: {members: [s7_cent], state_code: {2026: MD}}
+      s7_dollar: {members: [s7_dollar], state_code: {2026: MD}}
+      s8_below: {members: [s8_below], state_code: {2026: MD}}
+      s8_at: {members: [s8_at], state_code: {2026: MD}}
+      s8_cent: {members: [s8_cent], state_code: {2026: MD}}
+      s8_dollar: {members: [s8_dollar], state_code: {2026: MD}}
+      s9_below: {members: [s9_below], state_code: {2026: MD}}
+      s9_at: {members: [s9_at], state_code: {2026: MD}}
+      s9_cent: {members: [s9_cent], state_code: {2026: MD}}
+      s9_dollar: {members: [s9_dollar], state_code: {2026: MD}}
+      s10_below: {members: [s10_below], state_code: {2026: MD}}
+      s10_at: {members: [s10_at], state_code: {2026: MD}}
+      s10_cent: {members: [s10_cent], state_code: {2026: MD}}
+      s10_dollar: {members: [s10_dollar], state_code: {2026: MD}}
+      s11_below: {members: [s11_below], state_code: {2026: MD}}
+      s11_at: {members: [s11_at], state_code: {2026: MD}}
+      s11_cent: {members: [s11_cent], state_code: {2026: MD}}
+      s11_dollar: {members: [s11_dollar], state_code: {2026: MD}}
+      s12_below: {members: [s12_below], state_code: {2026: MD}}
+      s12_at: {members: [s12_at], state_code: {2026: MD}}
+      s12_cent: {members: [s12_cent], state_code: {2026: MD}}
+      s12_dollar: {members: [s12_dollar], state_code: {2026: MD}}
   output:
     # For each size, test maximum − $0.01, maximum, maximum + $0.01 and maximum + $1.
     md_ccs_income_eligible: [
@@ -1675,11 +1675,11 @@
   period: 2024-04
   input:
     people:
-      parent: {age: 35, employment_income: 100_000}
+      parent: {age: {2024: 35}, employment_income: {2024: 100_000}}
     spm_units:
-      family: {members: [parent], spm_unit_size: 3, md_ccs_enrolled: true}
+      family: {members: [parent], spm_unit_size: {2024: 3}, md_ccs_enrolled: true}
     households:
-      home: {members: [parent], state_code: MD}
+      home: {members: [parent], state_code: {2024: MD}}
   output:
     # The first day of the month sets the annual ceiling at $124,807 × 0.84 × 0.85 = $89,112.198.
     md_ccs_income_eligible: false
@@ -1688,11 +1688,11 @@
   period: 2024-05
   input:
     people:
-      parent: {age: 35, employment_income: 100_000}
+      parent: {age: {2024: 35}, employment_income: {2024: 100_000}}
     spm_units:
-      family: {members: [parent], spm_unit_size: 3, md_ccs_enrolled: true}
+      family: {members: [parent], spm_unit_size: {2024: 3}, md_ccs_enrolled: true}
     households:
-      home: {members: [parent], state_code: MD}
+      home: {members: [parent], state_code: {2024: MD}}
   output:
     # The first day of the month sets the annual ceiling at $106,563.
     md_ccs_income_eligible: true
@@ -1701,11 +1701,11 @@
   period: 2024-12
   input:
     people:
-      parent: {age: 35, employment_income: 90_000}
+      parent: {age: {2024: 35}, employment_income: {2024: 90_000}}
     spm_units:
-      family: {members: [parent], spm_unit_size: 3, md_ccs_enrolled: false}
+      family: {members: [parent], spm_unit_size: {2024: 3}, md_ccs_enrolled: false}
     households:
-      home: {members: [parent], state_code: MD}
+      home: {members: [parent], state_code: {2024: MD}}
   output:
     # The first day of the month sets the annual ceiling at $124,807 × 0.84 × 0.75 = $78,628.41.
     md_ccs_income_eligible: false
@@ -1728,12 +1728,12 @@
   absolute_error_margin: 0.01
   input:
     people:
-      a: {age: 35, employment_income: 171_262}
-      b: {age: 35, employment_income: 171_263}
-      c: {age: 35, employment_income: 175_068}
-      d: {age: 35, employment_income: 175_069}
+      a: {age: {2024: 35}, employment_income: {2024: 171_262}}
+      b: {age: {2024: 35}, employment_income: {2024: 171_263}}
+      c: {age: {2024: 35}, employment_income: {2024: 175_068}}
+      d: {age: {2024: 35}, employment_income: {2024: 175_069}}
       child_a: &preschooler
-        age: 4
+        age: {2024: 4}
         md_ccs_eligible_child: true
         md_ccs_provider_type: LICENSED_CENTER
         md_ccs_payment_rate: 300
@@ -1744,20 +1744,20 @@
     spm_units:
       seven_at: &renewal
         members: [a, child_a]
-        spm_unit_size: 7
+        spm_unit_size: {2024: 7}
         md_ccs_enrolled: true
         md_ccs_activity_eligible: true
         is_tanf_enrolled: false
-        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 12_000}
         md_ccs_weekly_copay: 100
       seven_over: {<<: *renewal, members: [b, child_b]}
-      eight_at: {<<: *renewal, members: [c, child_c], spm_unit_size: 8}
-      eight_over: {<<: *renewal, members: [d, child_d], spm_unit_size: 8}
+      eight_at: {<<: *renewal, members: [c, child_c], spm_unit_size: {2024: 8}}
+      eight_over: {<<: *renewal, members: [d, child_d], spm_unit_size: {2024: 8}}
     households:
-      first: {members: [a, child_a], state_code: MD}
-      second: {members: [b, child_b], state_code: MD}
-      third: {members: [c, child_c], state_code: MD}
-      fourth: {members: [d, child_d], state_code: MD}
+      first: {members: [a, child_a], state_code: {2024: MD}}
+      second: {members: [b, child_b], state_code: {2024: MD}}
+      third: {members: [c, child_c], state_code: {2024: MD}}
+      fourth: {members: [d, child_d], state_code: {2024: MD}}
   output:
     # MSDE includes $171,262 and $175,068. One dollar more loses
     # min($12,000 / 12, $300 × 21.69 / 5) − $100 × 21.69 / 5 = $566.20.

@@ -59,7 +59,9 @@ class md_ccs_income_eligible(Variable):
         printed = posted_limit(spm_unit, period, p)
         override = where(enrolled, continuation_override, initial_override)
         annual_limit = where((printed > 0) & ~override, printed, annual_limit)
-        annual_income = annual_assessment(spm_unit, period, parameters)
+        annual_income = annual_assessment(
+            spm_unit, period, parameters, for_eligibility=True
+        )
         # Compare annual ten-thousandths of a dollar. Both percentage factors
         # retain their full precision without binary noise at equality.
         return np.rint(annual_income * 10_000) <= np.rint(annual_limit * 10_000)

@@ -157,7 +157,7 @@ def posted_limit(spm_unit, period, p):
     )
 
 
-def annual_countable_income(spm_unit, period, parameters):
+def annual_countable_income(spm_unit, period, parameters, *, use_cents=None):
     p = parameters(period).gov.states.md.msde.ccs.income
     person = spm_unit.members
     year = period.this_year
@@ -169,11 +169,13 @@ def annual_countable_income(spm_unit, period, parameters):
     exempt = (person("age", year) < p.countable_income.earnings_exclusion_age) | (
         person("is_child", year) & public_school
     )
-    use_cents = spm_unit.project(posted_limit(spm_unit, period, p) > 0)
+    if use_cents is None:
+        use_cents = posted_limit(spm_unit, period, p) > 0
+    round_source = spm_unit.project(use_cents)
 
     def annual_source(name):
         amount = income_amount(person, name, year).astype(np.float64)
-        return where(use_cents, np.round(amount, 2), amount)
+        return where(round_source, np.round(amount, 2), amount)
 
     business = annual_source("self_employment_income") + annual_source(
         "md_ccs_business_property_sale_proceeds"
@@ -185,19 +187,21 @@ def annual_countable_income(spm_unit, period, parameters):
     return spm_unit.sum(income)
 
 
-def annual_assessment(spm_unit, period, parameters):
-    """Use a reported monthly assessment only for the family that supplied it."""
+def annual_assessment(spm_unit, period, parameters, *, for_eligibility=False):
+    """Keep full precision for the separate poverty-guideline copay waiver."""
+    p = parameters(period).gov.states.md.msde.ccs.income
+    use_cents = (posted_limit(spm_unit, period, p) > 0) & for_eligibility
     if has_input_for_period(spm_unit.simulation, "md_ccs_countable_income", period):
         monthly, supplied = reported_amount(spm_unit, "md_ccs_countable_income", period)
-        p = parameters(period).gov.states.md.msde.ccs.income
-        use_cents = posted_limit(spm_unit, period, p) > 0
         annual = where(use_cents, np.round(monthly, 2), monthly) * MONTHS_IN_YEAR
         if supplied.all():
             return annual
         return where(
-            supplied, annual, annual_countable_income(spm_unit, period, parameters)
+            supplied,
+            annual,
+            annual_countable_income(spm_unit, period, parameters, use_cents=use_cents),
         )
-    return annual_countable_income(spm_unit, period, parameters)
+    return annual_countable_income(spm_unit, period, parameters, use_cents=use_cents)
 
 
 class md_ccs_countable_income(Variable):
