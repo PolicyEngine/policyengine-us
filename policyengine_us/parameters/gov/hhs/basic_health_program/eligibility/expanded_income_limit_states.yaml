@@ -4,8 +4,9 @@ values:
   2015-01-01:
     []
   # New York's 250% FPL Essential Plan expansion launched 2024-04-01 under
-  # the approved section 1332 waiver; first full coverage year is 2025.
-  2025-01-01:
+  # the approved section 1332 waiver. Applying 250% for the whole year
+  # misses three months, while applying 200% would miss nine.
+  2024-01-01:
     - NY
   # CMS approved termination of New York's section 1332 waiver effective
   # 2026-07-01. Because this eligibility variable is annual, we keep NY on

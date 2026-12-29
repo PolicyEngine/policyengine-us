@@ -1,0 +1,159 @@
+# A claim needs one unpaid waiting week, and it "occurs within the benefit year that
+# includes the week for which the claimant is claiming benefits" (K.S.A. 44-705(d)(1)). So a
+# claim that served it in 2026 does not serve another in 2027. If the entries do not show
+# that the week was served, the model takes it out of weeks_unemployed in 2027. If they also
+# show no payment and no claim in 2026, the claim gets what a blank start day gives, but no
+# more than its own amounts pay for all its weeks.
+#
+# In Cases 1 and 2, everyone was paid 17,200 and 15,300 in two quarters, 32,500 in all. 4.25%
+# x 17,200 = 731.
+# A claim of June 7, 2026 is held to the maximum of 637, and 32,500 >= 30 x 637 = 19,110. The
+# maximum benefit is 16 x 637 = 10,192, less than 32,500 / 3. June 7 is day 158 of 2026, and
+# 208 days before January 1, 2027. A week with 572 of earnings pays 637 - (572 - 25% x 637)
+# = 224.25, cut to 224.
+# References:
+#   https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html
+#   https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
+
+- name: Case 1, the entries show that the week was served in 2026.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2026: 17_200, 2027: 17_200}
+        ks_ui_base_period_wages: {2026: 32_500, 2027: 32_500}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 572}
+        employment_income: {2026: 0, 2027: 4_576}
+        weeks_unemployed: {2026: 1, 2027: 8}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person2:
+        ks_ui_high_quarter_wages: {2026: 17_200, 2027: 17_200}
+        ks_ui_base_period_wages: {2026: 32_500, 2027: 32_500}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 3, 2027: 5}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person3:
+        ks_ui_high_quarter_wages: {2027: 17_200}
+        ks_ui_base_period_wages: {2027: 32_500}
+        ks_ui_quarters_with_wages: {2027: 2}
+        weeks_unemployed: {2027: 5}
+        unemployment_insurance_benefit_year_start_day: {2027: -208}
+        ks_ui_benefits_already_paid_reported: {2027: 1_274}
+      person4:
+        ks_ui_high_quarter_wages: {2027: 17_200}
+        ks_ui_base_period_wages: {2027: 32_500}
+        ks_ui_quarters_with_wages: {2027: 2}
+        weeks_unemployed: {2027: 5}
+        unemployment_insurance_benefit_year_start_day: {2027: 3}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # The first was out of work for one week in 2026, the waiting week, and has reduced
+    # hours for 8 weeks of 2027: 8 x 224 = 1,792. The second had 3 weeks in 2026, which pay
+    # 2 x 637 = 1,274, and 5 in 2027: 5 x 637 = 3,185. The third is the second with only
+    # 2027 entered, and the 1,274 as an amount: benefits come after the waiting week. The
+    # fourth begins a claim on January 3, 2027 and serves its own: 4 x 663 = 2,652.
+    ks_ui_waiting_weeks:
+      2026: [1, 1, 1, 1]
+      2027: [0, 0, 0, 1]
+    ks_ui:
+      2026: [0, 1_274, 0, 0]
+      2027: [1_792, 3_185, 3_185, 2_652]
+
+- name: Case 2, the entries do not show that the week was served in 2026.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_high_quarter_wages: {2027: 17_200}
+        ks_ui_base_period_wages: {2027: 32_500}
+        ks_ui_quarters_with_wages: {2027: 2}
+        ks_ui_gross_weekly_earnings: {2027: 572}
+        weeks_unemployed: {2027: 8}
+        unemployment_insurance_benefit_year_start_day: {2027: -208}
+      person2:
+        ks_ui_high_quarter_wages: {2027: 17_200}
+        ks_ui_base_period_wages: {2027: 32_500}
+        ks_ui_quarters_with_wages: {2027: 2}
+        ks_ui_gross_weekly_earnings: {2027: 572}
+        weeks_unemployed: {2027: 9}
+        unemployment_insurance_benefit_year_start_day: {2027: -208}
+      person3:
+        ks_ui_high_quarter_wages: {2027: 17_200}
+        ks_ui_base_period_wages: {2027: 32_500}
+        ks_ui_quarters_with_wages: {2027: 2}
+        weeks_unemployed: {2027: 5}
+        unemployment_insurance_benefit_year_start_day: {2027: -208}
+        ks_ui_benefits_already_paid_reported: {2027: 0}
+      person4:
+        ks_ui_high_quarter_wages: {2026: 17_200, 2027: 17_200}
+        ks_ui_base_period_wages: {2026: 32_500, 2027: 32_500}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        weeks_unemployed: {2026: 0, 2027: 5}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+      person5:
+        ks_ui_high_quarter_wages: {2026: 17_200, 2027: 17_200}
+        ks_ui_base_period_wages: {2026: 32_500, 2027: 32_500}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        ks_ui_gross_weekly_earnings: {2026: 637, 2027: 0}
+        weeks_unemployed: {2026: 2, 2027: 5}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # The first is the first claimant above with only 2027 entered. Nothing shows the waiting
+    # week, so it gets what a blank start day gives. At 663 a week with 572 of earnings pays
+    # 663 - (572 - 25% x 663) = 256.75, cut to 256: 7 x 256 = 1,792. That is just what its
+    # own amounts pay for all 8 weeks, 8 x 224. The second has 9 weeks: 8 x 256 = 2,048 is
+    # held to 9 x 224 = 2,016. The third enters that nothing was paid, which does not show a
+    # waiting week: 4 x 663 = 2,652, between 4 x 637 = 2,548 and 5 x 637 = 3,185. The fourth
+    # has zero weeks for 2026. That can be a blank, so it gets 2,652 too. If it had no week out
+    # of work in 2026, the law gives 2,548. The fifth earned the weekly amount in its weeks of
+    # 2026, so they were not weeks of unemployment. That shows that the waiting week was not
+    # served: 4 x 637 = 2,548.
+    ks_ui_waiting_weeks: [1, 1, 1, 1, 1]
+    ks_ui:
+      2026: [0, 0, 0, 0, 0]
+      2027: [1_792, 2_016, 2_652, 2_652, 2_548]
+
+- name: Case 3, a weekly amount and a maximum entered in place of the wages.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ks_ui_monetarily_eligible: true
+        ks_ui_weekly_benefit_amount: 500
+        ks_ui_maximum_benefit_amount: 8_000
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -208
+      person2:
+        ks_ui_monetarily_eligible: true
+        ks_ui_weekly_benefit_amount: 500
+        ks_ui_maximum_benefit_amount: 8_000
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -208
+        ks_ui_benefits_already_paid_reported: 500
+      person3:
+        ks_ui_monetarily_eligible: true
+        ks_ui_weekly_benefit_amount: 500
+        ks_ui_maximum_benefit_amount: 8_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # The first two continue a claim of June 7, 2026. Nothing shows what happened to the first
+    # in 2026, so it gets what a blank start day gives, with the entered amounts: 9 x 500 =
+    # 4,500, as the third, who leaves the day blank. The second was paid a week in 2026, after
+    # the waiting week. That leaves 15 weeks and 8,000 - 500 = 7,500: 10 x 500 = 5,000.
+    ks_ui_waiting_weeks: [1, 0, 1]
+    ks_ui: [4_500, 5_000, 4_500]

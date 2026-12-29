@@ -1,0 +1,916 @@
+# 16 TAC § 26.412(d)(1)-(2), (f)(1)(C):
+# https://www.puc.texas.gov/agency/rulesnlaws/subrules/telecom/26.412/26.412.pdf
+- name: Texas Lifeline supplement at 150% FPG
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    fcc_fpg_ratio:
+      2026: 1.5
+    snap:
+      2026: 0
+    ssi:
+      2026: 0
+    medicaid_enrolled:
+      2026: false
+  output:
+    tx_lifeline_supplement: 3.5
+    is_lifeline_eligible:
+      2026: true
+
+- name: Texas Lifeline supplement just above 150% FPG without categorical eligibility
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    fcc_fpg_ratio:
+      2026: 1.5001
+    snap:
+      2026: 0
+    ssi:
+      2026: 0
+    medicaid_enrolled:
+      2026: false
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+- name: Texas Lifeline supplement above 150% FPG with SNAP
+  period: 2026-10
+  input:
+    state_code:
+      2026: TX
+    fcc_fpg_ratio:
+      2026: 2
+    snap:
+      2026: 100
+    medicaid_enrolled:
+      2026: false
+  output:
+    is_lifeline_eligible:
+      2026: true
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement in a mixed-state population
+  period: 2026-01
+  input:
+    people:
+      eligible_tx: {}
+      ineligible_tx: {}
+      eligible_ok: {}
+    spm_units:
+      unit1:
+        members: [eligible_tx]
+        is_lifeline_eligible:
+          2026: true
+      unit2:
+        members: [ineligible_tx]
+        is_lifeline_eligible:
+          2026: false
+      unit3:
+        members: [eligible_ok]
+        is_lifeline_eligible:
+          2026: true
+    households:
+      household1:
+        members: [eligible_tx]
+        state_code:
+          2026: TX
+      household2:
+        members: [ineligible_tx]
+        state_code:
+          2026: TX
+      household3:
+        members: [eligible_ok]
+        state_code:
+          2026: OK
+  output:
+    tx_lifeline_supplement: [3.5, 0, 0]
+
+# 16 TAC § 26.412(d)(2) lists CHIP, which the federal test leaves out. Wages of
+# $50,000 are 183% of the 2026 guideline for three people ($27,320).
+- name: Texas Lifeline supplement for a family with a child on CHIP
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age:
+          2026: 40
+        employment_income:
+          2026: 50_000
+      parent2:
+        age:
+          2026: 40
+      child:
+        age:
+          2026: 8
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_eligible:
+      2026: true
+    tx_lifeline_supplement: 3.5
+
+# At 183% the child has reduced-price lunch. Texas pays the charge, but that
+# doesn't put the child in the "Free Lunch Program" of (d)(2).
+- name: Texas Lifeline supplement for the same family without CHIP
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age:
+          2026: 40
+        employment_income:
+          2026: 50_000
+      parent2:
+        age:
+          2026: 40
+      child:
+        age:
+          2026: 8
+        takes_up_chip_if_eligible:
+          2026: false
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+# Two unrelated families of an adult and a child, each with wages of $60,000,
+# 277% of the guideline for two people ($21,640). Only the first reports TANF.
+- name: Texas Lifeline supplement with reported TANF in one of two families
+  period: 2026-01
+  input:
+    people:
+      adult1:
+        age:
+          2026: 40
+        employment_income:
+          2026: 60_000
+      child1:
+        age:
+          2026: 8
+      adult2:
+        age:
+          2026: 40
+        employment_income:
+          2026: 60_000
+      child2:
+        age:
+          2026: 8
+    tax_units:
+      tax_unit1:
+        members: [adult1, child1]
+      tax_unit2:
+        members: [adult2, child2]
+    spm_units:
+      spm_unit1:
+        members: [adult1, child1]
+        receives_tanf: true
+        snap:
+          2026: 0
+      spm_unit2:
+        members: [adult2, child2]
+        snap:
+          2026: 0
+    households:
+      household1:
+        members: [adult1, child1]
+        state_code:
+          2026: TX
+      household2:
+        members: [adult2, child2]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: [false, false]
+    tx_lifeline_supplement: [3.5, 0]
+
+# Each adult earns more than the 2026 limit of $23,940 for one person.
+- name: Texas Lifeline counts reported Medicaid when the model shows no enrollment
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 40
+    employment_income:
+      2026: 60_000
+    receives_medicaid:
+      2026: true
+  output:
+    medicaid_enrolled:
+      2026: false
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_eligible:
+      2026: true
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline for the same adult without reported benefits
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 40
+    employment_income:
+      2026: 60_000
+  output:
+    medicaid_enrolled:
+      2026: false
+    tx_ceap:
+      2026: 0
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+- name: Texas Lifeline counts a reported cent of LIHEAP when CEAP pays nothing
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 40
+    employment_income:
+      2026: 60_000
+    liheap:
+      2026: 0.01
+  output:
+    tx_ceap:
+      2026: 0
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_eligible:
+      2026: true
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline does not count a zero LIHEAP payment
+  period: 2026-01
+  input:
+    state_code:
+      2026: TX
+    age:
+      2026: 40
+    employment_income:
+      2026: 60_000
+    liheap:
+      2026: 0
+  output:
+    tx_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+# A migratory child has free school lunch at any family income (42 U.S.C.
+# 1758(b)(12)(A)(vi)). The income is 220% of the guideline.
+- name: Texas Lifeline supplement for a family with a child in the free lunch program
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age:
+          2026: 40
+        employment_income:
+          2026: 60_000
+      parent2:
+        age:
+          2026: 40
+      child:
+        age:
+          2026: 8
+        is_migratory_child:
+          2026: true
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 3.5
+
+# In 2021 pandemic waivers made school meals free for every child. A free meal
+# under a waiver alone doesn't put a child in the free lunch program.
+- name: Texas Lifeline supplement is not given for pandemic school meals
+  period: 2021-01
+  input:
+    people:
+      parent1:
+        age:
+          2021: 40
+        employment_income:
+          2021: 80_000
+      parent2:
+        age:
+          2021: 40
+      child:
+        age:
+          2021: 8
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code:
+          2021: TX
+  output:
+    is_lifeline_eligible:
+      2021: false
+    tx_lifeline_supplement: 0
+
+- name: Texas Lifeline supplement counts entered housing assistance above the income limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income:
+          2026: 60_000
+    tax_units:
+      tax_unit:
+        members: [parent]
+    spm_units:
+      spm_unit:
+        members: [parent]
+        housing_assistance:
+          2026: 6_000
+    households:
+      household:
+        members: [parent]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement counts entered Medicaid above the income limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income:
+          2026: 60_000
+        medicaid:
+          2026: 6_000
+    tax_units:
+      tax_unit:
+        members: [parent]
+    spm_units:
+      spm_unit:
+        members: [parent]
+    households:
+      household:
+        members: [parent]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement counts a child's entered CHIP above the income limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 40
+        employment_income:
+          2026: 80_000
+      child:
+        age:
+          2026: 8
+        chip:
+          2026: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 3.5
+
+# One adult with $50,000 of wages and no benefits. The model has the amount from
+# 2014, but the CHIP limit and other parts of the test only from 2015. So 2014
+# keeps the amount for every home: 12 x $3.50 = $42.
+- name: Texas Lifeline supplement in 2014, before the model can test eligibility
+  period: 2014
+  input:
+    state_code: TX
+    age: 35
+    employment_income: 50_000
+  output:
+    tx_lifeline_supplement: 42
+
+# 150% of the 2015 guideline of $11,770 is $17,655.
+- name: Texas Lifeline supplement in 2015 for the same adult
+  period: 2015
+  input:
+    state_code: TX
+    age: 35
+    employment_income: 50_000
+  output:
+    tx_lifeline_eligible: false
+    tx_lifeline_supplement: 0
+
+# 150% of the 2026 guideline of $15,960 is $23,940.
+- name: Texas Lifeline supplement in 2026 for the same adult
+  period: 2026
+  input:
+    state_code: TX
+    age: 35
+    employment_income: 50_000
+  output:
+    tx_lifeline_eligible: false
+    tx_lifeline_supplement: 0
+
+# In the next cases a parent and a child of 8 live on $55,000 of wages. 150% of
+# the 2026 guideline of $21,640 is $32,460, so only a listed program counts.
+- name: Texas Lifeline supplement counts a child's CHIP coverage reported at interview
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        has_chip_health_coverage_at_interview:
+          2026: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    chip_enrolled:
+      2026: [false, false]
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement counts a child's Medicaid coverage reported at interview
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        has_medicaid_health_coverage_at_interview:
+          2026: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    medicaid_enrolled:
+      2026: [false, false]
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement counts a child's reported Medicaid long-term care
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        is_disabled:
+          2026: true
+        receives_medicaid_long_term_care_services:
+          2026: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    medicaid_enrolled:
+      2026: [false, false]
+    tx_lifeline_supplement: 3.5
+
+# Any month of the year counts, as for the other listed programs.
+- name: Texas Lifeline supplement counts a stay in a Medicaid facility in one month
+  period: 2026-06
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        is_in_medicaid_facility:
+          2026-01: true
+          2026-02: false
+          2026-12: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 3.5
+
+- name: Texas Lifeline supplement for the same family without coverage
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+# A website form can store false for each question that nobody answered. The
+# result is the one without an entry.
+- name: Texas Lifeline supplement for the same family when a form fills every blank with false
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        receives_medicaid:
+          2026: false
+        has_chip_health_coverage_at_interview:
+          2026: false
+        has_medicaid_health_coverage_at_interview:
+          2026: false
+        receives_medicaid_long_term_care_services:
+          2026: false
+        is_in_medicaid_facility:
+          2026: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        receives_tanf:
+          2026: false
+        receives_housing_assistance:
+          2026: false
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+        is_in_public_housing:
+          2026: false
+  output:
+    is_lifeline_eligible:
+      2026: false
+    tx_lifeline_supplement: 0
+
+# At $43,000 the model puts the child on CHIP: 43,000 / 21,640 is 199% of the
+# guideline, below the model's Texas limit of 206%. A stored false doesn't end
+# that.
+- name: Texas Lifeline supplement keeps the child on CHIP when a form fills every blank with false
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 43_000
+      child:
+        age:
+          2026: 8
+        receives_medicaid:
+          2026: false
+        has_chip_health_coverage_at_interview:
+          2026: false
+        has_medicaid_health_coverage_at_interview:
+          2026: false
+        receives_medicaid_long_term_care_services:
+          2026: false
+        is_in_medicaid_facility:
+          2026: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        receives_tanf:
+          2026: false
+        receives_housing_assistance:
+          2026: false
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+        is_in_public_housing:
+          2026: false
+  output:
+    is_lifeline_eligible:
+      2026: false
+    chip_enrolled:
+      2026: [false, true]
+    tx_lifeline_supplement: 3.5
+
+# Each adult earns $36,000, more than the limit of $23,940 for one person. Two
+# homes of one adult each, then two adults who share a home without being a
+# family. Only the first and the last home are public housing.
+- name: Texas Lifeline supplement counts a home in public housing
+  period: 2026-01
+  input:
+    people:
+      renter:
+        age:
+          2026: 35
+        employment_income:
+          2026: 36_000
+      other_renter:
+        age:
+          2026: 35
+        employment_income:
+          2026: 36_000
+      roommate1:
+        age:
+          2026: 35
+        employment_income:
+          2026: 36_000
+      roommate2:
+        age:
+          2026: 35
+        employment_income:
+          2026: 36_000
+    tax_units:
+      tax_unit1:
+        members: [renter]
+      tax_unit2:
+        members: [other_renter]
+      tax_unit3:
+        members: [roommate1]
+      tax_unit4:
+        members: [roommate2]
+    spm_units:
+      spm_unit1:
+        members: [renter]
+      spm_unit2:
+        members: [other_renter]
+      spm_unit3:
+        members: [roommate1]
+      spm_unit4:
+        members: [roommate2]
+    households:
+      household1:
+        members: [renter]
+        is_in_public_housing:
+          2026: true
+        state_code:
+          2026: TX
+      household2:
+        members: [other_renter]
+        state_code:
+          2026: TX
+      household3:
+        members: [roommate1, roommate2]
+        is_in_public_housing:
+          2026: true
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: [false, false, false, false]
+    tx_lifeline_supplement: [3.5, 0, 3.5, 3.5]
+
+# 150% of the 2026 guideline for one person: 1.5 x $15,960 = $23,940. The limit
+# is inclusive. A zero for SNAP keeps out its higher Texas income limit.
+- name: Texas Lifeline supplement a cent below, at and above the income limit
+  period: 2026-01
+  input:
+    people:
+      cent_below:
+        age:
+          2026: 35
+        employment_income:
+          2026: 23_939.99
+      at_limit:
+        age:
+          2026: 35
+        employment_income:
+          2026: 23_940
+      cent_above:
+        age:
+          2026: 35
+        employment_income:
+          2026: 23_940.01
+    tax_units:
+      tax_unit1:
+        members: [cent_below]
+      tax_unit2:
+        members: [at_limit]
+      tax_unit3:
+        members: [cent_above]
+    spm_units:
+      spm_unit1:
+        members: [cent_below]
+        snap:
+          2026: 0
+      spm_unit2:
+        members: [at_limit]
+        snap:
+          2026: 0
+      spm_unit3:
+        members: [cent_above]
+        snap:
+          2026: 0
+    households:
+      household1:
+        members: [cent_below]
+        state_code:
+          2026: TX
+      household2:
+        members: [at_limit]
+        state_code:
+          2026: TX
+      household3:
+        members: [cent_above]
+        state_code:
+          2026: TX
+  output:
+    tx_lifeline_eligible:
+      2026: [true, true, false]
+    tx_lifeline_supplement: [3.5, 3.5, 0]
+
+# No SNAP or CHIP. In the reduced-price band, a reported preschool lunch
+# needs a category. A K-12 student can also have an earlier free approval.
+- name: Migrant preschool and school children, ordinary preschooler and earlier free lunch approval
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income: 36_500}
+      child1: {age: 4, takes_up_chip_if_eligible: false, is_migratory_child: true}
+      parent2: {age: 35, employment_income: 36_500}
+      child2: {age: 4, takes_up_chip_if_eligible: false}
+      parent3: {age: 35, employment_income: 36_500}
+      child3: {age: 6, takes_up_chip_if_eligible: false, is_migratory_child: true}
+      parent4: {age: 35, employment_income: 36_500}
+      child4: {age: 9, takes_up_chip_if_eligible: false, tx_lifeline_approved_for_free_school_lunch: true}
+      parent5: {age: 35, employment_income: 36_500}
+      child5: {age: 9, takes_up_chip_if_eligible: false}
+      parent6: {age: 35, employment_income: 36_500, tx_lifeline_approved_for_free_school_lunch: false}
+      child6: {age: 9, takes_up_chip_if_eligible: false, tx_lifeline_approved_for_free_school_lunch: false}
+      parent7: {age: 35, employment_income: 95_000}
+      child7: {age: 9, tx_lifeline_approved_for_free_school_lunch: true}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+      unit4: {members: [parent4, child4]}
+      unit5: {members: [parent5, child5]}
+      unit6: {members: [parent6, child6]}
+      unit7: {members: [parent7, child7]}
+    spm_units:
+      family1: {members: [parent1, child1], snap: 0, free_school_meals: 650}
+      family2: {members: [parent2, child2], snap: 0, free_school_meals: 650}
+      family3: {members: [parent3, child3], snap: 0, free_school_meals: 650}
+      family4: {members: [parent4, child4], snap: 0, free_school_meals: 650}
+      family5: {members: [parent5, child5], snap: 0, free_school_meals: 650}
+      family6: {members: [parent6, child6], snap: 0, free_school_meals: 650}
+      family7: {members: [parent7, child7], snap: 0, free_school_meals: 0}
+    households:
+      home1: {members: [parent1, child1], state_code: TX}
+      home2: {members: [parent2, child2], state_code: TX}
+      home3: {members: [parent3, child3], state_code: TX}
+      home4: {members: [parent4, child4], state_code: TX}
+      home5: {members: [parent5, child5], state_code: TX}
+      home6: {members: [parent6, child6], state_code: TX}
+      home7: {members: [parent7, child7], state_code: TX}
+  output:
+    tx_lifeline_supplement:
+      2026-01: [3.5, 0, 3.5, 3.5, 0, 0, 3.5]
+
+- name: Ordinary Texas renter below the income limit
+  period: 2026
+  input:
+    state_code: TX
+    age: 35
+    employment_income: 20_000
+    rent: 9_600
+  output:
+    tx_lifeline_supplement:
+      2026-01: 3.5

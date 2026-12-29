@@ -1,0 +1,12 @@
+description: Arizona limits the number of children per family who receive income-tested child care assistance to this amount.
+values:
+  2006-12-31: 6
+metadata:
+  unit: person
+  period: month
+  label: Arizona CCAP maximum number of children receiving income-tested assistance
+  reference:
+    - title: Arizona Revised Statutes § 46-803(M)(2)
+      href: https://www.azleg.gov/ars/46/00803.htm
+    - title: "Arizona Administrative Code R6-5-4918(D) #page 36-37"
+      href: https://apps.azsos.gov/public_services/Title_06/6-05.pdf#page=36

@@ -97,7 +97,7 @@
   output:
     medicaid_federal_share: 0
 
-- name: Pre-FY2018 period returns zero federal share (sentinel prevents backward extrapolation)
+- name: Mississippi infant uses FY2016 regular FMAP
   period: 2016
   input:
     state_code: MS
@@ -105,7 +105,8 @@
     takes_up_medicaid_if_eligible: true
     medicaid_category: INFANT
   output:
-    medicaid_federal_share: 0
+    # FY2016 Table 1 gives 74.17 / 100 = 0.7417.
+    medicaid_federal_share: 0.7417
 
 - name: West Virginia pregnant enrollee (non-expansion category) uses state FY2026 FMAP (74.22%)
   period: 2026
@@ -560,3 +561,278 @@
     il_hbi_eligible: [false, true, false, false]
     medicaid_enrolled: [true, true, true, true]
     medicaid_federal_share: [0.9, 0, 0.9, 0.9]
+
+- name: DC caretaker with twelve months of family Medicaid uses FY2017 regular FMAP
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 155000, medicaid_transitional_coverage_months: 12}
+      child: {age: 16}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], snap: 0}
+    households:
+      home: {members: [parent, child], state_code: DC}
+  output:
+    people:
+      parent:
+        # 5,972.96 x 0.7000 = 4,181.07, with the remainder paid by DC.
+        medicaid_cost: 5972.96
+        medicaid_federal_cost: 4181.07
+        medicaid_state_cost: 1791.89
+
+- name: MO caretaker with twelve months of family Medicaid uses FY2017 regular FMAP
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 155000, medicaid_transitional_coverage_months: 12}
+      child: {age: 16}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], snap: 0}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    people:
+      parent:
+        # 4,681.99 x 0.6321 = 2,959.49, with the remainder paid by MO.
+        medicaid_cost: 4681.99
+        medicaid_federal_cost: 2959.49
+        medicaid_state_cost: 1722.50
+
+- name: Ohio children receive regular FY2015 matching funds
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 25955}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      unit: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: OH}
+  output:
+    # Each child's 2,854.984 x 0.6264 = 1,788.36.
+    # Multiplying the rounded combined cost of 5,709.97 gives 3,576.73.
+    people:
+      younger:
+        medicaid_cost: 2854.98
+        medicaid_federal_cost: 1788.36
+      older:
+        medicaid_cost: 2854.98
+        medicaid_federal_cost: 1788.36
+
+# Two people in 2026. Round each monthly limit up to whole dollars.
+# $21,640 x 105% / 12 = $1,893.50 -> $22,728 annually.
+# $21,640 x 133% / 12 = $2,398.43 -> $28,788 annually.
+# $7,456.04 x 61.29% = $4,569.81 federal, leaving $2,886.23 state.
+
+- name: Maine parents aged 20 and 30 retain regular matching on modeled costs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult1: {age: 20, person_id: 2, employment_income: 25000, tax_unit_role_input: HEAD}
+      child1: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 2}
+      adult2: {age: 30, person_id: 12, employment_income: 25000, tax_unit_role_input: HEAD}
+      child2: {age: 2, person_id: 13, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 12}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+    families:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+    households:
+      home1: {members: [adult1, child1], state_code: ME}
+      home2: {members: [adult2, child2], state_code: ME}
+  output:
+    medicaid_category: [ADULT, YOUNG_CHILD, ADULT, YOUNG_CHILD]
+    people:
+      adult1:
+        medicaid_federal_share: 0.6129
+        medicaid_cost: 7456.04
+        medicaid_federal_cost: 4569.81
+        medicaid_state_cost: 2886.23
+      adult2:
+        medicaid_federal_share: 0.6129
+        medicaid_cost: 7456.04
+        medicaid_federal_cost: 4569.81
+        medicaid_state_cost: 2886.23
+
+- name: Maine parents and a childless expansion adult in separate homes at fixed cost
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult1: {age: 20, person_id: 2, employment_income: 25000, tax_unit_role_input: HEAD, medicaid_cost: 10000}
+      child1: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 2}
+      adult2: {age: 30, person_id: 12, employment_income: 25000, tax_unit_role_input: HEAD, medicaid_cost: 10000}
+      child2: {age: 2, person_id: 13, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 12}
+      adult3: {age: 30, person_id: 22, employment_income: 15000, tax_unit_role_input: HEAD, medicaid_cost: 10000}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3]}
+    families:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3]}
+    households:
+      home1: {members: [adult1, child1], state_code: ME}
+      home2: {members: [adult2, child2], state_code: ME}
+      home3: {members: [adult3], state_code: ME}
+  output:
+    medicaid_category: [
+      ADULT, YOUNG_CHILD,
+      ADULT, YOUNG_CHILD,
+      ADULT
+    ]
+    people:
+      adult1:
+        medicaid_federal_share: 0.6129
+        medicaid_federal_cost: 6129
+        medicaid_state_cost: 3871
+      adult2:
+        medicaid_federal_share: 0.6129
+        medicaid_federal_cost: 6129
+        medicaid_state_cost: 3871
+      adult3:
+        medicaid_federal_share: 0.90
+        medicaid_federal_cost: 9000
+        medicaid_state_cost: 1000
+
+- name: Maine parent and adult income boundaries preserve regular matching
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult1: {age: 20, person_id: 2, employment_income: 22727.99, tax_unit_role_input: HEAD, medicaid_cost: 10000}
+      child1: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 2}
+      adult2: {age: 20, person_id: 12, employment_income: 22728, tax_unit_role_input: HEAD, medicaid_cost: 10000}
+      child2: {age: 2, person_id: 13, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 12}
+      adult3: {age: 20, person_id: 22, employment_income: 22728.01, tax_unit_role_input: HEAD, medicaid_cost: 10000}
+      child3: {age: 2, person_id: 23, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 22}
+      adult4: {age: 20, person_id: 32, employment_income: 28787.99, tax_unit_role_input: HEAD, medicaid_cost: 10000}
+      child4: {age: 2, person_id: 33, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 32}
+      adult5: {age: 20, person_id: 42, employment_income: 28788, tax_unit_role_input: HEAD, medicaid_cost: 10000}
+      child5: {age: 2, person_id: 43, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 42}
+      adult6: {age: 20, person_id: 52, employment_income: 28788.01, tax_unit_role_input: HEAD, medicaid_cost: 10000}
+      child6: {age: 2, person_id: 53, tax_unit_role_input: DEPENDENT, receives_medicaid: true, parent_1_id: 52}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+      unit4: {members: [adult4, child4]}
+      unit5: {members: [adult5, child5]}
+      unit6: {members: [adult6, child6]}
+    families:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+      unit4: {members: [adult4, child4]}
+      unit5: {members: [adult5, child5]}
+      unit6: {members: [adult6, child6]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+      unit4: {members: [adult4, child4]}
+      unit5: {members: [adult5, child5]}
+      unit6: {members: [adult6, child6]}
+    households:
+      home1: {members: [adult1, child1], state_code: ME}
+      home2: {members: [adult2, child2], state_code: ME}
+      home3: {members: [adult3, child3], state_code: ME}
+      home4: {members: [adult4, child4], state_code: ME}
+      home5: {members: [adult5, child5], state_code: ME}
+      home6: {members: [adult6, child6], state_code: ME}
+  output:
+    medicaid_category: [
+      PARENT, YOUNG_CHILD,
+      PARENT, YOUNG_CHILD,
+      ADULT, YOUNG_CHILD,
+      ADULT, YOUNG_CHILD,
+      ADULT, YOUNG_CHILD,
+      YOUNG_ADULT, YOUNG_CHILD
+    ]
+    people:
+      adult1:
+        medicaid_federal_share: 0.6129
+        medicaid_federal_cost: 6129
+        medicaid_state_cost: 3871
+      adult2:
+        medicaid_federal_share: 0.6129
+        medicaid_federal_cost: 6129
+        medicaid_state_cost: 3871
+      adult3:
+        medicaid_federal_share: 0.6129
+        medicaid_federal_cost: 6129
+        medicaid_state_cost: 3871
+      adult4:
+        medicaid_federal_share: 0.6129
+        medicaid_federal_cost: 6129
+        medicaid_state_cost: 3871
+      adult5:
+        medicaid_federal_share: 0.6129
+        medicaid_federal_cost: 6129
+        medicaid_state_cost: 3871
+      adult6:
+        medicaid_federal_share: 0.6129
+        medicaid_federal_cost: 6129
+        medicaid_state_cost: 3871
+
+- name: Maine adult parent at 120% of the guideline in January 2018
+  period: 2018
+  input:
+    state_code: ME
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    is_parent_for_medicaid_nfc: true
+    medicaid_income_level: 1.2
+  output:
+    medicaid_federal_share: 0.94
+
+- name: Maine adult parent at 120% of the guideline in January 2019
+  period: 2019
+  input:
+    state_code: ME
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    is_parent_for_medicaid_nfc: true
+    medicaid_income_level: 1.2
+  output:
+    medicaid_federal_share: 0.6452
+
+- name: Maine adult parent at 150% of the guideline in January 2026
+  period: 2026
+  input:
+    state_code: ME
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    is_parent_for_medicaid_nfc: true
+    medicaid_income_level: 1.5
+  output:
+    medicaid_federal_share: 0.6129
+
+- name: Maine adult parent at 150.1% of the guideline in January 2026
+  period: 2026
+  input:
+    state_code: ME
+    medicaid_category: ADULT
+    medicaid_enrolled: true
+    is_parent_for_medicaid_nfc: true
+    medicaid_income_level: 1.501
+  output:
+    medicaid_federal_share: 0.9

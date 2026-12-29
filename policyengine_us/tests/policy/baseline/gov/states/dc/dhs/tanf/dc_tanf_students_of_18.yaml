@@ -1,0 +1,74 @@
+# D.C. Code 4-205.15(a)(2) puts qualifying siblings into the assistance unit. At 18
+# that takes full-time secondary school or equivalent training (4-201.01(5A)(B)).
+# 2026 standards: $629 a month for two people, $803 for three.
+- name: A secondary student of 18 stays in the unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      younger: {age: 10}
+      older: {age: 18, is_in_secondary_school: true}
+    tax_units:
+      return: {members: [parent, younger, older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: DC}
+  output:
+    # 12 x $803
+    dc_tanf: 9_636
+
+- name: A part-time secondary student of 18 is outside the unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      younger: {age: 10}
+      older: {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+    tax_units:
+      return: {members: [parent, younger, older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: DC}
+  output:
+    # 12 x $629
+    dc_tanf: 7_548
+
+- name: A college student of 18 is outside the unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      younger: {age: 10}
+      older: {age: 18, is_full_time_college_student: true, is_full_time_student: true}
+    tax_units:
+      return: {members: [parent, younger, older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: DC}
+  output:
+    # 12 x $629
+    dc_tanf: 7_548
+
+- name: Interest of a part-time student of 18 changes nothing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      younger: {age: 10}
+      older: {age: 18, is_in_secondary_school: true, is_full_time_student: false, taxable_interest_income: 794}
+    tax_units:
+      return: {members: [parent, younger, older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: DC}
+  output:
+    # Neither the person nor the $794 counts. 12 x $629
+    dc_tanf: 7_548

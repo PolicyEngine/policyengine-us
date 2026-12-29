@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class ne_child_care_subsidy_family_eligible_child(Variable):
@@ -92,4 +95,12 @@ class ne_child_care_subsidy_family_eligible_child(Variable):
         )
         others_heading_family = spm_unit.sum(heads_family) - heads_family
         lives_with_head = others_heading_family > partner_heads_family
+        # A named parent can be mistaken for the partner when no head
+        # is reported. Count that parent only within the child's SPM unit.
+        for parent in co_resident_parent_indices(person, period):
+            linked = parent >= 0
+            rows = parent[linked]
+            lives_with_head[linked] |= heads_family[rows] & (
+                spm_unit_id[rows] == spm_unit_id[linked]
+            )
         return person("is_child", period.this_year) | lives_with_head

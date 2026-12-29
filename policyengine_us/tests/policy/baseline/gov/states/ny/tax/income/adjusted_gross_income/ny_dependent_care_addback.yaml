@@ -1,0 +1,49 @@
+# IT-558 A-022 adds only the exclusion above the pre-ARPA section 129 cap.
+# https://www.tax.ny.gov/pdf/2021/inc/it558i_2021.pdf#page=3
+- name: 2021 exclusion one cent below, at and above each cap
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      a: {}
+      b: {}
+      c: {}
+      d: {}
+      e: {}
+      f: {}
+      g: {}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, dependent_care_assistance_exclusion: 4999.99}
+      b: {members: [b], filing_status: SINGLE, dependent_care_assistance_exclusion: 5000}
+      c: {members: [c], filing_status: SINGLE, dependent_care_assistance_exclusion: 5000.01}
+      d: {members: [d], filing_status: SEPARATE, dependent_care_assistance_exclusion: 2499.99}
+      e: {members: [e], filing_status: SEPARATE, dependent_care_assistance_exclusion: 2500}
+      f: {members: [f], filing_status: SEPARATE, dependent_care_assistance_exclusion: 2500.01}
+      g: {members: [g], filing_status: SEPARATE, cdcc_treated_as_unmarried: true, dependent_care_assistance_exclusion: 5250}
+    households:
+      a: {members: [a], state_code: NY}
+      b: {members: [b], state_code: NY}
+      c: {members: [c], state_code: NY}
+      d: {members: [d], state_code: NY}
+      e: {members: [e], state_code: NY}
+      f: {members: [f], state_code: NY}
+      g: {members: [g], state_code: NY}
+  output:
+    # max(0, exclusion - cap). Section 129(a)(2)(C) gives g 5,250 - 5,000.
+    ny_dependent_care_addback: [0, 0, 0.01, 0, 0, 0.01, 250]
+
+- name: No A-022 before or after the temporary increase
+  period: 2021
+  input:
+    state_code: NY
+    # Supply the same excess to isolate the effective dates from federal caps.
+    dependent_care_assistance_exclusion:
+      2020: 10500
+      2021: 10500
+      2022: 10500
+  output:
+    # Only 2021 adds 10,500 - 5,000.
+    ny_dependent_care_addback:
+      2020: 0
+      2021: 5500
+      2022: 0
