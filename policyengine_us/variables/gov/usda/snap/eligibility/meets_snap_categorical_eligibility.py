@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     under_age_limit,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    left_out_as_student,
     outside_idaho_tafi_family,
     savings_by_person,
     snap_savings_limit,
@@ -223,18 +224,16 @@ class meets_snap_categorical_eligibility(Variable):
         # Somebody outside the TAFI family has none, so the ordinary tests decide.
         # They also decide beside a legal noncitizen who can't get SNAP or somebody who
         # fails its work rules (.179). An undocumented relative isn't named there.
-        # Beside an ineligible student they decide without the student's own money
-        # (7 CFR 273.11(d)). The model's savings test would count that money. It also
-        # takes a student with a return of their own beside a child under six for a
-        # caregiver, who can get SNAP. So the household stays categorically eligible
-        # beside anybody in college, as before.
+        # A student whom SNAP leaves out isn't tested: 7 CFR 273.11(d) leaves out the
+        # student's money too. A student who can get SNAP, for example one who works 20
+        # hours a week, is tested like everybody else.
         no_idaho_cash = outside_idaho_tafi_family(person, period, parameters) & (
             ~receives_ssi
         )
         if no_idaho_cash.any():
             status = person("immigration_status", period.this_year)
             undocumented = status == status.possible_values.UNDOCUMENTED
-            student = person("is_snap_higher_ed_student", period.this_year)
+            student = left_out_as_student(person, period)
             tested = no_idaho_cash & ~undocumented & ~student
             without_cash = without_cash | spm_unit.any(tested)
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(

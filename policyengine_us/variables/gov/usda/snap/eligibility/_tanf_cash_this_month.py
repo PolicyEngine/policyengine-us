@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 def savings_by_person(person, period, parameters):
@@ -81,6 +84,23 @@ def outside_idaho_tafi_family(person, period, parameters):
         & ~person("id_tafi_family_member", period)
         & (person("id_aabd", period) <= 0)
     )
+
+
+def left_out_as_student(person, period):
+    """A student whom SNAP leaves out, with their savings (7 CFR 273.11(d)).
+
+    The model takes a student with a return of their own beside a child under six for
+    the child's caregiver, who can get SNAP. Without a child of their own nothing shows
+    that, so they count as left out here.
+    """
+    year = period.this_year
+    own_child = (person("own_children_in_household", year) > 0) | (
+        linked_child_count(person, year) > 0
+    )
+    can_get_snap = person("meets_snap_non_parent_student_exception", period) | (
+        person("meets_snap_parent_exception", period) & own_child
+    )
+    return person("is_snap_higher_ed_student", year) & ~can_get_snap
 
 
 def tanf_cash_this_month(spm_unit, period, parameters):
