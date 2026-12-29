@@ -21,9 +21,10 @@ class sc_ccap_copay(Variable):
         p = parameters(period).gov.states.sc.dss.ccap.copay
         monthly_income = spm_unit("sc_ccap_countable_income", period)
 
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("sc_ccap_family_size", period)
         max_size = int(p.max_family_size)
-        fee_scale_size = min_(size, max_size)
+        # The family size is zero for homes in other states, and the scale starts at one.
+        fee_scale_size = clip(size, 1, max_size)
 
         # Family-level copay exemptions (Section 3.4.2, p.108).
         # Head Start copay waiver is per-child, handled below.

@@ -59,4 +59,6 @@ class tx_ccs_copay(Variable):
         # Before TX3C, each Workforce Board set its own scale.
         region = spm_unit.household("tx_ccs_workforce_board_region", period)
         board_copay = spm_unit("tx_ccs_board_copay", period)
-        return where(p_copay.board.applies[region], board_copay, statewide_copay)
+        share = where(p_copay.board.applies[region], board_copay, statewide_copay)
+        # TWC waived the share of cost for every family in the spring of 2020.
+        return where(p_copay.waived, 0, share)

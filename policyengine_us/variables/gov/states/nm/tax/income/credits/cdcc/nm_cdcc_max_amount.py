@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    covered_children_charges,
+)
 
 
 class nm_cdcc_max_amount(Variable):
@@ -14,13 +17,18 @@ class nm_cdcc_max_amount(Variable):
         # allocate unit's childcare expenses across eligible children
         person = tax_unit.members
         expenses = person.tax_unit("tax_unit_childcare_expenses", period)
-        eligible = person("nm_cdcc_eligible_child", period).astype(float)
+        covered = person("nm_cdcc_eligible_child", period)
+        eligible = covered.astype(float)
         count_eligible = person.tax_unit.sum(eligible)
         expense = np.zeros_like(eligible)
         mask = count_eligible > 0
         expense[mask] = eligible[mask] * expenses[mask] / count_eligible[mask]
         # cap each eligible child's allowable expense
         p = parameters(period).gov.states.nm.tax.income.credits.cdcc
+        charges, settled = covered_children_charges(
+            tax_unit, period, covered, p.age_eligible
+        )
+        expense = where(tax_unit.project(settled), charges, expense)
         child_expense = min_(p.max_amount.per_child, p.rate * expense)
         # cap unit's total allowable expense
         total_expense = tax_unit.sum(child_expense)

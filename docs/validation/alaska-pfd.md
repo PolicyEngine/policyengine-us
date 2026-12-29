@@ -3,12 +3,13 @@
 PolicyEngine automatically calculates `ak_permanent_fund_dividend` and
 `ak_energy_relief` for each person who lives in Alaska, holds one of the
 immigration statuses in the dividend statute, and takes up the dividend. These
-amounts are calculated benefits, rather than imputed income or fixed default
-inputs. PolicyEngine cannot resolve the statute's other tests from its inputs:
-an application, residence on the application date and during all of the prior
-calendar year, 72 consecutive hours of presence in the prior two years,
-allowable absences, Selective Service compliance, or a felony sentence or
-conviction-based incarceration during that year. `is_incarcerated` records no
+amounts are calculated benefits. Beginning with the 2026 dividend, the model
+also checks supplied qualifying-year residence and immigration status. Annual
+inputs cannot establish residence throughout that year or on the application
+date. The model also lacks inputs for filing an application, 72 consecutive
+hours of presence in the prior two years, allowable absences, Selective Service
+compliance, and a felony sentence or conviction-based incarceration during
+that year. `is_incarcerated` records no
 conviction and does not tie to that year, so it does not affect the dividend.
 Supplying wages and other known income does not disable either calculation.
 
@@ -32,15 +33,19 @@ be legally present and able to form the intent to remain in Alaska. In [15 AAC
 Revenue applies that reading to a status under 8 U.S.C. 1101 to 1189 that lets
 the alien adopt the United States as their domicile. The department lists
 immigrants, nonimmigrants whose status requires no foreign residence, people on
-indefinite parole, and conditional permanent residents. PolicyEngine has no
-status for the last three, so code them as `LEGAL_PERMANENT_RESIDENT`. Under 15
-AAC 23.154(b) and (d), a person whose status requires a foreign residence fails,
+indefinite parole, and conditional permanent residents. Use `NONIMMIGRANT` for
+valid nonimmigrant status and set `ak_nonimmigrant_status_allows_us_domicile`
+to true if the status permits U.S. domicile. Use `LEGAL_PERMANENT_RESIDENT`
+for indefinite parole and conditional permanent residence. Under 15 AAC
+23.154(b) and (d), a person whose status requires a foreign residence fails,
 and a limited-stay nonimmigrant fails the residence test until they take a
-significant step toward a permanent or indefinite status. On its [immigration
+significant step toward a permanent or indefinite status. Use the take-up input
+for that separate residence test. On its [immigration
 page](https://pfd.alaska.gov/eligibility/immigration), the department's
 Permanent Fund Dividend Division also describes paths for US nationals and
-Compact of Free Association migrants. PolicyEngine has no status for those
-either, so code a person the Division accepts as `LEGAL_PERMANENT_RESIDENT`.
+Compact of Free Association migrants. The dividend formula currently uses
+`LEGAL_PERMANENT_RESIDENT` as a proxy when the Division accepts someone
+under one of those paths.
 
 PolicyEngine leaves the other values of `immigration_status` out:
 
@@ -60,7 +65,18 @@ PolicyEngine leaves the other values of `immigration_status` out:
 Alaska tests the status a person holds during the qualifying year and on the
 application date (15 AAC 23.154(e)), and under 15 AAC 23.154(c) an alien's
 qualifying year starts on January 1 after the person gains the status.
-PolicyEngine has no status history, so it reads the status for the dividend year.
+For dividends before 2026, PolicyEngine reads the dividend-year status.
+From the 2026 dividend on, the model reads the year before the dividend, the qualifying year.
+Supply that year's `state_code_str`, `state_code`, `state_name`, or `state_fips` for
+each household and `immigration_status` or `immigration_status_str` for each
+person. If a row omits a history input, its dividend-year check applies.
+Enter the state of residence for that year. Washington residence in 2025
+means no 2026 payment, even for someone who now lives in Alaska. An Alaskan
+away only for an allowable absence under AS 43.23.008, such as military
+service or full-time study, enters Alaska for 2025. An otherwise eligible
+applicant then receives \$1,000 plus \$200, or \$1,200 instead of \$0.
+Annual immigration status cannot establish the exact grant date. Use the take-up input when the grant date makes
+the applicant ineligible.
 
 `takes_up_ak_permanent_fund_dividend_if_eligible` covers the statute's other
 tests and anyone who does not apply. It defaults to true, so a household
@@ -78,8 +94,29 @@ calendar years before the dividend year qualify. The Division [takes
 applications](https://pfd.alaska.gov/application/applying-for-a-child) for a child
 "born on or before December 31st of the qualifying year." A child born during the
 qualifying year qualifies only under (c), and only through a parent eligible for
-that dividend. `ak_permanent_fund_dividend_eligible` tests the child's own
-status, not a parent's eligibility.
+that dividend. Beginning in 2026, supply `birth_year` to apply the cutoff.
+For a 2026 dividend, a birth year of 2026 denies both payments.
+
+Supply `parent_1_id` or `parent_2_id` and matching `person_id` values to link a
+child to parents in the household. Count each distinct nonzero ID once.
+For a child born in the qualifying year, no ID or an ID that matches nobody
+in the home leaves the child's own result unchanged. This includes a parent
+living elsewhere, even if that parent appears in another household in the
+same calculation. With two linked parents, one must qualify. One linked
+parent who fails the tests rules out the baby only if nobody else aged 18
+or older in the home qualifies independently. Another qualifying adult
+could be the parent whose ID was omitted.
+
+### Foreign-born adoptees
+
+Enter `adopted_this_year` as true for the year of adoption. The immigration
+timing exception has no two-year limit. The model checks the dividend year
+and the preceding 18 years, regardless of current age. It applies the same
+parent rules as for a qualifying-year birth. When the exception applies,
+the prior year's status cannot disqualify the adoptee, who must still have
+an eligible status in the dividend year. [15 AAC 23.154(f), printed p. 56](https://pfd.alaska.gov/docs/permanentfunddividendlibraries/statutes-and-regulations/2023-statutes-and-regulations.pdf?sfvrsn=70043cac_1#page=62)
+
+### Birth years in survey data
 
 PolicyEngine cannot identify a child born during the dividend year from `age`,
 because a child aged 0 may have a birth date in either calendar year. Populace
@@ -94,10 +131,10 @@ records as `source_year`. Of the people aged 0 in Populace's 2024 Alaska records
 96% of them have birth dates in 2022 or 2023 and can qualify under (c). If every
 survey fell in the dividend year instead, 71% to 87% could. The ranges run from
 mid-February to mid-April interviews. `birth_year`, which subtracts `age` from
-the year, would put all of them in the dividend year. So the model pays a
-resident aged 0 unless the take-up input says otherwise. Set that input to false
-for a child born during the dividend year, or for a child born during the
-qualifying year who has no eligible parent.
+the year, would put all of them in the dividend year. The model uses only a
+birth year supplied as an input for the cutoff. If birth year or parent links
+are unavailable, set take-up to false for a child who fails the corresponding
+requirement.
 
 ### Recipients in microsimulation
 
