@@ -59,7 +59,35 @@ def california_income(spm_unit, period, parameters):
     supplied = entered(person, "fcc_gross_income_person", period)
     if supplied.any():
         total = where(supplied, cents(person("fcc_gross_income_person", period)), total)
-    return spm_unit.sum(where(dependent, max_(0, total), total))
+    taxable = spm_unit.sum(where(dependent, max_(0, total), total))
+    # Entered gross amounts and ratios cover the taxable portion only.
+    taxable_ss = where(
+        dependent,
+        person("dependent_taxable_social_security", period),
+        person("taxable_social_security", period),
+    )
+    untaxed = max_(0, cents(person("social_security", period)) - cents(taxable_ss))
+    for source, included in (
+        ("alimony_income", "taxable_alimony_income"),
+        ("disability_benefits", "taxable_disability_benefits"),
+    ):
+        untaxed += max_(
+            0, cents(person(source, period)) - cents(person(included, period))
+        )
+    for source in (
+        "tax_exempt_pension_income",
+        "tax_exempt_interest_income",
+        "child_support_received",
+        "workers_compensation",
+        "veterans_benefits",
+        "survivor_benefits",
+        "general_assistance",
+        "financial_assistance",
+        "excluded_medicaid_waiver_payments",
+    ):
+        untaxed += max_(0, cents(person(source, period)))
+    extra = spm_unit.sum(untaxed)
+    return taxable + extra, extra
 
 
 def lifeline_ratio(spm_unit, period):
@@ -94,14 +122,13 @@ def california_months(spm_unit, period, parameters, ratio, supplied):
         if not covered.any():
             continue
         if income is None:
-            income = (
-                california_income(spm_unit, period, parameters)
-                if (ca & ~supplied).any()
-                else 0
-            )
+            income, untaxed = california_income(spm_unit, period, parameters)
         qualifies = income <= limit * 100
         if supplied.any():
-            ratio_limit = (limit / spm_unit("spm_unit_fpg", period)).astype(np.float32)
+            remaining = limit * 100 - untaxed
+            ratio_limit = (
+                remaining / (100 * spm_unit("spm_unit_fpg", period))
+            ).astype(np.float32)
             qualifies = where(supplied, ratio <= ratio_limit, qualifies)
         months += covered & qualifies
     return months
@@ -111,11 +138,18 @@ class is_lifeline_income_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Income-eligible for Lifeline"
-    documentation = "Meets income requirements for Lifeline (federal or state-expanded)"
+    documentation = (
+        "Meets federal or state Lifeline income requirements. California alone "
+        "adds untaxed Social Security, alimony and disability benefits, tax-exempt "
+        "pensions and interest, child support received, workers' compensation, "
+        "veterans and survivor benefits, general and financial assistance, and "
+        "excluded Medicaid waiver payments to calculated or entered taxable income."
+    )
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/47/54.409",
         "https://statutes.capitol.texas.gov/Docs/UT/htm/UT.55.htm#55.015",
+        "https://www.cpuc.ca.gov/consumer-support/financial-assistance-savings-and-discounts/lifeline/california-lifeline-eligibility",
         "https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/communications-division/documents/lifeline/notices-for-carriers/income-limits/notice-to-carriers--ults-household-income-limits-2025-admin-letter-8.pdf",
     )
 
