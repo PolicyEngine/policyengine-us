@@ -1,0 +1,117 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
+from policyengine_us.variables.gov.states.me.dhhs.tanf._maine_tanf_standard import (
+    chart_child,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
+    household_member_indices,
+    linked_child_count,
+)
+
+
+class me_tanf_support_ties_known(Variable):
+    value_type = bool
+    entity = SPMUnit
+    label = "Maine TANF support responsibilities are known for the year"
+    definition_period = YEAR
+    reference = "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf"
+    defined_for = StateCode.ME
+
+    def formula(spm_unit, period, parameters):
+        """Use one support rule for the unit across all twelve months."""
+        person = spm_unit.members
+        member = np.zeros(person.count, dtype=bool)
+        supported = np.zeros(person.count, dtype=bool)
+        for month in period.get_subperiods(MONTH):
+            included = person("me_tanf_is_assistance_unit_member", month)
+            member |= included
+            supported |= ~included & ~person(
+                "me_tanf_excluded_from_assistance_group", month
+            )
+        limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        rows, _, uncertain = support_rows(
+            spm_unit, period, limit, member, supported, check=True
+        )
+        # Each distinct set needs a separate chart. No adult may fund two.
+        groups = np.unique(rows, axis=0)
+        uses = np.bincount(groups[groups >= 0], minlength=person.count)
+        return ~spm_unit.any(uncertain | (uses > 1))
+
+
+def support_rows(spm_unit, year, limit, member, supported, check=False):
+    """Return sorted supporter indices for each person and flag unresolved ties."""
+    person = spm_unit.members
+    units = spm_unit.members_entity_id
+    age = person("age", year)
+    adult = member & (age >= limit.non_student)
+    rows = np.stack(list(household_member_indices(person)), axis=1)
+    valid = (rows >= 0) & (rows != np.arange(person.count)[:, None])
+    eligible = (
+        valid & adult[rows] & (units[rows] == units[:, None]) & supported[:, None]
+    )
+    couples = person.marital_unit.reference_entity.members_entity_id
+    pair = person.marital_unit.nb_persons() == 2
+    returns = person.tax_unit.reference_entity.members_entity_id
+    filer = person("is_tax_unit_head_or_spouse", year)
+    married = (pair[:, None] & (couples[rows] == couples[:, None])) | (
+        filer[:, None] & filer[rows] & (returns[rows] == returns[:, None])
+    )
+    partners = eligible & married
+    spouse = partners.any(axis=1)
+    child = supported & ~spouse & chart_child(person, year, limit)
+
+    first, second = co_resident_parent_indices(person, year)
+    named = (rows == first[:, None]) | (rows == second[:, None])
+    complete = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    possible = (
+        valid
+        & (age[rows] >= age[:, None] + PARENT_AGE_GAP)
+        & (named | ~complete[:, None])
+    )
+    candidates = np.bincount(rows[possible], minlength=person.count)
+    count = person("own_children_in_household", year)
+    grandparent = person("is_grandparent_raising_grandchild", year)
+    full = (count > 0) & (count >= candidates) & ~grandparent
+    parents = (
+        valid & (named | (possible & full[rows])) & (age[rows] >= limit.non_student)
+    )
+    supporters = partners | (eligible & child[:, None] & parents)
+    result = np.where(supporters, rows, -1)
+    result.sort(axis=1)
+    if not check:
+        return result, spouse, None
+
+    exhausted = (count > 0) & (linked_child_count(person, year) >= count)
+    ruled_out = (
+        complete[:, None]
+        | (grandparent | exhausted | reported_nonparent(person, year))[rows]
+    )
+    for parent in (first, second):
+        ruled_out |= (parent >= 0)[:, None] & (
+            (rows == first[parent, None]) | (rows == second[parent, None])
+        )
+    # A spouse of a parent may be a stepparent even with two other IDs.
+    step = np.zeros_like(valid)
+    for parent, identified in zip(rows.T, parents.T):
+        step |= identified[:, None] & married[parent]
+    unresolved = eligible & ~parents & (~ruled_out | step)
+    uncertain = child & (unresolved.any(axis=1) | (parents.sum(axis=1) > 2))
+    return result, spouse, uncertain
+
+
+def reported_nonparent(person, year):
+    """A missing row and a website zero for everyone supply no evidence."""
+    flags = entered_values(person, "is_parent", year)
+    counts = entered_values(person, "own_children_in_household", year)
+    if flags is None or counts is None:
+        return np.zeros(person.count, dtype=bool)
+    negative = np.array([flag is not None and not flag for flag in flags])
+    zero = np.array([count == 0 for count in counts])
+    positive = np.array([bool(flag) for flag in flags])
+    return (person("own_children_in_household", year) == 0) & (
+        negative | (zero & ~positive & person.household.any(~zero))
+    )

@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_dependent_allocation import (
     dependent_allocation,
+)
+from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_support_ties_known import (
     reported_nonparent,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf._maine_tanf_standard import (
