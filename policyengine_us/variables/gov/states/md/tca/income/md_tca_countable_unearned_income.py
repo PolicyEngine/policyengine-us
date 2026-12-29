@@ -46,8 +46,13 @@ def countable_unearned(spm_unit, period, parameters, on_ssi, outside):
     person = spm_unit.members
     # Pregnancy can confer eligibility without adding a child to the allowance.
     p = parameters(period).gov.states.md.tca.income
-    child = child_by_age_or_school(person, period.this_year, p) & ~person(
-        "is_tax_unit_head_or_spouse", period.this_year
+    year = period.this_year
+    # Full-time status for someone else can mask a pupil's school attendance.
+    student = person("is_in_secondary_school", year) & (
+        person("age", year) < p.child_student_age_limit
+    )
+    child = (person("is_child", year) | student) & ~person(
+        "is_tax_unit_head_or_spouse", year
     )
     children = spm_unit.sum(child & ~outside)
     ambiguous = spm_unit.any(child & outside)

@@ -813,3 +813,111 @@
   output:
     # Before the verified exclusion, 12 x ($727 - $300 + $200).
     md_tca: 7524
+
+- name: Secondary pupil with no full-time entries.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child1: {age: 10}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+  output:
+    # Two children allow $200 of $300 monthly support. Pay 12 x ($773 - $100).
+    md_tca: 8076
+
+- name: Secondary pupil beside a full-time adult in another home.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child1: {age: 10}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      adult2: {age: 35, is_full_time_student: true}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+      unit2: {members: [adult2], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+      home2: {members: [adult2], state_code: MD}
+  output:
+    # Two children allow $200 of $300 monthly support. Pay 12 x ($773 - $100).
+    md_tca: [8076, 0]
+
+- name: Secondary pupil with a full-time parent.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600, is_full_time_student: true}
+      child1: {age: 10}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+  output:
+    # Two children allow $200 of $300 monthly support. Pay 12 x ($773 - $100).
+    md_tca: 8076
+
+- name: SSI parent with a secondary pupil outside the unit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600, ssi: 3600}
+      child1: {age: 4}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false, is_full_time_student: false, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+  output:
+    # The beneficiary is unknown. Count no support and pay 12 x $348.
+    md_tca: 4176
+
+- name: Support attribution flags with a secondary pupil outside the unit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600, ssi: 3600, md_tca_support_for_self: true}
+      child1: {age: 4}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false, is_full_time_student: false, immigration_status: UNDOCUMENTED}
+      parent2: {age: 35, is_tax_unit_head: true, child_support_received: 3600, ssi: 3600, md_tca_support_for_self: false}
+      child2: {age: 4}
+      pupil2: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false, is_full_time_student: false, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+      unit2: {members: [parent2, child2, pupil2], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+      home2: {members: [parent2, child2, pupil2], state_code: MD}
+  output:
+    # Neither flag identifies a particular child. Both units receive 12 x $348.
+    md_tca: [4176, 4176]
+
+- name: Secondary school allowance around the age limit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child1: {age: 10}
+      pupil1: {age: 17, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      parent2: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child2: {age: 10}
+      pupil2: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      parent3: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child3: {age: 10}
+      pupil3: {age: 19, is_in_secondary_school: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+      unit2: {members: [parent2, child2, pupil2], is_tanf_enrolled: false}
+      unit3: {members: [parent3, child3, pupil3], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+      home2: {members: [parent2, child2, pupil2], state_code: MD}
+      home3: {members: [parent3, child3, pupil3], state_code: MD}
+  output:
+    # At 19 the allowance falls from $200 to $100 for this three-person unit.
+    md_tca: [8076, 8076, 6876]
