@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_countable_income_person import (
+    applying_parents,
+)
 
 
 class ma_ccfa_activity_eligible(Variable):
@@ -15,7 +18,7 @@ class ma_ccfa_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ma.eec.ccfa.activity_requirements
         person = spm_unit.members
-        parent = person("ma_ccfa_is_parent_in_month", period)
+        parent = applying_parents(person, period)
         hours = person("weekly_hours_worked_before_lsr", period.this_year)
         student = person("is_full_time_student", period.this_year)
         disabled = person("is_disabled", period.this_year)

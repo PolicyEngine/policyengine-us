@@ -419,8 +419,8 @@
 - name: A grandparent with a child of their own who isn't in care keeps a prize
   # Only the 20-year-old is a parent of the child in care, so the prize of
   # $12,000 adds $0. By the rule the grandparent's wages don't count either.
-  # The model still counts $48,000 / 12.
-  # The fee is ($4,000 - $2,679) * 5.35% = $70.67 of $1,100.
+  # 606 CMR 10.04(2)(a)3 excludes $48,000 / 12 because the ten-year-old
+  # has no days. With $0 income the family receives $1,100 - $0 = $1,100.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -453,9 +453,9 @@
         ma_ccfa_authorization_date: "2026-01-12"
     households: {home: {members: [grandparent, own_child, young_parent, child], state_code: MA}}
   output:
-    ma_ccfa_countable_income_person: [4_000, 0, 0, 0]
-    ma_ccfa_countable_income: 4_000
-    ma_ccfa: 1_029.33
+    ma_ccfa_countable_income_person: [0, 0, 0, 0]
+    ma_ccfa_countable_income: 0
+    ma_ccfa: 1_100
 
 - name: A partner's prize counts only if a child of theirs is in care too
   # Both homes: $48,000 / 12 = $4,000. In the second one, the partner's child

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_countable_income_person import (
+    applying_parents,
+)
 
 
 class ma_ccfa_total_copay(Variable):
@@ -27,7 +30,7 @@ class ma_ccfa_total_copay(Variable):
         # positive net total can be reversed after the zero income floor.
         net_income = spm_unit("ma_ccfa_countable_income", period)
         person = spm_unit.members
-        parent = person("ma_ccfa_is_parent_in_month", period)
+        parent = applying_parents(person, period)
         income_rules = parameters(period).gov.states.ma.eec.ccfa.income.countable_income
         support = spm_unit.sum(parent * add(person, period, income_rules.deductions))
         # Individual incomes already include the amounts paid in support.
