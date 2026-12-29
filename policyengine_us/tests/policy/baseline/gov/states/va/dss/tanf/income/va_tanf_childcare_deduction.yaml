@@ -1729,10 +1729,11 @@
       mother: {members: [mother_grandmother, mother_mother, mother_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       grandmother: {members: [grandmother_grandmother, grandmother_mother, grandmother_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    # $1,386 + 12 * $200 = $3,786 or $1,386 + 12 * $120 = $2,826.
+    # $1,386 + 12 * $200 = $3,786 or $1,386 + 12 * $120 = $2,826. Without a payer,
+    # nothing shows that the mother pays, so the grandmother's hours decide.
     va_tanf_earned_income_before_deductions: {2026-01: [800, 800, 800, 800, 800]}
-    va_tanf_childcare_deduction: {2026-01: [200, 200, 120, 200, 120]}
-    va_tanf: [3786, 3786, 2826, 3786, 2826]
+    va_tanf_childcare_deduction: {2026-01: [120, 120, 120, 200, 120]}
+    va_tanf: [2826, 2826, 2826, 3786, 2826]
 
 - name: Dependent mother working full time with exempt student wages beside a part-time grandmother
   period: 2026
@@ -1772,7 +1773,8 @@
       mother: {members: [mother_grandmother, mother_mother, mother_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       grandmother: {members: [grandmother_grandmother, grandmother_mother, grandmother_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    # $1,386 + 12 * $200 = $3,786 or $1,386 + 12 * $120 = $2,826.
+    # $1,386 + 12 * $200 = $3,786 or $1,386 + 12 * $120 = $2,826. Without a payer,
+    # nothing shows that the mother pays, so the grandmother's hours decide.
     va_tanf_earned_income_before_deductions: {2026-01: [800, 800, 800, 800, 800]}
-    va_tanf_childcare_deduction: {2026-01: [200, 200, 120, 200, 120]}
-    va_tanf: [3786, 3786, 2826, 3786, 2826]
+    va_tanf_childcare_deduction: {2026-01: [120, 120, 120, 200, 120]}
+    va_tanf: [2826, 2826, 2826, 3786, 2826]

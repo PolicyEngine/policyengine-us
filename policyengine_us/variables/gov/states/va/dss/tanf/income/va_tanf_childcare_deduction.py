@@ -57,7 +57,11 @@ def child_bill_balance(spm_unit, year, child):
         paid += np.rint(max_(bills, 0) * 100)
     total = spm_unit("childcare_expenses", year).astype(np.float64)
     balance = np.rint(total * 100) - spm_unit.sum(child * paid)
-    known = (spm_unit.sum(child * blanks) == 1) & (balance >= 0)
+    missing = spm_unit.sum(child * blanks)
+    # One blank month takes what is left. If the bills make up the whole total,
+    # nothing is left for any blank month.
+    used_up = (balance == 0) & (spm_unit.sum(child * paid) > 0)
+    known = ((missing == 1) & (balance >= 0)) | ((missing > 0) & used_up)
     return spm_unit.project(known), spm_unit.project(balance / 100)
 
 
@@ -115,7 +119,7 @@ class va_tanf_childcare_deduction(Variable):
         dependent_parent = dependent & (
             named | (other_unlinked & (person("own_children_in_household", year) > 0))
         )
-        parent = (potential_caretaker & own_child) | dependent_parent
+        parent = potential_caretaker & own_child
         same_return = potential_caretaker & person.tax_unit.any(child)
         caretaker = where(
             spm_unit.project(spm_unit.any(parent)),
@@ -126,11 +130,17 @@ class va_tanf_childcare_deduction(Variable):
                 potential_caretaker,
             ),
         )
+        caretaker = caretaker | dependent_parent
         # Use the earliest shared earned-income categories for historical cases.
         sources = parameters.gov.hhs.tanf.cash.income.sources.earned("2010-07-01")
         earnings = add(person, period, sources)
         hours = where(monthly_hours >= 0, monthly_hours, weekly_hours)
-        worker = (adult | dependent_parent) & ((hours > 0) | (earnings > 0))
+        works = (hours > 0) | (earnings > 0)
+        # Beside a working adult, nothing shows that a dependent parent pays for
+        # the care unless va_tanf_dependent_care_payer_id says so.
+        worker = works & (
+            adult | (dependent_parent & ~spm_unit.project(spm_unit.any(adult & works)))
+        )
         any_part_time = spm_unit.any(worker & part_time)
         mixed_workers = any_part_time & spm_unit.any(worker & ~(caretaker & part_time))
         inferred_part_time = spm_unit.project(any_part_time & ~mixed_workers)
