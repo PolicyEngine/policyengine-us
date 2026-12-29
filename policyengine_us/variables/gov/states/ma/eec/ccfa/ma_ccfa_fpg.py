@@ -30,5 +30,5 @@ class ma_ccfa_fpg(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        size = spm_unit("ma_ccfa_family_size", period.this_year)
+        size = spm_unit("ma_ccfa_family_size_in_month", period)
         return ccfa_monthly_fpg(spm_unit, period, parameters, size)

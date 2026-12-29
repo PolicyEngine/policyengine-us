@@ -1,0 +1,10 @@
+description: Utah allows the pregnancy route under the Family Employment Program starting this many calendar months before the verified expected month of delivery.
+values:
+  2004-04-01: 3
+metadata:
+  unit: month
+  period: month
+  label: Utah FEP calendar months before the expected delivery month
+  reference:
+    - title: Utah Administrative Code R986-200-204(1)(a)
+      href: https://rules.utah.gov/wp-content/uploads/uac04_04.pdf#page=142
