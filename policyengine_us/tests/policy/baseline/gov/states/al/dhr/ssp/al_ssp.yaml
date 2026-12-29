@@ -451,6 +451,8 @@
     age: 80
     al_ssp_care_setting: PRIVATE_HOME_IHC
     al_ssp_grandfathered: true
+    # March-only recipient, outside the continuing September 1986 group.
+    al_ssp_september_1986_recipient: false
   output:
     # $994 SSI ends the March non-SSI route. No other home care route applies.
     ssi: 994
@@ -518,6 +520,8 @@
     al_ssp_care_setting: PRIVATE_HOME_IHC
     al_level_b_care: true
     al_ssp_grandfathered: true
+    # March-only recipient, outside the continuing September 1986 group.
+    al_ssp_september_1986_recipient: false
   output:
     al_ssp_payment_category: IHC_LEVEL_B
     al_ssp: 0
