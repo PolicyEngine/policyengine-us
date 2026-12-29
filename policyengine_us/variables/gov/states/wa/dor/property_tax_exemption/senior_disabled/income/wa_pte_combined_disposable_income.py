@@ -69,9 +69,7 @@ class wa_pte_combined_disposable_income(Variable):
         "https://dor.wa.gov/sites/default/files/2022-02/PTExemption_Senior.pdf#page=2",
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        self.dtype = np.float64
+    dtype = np.float64
 
     def formula(tax_unit, period, parameters):
         p = parameters(
