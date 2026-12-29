@@ -115,6 +115,12 @@ class meets_snap_non_parent_student_exception(Variable):
             person.spm_unit("ne_adc_has_unissued_grant", period)
             & person("ne_adc_unit_member", period)
         )
+        # K.A.R. 30-4-140(a)(2) continues recipient status in Kansas, for the
+        # people in the month's assistance unit.
+        withheld = withheld | (
+            person.spm_unit("ks_tanf_payment_withheld", period)
+            & person("ks_tanf_is_monthly_assistance_unit_member", period)
+        )
         receives_tanf = paid
         if not entered or np.any(withheld):
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
