@@ -1,4 +1,7 @@
 from policyengine_core.enums import EnumArray
+from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
+    own_entries,
+)
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.school_meals.is_school_meal_categorically_eligible import (
     _school_meal_child_categorical_eligibility,
@@ -173,10 +176,28 @@ def school_meal_household_category_share(spm_unit, period):
     return part_year, np.clip(months, 0, MONTHS_IN_YEAR) / MONTHS_IN_YEAR
 
 
+def _without_prior_approval(spm_unit, period):
+    """Only an explicit negative answer rules out a continuing approval.
+
+    The prior year's calculated proxy cannot distinguish an approval for the
+    school year still in force from earlier receipt. Do not calculate it.
+    """
+    name = "is_approved_for_free_or_reduced_price_school_meals"
+    prior = period.last_year
+    if not has_input_for_period(spm_unit.simulation, name, prior):
+        return np.zeros(spm_unit.count, dtype=bool)
+    denied = ~spm_unit(name, prior)
+    entries = own_entries(spm_unit, name, [prior])
+    if entries is None:
+        return denied
+    # Core pads omitted booleans with False when a neighbor answers.
+    return denied & np.array([entry is not None for (entry,) in entries])
+
+
 def school_meal_last_year_limits_share(spm_unit, period, parameters):
     """Return the share of the year in which last year's income limits decide
     each SPM unit's tiers: January through June in the states where the limits
-    change in July, less any of those months that household categorical
+    change in July without prior approval, less any months that categorical
     eligibility covers.
 
     Returns None when no unit lives in such a state, or when a caller
@@ -190,6 +211,9 @@ def school_meal_last_year_limits_share(spm_unit, period, parameters):
         spm_unit.household("state_code_str", period),
         p.states_with_income_limits_from_july,
     )
+    if not changes_in_july.any():
+        return None
+    changes_in_july &= _without_prior_approval(spm_unit, period)
     if (
         not changes_in_july.any()
         or school_meal_values_reform_changed(system, period)
@@ -269,7 +293,10 @@ class school_meal_daily_subsidy(Variable):
         "eligibility covers part of the year, the months before it count at "
         "the tiers without it. In the states that "
         "states_with_income_limits_from_july lists, January through June count "
-        "at the income limits of the year before, unless a caller supplies the "
+        "at the previous limits only with an explicit false prior-year "
+        "is_approved_for_free_or_reduced_price_school_meals input. Prior "
+        "approval or an unknown answer retains the annual tiers, as does a "
+        "supplied "
         "poverty guideline or the ratio. "
         "Units without schoolchildren retain their "
         "common per-child rate and receive no annual school-meal value."

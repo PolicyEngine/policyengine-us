@@ -96,6 +96,7 @@ def _simulation(units):
         groups["spm_units"][str(unit_index)] = {
             "members": members,
             "tanf": {YEAR: unit.get("tanf", 0)},
+            **unit.get("meal_inputs", {}),
         }
         groups["households"][str(unit_index)] = {
             "members": members,
@@ -260,7 +261,17 @@ def test_two_parts_of_a_source_add_up_to_the_cent(first, second):
                 wages = (100 * (limit - 66_000) - cents + extra) / 100
                 parents = [{"employment_income": wages, **parts}, {}]
                 children = [{"age": age} for age in range(7, 13)]
-                units.append({"people": parents + children, "state_code": "GA"})
+                units.append(
+                    {
+                        "people": parents + children,
+                        "state_code": "GA",
+                        "meal_inputs": {
+                            "is_approved_for_free_or_reduced_price_school_meals": {
+                                YEAR - 1: False
+                            }
+                        },
+                    }
+                )
                 incomes.append(limit + extra / 100)
                 meals.append(over if extra > 0 else up_to)
     simulation = _simulation(units)

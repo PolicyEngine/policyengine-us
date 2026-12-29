@@ -1,4 +1,4 @@
-description: In these states, the model applies each year's school meal income limits from July, and the limits of the year before from January through June.
+description: For households without prior approval in these states, the model applies each year's school meal income limits from July, and the limits of the year before from January through June.
 # USDA prescribes the income limits for each 12-month period from July 1
 # through June 30, in every state and every year (42 U.S.C. 1758(b)(1)(A)). In a
 # state that is not listed, the model applies the limits that start in July to

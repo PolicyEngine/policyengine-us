@@ -517,7 +517,7 @@
 #   two people: $39,128 for SY 2025-26 (90 FR 11939), $40,034 for SY 2026-27
 #     (91 FR 17934);
 #   four people: $59,478 for SY 2025-26, $61,050 for SY 2026-27.
-# Between the two limits the child pays full price through June. From July the
+# With no prior approval or other coverage the child pays full price through June. From July the
 # child qualifies for reduced-price meals, whose copays Georgia pays.
 - name: Georgia pays the reduced-price copays only from July 2026 for a family over the income limit through June.
   period: 2026
@@ -539,22 +539,27 @@
         members: [parent1_1, child1_1]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
       spm_unit2:
         members: [parent2_1, child2_1]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
       spm_unit3:
         members: [parent3_1, child3_1]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
       spm_unit4:
         members: [parent4_1, child4_1]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
       spm_unit5:
         members: [parent5_1, child5_1]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
     households:
       household1:
         members: [parent1_1, child1_1]
@@ -607,18 +612,22 @@
         members: [parent1_1, parent1_2, child1_1, child1_2]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
       spm_unit2:
         members: [parent2_1, parent2_2, child2_1, child2_2]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
       spm_unit3:
         members: [parent3_1, parent3_2, child3_1, child3_2]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
       spm_unit4:
         members: [parent4_1, parent4_2, child4_1, child4_2]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
     households:
       household1:
         members: [parent1_1, parent1_2, child1_1, child1_2]
@@ -651,10 +660,12 @@
         members: [parent1_1, child1_1]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2024: false}
       spm_unit2:
         members: [parent2_1, child2_1]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2024: false}
     households:
       household1:
         members: [parent1_1, child1_1]
@@ -681,6 +692,7 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap:
           2026-01: 0
           2026-02: 0
@@ -697,6 +709,7 @@
       spm_unit2:
         members: [parent2_1, child2_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap:
           2026-01: 0
           2026-02: 0
@@ -713,6 +726,7 @@
       spm_unit3:
         members: [parent3_1, child3_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap:
           2026-01: 0
           2026-02: 0
@@ -759,10 +773,12 @@
         members: [parent1_1, child1_1, child1_2]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
       spm_unit2:
         members: [parent2_1, child2_1, child2_2]
         snap: 0
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
     households:
       household1:
         members: [parent1_1, child1_1, child1_2]
@@ -803,22 +819,27 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit2:
         members: [parent2_1, child2_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit3:
         members: [parent3_1, child3_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit4:
         members: [parent4_1, child4_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit5:
         members: [parent5_1, child5_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
     households:
       household1:
@@ -863,6 +884,7 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap:
           2026-01: 0
           2026-02: 0
@@ -879,6 +901,7 @@
       spm_unit2:
         members: [parent2_1, child2_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap:
           2026-01: 0
           2026-02: 0
@@ -895,6 +918,7 @@
       spm_unit3:
         members: [parent3_1, child3_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap:
           2026-01: 0
           2026-02: 0
@@ -942,14 +966,17 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit2:
         members: [parent2_1, child2_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit3:
         members: [parent3_1, child3_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
     households:
       household1:
@@ -982,10 +1009,12 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2027: false}
         snap: 0
       spm_unit2:
         members: [parent2_1, child2_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2027: false}
         snap: 0
     households:
       household1:
@@ -1012,10 +1041,12 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2027: false}
         snap: 0
       spm_unit2:
         members: [parent2_1, child2_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2027: false}
         snap: 0
     households:
       household1:
@@ -1153,10 +1184,12 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2026: false}
         snap: 0
       spm_unit2:
         members: [parent2_1, child2_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2026: false}
         snap: 0
     households:
       household1:
@@ -1182,6 +1215,7 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
         spm_unit_fpg: 21_640
     households:
@@ -1203,6 +1237,7 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
         school_meal_fpg: 21_640
     households:
@@ -1224,6 +1259,7 @@
       spm_unit1:
         members: [parent1_1, child1_1]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
         school_meal_fpg_ratio: 1.83
     households:
@@ -1280,6 +1316,7 @@
             child1_9,
           ]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit2:
         members:
@@ -1297,6 +1334,7 @@
             child2_9,
           ]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
     households:
       household1:
@@ -1414,6 +1452,7 @@
             child1_6,
           ]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit2:
         members:
@@ -1428,6 +1467,7 @@
             child2_6,
           ]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit3:
         members:
@@ -1442,6 +1482,7 @@
             child3_6,
           ]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
       spm_unit4:
         members:
@@ -1456,6 +1497,7 @@
             child4_6,
           ]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
     households:
       household1:
@@ -1537,6 +1579,7 @@
       spm_unit1:
         members: [parent1_1, parent1_2, child1_1, child1_2, child1_3]
         tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
         snap: 0
     households:
       household1:
@@ -1546,3 +1589,135 @@
     # 3 children * 1,119.60 = 3,358.80.
     school_meal_countable_income: 69_653
     school_meal_net_subsidy: 3_358.80
+
+- name: Georgia prior approval, omitted approval and uncovered months in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 40}
+      c1: {age: 9}
+      p2: {age: 40}
+      c2: {age: 9}
+      p3: {age: 40}
+      c3: {age: 9}
+      p4: {age: 40}
+      c4: {age: 9}
+      p5: {age: 40}
+      c5: {age: 9}
+      p6: {age: 40}
+      c6: {age: 9}
+    spm_units:
+      family1:
+        members: [p1, c1]
+        school_meal_countable_income: 38_400
+        tanf: 0
+        snap: {2024-12: 100, 2025: 0}
+        is_approved_for_free_or_reduced_price_school_meals: {2024: true}
+      family2:
+        members: [p2, c2]
+        school_meal_countable_income: 38_400
+        tanf: 0
+        snap: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2024: true}
+      family3:
+        members: [p3, c3]
+        school_meal_countable_income: 38_400
+        tanf: 0
+        snap: 0
+        receives_snap: {2024-12: true, 2025-01: false}
+      family4:
+        members: [p4, c4]
+        school_meal_countable_income: 38_400
+        tanf: 0
+        snap: 0
+      family5:
+        members: [p5, c5]
+        school_meal_countable_income: 38_400
+        tanf: 0
+        snap: {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0, 2025-06: 100, 2025-07: 0, 2025-08: 0, 2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0}
+        is_approved_for_free_or_reduced_price_school_meals: {2024: false}
+      family6:
+        members: [p6, c6]
+        school_meal_countable_income: 38_400
+        tanf: 0
+        snap: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2024: false}
+    households:
+      h1: {members: [p1, c1], state_code: GA}
+      h2: {members: [p2, c2], state_code: GA}
+      h3: {members: [p3, c3], state_code: GA}
+      h4: {members: [p4, c4], state_code: GA}
+      h5: {members: [p5, c5], state_code: GA}
+      h6: {members: [p6, c6], state_code: GA}
+  output:
+    # Prior SNAP with approval, income approval, prior receipt alone and
+    # unknown status keep 180 days. June SNAP covers 105 days, July 90.
+    # 180, 105 and 90 times $5.99 give $1,078.20, $628.95 and $539.10.
+    school_meal_net_subsidy: [1_078.20, 1_078.20, 1_078.20, 1_078.20, 628.95, 539.10]
+
+- name: Georgia prior approval, omitted approval and uncovered months in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 40}
+      c1: {age: 9}
+      p2: {age: 40}
+      c2: {age: 9}
+      p3: {age: 40}
+      c3: {age: 9}
+      p4: {age: 40}
+      c4: {age: 9}
+      p5: {age: 40}
+      c5: {age: 9}
+      p6: {age: 40}
+      c6: {age: 9}
+    spm_units:
+      family1:
+        members: [p1, c1]
+        school_meal_countable_income: 39_600
+        tanf: 0
+        snap: {2025-12: 100, 2026: 0}
+        is_approved_for_free_or_reduced_price_school_meals: {2025: true}
+      family2:
+        members: [p2, c2]
+        school_meal_countable_income: 39_600
+        tanf: 0
+        snap: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: true}
+      family3:
+        members: [p3, c3]
+        school_meal_countable_income: 39_600
+        tanf: 0
+        snap: 0
+        receives_snap: {2025-12: true, 2026-01: false}
+      family4:
+        members: [p4, c4]
+        school_meal_countable_income: 39_600
+        tanf: 0
+        snap: 0
+      family5:
+        members: [p5, c5]
+        school_meal_countable_income: 39_600
+        tanf: 0
+        snap: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 100, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+      family6:
+        members: [p6, c6]
+        school_meal_countable_income: 39_600
+        tanf: 0
+        snap: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+    households:
+      h1: {members: [p1, c1], state_code: GA}
+      h2: {members: [p2, c2], state_code: GA}
+      h3: {members: [p3, c3], state_code: GA}
+      h4: {members: [p4, c4], state_code: GA}
+      h5: {members: [p5, c5], state_code: GA}
+      h6: {members: [p6, c6], state_code: GA}
+  output:
+    # Prior SNAP with approval, income approval, prior receipt alone and
+    # unknown status keep 180 days. June SNAP covers 105 days, July 90.
+    # 180, 105 and 90 times $6.22 give $1,119.60, $653.10 and $559.80.
+    school_meal_net_subsidy: [1_119.60, 1_119.60, 1_119.60, 1_119.60, 653.10, 559.80]
