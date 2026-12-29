@@ -1,0 +1,851 @@
+# Mississippi TANF Policy Manual, PDF pages 263, 469, 474-476 and 969-970.
+# Annual wage inputs. Grants and trial budget surpluses are monthly.
+
+- name: The stepparent surplus starts above $429 and the last payable cent of wages is $562.33.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      h1_mother: {age: 30, person_id: 11, employment_income_before_lsr: 4800}
+      h1_husband: {age: 35, person_id: 12, employment_income_before_lsr: 5147.88}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true}
+      h2_mother: {age: 30, person_id: 21, employment_income_before_lsr: 4800}
+      h2_husband: {age: 35, person_id: 22, employment_income_before_lsr: 5148}
+      h2_child: {age: 1, person_id: 23, parent_1_id: 21, parent_2_id: 1020, is_tax_unit_dependent: true}
+      h3_mother: {age: 30, person_id: 31, employment_income_before_lsr: 4800}
+      h3_husband: {age: 35, person_id: 32, employment_income_before_lsr: 5148.12}
+      h3_child: {age: 1, person_id: 33, parent_1_id: 31, parent_2_id: 1030, is_tax_unit_dependent: true}
+      h4_mother: {age: 30, person_id: 41, employment_income_before_lsr: 4800}
+      h4_husband: {age: 35, person_id: 42, employment_income_before_lsr: 5160}
+      h4_child: {age: 1, person_id: 43, parent_1_id: 41, parent_2_id: 1040, is_tax_unit_dependent: true}
+      h5_mother: {age: 30, person_id: 51, employment_income_before_lsr: 4800}
+      h5_husband: {age: 35, person_id: 52, employment_income_before_lsr: 1200}
+      h5_child: {age: 1, person_id: 53, parent_1_id: 51, parent_2_id: 1050, is_tax_unit_dependent: true}
+      h6_mother: {age: 30, person_id: 61, employment_income_before_lsr: 4800}
+      h6_husband: {age: 35, person_id: 62, employment_income_before_lsr: 6747.84}
+      h6_child: {age: 1, person_id: 63, parent_1_id: 61, parent_2_id: 1060, is_tax_unit_dependent: true}
+      h7_mother: {age: 30, person_id: 71, employment_income_before_lsr: 4800}
+      h7_husband: {age: 35, person_id: 72, employment_income_before_lsr: 6747.96}
+      h7_child: {age: 1, person_id: 73, parent_1_id: 71, parent_2_id: 1070, is_tax_unit_dependent: true}
+      h8_mother: {age: 30, person_id: 81, employment_income_before_lsr: 4800}
+      h8_husband: {age: 35, person_id: 82, employment_income_before_lsr: 6748.08}
+      h8_child: {age: 1, person_id: 83, parent_1_id: 81, parent_2_id: 1080, is_tax_unit_dependent: true}
+      h9_mother: {age: 30, person_id: 91, employment_income_before_lsr: 3840}
+      h9_husband: {age: 35, person_id: 92, employment_income_before_lsr: 5160}
+      h9_child: {age: 1, person_id: 93, parent_1_id: 91, parent_2_id: 1090, is_tax_unit_dependent: true}
+      h10_mother: {age: 30, person_id: 101, employment_income_before_lsr: 4800}
+      h10_husband: {age: 35, person_id: 102, employment_income_before_lsr: 6348, child_support_expense: 1200}
+      h10_child: {age: 1, person_id: 103, parent_1_id: 101, parent_2_id: 1100, is_tax_unit_dependent: true}
+      h11_mother: {age: 30, person_id: 111, employment_income_before_lsr: 4800}
+      h11_husband: {age: 35, person_id: 112, employment_income_before_lsr: 6348, alimony_expense: 1200}
+      h11_child: {age: 1, person_id: 113, parent_1_id: 111, parent_2_id: 1110, is_tax_unit_dependent: true}
+      h12_mother: {age: 30, person_id: 121, employment_income_before_lsr: 4800}
+      h12_husband: {age: 35, person_id: 122, employment_income_before_lsr: 6732}
+      h12_child: {age: 1, person_id: 123, parent_1_id: 121, parent_2_id: 1120, is_tax_unit_dependent: true}
+      h12_adult: {age: 18, person_id: 126, parent_1_id: 121, parent_2_id: 122, is_tax_unit_dependent: true, financial_assistance: 2400}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h2_0: {members: [h2_mother, h2_husband]}
+      h2_1: {members: [h2_child]}
+      h3_0: {members: [h3_mother, h3_husband]}
+      h3_1: {members: [h3_child]}
+      h4_0: {members: [h4_mother, h4_husband]}
+      h4_1: {members: [h4_child]}
+      h5_0: {members: [h5_mother, h5_husband]}
+      h5_1: {members: [h5_child]}
+      h6_0: {members: [h6_mother, h6_husband]}
+      h6_1: {members: [h6_child]}
+      h7_0: {members: [h7_mother, h7_husband]}
+      h7_1: {members: [h7_child]}
+      h8_0: {members: [h8_mother, h8_husband]}
+      h8_1: {members: [h8_child]}
+      h9_0: {members: [h9_mother, h9_husband]}
+      h9_1: {members: [h9_child]}
+      h10_0: {members: [h10_mother, h10_husband]}
+      h10_1: {members: [h10_child]}
+      h11_0: {members: [h11_mother, h11_husband]}
+      h11_1: {members: [h11_child]}
+      h12_0: {members: [h12_mother, h12_husband]}
+      h12_1: {members: [h12_child]}
+      h12_2: {members: [h12_adult]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child]}
+      h2: {members: [h2_mother, h2_husband, h2_child]}
+      h3: {members: [h3_mother, h3_husband, h3_child]}
+      h4: {members: [h4_mother, h4_husband, h4_child]}
+      h5: {members: [h5_mother, h5_husband, h5_child]}
+      h6: {members: [h6_mother, h6_husband, h6_child]}
+      h7: {members: [h7_mother, h7_husband, h7_child]}
+      h8: {members: [h8_mother, h8_husband, h8_child]}
+      h9: {members: [h9_mother, h9_husband, h9_child]}
+      h10: {members: [h10_mother, h10_husband, h10_child]}
+      h11: {members: [h11_mother, h11_husband, h11_child]}
+      h12: {members: [h12_mother, h12_husband, h12_child, h12_adult]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_husband, h2_child], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_husband, h3_child], spm_unit_cash_assets: 0}
+      h4: {members: [h4_mother, h4_husband, h4_child], spm_unit_cash_assets: 0}
+      h5: {members: [h5_mother, h5_husband, h5_child], spm_unit_cash_assets: 0}
+      h6: {members: [h6_mother, h6_husband, h6_child], spm_unit_cash_assets: 0}
+      h7: {members: [h7_mother, h7_husband, h7_child], spm_unit_cash_assets: 0}
+      h8: {members: [h8_mother, h8_husband, h8_child], spm_unit_cash_assets: 0}
+      h9: {members: [h9_mother, h9_husband, h9_child], spm_unit_cash_assets: 0}
+      h10: {members: [h10_mother, h10_husband, h10_child], spm_unit_cash_assets: 0}
+      h11: {members: [h11_mother, h11_husband, h11_child], spm_unit_cash_assets: 0}
+      h12: {members: [h12_mother, h12_husband, h12_child, h12_adult], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_husband, h2_child], state_code: MS}
+      h3: {members: [h3_mother, h3_husband, h3_child], state_code: MS}
+      h4: {members: [h4_mother, h4_husband, h4_child], state_code: MS}
+      h5: {members: [h5_mother, h5_husband, h5_child], state_code: MS}
+      h6: {members: [h6_mother, h6_husband, h6_child], state_code: MS}
+      h7: {members: [h7_mother, h7_husband, h7_child], state_code: MS}
+      h8: {members: [h8_mother, h8_husband, h8_child], state_code: MS}
+      h9: {members: [h9_mother, h9_husband, h9_child], state_code: MS}
+      h10: {members: [h10_mother, h10_husband, h10_child], state_code: MS}
+      h11: {members: [h11_mother, h11_husband, h11_child], state_code: MS}
+      h12: {members: [h12_mother, h12_husband, h12_child, h12_adult], state_code: MS}
+  output:
+    # The two-person case gets floor(60% of ($460 - $310 - surplus)).
+    # $562.33 leaves $16.67, while $562.34 leaves $16.66 and fails the $10 minimum.
+    # Home 9 has $230 of net wages. Homes 10 and 11 pay $100 outside the home.
+    # Home 12 counts all $200 under the $460 / 2 = $230 share.
+    # $561 - $90 + $200 - $460 = $211. $460 - $310 - $211 leaves no grant.
+    ms_tanf_stepparent_income: [0, 0, 0, 0, 0, 0, 0, 0.01, 0, 0, 1, 0, 0, 0, 0, 0, 133.32, 0, 0, 133.33, 0, 0, 133.34, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 211, 0, 0]
+    ms_tanf: [90, 90, 89, 89, 90, 10, 10, 0, 137, 90, 90, 0]
+
+- name: A student mother and one eligible child face the same surplus threshold with or without a twin on SSI.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 17, person_id: 11, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h1_husband: {age: 20, person_id: 12, employment_income_before_lsr: 5147.88}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true}
+      h2_mother: {age: 17, person_id: 21, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h2_husband: {age: 20, person_id: 22, employment_income_before_lsr: 5148}
+      h2_child: {age: 1, person_id: 23, parent_1_id: 21, parent_2_id: 1020, is_tax_unit_dependent: true}
+      h3_mother: {age: 17, person_id: 31, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h3_husband: {age: 20, person_id: 32, employment_income_before_lsr: 5148.12}
+      h3_child: {age: 1, person_id: 33, parent_1_id: 31, parent_2_id: 1030, is_tax_unit_dependent: true}
+      h4_mother: {age: 17, person_id: 41, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h4_husband: {age: 20, person_id: 42, employment_income_before_lsr: 5160}
+      h4_child: {age: 1, person_id: 43, parent_1_id: 41, parent_2_id: 1040, is_tax_unit_dependent: true}
+      h5_mother: {age: 17, person_id: 51, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h5_husband: {age: 20, person_id: 52, employment_income_before_lsr: 5147.88}
+      h5_child: {age: 1, person_id: 53, parent_1_id: 51, parent_2_id: 1050, is_tax_unit_dependent: true}
+      h5_twin: {age: 1, person_id: 54, is_disabled: true, ssi: 700, parent_1_id: 51, parent_2_id: 1050, is_tax_unit_dependent: true}
+      h6_mother: {age: 17, person_id: 61, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h6_husband: {age: 20, person_id: 62, employment_income_before_lsr: 5148}
+      h6_child: {age: 1, person_id: 63, parent_1_id: 61, parent_2_id: 1060, is_tax_unit_dependent: true}
+      h6_twin: {age: 1, person_id: 64, is_disabled: true, ssi: 700, parent_1_id: 61, parent_2_id: 1060, is_tax_unit_dependent: true}
+      h7_mother: {age: 17, person_id: 71, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h7_husband: {age: 20, person_id: 72, employment_income_before_lsr: 5148.12}
+      h7_child: {age: 1, person_id: 73, parent_1_id: 71, parent_2_id: 1070, is_tax_unit_dependent: true}
+      h7_twin: {age: 1, person_id: 74, is_disabled: true, ssi: 700, parent_1_id: 71, parent_2_id: 1070, is_tax_unit_dependent: true}
+      h8_mother: {age: 17, person_id: 81, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h8_husband: {age: 20, person_id: 82, employment_income_before_lsr: 5160}
+      h8_child: {age: 1, person_id: 83, parent_1_id: 81, parent_2_id: 1080, is_tax_unit_dependent: true}
+      h8_twin: {age: 1, person_id: 84, is_disabled: true, ssi: 700, parent_1_id: 81, parent_2_id: 1080, is_tax_unit_dependent: true}
+      h9_mother: {age: 17, person_id: 91, employment_income_before_lsr: 3600, is_full_time_student: true}
+      h9_husband: {age: 20, person_id: 92, employment_income_before_lsr: 5640}
+      h9_child: {age: 1, person_id: 93, parent_1_id: 91, parent_2_id: 1090, is_tax_unit_dependent: true}
+      h9_twin: {age: 1, person_id: 94, is_disabled: true, ssi: 700, parent_1_id: 91, parent_2_id: 1090, is_tax_unit_dependent: true}
+      h10_mother: {age: 17, person_id: 101, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700}
+      h10_husband: {age: 20, person_id: 102, employment_income_before_lsr: 5172}
+      h10_child: {age: 1, person_id: 103, parent_1_id: 101, parent_2_id: 1100, is_tax_unit_dependent: true}
+      h11_mother: {age: 17, person_id: 111, employment_income_before_lsr: 4800, is_full_time_student: true, parent_1_id: 115, parent_2_id: 2110}
+      h11_husband: {age: 20, person_id: 112, employment_income_before_lsr: 3300}
+      h11_child: {age: 1, person_id: 113, parent_1_id: 111, parent_2_id: 1110, is_tax_unit_dependent: true}
+      h11_grandmother: {age: 45, person_id: 115}
+      h12_mother: {age: 30, person_id: 121, is_disabled: true, ssi: 700}
+      h12_husband: {age: 35, person_id: 122, employment_income_before_lsr: 1200}
+      h12_child: {age: 1, person_id: 123, is_disabled: true, ssi: 700, parent_1_id: 121, parent_2_id: 1120, is_tax_unit_dependent: true}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h2_0: {members: [h2_mother, h2_husband]}
+      h2_1: {members: [h2_child]}
+      h3_0: {members: [h3_mother, h3_husband]}
+      h3_1: {members: [h3_child]}
+      h4_0: {members: [h4_mother, h4_husband]}
+      h4_1: {members: [h4_child]}
+      h5_0: {members: [h5_mother, h5_husband]}
+      h5_1: {members: [h5_child]}
+      h5_2: {members: [h5_twin]}
+      h6_0: {members: [h6_mother, h6_husband]}
+      h6_1: {members: [h6_child]}
+      h6_2: {members: [h6_twin]}
+      h7_0: {members: [h7_mother, h7_husband]}
+      h7_1: {members: [h7_child]}
+      h7_2: {members: [h7_twin]}
+      h8_0: {members: [h8_mother, h8_husband]}
+      h8_1: {members: [h8_child]}
+      h8_2: {members: [h8_twin]}
+      h9_0: {members: [h9_mother, h9_husband]}
+      h9_1: {members: [h9_child]}
+      h9_2: {members: [h9_twin]}
+      h10_0: {members: [h10_mother, h10_husband]}
+      h10_1: {members: [h10_child]}
+      h11_0: {members: [h11_mother, h11_husband]}
+      h11_1: {members: [h11_child]}
+      h11_2: {members: [h11_grandmother]}
+      h12_0: {members: [h12_mother, h12_husband]}
+      h12_1: {members: [h12_child]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child]}
+      h2: {members: [h2_mother, h2_husband, h2_child]}
+      h3: {members: [h3_mother, h3_husband, h3_child]}
+      h4: {members: [h4_mother, h4_husband, h4_child]}
+      h5: {members: [h5_mother, h5_husband, h5_child, h5_twin]}
+      h6: {members: [h6_mother, h6_husband, h6_child, h6_twin]}
+      h7: {members: [h7_mother, h7_husband, h7_child, h7_twin]}
+      h8: {members: [h8_mother, h8_husband, h8_child, h8_twin]}
+      h9: {members: [h9_mother, h9_husband, h9_child, h9_twin]}
+      h10: {members: [h10_mother, h10_husband, h10_child]}
+      h11: {members: [h11_mother, h11_husband, h11_child, h11_grandmother]}
+      h12: {members: [h12_mother, h12_husband, h12_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_husband, h2_child], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_husband, h3_child], spm_unit_cash_assets: 0}
+      h4: {members: [h4_mother, h4_husband, h4_child], spm_unit_cash_assets: 0}
+      h5: {members: [h5_mother, h5_husband, h5_child, h5_twin], spm_unit_cash_assets: 0}
+      h6: {members: [h6_mother, h6_husband, h6_child, h6_twin], spm_unit_cash_assets: 0}
+      h7: {members: [h7_mother, h7_husband, h7_child, h7_twin], spm_unit_cash_assets: 0}
+      h8: {members: [h8_mother, h8_husband, h8_child, h8_twin], spm_unit_cash_assets: 0}
+      h9: {members: [h9_mother, h9_husband, h9_child, h9_twin], spm_unit_cash_assets: 0}
+      h10: {members: [h10_mother, h10_husband, h10_child], spm_unit_cash_assets: 0}
+      h11: {members: [h11_mother, h11_husband, h11_child, h11_grandmother], spm_unit_cash_assets: 0}
+      h12: {members: [h12_mother, h12_husband, h12_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_husband, h2_child], state_code: MS}
+      h3: {members: [h3_mother, h3_husband, h3_child], state_code: MS}
+      h4: {members: [h4_mother, h4_husband, h4_child], state_code: MS}
+      h5: {members: [h5_mother, h5_husband, h5_child, h5_twin], state_code: MS}
+      h6: {members: [h6_mother, h6_husband, h6_child, h6_twin], state_code: MS}
+      h7: {members: [h7_mother, h7_husband, h7_child, h7_twin], state_code: MS}
+      h8: {members: [h8_mother, h8_husband, h8_child, h8_twin], state_code: MS}
+      h9: {members: [h9_mother, h9_husband, h9_child, h9_twin], state_code: MS}
+      h10: {members: [h10_mother, h10_husband, h10_child], state_code: MS}
+      h11: {members: [h11_mother, h11_husband, h11_child, h11_grandmother], state_code: MS}
+      h12: {members: [h12_mother, h12_husband, h12_child], state_code: MS}
+  output:
+    # Homes 1-8 have $310 of countable wages and $0, $0, $0.01 or $1 deemed.
+    # Home 9 gets 60% of ($460 - $210 - $41). In home 10 only the baby counts.
+    # The grandmother in home 11 is the adult caretaker and the student's wages
+    # are disregarded. Three members get $260. SSI leaves home 12 empty.
+    ms_tanf: [90, 90, 89, 89, 90, 90, 89, 89, 125, 200, 260, 0]
+
+- name: Naming a student mother as payee does not restore her income when she receives SSI.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 17, person_id: 11, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h1_husband: {age: 20, person_id: 12, employment_income_before_lsr: 5147.88, ms_tanf_is_payee: false}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h2_mother: {age: 17, person_id: 21, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h2_husband: {age: 20, person_id: 22, employment_income_before_lsr: 5148, ms_tanf_is_payee: false}
+      h2_child: {age: 1, person_id: 23, parent_1_id: 21, parent_2_id: 1020, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h3_mother: {age: 17, person_id: 31, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h3_husband: {age: 20, person_id: 32, employment_income_before_lsr: 5148.12, ms_tanf_is_payee: false}
+      h3_child: {age: 1, person_id: 33, parent_1_id: 31, parent_2_id: 1030, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h4_mother: {age: 17, person_id: 41, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h4_husband: {age: 20, person_id: 42, employment_income_before_lsr: 3900, ms_tanf_is_payee: false}
+      h4_child: {age: 1, person_id: 43, parent_1_id: 41, parent_2_id: 1040, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h5_mother: {age: 17, person_id: 51, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h5_husband: {age: 20, person_id: 52, employment_income_before_lsr: 5172, ms_tanf_is_payee: false}
+      h5_child: {age: 1, person_id: 53, parent_1_id: 51, parent_2_id: 1050, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h6_mother: {age: 17, person_id: 61, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h6_husband: {age: 20, person_id: 62, employment_income_before_lsr: 5147.88, ms_tanf_is_payee: false}
+      h6_child: {age: 1, person_id: 63, parent_1_id: 61, parent_2_id: 1060, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h6_twin: {age: 1, person_id: 64, is_disabled: true, ssi: 700, parent_1_id: 61, parent_2_id: 1060, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h7_mother: {age: 17, person_id: 71, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h7_husband: {age: 20, person_id: 72, employment_income_before_lsr: 5148, ms_tanf_is_payee: false}
+      h7_child: {age: 1, person_id: 73, parent_1_id: 71, parent_2_id: 1070, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h7_twin: {age: 1, person_id: 74, is_disabled: true, ssi: 700, parent_1_id: 71, parent_2_id: 1070, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h8_mother: {age: 17, person_id: 81, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h8_husband: {age: 20, person_id: 82, employment_income_before_lsr: 5148.12, ms_tanf_is_payee: false}
+      h8_child: {age: 1, person_id: 83, parent_1_id: 81, parent_2_id: 1080, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h8_twin: {age: 1, person_id: 84, is_disabled: true, ssi: 700, parent_1_id: 81, parent_2_id: 1080, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h9_mother: {age: 17, person_id: 91, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h9_husband: {age: 20, person_id: 92, employment_income_before_lsr: 3900, ms_tanf_is_payee: false}
+      h9_child: {age: 1, person_id: 93, parent_1_id: 91, parent_2_id: 1090, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h9_twin: {age: 1, person_id: 94, is_disabled: true, ssi: 700, parent_1_id: 91, parent_2_id: 1090, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h10_mother: {age: 17, person_id: 101, employment_income_before_lsr: 7800, is_full_time_student: true, is_disabled: true, ssi: 700, ms_tanf_is_payee: true}
+      h10_husband: {age: 20, person_id: 102, employment_income_before_lsr: 5172, ms_tanf_is_payee: false}
+      h10_child: {age: 1, person_id: 103, parent_1_id: 101, parent_2_id: 1100, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h10_twin: {age: 1, person_id: 104, is_disabled: true, ssi: 700, parent_1_id: 101, parent_2_id: 1100, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h11_mother: {age: 17, person_id: 111, employment_income_before_lsr: 4800, is_full_time_student: true, ms_tanf_is_payee: true}
+      h11_husband: {age: 20, person_id: 112, employment_income_before_lsr: 4560, ms_tanf_is_payee: false}
+      h11_child: {age: 1, person_id: 113, parent_1_id: 111, parent_2_id: 1110, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h11_twin: {age: 1, person_id: 114, is_disabled: true, ssi: 700, parent_1_id: 111, parent_2_id: 1110, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h12_mother: {age: 17, person_id: 121, employment_income_before_lsr: 6360, is_full_time_student: true, ms_tanf_is_payee: true}
+      h12_husband: {age: 20, person_id: 122, employment_income_before_lsr: 4200, ms_tanf_is_payee: false}
+      h12_child: {age: 1, person_id: 123, parent_1_id: 121, parent_2_id: 1120, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h12_twin: {age: 1, person_id: 124, is_disabled: true, ssi: 700, parent_1_id: 121, parent_2_id: 1120, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h13_mother: {age: 17, person_id: 131, employment_income_before_lsr: 3600, is_full_time_student: true, ms_tanf_is_payee: true}
+      h13_husband: {age: 20, person_id: 132, employment_income_before_lsr: 5640, ms_tanf_is_payee: false}
+      h13_child: {age: 1, person_id: 133, parent_1_id: 131, parent_2_id: 1130, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h13_twin: {age: 1, person_id: 134, is_disabled: true, ssi: 700, parent_1_id: 131, parent_2_id: 1130, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h14_mother: {age: 17, person_id: 141, employment_income_before_lsr: 4800, is_full_time_student: true, ms_tanf_is_payee: true}
+      h14_husband: {age: 20, person_id: 142, employment_income_before_lsr: 1200, ms_tanf_is_payee: false}
+      h14_child: {age: 1, person_id: 143, parent_1_id: 141, parent_2_id: 1140, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h2_0: {members: [h2_mother, h2_husband]}
+      h2_1: {members: [h2_child]}
+      h3_0: {members: [h3_mother, h3_husband]}
+      h3_1: {members: [h3_child]}
+      h4_0: {members: [h4_mother, h4_husband]}
+      h4_1: {members: [h4_child]}
+      h5_0: {members: [h5_mother, h5_husband]}
+      h5_1: {members: [h5_child]}
+      h6_0: {members: [h6_mother, h6_husband]}
+      h6_1: {members: [h6_child]}
+      h6_2: {members: [h6_twin]}
+      h7_0: {members: [h7_mother, h7_husband]}
+      h7_1: {members: [h7_child]}
+      h7_2: {members: [h7_twin]}
+      h8_0: {members: [h8_mother, h8_husband]}
+      h8_1: {members: [h8_child]}
+      h8_2: {members: [h8_twin]}
+      h9_0: {members: [h9_mother, h9_husband]}
+      h9_1: {members: [h9_child]}
+      h9_2: {members: [h9_twin]}
+      h10_0: {members: [h10_mother, h10_husband]}
+      h10_1: {members: [h10_child]}
+      h10_2: {members: [h10_twin]}
+      h11_0: {members: [h11_mother, h11_husband]}
+      h11_1: {members: [h11_child]}
+      h11_2: {members: [h11_twin]}
+      h12_0: {members: [h12_mother, h12_husband]}
+      h12_1: {members: [h12_child]}
+      h12_2: {members: [h12_twin]}
+      h13_0: {members: [h13_mother, h13_husband]}
+      h13_1: {members: [h13_child]}
+      h13_2: {members: [h13_twin]}
+      h14_0: {members: [h14_mother, h14_husband]}
+      h14_1: {members: [h14_child]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child]}
+      h2: {members: [h2_mother, h2_husband, h2_child]}
+      h3: {members: [h3_mother, h3_husband, h3_child]}
+      h4: {members: [h4_mother, h4_husband, h4_child]}
+      h5: {members: [h5_mother, h5_husband, h5_child]}
+      h6: {members: [h6_mother, h6_husband, h6_child, h6_twin]}
+      h7: {members: [h7_mother, h7_husband, h7_child, h7_twin]}
+      h8: {members: [h8_mother, h8_husband, h8_child, h8_twin]}
+      h9: {members: [h9_mother, h9_husband, h9_child, h9_twin]}
+      h10: {members: [h10_mother, h10_husband, h10_child, h10_twin]}
+      h11: {members: [h11_mother, h11_husband, h11_child, h11_twin]}
+      h12: {members: [h12_mother, h12_husband, h12_child, h12_twin]}
+      h13: {members: [h13_mother, h13_husband, h13_child, h13_twin]}
+      h14: {members: [h14_mother, h14_husband, h14_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_husband, h2_child], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_husband, h3_child], spm_unit_cash_assets: 0}
+      h4: {members: [h4_mother, h4_husband, h4_child], spm_unit_cash_assets: 0}
+      h5: {members: [h5_mother, h5_husband, h5_child], spm_unit_cash_assets: 0}
+      h6: {members: [h6_mother, h6_husband, h6_child, h6_twin], spm_unit_cash_assets: 0}
+      h7: {members: [h7_mother, h7_husband, h7_child, h7_twin], spm_unit_cash_assets: 0}
+      h8: {members: [h8_mother, h8_husband, h8_child, h8_twin], spm_unit_cash_assets: 0}
+      h9: {members: [h9_mother, h9_husband, h9_child, h9_twin], spm_unit_cash_assets: 0}
+      h10: {members: [h10_mother, h10_husband, h10_child, h10_twin], spm_unit_cash_assets: 0}
+      h11: {members: [h11_mother, h11_husband, h11_child, h11_twin], spm_unit_cash_assets: 0}
+      h12: {members: [h12_mother, h12_husband, h12_child, h12_twin], spm_unit_cash_assets: 0}
+      h13: {members: [h13_mother, h13_husband, h13_child, h13_twin], spm_unit_cash_assets: 0}
+      h14: {members: [h14_mother, h14_husband, h14_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_husband, h2_child], state_code: MS}
+      h3: {members: [h3_mother, h3_husband, h3_child], state_code: MS}
+      h4: {members: [h4_mother, h4_husband, h4_child], state_code: MS}
+      h5: {members: [h5_mother, h5_husband, h5_child], state_code: MS}
+      h6: {members: [h6_mother, h6_husband, h6_child, h6_twin], state_code: MS}
+      h7: {members: [h7_mother, h7_husband, h7_child, h7_twin], state_code: MS}
+      h8: {members: [h8_mother, h8_husband, h8_child, h8_twin], state_code: MS}
+      h9: {members: [h9_mother, h9_husband, h9_child, h9_twin], state_code: MS}
+      h10: {members: [h10_mother, h10_husband, h10_child, h10_twin], state_code: MS}
+      h11: {members: [h11_mother, h11_husband, h11_child, h11_twin], state_code: MS}
+      h12: {members: [h12_mother, h12_husband, h12_child, h12_twin], state_code: MS}
+      h13: {members: [h13_mother, h13_husband, h13_child, h13_twin], state_code: MS}
+      h14: {members: [h14_mother, h14_husband, h14_child], state_code: MS}
+  output:
+    # The first ten homes have one eligible child. At most $2 is deemed,
+    # so 60% of the unmet need still reaches the $200 maximum.
+    # The remaining homes have $310, $440, $210 + $41 and $310 against $460.
+    ms_tanf: [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 90, 12, 125, 90]
+
+- name: Common children, care costs, separate children and missing links retain their existing treatment.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 17, person_id: 11, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h1_husband: {age: 20, person_id: 12, employment_income_before_lsr: 1200}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 12, is_tax_unit_dependent: true}
+      h2_mother: {age: 17, person_id: 21, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h2_husband: {age: 20, person_id: 22, employment_income_before_lsr: 1200}
+      h2_child: {age: 1, person_id: 23, parent_1_id: 21, parent_2_id: 1020, is_tax_unit_dependent: true}
+      h3_mother: {age: 17, person_id: 31, employment_income_before_lsr: 4800, is_full_time_student: true}
+      h3_husband: {age: 20, person_id: 32, employment_income_before_lsr: 1200}
+      h3_child: {age: 1, person_id: 33, parent_1_id: 31, parent_2_id: 1030, is_tax_unit_dependent: true}
+      h3_twin: {age: 1, person_id: 34, parent_1_id: 32, parent_2_id: 1031, is_tax_unit_dependent: true}
+      h4_mother: {age: 19, person_id: 41, employment_income_before_lsr: 4800}
+      h4_husband: {age: 17, person_id: 42, employment_income_before_lsr: 5172, is_full_time_student: true}
+      h4_child: {age: 1, person_id: 43, parent_1_id: 41, is_tax_unit_dependent: true}
+      h5_mother: {age: 19, person_id: 51, employment_income_before_lsr: 4800}
+      h5_husband: {age: 17, person_id: 52, employment_income_before_lsr: 5172, is_full_time_student: true}
+      h5_child: {age: 1, person_id: 53, parent_1_id: 51, parent_2_id: 1050, is_tax_unit_dependent: true}
+      h6_mother: {age: 30, person_id: 61, employment_income_before_lsr: 4800}
+      h6_child: {age: 1, person_id: 63, parent_1_id: 61, parent_2_id: 1060, is_tax_unit_dependent: true}
+      h7_mother: {age: 30, person_id: 71, employment_income_before_lsr: 4800}
+      h7_child: {age: 1, person_id: 73}
+      h7_twin: {age: 1, person_id: 74}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h2_0: {members: [h2_mother, h2_husband]}
+      h2_1: {members: [h2_child]}
+      h3_0: {members: [h3_mother, h3_husband]}
+      h3_1: {members: [h3_child]}
+      h3_2: {members: [h3_twin]}
+      h4_0: {members: [h4_mother, h4_husband]}
+      h4_1: {members: [h4_child]}
+      h5_0: {members: [h5_mother, h5_husband]}
+      h5_1: {members: [h5_child]}
+      h6_0: {members: [h6_mother]}
+      h6_1: {members: [h6_child]}
+      h7_0: {members: [h7_mother]}
+      h7_1: {members: [h7_child]}
+      h7_2: {members: [h7_twin]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child]}
+      h2: {members: [h2_mother, h2_husband, h2_child]}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_twin]}
+      h4: {members: [h4_mother, h4_husband, h4_child]}
+      h5: {members: [h5_mother, h5_husband, h5_child]}
+      h6: {members: [h6_mother, h6_child]}
+      h7: {members: [h7_mother, h7_child, h7_twin]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_husband, h2_child], spm_unit_cash_assets: 0, childcare_expenses: 600}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_twin], spm_unit_cash_assets: 0}
+      h4: {members: [h4_mother, h4_husband, h4_child], spm_unit_cash_assets: 0}
+      h5: {members: [h5_mother, h5_husband, h5_child], spm_unit_cash_assets: 0}
+      h6: {members: [h6_mother, h6_child], spm_unit_cash_assets: 0}
+      h7: {members: [h7_mother, h7_child, h7_twin], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_husband, h2_child], state_code: MS}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_twin], state_code: MS}
+      h4: {members: [h4_mother, h4_husband, h4_child], state_code: MS}
+      h5: {members: [h5_mother, h5_husband, h5_child], state_code: MS}
+      h6: {members: [h6_mother, h6_child], state_code: MS}
+      h7: {members: [h7_mother, h7_child, h7_twin], state_code: MS}
+  output:
+    # The first three retain the combined case. With a blank id the student
+    # spouse may be a parent. With both ids, floor(0.60 * ($460 - $310 - $2)) = $88.
+    # The single mother gets $90 with one child and floor(0.60 * ($581 - $310))
+    # with two children without ids.
+    ms_tanf: [260, 260, 284, 162, 88, 90, 162]
+
+- name: A minor payee with one twin on SSI in 2020.
+  period: 2020-01
+  input:
+    people:
+      h1_mother: {age: 16, person_id: 11, employment_income_before_lsr: 3972, is_full_time_student: true, ms_tanf_is_payee: true}
+      h1_husband: {age: 20, person_id: 12, employment_income_before_lsr: 3144, ms_tanf_is_payee: false}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h1_twin: {age: 1, person_id: 14, is_disabled: true, ssi: 700, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h1_2: {members: [h1_twin]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_twin]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_twin], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_twin], state_code: MS}
+  output:
+    # No surplus. floor(0.60 * ($293 - $241)) = $31.
+    ms_tanf: [31]
+
+- name: The December 2024 need increase ends deeming for one baby and for twins.
+  period: 2024
+  input:
+    people:
+      h1_mother: {age: 17, person_id: 11, employment_income_before_lsr: 3072, is_full_time_student: true}
+      h1_husband: {age: 20, person_id: 12, employment_income_before_lsr: 5100}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true}
+      h2_mother: {age: 17, person_id: 21, employment_income_before_lsr: 3048, is_full_time_student: true}
+      h2_husband: {age: 19, person_id: 22, employment_income_before_lsr: 5076}
+      h2_child: {age: 1, person_id: 23, parent_1_id: 21, parent_2_id: 1020, is_tax_unit_dependent: true}
+      h2_twin: {age: 1, person_id: 24, parent_1_id: 21, parent_2_id: 1020, is_tax_unit_dependent: true}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h2_0: {members: [h2_mother, h2_husband]}
+      h2_1: {members: [h2_child]}
+      h2_2: {members: [h2_twin]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child]}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_twin]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_twin], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_twin], state_code: MS}
+  output:
+    # Through November $293 - $166 - $117 leaves $10 before the 60% factor,
+    # and $368 - $164 - $115 leaves $89. December leaves $294 and $417.
+    # Annual grants are $176 and 11 * $53 + $250 = $833.
+    ms_tanf:
+      2024-01: [0, 53]
+      2024-02: [0, 53]
+      2024-03: [0, 53]
+      2024-04: [0, 53]
+      2024-05: [0, 53]
+      2024-06: [0, 53]
+      2024-07: [0, 53]
+      2024-08: [0, 53]
+      2024-09: [0, 53]
+      2024-10: [0, 53]
+      2024-11: [0, 53]
+      2024-12: [176, 250]
+
+- name: A student stepparent has a trial budget even when the adult payee receives SSI.
+  period: 2024
+  input:
+    people:
+      h1_mother: {age: 32, person_id: 11, employment_income_before_lsr: 4368, is_disabled: true, ssi: {2024-01: 700, 2024-02: 700, 2024-03: 700, 2024-04: 700, 2024-05: 700, 2024-06: 700, 2024-07: 700, 2024-08: 700, 2024-09: 700, 2024-10: 700, 2024-11: 700, 2024-12: 700}, ms_tanf_is_payee: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+      h1_husband: {age: 17, person_id: 12, employment_income_before_lsr: 3780, is_full_time_student: true, ms_tanf_is_payee: {2024-01: false, 2024-02: false, 2024-03: false, 2024-04: false, 2024-05: false, 2024-06: false, 2024-07: false, 2024-08: false, 2024-09: false, 2024-10: false, 2024-11: false, 2024-12: false}}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true, ms_tanf_is_payee: {2024-01: false, 2024-02: false, 2024-03: false, 2024-04: false, 2024-05: false, 2024-06: false, 2024-07: false, 2024-08: false, 2024-09: false, 2024-10: false, 2024-11: false, 2024-12: false}}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child], state_code: MS}
+  output:
+    # $315 - $90 - $218 = $7 until December. 60% of $211 reaches the old
+    # maximum, so the child gets $200. In December the surplus falls to zero.
+    ms_tanf:
+      2024-01: 200
+      2024-02: 200
+      2024-03: 200
+      2024-04: 200
+      2024-05: 200
+      2024-06: 200
+      2024-07: 200
+      2024-08: 200
+      2024-09: 200
+      2024-10: 200
+      2024-11: 200
+      2024-12: 200
+
+- name: A family at the old maximum receives the April 2021 increase.
+  period: 2021
+  input:
+    people:
+      h1_mother: {age: 30, person_id: 11, employment_income_before_lsr: 1200}
+      h1_husband: {age: 35, person_id: 12, employment_income_before_lsr: 3696}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child], state_code: MS}
+  output:
+    # No surplus. 60% of ($293 - $10) exceeds the old maximum of $146.
+    ms_tanf:
+      2021-03: 146
+      2021-04: 236
+
+- name: Single mother alone.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 30, person_id: 11, employment_income_before_lsr: 4800, ms_tanf_is_payee: true}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+    marital_units:
+      h1_0: {members: [h1_mother]}
+      h1_1: {members: [h1_child]}
+    tax_units:
+      h1: {members: [h1_mother, h1_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_child], state_code: MS}
+  output:
+    # Each payee has $310 of countable wages against $460 of need.
+    ms_tanf: [90]
+
+- name: Stepfamily alone.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 30, person_id: 11, employment_income_before_lsr: 4800, ms_tanf_is_payee: true}
+      h1_husband: {age: 35, person_id: 12, employment_income_before_lsr: 5148, ms_tanf_is_payee: false}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child], state_code: MS}
+  output:
+    # Each payee has $310 of countable wages against $460 of need.
+    ms_tanf: [90]
+
+- name: Two unrelated families with separate payees.
+  period: 2026-01
+  input:
+    people:
+      h1_mother: {age: 30, person_id: 11, employment_income_before_lsr: 4800, ms_tanf_is_payee: true}
+      h1_husband: {age: 35, person_id: 12, employment_income_before_lsr: 5148, ms_tanf_is_payee: false}
+      h1_child: {age: 1, person_id: 13, parent_1_id: 11, parent_2_id: 1010, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+      h2_mother: {age: 30, person_id: 21, employment_income_before_lsr: 4800, ms_tanf_is_payee: true}
+      h2_child: {age: 1, person_id: 23, parent_1_id: 21, parent_2_id: 1020, is_tax_unit_dependent: true, ms_tanf_is_payee: false}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h2_0: {members: [h2_mother]}
+      h2_1: {members: [h2_child]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child]}
+      h2: {members: [h2_mother, h2_child]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_child], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child], state_code: MS}
+      h2: {members: [h2_mother, h2_child], state_code: MS}
+  output:
+    # Each payee has $310 of countable wages against $460 of need.
+    ms_tanf: [90, 90]
+
+- name: The children share one limit and missing parent IDs affect only their own family.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      h1_mother: {age: 40, person_id: 11}
+      h1_husband: {age: 42, person_id: 12, employment_income_before_lsr: 9168}
+      h1_child: {age: 4, person_id: 13, parent_1_id: 11, parent_2_id: 910, is_tax_unit_dependent: true}
+      h1_student: {age: 19, person_id: 14, parent_1_id: 11, parent_2_id: 12, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 6000}
+      h2_mother: {age: 40, person_id: 21}
+      h2_husband: {age: 42, person_id: 22, employment_income_before_lsr: 7200}
+      h2_child: {age: 4, person_id: 23, parent_1_id: 21, parent_2_id: 920, is_tax_unit_dependent: true}
+      h2_student: {age: 19, person_id: 24, parent_1_id: 21, parent_2_id: 22, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 6000}
+      h2_sister: {age: 20, person_id: 25, parent_1_id: 21, parent_2_id: 22, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 0}
+      h3_mother: {age: 40, person_id: 31}
+      h3_husband: {age: 42, person_id: 32, employment_income_before_lsr: 7200}
+      h3_child: {age: 4, person_id: 33, parent_1_id: 31, parent_2_id: 930, is_tax_unit_dependent: true}
+      h3_student: {age: 19, person_id: 34, parent_1_id: 531, parent_2_id: 532, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 6000}
+      h4_mother: {age: 40, person_id: 41}
+      h4_husband: {age: 42, person_id: 42, employment_income_before_lsr: 7200}
+      h4_child: {age: 4, person_id: 43, parent_1_id: 41, parent_2_id: 940, is_tax_unit_dependent: true}
+      h4_student: {age: 19, person_id: 44, parent_1_id: 0, parent_2_id: 0, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 6000}
+      h5_mother: {age: 40, person_id: 51}
+      h5_husband: {age: 42, person_id: 52, employment_income_before_lsr: 7200}
+      h5_child: {age: 4, person_id: 53, parent_1_id: 51, parent_2_id: 950, is_tax_unit_dependent: true}
+      h5_student: {age: 19, person_id: 54, parent_1_id: 52, parent_2_id: 0, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 6000}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h1_2: {members: [h1_student]}
+      h2_0: {members: [h2_mother, h2_husband]}
+      h2_1: {members: [h2_child]}
+      h2_2: {members: [h2_student]}
+      h2_3: {members: [h2_sister]}
+      h3_0: {members: [h3_mother, h3_husband]}
+      h3_1: {members: [h3_child]}
+      h3_2: {members: [h3_student]}
+      h4_0: {members: [h4_mother, h4_husband]}
+      h4_1: {members: [h4_child]}
+      h4_2: {members: [h4_student]}
+      h5_0: {members: [h5_mother, h5_husband]}
+      h5_1: {members: [h5_child]}
+      h5_2: {members: [h5_student]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student]}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student, h2_sister]}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student]}
+      h4: {members: [h4_mother, h4_husband, h4_child, h4_student]}
+      h5: {members: [h5_mother, h5_husband, h5_child, h5_student]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student, h2_sister], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student], spm_unit_cash_assets: 0}
+      h4: {members: [h4_mother, h4_husband, h4_child, h4_student], spm_unit_cash_assets: 0}
+      h5: {members: [h5_mother, h5_husband, h5_child, h5_student], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student], state_code: MS}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student, h2_sister], state_code: MS}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student], state_code: MS}
+      h4: {members: [h4_mother, h4_husband, h4_child, h4_student], state_code: MS}
+      h5: {members: [h5_mother, h5_husband, h5_child, h5_student], state_code: MS}
+  output:
+    # $764 - $90 + $230 - $460 = $444 leaves $9.60, below the $10 minimum.
+    # Two daughters share $581 x 2/3 even when one has no income. $510 + $387 1/3
+    # - $581 = $316 1/3 leaves a grant of $86.20, paid as $86.
+    # Other parents give $510 + $500 - $460 = $550. Unknown IDs keep the $121
+    # limit and $171 surplus. One link to the husband suffices for the $230 limit.
+    ms_tanf_stepparent_income: [0, 444, 0, 0, 0, 316.333333, 0, 0, 0, 0, 550, 0, 0, 0, 171, 0, 0, 0, 280, 0, 0]
+    ms_tanf: [0, 86, 0, 173, 108]
+
+- name: Student assistance just below, at or above the daughter’s share of need in November 2024.
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      h1_mother: {age: 40, person_id: 11}
+      h1_husband: {age: 42, person_id: 12, employment_income_before_lsr: 4800}
+      h1_child: {age: 4, person_id: 13, parent_1_id: 11, parent_2_id: 910, is_tax_unit_dependent: true}
+      h1_student: {age: 19, person_id: 14, parent_1_id: 11, parent_2_id: 12, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 1757.88}
+      h2_mother: {age: 40, person_id: 21}
+      h2_husband: {age: 42, person_id: 22, employment_income_before_lsr: 4800}
+      h2_child: {age: 4, person_id: 23, parent_1_id: 21, parent_2_id: 920, is_tax_unit_dependent: true}
+      h2_student: {age: 19, person_id: 24, parent_1_id: 21, parent_2_id: 22, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 1758}
+      h3_mother: {age: 40, person_id: 31}
+      h3_husband: {age: 42, person_id: 32, employment_income_before_lsr: 4800}
+      h3_child: {age: 4, person_id: 33, parent_1_id: 31, parent_2_id: 930, is_tax_unit_dependent: true}
+      h3_student: {age: 19, person_id: 34, parent_1_id: 31, parent_2_id: 32, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 1758.12}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h1_2: {members: [h1_student]}
+      h2_0: {members: [h2_mother, h2_husband]}
+      h2_1: {members: [h2_child]}
+      h2_2: {members: [h2_student]}
+      h3_0: {members: [h3_mother, h3_husband]}
+      h3_1: {members: [h3_child]}
+      h3_2: {members: [h3_student]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student]}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student]}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student], state_code: MS}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student], state_code: MS}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student], state_code: MS}
+  output:
+    # $310 plus assistance up to $293 / 2, less $293 of need.
+    ms_tanf_stepparent_income: {2024-11: [0, 163.49, 0, 0, 0, 163.5, 0, 0, 0, 163.5, 0, 0]}
+    ms_tanf: {2024-11: [77, 77, 77]}
+
+- name: Student assistance just below, at or above the daughter’s share of need in December 2024.
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      h1_mother: {age: 40, person_id: 11}
+      h1_husband: {age: 42, person_id: 12, employment_income_before_lsr: 4800}
+      h1_child: {age: 4, person_id: 13, parent_1_id: 11, parent_2_id: 910, is_tax_unit_dependent: true}
+      h1_student: {age: 19, person_id: 14, parent_1_id: 11, parent_2_id: 12, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 2759.88}
+      h2_mother: {age: 40, person_id: 21}
+      h2_husband: {age: 42, person_id: 22, employment_income_before_lsr: 4800}
+      h2_child: {age: 4, person_id: 23, parent_1_id: 21, parent_2_id: 920, is_tax_unit_dependent: true}
+      h2_student: {age: 19, person_id: 24, parent_1_id: 21, parent_2_id: 22, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 2760}
+      h3_mother: {age: 40, person_id: 31}
+      h3_husband: {age: 42, person_id: 32, employment_income_before_lsr: 4800}
+      h3_child: {age: 4, person_id: 33, parent_1_id: 31, parent_2_id: 930, is_tax_unit_dependent: true}
+      h3_student: {age: 19, person_id: 34, parent_1_id: 31, parent_2_id: 32, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 2760.12}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h1_2: {members: [h1_student]}
+      h2_0: {members: [h2_mother, h2_husband]}
+      h2_1: {members: [h2_child]}
+      h2_2: {members: [h2_student]}
+      h3_0: {members: [h3_mother, h3_husband]}
+      h3_1: {members: [h3_child]}
+      h3_2: {members: [h3_student]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student]}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student]}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student], state_code: MS}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student], state_code: MS}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student], state_code: MS}
+  output:
+    # $310 plus assistance up to $460 / 2, less $460 of need.
+    ms_tanf_stepparent_income: {2024-12: [0, 79.99, 0, 0, 0, 80, 0, 0, 0, 80, 0, 0]}
+    ms_tanf: {2024-12: [228, 228, 228]}
+
+- name: Student assistance around the two daughters’ combined share of need.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      h1_mother: {age: 40, person_id: 11}
+      h1_husband: {age: 42, person_id: 12, employment_income_before_lsr: 7200}
+      h1_child: {age: 4, person_id: 13, parent_1_id: 11, parent_2_id: 910, is_tax_unit_dependent: true}
+      h1_student: {age: 19, person_id: 14, parent_1_id: 11, parent_2_id: 12, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 4647.84}
+      h1_sister: {age: 20, person_id: 15, parent_1_id: 11, parent_2_id: 12, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 0}
+      h2_mother: {age: 40, person_id: 21}
+      h2_husband: {age: 42, person_id: 22, employment_income_before_lsr: 7200}
+      h2_child: {age: 4, person_id: 23, parent_1_id: 21, parent_2_id: 920, is_tax_unit_dependent: true}
+      h2_student: {age: 19, person_id: 24, parent_1_id: 21, parent_2_id: 22, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 4647.96}
+      h2_sister: {age: 20, person_id: 25, parent_1_id: 21, parent_2_id: 22, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 0}
+      h3_mother: {age: 40, person_id: 31}
+      h3_husband: {age: 42, person_id: 32, employment_income_before_lsr: 7200}
+      h3_child: {age: 4, person_id: 33, parent_1_id: 31, parent_2_id: 930, is_tax_unit_dependent: true}
+      h3_student: {age: 19, person_id: 34, parent_1_id: 31, parent_2_id: 32, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 4648.08}
+      h3_sister: {age: 20, person_id: 35, parent_1_id: 31, parent_2_id: 32, is_tax_unit_dependent: true, is_full_time_student: true, financial_assistance: 0}
+    marital_units:
+      h1_0: {members: [h1_mother, h1_husband]}
+      h1_1: {members: [h1_child]}
+      h1_2: {members: [h1_student]}
+      h1_3: {members: [h1_sister]}
+      h2_0: {members: [h2_mother, h2_husband]}
+      h2_1: {members: [h2_child]}
+      h2_2: {members: [h2_student]}
+      h2_3: {members: [h2_sister]}
+      h3_0: {members: [h3_mother, h3_husband]}
+      h3_1: {members: [h3_child]}
+      h3_2: {members: [h3_student]}
+      h3_3: {members: [h3_sister]}
+    tax_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student, h1_sister]}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student, h2_sister]}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student, h3_sister]}
+    spm_units:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student, h1_sister], spm_unit_cash_assets: 0}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student, h2_sister], spm_unit_cash_assets: 0}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student, h3_sister], spm_unit_cash_assets: 0}
+    households:
+      h1: {members: [h1_mother, h1_husband, h1_child, h1_student, h1_sister], state_code: MS}
+      h2: {members: [h2_mother, h2_husband, h2_child, h2_student, h2_sister], state_code: MS}
+      h3: {members: [h3_mother, h3_husband, h3_child, h3_student, h3_sister], state_code: MS}
+  output:
+    # $581 x 2/3 caps $387.34 at $387 1/3. Keep the fraction until the grant is calculated.
+    ms_tanf_stepparent_income: [0, 316.32, 0, 0, 0, 0, 316.33, 0, 0, 0, 0, 316.333333, 0, 0, 0]
+    ms_tanf: [86, 86, 86]

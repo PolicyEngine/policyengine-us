@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class ct_ui_construction_worker(Variable):
-    """Whether the claimant is a construction worker under Conn. Gen. Stat.
+    documentation = """
+    Whether the claimant is a construction worker under Conn. Gen. Stat.
     § 31-231a(a), whose benefit rate uses the highest quarter's wages alone.
     The administrator identifies construction workers by the National Council
     on Compensation Insurance classification codes that employers report

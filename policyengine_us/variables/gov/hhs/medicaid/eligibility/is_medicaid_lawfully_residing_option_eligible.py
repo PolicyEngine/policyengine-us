@@ -11,7 +11,7 @@ class is_medicaid_lawfully_residing_option_eligible(Variable):
     # qualified-alien limit and the five-year bar (8 USC 1611(a) and 1613).
     # H.R.1 section 71109 leaves the option unchanged after October 1, 2026.
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396b#v_4_A",
+        "https://uscode.house.gov/us/usc/t42/s1396b/#v-4-A",
         "https://downloads.cms.gov/cmsgov/archived-downloads/smdl/downloads/sho10006.pdf#page=3",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/SHO-12-002.pdf#page=1",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho21007.pdf#page=17",
@@ -20,8 +20,9 @@ class is_medicaid_lawfully_residing_option_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.medicaid.eligibility.lawfully_residing
-        status = person("immigration_status", period).decode_to_str()
-        lawfully_residing = np.isin(status, p.immigration_statuses)
+        lawfully_residing = person(
+            "has_medicaid_lawfully_residing_immigration_status", period
+        )
         state = person.household("state_code_str", period)
         age = person("age", period)
         child = p.child[state].astype(bool) & (age < p.child_age_limit[state])

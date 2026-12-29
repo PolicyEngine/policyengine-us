@@ -1,0 +1,2349 @@
+# RSMo § 288.060.4: a claimant with an earlier benefit year needs pay, earned after the
+# earlier claim was filed, of at least 5 x the new claim's weekly benefit amount in
+# insured work or at least 10 x that amount in any work.
+#
+# Dates in Cases 1-30, except as Case 27 says: the earlier claim was filed Monday, March
+# 24, 2025, in a benefit year that began Sunday, March 23. The new claim was filed
+# Monday, March 30, 2026, in a year that began Sunday, March 29. A new year starts at
+# least 53 weeks after the last one did, because the week that holds the old year's last
+# day belongs to it. The new base period is October 2024 to September 2025. October 2024
+# to March 24, 2025 can hold pay from before the earlier filing. The rest of the base
+# period falls after it, and so does October 2025 to March 30, 2026, which is outside
+# the base period but counts too. Cases 31, 33 and 49 give their own dates. Case 32
+# checks only how entered values carry over. From Case 34 to Case 48, the dates of Cases
+# 1-30 apply, except that repeats of Cases 27, 31 and 32 keep those cases' own. Case 1 is
+# a first claim.
+#
+# Wages in those cases, unless a case gives others: $3,000 in October-December 2024 and
+# $1,500 in January 2025, all before the earlier filing, then any pay since it in
+# November 2025. 3,000 >= 1,500 and 4,500 = 1.5 x 3,000. Weekly amount = 4% x 2,250 =
+# 90, so the tests are 5 x 90 = 450 and 10 x 90 = 900. Maximum = (26 x 90 + 1,500) / 3 =
+# 1,280, below 20 x 90. Ten weeks out of work: 10 x 90 = 900 < 1,280, so the waiting
+# week is unpaid and 9 x 90 = 810 is paid.
+
+- name: Case 1, a first claim, with no history entered.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+  output:
+    # The defaults describe a first claim, so there is no test.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: true
+    mo_ui_weekly_benefit_amount: 90
+    mo_ui_maximum_benefit_amount: 1_280
+    mo_ui: 810
+
+- name: Case 2, insured pay exactly 5 x the new weekly amount, with nothing paid in the earlier year.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+  output:
+    # 450 = 5 x 90. The defaults leave the claimant unmarked as paid, with no prior
+    # weekly amount.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: true
+    mo_ui: 810
+
+- name: Case 3, insured pay one cent below 5 x the new weekly amount.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+  output:
+    # 449.99 < 450. An earlier year that paid nothing is still tested. The weekly amount
+    # and the maximum stay positive, but nothing is paid.
+    mo_ui_meets_requalifying_test: false
+    mo_ui_monetarily_eligible: false
+    mo_ui_weekly_benefit_amount: 90
+    mo_ui_maximum_benefit_amount: 1_280
+    mo_ui_weekly_payable: 0
+    mo_ui: 0
+
+- name: Case 4, a claimant marked only as paid in the earlier year is tested.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+  output:
+    # 449.99 < 450.
+    mo_ui_meets_requalifying_test: false
+    mo_ui_monetarily_eligible: false
+    mo_ui: 0
+
+- name: Case 5, a claimant marked both as having an earlier year and as paid in it is tested.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+  output:
+    # A claimant who was paid had a benefit year, so both are true in life. 449.99 is
+    # below 450.
+    mo_ui_meets_requalifying_test: false
+    mo_ui_monetarily_eligible: false
+    mo_ui: 0
+
+- name: Case 6, a claimant marked both ways, with insured pay above 5 x the new weekly amount.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 600
+  output:
+    # 600 > 450.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: true
+    mo_ui: 810
+
+- name: Case 7, a claimant marked only as paid in the earlier year who has requalified.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+  output:
+    # 450 = 5 x 90.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: true
+    mo_ui: 810
+
+- name: Case 8, pay from a job the law does not cover, exactly 10 x the new weekly amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # 900 = 10 x 90, earned working for a church in Missouri that did not elect
+    # coverage. No insured pay since the earlier claim.
+    # Person1's earlier year paid nothing. Person2's paid benefits.
+    mo_ui_meets_requalifying_test: [true, true]
+    mo_ui_monetarily_eligible: [true, true]
+    mo_ui: [810, 810]
+
+- name: Case 9, pay from a job the law does not cover, one cent below 10 x the new weekly amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # 899.99 < 900.
+    # Person1's earlier year paid nothing. Person2's paid benefits.
+    mo_ui_meets_requalifying_test: [false, false]
+    mo_ui_monetarily_eligible: [false, false]
+    mo_ui: [0, 0]
+
+- name: Case 10, pay from a job the law does not cover, above 10 x the new weekly amount.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_wages_since_prior_benefit_year: 1_000
+  output:
+    # 1,000 > 900.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: true
+    mo_ui: 810
+
+- name: Case 11, pay covered only by another state's law needs the 10 x multiple.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 450
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 450
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # 450 from a job in Kansas that only Kansas's law covers, so it goes in the any-work
+    # input. 450 = 5 x 90, but none of it is insured under Missouri's law, and 450 <
+    # 900.
+    # Person1's earlier year paid nothing. Person2's paid benefits.
+    mo_ui_meets_requalifying_test: [false, false]
+    mo_ui_monetarily_eligible: [false, false]
+    mo_ui: [0, 0]
+
+- name: Case 12, part of each multiple is not enough.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 800
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 800
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # 400 insured and 400 other. 400 < 450 and 400 + 400 = 800 < 900. The any-work input
+    # already includes the insured 400, so adding the two inputs would give 1,200 and
+    # wrongly pass.
+    # Person1's earlier year paid nothing. Person2's paid benefits.
+    mo_ui_meets_requalifying_test: [false, false]
+    mo_ui_monetarily_eligible: [false, false]
+    mo_ui: [0, 0]
+
+- name: Case 13, insured pay counts toward the 10 x multiple.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # 400 insured and 500 other. 400 < 450, but 400 + 500 = 900 = 10 x 90.
+    # Person1's earlier year paid nothing. Person2's paid benefits.
+    mo_ui_meets_requalifying_test: [true, true]
+    mo_ui_monetarily_eligible: [true, true]
+    mo_ui: [810, 810]
+
+- name: Case 14, no earlier benefit year, with a prior weekly amount and low pay still entered.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 320
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1
+    unemployment_insurance_wages_since_prior_benefit_year: 1
+  output:
+    # An inconsistent entry on purpose. 1 would fail both multiples, but nothing marks
+    # an earlier year, so there is no test.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: true
+    mo_ui: 810
+
+- name: Case 15, no earlier benefit year, with pay that would meet the test.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: false
+    unemployment_insurance_received_in_prior_benefit_year: false
+    unemployment_insurance_prior_weekly_benefit_amount: 90
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+    unemployment_insurance_wages_since_prior_benefit_year: 900
+  output:
+    # An inconsistent entry on purpose. Nothing marks an earlier year, so there is no
+    # test. A claimant with this pay would pass one: 450 = 5 x 90 and 900 = 10 x 90.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: true
+    mo_ui: 810
+
+- name: Case 16, an earlier benefit year with no pay since its claim was filed.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 4_500
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+  output:
+    # 0 < 450. All the base-period wages came before the earlier filing.
+    mo_ui_meets_requalifying_test: false
+    mo_ui_monetarily_eligible: false
+    mo_ui: 0
+
+- name: Case 17, a prior weekly amount above the new one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 320
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 320
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person3:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 320
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+      person4:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 320
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MO
+  output:
+    # 450 = 5 x and 900 = 10 x the new 90. 5 x 320 = 1,600 and 10 x 320 = 3,200 would
+    # fail. The earlier year paid benefits to person1 and person2. It paid nothing to
+    # person3 and person4.
+    mo_ui_meets_requalifying_test: [true, true, true, true]
+    mo_ui_monetarily_eligible: [true, true, true, true]
+    mo_ui: [810, 810, 810, 810]
+
+- name: Case 18, a prior weekly amount below the new one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # 449.99 < 450 and 899.99 < 900. 5 x 50 = 250 and 10 x 50 = 500 would pass.
+    # Person1's earlier year paid nothing. Person2's paid benefits.
+    mo_ui_meets_requalifying_test: [false, false]
+    mo_ui_monetarily_eligible: [false, false]
+    mo_ui: [0, 0]
+
+- name: Case 19, part-time earnings lower the payment but not the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 50
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 50
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # Weekly payment = 90 - (50 - 20) = 60. 400 is above 5 x 60 = 300 but below 5 x 90 =
+    # 450: the test multiplies the full 90. 10 x 60 = 600 is below 1,280, so 9 x 60 =
+    # 540.
+    mo_ui_meets_requalifying_test: [false, true]
+    mo_ui_monetarily_eligible: [false, true]
+    mo_ui_weekly_payable: [0, 60]
+    mo_ui: [0, 540]
+
+- name: Case 20, a returning claimant below the high-quarter minimum.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 1_499.99
+    mo_ui_second_high_quarter_wages: 750.01
+    mo_ui_base_period_wages: 2_250
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+  output:
+    # 1,499.99 in October-December 2024 and 750.01 in January 2025. 1,499.99 < 1,500.
+    # The rest is met: 2,250 >= 1.5 x 1,499.99, and 1,000 >= 5 x 45 = 225. 2,250 <
+    # 13,500, so the alternate test fails.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: false
+    mo_ui_weekly_benefit_amount: 45
+    mo_ui: 0
+
+- name: Case 21, a returning claimant below 1.5 x the high quarter.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 1_499.99
+    mo_ui_base_period_wages: 4_499.99
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+  output:
+    # 3,000 in October-December 2024 and 1,499.99 in January 2025. 4,499.99 < 1.5 x
+    # 3,000. The rest is met: 3,000 >= 1,500, and 1,000 >= 5 x 89 = 445 (4% x 2,249.995
+    # = 89.9998, cut to 89). 4,499.99 < 13,500, so the alternate test fails.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: false
+    mo_ui_weekly_benefit_amount: 89
+    mo_ui: 0
+
+- name: Case 22, a returning claimant below the alternate test's total.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 12_999.99
+    mo_ui_second_high_quarter_wages: 500
+    mo_ui_base_period_wages: 13_499.99
+    mo_ui_quarters_with_wages: 2
+    weeks_unemployed: 5
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+  output:
+    # 12,999.99 in October-December 2024 and 500 in April 2025. 13,499.99 < 1.5 x 9,000
+    # = 13,500, and 13,499.99 < 1.5 x 12,999.99. Two quarters, and 1,400 (the 500 and
+    # 900 in November 2025) >= 5 x 269 = 1,345.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: false
+    mo_ui_weekly_benefit_amount: 269
+    mo_ui: 0
+
+- name: Case 23, a returning claimant with wages in one quarter only.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 13_500
+    mo_ui_second_high_quarter_wages: 0
+    mo_ui_base_period_wages: 13_500
+    mo_ui_quarters_with_wages: 1
+    weeks_unemployed: 5
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+  output:
+    # 13,500 in October-December 2024. One quarter is fewer than two, though 13,500 =
+    # 1.5 x 9,000. 13,500 < 1.5 x 13,500. 1,400 in November 2025 >= 5 x 270 = 1,350.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: false
+    mo_ui_weekly_benefit_amount: 270
+    mo_ui: 0
+
+- name: Case 24, the alternate base-period test, with pay since short of the new test and at it.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 13_000
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 13_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      person2:
+        mo_ui_high_quarter_wages: 13_000
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 13_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_350
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # 13,000 in October-December 2024, and 500 of insured pay in April 2025, after the
+    # earlier filing. 13,500 = 1.5 x 9,000. 4% x 6,750 = 270, so the test is 1,350.
+    # Person1 has only the 500. Person2 has 850 more in November 2025, outside the base
+    # period. 5 x 270 = 1,350 is below the maximum of (7,020 + 500) / 3 = 2,506.67, so 4
+    # x 270 = 1,080.
+    mo_ui_meets_requalifying_test: [false, true]
+    mo_ui_monetarily_eligible: [false, true]
+    mo_ui_weekly_benefit_amount: [270, 270]
+    mo_ui: [0, 1_080]
+
+- name: Case 25, at the $320 maximum the test uses the capped amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+      person2:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_599.99
+      person3:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+      person4:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 3_199.99
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MO
+  output:
+    # 9,000 in October-December 2024 and 8,000 in January-March 2025, before the earlier
+    # filing. 4% x 8,500 = 340, capped at 320, so 5 x 320 = 1,600 and 10 x 320 = 3,200.
+    # 5 x 340 = 1,700 and 10 x 340 = 3,400 would fail everyone. 5 weeks x 320 = 1,600 is
+    # below the maximum of (8,320 + 8,000) / 3 = 5,440, so 4 x 320 = 1,280.
+    # The earlier year paid benefits to person3 and person4 only.
+    mo_ui_meets_requalifying_test: [true, false, true, false]
+    mo_ui_monetarily_eligible: [true, false, true, false]
+    mo_ui_weekly_benefit_amount: [320, 320, 320, 320]
+    mo_ui: [1_280, 0, 1_280, 0]
+
+- name: Case 26, the test uses the weekly amount after its fraction of a dollar is dropped.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_520
+        mo_ui_base_period_wages: 4_520
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+        unemployment_insurance_wages_since_prior_benefit_year: 450
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_520
+        mo_ui_base_period_wages: 4_520
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+        unemployment_insurance_wages_since_prior_benefit_year: 450
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # 3,000 in October-December 2024 and 1,520 in January 2025. 4% x 2,260 = 90.40, cut
+    # to 90. 450 = 5 x 90, but 5 x 90.40 = 452 would fail.
+    # Person1's earlier year paid nothing. Person2's paid benefits.
+    mo_ui_meets_requalifying_test: [true, true]
+    mo_ui_monetarily_eligible: [true, true]
+    mo_ui_weekly_benefit_amount: [90, 90]
+    mo_ui: [810, 810]
+
+- name: Case 27, an earlier year from long ago still counts, with all pay since.
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 1_500
+    mo_ui_second_high_quarter_wages: 250
+    mo_ui_base_period_wages: 2_250
+    mo_ui_quarters_with_wages: 4
+    weeks_unemployed: 10
+    unemployment_insurance_has_prior_benefit_year: true
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+  output:
+    # The earlier claim was filed in March 2023. 1,500 in October-December 2024 and 250
+    # in each of the next three quarters, all earned since, with 7,750 more outside the
+    # base period. 4% x 875 = 35, so the test is 175. 10 x 35 = 350 is below the maximum
+    # of (910 + 750) / 3 = 553.33, so 9 x 35 = 315.
+    mo_ui_meets_requalifying_test: true
+    mo_ui_monetarily_eligible: true
+    mo_ui_weekly_benefit_amount: 35
+    mo_ui: 315
+
+- name: Case 28, a claimant with an earlier year and no base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person2:
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # All 5,000 was earned in November 2025, after the base period. The new weekly
+    # amount is 0, and 5 x 0 must not pass.
+    # Person1's earlier year paid nothing. Person2's paid benefits.
+    mo_ui_meets_requalifying_test: [false, false]
+    mo_ui_monetarily_eligible: [false, false]
+    mo_ui_weekly_benefit_amount: [0, 0]
+    mo_ui: [0, 0]
+
+- name: Case 29, two claimants in one household, one short of the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # Each needs 450 of their own pay. Together they have 800.
+    mo_ui_meets_requalifying_test: [false, true]
+    mo_ui_monetarily_eligible: [false, true]
+    mo_ui: [0, 810]
+    modeled_state_unemployment_compensation: [0, 810]
+
+- name: Case 30, pay is compared in whole cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.996
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.994
+      person3:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.996
+      person4:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.994
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MO
+  output:
+    # Pay in fractions of a cent, entered on purpose; no real payroll has it. 449.996
+    # and 899.996 round to 450.00 and 900.00, which are enough. 449.994 and 899.994
+    # round to 449.99 and 899.99. The earlier year paid benefits to person3 and person4
+    # only.
+    mo_ui_meets_requalifying_test: [true, false, true, false]
+    mo_ui_monetarily_eligible: [true, false, true, false]
+    mo_ui: [810, 0, 810, 0]
+
+- name: Case 31, the test applies in 2023, the first year the state's model covers.
+  period: 2023
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+      person3:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person4:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MO
+  output:
+    # The same wages three years earlier: claims filed Monday, March 21, 2022 and
+    # Monday, March 27, 2023, in benefit years that began the day before, with 3,000 in
+    # October-December 2021, 1,500 in January 2022 and the pay since in November 2022.
+    mo_ui_meets_requalifying_test: [true, false, true, false]
+    mo_ui_monetarily_eligible: [true, false, true, false]
+    mo_ui: [810, 0, 810, 0]
+
+- name: Case 32, claim history entered for 2026 stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_599.99}
+      person2:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_600}
+      person3:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 3_199.99}
+      person4:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 3_200}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: MO, 2027: MO, 2028: MO}
+  output:
+    # This checks only how entered values carry over, not one claim's real history. The
+    # base-period wages grow with incomes, but the weekly amount stays at the 320
+    # maximum, so the test stays 1,600 or 3,200. The pay since the earlier claim does
+    # not grow.
+    unemployment_insurance_has_prior_benefit_year: [true, true, true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [1_599.99, 1_600, 0, 0]
+    unemployment_insurance_wages_since_prior_benefit_year: [0, 0, 3_199.99, 3_200]
+    mo_ui_weekly_benefit_amount: [320, 320, 320, 320]
+    mo_ui_meets_requalifying_test: [false, true, false, true]
+    mo_ui_monetarily_eligible: [false, true, false, true]
+
+- name: Case 33, base-period wages left to grow into 2027 raise the test.
+  period: 2027
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: {2026: 3_000}
+        mo_ui_second_high_quarter_wages: {2026: 1_500}
+        mo_ui_base_period_wages: {2026: 4_500}
+        mo_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 5, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 450}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MO, 2027: MO}
+  output:
+    # The earlier claim was filed Monday, November 3, 2025, and this one Monday,
+    # November 9, 2026, in benefit years that began the day before. The new base period
+    # is July 2025 to June 2026: 3,000 in July-September and 1,500 in October 2025, both
+    # before the earlier filing. The 450 was earned in August 2026, so the claimant
+    # passes in 2026. The base-period wages grow with incomes in 2027. Growth of 1.12%
+    # or more takes 4% x 2,250 = 90 to 91 or more and the test above 450, which shows
+    # why to enter them again. Case 49 does.
+    mo_ui_meets_requalifying_test: [false]
+    mo_ui_monetarily_eligible: [false]
+    mo_ui: [0]
+
+- name: Case 34, the 10 x multiple uses the weekly amount after dropping cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_520
+        mo_ui_base_period_wages: 4_520
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_520
+        mo_ui_base_period_wages: 4_520
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person3:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_520
+        mo_ui_base_period_wages: 4_520
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MO
+  output:
+    # 3,000 in October-December 2024 and 1,520 in January 2025. 4% x 2,260 = 90.40, cut
+    # to 90. 900 from a job the law does not cover = 10 x 90, but 10 x 90.40 = 904 would
+    # fail. 10 x 90 = 900 is below the maximum of (2,340 + 1,520) / 3 = 1,286.67, so 9 x
+    # 90 = 810.
+    # Person1's earlier year paid nothing. Person2's paid benefits. Person3 is marked only
+    # as paid.
+    mo_ui_meets_requalifying_test: [true, true, true]
+    mo_ui_monetarily_eligible: [true, true, true]
+    mo_ui_weekly_benefit_amount: [90, 90, 90]
+    mo_ui: [810, 810, 810]
+
+- name: Case 35, part-time earnings do not lower the 10 x multiple.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 50
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 800
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 50
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 800
+      person3:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 50
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 800
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MO
+  output:
+    # The weekly payment would be 90 - (50 - 20) = 60. 800 from a job the law does not
+    # cover is above 10 x 60 = 600 but below 10 x 90 = 900: the test multiplies the full
+    # 90.
+    # Person1's earlier year paid nothing. Person2's paid benefits. Person3 is marked only
+    # as paid.
+    mo_ui_meets_requalifying_test: [false, false, false]
+    mo_ui_monetarily_eligible: [false, false, false]
+    mo_ui_weekly_benefit_amount: [90, 90, 90]
+    mo_ui: [0, 0, 0]
+
+- name: Case 36, claimants above again, and the earlier year paid nothing.
+  period: 2026
+  input:
+    people:
+      person1: # Case 30
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.996
+      person2: # Case 30
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.994
+    households:
+      household:
+        members:
+          - person1
+          - person2
+        state_code: MO
+  output:
+    # Each person repeats the claimant of the case named beside them, with an earlier
+    # year that paid nothing. The result is the same.
+    mo_ui_meets_requalifying_test:
+      - true # Case 30
+      - false # Case 30
+    mo_ui_monetarily_eligible:
+      - true # Case 30
+      - false # Case 30
+
+- name: Case 37, claimants above again, and the earlier year also paid benefits.
+  period: 2026
+  input:
+    people:
+      person1: # Case 10
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person2: # Case 20
+        mo_ui_high_quarter_wages: 1_499.99
+        mo_ui_second_high_quarter_wages: 750.01
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person3: # Case 22
+        mo_ui_high_quarter_wages: 12_999.99
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 13_499.99
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+      person4: # Case 30
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.996
+      person5: # Case 30
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.994
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+        state_code: MO
+  output:
+    # Each person repeats the claimant of the case named beside them, with benefits paid
+    # in the earlier year. The result is the same.
+    mo_ui_meets_requalifying_test:
+      - true # Case 10
+      - true # Case 20
+      - true # Case 22
+      - true # Case 30
+      - false # Case 30
+    mo_ui_monetarily_eligible:
+      - true # Case 10
+      - false # Case 20
+      - false # Case 22
+      - true # Case 30
+      - false # Case 30
+
+- name: Case 38, claimants above again, and the earlier year is marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1: # Case 10
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+      person2: # Case 13
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person3: # Case 17
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 320
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+      person4: # Case 17
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 320
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person5: # Case 18
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 50
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+      person6: # Case 20
+        mo_ui_high_quarter_wages: 1_499.99
+        mo_ui_second_high_quarter_wages: 750.01
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person7: # Case 22
+        mo_ui_high_quarter_wages: 12_999.99
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 13_499.99
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+      person8: # Case 28
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person9: # Case 30
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.996
+      person10: # Case 30
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.994
+      person11: # Case 30
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.996
+      person12: # Case 30
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.994
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+        state_code: MO
+  output:
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked only as paid. The result is the same.
+    mo_ui_meets_requalifying_test:
+      - true # Case 10
+      - true # Case 13
+      - true # Case 17
+      - true # Case 17
+      - false # Case 18
+      - true # Case 20
+      - true # Case 22
+      - false # Case 28
+      - true # Case 30
+      - false # Case 30
+      - true # Case 30
+      - false # Case 30
+    mo_ui_monetarily_eligible:
+      - true # Case 10
+      - true # Case 13
+      - true # Case 17
+      - true # Case 17
+      - false # Case 18
+      - false # Case 20
+      - false # Case 22
+      - false # Case 28
+      - true # Case 30
+      - false # Case 30
+      - true # Case 30
+      - false # Case 30
+
+- name: Case 39, claimants above again, with an earlier year that paid nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: # Case 27
+        mo_ui_high_quarter_wages: 1_500
+        mo_ui_second_high_quarter_wages: 250
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+    households:
+      household:
+        members:
+          - person1
+        state_code: MO
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # an earlier year that paid nothing. The result is the same.
+    mo_ui_meets_requalifying_test:
+      - true # Case 27
+    mo_ui_monetarily_eligible:
+      - true # Case 27
+    mo_ui:
+      - 315 # Case 27
+    mo_ui_weekly_benefit_amount:
+      - 35 # Case 27
+    mo_ui_maximum_benefit_amount:
+      - 553.3333 # Case 27
+
+- name: Case 40, claimants above again, with the earlier year marked in both inputs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: # Case 3
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+      person2: # Case 19, person1
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 50
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+      person3: # Case 19, person2
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 50
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+      person4: # Case 21
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_499.99
+        mo_ui_base_period_wages: 4_499.99
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person5: # Case 23
+        mo_ui_high_quarter_wages: 13_500
+        mo_ui_second_high_quarter_wages: 0
+        mo_ui_base_period_wages: 13_500
+        mo_ui_quarters_with_wages: 1
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+      person6: # Case 24, person1
+        mo_ui_high_quarter_wages: 13_000
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 13_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      person7: # Case 24, person2
+        mo_ui_high_quarter_wages: 13_000
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 13_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_350
+      person8: # Case 25, person1
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+      person9: # Case 16
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+        state_code: MO
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # the earlier year marked in both inputs. The result is the same.
+    mo_ui_meets_requalifying_test:
+      - false # Case 3
+      - false # Case 19, person1
+      - true # Case 19, person2
+      - true # Case 21
+      - true # Case 23
+      - false # Case 24, person1
+      - true # Case 24, person2
+      - true # Case 25, person1
+      - false # Case 16
+    mo_ui_monetarily_eligible:
+      - false # Case 3
+      - false # Case 19, person1
+      - true # Case 19, person2
+      - false # Case 21
+      - false # Case 23
+      - false # Case 24, person1
+      - true # Case 24, person2
+      - true # Case 25, person1
+      - false # Case 16
+    mo_ui:
+      - 0 # Case 3
+      - 0 # Case 19, person1
+      - 540 # Case 19, person2
+      - 0 # Case 21
+      - 0 # Case 23
+      - 0 # Case 24, person1
+      - 1_080 # Case 24, person2
+      - 1_280 # Case 25, person1
+      - 0 # Case 16
+    mo_ui_weekly_benefit_amount:
+      - 90 # Case 3
+      - 90 # Case 19, person1
+      - 90 # Case 19, person2
+      - 89 # Case 21
+      - 270 # Case 23
+      - 270 # Case 24, person1
+      - 270 # Case 24, person2
+      - 320 # Case 25, person1
+      - 90 # Case 16
+    mo_ui_maximum_benefit_amount:
+      - 1_280 # Case 3
+      - 1_280 # Case 19, person1
+      - 1_280 # Case 19, person2
+      - 1_271.33 # Case 21
+      - 2_340 # Case 23
+      - 2_506.6667 # Case 24, person1
+      - 2_506.6667 # Case 24, person2
+      - 5_440 # Case 25, person1
+      - 1_280 # Case 16
+
+- name: Case 41, claimants above again, with the earlier year marked only as paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: # Case 3
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+      person2: # Case 19, person1
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 50
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+      person3: # Case 19, person2
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 50
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+      person4: # Case 21
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_499.99
+        mo_ui_base_period_wages: 4_499.99
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_000
+      person5: # Case 23
+        mo_ui_high_quarter_wages: 13_500
+        mo_ui_second_high_quarter_wages: 0
+        mo_ui_base_period_wages: 13_500
+        mo_ui_quarters_with_wages: 1
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+      person6: # Case 24, person1
+        mo_ui_high_quarter_wages: 13_000
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 13_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      person7: # Case 24, person2
+        mo_ui_high_quarter_wages: 13_000
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 13_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_350
+      person8: # Case 25, person1
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+      person9: # Case 25, person3
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+      person10: # Case 26, person1
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_520
+        mo_ui_base_period_wages: 4_520
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+        unemployment_insurance_wages_since_prior_benefit_year: 450
+      person11: # Case 27
+        mo_ui_high_quarter_wages: 1_500
+        mo_ui_second_high_quarter_wages: 250
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 4
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+      person12: # Case 16
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+        state_code: MO
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # the earlier year marked only as paid. The result is the same.
+    mo_ui_meets_requalifying_test:
+      - false # Case 3
+      - false # Case 19, person1
+      - true # Case 19, person2
+      - true # Case 21
+      - true # Case 23
+      - false # Case 24, person1
+      - true # Case 24, person2
+      - true # Case 25, person1
+      - true # Case 25, person3
+      - true # Case 26, person1
+      - true # Case 27
+      - false # Case 16
+    mo_ui_monetarily_eligible:
+      - false # Case 3
+      - false # Case 19, person1
+      - true # Case 19, person2
+      - false # Case 21
+      - false # Case 23
+      - false # Case 24, person1
+      - true # Case 24, person2
+      - true # Case 25, person1
+      - true # Case 25, person3
+      - true # Case 26, person1
+      - true # Case 27
+      - false # Case 16
+    mo_ui:
+      - 0 # Case 3
+      - 0 # Case 19, person1
+      - 540 # Case 19, person2
+      - 0 # Case 21
+      - 0 # Case 23
+      - 0 # Case 24, person1
+      - 1_080 # Case 24, person2
+      - 1_280 # Case 25, person1
+      - 1_280 # Case 25, person3
+      - 810 # Case 26, person1
+      - 315 # Case 27
+      - 0 # Case 16
+    mo_ui_weekly_benefit_amount:
+      - 90 # Case 3
+      - 90 # Case 19, person1
+      - 90 # Case 19, person2
+      - 89 # Case 21
+      - 270 # Case 23
+      - 270 # Case 24, person1
+      - 270 # Case 24, person2
+      - 320 # Case 25, person1
+      - 320 # Case 25, person3
+      - 90 # Case 26, person1
+      - 35 # Case 27
+      - 90 # Case 16
+    mo_ui_maximum_benefit_amount:
+      - 1_280 # Case 3
+      - 1_280 # Case 19, person1
+      - 1_280 # Case 19, person2
+      - 1_271.33 # Case 21
+      - 2_340 # Case 23
+      - 2_506.6667 # Case 24, person1
+      - 2_506.6667 # Case 24, person2
+      - 5_440 # Case 25, person1
+      - 5_440 # Case 25, person3
+      - 1_286.6667 # Case 26, person1
+      - 553.3333 # Case 27
+      - 1_280 # Case 16
+
+- name: Case 42, both edges at the $320 maximum, with partial benefits.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+      person2:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_599.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+      person3:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+      person4:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 3_199.99
+      person5:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+      person6:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_599.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+      person7:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+      person8:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 3_199.99
+      person9:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+      person10:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_599.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_000
+      person11:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 3_200
+      person12:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 20
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 3_199.99
+      person13:
+        mo_ui_high_quarter_wages: 9_000
+        mo_ui_second_high_quarter_wages: 8_000
+        mo_ui_base_period_wages: 17_000
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        mo_ui_gross_weekly_earnings: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+        state_code: MO
+  output:
+    # Four claimants with the wages of Case 25, after an earlier year marked unpaid,
+    # then both ways, then only as paid: insured pay of exactly 5 x 320 = 1,600 and one
+    # cent less, each with 2,000 in all, then pay from work the law does not cover of
+    # exactly 10 x 320 = 3,200 and one cent less. A new job pays $100 a week: 320 - (100
+    # - 20% x 320) = 284. 20 weeks at 284 = 5,680 reach the maximum of 5,440, which is
+    # in dollars: its 17 weeks at 284 would be 4,828. The last claimant has history left
+    # behind but no earlier year marked, an incomplete entry, so there is no test: 9 x
+    # 284 = 2,556.
+    mo_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+    mo_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+    mo_ui_weekly_benefit_amount:
+      - 320
+      - 320
+      - 320
+      - 320
+      - 320
+      - 320
+      - 320
+      - 320
+      - 320
+      - 320
+      - 320
+      - 320
+      - 320
+    mo_ui_weekly_payable: [284, 0, 284, 0, 284, 0, 284, 0, 284, 0, 284, 0, 284]
+    mo_ui: [5_440, 0, 5_440, 0, 5_440, 0, 5_440, 0, 5_440, 0, 5_440, 0, 2_556]
+
+- name: Case 43, a fraction above half a dollar is dropped too.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_530
+        mo_ui_base_period_wages: 4_530
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+        unemployment_insurance_wages_since_prior_benefit_year: 600
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_530
+        mo_ui_base_period_wages: 4_530
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person3:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_530
+        mo_ui_base_period_wages: 4_530
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+        unemployment_insurance_wages_since_prior_benefit_year: 600
+      person4:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_530
+        mo_ui_base_period_wages: 4_530
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person5:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_530
+        mo_ui_base_period_wages: 4_530
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+        unemployment_insurance_wages_since_prior_benefit_year: 600
+      person6:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_530
+        mo_ui_base_period_wages: 4_530
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: MO
+  output:
+    # 3,000 in October-December 2024 and 1,530 in January 2025. 4% x 2,265 = 90.60, cut
+    # to 90, not rounded to 91. Insured pay of 450 = 5 x 90, or 900 = 10 x 90 from work
+    # the law does not cover, is enough; 455 and 910 would be needed at 91. Maximum
+    # (2,340 + 1,530) / 3 = 1,290. The earlier year is marked unpaid, then both ways,
+    # then only as paid.
+    mo_ui_meets_requalifying_test: [true, true, true, true, true, true]
+    mo_ui_monetarily_eligible: [true, true, true, true, true, true]
+    mo_ui_weekly_benefit_amount: [90, 90, 90, 90, 90, 90]
+    mo_ui_maximum_benefit_amount: [1_290, 1_290, 1_290, 1_290, 1_290, 1_290]
+    mo_ui: [810, 810, 810, 810, 810, 810]
+
+- name: Case 44, Case 31 after an earlier year that paid benefits.
+  period: 2023
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+      person3:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person4:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+      person5:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+      person6:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 449.99
+      person7:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person8:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 899.99
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: MO
+  output:
+    # The four claimants of Case 31, marked in both inputs and then only as paid.
+    mo_ui_meets_requalifying_test: [true, false, true, false, true, false, true, false]
+    mo_ui_monetarily_eligible: [true, false, true, false, true, false, true, false]
+    mo_ui: [810, 0, 810, 0, 810, 0, 810, 0]
+
+- name: Case 45, Case 32 after an earlier year that paid benefits.
+  period: 2028
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_599.99}
+      person2:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_600}
+      person3:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 3_199.99}
+      person4:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 3_200}
+      person5:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_599.99}
+      person6:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_600}
+      person7:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 3_199.99}
+      person8:
+        mo_ui_high_quarter_wages: {2026: 9_000}
+        mo_ui_second_high_quarter_wages: {2026: 8_000}
+        mo_ui_base_period_wages: {2026: 17_000}
+        mo_ui_quarters_with_wages: {2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_wages_since_prior_benefit_year: {2026: 3_200}
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: {2026: MO, 2027: MO, 2028: MO}
+  output:
+    # The four claimants of Case 32, marked in both inputs and then only as paid. Like
+    # Case 32, this checks only how entered values carry over.
+    unemployment_insurance_received_in_prior_benefit_year:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    unemployment_insurance_insured_wages_since_prior_benefit_year:
+      - 1_599.99
+      - 1_600
+      - 0
+      - 0
+      - 1_599.99
+      - 1_600
+      - 0
+      - 0
+    unemployment_insurance_wages_since_prior_benefit_year:
+      - 0
+      - 0
+      - 3_199.99
+      - 3_200
+      - 0
+      - 0
+      - 3_199.99
+      - 3_200
+    mo_ui_weekly_benefit_amount: [320, 320, 320, 320, 320, 320, 320, 320]
+    mo_ui_meets_requalifying_test: [false, true, false, true, false, true, false, true]
+    mo_ui_monetarily_eligible: [false, true, false, true, false, true, false, true]
+
+- name: Case 46, no base-period wages and no pay since still fails.
+  period: 2026
+  input:
+    people:
+      person1:
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+      person2:
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person3:
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person4:
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MO
+  output:
+    # Like Case 28, there is no new weekly amount to multiply. The first three have no
+    # pay since either, after an earlier year marked unpaid, then both ways, then only
+    # as paid: 0 >= 5 x 0 must not pass. The last is Case 28's claimant, marked only as
+    # paid.
+    mo_ui_meets_requalifying_test: [false, false, false, false]
+    mo_ui_monetarily_eligible: [false, false, false, false]
+    mo_ui_weekly_benefit_amount: [0, 0, 0, 0]
+    mo_ui: [0, 0, 0, 0]
+
+- name: Case 47, insured pay of 5 x and total pay of 10 x the weekly amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person2:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person3:
+        mo_ui_high_quarter_wages: 3_000
+        mo_ui_second_high_quarter_wages: 1_500
+        mo_ui_base_period_wages: 4_500
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 450
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MO
+  output:
+    # Case 15's pay after an earlier year marked unpaid, then both ways, then only as
+    # paid. In November 2025, 450 from insured work and 450 from work the law does not
+    # cover. 450 = 5 x 90 and 900 = 10 x 90, so the pay meets both multiples. Either is
+    # enough, and so are both.
+    mo_ui_meets_requalifying_test: [true, true, true]
+    mo_ui_monetarily_eligible: [true, true, true]
+    mo_ui_weekly_benefit_amount: [90, 90, 90]
+    mo_ui: [810, 810, 810]
+
+- name: Case 48, 1.5 x the high quarter with half a cent is not rounded down.
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 2_000.03
+        mo_ui_second_high_quarter_wages: 1_000.01
+        mo_ui_base_period_wages: 3_000.04
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+      person2:
+        mo_ui_high_quarter_wages: 2_000.03
+        mo_ui_second_high_quarter_wages: 1_000.02
+        mo_ui_base_period_wages: 3_000.05
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+      person3:
+        mo_ui_high_quarter_wages: 2_000.03
+        mo_ui_second_high_quarter_wages: 1_000.01
+        mo_ui_base_period_wages: 3_000.04
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+      person4:
+        mo_ui_high_quarter_wages: 2_000.03
+        mo_ui_second_high_quarter_wages: 1_000.02
+        mo_ui_base_period_wages: 3_000.05
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+      person5:
+        mo_ui_high_quarter_wages: 2_000.03
+        mo_ui_second_high_quarter_wages: 1_000.01
+        mo_ui_base_period_wages: 3_000.04
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+      person6:
+        mo_ui_high_quarter_wages: 2_000.03
+        mo_ui_second_high_quarter_wages: 1_000.02
+        mo_ui_base_period_wages: 3_000.05
+        mo_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 300
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: MO
+  output:
+    # Pairs, after an earlier year marked unpaid, then both ways, then only as paid.
+    # October-December 2024 paid 2,000.03, and January 2025 paid 1,000.01 to the first
+    # of each pair and 1,000.02 to the second. 1.5 x 2,000.03 = 3,000.045: 3,000.04
+    # falls short and 3,000.05 is enough. 4% x 1,500.02 = 60.0008, cut to 60, and 300 =
+    # 5 x 60. Neither total nears 13,500, so the alternate test fails. Maximum (1,560 +
+    # 1,000.02) / 3 = 853.34, above 10 x 60. The waiting week is unpaid: 9 x 60 = 540.
+    mo_ui_meets_requalifying_test: [true, true, true, true, true, true]
+    mo_ui_monetarily_eligible: [false, true, false, true, false, true]
+    mo_ui_weekly_benefit_amount: [60, 60, 60, 60, 60, 60]
+    mo_ui: [0, 540, 0, 540, 0, 540]
+
+- name: Case 49, Case 33's claim with its wages entered again for 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: {2026: 3_000, 2027: 3_000}
+        mo_ui_second_high_quarter_wages: {2026: 1_500, 2027: 1_500}
+        mo_ui_base_period_wages: {2026: 4_500, 2027: 4_500}
+        mo_ui_quarters_with_wages: {2026: 2}
+        weeks_unemployed: {2026: 5, 2027: 6}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 450}
+    households:
+      household:
+        members: [person1]
+        state_code: {2026: MO, 2027: MO}
+  output:
+    # The same claim as Case 33. With its wages entered again, 450 = 5 x 90 still
+    # passes. 6 x 90 = 540 is below 1,280, so 5 x 90 = 450 is paid.
+    mo_ui_meets_requalifying_test: [true]
+    mo_ui_monetarily_eligible: [true]
+    mo_ui: [450]

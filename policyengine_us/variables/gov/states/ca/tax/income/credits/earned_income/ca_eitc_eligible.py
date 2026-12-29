@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.state_eitc_helpers import (
+    eitc_filing_status_eligible,
+    leaves_living_apart_blank,
+)
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class ca_eitc_eligible(Variable):
@@ -14,6 +19,7 @@ class ca_eitc_eligible(Variable):
         "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.pdf#page=6",
         "https://www.law.cornell.edu/uscode/text/26/32#c_1_A_ii",
         "https://www.ftb.ca.gov/forms/2023/2023-3514-booklet.pdf#page=4",
+        "https://www.ftb.ca.gov/forms/2019/2019-3514-instructions.html",
     )
 
     def formula(tax_unit, period, parameters):
@@ -54,10 +60,40 @@ class ca_eitc_eligible(Variable):
         )
         meets_dependency_requirements = has_qualifying_child | ~dependent_elsewhere
 
+        # R&TC 17052(a) follows IRC 32, so through 2019 the filer and any
+        # spouse need a social security number valid for the EITC (2019 FTB
+        # 3514 instructions, Step 1). From 2020, R&TC 17052(p) also accepts an
+        # individual taxpayer identification number, so each of them needs one
+        # or the other.
+        if p.eligibility.itin_eligible:
+            is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+            meets_identification_requirements = tax_unit.all(
+                ~is_head_or_spouse | has_taxpayer_number(person, period)
+            )
+        else:
+            meets_identification_requirements = tax_unit(
+                "filer_meets_eitc_identification_requirements", period
+            )
+
+        # FTB 3514 Step 4(d) applies to a separate California RDP return. A parent
+        # who doesn't say whether the partners lived apart keeps the credit that the
+        # federal status allows.
+        status = tax_unit("ca_filing_status", period)
+        same_status = status == tax_unit("filing_status", period)
+        california_eligible = same_status | eitc_filing_status_eligible(
+            tax_unit,
+            period,
+            parameters,
+            filing_status=status,
+            living_apart_blank=leaves_living_apart_blank(tax_unit, period),
+        )
+
         return (
             meets_age_requirements
             & meets_investment_income_requirements
             & meets_agi_requirements
             & meets_dependency_requirements
+            & meets_identification_requirements
             & tax_unit("eitc_marital_eligible", period)
+            & california_eligible
         )

@@ -22,4 +22,4 @@ class medicaid_ltss_home_ownership_share_numerator(Variable):
         "months like medicaid_ltss_home_market_value unless superseded by a "
         "newer medicaid_ltss_home_ownership_share input or explicitly cleared."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396p#f"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396p/#f"

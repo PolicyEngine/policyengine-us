@@ -39,16 +39,20 @@ class hi_liheap_eligible(Variable):
             # matrix add general assistance and AABD to the plan's SNAP, SSI and
             # TANF, and the manual is followed. AABD and the DHS-case match have
             # no input, and SSA's independent-living certification is not read.
-            # Annual receipt stands in for the first day of the application
-            # month.
+            # The plan asks about eligibility on the first day of the application
+            # month, and applications are taken in June, so SSI is read in June.
+            # Annual receipt of the other programs stands in for June.
             person = spm_unit.members
+            june = period.first_month.offset(5, "month")
             receives_ssi = spm_unit.any(
-                (person("ssi", period) > 0)
-                | (add(person, period, ["receives_ssi"]) > 0)
+                (person("ssi", june) > 0) | person("receives_ssi", june)
             )
             categorical = receives_ssi | (
                 add(spm_unit, period, ["snap", "tanf", "general_assistance"]) > 0
             )
+            # A TANF payment below $10 isn't issued, but the family is still a
+            # recipient (HAR 17-680-7).
+            categorical |= spm_unit("hi_tanf_payment_withheld", june)
         # The Energy Credit goes to one gas or electricity account (draft 2.12
         # and application Q17). The model uses a gas or electric bill and a
         # known heating fuel to establish utility responsibility. Reported PV
