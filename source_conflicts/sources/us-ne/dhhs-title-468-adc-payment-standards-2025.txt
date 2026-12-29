@@ -1,0 +1,27 @@
+Source: https://dhhs.ne.gov/Guidance%20Docs/Title%20468%20-%20Aid%20to%20Dependent%20Children.pdf#page=9
+Retrieved: 2026-11-30
+Source SHA-256: 457166b2b2e2dccb3bc52adae888d3cb21e103076009ce231f0d2f33a66e5563
+Extraction: Payment standards table from PDF page 9, extracted with pdftotext -layout.
+
+468 NAC – Chapter 3 – Calculation of Aid to Dependent Children Benefits
+
+
+                STANDARD OF NEED AND PAYMENT STANDARDS FOR ADC
+                                       Effective July 1, 2025
+
+                                          STANDARD                     PAYMENT
+                 UNIT SIZE
+                                           OF NEED                     MAXIMUM
+                      1                      $727                        $396
+                      2                      $897                        $490
+                      3                      $1,067                       $584
+                      4                      $1,237                       $678
+                      5                      $1,407                       $772
+                      6                      $1,577                       $866
+                      7                      $1,747                       $960
+                      8                      $1,917                      $1,054
+                      9                      $2,087                      $1,148
+                     10                      $2,257                      $1,242
+               Each additional
+              eligible individual
+                                             +$170                        +$94

@@ -1,0 +1,13 @@
+description: Arkansas requires a qualifying child to be younger than this age under the Transitional Employment Assistance program.
+values:
+  1997-07-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Arkansas TEA qualifying child age limit
+  reference:
+    - title: 'Code of Arkansas Rules, 20 CAR § 502-403(a)(1), Age and relationship requirement #page 61-62'
+      href: https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F20CARpt502.pdf#page=61
+    - title: Arkansas DHS Transitional Employment Assistance Policy Manual § 2210
+      href: https://humanservices.arkansas.gov/wp-content/uploads/TEA_MANUAL-10.1.24.pdf#page=43

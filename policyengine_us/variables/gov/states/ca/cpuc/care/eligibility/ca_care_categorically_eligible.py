@@ -19,8 +19,11 @@ class ca_care_categorically_eligible(Variable):
     def formula(household, period, parameters):
         p = parameters(period).gov.states.ca.cpuc.care.eligibility
         is_on_tribal_land = household("is_on_tribal_land", period)
-        general_programs = add(household, period, p.categorical)
+        # Section 2A of the application asks which programs the household is in. The
+        # enrollment month is not an input, so any month counts. The discount here
+        # runs all year, even if the benefit ends.
+        general_programs = any_month(household, period, p.categorical)
         tribal_programs = add(household, period, p.tribal_categorical)
         # Tribal households qualify through every general program as well as
         # the tribal-only additions.
-        return (general_programs > 0) | (is_on_tribal_land & (tribal_programs > 0))
+        return general_programs | (is_on_tribal_land & (tribal_programs > 0))

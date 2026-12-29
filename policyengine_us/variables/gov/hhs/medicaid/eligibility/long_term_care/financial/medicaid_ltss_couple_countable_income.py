@@ -85,6 +85,8 @@ class medicaid_ltss_couple_countable_income(Variable):
                 var_obj, "is_deleted", False
             ):
                 return False
+            if var_obj.definition_period != target_period.unit:
+                return False
             try:
                 abolitions = parameters(target_period).gov.abolitions
                 if var_name in abolitions and bool(abolitions[var_name]):

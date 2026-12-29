@@ -1,0 +1,11 @@
+Source: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/W2ManualRelease2602.pdf#page=124
+Retrieved: 2026-12-01
+Source SHA-256: 853802ba846bf530ca4ae92462e92d3b8e845ed49bcb1945c19ca357d6ce0686
+Extraction: pdftotext, PDF page 124, section 3.2.1 table excerpt with normalized spaces.
+
+3.2.1 115% Gross Income Test
+W-2 Group Size Annual 115% FPL Monthly 115% FPL
+1 $18,360 $1,530
+2 $24,888 $2,074
+3 $31,416 $2,618
+4 $37,956 $3,168
