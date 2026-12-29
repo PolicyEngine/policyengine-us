@@ -46,6 +46,8 @@ def wage_surplus(spm_unit, period, parameters):
     if not (marked & (monthly > 0)).any():
         return np.zeros(spm_unit.count)
     sources = gov.hhs.tanf.cash.income.sources
+    if "earned" not in sources or "unearned" not in sources:
+        return np.zeros(spm_unit.count)
     for source in (*sources.earned, *sources.unearned):
         if source != "employment_income_before_lsr":
             simple &= ~spm_unit.any(marked & (person(source, period.this_year) != 0))

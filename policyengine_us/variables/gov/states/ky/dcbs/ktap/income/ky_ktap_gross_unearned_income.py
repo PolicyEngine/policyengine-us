@@ -24,8 +24,8 @@ class ky_ktap_gross_unearned_income(Variable):
         income = gross_without_losses(
             person,
             period,
-            "tanf_gross_unearned_income",
-            parameters(period).gov.hhs.tanf.cash.income.sources.unearned,
+            "unearned",
+            parameters(period).gov.hhs.tanf.cash.income.sources,
             ("rental_income",),
         )
         gross_unearned = spm_unit.sum(

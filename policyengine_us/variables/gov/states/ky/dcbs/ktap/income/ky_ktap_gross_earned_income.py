@@ -33,8 +33,8 @@ class ky_ktap_gross_earned_income(Variable):
         earnings = gross_without_losses(
             person,
             period,
-            "tanf_gross_earned_income",
-            p.hhs.tanf.cash.income.sources.earned,
+            "earned",
+            p.hhs.tanf.cash.income.sources,
             (
                 "self_employment_income_before_lsr",
                 "sstb_self_employment_income_before_lsr",
@@ -51,11 +51,19 @@ def stored_cents(amount):
     return where((cents / 100).astype(amount.dtype) == amount, cents, scaled)
 
 
-def gross_without_losses(person, period, name, sources, businesses):
+def gross_without_losses(person, period, kind, sources, businesses):
     """MS 2773 B.3 bars offsetting other sources with a business loss."""
+    # Before the federal lists start, a supplied total can still be used.
+    name = f"tanf_gross_{kind}_income"
+    if kind not in sources:
+        total = person(name, period)
+        for business in businesses:
+            total = total - min_(person(business, period), 0)
+        return total
+
     gross = np.zeros(person.count, dtype=np.float64)
     losses = np.zeros_like(gross)
-    for source in sources:
+    for source in sources[kind]:
         amount = stored_cents(person(source, period.this_year))
         if source in businesses:
             losses += min_(amount, 0)
