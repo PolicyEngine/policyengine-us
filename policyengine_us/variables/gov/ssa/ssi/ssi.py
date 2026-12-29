@@ -12,5 +12,5 @@ class ssi(Variable):
     defined_for = "takes_up_ssi_if_eligible"
 
     def formula(person, period, parameters):
-        replaced = person.spm_unit("ny_safety_net_assistance_replaces_ssi", period)
+        replaced = person("ny_safety_net_assistance_replaces_ssi", period)
         return where(replaced, 0, person("ssi_if_takes_up", period))

@@ -10,7 +10,9 @@ class ct_ssp_monthly_mortgage_obligation(Variable):
         "Enter the amount for one month. An amount entered for a year counts "
         "in full in each month. Zero means the person owes nothing, and the "
         "default of -1 means no report. A report also says that spouses who "
-        "live with others know their own shares of the rent and mortgage."
+        "live with others know their own shares of the rent and mortgage. Without a monthly report, "
+        "spouses at home that month share the annual mortgage payment. If "
+        "only one spouse is home, that spouse gets the full monthly share."
     )
     definition_period = MONTH
     # A yearly entry holds for each month and is not divided by twelve.

@@ -11,9 +11,10 @@ class ne_refundable_ctc_eligible_child(Variable):
     label = "Nebraska refundable Child Tax Credit eligible child"
     definition_period = YEAR
     documentation = (
-        "For a child in free licensed care, enter zero pre-subsidy expenses "
-        "on that child or report positive monthly attendance days. Leaving "
-        "both blank with the default provider does not establish care."
+        "When a subsidy covers a sibling's bill, record free licensed care "
+        "on the attending child with an explicit zero pre-subsidy bill or "
+        "positive hours per week, days per week, hours per day or attendance "
+        "days per month. Neither the default CENTER nor NONE establishes care."
     )
     reference = (
         "https://nebraskalegislature.gov/laws/statutes.php?statute=77-7203",
@@ -51,18 +52,31 @@ class ne_refundable_ctc_eligible_child(Variable):
             & ~np.signbit(bill)
         )
         days = person("childcare_attending_days_per_month", period)
+        schedule = (
+            (person("childcare_hours_per_week", period) > 0)
+            | (person("childcare_days_per_week", period) > 0)
+            | (person("childcare_hours_per_day", period) > 0)
+        )
         monthly_evidence = np.any(
             [
                 (person("ne_child_care_subsidy_covered_charge", month) > 0)
                 | (
-                    person("ne_child_care_subsidy_provider_type", month)
-                    != NEChildCareSubsidyProviderType.CENTER
+                    (
+                        person("ne_child_care_subsidy_provider_type", month)
+                        != NEChildCareSubsidyProviderType.CENTER
+                    )
+                    & (
+                        person("ne_child_care_subsidy_provider_type", month)
+                        != NEChildCareSubsidyProviderType.NONE
+                    )
                 )
                 for month in months
             ],
             axis=0,
         )
-        care_reported = (bill > 0) | free_care | (days > 0) | monthly_evidence
+        care_reported = (
+            (bill > 0) | free_care | (days > 0) | schedule | monthly_evidence
+        )
         qualifying_care = paid_expenses | (subsidized & attended & care_reported)
         income_eligible = person.tax_unit("ne_refundable_ctc_income_eligible", period)
         return age_eligible_dependent & (qualifying_care | income_eligible)
