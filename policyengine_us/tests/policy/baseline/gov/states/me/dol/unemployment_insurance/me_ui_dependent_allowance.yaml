@@ -249,3 +249,132 @@
     # One week of unemployment is the unpaid waiting week, so the parent
     # claims no benefit week.
     me_ui_dependent_allowance: [0, 0]
+- name: Children linked to the parent or to an absent parent alone count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 20000
+        weeks_unemployed: 10
+      child1:
+        person_id: 2
+        age: 5
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+      child2:
+        person_id: 3
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 90
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # One id names the parent. The other child's only id names a parent outside the
+    # home, which leaves the second parent open. 2 * $25 = $50.
+    me_ui_dependent_allowance: [50, 0, 0]
+- name: A brother, a niece and a grandchild do not count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 20000
+        weeks_unemployed: 10
+        parent_1_id: 70
+      brother:
+        person_id: 2
+        age: 15
+        is_tax_unit_dependent: true
+        parent_1_id: 70
+      niece:
+        person_id: 3
+        age: 6
+        is_tax_unit_dependent: true
+        parent_1_id: 80
+        parent_2_id: 81
+      daughter:
+        person_id: 4
+        age: 19
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+      grandchild:
+        person_id: 5
+        age: 1
+        is_tax_unit_dependent: true
+        parent_1_id: 4
+    tax_units:
+      tax_unit:
+        members: [parent, brother, niece, daughter, grandchild]
+    households:
+      household:
+        members: [parent, brother, niece, daughter, grandchild]
+        state_code: ME
+  output:
+    # The brother shares parent 70, the niece's ids name two other parents and the
+    # grandchild's id names the 19-year-old. None is the parent's child.
+    me_ui_dependent_allowance: [0, 0, 0, 0, 0]
+- name: The cap is 50 percent in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 20000
+        weeks_unemployed: 10
+        me_ui_weekly_benefit_amount: 80
+        me_ui_monetarily_eligible: true
+      child1:
+        person_id: 2
+        age: 3
+        is_tax_unit_dependent: true
+      child2:
+        person_id: 3
+        age: 4
+        is_tax_unit_dependent: true
+      child3:
+        person_id: 4
+        age: 5
+        is_tax_unit_dependent: true
+      child4:
+        person_id: 5
+        age: 6
+        is_tax_unit_dependent: true
+      child5:
+        person_id: 6
+        age: 7
+        is_tax_unit_dependent: true
+      child6:
+        person_id: 7
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4, child5, child6]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6]
+        state_code: ME
+  output:
+    # WBA $80: min(6 * $10, 0.5 * $80) = $40.
+    me_ui_dependent_allowance: [40, 0, 0, 0, 0, 0, 0]

@@ -32,3 +32,43 @@
   output:
     # min(20 * $200, 16 * $200, $18,400 / 3 = $6,133.33) = $3,200.
     ia_ui: 3_200
+
+- name: Two claimants paid in the prior benefit year, one short of the requalifying wages
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+        weeks_unemployed: 8
+      person2:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_600
+        weeks_unemployed: 8
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # Each needs 8 x 450 = 3,600. Neither has dependents, so the new weekly
+    # benefit amount is 4,600 / 23 = 200. The second is paid 8 x 200 = 1,600,
+    # below the maximum of min(16 x 200, 5,800 / 3) = 1,933.33. The first shows
+    # no weekly amount.
+    ia_ui_meets_requalifying_test: [false, true]
+    ia_ui_monetarily_eligible: [false, true]
+    ia_ui_weekly_benefit_amount: [0, 200]
+    ia_ui: [0, 1_600]
+    modeled_state_unemployment_compensation: [0, 1_600]

@@ -1,0 +1,15 @@
+- name: Utah counts only the IRA contribution that federal income leaves out
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    employment_income: 30_000
+    traditional_ira_contributions: 10_000
+    state_code: UT
+  output:
+    # Federal adjusted gross income leaves out the 8,000 that can be deducted
+    # at age 50 or older and already holds the other 2,000, so household
+    # income is the 30,000 earned (59-2a-101(20)(a)).
+    adjusted_gross_income: 22_000
+    ut_homeowner_renter_relief_nontaxable_income: 8_000
+    ut_homeowner_renter_relief_household_income: 30_000

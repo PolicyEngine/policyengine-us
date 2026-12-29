@@ -1,0 +1,10 @@
+description: Hawaii issues a monthly payment only if it is at least this amount under the Temporary Assistance for Needy Families program.
+values:
+  2007-07-01: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: Hawaii TANF minimum monthly payment
+  reference:
+    - title: "Hawaii Administrative Rules § 17-680-7(d)-(e), General Requirements #page 5-6"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=5

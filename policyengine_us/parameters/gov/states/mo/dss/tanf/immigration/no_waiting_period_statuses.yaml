@@ -1,0 +1,33 @@
+description: Missouri considers people with these immigration statuses eligible from entry under the Temporary Assistance for Needy Families program.
+
+values:
+  # IM-122 starts the current immigration rules on August 1, 2003.
+  2003-08-01:
+    - CITIZEN
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CUBAN_HAITIAN_ENTRANT
+    - T_STATUS_OR_PRIMA_FACIE_APPLICATION
+  # Citizens of Compact of Free Association countries qualify from March 9,
+  # 2024. The model decides eligibility by month, so March counts.
+  2024-03-01:
+    - CITIZEN
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CUBAN_HAITIAN_ENTRANT
+    - T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    - COFA_RESIDENT
+
+metadata:
+  unit: list
+  period: month
+  label: Missouri TANF immigration statuses with no waiting period
+  reference:
+    - title: Missouri DSS Manual 0205.040.05.05
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-040-05-05/
+    - title: Missouri DSS Manual 0205.040.05.15
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0205-040-05-15/
+    - title: Missouri DSS memo IM-122 (2003)
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_03/im122_03.html

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import (
+    credit_exclusion,
+)
 
 
 class wi_childcare_expense_credit_potential(Variable):
@@ -42,13 +45,19 @@ class wi_childcare_expense_credit_potential(Variable):
             # Schedule WI-2441 line 2 includes expenses paid with excluded
             # dependent care benefits; line 5 then subtracts the line 4
             # benefits from the line 3 expenses before the line 6 cap.
-            benefits = tax_unit("wi_dependent_care_assistance_exclusion", period)
+            # Wisconsin keeps its own section 129 cap even after 2025.
+            cap = where(
+                tax_unit("cdcc_treated_as_unmarried", period),
+                p.dependent_care_exclusion_cap["SINGLE"],
+                p.dependent_care_exclusion_cap[tax_unit("filing_status", period)],
+            )
+            benefits = min_(credit_exclusion(tax_unit, period, parameters), cap)
             net_expenses = max_(raw_expenses - benefits, 0)
             # Cap to WI limit, then also cap to min head/spouse earned (§21(d))
             wi_capped_expenses = min_(net_expenses, wi_expense_limit)
             wi_relevant_expenses = min_(
                 wi_capped_expenses,
-                tax_unit("min_head_spouse_earned", period),
+                tax_unit("cdcc_credit_earned_income_limit", period),
             )
             cdcc_rate = tax_unit("cdcc_rate", period)
             # §71.07(9g)(c)4.: a claimant is subject to the special rules in
