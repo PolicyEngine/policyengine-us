@@ -912,7 +912,8 @@
       child2: {age: 8}
     tax_units:
       family: {members: [filer, spouse, parent, child], filing_status: JOINT}
-      second: {members: [parent2, child2]}
+      # Enter this status because the first return supplies its own.
+      second: {members: [parent2, child2], filing_status: HEAD_OF_HOUSEHOLD}
     households:
       home: {members: [filer, spouse, parent, child], state_code: NV}
       second: {members: [parent2, child2], state_code: NV}
@@ -920,7 +921,11 @@
     is_tax_unit_head: [true, false, false, false, true, false]
     is_tax_unit_spouse: [false, true, false, false, false, false]
     is_tax_unit_dependent: [false, false, true, true, false, true]
-    income_tax: [6673.78, 21516.76]
+    # Joint (§§1, 24, 63, 6428B): 135449 - 25100 = 110349. Both filers count.
+    # 9328 + 22% × 29299 - 500 - 3000 - 4 × 1400 = 6673.78.
+    # Head of household (§§1, 2, 24, 63): 135449 - 18800 = 116649.
+    # 10% × 14200 + 12% × 40000 + 22% × 32150 + 24% × 30299 - 2000.
+    income_tax: [6673.78, 18564.76]
 
 - name: Second household with spouse flag False
   period: 2021
@@ -934,7 +939,8 @@
       child2: {age: 8}
     tax_units:
       family: {members: [filer, spouse, parent, child], filing_status: JOINT}
-      second: {members: [parent2, child2]}
+      # Enter this status because the first return supplies its own.
+      second: {members: [parent2, child2], filing_status: HEAD_OF_HOUSEHOLD}
     households:
       home: {members: [filer, spouse, parent, child], state_code: NV}
       second: {members: [parent2, child2], state_code: NV}
@@ -942,7 +948,11 @@
     is_tax_unit_head: [true, false, false, false, true, false]
     is_tax_unit_spouse: [false, false, false, false, false, false]
     is_tax_unit_dependent: [false, false, true, true, false, true]
-    income_tax: [8073.78, 21516.76]
+    # Joint (§§1, 24, 63, 6428B): 135449 - 25100 = 110349. Both filers count.
+    # 9328 + 22% × 29299 - 500 - 3000 - 4 × 1400 = 6673.78.
+    # Head of household (§§1, 2, 24, 63): 135449 - 18800 = 116649.
+    # 10% × 14200 + 12% × 40000 + 22% × 32150 + 24% × 30299 - 2000.
+    income_tax: [6673.78, 18564.76]
 
 - name: A minor spouse on a different return shares the home
   period: 2025
