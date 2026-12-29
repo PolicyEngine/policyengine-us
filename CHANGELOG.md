@@ -1,3 +1,10 @@
+## [2.299.1] - 2026-12-29
+
+### Fixed
+
+- Give Georgia SNAP households with energy assistance the heating and cooling allowance, with the elderly or disabled member that federal law asks for from July 4, 2025, and restore Georgia's heating and cooling amounts from October 2015.
+
+
 ## [2.299.0] - 2026-12-29
 
 ### Added
