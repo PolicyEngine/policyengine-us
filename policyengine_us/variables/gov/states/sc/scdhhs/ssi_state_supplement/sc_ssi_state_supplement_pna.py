@@ -1,5 +1,58 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.sc_oss_inputs import oss_monthly_income
+from policyengine_us.tools.sc_oss_inputs import oss_income_input, oss_monthly_income
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
+
+
+def _spouse_only_share(person, period, parameters, earned, unearned):
+    """Identify a reported federal half attributable solely to the spouse."""
+    annual = oss_income_input(
+        person, "ssi_countable_income", period.this_year, parameters
+    )
+    monthly = oss_income_input(
+        person, "ssi_countable_income_monthly", period, parameters
+    )
+    if annual is None and monthly is None:
+        return np.zeros(person.count, dtype=bool)
+
+    # Zero also stands for a missing report. A supplied monthly zero replaces
+    # that person's annual entry, even when another resident reports income.
+    def cents(amount):
+        return np.rint(np.asarray(amount, dtype=np.float64) * 100)
+
+    reported = np.zeros(person.count, dtype=np.float64)
+    if annual is not None:
+        value, supplied = annual
+        reported = where(supplied, cents(value) / MONTHS_IN_YEAR, reported)
+    if monthly is not None:
+        value, supplied = monthly
+        reported = where(supplied, cents(value), reported)
+
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    partner = np.maximum(spouse, 0)
+    in_care = person("is_in_residential_care_facility", period)
+    # MPPM 403.05 budgets spouses separately. Check the federal split
+    # against the owner's sources before treating a report as their share.
+    student = person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
+    countable = _apply_ssi_exclusions_monthly(
+        max_(cents(earned) - cents(student), 0) / 100,
+        cents(unearned) / 100,
+        parameters,
+        period,
+    )
+    return (
+        (spouse >= 0)
+        & in_care
+        & in_care[partner]
+        & person("ssi_couple_computation_applies", period)
+        & (earned == 0)
+        & (unearned == 0)
+        & ((earned[partner] > 0) | (unearned[partner] > 0))
+        & (reported > 0)
+        & (reported == reported[partner])
+        & np.isclose(2 * reported, countable[partner] * 100, rtol=0, atol=1e-7)
+    )
 
 
 class sc_ssi_state_supplement_pna(Variable):
@@ -33,5 +86,6 @@ class sc_ssi_state_supplement_pna(Variable):
         countable = person("sc_ssi_state_supplement_countable_income", period) != 0
 
         earned, unearned = oss_monthly_income(person, period, parameters)
-        has_other_income = (earned > 0) | (unearned > 0) | countable
+        share = _spouse_only_share(person, period, parameters, earned, unearned)
+        has_other_income = (earned > 0) | (unearned > 0) | (countable & ~share)
         return where(has_other_income, p.other_income, p.ssi_only)

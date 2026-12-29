@@ -904,3 +904,244 @@
     # $10 is disregarded and $794 + $200 = $994. Both get 12 x $810 and 12 x $105.
     sc_ssi_state_supplement: [9_720, 9_720]
     sc_ssi_state_supplement_pna: [1_260, 1_260]
+
+- name: Annual federal shares of one pension raise only the pensioner’s allowance
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 6_000
+        ssi_countable_income: 2_880
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_880
+    tax_units:
+      couple_1:
+        members: [pensioner, spouse]
+    marital_units:
+      couple_1:
+        members: [pensioner, spouse]
+    spm_units:
+      couple_1:
+        members: [pensioner, spouse]
+    households:
+      couple_1:
+        members: [pensioner, spouse]
+        state_code: SC
+  output:
+    # ($500 - $20) / 2 = $240 each. Both get 12 x min($1,564, $810).
+    # Only the pensioner has other income, so each keeps 12 x $105 or 12 x $85.
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_020]
+
+- name: Monthly federal shares of one pension give the same allowances
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 6_000
+        ssi_countable_income_monthly:
+          2026-01: 240
+          2026-02: 240
+          2026-03: 240
+          2026-04: 240
+          2026-05: 240
+          2026-06: 240
+          2026-07: 240
+          2026-08: 240
+          2026-09: 240
+          2026-10: 240
+          2026-11: 240
+          2026-12: 240
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income_monthly:
+          2026-01: 240
+          2026-02: 240
+          2026-03: 240
+          2026-04: 240
+          2026-05: 240
+          2026-06: 240
+          2026-07: 240
+          2026-08: 240
+          2026-09: 240
+          2026-10: 240
+          2026-11: 240
+          2026-12: 240
+    tax_units:
+      couple_1:
+        members: [pensioner, spouse]
+    marital_units:
+      couple_1:
+        members: [pensioner, spouse]
+    spm_units:
+      couple_1:
+        members: [pensioner, spouse]
+    households:
+      couple_1:
+        members: [pensioner, spouse]
+        state_code: SC
+  output:
+    # Both report $240 each month. Only the pensioner keeps $105 per month.
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_020]
+
+- name: Reversing the pension couple leaves another couple’s individual report intact
+  period: 2026
+  input:
+    people:
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_880
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 6_000
+        ssi_countable_income: 2_880
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 11_928
+        pension_income: 120
+      partner:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 9_528
+        ssi_countable_income: 2_400
+    tax_units:
+      couple_1:
+        members: [spouse, pensioner]
+      couple_2:
+        members: [resident, partner]
+    marital_units:
+      couple_1:
+        members: [spouse, pensioner]
+      couple_2:
+        members: [resident, partner]
+    spm_units:
+      couple_1:
+        members: [spouse, pensioner]
+      couple_2:
+        members: [resident, partner]
+    households:
+      couple_1:
+        members: [spouse, pensioner]
+        state_code: SC
+      couple_2:
+        members: [resident, partner]
+        state_code: SC
+  output:
+    # The second couple has $10 before exclusions and a separate $200 report.
+    # $794 + $200 = $994, so both keep $105 within the $810 monthly payment.
+    sc_ssi_state_supplement: [9_720, 9_720, 9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_020, 1_260, 1_260, 1_260]
+
+- name: Equal monthly reports do not erase either spouse’s own pension
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 6_000
+        ssi_countable_income_monthly:
+          2026-01: 240
+          2026-02: 240
+          2026-03: 240
+          2026-04: 240
+          2026-05: 240
+          2026-06: 240
+          2026-07: 240
+          2026-08: 240
+          2026-09: 240
+          2026-10: 240
+          2026-11: 240
+          2026-12: 240
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 6_000
+        ssi_countable_income_monthly:
+          2026-01: 240
+          2026-02: 240
+          2026-03: 240
+          2026-04: 240
+          2026-05: 240
+          2026-06: 240
+          2026-07: 240
+          2026-08: 240
+          2026-09: 240
+          2026-10: 240
+          2026-11: 240
+          2026-12: 240
+    tax_units:
+      couple_1:
+        members: [pensioner, spouse]
+    marital_units:
+      couple_1:
+        members: [pensioner, spouse]
+    spm_units:
+      couple_1:
+        members: [pensioner, spouse]
+    households:
+      couple_1:
+        members: [pensioner, spouse]
+        state_code: SC
+  output:
+    # Both receive $500 before exclusions and keep 12 x $105.
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_260]
+
+- name: A monthly zero and equal reports one cent short each prevent a split
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 6_000
+        ssi_countable_income: 2_880
+        ssi_countable_income_monthly:
+          2026-01: 0
+          2026-02: 239.99
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_880
+        ssi_countable_income_monthly:
+          2026-02: 239.99
+    tax_units:
+      couple_1:
+        members: [pensioner, spouse]
+    marital_units:
+      couple_1:
+        members: [pensioner, spouse]
+    spm_units:
+      couple_1:
+        members: [pensioner, spouse]
+    households:
+      couple_1:
+        members: [pensioner, spouse]
+        state_code: SC
+  output:
+    # January has only one positive report. February's two reports total
+    # $479.98, not $480. The spouse keeps 2 x $105 + 10 x $85.
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_060]
