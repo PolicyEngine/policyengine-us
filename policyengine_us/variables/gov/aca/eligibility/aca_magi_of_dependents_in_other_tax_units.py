@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_external_claimed_sum,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
+    one_time_energy_relief,
+)
 
 
 class aca_magi_of_dependents_in_other_tax_units(Variable):
@@ -19,9 +22,11 @@ class aca_magi_of_dependents_in_other_tax_units(Variable):
             return tax_unit.empty_array()
         person = tax_unit.members
         required = person("medicaid_person_is_required_to_file", period)
+        # The year's modified AGI includes Alaska's one-time energy relief,
+        # which medicaid_magi_person leaves out.
+        magi = person("medicaid_magi_person", period) + one_time_energy_relief(
+            person, period, parameters
+        )
         return claims * medicaid_external_claimed_sum(
-            person,
-            period,
-            tax_unit("tax_unit_id", period),
-            required * person("medicaid_magi_person", period),
+            person, period, tax_unit("tax_unit_id", period), required * magi
         )

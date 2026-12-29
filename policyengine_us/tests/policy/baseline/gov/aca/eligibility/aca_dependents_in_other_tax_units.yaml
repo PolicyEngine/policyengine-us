@@ -327,3 +327,50 @@
   output:
     aca_magi: [40000, 17000]
     aca_tax_family_size: [1, 0]
+
+- name: A linked teen's Alaska energy relief joins the claiming family's income
+  # Each gets a $1,000 dividend and $200 of energy relief. $41,200 for the parent
+  # and $18,200 for the teen, who must file, make $59,400. $59,400 / $26,430
+  # gives 224% after truncation. $9,600 less $59,400 x 7.48% gives $5,156.88.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1, slcsp: 9600, tax_unit_is_filer: true}
+      separate: {members: [teen], tax_unit_id: 2, slcsp: 0, tax_unit_is_filer: true}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: AK}
+  output:
+    taxable_ak_energy_relief: [200, 200]
+    aca_tax_family_size: [2, 0]
+    aca_magi: [59400, 18200]
+    medicaid_magi: [41000, 18000]
+    aca_magi_fraction: [2.24, 0.93]
+    aca_ptc: [5156.88, 0]
+
+- name: The parent's loss takes up their own Alaska energy relief before the linked teen's income
+  # The parent's $1,000 + $200 - $5,000 is a loss of $3,800. The teen's $18,200
+  # brings the family to $14,400. Medicaid income leaves out the relief.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, self_employment_income: -5000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1, slcsp: 9600, tax_unit_is_filer: true}
+      separate: {members: [teen], tax_unit_id: 2, slcsp: 0, tax_unit_is_filer: true}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [teen]}
+    households:
+      home: {members: [parent, teen], state_code: AK}
+  output:
+    aca_magi: [14400, 18200]
+    medicaid_magi: [0, 18000]

@@ -16,3 +16,30 @@
   output:
     aca_magi: [37000, 17000]
     is_basic_health_program_eligible: [true, true]
+
+- name: Alaska energy relief counts once in Basic Health income beside a linked student
+  # 200% of the two-person guideline of $21,640 is $43,280. With $200 of relief,
+  # the first parent has $43,250 and the second $43,300. The students need not file.
+  period: 2026
+  input:
+    people:
+      below: {age: 45, employment_income: 43050, ak_energy_relief: 200, is_tax_unit_head: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      below_student: {age: 20, employment_income: 5000, ak_energy_relief: 0, is_full_time_student: true, is_tax_unit_head: true, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above: {age: 45, employment_income: 43100, ak_energy_relief: 200, is_tax_unit_head: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above_student: {age: 20, employment_income: 5000, ak_energy_relief: 0, is_full_time_student: true, is_tax_unit_head: true, medicaid_claiming_tax_unit_id: 3, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+    tax_units:
+      below_claimant: {members: [below], tax_unit_id: 1}
+      below_separate: {members: [below_student], tax_unit_id: 2}
+      above_claimant: {members: [above], tax_unit_id: 3}
+      above_separate: {members: [above_student], tax_unit_id: 4}
+    marital_units:
+      first: {members: [below]}
+      second: {members: [below_student]}
+      third: {members: [above]}
+      fourth: {members: [above_student]}
+    households:
+      below_home: {members: [below, below_student], state_code: OR}
+      above_home: {members: [above, above_student], state_code: OR}
+  output:
+    aca_magi: [43250, 5000, 43300, 5000]
+    is_basic_health_program_eligible: [true, true, false, false]
