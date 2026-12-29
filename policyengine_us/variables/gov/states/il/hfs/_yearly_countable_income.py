@@ -2,12 +2,36 @@
 
 import numpy as np
 
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+    reported,
+)
 from policyengine_us.variables.gov.states.il.dhs.aabd.income.earned.il_aabd_earned_income_after_exemption_person import (
     apply_earnings_schedule,
 )
 
 
 MONTH_TO_YEAR_CENTS = 1_200
+HBWD_TABLE_START = (2022, 4, 1)
+
+
+def hbwd_input_cents(population, name, month, calculated, *, project=False):
+    """Override only answered rows, including explicit zeros."""
+    supplied = reported(population, name, month)
+    if not supplied.any():
+        return calculated
+    stored = population(name, month).astype(np.float64)
+    cents = np.rint(stored * 100) * 12
+    # Core divides year entries by twelve. Recover their annual cents
+    # without rounding the monthly share to a whole cent first.
+    annual = entered_values(population, name, month.this_year)
+    if annual is not None:
+        yearly = np.array([value is not None for value in annual])
+        cents = np.where(yearly, np.rint(stored * MONTH_TO_YEAR_CENTS), cents)
+    if project:
+        supplied = population.project(supplied)
+        cents = population.project(cents)
+    return np.where(supplied, cents, calculated)
 
 
 def use_entered_amount(calculated, stored):
@@ -67,7 +91,7 @@ def yearly_countable_income(person, period, parameters, *, senior):
         total_earned, monthly("il_hbwd_gross_earned_income")
     )
     wages = np.where(disabled, np.maximum(remaining - flat - expenses, 0), hbwd_gross)
-    wages = use_entered_amount(wages, monthly("il_hbwd_countable_earned_income"))
+    wages = hbwd_input_cents(person, "il_hbwd_countable_earned_income", month, wages)
     other = use_entered_amount(other, monthly("il_hbwd_countable_unearned_income"))
     unused = np.where(disabled & (hbwd_gross > 0), np.maximum(flat - remaining, 0), 0)
     return wages, other - np.minimum(unused, np.maximum(other - support, 0))

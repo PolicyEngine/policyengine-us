@@ -370,3 +370,81 @@
   output:
     # 3,924.96 - 600 - 300 - 12 x 1.08 = 3,012, the $6 band start.
     il_hbwd_premium: {"2025-06": [6, 0]}
+
+- name: Monthly earnings override a calculation one annual cent below the band
+  period: 2025
+  input:
+    age: 40
+    is_disabled: true
+    immigration_status: CITIZEN
+    ssi: 0
+    employment_income: 3924.95
+    il_aabd_expense_exemption_person: 12.96
+    state_code: IL
+    county: COOK_COUNTY_IL
+    il_hbwd_countable_earned_income:
+      "2025-01": 251
+      "2025-02": 251
+      "2025-03": 251
+      "2025-04": 251
+      "2025-05": 251
+      "2025-06": 251
+      "2025-07": 251
+      "2025-08": 251
+      "2025-09": 251
+      "2025-10": 251
+      "2025-11": 251
+      "2025-12": 251
+  output:
+    # Entered $251 instead of ($3,924.95 - $900 - $12.96) / 12.
+    il_hbwd_premium: 72
+
+- name: A month of reported earnings affects only that person and month
+  period: 2025
+  input:
+    people:
+      p0: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 250.99}}
+      p1: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 251}}
+      p2: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 251.01}}
+      p3: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95}
+      p4: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96, il_hbwd_countable_earned_income: {"2025-06": 0}}
+      p5: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96, il_hbwd_countable_earned_income: {"2025-06": 251}}
+      p6: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96}
+    tax_units:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+      u5: {members: [p5]}
+      u6: {members: [p6]}
+    families:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+      u5: {members: [p5]}
+      u6: {members: [p6]}
+    spm_units:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+      u5: {members: [p5]}
+      u6: {members: [p6]}
+    households:
+      u0: {members: [p0], state_code: IL, county: COOK_COUNTY_IL}
+      u1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
+      u2: {members: [p2], state_code: IL, county: COOK_COUNTY_IL}
+      u3: {members: [p3], state_code: IL, county: COOK_COUNTY_IL}
+      u4: {members: [p4], state_code: IL, county: COOK_COUNTY_IL}
+      u5: {members: [p5], state_code: IL, county: COOK_COUNTY_IL}
+      u6: {members: [p6], state_code: IL, county: COOK_COUNTY_IL}
+  output:
+    # Annual calculated earnings are $3,011.99 for p0–p3 and $3,012
+    # for p4–p6. A blank keeps the calculation and an explicit zero replaces it.
+    il_hbwd_premium:
+      "2025-06": [0, 6, 6, 0, 0, 6, 6]
+      "2025-07": [0, 0, 0, 0, 6, 6, 6]
