@@ -555,3 +555,16 @@
     # min(18,150, 10,900) = 10,900.
     standard_deduction: 18_150
     ne_standard_deduction: 10_900
+
+- name: 2026 separate filer whose spouse itemizes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SEPARATE
+    separate_filer_itemizes: true
+    state_code: NE
+  output:
+    # 26 U.S.C. 63(c)(6)(A) makes the federal standard deduction 0.
+    # min(0, 8,850) = 0.
+    standard_deduction: 0
+    ne_standard_deduction: 0

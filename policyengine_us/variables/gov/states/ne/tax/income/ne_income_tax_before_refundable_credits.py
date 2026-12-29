@@ -8,9 +8,10 @@ class ne_income_tax_before_refundable_credits(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # Neb. Rev. Stat. 77-2715(1): with additions under 77-2716 below $5,000,
-        # Nebraska tax after nonrefundable credits can't exceed federal tax
-        # before credits.
+        # Neb. Rev. Stat. 77-2715(1) limits Nebraska tax after nonrefundable
+        # credits to federal tax before credits. The code applies the limit
+        # when additions minus subtractions are below $5,000, as line 1 of the
+        # booklet's Federal Tax Liability Worksheet does.
         "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2715",
         # 2026 booklet, line 35 and the Federal Tax Liability Worksheet
         "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=15",

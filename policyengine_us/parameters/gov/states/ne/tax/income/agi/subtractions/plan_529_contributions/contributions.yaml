@@ -1,11 +1,14 @@
-description: Nebraska subtracts these contributions from federal adjusted gross income, up to one combined cap.
+description: Nebraska subtracts these contributions from federal adjusted gross income, up to one combined cap. Person-level amounts count for the head and spouse only.
 values:
+  # The model carries the first entry back to 2015, its first modeled year.
+  # Enable contributions have been in § 77-2716(8)(b) since 2015, and college
+  # savings contributions since before then.
   2021-01-01:
-    - investment_in_529_plan
-    - able_contributions
+    - investment_in_529_plan_indv
+    - able_contributions_person
   2026-01-01:
-    - investment_in_529_plan
-    - able_contributions
+    - investment_in_529_plan_indv
+    - able_contributions_person
     - ne_give_to_enable_contributions
 
 metadata:
