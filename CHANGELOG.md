@@ -1,3 +1,16 @@
+## [2.293.5] - 2026-12-29
+
+### Fixed
+
+- Medicaid's household for a child now counts a second parent when only one parent ID is entered and exactly one other family member reports a child of their own who can only be this child. This holds in every state, and in Nevada's child care aid. A grandparent whose own child is the named parent, counts that fit more than one person, and an ID of a parent who lives elsewhere change nothing. An insured Ohio child in 2026 whose parents earn $39,000 and $0 gets the limit for three people, $43,992, instead of the one for two, $34,860. That gives the child $1,174.82 a year of Medicaid with employer coverage and $5,340.08 with coverage that the family buys itself.
+- Fixed the shared Medicaid and CHIP income test to compare dollars with the monthly ceiling, so that a household with one wage qualifies at the ceiling and fails a cent above it. A sum of several incomes can still be off by a cent. In Ohio in 2026, uninsured children in a household of eight qualify at $117,588 a year and fail at $117,588.01. A supplied income level still controls the inclusive ratio comparison.
+- Correct Oklahoma TANF for three households. In 2026, a married stepparent outside the case earning $12,000 on a separate return reduces annual aid for a parent and child from $2,700 to $2,196. Counting $600 of child support received by a parent on SSI reduces one child's annual aid from $1,248 to $648. When only a relative outside the case is pregnant, annual aid for a single adult falls from $2,160 to $0. All results stay the same for households with no adult receiving SSI or the state supplement and no adult entered as outside the case.
+- Households can enter wages and unemployment pay by month so SNAP counts them in the month paid. In Kansas in 2026, a parent with one child earning $2,800 a month for eight months and receiving $1,500 a month in unemployment pay for four gets $689 in yearly SNAP instead of $0. A parent with two children earning $3,000 a month for six months and receiving $1,300 a month for six gets $2,820 instead of $3,582.
+- When a subsidy covers a sibling’s bill, Nebraska’s refundable child tax credit now counts a child’s positive `childcare_hours_per_week`, `childcare_days_per_week` or `childcare_hours_per_day` as evidence of care, restoring $2,000 a year in the lower income band. Neither the default `CENTER` nor `NONE` alone establishes care, preventing a $2,000 annual overpayment for a child at home.
+- Denver property tax relief now checks the homeowner's or renter's January age and disability, or their spouse's, and counts only minor dependents in the same SPM unit. Starting in 2025, Denver lowers the qualifying age to 62, updates income limits, and covers surviving spouses who own their home and are the only adult there. Disabled applicants qualify without receiving a benefit payment. Renter relief ends after 2028. Each rebate is now capped at the rent or property taxes the qualifying person or their spouse paid. `is_co_denver_dhs_elderly_disabled` gives an answer for each person and replaces `has_co_denver_dhs_elderly_disabled`, which gave one answer per SPM unit.
+- Set Maine's 2026 personal exemption to $5,300, the amount Maine Revenue Services publishes in its 2026 rate schedule.
+
+
 ## [2.293.4] - 2026-12-29
 
 ### Fixed
