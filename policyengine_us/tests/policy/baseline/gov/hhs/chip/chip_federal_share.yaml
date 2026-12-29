@@ -51,13 +51,14 @@
   output:
     chip_federal_share: 0
 
-- name: Pre-FY2018 period returns zero eFMAP (sentinel prevents backward extrapolation)
+- name: Mississippi CHIP uses enhanced FY2016 FMAP
   period: 2016
   input:
     state_code: MS
     is_chip_eligible: true
   output:
-    chip_federal_share: 0
+    # 0.7417 + 0.30 x (1 - 0.7417) = 0.81919.
+    chip_federal_share: 0.81919
 
 # A child in the CHIP child category who fails the federal immigration test is
 # covered through a state route, which the state funds alone (8 U.S.C. 1611).

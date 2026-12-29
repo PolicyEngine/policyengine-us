@@ -2,12 +2,58 @@
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
     dependent_positive_income,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
+    BUSINESS_LOSS_SOURCES,
 )
 
 # The 40% deduction for net capital gains and the deduction for certain
 # dependents start in tax year 2019 (2019 HB6, sections 14, 15 and 59(A)).
 FIRST_YEAR = 2019
+
+
+def joint_income_candidates(person, period, parameters):
+    """Income of each possible survivor and couple, in whole cents."""
+    irs = parameters(period).gov.irs
+    sources = irs.gross_income.sources
+
+    def cents(name):
+        return np.rint(person(name, period).astype(np.float64) * 100)
+
+    other = business = capital = 0
+    for source in sources:
+        for name in DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source]):
+            amount = cents(name)
+            if name in BUSINESS_LOSS_SOURCES:
+                business = business + amount
+            elif name == "non_sch_d_capital_gains":
+                capital = max_(0, amount)
+            else:
+                other = other + max_(0, amount)
+    if "capital_gains" in sources:
+        # Use the separate sources unless a different net amount was supplied.
+        long_term = person("long_term_capital_gains", period)
+        short_term = person("short_term_capital_gains", period)
+        capital = capital + where(
+            person("capital_gains", period) == long_term + short_term,
+            cents("long_term_capital_gains") + cents("short_term_capital_gains"),
+            cents("capital_gains"),
+        )
+
+    # Net both spouses' amounts before applying IRC 1211(b) and 461(l).
+    loss = irs.ald.loss
+
+    def net(gains, trade):
+        return max_(gains, -100 * loss.capital.max["JOINT"]) + max_(
+            trade, -100 * loss.max["JOINT"]
+        )
+
+    pair = person.marital_unit
+    return other + net(capital, business), pair.sum(other) + net(
+        pair.sum(capital), pair.sum(business)
+    )
 
 
 def filers_marked_as_dependents(tax_unit, period, parameters):
@@ -54,13 +100,28 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     income = dependent_positive_income(person, period, parameters)
     joint_income = couples * marital_unit.sum(income)
     richest = couples & (joint_income == tax_unit.project(tax_unit.max(joint_income)))
+    # Keep the existing fallback when no joint candidate matches. A zero
+    # target on this return cannot be supplied by a different return.
+    any_couple = tax_unit.any(couples)
+    compare = joint & (agi > 0) & any_couple
+    target = np.rint(return_agi.astype(np.float64) * 100)
+    if compare.any():
+        individual, pair = joint_income_candidates(person, period, parameters)
+    else:
+        individual = pair = np.zeros_like(target)
     gap = where(
         couples & (joint_income > return_agi / 2),
         abs(joint_income - return_agi),
         np.inf,
     )
-    matches = (gap < 1) & (gap == tax_unit.project(tax_unit.min(gap)))
+    net_gap = where(couples & (pair > target / 2), abs(pair - target) / 100, np.inf)
+    gap = where(tax_unit.project(compare), net_gap, gap)
+    closest = tax_unit.min(gap)
+    matches = (gap < 1) & (gap == tax_unit.project(closest))
     income_is_agi = tax_unit.any(matches)
+    survivor_match = tax_unit.any(~couples & (abs(individual - target) < 100))
+    use_net = compare & (income_is_agi | (has_adult & survivor_match))
+    use_pair = tax_unit.project(use_net)
     couple = where(tax_unit.project(income_is_agi), matches, richest)
     # Beside an adult with a role, a spouse under 18 files on a joint return. Two
     # spouses under 18 without an adult are the filers if the return has nobody else,
@@ -69,8 +130,11 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     # nobody else has more income than the two together. Otherwise they can be the
     # dependents of a younger filer, or of one whose spouse died in the year, and the
     # return keeps the model's roles.
-    any_couple = tax_unit.any(couples)
-    couple_income = tax_unit.sum(couple * income)
+    # Each matched two-person unit contributes its net income once.
+    couple_income = tax_unit.sum(couple * where(use_pair, pair / 200, income))
+    income = where(use_pair, individual / 100, income)
+    comparison_agi = where(use_net, np.rint(agi.astype(np.float64) * 100) / 100, agi)
+    return_agi = tax_unit.project(comparison_agi)
     has_income = person("dependent_gross_income", period) > 0
     others_have_income = tax_unit.any(~couple & has_income)
     others_have_more = tax_unit.any(
@@ -78,8 +142,8 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     )
     couple_has_most = (
         (income_is_agi | ~others_have_more)
-        & (couple_income > agi / 2)
-        & (couple_income < agi + 1)
+        & (couple_income > comparison_agi / 2)
+        & (couple_income < comparison_agi + 1)
     )
     shown = ~others_have_income | couple_has_most
     # If the entries don't show which of two couples files, both count, as long as
@@ -93,14 +157,21 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     # Somebody else can be the filer who claims that couple, or who claims the oldest
     # member, married to a person on another return. The entries show it if one member
     # has more income than they have and most of the return's adjusted gross income:
-    # a dependent's income isn't in it, and a filer provides over half of a
-    # dependent's support (IRC 152(d)(1)(C)). Beside an adult with a role that takes
-    # a joint return, on which the adult then stands for the spouse who died in the
-    # year. Without one it takes another status.
+    # a dependent's income isn't in it. This is evidence about filing, not
+    # a support test. IRC 152(d)(1)(C) requires over half support for a
+    # qualifying relative. A qualifying child must not provide over half
+    # their own support (IRC 152(c)(1)(D)). A joint filer can be a survivor.
     claimed = where(tax_unit.project(any_couple), richest, oldest & married)
+    claimed = where(use_pair & tax_unit.project(income_is_agi), matches, claimed)
+    claimed_income = where(use_net, couple_income, tax_unit.sum(claimed * income))
+    # A child with slightly more income cannot displace a closer couple.
+    closer_couple = use_pair & (
+        tax_unit.project(closest) < abs(individual - target) / 100
+    )
     provider = (
         ~claimed
-        & (income > tax_unit.project(tax_unit.sum(claimed * income)))
+        & ~closer_couple
+        & (income > tax_unit.project(claimed_income))
         & (income > return_agi / 2)
         & (income < return_agi + 1)
     )
@@ -142,6 +213,7 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
         person("is_child", period) | provider
     )
     named = named & ~filer & (tax_unit.project(no_filer) | second_filer)
+    named &= ~tax_unit.project(joint & tax_unit("tax_unit_roles_supplied", period))
 
     # Another separate return in the household can be the spouse's. Only a
     # shared marital unit settles that, and only if both returns show who files.
@@ -246,6 +318,40 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     return named & tax_unit.project(usable), settled
 
 
+def claimed_couple(tax_unit, marked):
+    """A couple on this return with a marked filer outside their marriage."""
+    pair = tax_unit.members.marital_unit
+    unit = tax_unit.members_entity_id
+    return (
+        tax_unit.project(tax_unit.any(marked))
+        & (pair.nb_persons() == 2)
+        & (pair.min(unit) == pair.max(unit))
+        & ~pair.any(marked)
+    )
+
+
+def missed_dependents(tax_unit, period, parameters, marked, settled):
+    """Members of a claimed couple counted as filers on a survivor's return."""
+    person = tax_unit.members
+    status = tax_unit("filing_status", period)
+    survivor = (
+        settled & (status == status.possible_values.JOINT) & (tax_unit.sum(marked) == 1)
+    )
+    missed = claimed_couple(tax_unit, marked) & ~person("is_tax_unit_dependent", period)
+    if not (survivor & tax_unit.any(missed)).any():
+        return np.zeros_like(marked)
+    # Gains alone could equally belong to a child of the couple whose
+    # wages are missing. Complete roles already settle the federal count.
+    individual, _ = joint_income_candidates(person, period, parameters)
+    target = np.rint(tax_unit("adjusted_gross_income", period).astype(np.float64) * 100)
+    accounted_for = tax_unit.any(
+        marked
+        & (person("employment_income", period) > 0)
+        & (individual == tax_unit.project(target))
+    )
+    return missed & tax_unit.project(survivor & accounted_for)
+
+
 def minor_spouses_with_joint_amounts(tax_unit, period, parameters):
     """Filers under 18 whose separate return is worked out with their spouse's.
 
@@ -271,6 +377,9 @@ def minor_spouses_with_joint_amounts(tax_unit, period, parameters):
 
 def filers_not_children(tax_unit, period, parameters):
     """Filers marked as dependents whom no child credit may count as a child."""
+    if period.start.year < FIRST_YEAR:
+        # Nobody is named before then, and the first years lack values below.
+        return tax_unit.members.filled_array(False)
     named, settled = filers_marked_as_dependents(tax_unit, period, parameters)
     only_filers = tax_unit.sum(named) == tax_unit("tax_unit_dependents", period)
     return (named & tax_unit.project(settled | only_filers)) | (

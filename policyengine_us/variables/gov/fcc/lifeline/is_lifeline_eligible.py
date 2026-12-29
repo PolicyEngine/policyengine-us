@@ -10,6 +10,7 @@ class is_lifeline_eligible(Variable):
     reference = [
         # 47 CFR 54.409(a): income and program-based qualification.
         "https://www.law.cornell.edu/cfr/text/47/54.409#a",
+        "https://code.dccouncil.gov/us/dc/council/laws/26-189",
         # 47 CFR 54.409(b): Tribal-specific programs add to the routes in (a).
         "https://www.law.cornell.edu/cfr/text/47/54.409#b",
     ]

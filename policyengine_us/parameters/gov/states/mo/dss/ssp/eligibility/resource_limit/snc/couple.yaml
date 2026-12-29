@@ -1,6 +1,12 @@
 description: Missouri limits couple resources to this amount under the Supplemental Nursing Care program.
 values:
   2011-01-01: 2_000
+  2018-07-01: 6_000
+  2019-07-01: 8_000
+  2020-07-01: 10_000
+  2021-07-01: 10_070
+  2022-07-01: 10_603.70
+  2023-07-01: 11_452
   # $11,452 in July 2023, increased by 3.2% and rounded to the nearest
   # nickel under RSMo § 208.010(2)(7). The FY2026 DSS book prints the same
   # amount for Supplemental Aid to the Blind.
@@ -16,6 +22,14 @@ metadata:
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html
     - title: RSMo § 208.010(2)(7) — Resource limits and annual adjustment
       href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
+    - title: MO DSS IM-94 — July 2019 resource limits
+      href: https://web.archive.org/web/20210123183844id_/https://dssmanuals.mo.gov/2019/06/11/im-94/
+    - title: MO DSS Appendix K (07/2020) — SNC resource limits
+      href: https://web.archive.org/web/20200813154518id_/https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf
+    - title: MO DSS Appendix K (02/2022) — SNC resource limits from July 2021
+      href: https://web.archive.org/web/20220302002657id_/https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=3
+    - title: MO DSS Appendix J (07/2022) — SNC resource limits
+      href: https://web.archive.org/web/20220802064906id_/https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=4
     - title: MO DMH DBH Policy and Procedure Manual § 8.3 — July 2023 asset limits
       href: https://dmh.mo.gov/sites/g/files/zuston541/files/media/pdf/2026/04/DBH%20Policy%20Procedure%20Manual%204.28.26.pdf#page=43
     - title: BLS Consumer Price Index, July 2023 — 3.2% annual CPI-U increase

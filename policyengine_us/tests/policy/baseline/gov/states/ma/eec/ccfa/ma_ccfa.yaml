@@ -227,7 +227,7 @@
     # Excluded benefits no longer raise income above the no-fee level.
     ma_ccfa: 950
 
-- name: Case 8, income at edge of new applicant limit (50% SMI).
+- name: Case 8, family fee cap binds below the new applicant limit.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -267,12 +267,12 @@
   output:
     ma_ccfa_eligible: true
     ma_ccfa_income_eligible: true
-    ma_ccfa_total_copay: 363.12
-    # Fee level 12 (8.5%) on income above the chart FPG of 2,152:
-    # (5000 - 2152) * 0.085 * 1.5 = 363.12
-    # monthly expense $1,600 < monthly max ~$2,074.38 -> capped = $1,600
-    # benefit = max(1600 - 363.12, 0) = $1,236.88
-    ma_ccfa: 1_236.88
+    # The chart fee is ($5,000 - $2,152) * 0.085 * 1.5 = $363.12.
+    # The family pays at most $5,000 * 0.07 = $350.
+    ma_ccfa_total_copay: 350
+    # The $1,600 expense is below the reimbursement maximum.
+    # The benefit is $1,600 - $350 = $1,250.
+    ma_ccfa: 1_250
 
 - name: Case 9, full resident parent support deduction reaches the final CCFA benefit.
   period: 2026-01
@@ -342,3 +342,248 @@
     ma_ccfa_maximum_reimbursement: {2026-06: [0, 294.80]}
     ma_ccfa_maximum_benefit_amount: {2026-06: 294.80}
     ma_ccfa: {2026-06: 294.80}
+
+- name: The family fee cap increases the benefit for a Berkshire County preschooler.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 90_000
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+  output:
+    ma_ccfa_eligible: true
+    # FY2026 fee level 26: ($90,000 / 12 - $1,763) * 0.148 = $849.076.
+    ma_ccfa_base_copay: 849.08
+    # The monthly cap is ($90,000 / 12) * 0.07 = $525.
+    ma_ccfa_total_copay: 525
+    # min($14,400 / 12, 20 * $58.78) - $525 = $650.60.
+    ma_ccfa: 650.60
+
+- name: The October 2026 fee schedule and cap apply to a Berkshire County preschooler.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 97_200
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    households:
+      family:
+        members: [parent, child]
+        state_code: MA
+        county_str: BERKSHIRE_COUNTY_MA
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    tax_units:
+      family:
+        members: [parent, child]
+  output:
+    # $8,100 is below EEC's October 2026 limit of $8,273 for two people.
+    ma_ccfa_income_eligible: {2026-10: true}
+    # $8,100 is in level 28 ($8,044 to $8,272.60).
+    ma_ccfa_copay_level: {2026-10: 28}
+    # The cap is $8,100 * 0.07 = $567.
+    ma_ccfa_total_copay: {2026-10: 567}
+    # 20 * $58.78 - $567 = $608.60. Monthly expense is $1,200.
+    ma_ccfa_maximum_benefit_amount: {2026-10: 608.60}
+    ma_ccfa: {2026-10: 608.60}
+
+- name: The fee limit is 7% of income before child support or alimony paid is deducted.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1:
+        age: 35
+        employment_income_before_lsr: 83_000
+        child_support_expense: 12_000
+        weekly_hours_worked_before_lsr: 40
+      child_1:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      parent_2:
+        age: 35
+        employment_income_before_lsr: 83_000
+        alimony_expense: 12_000
+        weekly_hours_worked_before_lsr: 40
+      child_2:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      parent_3:
+        age: 35
+        employment_income_before_lsr: 90_000
+        child_support_expense: 6_000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    tax_units:
+      family_1: {members: [parent_1, child_1]}
+      family_2: {members: [parent_2, child_2]}
+      family_3: {members: [parent_3, child_3]}
+    spm_units:
+      family_1: {members: [parent_1, child_1], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      family_2: {members: [parent_2, child_2], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      family_3: {members: [parent_3, child_3], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      family_1: {members: [parent_1, child_1], state_code: MA, county_str: BERKSHIRE_COUNTY_MA}
+      family_2: {members: [parent_2, child_2], state_code: MA, county_str: BERKSHIRE_COUNTY_MA}
+      family_3: {members: [parent_3, child_3], state_code: MA, county_str: BERKSHIRE_COUNTY_MA}
+  output:
+    # Support paid still comes off for the fee chart:
+    # $83,000 / 12 - $1,000 = $5,916.67 and $90,000 / 12 - $500 = $7,000.
+    ma_ccfa_countable_income: {2026-01: [5_916.67, 5_916.67, 7_000]}
+    # Chart, January: ($5,916.67 - $1,763) * 0.1165 = $483.90, level 19.
+    # ($7,000 - $1,763) * 0.139 = $727.94, level 24.
+    # Limit: $83,000 / 12 * 0.07 = $484.17 and $90,000 / 12 * 0.07 = $525.
+    # Chart, October: ($5,916.67 - $1,803) * 0.1165 = $479.24, level 19.
+    ma_ccfa_total_copay:
+      2026-01: [483.90, 483.90, 525]
+      2026-10: [479.24, 479.24, 525]
+    # The state pays at most 20 * $58.78 = $1,175.60 a month.
+    ma_ccfa:
+      2026-01: [691.70, 691.70, 650.60]
+      # 12 * $1,175.60 - 9 * ($71,000 / 12 - $1,763) * 0.1165
+      # - 3 * ($71,000 / 12 - $1,803) * 0.1165 = $8,314.354.
+      # 12 * $650.60 = $7,807.20.
+      2026: [8_314.35, 8_314.35, 7_807.20]
+
+- name: Monthly net income and parent support give the same aid as wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1:
+        age: 35
+        child_support_expense: 12_000
+        weekly_hours_worked_before_lsr: 40
+      child_1:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      parent_2:
+        age: 35
+        alimony_expense: 12_000
+        weekly_hours_worked_before_lsr: 40
+      child_2:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+      parent_3:
+        age: 35
+        child_support_expense: 6_000
+        weekly_hours_worked_before_lsr: 40
+      child_3:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    tax_units:
+      family_1: {members: [parent_1, child_1]}
+      family_2: {members: [parent_2, child_2]}
+      family_3: {members: [parent_3, child_3]}
+    spm_units:
+      family_1:
+        members: [parent_1, child_1]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        ma_ccfa_countable_income:
+          2026-01: 5_916.67
+          2026-02: 5_916.67
+          2026-03: 5_916.67
+          2026-04: 5_916.67
+          2026-05: 5_916.67
+          2026-06: 5_916.67
+          2026-07: 5_916.67
+          2026-08: 5_916.67
+          2026-09: 5_916.67
+          2026-10: 5_916.67
+          2026-11: 5_916.67
+          2026-12: 5_916.67
+      family_2:
+        members: [parent_2, child_2]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        ma_ccfa_countable_income:
+          2026-01: 5_916.67
+          2026-02: 5_916.67
+          2026-03: 5_916.67
+          2026-04: 5_916.67
+          2026-05: 5_916.67
+          2026-06: 5_916.67
+          2026-07: 5_916.67
+          2026-08: 5_916.67
+          2026-09: 5_916.67
+          2026-10: 5_916.67
+          2026-11: 5_916.67
+          2026-12: 5_916.67
+      family_3:
+        members: [parent_3, child_3]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        ma_ccfa_countable_income:
+          2026-01: 7_000
+          2026-02: 7_000
+          2026-03: 7_000
+          2026-04: 7_000
+          2026-05: 7_000
+          2026-06: 7_000
+          2026-07: 7_000
+          2026-08: 7_000
+          2026-09: 7_000
+          2026-10: 7_000
+          2026-11: 7_000
+          2026-12: 7_000
+    households:
+      family_1: {members: [parent_1, child_1], state_code: MA, county_str: BERKSHIRE_COUNTY_MA}
+      family_2: {members: [parent_2, child_2], state_code: MA, county_str: BERKSHIRE_COUNTY_MA}
+      family_3: {members: [parent_3, child_3], state_code: MA, county_str: BERKSHIRE_COUNTY_MA}
+  output:
+    # ($5,916.67 + $1,000) * 7% = $484.1669, above both chart fees.
+    # ($7,000 + $500) * 7% = $525, below $727.943 and $698.9965.
+    ma_ccfa_total_copay:
+      2026-01: [483.90, 483.90, 525]
+      2026-10: [479.24, 479.24, 525]
+    # 12 * 20 * $58.78 - 9 * $483.902555 - 3 * $479.242555 = $8,314.35.
+    # 12 * ($1,175.60 - $525) = $7,807.20.
+    ma_ccfa: {2026: [8_314.35, 8_314.35, 7_807.20]}
