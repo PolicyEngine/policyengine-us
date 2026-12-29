@@ -108,6 +108,7 @@
     state_code: {2026: WY}
     age: {2026: 65}
     gambling_winnings: {2026: 120}
+    wy_ssp_noncash_gambling_winnings: {2026: 120}
   output:
     # IRS Topic 419 includes $120. M200 counts money received, which is $0.
     gambling_winnings: {2026: 120}
