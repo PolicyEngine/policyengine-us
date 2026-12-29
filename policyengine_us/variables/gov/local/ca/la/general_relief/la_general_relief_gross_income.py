@@ -24,16 +24,12 @@ def income_members(spm_unit, month):
         members = np.ones(spm_unit.members.count, dtype=bool)
         return members, ~members
     _, pair, eligible = spouse_members(spm_unit, month)
-    identified = spm_unit.project(spm_unit.any(pair))
+    # If neither spouse can be aided, everybody's income counts.
+    identified = spm_unit.project(spm_unit.any(pair & eligible))
     person = spm_unit.members
     receives_ssi = person("ssi", month) > 0
     included = ~identified | (pair & ~receives_ssi)
-    responsible = (
-        pair
-        & ~eligible
-        & ~receives_ssi
-        & spm_unit.project(spm_unit.any(pair & eligible))
-    )
+    responsible = pair & ~eligible & ~receives_ssi & identified
     return included, responsible
 
 

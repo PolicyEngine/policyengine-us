@@ -295,7 +295,7 @@
   absolute_error_margin: 0.001
   input:
     people:
-      couple_a: {age: {2026: 40}, rent: {2026: 14400}}
+      couple_a: {age: {2026: 40}, rent: {2026: 13800}}
       couple_b: {age: {2026: 40}}
     families:
       couple: {members: [couple_a, couple_b]}
@@ -309,7 +309,7 @@
     households:
       couple: {members: [couple_a, couple_b], in_la: {2026: true}, state_code: {2026: CA}, is_homeless: {2026: true}}
   output:
-    # DPSS 46-103 and PA 6182 items 2–3. Pay min($1,200, $950 + $200) and retain $375 minus $200.
+    # DPSS 46-103 and PA 6182 items 2–3. The highest rent for a couple is $1,150. Pay min($1,150, $950 + $200) and retain $375 minus $200.
     la_general_relief_base_amount: 375
     la_general_relief_housing_subsidy_amount: 950
     la_general_relief_rent_contribution: 200

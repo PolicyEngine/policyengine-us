@@ -61,9 +61,14 @@ class la_general_relief_base_amount(Variable):
             responsible,
         )
         monthly = dollars(spm_unit("la_general_relief_net_income", year)) / 12
+        # GR 44-101: an unaided spouse's income above that spouse's own budget
+        # comes off in full. A recipient's own income follows the phase-out.
+        charge = min_(monthly, excess)
+        own_excess = max_(monthly - charge - p.phase_out.start, 0)
+        own_percent = min_(own_excess / phase_out_width, 1)
         reduction = where(
             spouse_case,
             max_(monthly - earnings_exemption(spm_unit, period, parameters), 0),
-            where(recipient, base_amount * reduction_percent, min_(monthly, excess)),
+            charge + recipient * base_amount * own_percent,
         )
         return max_(base_amount - reduction, 0)
