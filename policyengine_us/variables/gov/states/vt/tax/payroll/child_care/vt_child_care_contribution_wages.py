@@ -2,18 +2,15 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.input.employer_payroll import payroll_value
 
 
-MONTHS_IN_QUARTER = 3
-
-
 def vt_child_care_covered_year_fraction(period, parameters):
-    quarters = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]
+    months = period.get_subperiods(MONTH)
     covered = 0
-    for quarter in quarters:
-        p = parameters(quarter).gov.states.vt.tax.payroll.child_care
+    for month in months:
+        p = parameters(month).gov.states.vt.tax.payroll.child_care
         if p.employee_rate > 0 or p.employer_rate > 0:
             covered += 1
     # A zero annual rate needs no adjustment to annual wages.
-    return covered / len(quarters) if covered else 1
+    return covered / len(months) if covered else 1
 
 
 class vt_child_care_contribution_wages(Variable):

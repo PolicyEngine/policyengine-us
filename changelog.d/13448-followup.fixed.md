@@ -1,1 +1,0 @@
-Virginia child care subsidy now tests a parent who is neither tax head nor spouse when PARENT or a parent ID on a child in care identifies them. Without either, the existing head or spouse test stays in place when available. If nobody is identified, all adult family members are tested. A named parent for every child in care rules out the higher caretaker limit.

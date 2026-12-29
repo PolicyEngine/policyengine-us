@@ -1,1 +1,0 @@
-Correct Indiana Energy Assistance Program benefits for program year 2022, limit each home to one heating award and one electric payment in 2021–2025, and count income bands for heat included in rent in 2021–2024 and fuel points in 2021.

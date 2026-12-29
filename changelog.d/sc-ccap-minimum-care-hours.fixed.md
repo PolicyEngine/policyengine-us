@@ -1,1 +1,0 @@
-Applied South Carolina’s 15-hour weekly scholarship minimum per child from October 2022, kept the scholarship of children in families entered as enrolled in TANF and of protected children, and excluded expenses for unauthorized care from reimbursement.

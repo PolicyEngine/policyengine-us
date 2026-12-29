@@ -1,6 +1,31 @@
 from policyengine_us.model_api import *
 
 
+def _whole_cents(amount):
+    return np.rint(100 * amount.astype(np.float64))
+
+
+def _percent(tax_unit, period):
+    magi = max_(0, tax_unit("aca_magi", period))
+    guideline = tax_unit("aca_fpg", period)
+    # HHS defines no guideline for Puerto Rico, Guam or the Virgin
+    # Islands, whose placeholder is 0, and no Exchange operates there
+    # (26 U.S.C. 36B(c)(2)(A); 42 U.S.C. 18024(d)). Their fraction is
+    # infinite rather than 0 / 0 (NaN at $0 of income): the eligibility
+    # scale's out-of-range cell is false, and the required contribution
+    # percentage is capped out to 0. is_aca_marketplace_enrollee excludes
+    # them by state group.
+    has_guideline = guideline > 0
+    safe_guideline = where(has_guideline, guideline, 1)
+
+    # Below $131,072, recover whole cents before comparing with a whole
+    # or half percentage. Above that, adjacent cents can share a value.
+    percent = 100 * _whole_cents(magi) / _whole_cents(safe_guideline)
+    # Divide in double precision there, so that the division adds no error.
+    stored_percent = 100 * magi.astype(np.float64) / safe_guideline
+    return where(magi < 131_072, percent, stored_percent), has_guideline
+
+
 class aca_magi_fraction(Variable):
     value_type = float
     entity = TaxUnit
@@ -15,13 +40,16 @@ class aca_magi_fraction(Variable):
         "4.00, and to 999 above 9.99."
     )
     reference = (
+        # PDF page 6: line 5 rounding rules for 2014.
+        "https://www.irs.gov/pub/irs-prior/i8962--2014.pdf#page=6",
+        # PDF page 8: Worksheet 2 truncation starts in 2015.
+        "https://www.irs.gov/pub/irs-prior/i8962--2015.pdf#page=8",
         # PDF pages 8-9: line 4 (prior-year poverty line for the line 1
         # family size and the state of residence) and line 5 Worksheet 2
         # (truncation).
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8",
-        "https://www.law.cornell.edu/cfr/text/26/1.36B-1#h",
-        # 2014 line 5 rounding rules.
-        "https://www.irs.gov/pub/irs-prior/i8962--2014.pdf#page=6",
+        # 26 CFR 1.36B-1(h), Federal Register page 30387.
+        "https://www.govinfo.gov/content/pkg/FR-2012-05-23/pdf/2012-12421.pdf#page=11",
     )
     definition_period = YEAR
 
@@ -54,25 +82,3 @@ class aca_magi_fraction(Variable):
         # From 2015 the instructions truncate: "do not round".
         percent, has_guideline = _percent(tax_unit, period)
         return where(has_guideline, np.floor(percent) / 100, np.inf)
-
-
-def _percent(tax_unit, period):
-    """Household income as a percentage of the guideline, and whether the
-    state group has a guideline."""
-    # Double precision: in single precision a whole or half percentage can
-    # fall within one rounding step of income a few cents away from it.
-    magi = max_(0, tax_unit("aca_magi", period)).astype(np.float64)
-    guideline = tax_unit("aca_fpg", period).astype(np.float64)
-    # HHS defines no guideline for Puerto Rico, Guam or the Virgin
-    # Islands, whose placeholder is 0, and no Exchange operates there
-    # (26 U.S.C. 36B(c)(2)(A); 42 U.S.C. 18024(d)). Their fraction is
-    # infinite rather than 0 / 0 (NaN at $0 of income): the eligibility
-    # scale's out-of-range cell is false, and the required contribution
-    # percentage is capped out to 0. is_aca_marketplace_enrollee excludes
-    # them by state group.
-    has_guideline = guideline > 0
-    # Multiply before dividing, so income exactly on a whole percentage
-    # (100 x 36,621 / 15,650 = 234) isn't floored one point low by a
-    # quotient that isn't exactly representable.
-    percent = 100 * magi / where(has_guideline, guideline, 1)
-    return percent, has_guideline

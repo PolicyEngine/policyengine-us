@@ -1004,3 +1004,89 @@
   output:
     dependent_care_assistance_exclusion: 4_000
     mn_cdcc: 0
+
+- name: Reported and default returns keep separate expense and earnings limits
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child2: {age: 4}
+      parent3: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child3: {age: 4}
+      parent4: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child4: {age: 4}
+      parent5: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child5: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+      unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 3000
+      unit3:
+        members: [parent3, child3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 0
+      unit4:
+        members: [parent4, child4]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2000
+      unit5:
+        members: [parent5, child5]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 10000
+    households:
+      home1:
+        members: [parent1, child1]
+        state_code: MN
+      home2:
+        members: [parent2, child2]
+        state_code: MN
+      home3:
+        members: [parent3, child3]
+        state_code: MN
+      home4:
+        members: [parent4, child4]
+        state_code: MN
+      home5:
+        members: [parent5, child5]
+        state_code: MN
+  output:
+    cdcc_credit_earned_income_limit: [5000, 5000, 1500, 5000, 5000]
+    mn_cdcc: [525, 525, 525, 175, 525]
+
+- name: Default answers before a reported exclusion
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child2: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 0
+      unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home1:
+        members: [parent1, child1]
+        state_code: MN
+      home2:
+        members: [parent2, child2]
+        state_code: MN
+  output:
+    cdcc_credit_earned_income_limit: [1500, 5000]
+    mn_cdcc: [525, 525]
