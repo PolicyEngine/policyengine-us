@@ -4,6 +4,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.al.dhs.tanf.income.al_tanf_countable_income import (
     _restore_cents,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 
 
 def _monthly_amount(amount):
@@ -23,16 +26,19 @@ def _monthly_wages(person, period, sources):
     gross = "tanf_gross_earned_income"
     posted = np.zeros(person.count, dtype=np.float64)
     current = np.zeros(person.count, dtype=np.float64)
+    current_entered = np.zeros(person.count, dtype=bool)
     for month in year.get_subperiods(MONTH):
         if has_input_for_period(person.simulation, gross, month):
             amount = _monthly_amount(person(gross, month))
-            posted += max_(amount, 0)
+            entered = entered_by_person(person, gross, month) | (amount != 0)
+            posted += where(entered, max_(amount, 0), 0)
             if month == period:
                 current = amount
+                current_entered = entered
 
     # Allow six cents of rounding across twelve payments.
     complete = (posted > 0) & (np.abs(posted - annual) < 0.065)
-    return where((current != 0) | complete, current, annual / MONTHS_IN_YEAR)
+    return where(current_entered | complete, current, annual / MONTHS_IN_YEAR)
 
 
 def _full_time_pupil(person, year, limits):
