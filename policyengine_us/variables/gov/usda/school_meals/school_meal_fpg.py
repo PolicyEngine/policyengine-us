@@ -27,7 +27,7 @@ def current_guideline_and_ratio(spm_unit, period, parameters):
     supplied_ratio = meal_input_mask(spm_unit, "school_meal_fpg_ratio", period)
     missing = ~supplied & supplied.any()
     if missing.any():
-        calculated = school_meal_fpg.formula(spm_unit, period, parameters)
+        calculated = _current_guideline(spm_unit, period, parameters)
         guideline = where(missing, calculated.astype(guideline.dtype), guideline)
     recalculate = ~supplied_ratio & (missing | supplied_ratio.any())
     if recalculate.any():
@@ -78,13 +78,17 @@ class school_meal_fpg(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        guideline = spm_unit("spm_unit_fpg", period)
-        state_group = spm_unit.household("state_group_str", period)
-        in_territory = np.isin(state_group, STATE_GROUPS_WITHOUT_GUIDELINE)
-        size = spm_unit("spm_unit_size", period)
-        supplied = meal_input_mask(spm_unit, "spm_unit_fpg", period)
-        if supplied.any() and not supplied.all():
-            calculated = fpg(size, state_group, period, parameters)
-            guideline = where(supplied, guideline, calculated)
-        contiguous_guideline = fpg(size, CONTIGUOUS_STATE_GROUP, period, parameters)
-        return where(in_territory, contiguous_guideline, guideline)
+        return _current_guideline(spm_unit, period, parameters)
+
+
+def _current_guideline(spm_unit, period, parameters):
+    guideline = spm_unit("spm_unit_fpg", period)
+    state_group = spm_unit.household("state_group_str", period)
+    in_territory = np.isin(state_group, STATE_GROUPS_WITHOUT_GUIDELINE)
+    size = spm_unit("spm_unit_size", period)
+    supplied = meal_input_mask(spm_unit, "spm_unit_fpg", period)
+    if supplied.any() and not supplied.all():
+        calculated = fpg(size, state_group, period, parameters)
+        guideline = where(supplied, guideline, calculated)
+    contiguous_guideline = fpg(size, CONTIGUOUS_STATE_GROUP, period, parameters)
+    return where(in_territory, contiguous_guideline, guideline)
