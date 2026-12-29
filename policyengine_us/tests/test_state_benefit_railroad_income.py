@@ -874,8 +874,9 @@ FEDERAL_GAPS = {
     "tax_unit_is_filer": "Filing requirement: NM premium help",
     # Head of household status can rest on the gross income test for a qualifying
     # relative (IRC 152(d)(1)(B)), which reads the gross income list and the
-    # relative's taxable Social Security. IRC 86(d)(4) counts the tier 1 share there
-    # too. PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    # relative's taxable Social Security. Both omit taxable tier 1 railroad
+    # benefits under IRC 86(d)(4). PolicyEngine/policyengine-us#10696 proposes
+    # to add them.
     "filing_status": "Filing status: a relative's gross income decides head of household",
     # The limit differs by filing_status and holds no income itself.
     "gov.irs.ald.loss.capital.max": "Capital loss limit by filing status: IL SCRETD",
