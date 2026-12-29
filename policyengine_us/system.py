@@ -4267,8 +4267,13 @@ def _normalize_household_states(people, households, default_period, axes=None):
             if value is not None and not (variable == source and value == "")
         }
 
+    def covered_years(date):
+        span = period(date)
+        return range(span.start.year, span.stop.year + 1)
+
     rows = []
     code_periods = set()
+    mixed_dates = False
     for index, (hh_name, household) in enumerate(households.items()):
         if not isinstance(household, dict):
             return None
@@ -4277,12 +4282,12 @@ def _normalize_household_states(people, households, default_period, axes=None):
             states.update(dated_values(household, target))
             names = dated_values(household, "state_name")
             fips = dated_values(household, "state_fips")
-            # Core builds one array across households. A monthly input and
-            # a yearly input can overwrite each other, even on different rows.
+            # With different periods for the same year, leave each household's
+            # state inputs to Core but still record who supplied a state.
             for date in states.keys() | names.keys() | fips.keys():
-                year = period(date).start.year
-                if state_periods.setdefault(year, date) != date:
-                    return None
+                for year in covered_years(date):
+                    if state_periods.setdefault(year, date) != date:
+                        mixed_dates = True
         except (ValueError, TypeError):
             # Leave invalid periods to Core's validation.
             return None
@@ -4304,12 +4309,35 @@ def _normalize_household_states(people, households, default_period, axes=None):
         code_periods.update(states)
         rows.append((index, hh_name, household, states, names, fips, swept_dates))
 
-    if not code_periods:
-        return None
-
     # Build updated copies atomically so caller dicts are never mutated and a
     # partial failure leaves the original situation intact.
     updated_households = {hh_name: dict(hh) for hh_name, hh in households.items()}
+
+    # In a year for which only some homes give a state, Core stores the default,
+    # California, for the others. Record which homes gave one, over any default
+    # that a caller stored for the record itself.
+    given = {
+        hh_name: (states.keys() | names.keys() | fips.keys() | swept_dates) - {None}
+        for _, hh_name, _, states, names, fips, swept_dates in rows
+    }
+    if mixed_dates:
+        for hh_name, home_dates in given.items():
+            given[hh_name] = {
+                str(year) for date in home_dates for year in covered_years(date)
+            }
+    dates = set().union(*given.values())
+    some_blank = any(home_dates != dates for home_dates in given.values())
+    if some_blank:
+        for hh_name, home_dates in given.items():
+            updated_households[hh_name]["state_was_entered"] = {
+                date: date in home_dates for date in sorted(dates)
+            }
+
+    if mixed_dates or not code_periods:
+        if not some_blank:
+            return None
+        return _include_unlisted_people(people, updated_households)
+
     by_code = None
     if swept_field == "state_fips":
         from .tools.geography.county_helpers import state_fips_by_state_code
@@ -4363,6 +4391,10 @@ def _normalize_household_states(people, households, default_period, axes=None):
         # household once state_code/state_name/state_fips has been normalized.
         updated.pop(source, None)
 
+    return _include_unlisted_people(people, updated_households)
+
+
+def _include_unlisted_people(people, updated_households):
     if len(updated_households) >= 2:
         # Core sizes the input arrays before adding a home for each unlisted person.
         # Include those rows now so they receive state_code's own default.
