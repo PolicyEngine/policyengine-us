@@ -737,3 +737,328 @@
     ca_marin_general_relief_income_eligible: false
     ca_marin_general_relief_eligible: false
     ca_marin_general_relief: 0
+
+# Sections 1.3, 1.5 and 4.6.1-4.6.3. Six payments of $387 for a
+# separate applicant. A spouse's $275 SSI leaves 6 x $112 = $672.
+
+- name: Separate filer on SSI shares the home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      flat_applicant: {age: 46, immigration_status: CITIZEN}
+      flat_recipient:
+        age: 70
+        immigration_status: CITIZEN
+        ssi:
+          2026-01: 275
+          2026-02: 275
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+    households:
+      flat: {members: [flat_applicant, flat_recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      flat_applicant: {members: [flat_applicant]}
+      flat_recipient: {members: [flat_recipient]}
+    marital_units:
+      flat_applicant: {members: [flat_applicant]}
+      flat_recipient: {members: [flat_recipient]}
+    families:
+      flat: {members: [flat_applicant, flat_recipient]}
+    spm_units:
+      flat: {members: [flat_applicant, flat_recipient]}
+  output:
+    ca_marin_general_relief:
+      2026: 2322
+      2026-01: 387
+      2026-07: 0
+
+- name: Unmarried partner has $200 wages and $17.90 deductions each month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      wage_applicant: {age: 37, immigration_status: CITIZEN}
+      wage_partner: {age: 41, immigration_status: UNDOCUMENTED, is_unmarried_partner_of_household_head: true, employment_income: 2_400}
+    households:
+      wage: {members: [wage_applicant, wage_partner], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      wage_applicant: {members: [wage_applicant]}
+      wage_partner: {members: [wage_partner]}
+    marital_units:
+      wage_applicant: {members: [wage_applicant]}
+      wage_partner: {members: [wage_partner]}
+    families:
+      wage: {members: [wage_applicant, wage_partner]}
+    spm_units:
+      wage: {members: [wage_applicant, wage_partner]}
+  output:
+    ca_marin_general_relief:
+      2026: 2322
+      2026-01: 387
+      2026-07: 0
+
+- name: Spouse on SSI files separately
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_applicant: {age: 46, immigration_status: CITIZEN}
+      spouse_recipient:
+        age: 70
+        immigration_status: CITIZEN
+        ssi:
+          2026-01: 275
+          2026-02: 275
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+    households:
+      spouse: {members: [spouse_applicant, spouse_recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      spouse_applicant: {members: [spouse_applicant]}
+      spouse_recipient: {members: [spouse_recipient]}
+    marital_units:
+      spouse: {members: [spouse_applicant, spouse_recipient]}
+    families:
+      spouse: {members: [spouse_applicant, spouse_recipient]}
+    spm_units:
+      spouse: {members: [spouse_applicant, spouse_recipient]}
+  output:
+    ca_marin_general_relief:
+      2026: 672
+      2026-01: 112
+      2026-07: 0
+
+- name: Separate filer's SSI varies around $275 a month (Section 4.8.2)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      vary_applicant: {age: 46, immigration_status: CITIZEN}
+      vary_recipient:
+        age: 70
+        immigration_status: CITIZEN
+        ssi:
+          2026-01: 250
+          2026-02: 300
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+    households:
+      vary: {members: [vary_applicant, vary_recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      vary_applicant: {members: [vary_applicant]}
+      vary_recipient: {members: [vary_recipient]}
+    marital_units:
+      vary_applicant: {members: [vary_applicant]}
+      vary_recipient: {members: [vary_recipient]}
+    families:
+      vary: {members: [vary_applicant, vary_recipient]}
+    spm_units:
+      vary: {members: [vary_applicant, vary_recipient]}
+  output:
+    ca_marin_general_relief:
+      2026: 2322
+      2026-01: 387
+      2026-02: 387
+      2026-03: 387
+      2026-04: 387
+      2026-05: 387
+      2026-06: 387
+      2026-07: 0
+
+- name: Each home keeps its own case and withholding evidence
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      flat_applicant: {age: 46, immigration_status: CITIZEN}
+      flat_recipient:
+        age: 70
+        immigration_status: CITIZEN
+        ssi:
+          2026-01: 275
+          2026-02: 275
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+      wage_applicant: {age: 37, immigration_status: CITIZEN}
+      wage_partner: {age: 41, immigration_status: UNDOCUMENTED, is_unmarried_partner_of_household_head: true, employment_income: 2_400}
+      spouse_applicant: {age: 46, immigration_status: CITIZEN}
+      spouse_recipient:
+        age: 70
+        immigration_status: CITIZEN
+        ssi:
+          2026-01: 275
+          2026-02: 275
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+      vary_applicant: {age: 46, immigration_status: CITIZEN}
+      vary_recipient:
+        age: 70
+        immigration_status: CITIZEN
+        ssi:
+          2026-01: 250
+          2026-02: 300
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+    households:
+      flat: {members: [flat_applicant, flat_recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      wage: {members: [wage_applicant, wage_partner], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      spouse: {members: [spouse_applicant, spouse_recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      vary: {members: [vary_applicant, vary_recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      flat_applicant: {members: [flat_applicant]}
+      flat_recipient: {members: [flat_recipient]}
+      wage_applicant: {members: [wage_applicant]}
+      wage_partner: {members: [wage_partner]}
+      spouse_applicant: {members: [spouse_applicant]}
+      spouse_recipient: {members: [spouse_recipient]}
+      vary_applicant: {members: [vary_applicant]}
+      vary_recipient: {members: [vary_recipient]}
+    marital_units:
+      flat_applicant: {members: [flat_applicant]}
+      flat_recipient: {members: [flat_recipient]}
+      wage_applicant: {members: [wage_applicant]}
+      wage_partner: {members: [wage_partner]}
+      spouse: {members: [spouse_applicant, spouse_recipient]}
+      vary_applicant: {members: [vary_applicant]}
+      vary_recipient: {members: [vary_recipient]}
+    families:
+      flat: {members: [flat_applicant, flat_recipient]}
+      wage: {members: [wage_applicant, wage_partner]}
+      spouse: {members: [spouse_applicant, spouse_recipient]}
+      vary: {members: [vary_applicant, vary_recipient]}
+    spm_units:
+      flat: {members: [flat_applicant, flat_recipient]}
+      wage: {members: [wage_applicant, wage_partner]}
+      spouse: {members: [spouse_applicant, spouse_recipient]}
+      vary: {members: [vary_applicant, vary_recipient]}
+  output:
+    ca_marin_general_relief:
+      2026: [2322, 2322, 672, 2322]
+      2026-01: [387, 387, 112, 387]
+      2026-02: [387, 387, 112, 387]
+      2026-03: [387, 387, 112, 387]
+      2026-04: [387, 387, 112, 387]
+      2026-05: [387, 387, 112, 387]
+      2026-06: [387, 387, 112, 387]
+      2026-07: [0, 0, 0, 0]
+
+# The last home reports $120 of annual withholding with no matching return
+# entries. Keep pooling there alone. January pays 387 - 250 + 10 = 147,
+# February 97 and four more months 122 each, for $732.
+- name: Unallocated withholding affects only the reporting home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      vary_applicant: {age: 46, immigration_status: CITIZEN}
+      vary_recipient:
+        age: 70
+        immigration_status: CITIZEN
+        ssi:
+          2026-01: 250
+          2026-02: 300
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+      direct_applicant: {age: 46, immigration_status: CITIZEN}
+      direct_recipient:
+        age: 70
+        immigration_status: CITIZEN
+        ssi:
+          2026-01: 250
+          2026-02: 300
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+    households:
+      vary: {members: [vary_applicant, vary_recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      direct: {members: [direct_applicant, direct_recipient], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      vary_applicant: {members: [vary_applicant]}
+      vary_recipient: {members: [vary_recipient]}
+      direct_applicant: {members: [direct_applicant]}
+      direct_recipient: {members: [direct_recipient]}
+    marital_units:
+      vary_applicant: {members: [vary_applicant]}
+      vary_recipient: {members: [vary_recipient]}
+      direct_applicant: {members: [direct_applicant]}
+      direct_recipient: {members: [direct_recipient]}
+    families:
+      vary: {members: [vary_applicant, vary_recipient]}
+      direct: {members: [direct_applicant, direct_recipient]}
+    spm_units:
+      vary: {members: [vary_applicant, vary_recipient]}
+      direct: {members: [direct_applicant, direct_recipient], spm_unit_paycheck_withholdings: 120}
+  output:
+    ca_marin_general_relief:
+      2026: [2322, 732]
+      2026-01: [387, 147]
+      2026-02: [387, 97]
+      2026-03: [387, 122]
+      2026-04: [387, 122]
+      2026-05: [387, 122]
+      2026-06: [387, 122]
+      2026-07: [0, 0]
