@@ -128,12 +128,6 @@ def _annual_income_cents(spm_unit, period, p, monthly_income):
         if source == "tx_ccs_recurring_workers_compensation":
             total += _cents(person(source, period)) * MONTHS_IN_YEAR
         else:
-            annual = _cents(person(source, period.this_year))
-            monthly = _monthly_input_rows(person, source, period, "people")
-            if np.any(monthly):
-                annual = where(
-                    monthly, _cents(person(source, period)) * MONTHS_IN_YEAR, annual
-                )
-            total += annual
+            total += _cents(person(source, period.this_year))
     counted = ccs_counted_members(person, period, p)
     return where(entered, direct, spm_unit.sum(where(counted, total, 0)))
