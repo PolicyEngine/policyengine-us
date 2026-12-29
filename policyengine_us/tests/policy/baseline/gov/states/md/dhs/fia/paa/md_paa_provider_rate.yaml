@@ -1,8 +1,8 @@
 # Tests for md_paa_provider_rate variable.
 # Rate is determined by md_paa_living_arrangement enum.
 # Each tier has at least one test (per testing-patterns: every dimension value).
-# Current rates effective 2018-01-01 onwards (per AT 18-11; unchanged through
-# every subsequent COLA Mass Mod including AT 23-02).
+# The rates in AT 15-18 also appear in AT 18-11 and remain unchanged through
+# every subsequent COLA Mass Mod including AT 23-02.
 
 - name: Case 1, CARE_HOME_LEVEL_A.
   period: 2025-01
@@ -111,10 +111,8 @@
   output:
     md_paa_provider_rate: 0
 
-# Pre-2018 dates use the COMAR 07.03.07.04(B)(2)/(C)(2) "Effective
-# January 1, 2009" schedule. Values forward-fill from 2009 until the
-# 2018 update first documented in AT 18-11.
-- name: Case 8, pre-2018 period uses COMAR 2009 CARE_HOME_LEVEL_C rate.
+# Both 2010 cases use the January 2009 COMAR schedule.
+- name: Case 8, 2010 uses COMAR 2009 CARE_HOME_LEVEL_C rate.
   period: 2010-01
   absolute_error_margin: 0.01
   input:
@@ -129,7 +127,7 @@
   output:
     md_paa_provider_rate: 1_137
 
-- name: Case 9, pre-2018 period uses COMAR 2009 ASSISTED_LIVING rate.
+- name: Case 9, 2010 uses COMAR 2009 ASSISTED_LIVING rate.
   period: 2010-01
   absolute_error_margin: 0.01
   input:
@@ -144,10 +142,8 @@
   output:
     md_paa_provider_rate: 858
 
-# Pre/post 2018-01-01 transition: the test runner only supports January
-# (or whole-year) periods, so the rate jump first documented in AT 18-11
-# is verified by pairing 2010-01 (Cases 8 and 9 above) with 2018-01 below.
-- name: Case 10, 2018-01 CARE_HOME_LEVEL_C jumps to $1,173 (AT 18-11 effective).
+# AT 18-11 confirms the existing rates for 2018.
+- name: Case 10, 2018-01 CARE_HOME_LEVEL_C remains at $1,173 (AT 18-11 effective).
   period: 2018-01
   absolute_error_margin: 0.01
   input:
@@ -162,7 +158,7 @@
   output:
     md_paa_provider_rate: 1_173
 
-- name: Case 11, 2018-01 ASSISTED_LIVING jumps to $894 (AT 18-11 effective).
+- name: Case 11, 2018-01 ASSISTED_LIVING remains at $894 (AT 18-11 effective).
   period: 2018-01
   absolute_error_margin: 0.01
   input:
@@ -176,3 +172,19 @@
         state_code: MD
   output:
     md_paa_provider_rate: 894
+
+- name: Case 12, all five provider rates apply in January 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {ssi: 735, md_paa_living_arrangement: CARE_HOME_LEVEL_A}
+      person2: {ssi: 735, md_paa_living_arrangement: CARE_HOME_LEVEL_B}
+      person3: {ssi: 735, md_paa_living_arrangement: CARE_HOME_LEVEL_C}
+      person4: {ssi: 735, md_paa_living_arrangement: CARE_HOME_LEVEL_D}
+      person5: {ssi: 735, md_paa_living_arrangement: ASSISTED_LIVING}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: MD}
+  output:
+    # Maryland AT 15-18 and AT 18-11, PAA Rates and Per Diems.
+    md_paa_provider_rate: [776, 875, 1_173, 1_376, 894]
