@@ -211,3 +211,14 @@
         de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
   output:
     de_ssp: [224, 224, 140]
+
+- name: Case 10, January 2017 certified residential care.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 70
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+  output:
+    # POMS SI 01415.049 C.2.a, OS A total $875 less $735 federal SSI.
+    de_ssp: 140
