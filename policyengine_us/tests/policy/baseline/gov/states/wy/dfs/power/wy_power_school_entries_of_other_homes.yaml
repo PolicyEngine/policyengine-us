@@ -5,9 +5,9 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parenta: {age: 40}
-      childa: {age: 8}
-      pupila: {age: 16, employment_income: 12000}
+      parenta: {age: {2026: 40}}
+      childa: {age: {2026: 8}}
+      pupila: {age: {2026: 16}, employment_income: {2026: 12000}}
     marital_units:
       parenta: {members: [parenta]}
       childa: {members: [childa]}
@@ -17,7 +17,7 @@
     spm_units:
       home0: {members: [parenta, childa, pupila]}
     households:
-      home0: {members: [parenta, childa, pupila], state_code: WY}
+      home0: {members: [parenta, childa, pupila], state_code: {2026: WY}}
   output:
     # The children of 8 and 16 are pupils by default.
     wy_power_student_earnings_exempt: [false, true, true]
@@ -27,12 +27,12 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parenta: {age: 40}
-      childa: {age: 8}
-      pupila: {age: 16, employment_income: 12000}
-      parentb: {age: 40}
-      childb: {age: 8}
-      pupilb: {age: 16, employment_income: 12000, is_full_time_student: false}
+      parenta: {age: {2026: 40}}
+      childa: {age: {2026: 8}}
+      pupila: {age: {2026: 16}, employment_income: {2026: 12000}}
+      parentb: {age: {2026: 40}}
+      childb: {age: {2026: 8}}
+      pupilb: {age: {2026: 16}, employment_income: {2026: 12000}, is_full_time_student: {2026: false}}
     marital_units:
       parenta: {members: [parenta]}
       childa: {members: [childa]}
@@ -47,8 +47,8 @@
       home0: {members: [parenta, childa, pupila]}
       home1: {members: [parentb, childb, pupilb]}
     households:
-      home0: {members: [parenta, childa, pupila], state_code: WY}
-      home1: {members: [parentb, childb, pupilb], state_code: WY}
+      home0: {members: [parenta, childa, pupila], state_code: {2026: WY}}
+      home1: {members: [parentb, childb, pupilb], state_code: {2026: WY}}
   output:
     # The second home's entries settle its own pupil only.
     wy_power_student_earnings_exempt: [false, true, true, false, true, false]
@@ -58,12 +58,12 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parenta: {age: 40}
-      childa: {age: 8}
-      pupila: {age: 16, employment_income: 12000}
-      parentb: {age: 40}
-      childb: {age: 8}
-      pupilb: {age: 16, employment_income: 12000, is_in_k12_school: false}
+      parenta: {age: {2026: 40}}
+      childa: {age: {2026: 8}}
+      pupila: {age: {2026: 16}, employment_income: {2026: 12000}}
+      parentb: {age: {2026: 40}}
+      childb: {age: {2026: 8}}
+      pupilb: {age: {2026: 16}, employment_income: {2026: 12000}, is_in_k12_school: {2026: false}}
     marital_units:
       parenta: {members: [parenta]}
       childa: {members: [childa]}
@@ -78,8 +78,8 @@
       home0: {members: [parenta, childa, pupila]}
       home1: {members: [parentb, childb, pupilb]}
     households:
-      home0: {members: [parenta, childa, pupila], state_code: WY}
-      home1: {members: [parentb, childb, pupilb], state_code: WY}
+      home0: {members: [parenta, childa, pupila], state_code: {2026: WY}}
+      home1: {members: [parentb, childb, pupilb], state_code: {2026: WY}}
   output:
     # is_in_k12_school works like is_full_time_student.
     wy_power_student_earnings_exempt: [false, true, true, false, true, false]
