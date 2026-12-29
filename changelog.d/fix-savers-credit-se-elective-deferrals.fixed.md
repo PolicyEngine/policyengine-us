@@ -1,0 +1,1 @@
+Counted reported elective deferrals to self-employed retirement plans toward the saver's credit, applied the shared deferral limit to workplace contributions, and included reported deferrals in IRA plan coverage. Without a split, deductible contributions count up to the remaining elective deferral limit. Enter zero for employer-only contributions.
