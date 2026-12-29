@@ -117,7 +117,7 @@ def iccp_family_member(person, period, parameters):
 
     # For the sibling test alone, one eligible 18-year-old with no IDs
     # can be tied to the younger children's parent by that parent's return.
-    blank = child & on_return & (age == 18) & (one == 0) & (two == 0)
+    blank = child & (on_return | ~filer) & (age == 18) & (one == 0) & (two == 0)
     if blank.any():
         candidate = (
             filer
