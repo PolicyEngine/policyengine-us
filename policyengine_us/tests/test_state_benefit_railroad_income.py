@@ -561,6 +561,10 @@ NO_RAILROAD_INCOME = {
     # Schedule IQD, item (b): "Social Security Disability Income assistance or
     # Supplemental Security Income".
     _STATE_CODE + "ga/psc/iqd/ga_power_iqd_eligible.py": SIGNAL,
+    # POMS SI 02005.010 B.2 counts a rise at once in January and February for
+    # Title II benefits. The payment counts railroad benefits by month, through
+    # SSI's list of unearned income.
+    _STATE_CODE + "hi/dhs/oss/_hi_oss_budget_month.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "il/hfs/hbwd/eligibility/il_hbwd_disability_eligible.py": SIGNAL,
     # 89 Ill. Adm. Code 120.73(d) leaves "the annual Retirement Survivors
     # Disability Insurance (RSDI) Cost of Living Adjustment (COLA)" out of SLIB
@@ -569,6 +573,11 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/smib/eligibility/il_smib_eligible.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
     _STATE_CODE + "in/ihcda/eap/in_eap_separate_household.py": SIGNAL,
+    _STATE_CODE + "la/dcfs/fitap/income/la_fitap_countable_income.py": (
+        "The formula names Social Security only to exclude what an SSI recipient "
+        "receives. The income itself comes from the federal TANF cash income "
+        "list, which has no railroad benefits."
+    ),
     _STATE_CODE + "la/lhc/liheap/la_liheap_matrix_amount.py": SIGNAL,
     # Minn. Stat. 256P.06, subd. 3(2)(xvi) counts only the part of "retirement,
     # survivors, and disability insurance payments" above the maximum SSI payment.
@@ -582,11 +591,17 @@ NO_RAILROAD_INCOME = {
     "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
     # Reads the disability benefit only to infer that a parent is incapacitated.
+    _STATE_CODE + "nc/ncdhhs/scca/entry/"
+    "nc_scca_child_caretaker_need_eligible.py": SIGNAL,
+    # Reads the disability benefit only to infer that a parent is incapacitated.
     _STATE_CODE + "nd/dhs/tanf/eligibility/"
     "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
+    # Looks for entries of last year's income. social_security has parts that can
+    # be entered. railroad_benefits has none and is checked by its own name.
+    _STATE_CODE + "va/dss/eap/va_eap_last_fall_known.py": "Entry check",
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/"
     "wa_pte_retired_due_to_disability.py": SIGNAL,
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
@@ -858,7 +873,15 @@ FEDERAL_GAPS = {
     # untaxed Social Security-equivalent amount to the MAGI additions list.
     "medicaid_magi": "MAGI: Colorado CHP+, Healthy Michigan, Montana HELP",
     "medicaid_magi_person": "Person MAGI: IL FPP",
-    "dependent_tax_exempt_social_security": "Dependent's untaxed benefits: IL FPP",
+    "dependent_adjusted_gross_income": (
+        "WA property tax exemption: RCW 84.36.383(7)(g) counts untaxed "
+        "railroad benefits too, but the model has no separate amount for them."
+    ),
+    "dependent_tax_exempt_social_security": (
+        "Dependent's untaxed benefits: IL FPP and WA property tax exemption. "
+        "RCW 84.36.383(7)(g) counts untaxed railroad benefits too, "
+        "but the model has no separate amount for them."
+    ),
     # IL FPP reads the list to see which additions medicaid_magi_person divides.
     "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",
@@ -902,6 +925,8 @@ FEDERAL_GAPS = {
     "medicare_part_b_premium": "Part B premium: energy aid in 28 states, WA exemption",
     "is_adult_for_medicaid": "Medicaid adult test: MS HMW other coverage",
     "is_medicaid_eligible": "Medicaid test: CA CCHIP, CO CHP+",
+    # The category reads the work requirement, which reads Medicare eligibility.
+    "medicaid_category": "Medicaid category: AR, CT, IL, MI and MT programs",
     # These choose the Medicaid cost group that prices coverage. Under 65, reported
     # Social Security disability benefits put a person in the disabled group.
     "medicaid_cost_group": "Cost group: OR Healthier Oregon, WA Apple Health costs",

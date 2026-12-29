@@ -2,7 +2,6 @@ description: Indiana provides these regular heating points by primary fuel under
 UNSPECIFIED:
   2019-10-01: 0
   2020-10-01: 0
-  2021-10-01: 0
   2022-10-01: 0
   2023-10-01: 0
   2024-10-01: 0
@@ -11,7 +10,6 @@ UNSPECIFIED:
 ELECTRICITY:
   2019-10-01: 0
   2020-10-01: 2
-  2021-10-01: 0
   2022-10-01: 3
   2023-10-01: 3
   2024-10-01: 0
@@ -19,7 +17,6 @@ ELECTRICITY:
 NATURAL_GAS:
   2019-10-01: 0
   2020-10-01: 2
-  2021-10-01: 0
   2022-10-01: 3
   2023-10-01: 3
   2024-10-01: 0
@@ -27,7 +24,6 @@ NATURAL_GAS:
 FUEL_OIL:
   2019-10-01: 6
   2020-10-01: 11
-  2021-10-01: 6
   2022-10-01: 12
   2023-10-01: 12
   2024-10-01: 6
@@ -37,7 +33,6 @@ FUEL_OIL:
 KEROSENE:
   2019-10-01: 0
   2020-10-01: 0
-  2021-10-01: 0
   2022-10-01: 0
   2023-10-01: 0
   2024-10-01: 0
@@ -45,7 +40,6 @@ KEROSENE:
 PROPANE:
   2019-10-01: 6
   2020-10-01: 11
-  2021-10-01: 6
   2022-10-01: 12
   2023-10-01: 12
   2024-10-01: 6
@@ -53,7 +47,6 @@ PROPANE:
 WOOD:
   2019-10-01: 6
   2020-10-01: 11
-  2021-10-01: 6
   2022-10-01: 12
   2023-10-01: 12
   2024-10-01: 6
@@ -61,7 +54,6 @@ WOOD:
 COAL:
   2019-10-01: 6
   2020-10-01: 11
-  2021-10-01: 6
   2022-10-01: 12
   2023-10-01: 12
   2024-10-01: 6
@@ -71,7 +63,6 @@ COAL:
 SOLAR:
   2019-10-01: 0
   2020-10-01: 0
-  2021-10-01: 0
   2022-10-01: 0
   2023-10-01: 0
   2024-10-01: 0
@@ -82,7 +73,6 @@ SOLAR:
 OTHER:
   2019-10-01: 6
   2020-10-01: 11
-  2021-10-01: 6
   2022-10-01: 12
   2023-10-01: 12
   2024-10-01: 6
@@ -90,7 +80,6 @@ OTHER:
 NONE:
   2019-10-01: 0
   2020-10-01: 0
-  2021-10-01: 0
   2022-10-01: 0
   2023-10-01: 0
   2024-10-01: 0
@@ -104,6 +93,8 @@ metadata:
   reference:
     - title: Indiana PY2021 EAP Intake and Operations Manual, Section 8.5
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf
+    - title: Indiana PY2022 EAP Intake and Operations Manual, Section 8.5
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=62
     - title: Indiana PY2023 EAP Intake and Operations Manual, Section 8.5
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf
     - title: Indiana PY2024 EAP Intake and Operations Manual, Section 8.5

@@ -1,0 +1,438 @@
+# A child's ids can name one parent and leave the other out. The other parent's
+# own child count can still show that the child is theirs.
+#
+# Montana gives a parent or other caretaker relative Medicaid only with an
+# eligible child in the home (ARM 37.82.701), and Hawaii did only with an
+# enrolled one through 2016 (HAR 17-1717-10(a)(1)). 42 CFR 435.4 asks that the
+# caretaker lives with the child, not that they claim the child.
+#
+# Parent A claims a child without lawful status, who isn't eligible. Parent B
+# claims an eligible child whose ids name only parent B. In 2026, $5,985 is
+# 27.7% of $21,640 (guideline for two), below Montana's 29%.
+
+- name: A Montana parent whose own count covers the other parent's eligible child keeps the group.
+  period: 2026
+  input: &montana
+    people:
+      parent_a: &parent_a {age: 40, person_id: 1, employment_income: 5_985, own_children_in_household: 2, tax_unit_role_input: HEAD}
+      child_13: &child_13 {age: 13, person_id: 3, parent_1_id: 1, immigration_status: UNDOCUMENTED, tax_unit_role_input: DEPENDENT}
+      parent_b: &parent_b {age: 38, person_id: 2, employment_income: 2_170, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      child_10: &child_10 {age: 10, person_id: 4, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return_a: {members: [parent_a, child_13]}
+      return_b: {members: [parent_b, child_10]}
+    marital_units: &all_single
+      parent_a_alone: {members: [parent_a]}
+      child_13_alone: {members: [child_13]}
+      parent_b_alone: {members: [parent_b]}
+      child_10_alone: {members: [child_10]}
+    households:
+      household: &home {members: [parent_a, child_13, parent_b, child_10], state_code: MT}
+  output: &both_parents
+    is_parent_for_medicaid_nfc: [true, false, true, false]
+    medicaid_enrolled: [true, false, true, true]
+
+- name: A Montana mother whose own count covers only her own child leaves the group beside her sister.
+  period: 2026
+  input: &sisters
+    <<: *montana
+    people:
+      parent_a: {<<: *parent_a, own_children_in_household: 1}
+      child_13: *child_13
+      parent_b: *parent_b
+      child_10: *child_10
+  output: &only_parent_b
+    is_parent_for_medicaid_nfc: [false, false, true, false]
+    medicaid_enrolled: [false, false, true, true]
+
+- name: The same sisters with the default child count.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: {<<: *parent_a, own_children_in_household: 0}
+      child_13: {<<: *child_13, own_children_in_household: 0, parent_2_id: 0}
+      parent_b: {<<: *parent_b, own_children_in_household: 0}
+      child_10: {<<: *child_10, own_children_in_household: 0, parent_2_id: 0}
+  output: *only_parent_b
+
+- name: The first home with both parents named.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      parent_b: *parent_b
+      child_10: {<<: *child_10, parent_2_id: 1}
+  output: *both_parents
+
+- name: A count of 2 reaches nobody else when the eligible child names two other parents.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      parent_b: *parent_b
+      child_10: {<<: *child_10, parent_2_id: 9}
+  output: *only_parent_b
+
+- name: A child without ids on the parent's own return is one of the two.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: *parent_a
+      child_13: {age: 13, person_id: 3, immigration_status: UNDOCUMENTED, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+      child_10: *child_10
+  output: *both_parents
+
+- name: A count of 1 is the child without ids on the parent's own return.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: {<<: *parent_a, own_children_in_household: 1}
+      child_13: {age: 13, person_id: 3, immigration_status: UNDOCUMENTED, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+      child_10: *child_10
+  output: *only_parent_b
+
+- name: A husband's count of 1 is the child on the couple's return whose ids name only his wife.
+  period: 2026
+  input: &couple
+    people:
+      parent_a: {<<: *parent_a, own_children_in_household: 1}
+      wife_a: &wife_a {age: 39, person_id: 5, own_children_in_household: 1, tax_unit_role_input: SPOUSE}
+      child_13: {<<: *child_13, parent_1_id: 5}
+      parent_b: *parent_b
+      child_10: *child_10
+    tax_units:
+      return_a: {members: [parent_a, wife_a, child_13]}
+      return_b: {members: [parent_b, child_10]}
+    marital_units:
+      couple: {members: [parent_a, wife_a]}
+      child_13_alone: {members: [child_13]}
+      parent_b_alone: {members: [parent_b]}
+      child_10_alone: {members: [child_10]}
+    households:
+      household: {members: [parent_a, wife_a, child_13, parent_b, child_10], state_code: MT}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, true, false]
+
+- name: A husband's count of 2 keeps him and his wife in the group.
+  # The spouse of a parent is a caretaker relative too (42 CFR 435.4).
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      parent_a: *parent_a
+      wife_a: *wife_a
+      child_13: {<<: *child_13, parent_1_id: 5}
+      parent_b: *parent_b
+      child_10: *child_10
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, true, false]
+
+- name: The parent's own mother on the parent's return isn't one of the two.
+  period: 2026
+  input:
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      grandmother: {age: 70, person_id: 5, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+      child_10: *child_10
+    tax_units:
+      return_a: {members: [parent_a, child_13, grandmother]}
+      return_b: {members: [parent_b, child_10]}
+    marital_units:
+      <<: *all_single
+      grandmother_alone: {members: [grandmother]}
+    households:
+      household: {members: [parent_a, child_13, grandmother, parent_b, child_10], state_code: MT}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, false, true, false]
+
+- name: A grown child on their own return who names the parent is one of the two.
+  # Parent A's two children are 13 and 22. The 10-year-old is a sister's.
+  period: 2026
+  input:
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      child_22: {age: 22, person_id: 5, parent_1_id: 1, employment_income: 20_000, tax_unit_role_input: HEAD}
+      parent_b: *parent_b
+      child_10: *child_10
+    tax_units:
+      return_a: {members: [parent_a, child_13]}
+      return_22: {members: [child_22]}
+      return_b: {members: [parent_b, child_10]}
+    marital_units:
+      <<: *all_single
+      child_22_alone: {members: [child_22]}
+    households:
+      household: {members: [parent_a, child_13, child_22, parent_b, child_10], state_code: MT}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, true, false]
+
+- name: The other parent's child doesn't count without an eligible child.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      parent_b: *parent_b
+      child_10: {<<: *child_10, immigration_status: UNDOCUMENTED}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, false]
+
+# 2016 guideline for two in Hawaii: $18,430. $11,937 is 64.8%, below 110%.
+- name: A Hawaii parent whose own count covers the other parent's enrolled child keeps the group in 2016.
+  period: 2016
+  input: &hawaii
+    people:
+      parent_a: &hi_parent_a {<<: *parent_a, employment_income: 11_937}
+      child_9: &child_9 {<<: *child_13, age: 9}
+      parent_b: &hi_parent_b {<<: *parent_b, employment_income: 4_230}
+      child_1: &child_1 {<<: *child_10, age: 1}
+    tax_units:
+      return_a: {members: [parent_a, child_9]}
+      return_b: {members: [parent_b, child_1]}
+    marital_units:
+      parent_a_alone: {members: [parent_a]}
+      child_9_alone: {members: [child_9]}
+      parent_b_alone: {members: [parent_b]}
+      child_1_alone: {members: [child_1]}
+    households:
+      household: {members: [parent_a, child_9, parent_b, child_1], state_code: HI}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false]
+
+- name: A Hawaii mother whose own count covers only her own child leaves the group in 2016.
+  period: 2016
+  input:
+    <<: *hawaii
+    people:
+      parent_a: {<<: *hi_parent_a, own_children_in_household: 1}
+      child_9: *child_9
+      parent_b: *hi_parent_b
+      child_1: *child_1
+  output:
+    is_parent_for_medicaid_nfc: [false, false, true, false]
+
+- name: In Hawaii in 2016 the other parent's child must be enrolled.
+  period: 2016
+  input:
+    <<: *hawaii
+    people:
+      parent_a: *hi_parent_a
+      child_9: *child_9
+      parent_b: *hi_parent_b
+      child_1: {<<: *child_1, takes_up_medicaid_if_eligible: false}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, false]
+
+- name: Ohio has no such condition, so both sisters are in the group.
+  period: 2026
+  input:
+    <<: *sisters
+    households:
+      household: {<<: *home, state_code: OH}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false]
+
+- name: Two Montana homes in one run, of which only the first enters a count of 2.
+  period: 2026
+  input:
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      parent_b: *parent_b
+      child_10: *child_10
+      mother: {age: 40, person_id: 11, employment_income: 5_985, tax_unit_role_input: HEAD}
+      her_child: {age: 13, person_id: 13, parent_1_id: 11, immigration_status: UNDOCUMENTED, tax_unit_role_input: DEPENDENT}
+      sister: {age: 38, person_id: 12, employment_income: 2_170, tax_unit_role_input: HEAD}
+      her_niece: {age: 10, person_id: 14, parent_1_id: 12, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return_a: {members: [parent_a, child_13]}
+      return_b: {members: [parent_b, child_10]}
+      return_mother: {members: [mother, her_child]}
+      return_sister: {members: [sister, her_niece]}
+    marital_units:
+      <<: *all_single
+      mother_alone: {members: [mother]}
+      her_child_alone: {members: [her_child]}
+      sister_alone: {members: [sister]}
+      her_niece_alone: {members: [her_niece]}
+    families:
+      family: &first {members: [parent_a, child_13, parent_b, child_10]}
+      second_family: &second {members: [mother, her_child, sister, her_niece]}
+    spm_units:
+      spm_unit: *first
+      second_spm_unit: *second
+    households:
+      household: *home
+      second_household: {<<: *second, state_code: MT}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false, false, false, true, false]
+
+# The count can also be a grown child who files alone and has no ids. Such a
+# count says nothing about the eligible child, so it doesn't open the group.
+- name: A Montana grandmother whose count of 2 is her own child and her grown daughter.
+  period: 2026
+  input: &grandmother
+    <<: *montana
+    people:
+      parent_a: {<<: *parent_a, age: 55}
+      child_13: {<<: *child_13, age: 12}
+      parent_b: {<<: *parent_b, age: 32}
+      child_10: *child_10
+  output: *only_parent_b
+
+- name: The same home with every default entered.
+  period: 2026
+  input:
+    <<: *grandmother
+    people:
+      parent_a: {<<: *parent_a, age: 55, parent_1_id: 0, parent_2_id: 0}
+      child_13: {<<: *child_13, age: 12, parent_2_id: 0, own_children_in_household: 0}
+      parent_b: {<<: *parent_b, age: 32, parent_1_id: 0, parent_2_id: 0}
+      child_10: {<<: *child_10, parent_2_id: 0, own_children_in_household: 0}
+  output: *only_parent_b
+
+- name: A Montana mother whose count of 2 is her own child and a grown child without ids.
+  period: 2026
+  input: &grown_child
+    people: &with_child_22
+      parent_a: *parent_a
+      child_13: *child_13
+      child_22: &child_22 {age: 22, person_id: 5, employment_income: 20_000, tax_unit_role_input: HEAD}
+      parent_b: *parent_b
+      child_10: *child_10
+    tax_units:
+      return_a: {members: [parent_a, child_13]}
+      return_22: {members: [child_22]}
+      return_b: {members: [parent_b, child_10]}
+    marital_units:
+      <<: *all_single
+      child_22_alone: {members: [child_22]}
+    households:
+      household: {members: [parent_a, child_13, child_22, parent_b, child_10], state_code: MT}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, true, false]
+
+- name: A count of 3 leaves room for the eligible child beside the grown child.
+  period: 2026
+  input:
+    <<: *grown_child
+    people:
+      <<: *with_child_22
+      parent_a: {<<: *parent_a, own_children_in_household: 3}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, false, true, false]
+
+- name: Somebody 15 years younger may be the parent's child.
+  period: 2026
+  input:
+    <<: *grown_child
+    people:
+      <<: *with_child_22
+      child_22: {<<: *child_22, age: 25}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, true, false]
+
+- name: Somebody 14 years younger isn't taken for the parent's child.
+  period: 2026
+  input:
+    <<: *grown_child
+    people:
+      <<: *with_child_22
+      child_22: {<<: *child_22, age: 26}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, false, true, false]
+
+- name: A much younger spouse who files separately isn't taken for the parent's child.
+  period: 2026
+  input:
+    <<: *grown_child
+    marital_units:
+      couple: {members: [parent_a, child_22]}
+      child_13_alone: {members: [child_13]}
+      parent_b_alone: {members: [parent_b]}
+      child_10_alone: {members: [child_10]}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, false, true, false]
+
+- name: A Hawaii grandmother whose count of 2 is her own child and her grown daughter leaves the group in 2016.
+  period: 2016
+  input:
+    <<: *hawaii
+    people:
+      parent_a: {<<: *hi_parent_a, age: 55}
+      child_9: *child_9
+      parent_b: {<<: *hi_parent_b, age: 32}
+      child_1: *child_1
+  output:
+    is_parent_for_medicaid_nfc: [false, false, true, false]
+
+- name: Two Montana homes in one run, of which only the second has a grown child.
+  period: 2026
+  input:
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      parent_b: *parent_b
+      child_10: *child_10
+      grandmother: {age: 55, person_id: 11, employment_income: 5_985, own_children_in_household: 2, tax_unit_role_input: HEAD}
+      her_child: {age: 12, person_id: 13, parent_1_id: 11, immigration_status: UNDOCUMENTED, tax_unit_role_input: DEPENDENT}
+      her_daughter: {age: 32, person_id: 12, employment_income: 2_170, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      her_grandchild: {age: 10, person_id: 14, parent_1_id: 12, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return_a: {members: [parent_a, child_13]}
+      return_b: {members: [parent_b, child_10]}
+      return_grandmother: {members: [grandmother, her_child]}
+      return_daughter: {members: [her_daughter, her_grandchild]}
+    marital_units:
+      <<: *all_single
+      grandmother_alone: {members: [grandmother]}
+      her_child_alone: {members: [her_child]}
+      her_daughter_alone: {members: [her_daughter]}
+      her_grandchild_alone: {members: [her_grandchild]}
+    families:
+      family: *first
+      second_family: &multigenerational {members: [grandmother, her_child, her_daughter, her_grandchild]}
+    spm_units:
+      spm_unit: *first
+      second_spm_unit: *multigenerational
+    households:
+      household: *home
+      second_household: {<<: *multigenerational, state_code: MT}
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false, false, false, true, false]
+
+# An id entered twice names one parent, as everywhere else in the model.
+- name: A child on the parent's own return who enters the same id twice is the one that the count means.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: {<<: *parent_a, own_children_in_household: 1}
+      child_13: {<<: *child_13, parent_1_id: 9, parent_2_id: 9}
+      parent_b: *parent_b
+      child_10: *child_10
+  output: *only_parent_b
+
+- name: An eligible child who enters the other parent's id twice names only that parent.
+  period: 2026
+  input:
+    <<: *montana
+    people:
+      parent_a: *parent_a
+      child_13: *child_13
+      parent_b: *parent_b
+      child_10: {<<: *child_10, parent_2_id: 2}
+  output: *both_parents
