@@ -54,7 +54,9 @@ class ny_non_magi_daca_medicaid_eligible(Variable):
         )
         # The tax family under 42 CFR 600.5 can differ from Medicaid's
         # household, for example when spouses file separate returns.
-        (above_plan_limit,) = income_exceeds(person, period, parameters, limit)
+        (above_plan_limit,) = income_exceeds(
+            person, period, parameters, limit, same_size_only=True
+        )
         above_both = (
             person("medicaid_income_level", period) > limit
         ) & above_plan_limit
