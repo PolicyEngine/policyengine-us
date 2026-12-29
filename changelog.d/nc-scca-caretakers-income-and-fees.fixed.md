@@ -1,5 +1,4 @@
-North Carolina SCCA corrections for the January 15, 2027 commitments
-
-- From July 2025, check both parents when each own-child count requires the child in care. An idle second parent removes $11,400 or $10,200 a year in the Wake examples. A named or decisively counted dependent parent can receive $10,200 or $10,800 without the claiming grandmother working. Ambiguous counts and missing links retain the earlier assumptions. A student claiming an infant can receive $12,000. A linked minor payer repeating the family total leaves $11,004 for the infant. A teenager receiving care keeps their own bill and limit. These caretaker and billing changes leave the fee formula alone.
-- From August 2024, reported self-employment or a partner's self-employment allocation can establish active work with rental or partnership income. Either example pays $9,000 annually. Verified monthly receipts, including zero, override the proxy. Count gross partnership income once for eligibility and fees, removing $3,000 of excess aid on a $3,600 itemized bill.
-- From May 2026, drop the fractional fee dollar. At $20,000 annual income the monthly fee falls from $167 to $166. Twelve months of $1,000 care pay $9,996 under nearest-dollar rounding or $10,008 with whole-dollar truncation, and $10,004 in the transition year.
+From July 2025, both identified parents and their spouses need a reason for care, so a Wake County family loses $9,720 a year when the second parent has none.
+From August 2024, positive rent can show work for a self-employed parent, and positive partnership income counts for work and fees when an allocation or evidence of work in that sole business links the parent to it.
+A parent working in a $24,000 partnership receives $7,200 toward $9,600 of care in 2026, while a loss alone shows no work without receipts.
+From May 2026, dropping fractional fee dollars cuts the monthly fee on $20,000 of wages from $167 to $166.

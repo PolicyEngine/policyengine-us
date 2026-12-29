@@ -1850,7 +1850,7 @@
       q3: {age: 34, person_id: 11}
       p4: {age: 17, employment_income: 12000, person_id: 13}
       c4: {age: 1, parent_1_id: 13}
-      q4: {age: 55, person_id: 14}
+      q4: {age: 55, person_id: 14, own_children_in_household: 1}
       p5: {age: 17, employment_income: 12000, person_id: 16, pre_subsidy_childcare_expenses: 9600}
       c5: {age: 1, parent_1_id: 16}
       p6: {age: 17, employment_income: 12000, person_id: 19, pre_subsidy_childcare_expenses: 9600}
