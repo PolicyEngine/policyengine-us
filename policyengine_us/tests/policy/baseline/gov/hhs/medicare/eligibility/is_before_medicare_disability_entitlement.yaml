@@ -18,12 +18,14 @@
         medicare_enrolled: false
       person3:
         age: 45
+        medicare_enrolled: true
         social_security_disability: 18_000
         months_receiving_social_security_disability: 1
         has_als: true
         medicare_quarters_of_coverage: 20
       person4:
         age: 45
+        medicare_enrolled: true
         social_security_disability: 12_000
         months_receiving_social_security_disability: 25
         meets_medicare_esrd_entitlement: true
