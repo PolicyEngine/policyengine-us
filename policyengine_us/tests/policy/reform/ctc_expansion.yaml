@@ -118,3 +118,23 @@
     # (10,000 - 2,500) x 15% x 2 = 2,250.
     actc_earned_income: 8_000
     ctc_phase_in: 2_250
+
+- name: Wyden-Smith lookback earnings free liability for section 25F.
+  period: 2027
+  reforms: policyengine_us.reforms.congress.wyden_smith.ctc_expansion.ctc_expansion
+  input:
+    gov.contrib.congress.wyden_smith.actc_lookback: true
+    charitable_cash_donations: 500
+    federal_scholarship_qualified_contributions: 500
+    income_tax_before_credits: 1_000
+    ctc: 2_000
+    ctc_qualifying_children: 1
+    ctc_refundable_maximum: 1_700
+    employment_income: 2_500
+    tax_unit_earned_income_last_year: 12_500
+  output:
+    # (12_500 - 2_500) * 15% = 1_500 refundable; reserve 2_000 - 1_500 = 500.
+    # The remaining 1_000 - 500 = 500 of liability goes to 25F.
+    federal_scholarship_tax_credit: 500
+    refundable_ctc: 1_500
+    income_tax_non_refundable_credits: 1_000
