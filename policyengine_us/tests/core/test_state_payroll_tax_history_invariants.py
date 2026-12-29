@@ -17,6 +17,8 @@ Two tests read the stored parameters without a simulation:
 2. Dates: every stored value of a parameter that an annual rate averages
    by quarter begins a calendar quarter. Those rates read only the four quarter
    starts, so this keeps them equal to the average of all twelve months.
+   Vermont reads all twelve months for both child care contribution rates
+   and the covered wage fraction, so rates can change in any month.
 
 Hypothesis draws batches of workers, each with wages, a raise, a state, an
 employer headcount and a share of the permitted employee premium that the
@@ -338,8 +340,6 @@ def test_quarter_averaged_parameters_change_only_at_quarter_starts():
         ma.family_employee_share,
         ma.medical_employee_share,
         ma.employer_headcount_threshold,
-        P.vt.tax.payroll.child_care.employee_rate,
-        P.vt.tax.payroll.child_care.employer_rate,
     ]
     for parameter in averaged:
         for entry in parameter.values_list:
