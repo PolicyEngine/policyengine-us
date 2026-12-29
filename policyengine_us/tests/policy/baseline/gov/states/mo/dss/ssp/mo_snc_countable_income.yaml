@@ -224,3 +224,173 @@
   output:
     mo_snc_countable_income: [900, 1001]
     mo_ssp: [150, 0]
+
+# Eight weeks estimate two months. Reserve September, then fill July.
+# $1,200 + $960 / 2 = $1,680. Only a positive gap earns the $50 allowance.
+- name: September receipt overrides the estimated August payment
+  period: 2026
+  input:
+    state_code: MO
+    <<: &september_stay
+      age: 70
+      social_security: 14400
+      ssi_countable_resources: 0
+      ssi: {2026-01: 0,
+          2026-02: 0,
+          2026-03: 0,
+          2026-04: 0,
+          2026-05: 0,
+          2026-06: 0,
+          2026-07: 0,
+          2026-08: 0,
+          2026-09: 0,
+          2026-10: 0,
+          2026-11: 0,
+          2026-12: 0}
+      unemployment_compensation_start_month: 7
+      weeks_unemployed: 8
+      total_unemployment_compensation: 960
+      mo_ssp_living_arrangement: {2026-09: RCF_LEVEL_I, 2026-10: NONE}
+      mo_snc_facility_base_charge: {2026-09: 1320}
+    is_receiving_unemployment_compensation: {2026-09: true}
+  output: &two_payments
+    mo_snc_countable_income: {2026-07: 1680, 2026-08: 1200, 2026-09: 1680}
+    mo_snc_eligible: {2026-09: false}
+    mo_ssp: 0
+
+- name: September receipt reserves half of $1,440
+  period: 2026
+  input:
+    <<: *september_stay
+    state_code: MO
+    total_unemployment_compensation: 1440
+    is_receiving_unemployment_compensation: {2026-09: true}
+  output: &larger_payments
+    mo_snc_countable_income: {2026-07: 1920, 2026-08: 1200, 2026-09: 1920}
+    mo_ssp: 0
+
+- name: Reported July and September fill both places
+  period: 2026
+  input:
+    <<: *september_stay
+    state_code: MO
+    is_receiving_unemployment_compensation: {2026-07: true, 2026-09: true}
+  output: *two_payments
+
+- name: Both reported months divide $1,440 once
+  period: 2026
+  input:
+    <<: *september_stay
+    state_code: MO
+    total_unemployment_compensation: 1440
+    is_receiving_unemployment_compensation: {2026-07: true, 2026-09: true}
+  output: *larger_payments
+
+- name: Unpaid August leaves a $120 deficit and $50 allowance
+  period: 2026
+  input:
+    <<: *september_stay
+    state_code: MO
+    mo_ssp_living_arrangement: {2026-08: RCF_LEVEL_I, 2026-09: NONE}
+    mo_snc_facility_base_charge: {2026-08: 1320}
+    is_receiving_unemployment_compensation: {2026-08: false}
+  output:
+    mo_snc_countable_income: {2026-07: 1680, 2026-08: 1200, 2026-09: 1680}
+    mo_snc_eligible: {2026-08: true}
+    mo_ssp: 170
+
+- name: A complete calendar puts all $960 in September
+  period: 2026
+  input:
+    <<: *september_stay
+    state_code: MO
+    is_receiving_unemployment_compensation: &september_only {2026-01: false,
+          2026-02: false,
+          2026-03: false,
+          2026-04: false,
+          2026-05: false,
+          2026-06: false,
+          2026-07: false,
+          2026-08: false,
+          2026-09: true,
+          2026-10: false,
+          2026-11: false,
+          2026-12: false}
+  output:
+    mo_snc_countable_income: {2026-07: 1200, 2026-08: 1200, 2026-09: 2160}
+    mo_ssp: 0
+
+- name: No answers leave July and August as the estimated months
+  period: 2026
+  input:
+    <<: *september_stay
+    state_code: MO
+  output:
+    mo_snc_countable_income: {2026-07: 1680, 2026-08: 1680, 2026-09: 1200}
+    mo_ssp: 170
+
+- name: A neighbor's complete calendar supplies no answers for other residents
+  period: 2026
+  input:
+    people:
+      partial:
+        <<: *september_stay
+        is_receiving_unemployment_compensation: {2026-09: true}
+      complete:
+        <<: *september_stay
+        is_receiving_unemployment_compensation: *september_only
+      unanswered: *september_stay
+    households:
+      first: {members: [partial], state_code: MO}
+      second: {members: [complete], state_code: MO}
+      third: {members: [unanswered], state_code: MO}
+  output:
+    mo_snc_countable_income:
+      2026-07: [1680, 1200, 1680]
+      2026-08: [1200, 1200, 1680]
+      2026-09: [1680, 2160, 1200]
+    mo_ssp: [0, 0, 170]
+
+- name: Ten grants of $170 remain after two payments
+  period: 2026
+  input:
+    <<: &year_stay
+      <<: *september_stay
+      state_code: MO
+      mo_ssp_living_arrangement: {2026-01: RCF_LEVEL_I,
+          2026-02: RCF_LEVEL_I,
+          2026-03: RCF_LEVEL_I,
+          2026-04: RCF_LEVEL_I,
+          2026-05: RCF_LEVEL_I,
+          2026-06: RCF_LEVEL_I,
+          2026-07: RCF_LEVEL_I,
+          2026-08: RCF_LEVEL_I,
+          2026-09: RCF_LEVEL_I,
+          2026-10: RCF_LEVEL_I,
+          2026-11: RCF_LEVEL_I,
+          2026-12: RCF_LEVEL_I}
+      mo_snc_facility_base_charge: {2026-01: 1320,
+          2026-02: 1320,
+          2026-03: 1320,
+          2026-04: 1320,
+          2026-05: 1320,
+          2026-06: 1320,
+          2026-07: 1320,
+          2026-08: 1320,
+          2026-09: 1320,
+          2026-10: 1320,
+          2026-11: 1320,
+          2026-12: 1320}
+    is_receiving_unemployment_compensation: {2026-09: true}
+  output:
+    mo_snc_countable_income: {2026-07: 1680, 2026-08: 1200, 2026-09: 1680}
+    mo_ssp: 1700
+
+- name: Three reported payments of $320 leave nine grants of $170
+  period: 2026
+  input:
+    <<: *year_stay
+    is_receiving_unemployment_compensation: {2026-07: true, 2026-08: true, 2026-09: true}
+  output:
+    mo_snc_countable_income: {2026-07: 1520, 2026-08: 1520, 2026-09: 1520}
+    mo_ssp: 1530

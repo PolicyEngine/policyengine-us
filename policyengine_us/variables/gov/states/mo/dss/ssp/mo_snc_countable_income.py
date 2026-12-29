@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.period_branch import _input_keys
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class mo_snc_countable_income(Variable):
@@ -11,14 +15,16 @@ class mo_snc_countable_income(Variable):
     documentation = (
         "PolicyEngine approximates Supplemental Nursing Care countable income "
         "from modeled cash sources. It deducts railroad overpayment recoveries in "
-        "the month the Railroad Retirement Board withholds them. It allocates "
-        "annual unemployment benefits among reported receipt months only when all "
-        "twelve months are supplied and at least one indicates receipt. "
-        "Otherwise, for households with a reported start month, it divides "
-        "benefits equally over unemployment_compensation_months starting then "
-        "and wrapping from December to January within the year. Missing weeks "
-        "mean twelve months. Without a start month or for datasets, it spreads "
-        "benefits evenly across the year. It omits other "
+        "the month the Railroad Retirement Board withholds them. Missouri DSS "
+        "0610.005.00, 0610.010.00 and 0610.025.00 compare gross countable "
+        "income with the monthly charge. We assume equal unemployment payments "
+        "within each person's paid months. A complete calendar showing receipt "
+        "controls because weeks looking for work can exceed weeks paid. With "
+        "a start month, we keep reported payments and fill unknown months up "
+        "to the estimated duration, wrapping from December to January. Missing "
+        "weeks imply twelve months. Without a start or for survey data, we "
+        "spread benefits evenly unless a complete calendar shows receipt. "
+        "The model omits other "
         "Missouri-specific exclusions, overhead expenses and supported employment "
         "disregards."
     )
@@ -52,29 +58,51 @@ def annual_snc_income_cents(person, period):
     # A direct unemployment repayment cannot reduce other gross receipts.
     benefits = max_(cents(person("total_unemployment_compensation", year)), 0)
     simulation = person.simulation
-    holder = simulation.get_holder("is_receiving_unemployment_compensation")
-    count = np.zeros_like(income)
-    received = np.zeros_like(income, dtype=bool)
+    name = "is_receiving_unemployment_compensation"
+    holder = simulation.get_holder(name)
     supplied = set(holder.get_input_periods(simulation.branch_name))
-    # Read every month so a later branch input invalidates the cached
-    # annual fallback. Inferred receipt months are not reported payments.
+    # A vector supplied on a visible branch replaces the original rows.
+    overrides = set()
+    if supplied:
+        overrides = {
+            when
+            for variable, branch, when in _input_keys(simulation)
+            if variable == name and branch != "default"
+        }
     months = year.get_subperiods(MONTH)
-    complete = supplied.issuperset(months)
-    for month in months:
-        flag = person("is_receiving_unemployment_compensation", month)
-        if complete:
-            count += flag
-            if month == period:
-                received = flag
-    # A month supplied for another household can store False for this person.
-    # Derive the fallback independently of those shared monthly inputs.
+    known = np.zeros((MONTHS_IN_YEAR, person.count), dtype=bool)
+    paid = np.zeros_like(known)
+    for index, month in enumerate(months):
+        # Always read the month so later branch inputs invalidate the result.
+        flag = person(name, month)
+        if month in supplied:
+            # reported uses entered_values to distinguish a real False from
+            # a default filled for somebody else's answer. A direct vector
+            # with no original rows for this month covers everyone.
+            rows = reported(person, name, month)
+            known[index] = True if month in overrides or not rows.any() else rows
+            paid[index] = known[index] & flag
+
+    complete = known.all(axis=0)
+    count = paid.sum(axis=0)
+    current = period.start.month - 1
+    received = paid[current].copy()
     if not simulation.is_over_dataset:
         start = person("unemployment_compensation_start_month", year)
         duration = person("unemployment_compensation_months", year)
-        use_calendar = (count == 0) & (start >= 1) & (start <= MONTHS_IN_YEAR)
-        position = (period.start.month - start) % MONTHS_IN_YEAR
-        received = where(use_calendar, position < duration, received)
-        count = where(use_calendar, duration, count)
+        estimate = (start >= 1) & (start <= MONTHS_IN_YEAR) & (duration > 0)
+        # A wholly negative calendar cannot allocate positive annual pay.
+        # Preserve the start-based fallback in that case.
+        unknown = ~known | (complete & (count == 0))
+        # Reserve all paid months first, even when they exceed the estimate.
+        people = np.arange(person.count)
+        for offset in range(MONTHS_IN_YEAR):
+            index = (start - 1 + offset) % MONTHS_IN_YEAR
+            fill = estimate & (count < duration) & unknown[index, people]
+            received |= fill & (index == current)
+            count += fill
+        complete = complete | estimate
+    count = where(complete, count, 0)
     scheduled = where(received, benefits * 12 / max_(count, 1), 0)
     return income + where(count > 0, scheduled, benefits)
 
