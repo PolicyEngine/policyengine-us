@@ -22,12 +22,15 @@ class il_fpp_income_level(Variable):
         "https://hfs.illinois.gov/medicalclients/familyplanning.html",
         "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603",
         "https://uscode.house.gov/us/usc/t26/s36B/",
+        "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
         # "the person who has the legal right to receive the benefits"
         "https://www.irs.gov/publications/p915",
     )
     documentation = (
         "The applicant's own Medicaid MAGI as a share of the federal poverty "
-        "guideline for two people. A married applicant's untaxed Social "
+        "guideline for two people. Calculated income excludes Medicaid waiver "
+        "pay excluded from federal gross income under IRS Notice 2014-7. "
+        "A married applicant's untaxed Social "
         "Security counts in full and a spouse's doesn't count. An entered "
         "medicaid_magi_person counts as entered. An entered AGI already "
         "contains the taxed part of the applicant's Social Security. If the "
@@ -46,13 +49,17 @@ class il_fpp_income_level(Variable):
 
         # A calculated medicaid_magi_person divides some amounts of the return
         # equally between spouses. Take those halves out again.
-        income = magi
+        # The shared filing test already excludes waiver pay for dependents.
+        dependent = magi_dependents(person, period)
+        waiver_pay = where(
+            dependent, 0, person("excluded_medicaid_waiver_payments", period)
+        )
+        income = magi - waiver_pay
         additions = parameters(period).gov.hhs.medicaid.income.modification
         equal_share = filer_share(person, period, person.filled_array(0.0))
         if "tax_exempt_social_security" in additions:
             # Each person's benefits are their own (IRS Publication 915). A
             # dependent's are already in medicaid_magi_person.
-            dependent = magi_dependents(person, period)
             shared = filer_social_security_addition(person.tax_unit, period, dependent)
             untaxed = max_(
                 0,
@@ -74,7 +81,9 @@ class il_fpp_income_level(Variable):
         agi, has_agi = reported_amount(person, "adjusted_gross_income_person", period)
         use_agi = ~has_magi & (has_agi | has_magi.any())
         if use_agi.any():
-            calculated_agi = person("medicaid_adjusted_gross_income_person", period)
+            calculated_agi = (
+                person("medicaid_adjusted_gross_income_person", period) - waiver_pay
+            )
             base = where(has_agi, agi, calculated_agi)
             if "tax_exempt_interest_income" in additions:
                 base += person("tax_exempt_interest_income", period)

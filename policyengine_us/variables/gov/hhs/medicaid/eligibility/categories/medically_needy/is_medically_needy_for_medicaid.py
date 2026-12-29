@@ -124,7 +124,11 @@ class is_medically_needy_for_medicaid(Variable):
         other_categories = [
             category
             for category in ma.eligibility.categories.covered
-            if category != "is_medically_needy_for_medicaid"
+            if category
+            not in (
+                "is_medically_needy_for_medicaid",
+                "is_transitional_for_medicaid",
+            )
         ]
         not_in_other_pathway = add(person, period, other_categories) == 0
         return (

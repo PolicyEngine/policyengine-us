@@ -1,0 +1,127 @@
+# Income that changes more than once during the twelve months of a certification.
+# A change of three months or less is temporary and isn't worked. A longer fall
+# lowers the copay, and a later rise isn't worked until the renewal.
+# Manual effective December 1, 2026, sections 4270-3 to 4270-5 (PDF pp. 72-73), and
+# the manual before it, PDF pp. 285 and 288-290.
+# https://content.govdelivery.com/attachments/AKDHSS/2026/12/01/file_attachments/3878494/FAMILY%20CCAP%20Policies%20and%20Procedures%20Manual%20eff120126.pdf#page=73
+# https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=289
+# February 2022 schedule for two: median 5,897, 5% from 2,064, 6% from 2,536,
+# 8% from 3,597, 9% from 4,305.
+# January 2026 schedule for two: median 7,290, 5% from 3,645, 6% from 4,520.
+
+- name: A copay lowered for six months stays when income rises again.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 34, immigration_status: CITIZEN, employment_income: 39_000}
+      child: &preschooler
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2025: "2025-01-01"}
+        ak_ccap_countable_income: {2025-01: 4000, 2025-02: 2500, 2025-03: 2500, 2025-04: 2500, 2025-05: 2500, 2025-06: 2500, 2025-07: 2500, 2025-08: 4000, 2025-09: 4000, 2025-10: 4000, 2025-11: 4000, 2025-12: 4000}
+    households:
+      home: &anchorage {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Certified at 4,000: 8% * 4,000 = 320. From February 5% * 2,500 = 125, and the
+    # raise in August isn't worked. 800 - 320 = 480 and 800 - 125 = 675.
+    # 480 + 11 * 675 = 7,905.
+    ak_ccap_copay: {2025-01: 320, 2025-02: 125, 2025-07: 125, 2025-08: 125, 2025-12: 125}
+    ak_child_care_subsidies: 7_905
+
+- name: A fall of three months is temporary and one of four months lasts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 34, employment_income: 48_000}
+      b: {age: 4}
+      c: {age: 34, employment_income: 48_000}
+      d: {age: 4}
+      e: {age: 34, employment_income: 48_000}
+      f: {age: 4}
+    spm_units:
+      three_months:
+        members: [a, b]
+        ak_ccap_certification_start_date: {2025: "2025-01-01"}
+        ak_ccap_countable_income: {2025-01: 4000, 2025-02: 2500, 2025-03: 2500, 2025-04: 2500, 2025-05: 4000, 2025-06: 4000, 2025-07: 4000, 2025-08: 4000, 2025-09: 4000, 2025-10: 4000, 2025-11: 4000, 2025-12: 4000}
+      four_months:
+        members: [c, d]
+        ak_ccap_certification_start_date: {2025: "2025-01-01"}
+        ak_ccap_countable_income: {2025-01: 4000, 2025-02: 2500, 2025-03: 2500, 2025-04: 2500, 2025-05: 2500, 2025-06: 4000, 2025-07: 4000, 2025-08: 4000, 2025-09: 4000, 2025-10: 4000, 2025-11: 4000, 2025-12: 4000}
+      renewed:
+        members: [e, f]
+        ak_ccap_certification_start_date: {2025-01: "2025-01-01", 2025-02: "2025-01-01", 2025-03: "2025-01-01", 2025-04: "2025-01-01", 2025-05: "2025-01-01", 2025-06: "2025-01-01", 2025-07: "2025-07-01", 2025-08: "2025-07-01", 2025-09: "2025-07-01", 2025-10: "2025-07-01", 2025-11: "2025-07-01", 2025-12: "2025-07-01"}
+        ak_ccap_countable_income: {2025-01: 4000, 2025-02: 2500, 2025-03: 2500, 2025-04: 2500, 2025-05: 2500, 2025-06: 4000, 2025-07: 4000, 2025-08: 4000, 2025-09: 4000, 2025-10: 4000, 2025-11: 4000, 2025-12: 4000}
+    households:
+      one: {members: [a, b], state_code: AK}
+      two: {members: [c, d], state_code: AK}
+      three: {members: [e, f], state_code: AK}
+  output:
+    # 8% * 4,000 = 320 and 5% * 2,500 = 125. Income is back at 4,000 from May in the
+    # first family and from June in the others. The renewal in July assesses it anew.
+    ak_ccap_copay:
+      2025-01: [320, 320, 320]
+      2025-05: [320, 125, 125]
+      2025-06: [320, 125, 125]
+      2025-07: [320, 125, 320]
+      2025-12: [320, 125, 320]
+
+- name: A student certified without income keeps a copay of zero after taking a job.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 34, immigration_status: CITIZEN, is_full_time_student: true, employment_income: 44_000}
+      child: *preschooler
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "2026-01-01"}
+        ak_ccap_countable_income: {2026-01: 0, 2026-02: 4000, 2026-03: 4000, 2026-04: 4000, 2026-05: 4000, 2026-06: 4000, 2026-07: 4000, 2026-08: 4000, 2026-09: 4000, 2026-10: 4000, 2026-11: 4000, 2026-12: 4000}
+    households:
+      home: *anchorage
+  output:
+    # The copay on zero is zero. The raise to 4,000 would lift it, so it isn't worked.
+    # 12 * 800 = 9,600.
+    ak_ccap_copay: {2026-01: 0, 2026-02: 0, 2026-12: 0}
+    ak_child_care_subsidies: 9_600
+
+- name: A student certified without income in November 2026 works from January 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34, 2027: 35}
+        immigration_status: {2026: CITIZEN, 2027: CITIZEN}
+        is_full_time_student: {2026: true, 2027: true}
+        employment_income: {2026: 0, 2027: 48_000}
+      child:
+        age: {2026: 4, 2027: 4}
+        immigration_status: {2026: CITIZEN, 2027: CITIZEN}
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9_600, 2027: 9_600}
+        ak_ccap_certification_start_date: {2027-01: "2026-11-01", 2027-02: "2026-11-01", 2027-03: "2026-11-01", 2027-04: "2026-11-01", 2027-05: "2026-11-01", 2027-06: "2026-11-01", 2027-07: "2026-11-01", 2027-08: "2026-11-01", 2027-09: "2026-11-01", 2027-10: "2026-11-01", 2027-11: "2027-11-01", 2027-12: "2027-11-01"}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: AK, 2027: AK}
+        county_str: {2026: ANCHORAGE_MUNICIPALITY_AK, 2027: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Through October the copay is zero: 800 a month. Renewal in November at
+    # 48,000 / 12 = 4,000 on the 2026 schedule: 5% * 4,000 = 200, and 800 - 200 = 600.
+    # 10 * 800 + 2 * 600 = 9,200.
+    ak_ccap_copay: {2027-01: 0, 2027-10: 0, 2027-11: 200}
+    ak_child_care_subsidies: 9_200
