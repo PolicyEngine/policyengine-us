@@ -1366,6 +1366,88 @@ def _install_ltci_multidim_hook():
 _install_ltci_multidim_hook()
 
 
+def _mark_mt_rebate_unmarried_filers(situation, default_period):
+    """Keep supplied singleton memberships distinct from Core's defaults."""
+    if not situation.get("marital_units") or not situation.get("tax_units"):
+        return situation
+
+    from .tools.marital_units import (
+        _LeaveToCore,
+        _dated_values,
+        _is_true,
+        _membership,
+        _role_name,
+        _to_age_number,
+        _ADULT_AGE,
+    )
+
+    def entered(row, variable):
+        for start, value in _dated_values(row, variable, default_period):
+            if start is None or start.year == 2021:
+                return value
+
+    people = situation.get("people", {})
+    units = situation["tax_units"]
+    changed = {}
+    try:
+        homes = _membership(situation, "households", people)
+        pairs = _membership(situation, "marital_units", people)
+        singles = {
+            ("supplied", key)
+            for key, group in situation["marital_units"].items()
+            if len(group.get("members", [])) == 1
+        }
+        married = {
+            name
+            for family in situation.get("families", {}).values()
+            if _is_true(entered(family, "is_married"))
+            for name in family["members"]
+        }
+        for key, unit in units.items():
+            if entered(unit, "filing_status") is not None or any(
+                _is_true(entered(unit, field))
+                for field in (
+                    "tax_unit_married",
+                    "cohabitating_spouses",
+                    "mt_files_separately",
+                )
+            ):
+                continue
+            adults = []
+            for name in unit["members"]:
+                row = people[name]
+                child = entered(row, "is_child")
+                if child is None:
+                    age = _to_age_number(entered(row, "age"))
+                    if age is None:
+                        break
+                    child = age < _ADULT_AGE
+                if not _is_true(child):
+                    adults.append(name)
+            else:
+                if len(adults) != 2:
+                    continue
+                first, second = adults
+                if not homes[first] or homes[first] != homes[second]:
+                    continue
+                if any(
+                    pairs[name] not in singles
+                    or name in married
+                    or _is_true(entered(people[name], "is_tax_unit_spouse"))
+                    or _role_name(entered(people[name], "tax_unit_role_input"))
+                    == "SPOUSE"
+                    for name in adults
+                ):
+                    continue
+                changed[key] = {**unit, "mt_rebate_unmarried_filer": {"2021": True}}
+    except (_LeaveToCore, KeyError, TypeError, AttributeError):
+        # Leave malformed groups to Core's situation validation.
+        return situation
+    if not changed:
+        return situation
+    return {**situation, "tax_units": {**units, **changed}}
+
+
 class CountryTaxBenefitSystem(TaxBenefitSystem):
     """
     The tax-benefit system for the United States.
@@ -1409,6 +1491,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         situation = name_msp_months(situation)
         situation = put_everyone_in_only_household(situation)
         situation = complete_missing_tax_unit_roles(situation, default_period)
+        situation = _mark_mt_rebate_unmarried_filers(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
         situation = mark_oss_income_inputs(situation, default_period)
         people = situation.get("people")
