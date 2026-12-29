@@ -1415,7 +1415,7 @@
     # The model counts all four people, so Group III pays $681 - $0 = $681.
     va_tanf: [681, 681, 681]
 
-- name: Veteran stepfather exempts a child who names two parents only when he is one of them
+- name: Military exemption through a veteran stepfather or a named resident father
   period: 2026-01
   input:
     people:
@@ -1439,10 +1439,11 @@
       home_1: {members: [mother, stepfather, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       home_2: {members: [second_mother, second_stepfather, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    # Home 1: the child names the mother and an absent father, so 2 < 5 pays $0.
-    # By law a stepchild is exempt, $489 a month or $5,868 a year. Home 2: the child
-    # names him, $587 - $0 = $587.
-    va_tanf: [0, 587]
+    # 8 USC §1613(b)(2)(C) and §201.7 A.2.d exempt both eight-year-olds
+    # after two years. The first qualifies through the mother’s marriage
+    # despite naming an absent father. §302.3 excludes the stepfather
+    # ($489 - $0), while the named resident father counts ($587 - $0).
+    va_tanf: [489, 587]
 
 # is_mother says that someone is a mother, not whose. Beside a child who names an
 # absent parent, only a number of children or a link shows the relationship.
