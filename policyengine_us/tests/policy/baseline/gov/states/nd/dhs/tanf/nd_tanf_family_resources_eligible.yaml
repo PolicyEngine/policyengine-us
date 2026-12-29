@@ -1281,3 +1281,88 @@
   output:
     # One combined grant is 12 x $1,175. Each separate grant is 12 x $739.
     nd_tanf: [14100, 0, 14100, 17736, 17736]
+
+- name: Each family needs eligible status and a qualifying child even when both pass the resource test.
+  period: 2026
+  input:
+    people:
+      a0: {age: 35, person_id: 1, own_children_in_household: 1}
+      b0: {age: 7, person_id: 2, parent_1_id: 1}
+      c0: {age: 36, person_id: 3, own_children_in_household: 1, immigration_status: UNDOCUMENTED}
+      d0: {age: 6, person_id: 4, parent_1_id: 3, immigration_status: UNDOCUMENTED}
+      a1: {age: 35, person_id: 1, own_children_in_household: 1}
+      b1: {age: 7, person_id: 2, parent_1_id: 1}
+      c1: {age: 36, person_id: 3, own_children_in_household: 1}
+      d1: {age: 18, person_id: 4, parent_1_id: 3, is_in_secondary_school: true, is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: {2026: true}}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2, parent_1_id: 1}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 18, person_id: 4, parent_1_id: 3, is_in_secondary_school: true, is_full_time_student: true, nd_tanf_expected_to_finish_school_before_19: false}
+      a3: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 20000}
+      b3: {age: 7, person_id: 2, parent_1_id: 1}
+      c3: {age: 36, person_id: 3, own_children_in_household: 1}
+      d3: {age: 18, person_id: 4, parent_1_id: 3, is_in_secondary_school: true, is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: {2026: true}}
+      a4: {age: 35, person_id: 1, own_children_in_household: 1}
+      b4: {age: 7, person_id: 2, parent_1_id: 1}
+      c4: {age: 36, person_id: 3, own_children_in_household: 1}
+      d4: {age: 18, person_id: 4, parent_1_id: 3, is_in_secondary_school: true, is_full_time_student: true, nd_tanf_expected_to_finish_school_before_19: {2026: true}}
+      a5: {age: 35, person_id: 1, own_children_in_household: 1}
+      b5: {age: 7, person_id: 2, parent_1_id: 1}
+      c5: {age: 36, person_id: 3, own_children_in_household: 1}
+      d5: {age: 17, person_id: 4, parent_1_id: 3, is_in_secondary_school: true, is_full_time_student: true, nd_tanf_expected_to_finish_school_before_19: {2026: true}}
+    marital_units:
+      a0: {members: [a0]}
+      b0: {members: [b0]}
+      c0: {members: [c0]}
+      d0: {members: [d0]}
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      a3: {members: [a3]}
+      b3: {members: [b3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+      a4: {members: [a4]}
+      b4: {members: [b4]}
+      c4: {members: [c4]}
+      d4: {members: [d4]}
+      a5: {members: [a5]}
+      b5: {members: [b5]}
+      c5: {members: [c5]}
+      d5: {members: [d5]}
+    tax_units:
+      a0: {members: [a0, b0]}
+      c0: {members: [c0, d0]}
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+      a3: {members: [a3, b3]}
+      c3: {members: [c3, d3]}
+      a4: {members: [a4, b4]}
+      c4: {members: [c4, d4]}
+      a5: {members: [a5, b5]}
+      c5: {members: [c5, d5]}
+    spm_units:
+      undocumented: {members: [a0, b0, c0, d0]}
+      part_time: {members: [a1, b1, c1, d1]}
+      late: {members: [a2, b2, c2, d2]}
+      over_limit: {members: [a3, b3, c3, d3]}
+      full_time: {members: [a4, b4, c4, d4]}
+      minor: {members: [a5, b5, c5, d5]}
+    households:
+      undocumented: {members: [a0, b0, c0, d0], state_code: ND, household_other_real_estate_equity: 0}
+      part_time: {members: [a1, b1, c1, d1], state_code: ND, household_other_real_estate_equity: 0}
+      late: {members: [a2, b2, c2, d2], state_code: ND, household_other_real_estate_equity: 0}
+      over_limit: {members: [a3, b3, c3, d3], state_code: ND, household_other_real_estate_equity: 0}
+      full_time: {members: [a4, b4, c4, d4], state_code: ND, household_other_real_estate_equity: 0}
+      minor: {members: [a5, b5, c5, d5], state_code: ND, household_other_real_estate_equity: 0}
+  output:
+    # Each qualifying family receives 12 x $739. In the fourth home the
+    # other parent has $20,000 and exceeds both two-person limits.
+    nd_tanf: [8868, 8868, 8868, 0, 17736, 17736]
