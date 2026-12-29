@@ -25,7 +25,8 @@ def is_dependent_child(person, period, parameters):
         # Tennessee payment standards predate the July 2010 federal age limits.
         limit = parameters.gov.states.tn.dhs.ff.secondary_student_age_limit(period)
         if limit is not None:
-            student = student & (person("age", year) <= limit)
+            # A pupil of 18 and a half is still 18.
+            student = student & (np.floor(person("age", year)) <= limit)
         return ~person("is_adult", year) | student
     age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     return person("age", year) < where(

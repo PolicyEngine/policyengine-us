@@ -118,6 +118,26 @@
   output:
     tn_ff_payment_standard: 192
 
+- name: TN, June 2010, a grandchild of 18 and a half in secondary school is no caretaker
+  period: 2010-06
+  input:
+    people:
+      grandparent:
+        age: {2010: 66}
+        employment_income: {2010: 24_000}
+      grandchild:
+        age: {2010: 18.5}
+        is_in_secondary_school: {2010: true}
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: {2010: TN}
+  output:
+    tn_ff_payment_standard: 192
+
 - name: TN, 2008-11, SSI parent aged 19 in secondary school
   period: 2008-11
   input:
