@@ -19,4 +19,4 @@ class medicaid_family_medically_needy_resources(Variable):
 
     def formula(person, period, parameters):
         values = max_(person("ssi_countable_resources", period.this_year), 0)
-        return family_total(person, period, parameters, values)
+        return family_total(person, period, parameters, values, resources=True)

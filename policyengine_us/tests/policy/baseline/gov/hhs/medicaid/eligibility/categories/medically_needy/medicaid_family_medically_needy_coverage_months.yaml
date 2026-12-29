@@ -553,3 +553,236 @@
   output:
     # $658 for three plus one $391 allowance. The first month still requires $1.
     medicaid_family_medically_needy_coverage_months: 1
+
+- name: Georgia pregnancy keeps its own income when only a different household answers
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 30, is_pregnant: true, employment_income_before_lsr: 72000, medicaid_cost_if_enrolled: 12000,
+        ssi_countable_resources: 0}
+      other:
+        age: 33
+        is_pregnant: true
+        employment_income_before_lsr: 72000
+        medicaid_family_medically_needy_income: {2026-01: 0}
+    households:
+      applicant:
+        members: [applicant]
+        state_code: GA
+      other:
+        members: [other]
+        state_code: GA
+    tax_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    families:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    marital_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    spm_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+  output:
+    people:
+      applicant: {medicaid_family_medically_needy_coverage_months: 0, medicaid_enrolled: false, medicaid: 0}
+
+- name: Georgia pregnancy keeps its own resources when only a different household answers
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_pregnant: true
+        employment_income_before_lsr: 72000
+        medicaid_cost_if_enrolled: 12000
+        ssi_countable_resources: 4001
+        medicaid_family_medically_needy_expenses: {2026-01: 5593}
+      other:
+        age: 33
+        is_pregnant: true
+        employment_income_before_lsr: 72000
+        medicaid_family_medically_needy_resources: {2026-01: 0}
+    households:
+      applicant:
+        members: [applicant]
+        state_code: GA
+      other:
+        members: [other]
+        state_code: GA
+    tax_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    families:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    marital_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    spm_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+  output:
+    people:
+      applicant: {medicaid_family_medically_needy_coverage_months: 0, medicaid_enrolled: false, medicaid: 0}
+
+- name: Georgia pregnancy keeps its own budget size when only a different household answers
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_pregnant: true
+        employment_income_before_lsr: 72000
+        medicaid_cost_if_enrolled: 12000
+        ssi_countable_resources: 0
+        medicaid_family_medically_needy_expenses: {2026-01: 5593}
+      other:
+        age: 33
+        is_pregnant: true
+        employment_income_before_lsr: 72000
+        medicaid_family_medically_needy_budget_size: {2026-01: 1}
+    households:
+      applicant:
+        members: [applicant]
+        state_code: GA
+      other:
+        members: [other]
+        state_code: GA
+    tax_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    families:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    marital_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    spm_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+  output:
+    people:
+      applicant: {medicaid_family_medically_needy_coverage_months: 12, medicaid_enrolled: true, medicaid: 12000}
+
+- name: Georgia pregnancy keeps its own income limit when only a different household answers
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_pregnant: true
+        employment_income_before_lsr: 72000
+        medicaid_cost_if_enrolled: 12000
+        ssi_countable_resources: 0
+        medicaid_family_medically_needy_expenses: {2026-01: 5593}
+      other:
+        age: 33
+        is_pregnant: true
+        employment_income_before_lsr: 72000
+        medicaid_family_medically_needy_income_limit: {2026-01: 0}
+    households:
+      applicant:
+        members: [applicant]
+        state_code: GA
+      other:
+        members: [other]
+        state_code: GA
+    tax_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    families:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    marital_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+    spm_units:
+      applicant:
+        members: [applicant]
+      other:
+        members: [other]
+  output:
+    people:
+      applicant: {medicaid_family_medically_needy_coverage_months: 12, medicaid_enrolled: true, medicaid: 12000}
+
+- name: Georgia screens an uninsured child for PeachCare before awarding spenddown
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_head: true, employment_income_before_lsr: 42000}
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        medicaid_family_medically_needy_expenses: {2026-03: 3500}
+        medicaid_cost_if_enrolled: 12000
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+    families:
+      family:
+        members: [parent, child]
+  output:
+    people:
+      child: {is_older_child_for_medicaid: false, is_chip_eligible_child: true, medicaid_enrolled: false, medicaid: 0}
+
+- name: New York pregnancy remains covered after an April award when income rises in May
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 33
+    is_pregnant: true
+    employment_income_before_lsr: 72000
+    ny_medicaid_family_medically_needy_income: {2026-05: 8000}
+    medicaid_family_medically_needy_expenses: {2026-04: 3500, 2026-05: 3500}
+    medicaid_cost_if_enrolled: 12000
+  output:
+    ny_medicaid_family_medically_needy_spend_down: {2026-04: 3421, 2026-05: 5511}
+    ny_medicaid_family_medically_needy_eligible: {2026-04: true, 2026-05: false}
+    medicaid_family_medically_needy_coverage_months: 9
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_coverage_months_if_enrolled: 9
+    medicaid_enrolled: true
+    medicaid: 9000

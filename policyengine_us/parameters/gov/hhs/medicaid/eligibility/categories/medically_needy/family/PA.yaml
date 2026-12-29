@@ -39,3 +39,10 @@ increment:
     label: Pennsylvania family Medicaid spenddown increment
   values:
     2026-01-01: 550
+parent_income_age_limit:
+  description: Pennsylvania stops deeming parental income on reaching this age for medically needy only assistance.
+  metadata:
+    unit: year
+    label: Pennsylvania medically needy parental income age limit
+  values:
+    2026-01-01: 18
