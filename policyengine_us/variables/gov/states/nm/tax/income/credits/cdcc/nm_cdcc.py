@@ -12,13 +12,20 @@ class nm_cdcc(Variable):
 
     def formula(tax_unit, period, parameters):
         nm_cdcc_max = tax_unit("nm_cdcc_max_amount", period)
-        us_cdcc = tax_unit("cdcc_potential", period)
-        # New Mexico matches the potential federal credit
         if "cdcc" in parameters(period).gov.irs.credits.non_refundable:
-            us_taxbc = tax_unit("income_tax_before_credits", period)
-            used_us_cdcc = min_(us_cdcc, us_taxbc)
+            if period.start.year >= 2022:
+                # Federal CDCC already accounts for preceding credits.
+                used_us_cdcc = tax_unit("cdcc", period)
+            else:
+                us_cdcc = tax_unit("cdcc_potential", period)
+                us_taxbc = tax_unit("income_tax_before_credits", period)
+                used_us_cdcc = min_(us_cdcc, us_taxbc)
         else:
-            used_us_cdcc = us_cdcc
+            used_us_cdcc = tax_unit("cdcc_potential", period)
+            if period.start.year == 2021:
+                # NMSA § 7-2-18.1(E) requires federal tax liability.
+                tax = tax_unit("income_tax_before_credits", period)
+                used_us_cdcc = where(tax == 0, 0, used_us_cdcc)
         nm_cdcc = max_(0, nm_cdcc_max - used_us_cdcc)
         # separate filers can claim only part of nm_cdcc
         filing_status = tax_unit("filing_status", period)
