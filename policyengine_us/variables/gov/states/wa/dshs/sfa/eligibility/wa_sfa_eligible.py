@@ -13,6 +13,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
+    has_parent_ids,
     linked_child_count,
 )
 
@@ -22,32 +23,83 @@ def _is_caretaker(person, period, children, adult):
     year = period.this_year
     first, second = co_resident_parent_indices(person, year)
     # A child's IDs may name absent parents, as for siblings living
-    # together. In that case the return still identifies the caretaker.
+    # together. We then assume the adults filing for the child give care.
     linked = (first >= 0) | (second >= 0)
     age = person("age", year)
     head = person("is_tax_unit_head", year)
-    filer = head | person("is_tax_unit_spouse", year)
-    # A role entered for another home can leave this return without a head.
-    eldest = person.get_rank(person.tax_unit, -age, adult) < 2
-    filer = where(person.tax_unit.any(head), filer, eldest)
+    spouse = person("is_tax_unit_spouse", year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    marriage = person.marital_unit
+    marital_unit = marriage.reference_entity.members_entity_id
+    couple = (marriage.nb_persons() == 2) & ~marriage(
+        "is_couple_inferred_from_ages", year
+    )
+
+    # Roles in another home can leave this return without a head. Only
+    # entered dependents are informative then: the default marks everyone.
+    candidate = adult.copy()
+    if has_input_for_period(person.simulation, "is_tax_unit_dependent", year):
+        candidate &= ~person("is_tax_unit_dependent", year)
+    joint = (
+        couple
+        & (marriage.sum(candidate) == 2)
+        & (marriage.min(tax_unit) == marriage.max(tax_unit))
+    )
+    eldest = person.get_rank(person.tax_unit, -age, candidate) < 2
+    fallback = where(person.tax_unit.any(joint), joint, eldest)
+    filer = candidate & where(person.tax_unit.any(head), head | spouse, fallback)
+
+    # Inferred tax roles alone do not establish a marriage.
+    entered_roles = person.tax_unit("tax_unit_roles_supplied", year) | (
+        has_input_for_period(person.simulation, "is_tax_unit_head", year)
+        and has_input_for_period(person.simulation, "is_tax_unit_spouse", year)
+    )
     # A child can name one parent, or nobody, and live with an adult who
     # reports more own children than the ids name.
     reported = person("own_children_in_household", year) > linked_child_count(
         person, year
     )
     blank_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
-    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    # An unmatched count need not refer to this child. A grown child
+    # without parent IDs can also account for it.
+    unnamed = ~has_parent_ids(person, year)
+    possible = np.zeros(person.count, dtype=int)
+    for other in group_member_indices(person.household):
+        possible += (other >= 0) & unnamed[other] & (age >= age[other] + PARENT_AGE_GAP)
+
     index = np.arange(person.count)
     caretaker = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.spm_unit):
         parent = (first[member] == index) | (second[member] == index)
-        parent |= reported & blank_id[member] & (age >= age[member] + PARENT_AGE_GAP)
+        # With one slot blank, include the named parent's spouse.
+        named = np.maximum(first[member], second[member])
+        married = couple & (marital_unit == marital_unit[named])
+        joint_filers = (
+            entered_roles
+            & (tax_unit == tax_unit[named])
+            & ((head & spouse[named]) | (spouse & head[named]))
+            & candidate
+            & candidate[named]
+        )
+        parent |= (
+            linked[member]
+            & blank_id[member]
+            & adult
+            & adult[named]
+            & (married | joint_filers)
+        )
+        parent |= (
+            reported
+            & blank_id[member]
+            & (age >= age[member] + PARENT_AGE_GAP)
+            & (possible == unnamed[member])
+        )
         same_return = tax_unit == tax_unit[member]
         caretaker |= (
             (member >= 0)
             & (member != index)
             & children[member]
-            & (parent | (~linked[member] & same_return & adult & filer))
+            & (parent | (~linked[member] & same_return & filer))
         )
     return caretaker
 

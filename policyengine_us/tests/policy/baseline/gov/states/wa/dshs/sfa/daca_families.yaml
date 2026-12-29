@@ -646,5 +646,317 @@
       home_b: {members: [mother_b, grandmother_b, child_b], state_code: WA}
       home_c: {members: [aunt_c, father_c, child_c, son_c], state_code: WA}
   output:
-    # 12 x $450 for each mother. The aunt has no eligible child living with her.
+    # 12 x $450 for each mother. The aunt is neither the child's parent nor caretaker.
     wa_sfa: [5_400, 5_400, 0]
+
+# The child on SSI is outside the grant. One qualifying caretaker gets
+# 12 x $450. Without one, neither the child nor the neighbors get SFA.
+- name: A married mother with TPS and a dependent grandmother
+  period: 2026
+  input:
+    people: &grandmother_people
+      mother: {age: 33, immigration_status: TPS}
+      father: {age: 35, immigration_status: UNDOCUMENTED}
+      child: {age: 8, ssi: 11_928}
+      grandmother: {age: 62, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+    marital_units: &grandmother_marital_units
+      mother_group: {members: [mother, father]}
+      child_group: {members: [child]}
+      grandmother_group: {members: [grandmother]}
+    tax_units: &grandmother_tax_units
+      mother_group: {members: [mother, father, child, grandmother]}
+    spm_units: &grandmother_spm_units
+      mother_group: {members: [mother, father, child, grandmother]}
+    households: &grandmother_households
+      mother_group: {members: [mother, father, child, grandmother], state_code: WA}
+  output:
+    wa_sfa: 5_400
+
+- name: A married mother with TPS and a dependent grandmother beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *grandmother_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *grandmother_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *grandmother_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *grandmother_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *grandmother_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [5_400, 0]
+
+- name: A dependent grown sibling with TPS gives no care
+  period: 2026
+  input:
+    people: &sibling_people
+      sibling: {age: 22, immigration_status: TPS, is_tax_unit_dependent: true}
+      father: {age: 48, immigration_status: UNDOCUMENTED}
+      child: {age: 6, ssi: 11_928}
+    marital_units: &sibling_marital_units
+      sibling_group: {members: [sibling]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+    tax_units: &sibling_tax_units
+      sibling_group: {members: [sibling, father, child]}
+    spm_units: &sibling_spm_units
+      sibling_group: {members: [sibling, father, child]}
+    households: &sibling_households
+      sibling_group: {members: [sibling, father, child], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: A dependent grown sibling with TPS gives no care beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *sibling_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *sibling_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *sibling_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *sibling_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *sibling_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [0, 0]
+
+- name: A child names only the husband of a mother with TPS
+  period: 2026
+  input:
+    people: &married_people
+      mother: {age: 32, immigration_status: TPS}
+      father: {age: 35, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+    marital_units: &married_marital_units
+      mother_group: {members: [mother, father]}
+      child_group: {members: [child]}
+    tax_units: &married_tax_units
+      mother_group: {members: [mother, father, child]}
+    spm_units: &married_spm_units
+      mother_group: {members: [mother, father, child]}
+    households: &married_households
+      mother_group: {members: [mother, father, child], state_code: WA}
+  output:
+    wa_sfa: 5_400
+
+- name: A child names only the husband of a mother with TPS beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *married_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *married_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *married_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *married_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *married_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [5_400, 0]
+
+- name: An aunt with TPS counts her grown son
+  period: 2026
+  input:
+    people: &tps_aunt_people
+      aunt: {age: 47, immigration_status: TPS, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      son: {age: 23, immigration_status: UNDOCUMENTED}
+    marital_units: &tps_aunt_marital_units
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      son_group: {members: [son]}
+    tax_units: &tps_aunt_tax_units
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father, child]}
+      son_group: {members: [son]}
+    spm_units: &tps_aunt_spm_units
+      aunt_group: {members: [aunt, father, child, son]}
+    households: &tps_aunt_households
+      aunt_group: {members: [aunt, father, child, son], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: An aunt with TPS counts her grown son beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *tps_aunt_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *tps_aunt_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *tps_aunt_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *tps_aunt_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *tps_aunt_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [0, 0]
+
+- name: An aunt with DACA counts her grown son
+  period: 2026
+  input:
+    people: &daca_aunt_people
+      aunt: {age: 47, immigration_status: DACA, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      son: {age: 23, immigration_status: UNDOCUMENTED}
+    marital_units: &daca_aunt_marital_units
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      son_group: {members: [son]}
+    tax_units: &daca_aunt_tax_units
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father, child]}
+      son_group: {members: [son]}
+    spm_units: &daca_aunt_spm_units
+      aunt_group: {members: [aunt, father, child, son]}
+    households: &daca_aunt_households
+      aunt_group: {members: [aunt, father, child, son], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: An aunt with DACA counts her grown son beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *daca_aunt_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *daca_aunt_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *daca_aunt_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *daca_aunt_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *daca_aunt_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [0, 0]
+
+- name: Another possible child is 11 years younger than the reporting parent
+  period: 2026
+  input:
+    people:
+      mother: {age: 47, immigration_status: TPS, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      relative: {age: 36, immigration_status: UNDOCUMENTED}
+    marital_units:
+      mother_group: {members: [mother]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      relative_group: {members: [relative]}
+    tax_units:
+      mother_group: {members: [mother]}
+      father_group: {members: [father, child]}
+      relative_group: {members: [relative]}
+    spm_units:
+      mother_group: {members: [mother, father, child, relative]}
+    households:
+      mother_group: {members: [mother, father, child, relative], state_code: WA}
+  output:
+    wa_sfa: 5_400
+
+- name: Another possible child is 12 years younger than the reporting aunt
+  period: 2026
+  input:
+    people:
+      aunt: {age: 47, immigration_status: TPS, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      son: {age: 35, immigration_status: UNDOCUMENTED}
+    marital_units:
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      son_group: {members: [son]}
+    tax_units:
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father, child]}
+      son_group: {members: [son]}
+    spm_units:
+      aunt_group: {members: [aunt, father, child, son]}
+    households:
+      aunt_group: {members: [aunt, father, child, son], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: Another possible child is 13 years younger than the reporting aunt
+  period: 2026
+  input:
+    people:
+      aunt: {age: 47, immigration_status: TPS, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      son: {age: 34, immigration_status: UNDOCUMENTED}
+    marital_units:
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      son_group: {members: [son]}
+    tax_units:
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father, child]}
+      son_group: {members: [son]}
+    spm_units:
+      aunt_group: {members: [aunt, father, child, son]}
+    households:
+      aunt_group: {members: [aunt, father, child, son], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: A child names the head of a return with an entered spouse
+  period: 2026
+  input:
+    people:
+      mother: {age: 32, immigration_status: TPS, is_tax_unit_spouse: true}
+      father: {age: 35, immigration_status: UNDOCUMENTED, person_id: 2, is_tax_unit_head: true}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+    marital_units:
+      mother_group: {members: [mother]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+    tax_units:
+      mother_group: {members: [mother, father, child]}
+    spm_units:
+      mother_group: {members: [mother, father, child]}
+    households:
+      mother_group: {members: [mother, father, child], state_code: WA}
+  output:
+    wa_sfa: 5_400
