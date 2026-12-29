@@ -1281,3 +1281,27 @@
   output:
     # Hold net income at zero. $22,943.88 / 12 < $1,912 but $22,944 / 12 equals the limit.
     wa_tanf_income_eligible: [true, false]
+
+- name: A caretaker names a parent who heads a different return in the home
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, immigration_status: UNDOCUMENTED, person_id: 1}
+      head: {age: 35, immigration_status: UNDOCUMENTED, person_id: 2}
+      caretaker: {age: 32, immigration_status: TPS, person_id: 3, parent_1_id: 1}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 11_928, person_id: 4, parent_1_id: 9, parent_2_id: 10}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      head: {members: [head]}
+      caretaker: {members: [caretaker]}
+      child: {members: [child]}
+    tax_units:
+      grandmother: {members: [grandmother]}
+      family: {members: [head, caretaker, child]}
+    spm_units:
+      family: {members: [grandmother, head, caretaker, child]}
+    households:
+      family: {members: [grandmother, head, caretaker, child], state_code: WA}
+  output:
+    # Both parents live elsewhere. The second filer with TPS gets 12 x $450.
+    wa_sfa: 5_400

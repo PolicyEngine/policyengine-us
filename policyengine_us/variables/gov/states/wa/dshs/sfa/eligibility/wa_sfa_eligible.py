@@ -91,8 +91,9 @@ def _filers(person, year, parameters, candidate):
         "is_permanently_and_totally_disabled", year
     )
     parent1, parent2 = co_resident_parent_indices(person, year)
-    child_of_first = ((parent1 >= 0) & first[parent1]) | (
-        (parent2 >= 0) & first[parent2]
+    # A co-resident parent may head a different return.
+    child_of_first = ((parent1 >= 0) & first[parent1] & (unit[parent1] == unit)) | (
+        (parent2 >= 0) & first[parent2] & (unit[parent2] == unit)
     )
     others = candidate & ~first & ~child_of_first
     first_marital_unit = tax_unit.max(where(first, marital_unit, -1))
