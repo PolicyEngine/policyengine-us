@@ -1,4 +1,20 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+
+
+def _monthly_fee_income(spm_unit, period, sources):
+    # A directly supplied monthly amount takes precedence. Otherwise
+    # recover cents before summing annual person inputs, since the public
+    # float32 total can fall just below an exact dollar boundary.
+    name = "nc_scca_countable_income"
+    if has_input_for_period(spm_unit.simulation, name, period):
+        return np.rint(spm_unit(name, period).astype(np.float64) * 100) / 100
+    person = spm_unit.members
+    cents = np.zeros(person.count, dtype=np.float64)
+    for source in sources:
+        amount = person(source, period.this_year).astype(np.float64)
+        cents += np.rint(amount * 100)
+    return spm_unit.sum(cents) / (100 * MONTHS_IN_YEAR)
 
 
 class nc_scca_parent_fee(Variable):
@@ -18,12 +34,16 @@ class nc_scca_parent_fee(Variable):
         covered = person("nc_scca_child_care_covered", period)
         continuing_income = person("nc_scca_cps_fee_income", period)
         verified_income = spm_unit.max(where(cps & ~fee_waived, continuing_income, -1))
-        monthly_income = where(
-            verified_income >= 0,
-            verified_income,
-            spm_unit("nc_scca_countable_income", period),
-        )
-        fee = np.round(max_(monthly_income, 0) * p.parent_fee_rate.value)
+        # Chapter 8, p. 2, revised April 27, 2026.
+        if period.start >= (2026, 5, 1):
+            income = _monthly_fee_income(spm_unit, period, p.income.sources)
+            verified_income = np.rint(verified_income.astype(np.float64) * 100) / 100
+            round_fee = np.floor
+        else:
+            income = spm_unit("nc_scca_countable_income", period)
+            round_fee = np.round
+        monthly_income = where(verified_income >= 0, verified_income, income)
+        fee = round_fee(max_(monthly_income, 0) * p.parent_fee_rate.value)
         # The waiver covers the referred child's care. A sibling's care bears the fee.
         waive_fee = spm_unit.any(fee_waived) & ~spm_unit.any(covered & ~fee_waived)
         return where(waive_fee, 0, fee).astype(int)
