@@ -1,7 +1,22 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
+    linked_child_count,
 )
+
+
+def family_spenddown_caretaker(person, period):
+    """A claimed child must live with the filer. Parent links can span returns."""
+    child = person("is_medicaid_dependent_child", period)
+    named = linked_child_count(person, period, child) > 0
+    unit = person.tax_unit.reference_entity.members_entity_id
+    resident = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        resident = resident | ((member >= 0) & child[member] & (unit[member] == unit))
+    return named | (
+        resident & person("is_medicaid_caretaker_of_dependent_child", period)
+    )
 
 
 class is_medically_needy_caretaker_for_medicaid(Variable):
@@ -22,7 +37,7 @@ class is_medically_needy_caretaker_for_medicaid(Variable):
         # deprived of parental support by the death, absence, incapacity or
         # unemployment of a parent, unless the state plan drops that
         # requirement; the medically needy group keeps its own election.
-        is_caretaker = person("is_medicaid_caretaker_of_dependent_child", period)
+        is_caretaker = family_spenddown_caretaker(person, period)
         caretaker = mn.caretaker_relative
         deprivation = caretaker.deprivation
         # A parent reported as disabled or blind counts as incapacitated.
@@ -85,7 +100,9 @@ class is_medically_needy_caretaker_for_medicaid(Variable):
             | filer_meets_ground
             | linked_parent_meets_ground
         )
-        cares_for_deprived_child = person.tax_unit.any(is_deprived_child)
+        cares_for_deprived_child = person.tax_unit.any(is_deprived_child) | (
+            linked_child_count(person, period, is_deprived_child) > 0
+        )
         requires_deprivation = caretaker.requires_deprivation[state].astype(bool)
         is_parent = is_caretaker & (~requires_deprivation | cares_for_deprived_child)
         return is_parent & mn.parent[state].astype(bool)

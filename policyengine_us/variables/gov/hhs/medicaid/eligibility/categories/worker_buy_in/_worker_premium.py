@@ -2,6 +2,9 @@
 
 import numpy as np
 from policyengine_us.model_api import MONTHS_IN_YEAR
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
+    current_medicaid_household_income,
+)
 from policyengine_us.tools.social_security.cola import (
     apply_colas,
     read_parameter_events,
@@ -30,7 +33,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 def minnesota_family(person, period, p, spouse, active):
     """EPM 2.3.5.1.2. Count each relative once even when two links identify them."""
     year = period.this_year
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     young = age < p.dependent_age
     first, second = medicaid_parent_indices(person, year)
     ids = np.arange(person.count)
@@ -177,7 +180,7 @@ def quote(person, period, parameters, participants=None):
                     value >= p.premium_thresholds[-1], p.premium_amounts[-1], charge
                 )
             if code == "RI":
-                senior = person("monthly_age", period) >= p.senior_age
+                senior = person("age_in_month", period) >= p.senior_age
                 household = net_income(
                     person,
                     period,
@@ -190,7 +193,7 @@ def quote(person, period, parameters, participants=None):
                 )
                 charge = np.where(senior, np.minimum(fee, p.sherlock_maximum), charge)
             if code == "GA":
-                adult = person("monthly_age", period) >= p.premium_min_age
+                adult = person("age_in_month", period) >= p.premium_min_age
                 charge = np.where(
                     adult, np.minimum(charge, income * p.premium_cap_rate), 0
                 )
@@ -232,7 +235,7 @@ def quote(person, period, parameters, participants=None):
             if code in ("CO", "WV"):
                 charge = np.where(initial, 0, charge)
         elif code == "MA":
-            family = person("medicaid_household_income_monthly", period)
+            family = current_medicaid_household_income(person, period)
             n = person("medicaid_household_size", year)
             charge = masshealth(
                 person, period, p, family / poverty(n, code, p, period, parameters)
@@ -278,7 +281,7 @@ def quote(person, period, parameters, participants=None):
             partner_income = spouse_value(worker, spouse)
             include = partner | (married & (partner_income > 0))
             net = worker + np.where(include, partner_income, 0)
-            minor = person("monthly_age", period) < p.minor_age
+            minor = person("age_in_month", period) < p.minor_age
             deemed = np.maximum(
                 person(
                     "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
@@ -309,7 +312,7 @@ def quote(person, period, parameters, participants=None):
             charge = np.minimum(gross * p.premium_cap_rate, np.floor(basis))
         elif code == "WI":
             threshold = poverty(1, code, p, period, parameters) * p.premium_excess_fpl
-            adult = person("monthly_age", period) >= p.premium_min_age
+            adult = person("age_in_month", period) >= p.premium_min_age
             work_cost = np.maximum(
                 person("medicaid_ltss_impairment_related_work_expenses", period), 0
             )
@@ -337,7 +340,7 @@ def quote(person, period, parameters, participants=None):
             # DHS's estimator truncates intermediate rates to five decimals.
             budget = minnesota_family(person, period, p, spouse, active)
             guideline = poverty(budget, code, p, period, parameters)
-            minor = person("monthly_age", period) < p.parent_income_age
+            minor = person("age_in_month", period) < p.parent_income_age
             parents = np.where(minor, parent_amount(person, year, gross), 0)
             dollars = np.floor(gross + parents)
             position = np.maximum(dollars / guideline - p.sliding_floor, 0)
