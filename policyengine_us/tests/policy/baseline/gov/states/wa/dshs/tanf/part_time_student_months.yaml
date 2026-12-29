@@ -137,7 +137,7 @@
       unknown: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 7632}}
       unknown_child: *child2026
       secondary_parent: *adult2026
-      secondary: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, employment_income_before_lsr: {2026: 7632}, monthly_age: *birthday2026}
+      secondary: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: false}, employment_income_before_lsr: {2026: 7632}, monthly_age: *birthday2026}
       secondary_child: *child2026
     spm_units:
       birthday: {members: [parent, student, child]}
@@ -152,7 +152,8 @@
   output:
     # The DSHS age rule excludes wages through June. 6 x ($706 + $570) = $7,656.
     # From July $2,000 fails the $1,912 gross test, leaving 6 x $706 = $4,236.
-    # Without monthly ages the unit gets 12 x $570. With only secondary school,
+    # Without monthly ages the unit gets 12 x $570. A pupil who is entered as not
+    # full time, without the entry for Washington, still counts in the unit, and
     # July pays $706 - ($636 - $500)/2 = $638, so 6 x ($706 + $638) = $8,064.
     wa_tanf: {2026-05: [706, 706, 570, 706], 2026-06: [706, 706, 570, 706], 2026-07: [570, 0, 570, 638], 2026: [7656, 4236, 6840, 8064]}
 
