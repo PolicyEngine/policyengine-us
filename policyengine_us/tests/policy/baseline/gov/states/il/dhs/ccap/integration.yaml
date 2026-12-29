@@ -1879,3 +1879,80 @@
       home0: {members: [parent0, partner0, sibling0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
   output:
     il_ccap: 7212
+
+- name: Outside infant excluded with applicant bill of $300
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 18000}
+      sister0: {age: 32, person_id: 6, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, il_ccap_family_role: OUTSIDE}
+      cousin0: {age: 1, person_id: 7, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, il_ccap_family_role: OUTSIDE, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 6, parent_2_id: 99}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 3600, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+      return0_6: {members: [sister0, cousin0]}
+    spm_units:
+      unit0: {members: [parent0, sister0, cousin0, child0]}
+    households:
+      home0: {members: [parent0, sister0, cousin0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 3588
+
+- name: Outside infant excluded with applicant bill of $300 beside an unrelated applicant
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 18000}
+      sister0: {age: 32, person_id: 6, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, il_ccap_family_role: OUTSIDE}
+      cousin0: {age: 1, person_id: 7, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, il_ccap_family_role: OUTSIDE, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 6, parent_2_id: 99}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 3600, parent_1_id: 1, parent_2_id: 99}
+      parent1: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 40000}
+      child1: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 10800, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+      return0_6: {members: [sister0, cousin0]}
+      return1_1: {members: [parent1, child1]}
+    spm_units:
+      unit0: {members: [parent0, sister0, cousin0, child0]}
+      unit1: {members: [parent1, child1]}
+    households:
+      home0: {members: [parent0, sister0, cousin0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, child1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: [3588, 8106]
+
+- name: Outside infant excluded with applicant bill of $0
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 18000}
+      sister0: {age: 32, person_id: 6, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, il_ccap_family_role: OUTSIDE}
+      cousin0: {age: 1, person_id: 7, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, il_ccap_family_role: OUTSIDE, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 6, parent_2_id: 99}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 0, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+      return0_6: {members: [sister0, cousin0]}
+    spm_units:
+      unit0: {members: [parent0, sister0, cousin0, child0]}
+    households:
+      home0: {members: [parent0, sister0, cousin0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 0
+
+- name: Outside infant excluded with applicant bill of $400
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 33000}
+      sister0: {age: 32, person_id: 6, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, il_ccap_family_role: OUTSIDE}
+      cousin0: {age: 1, person_id: 7, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, il_ccap_family_role: OUTSIDE, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 6, parent_2_id: 99}
+      child0: {age: 7, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 3, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 4800, parent_1_id: 1, parent_2_id: 99, is_in_k12_school: true}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+      return0_6: {members: [sister0, cousin0]}
+    spm_units:
+      unit0: {members: [parent0, sister0, cousin0, child0]}
+    households:
+      home0: {members: [parent0, sister0, cousin0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 3595.5
