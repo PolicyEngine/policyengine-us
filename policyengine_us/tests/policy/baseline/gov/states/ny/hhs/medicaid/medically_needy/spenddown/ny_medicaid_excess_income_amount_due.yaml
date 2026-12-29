@@ -71,3 +71,16 @@
   output:
     ny_medicaid_excess_income_amount_due: {2026-01: 50, 2026-02: 50, 2026-03: 65}
     ny_medicaid_excess_income_monthly_test: {2026-01: false, 2026-02: true}
+
+- name: An intervening month with no liability ends automatic unpaid carryover
+  period: 2026
+  input:
+    age: 20
+    state_code: NY
+    employment_income_before_lsr: 24_312
+    ny_medicaid_family_medically_needy_income: {2026-02: 1_836}
+    ny_medicaid_excess_income_unpaid_credit: {2026-01: 250}
+  output:
+    ny_medicaid_family_medically_needy_spend_down: {2026-01: 100, 2026-02: 0, 2026-03: 100}
+    ny_medicaid_excess_income_amount_due: {2026-01: 0, 2026-02: 0, 2026-03: 100}
+    ny_medicaid_family_medically_needy_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
