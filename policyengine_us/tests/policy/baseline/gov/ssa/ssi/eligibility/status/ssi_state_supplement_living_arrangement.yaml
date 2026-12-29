@@ -322,7 +322,7 @@
     ssi: 30
     la_oss: 0
 
-- name: Minnesota pays no facility supplement
+- name: Minnesota pays the balance of the Medicaid facility personal needs allowance
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -339,9 +339,9 @@
     households:
       home: {members: [child], state_code: {2026: MN}}
   output:
-    # General rule in SI 00520.011. Not $102.
+    # $132 personal needs allowance - $30 federal SSI = $102.
     ssi: 30
-    mn_msa: 0
+    mn_msa: 102
 
 - name: Nebraska pays no long-term care supplement
   period: 2026-03
@@ -1220,9 +1220,9 @@
     households:
       home: {members: [child], state_code: {2026: KY}}
   output:
-    # $1,610 - $351.33 of shelter support = $1,258.67.
+    # $1,610 - $351.33 of shelter support - $30 federal SSI = $1,228.67.
     ssi: 30
-    ky_ssp: 1_258.67
+    ky_ssp: 1_228.67
 
 - name: Maryland counts in-kind support as without the $30 limit
   period: 2026-03
