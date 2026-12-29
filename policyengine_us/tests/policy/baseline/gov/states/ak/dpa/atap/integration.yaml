@@ -766,3 +766,120 @@
   output:
     # ($1,908 - ($800 - $90)) x $821 / $1,908 = $515.49.
     ak_atap: 515.49
+
+- name: Twelve paid earnings months preserve the later rate during a three-month break
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: &parent_age {2025: 35, 2026: 35}
+        employment_income_before_lsr: {2025: 24_696, 2026: 24_696}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: &short_break
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households: *ak_home
+  output:
+    # ($2,058 - $150) x 75% = $1,431. Annual grant = 12 x $477 x 821 / 1,908.
+    ak_atap_countable_earned_income: {2026-01: 1_431}
+    ak_atap: 2_463
+
+- name: Earnings at the applicant need cutoff during a three-month break
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *parent_age
+        employment_income_before_lsr: {2025: 23_976, 2026: 23_976}
+      child: *school_child
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: *short_break}
+    households: *ak_home
+  output:
+    # ($1,998 - $150) x 75% = $1,386. Annual grant = 12 x $522 x 821 / 1,908.
+    ak_atap_countable_earned_income: {2026-03: 1_386}
+    ak_atap: 2_695.36
+
+- name: Only the worker with twelve qualifying months keeps the later rate during the break
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: &steady_worker
+        age: *parent_age
+        employment_income_before_lsr: {2025: 9_600, 2026: 9_600}
+      child: *school_child
+      other: *steady_worker
+      dependent: *school_child
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: *short_break}
+      second:
+        members: [other, dependent]
+        receives_tanf: {<<: *short_break, 2025-01: false}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [other, dependent]}
+    households:
+      <<: *ak_home
+      second: {members: [other, dependent], state_code: {2025: AK, 2026: AK}}
+  output:
+    # $650 x 75% vs $800 - $90. The second worker reaches 12 months after April.
+    ak_atap_countable_earned_income: {2026-01: [487.50, 710]}
+    ak_atap:
+      2026-01: [611.23, 515.49]
+      # Second grant uses deficits of $1,198 x 3, $1,472.50 x 1 and $1,420.50 x 8.
+      2026: [7_334.78, 7_069.94]
+
+- name: Four full unpaid months end recent receipt even with established history
+  period: 2026-05
+  input:
+    people:
+      adult: *steady_worker
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {<<: *short_break, 2026-04: false, 2026-05: false}
+    households: *ak_home
+  output:
+    ak_atap_countable_earned_income: 710
+
+- name: An explicit zero takes precedence over twelve months of earnings during a break
+  period: 2026-01
+  input:
+    people:
+      adult: {<<: *steady_worker, ak_atap_prior_earnings_months: {2026-01: 0}}
+      child: *school_child
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: *short_break}
+    households: *ak_home
+  output:
+    # ($800 - $150) x 67%.
+    ak_atap_countable_earned_income: 435.50
