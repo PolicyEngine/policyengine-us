@@ -1,7 +1,6 @@
 import numpy as np
 
 from policyengine_core.data_storage.store_history import next_sequence_number
-from policyengine_core.holders.helpers import get_stored_input
 from policyengine_us.model_api import where
 
 
@@ -9,17 +8,11 @@ def _entered_status(person, year):
     """Core fills omitted people with false when a household supplies status."""
     simulation = person.simulation
     # Record the same dependency as annual_input so a later override
-    # invalidates cached monthly payments. Only the nearest visible store
-    # can supply the status, and a calculated annual value is not an input.
+    # invalidates cached monthly payments. Core's input record distinguishes
+    # supplied status from a cached annual calculation across branches.
     holder = simulation.get_holder("is_ssi_aged_blind_disabled")
     holder._record_store(year, next_sequence_number())
-    stored = holder.get_known_branch_periods()
-    for branch in simulation._get_visible_branch_names():
-        if (branch, year) in stored:
-            if get_stored_input(holder, year, branch) is None:
-                return False
-            break
-    else:
+    if simulation._get_recorded_input_array("is_ssi_aged_blind_disabled", year) is None:
         return False
     # The YAML builder retains the original rows and their default period
     # separately. Direct simulations normally have explicit period keys.
