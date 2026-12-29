@@ -473,6 +473,10 @@ FORMULA_READS = {
     "self_employment_income_behavioral_response": REMAINDER,
     "sstb_self_employment_income_behavioral_response": REMAINDER,
     "tn_ff": COUNTS,
+    "used_aca_ptc": (
+        "adds up the same credit month by month, each at most that month's "
+        "premium, and adds no income or other benefit"
+    ),
     "ut_dws_ssp": SPLITS,
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": SPLITS,
@@ -627,6 +631,9 @@ READS_BY_COMPUTED_NAME = {
     "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
+    # Its names are two annual inputs it looks for and the enrollment flag that
+    # the coverage family's premium takes as an argument.
+    "used_aca_ptc",
     "wa_rca",
     "wa_sfa",
     "wa_tanf",
