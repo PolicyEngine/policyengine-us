@@ -201,7 +201,8 @@ def case_unearned_income(person, period, sources, couple=None):
         income = income + where(military == 0, person(total, period), 0)
     excluded = income_excluded(person, period)
     received = person("child_support_received", period)
-    if not received.any():
+    # The age limits of an eligible child start in July 2009.
+    if not received.any() or period.start < instant("2009-07-01"):
         return where(excluded, 0, income)
     if couple is None:
         couple = _relative_couple(person, period)
@@ -216,6 +217,15 @@ def case_unearned_income(person, period, sources, couple=None):
     # the parent out. Leave receipts recorded on the child in place.
     eligible = person("mt_tanf_eligible_child", period)
     collector = excluded & ~couple & ~eligible & (received != 0)
+    if collector.any():
+        # Manual 201-1: a grown child or another adult whom the entries place
+        # outside the case collects for somebody else.
+        year = period.this_year
+        placed, _ = _placed_elsewhere(person, period)
+        cares = (person("own_children_in_household", year) > 0) | (
+            linked_child_count(person, year, eligible) > 0
+        )
+        collector = collector & (cares | ~placed)
     if collector.any():
         # Use the same family links as the separate-grant calculation.
         # Restrict them to this assistance household even on a shared return.
