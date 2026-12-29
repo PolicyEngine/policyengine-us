@@ -95,8 +95,7 @@ def self_employment_tip_amounts(person, period, tips, business_tips):
         ],
     )
     # Section 224(c) tests each business alone, but these inputs don't say which
-    # business paid the tips, so several businesses share one limit. With the
-    # split, an entered reported_qualified_business_tips replaces it.
+    # business paid the tips, so several businesses share one limit.
     after_limits = person("reported_qualified_business_tips", period)
     reported = person("self_employment_tip_income", period)
     # A partnership's statement cannot support a partner's deduction under
@@ -105,16 +104,24 @@ def self_employment_tip_amounts(person, period, tips, business_tips):
     partnership_only = (
         (s_corp < 0) & ((earnings > 0) | (combined > s_corp)) & (profit == 0)
     )
+    # Even without a split, a reported zero settles the limit when the
+    # source rule already assigns every tip to the person's business.
+    business_zero = (
+        (reported < 0)
+        & (after_limits == 0)
+        & (person("employment_income", period) == 0)
+        & (business_tips > 0)
+        & (business_tips == tips)
+    )
     after_limits = where(partnership_only, 0, after_limits)
     net_income = where(
-        (after_limits >= 0) & (reported >= 0),
+        ((after_limits >= 0) & (reported >= 0)) | business_zero,
         after_limits,
         max_(0, profit - deductions),
     )
 
     limited_tips = tips - max_(0, business_tips - net_income)
-    # Without the split, the entry shows how many business tips count, but not
-    # whether a job paid the others. So it can raise the result, not lower it.
+    # When a job may have paid the rest, keep those tips in the total.
     counted = min_(business_tips, net_income)
     # Without a split, an explicit after-limit amount also identifies
     # business tips that wages alone would hide.
