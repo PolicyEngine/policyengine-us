@@ -7,12 +7,13 @@ class sd_tanf_eligible(Variable):
     label = "Eligible for South Dakota TANF"
     definition_period = MONTH
     documentation = (
-        "Eligibility requires a dependent child in the month. At age 18, "
+        "South Dakota requires a dependent child in the month. At age 18, "
         "sd_tanf_secondary_attendance determines full-time secondary enrollment. "
-        "If unknown, both is_in_secondary_school and is_full_time_student must "
-        "be true. Enter is_full_time_student for each person if entered for "
-        "anyone. The model does not test for lack of parental support or "
-        "parental unemployment here."
+        "If unknown, enter is_in_secondary_school. The model assumes full-time "
+        "attendance unless is_full_time_student is false. One entry of "
+        "is_full_time_student sets everybody without an entry to false, so enter "
+        "it for each person. The model does not test for lack of parental "
+        "support or parental unemployment here."
     )
     reference = (
         "https://sdlegislature.gov/api/Statutes/28-7A-2.html",

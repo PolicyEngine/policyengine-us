@@ -1,9 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
     paid_premiums,
     spouse_index,
 )
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_deprivation_requirement import (
+    _is_able,
     entered_left_out_child,
     names_entered_stepparent,
 )
@@ -29,7 +31,12 @@ def income_left(person, period, parameters, stepparent, child_care=0):
 
     # None of the stepparent's own dependents is in the TANF household.
     first, second = co_resident_parent_indices(person, year)
-    stepchild = names_entered_stepparent(person, period, first, second)
+    stepchild, shared = names_entered_stepparent(
+        person, period, first, second, _is_able(person, period, parameters)
+    )
+    # A shared child still in the grant cannot raise the allowance as well.
+    if np.any(shared):
+        stepchild |= shared & ~person("nd_tanf_is_left_out_child", period)
     dependents = linked_child_count(
         person, year, person("is_tax_unit_dependent", year) & ~stepchild
     )
@@ -111,6 +118,9 @@ class nd_tanf_stepparent_income(Variable):
     )
 
     def formula(person, period, parameters):
+        if period.start.year < FIRST_MODELED_YEAR:
+            # No stepparent is told apart before then.
+            return person.filled_array(0)
         stepparent = person("nd_tanf_is_stepparent", period)
         return income_left(person, period, parameters, stepparent)
 

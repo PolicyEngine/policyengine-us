@@ -24,7 +24,8 @@ class tax_unit_income_ami_ratio(Variable):
         income = tax_unit("adjusted_gross_income", period)
         ami = tax_unit.household("ami", period)
         size = tax_unit("tax_unit_size", period)
-        size_capped_at_4 = min_(size, 4)
+        # HUD's table starts at one person. An entered size of zero uses that row.
+        size_capped_at_4 = clip(size, 1, 4)
         size_exceeding_4 = max_(size - 4, 0)
         size_factor = (
             p.family_size.MODERATE[size_capped_at_4]

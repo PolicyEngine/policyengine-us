@@ -19,6 +19,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_monthly_joint_claim,
     _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.ma.dta.ssp.ma_maximum_state_supplement import (
@@ -159,7 +160,10 @@ class ma_state_supplement(Variable):
     definition_period = MONTH
     defined_for = StateCode.MA
     reference = (
+        # PDF pages 4 and 8: 106 CMR 327.120, 327.320 and 327.330.
+        "https://www.mass.gov/doc/chapter-327-state-supplement-program-0/download#page=4",
         "https://www.mass.gov/doc/chapter-327-state-supplement-program-0/download#page=8",
+        "https://www.ssa.gov/OP_Home/cfr20/416/416-1205.htm",
         "https://www.ssa.gov/OP_Home/cfr20/416/416-2025.htm",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320430",
     )
@@ -172,7 +176,7 @@ class ma_state_supplement(Variable):
             maximum_ss, federal_amount, uncapped_ssi
         )
 
-        joint_claim = person("ssi_claim_is_joint", period.this_year)
+        joint_claim = _ssi_monthly_joint_claim(person, period)
         federal_deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
         deeming_applies = ~joint_claim & federal_deeming
         near = _near_exhaustion(maximum_ss, uncapped_ssi) & ~federal_deeming
@@ -235,14 +239,12 @@ class ma_state_supplement(Variable):
 
         abd = person("is_ssi_aged_blind_disabled", period.this_year)
         meets_resource_test = person("meets_ssi_resource_test", period)
+        # 106 CMR 327.120 and 327.320 ask both an individual and a couple to
+        # meet SSI's resource test.
         eligible = abd & meets_resource_test
         couple_supplement = _ssi_couple_total(
             person, period.this_year, state_supplement
         )
-        payment = where(
-            joint_claim,
-            couple_supplement / 2,
-            state_supplement * eligible,
-        )
+        payment = where(joint_claim, couple_supplement / 2, state_supplement) * eligible
         minimum_payment = parameters(period).gov.states.ma.dta.ssp.minimum_payment
         return where(payment > 0, max_(payment, minimum_payment), payment)
