@@ -61,6 +61,7 @@
         members: [person1]
         state_code: TX
   output:
+    # Section 10102(a) exempts ages over 65, starting at 65 + 1 = 66.
     is_subject_to_snap_abawd: true
 
 - name: Case 5, disabled adult is exempt and is not subject to ABAWD.

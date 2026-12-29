@@ -1105,3 +1105,91 @@
     is_snap_abawd_offered_program_noncompliant: true
   output:
     meets_snap_abawd_work_requirements: false
+
+- name: Case 68, Harris County adult aged 55 with no work in June 2025.
+  period: 2025-06
+  input:
+    age: {2025: 55}
+    weekly_hours_worked_before_lsr: {2025: 0}
+    snap_abawd_countable_months_used: {2025: 3}
+    state_code: {2025: TX}
+    county_fips: {2025: "48201"}
+  output:
+    # FRA section 311: 55 is not over 55. With 3 - 3 months left
+    # and 0 hours, the one-person FY2025 maximum of $292 falls to $0.
+    is_snap_abawd_exempt: false
+    meets_snap_abawd_work_requirements: false
+    snap: 0
+
+- name: Case 69, Harris County adult aged 65 working one hour a week.
+  period: 2026
+  input:
+    age: 65
+    weekly_hours_worked_before_lsr: 1
+    ssi: 0
+    snap_abawd_countable_months_used: 3
+    state_code: TX
+    county_fips: "48201"
+  output:
+    # Section 10102(a): 65 is not over 65. 1 * 52 / 12 < 80 hours.
+    # With 3 - 3 months left and no income, the FY2026 and FY2027
+    # one-person maximums (9 * $298 + 3 * $306 = $3,600) fall to $0.
+    is_snap_abawd_exempt: {2026-01: false}
+    meets_snap_abawd_work_requirements: {2026-01: false}
+    snap: {2026-01: 0, 2026: 0}
+
+- name: Case 70, a monthly birthday and prior count apply only to the family reporting them.
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 66
+        monthly_age: 65
+        is_usda_disabled: false
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 65
+        is_usda_disabled: false
+    families:
+      first_family:
+        members: [first]
+      second_family:
+        members: [second]
+    tax_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    spm_units:
+      first_spm:
+        members: [first]
+      second_spm:
+        members: [second]
+    households:
+      first_home:
+        members: [first]
+        state_code: TX
+        county_fips: "48201"
+      second_home:
+        members: [second]
+        state_code: TX
+        county_fips: "48201"
+  output:
+    # Both are 65 in January. The first has 3 - 0 months left.
+    # The second uses yearly age and the missing-count default of 3 used.
+    age_in_month: [65, 65]
+    is_snap_abawd_exempt: [false, false]
+    meets_snap_abawd_work_requirements: [true, false]
+
+- name: Case 71, Alaska retains ages 56 through 64 in Anchorage and waives Fairbanks.
+  period: 2026-01
+  input:
+    age: [55, 56, 64, 65, 66, 65]
+    is_usda_disabled: [false, false, false, false, false, false]
+    state_code: [AK, AK, AK, AK, AK, AK]
+    county_fips: ["02020", "02020", "02020", "02020", "02020", "02090"]
+    weekly_hours_worked_before_lsr: [1, 1, 1, 1, 1, 1]
+  output:
+    # 56 <= age < 65 or age >= 66. Fairbanks has an area waiver.
+    is_in_snap_abawd_waived_area: [false, false, false, false, false, true]
+    meets_snap_abawd_work_requirements: [false, true, true, false, true, true]
