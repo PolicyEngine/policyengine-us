@@ -423,6 +423,7 @@ HOUSING_TEST = (
 )
 FORMULA_READS = {
     "ak_ssp": SPLITS,
+    "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
     "ca_la_infant_supplement": COUNTS,
@@ -514,6 +515,7 @@ RULED_READS = {
         "ssi",
         "ssi_if_takes_up",
     },
+    "al_ssp": {"employment_income", "ssi"},
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
@@ -665,6 +667,8 @@ RULED_READS = {
 # first.
 READS_BY_COMPUTED_NAME = {
     "ak_ssp",
+    # Alabama tests gross income by reading each SSI source in annual cents.
+    "al_ssp",
     "capital_gains_behavioral_response",
     # The names are the monthly support reports and the renewal month.
     "co_tanf",
