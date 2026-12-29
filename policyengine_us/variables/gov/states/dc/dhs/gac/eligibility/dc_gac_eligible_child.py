@@ -11,3 +11,10 @@ class dc_gac_eligible_child(Variable):
 
     def formula(person, period, parameters):
         return ~person("is_related_to_head_or_spouse", period)
+
+    def formula_1999_04_20(person, period, parameters):
+        return (
+            ~person("is_related_to_head_or_spouse", period)
+            & ~person("dc_gac_is_caretaker", period)
+            & person("dc_gac_is_minor", period)
+        )

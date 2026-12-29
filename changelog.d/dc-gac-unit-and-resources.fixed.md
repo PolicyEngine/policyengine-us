@@ -1,0 +1,1 @@
+DC General Assistance for Children now excludes caretakers, bars units headed by a minor, and applies SNAP disability and resource limits to eligible children’s available assets without subtracting overdrafts. In 2026, a child with no income, $3,000 in savings and $1 in other countable property receives $0 instead of $6,048 for the year.
