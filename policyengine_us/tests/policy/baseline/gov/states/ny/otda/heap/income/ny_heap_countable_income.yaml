@@ -204,3 +204,306 @@
     # D.14(c): floor(24,000 / 12) = 2,000 and floor(9,600 / 12) = 800 a month,
     # annualized 24,000 and 9,600.
     ny_heap_countable_income: [24_000, 9_600]
+
+- name: Case 9, SSI January only with $24000 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 39
+        employment_income: 24000
+        ssi: 0
+      child:
+        age: 10
+        ssi: {2026-01: 500, 2026-02: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # floor((24000 + 12 x 500) / 12) = 2500.
+    # Above Tier I ($2,291), $400 + $35.
+    ny_heap_countable_income: 30000
+    ny_heap: 435
+
+- name: Case 10, SSI January only with $46516 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 60
+        employment_income: 46516
+        ssi: 0
+      child:
+        age: 4
+        ssi: {2026-01: 750, 2026-02: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # floor((46516 + 12 x 750) / 12) = 4626.
+    # Above the $4,542 limit.
+    ny_heap_countable_income: 55512
+    ny_heap: 0
+
+- name: Case 11, SSI January only with $33975 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 36
+        employment_income: 33975
+        ssi: 0
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      child:
+        age: 4
+        ssi: {2026-01: 300, 2026-02: 0}
+      grandparent: {age: 70, ssi: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+      senior: {members: [grandparent]}
+    spm_units:
+      unit:
+        members: [parent, child, grandparent]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child, grandparent]
+        state_code: NY
+  output:
+    # floor((33975 + 12 x 300) / 12) = 3131.
+    # Above Tier I ($2,887), $400 + $35.
+    ny_heap_countable_income: 37572
+    ny_heap: 435
+
+- name: Case 12, SSI January only with $26222 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 60
+        employment_income: 26222
+        ssi: 0
+      child:
+        age: 6
+        ssi: {2026-01: 300, 2026-02: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        heat_expense_included_in_rent: true
+        receives_housing_assistance: false
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # floor((26222 + 12 x 300) / 12) = 2485.
+    # Above Tier I ($2,291), heat included in rent.
+    ny_heap_countable_income: 29820
+    ny_heap: 45
+
+- name: Case 13, SSI annual with $24000 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 39
+        employment_income: 24000
+        ssi: 0
+      child:
+        age: 10
+        ssi: 6000
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # floor((24000 + 6000) / 12) = 2500.
+    # Above Tier I ($2,291), $400 + $35.
+    ny_heap_countable_income: 30000
+    ny_heap: 435
+
+- name: Case 14, SSI from June with $24000 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 39
+        employment_income: 24000
+        ssi: 0
+      child:
+        age: 10
+        ssi: {2026-01: 0, 2026-06: 994}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # floor((24000 + 7 x 994) / 12) = 2579.
+    # Above Tier I ($2,291), $400 + $35.
+    ny_heap_countable_income: 30948
+    ny_heap: 435
+
+- name: Case 15, SSI January only with $21503.99 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 39
+        employment_income: 21503.99
+        ssi: 0
+      child:
+        age: 10
+        ssi: {2026-01: 500, 2026-02: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # floor((21503.99 + 12 x 500) / 12) = 2291.
+    # Within Tier I ($2,291), $400 + $61 + $35.
+    ny_heap_countable_income: 27492
+    ny_heap: 496
+
+- name: Case 16, SSI January only with $21504 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 39
+        employment_income: 21504
+        ssi: 0
+      child:
+        age: 10
+        ssi: {2026-01: 500, 2026-02: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # floor((21504 + 12 x 500) / 12) = 2292.
+    # Above Tier I ($2,291), $400 + $35.
+    ny_heap_countable_income: 27504
+    ny_heap: 435
+
+- name: Case 17, SSI January only with $48515.99 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 39
+        employment_income: 48515.99
+        ssi: 0
+      child:
+        age: 10
+        ssi: {2026-01: 500, 2026-02: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # floor((48515.99 + 12 x 500) / 12) = 4542.
+    # Above Tier I ($2,291), $400 + $35.
+    ny_heap_countable_income: 54504
+    ny_heap: 435
+
+- name: Case 18, SSI January only with $48516 wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 39
+        employment_income: 48516
+        ssi: 0
+      child:
+        age: 10
+        ssi: {2026-01: 500, 2026-02: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # floor((48516 + 12 x 500) / 12) = 4543.
+    # Above the $4,542 limit.
+    ny_heap_countable_income: 54516
+    ny_heap: 0
