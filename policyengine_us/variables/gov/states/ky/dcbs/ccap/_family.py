@@ -9,6 +9,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_has_parent_ids,
     linked_child_count,
     possible_parent,
 )
@@ -156,9 +157,11 @@ def parents(person, period, role, child):
     youngest = unit.min(np.where(open_child, age, np.inf))
     identified = known | other
     identified |= (role == 0) & spouse_of(person, year, identified)
-    blank = ~reported(person, "own_children_in_household", year) & ~reported(
-        person, "is_parent", year
-    )
+    # A calculator may fill every count with zero in an unreported home.
+    positive = person("own_children_in_household", year) > 0
+    evidence = person.household.any(positive) | household_has_parent_ids(person, year)
+    answered = reported(person, "own_children_in_household", year) & evidence
+    blank = ~answered & ~reported(person, "is_parent", year)
     possible = (
         (role == 0)
         & filer
