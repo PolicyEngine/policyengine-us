@@ -2,19 +2,25 @@
 
 New York Medicaid Reference Guide, Income, PDF pages 200-202 and
 96 ADM-15, PDF pages 7-8,13,16-17. A paid amount expires after six months.
-An unpaid amount can survive successive periods while coverage continues.
+An unpaid amount requires continuing liability and coverage (PDF page 6).
 """
 
 from policyengine_us.model_api import *
 
 
 def inside_election(person, period, max_months):
-    """An installment or bill inside a declared period cannot start another."""
+    """Exclude overlaps with declared periods and automatic full awards."""
     continuing = np.zeros(person.count, dtype=bool)
-    for offset in range(1, max_months):
+    # Check starts in chronological order so a bill in an earlier award
+    # cannot restart that award. Months without submissions terminate the
+    # lookback in the six-month test before it calls this function.
+    for offset in reversed(range(1, max_months)):
         start = period.offset(-offset, "month")
         term = person("ny_medicaid_excess_income_budget_months", start)
-        continuing = continuing | (term > offset)
+        automatic = (term == 0) & person(
+            "ny_medicaid_excess_income_six_month_test", start
+        )
+        continuing = continuing | (term > offset) | automatic
     return continuing
 
 
@@ -56,6 +62,7 @@ def monthly_account(person, period, parameters):
             continue
         active = True
         amount = person("ny_medicaid_family_medically_needy_spend_down", month)
+        liable = amount > 0
         # Oldest qualifying payments expire first. A month without coverage
         # ends the use of the unpaid and paid balances.
         paid.append(new_paid)
@@ -97,6 +104,6 @@ def monthly_account(person, period, parameters):
             reconciled = reconciled - where(closing & (gap <= reconciled), gap, 0)
             pooled = pooled & ~closing
         paid = [where(continuous, balance, 0) for balance in paid]
-        unpaid = where(continuous, unpaid, 0)
+        unpaid = where(continuous & liable, unpaid, 0)
         advance = max_(advance - due, 0)
         term = max_(term - 1, 0)
