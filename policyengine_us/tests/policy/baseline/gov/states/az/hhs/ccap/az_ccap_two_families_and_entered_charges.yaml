@@ -868,3 +868,246 @@
   output:
     # 12 x (5 x 400 + 2 x 830) = 43,920.
     az_ccap: 43920
+
+- name: Only the home with both spouse roles shares six places
+  period: 2026
+  input:
+    people:
+      afirst: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 35, person_id: 1, is_household_head: true}
+      asecond: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 35, person_id: 2, is_household_spouse: true}
+      achild1: {age: 1, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild3: {age: 3, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild5: {age: 5, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild7: {age: 7, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild2: {age: 2, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      achild4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      achild6: {age: 6, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      achild8: {age: 8, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bfirst: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 35, person_id: 1, is_household_head: true}
+      bsecond: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 35, person_id: 2, is_household_spouse: false}
+      bchild1: {age: 1, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild3: {age: 3, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild5: {age: 5, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild7: {age: 7, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild2: {age: 2, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bchild4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bchild6: {age: 6, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bchild8: {age: 8, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      cfirst: {age: 33, employment_income: 24000, weekly_hours_worked_before_lsr: 35, person_id: 1, is_household_head: false}
+      csecond: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 35, person_id: 2, is_household_spouse: false}
+      cchild1: {age: 1, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      cchild3: {age: 3, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      cchild5: {age: 5, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      cchild7: {age: 7, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      cchild2: {age: 2, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      cchild4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      cchild6: {age: 6, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      cchild8: {age: 8, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+    tax_units:
+      afirst: {members: [afirst, achild1, achild3, achild5, achild7]}
+      asecond: {members: [asecond, achild2, achild4, achild6, achild8]}
+      bfirst: {members: [bfirst, bchild1, bchild3, bchild5, bchild7]}
+      bsecond: {members: [bsecond, bchild2, bchild4, bchild6, bchild8]}
+      cfirst: {members: [cfirst, cchild1, cchild3, cchild5, cchild7]}
+      csecond: {members: [csecond, cchild2, cchild4, cchild6, cchild8]}
+    marital_units:
+      afirst: {members: [afirst]}
+      asecond: {members: [asecond]}
+      achild1: {members: [achild1]}
+      achild3: {members: [achild3]}
+      achild5: {members: [achild5]}
+      achild7: {members: [achild7]}
+      achild2: {members: [achild2]}
+      achild4: {members: [achild4]}
+      achild6: {members: [achild6]}
+      achild8: {members: [achild8]}
+      bfirst: {members: [bfirst]}
+      bsecond: {members: [bsecond]}
+      bchild1: {members: [bchild1]}
+      bchild3: {members: [bchild3]}
+      bchild5: {members: [bchild5]}
+      bchild7: {members: [bchild7]}
+      bchild2: {members: [bchild2]}
+      bchild4: {members: [bchild4]}
+      bchild6: {members: [bchild6]}
+      bchild8: {members: [bchild8]}
+      cfirst: {members: [cfirst]}
+      csecond: {members: [csecond]}
+      cchild1: {members: [cchild1]}
+      cchild3: {members: [cchild3]}
+      cchild5: {members: [cchild5]}
+      cchild7: {members: [cchild7]}
+      cchild2: {members: [cchild2]}
+      cchild4: {members: [cchild4]}
+      cchild6: {members: [cchild6]}
+      cchild8: {members: [cchild8]}
+    spm_units:
+      aunit: {members: [afirst, asecond, achild1, achild3, achild5, achild7, achild2, achild4, achild6, achild8], spm_unit_pre_subsidy_childcare_expenses: 96000}
+      bunit: {members: [bfirst, bsecond, bchild1, bchild3, bchild5, bchild7, bchild2, bchild4, bchild6, bchild8], spm_unit_pre_subsidy_childcare_expenses: 96000}
+      cunit: {members: [cfirst, csecond, cchild1, cchild3, cchild5, cchild7, cchild2, cchild4, cchild6, cchild8], spm_unit_pre_subsidy_childcare_expenses: 96000}
+    households:
+      ahome: {members: [afirst, asecond, achild1, achild3, achild5, achild7, achild2, achild4, achild6, achild8], state_code: AZ}
+      bhome: {members: [bfirst, bsecond, bchild1, bchild3, bchild5, bchild7, bchild2, bchild4, bchild6, bchild8], state_code: AZ}
+      chome: {members: [cfirst, csecond, cchild1, cchild3, cchild5, cchild7, cchild2, cchild4, cchild6, cchild8], state_code: AZ}
+  output:
+    # 2 x 11,568 + 3 x 9,960 + 9 x 490 + 3 x 690 = 59,496. Two more add 12,960.
+    az_ccap: [59496, 72456, 72456]
+
+- name: Child counts on one return require overlap only above seven
+  period: 2026
+  input:
+    people:
+      afirst: {age: 35, employment_income: 18000, weekly_hours_worked_before_lsr: 32, person_id: 1, own_children_in_household: 4}
+      asecond: {age: 33, is_disabled: true, person_id: 2, own_children_in_household: 4}
+      achild1: {age: 1, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild2: {age: 2, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild3: {age: 3, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild5: {age: 5, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      achild6: {age: 6, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      achild7: {age: 7, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bfirst: {age: 35, employment_income: 18000, weekly_hours_worked_before_lsr: 32, person_id: 1, own_children_in_household: 4}
+      bsecond: {age: 33, is_disabled: true, person_id: 2, own_children_in_household: 3}
+      bchild1: {age: 1, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild2: {age: 2, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild3: {age: 3, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild5: {age: 5, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bchild6: {age: 6, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bchild7: {age: 7, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+    tax_units:
+      afirst: {members: [afirst, asecond, achild1, achild2, achild3, achild4, achild5, achild6, achild7]}
+      bfirst: {members: [bfirst, bsecond, bchild1, bchild2, bchild3, bchild4, bchild5, bchild6, bchild7]}
+    marital_units:
+      afirst: {members: [afirst]}
+      asecond: {members: [asecond]}
+      achild1: {members: [achild1]}
+      achild2: {members: [achild2]}
+      achild3: {members: [achild3]}
+      achild4: {members: [achild4]}
+      achild5: {members: [achild5]}
+      achild6: {members: [achild6]}
+      achild7: {members: [achild7]}
+      bfirst: {members: [bfirst]}
+      bsecond: {members: [bsecond]}
+      bchild1: {members: [bchild1]}
+      bchild2: {members: [bchild2]}
+      bchild3: {members: [bchild3]}
+      bchild4: {members: [bchild4]}
+      bchild5: {members: [bchild5]}
+      bchild6: {members: [bchild6]}
+      bchild7: {members: [bchild7]}
+    spm_units:
+      aunit: {members: [afirst, asecond, achild1, achild2, achild3, achild4, achild5, achild6, achild7], spm_unit_pre_subsidy_childcare_expenses: 84000}
+      bunit: {members: [bfirst, bsecond, bchild1, bchild2, bchild3, bchild4, bchild5, bchild6, bchild7], spm_unit_pre_subsidy_childcare_expenses: 84000}
+    households:
+      ahome: {members: [afirst, asecond, achild1, achild2, achild3, achild4, achild5, achild6, achild7], state_code: AZ}
+      bhome: {members: [bfirst, bsecond, bchild1, bchild2, bchild3, bchild4, bchild5, bchild6, bchild7], state_code: AZ}
+  output:
+    # Four each forces a shared child. Four and three allow 59,496 + 6,480.
+    az_ccap: [59496, 65976]
+
+- name: Child counts on two returns require overlap only above seven
+  period: 2026
+  input:
+    people:
+      afirst: {age: 35, employment_income: 18000, weekly_hours_worked_before_lsr: 32, person_id: 1, own_children_in_household: 4}
+      asecond: {age: 33, is_disabled: true, person_id: 2, own_children_in_household: 4}
+      achild1: {age: 1, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild2: {age: 2, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild3: {age: 3, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      achild5: {age: 5, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      achild6: {age: 6, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      achild7: {age: 7, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bfirst: {age: 35, employment_income: 18000, weekly_hours_worked_before_lsr: 32, person_id: 1, own_children_in_household: 4}
+      bsecond: {age: 33, is_disabled: true, person_id: 2, own_children_in_household: 3}
+      bchild1: {age: 1, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild2: {age: 2, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild3: {age: 3, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1}
+      bchild5: {age: 5, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bchild6: {age: 6, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+      bchild7: {age: 7, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2}
+    tax_units:
+      afirst: {members: [afirst, achild1, achild2, achild3, achild4]}
+      asecond: {members: [asecond, achild5, achild6, achild7]}
+      bfirst: {members: [bfirst, bchild1, bchild2, bchild3, bchild4]}
+      bsecond: {members: [bsecond, bchild5, bchild6, bchild7]}
+    marital_units:
+      afirst: {members: [afirst]}
+      asecond: {members: [asecond]}
+      achild1: {members: [achild1]}
+      achild2: {members: [achild2]}
+      achild3: {members: [achild3]}
+      achild4: {members: [achild4]}
+      achild5: {members: [achild5]}
+      achild6: {members: [achild6]}
+      achild7: {members: [achild7]}
+      bfirst: {members: [bfirst]}
+      bsecond: {members: [bsecond]}
+      bchild1: {members: [bchild1]}
+      bchild2: {members: [bchild2]}
+      bchild3: {members: [bchild3]}
+      bchild4: {members: [bchild4]}
+      bchild5: {members: [bchild5]}
+      bchild6: {members: [bchild6]}
+      bchild7: {members: [bchild7]}
+    spm_units:
+      aunit: {members: [afirst, asecond, achild1, achild2, achild3, achild4, achild5, achild6, achild7], spm_unit_pre_subsidy_childcare_expenses: 84000}
+      bunit: {members: [bfirst, bsecond, bchild1, bchild2, bchild3, bchild4, bchild5, bchild6, bchild7], spm_unit_pre_subsidy_childcare_expenses: 84000}
+    households:
+      ahome: {members: [afirst, asecond, achild1, achild2, achild3, achild4, achild5, achild6, achild7], state_code: AZ}
+      bhome: {members: [bfirst, bsecond, bchild1, bchild2, bchild3, bchild4, bchild5, bchild6, bchild7], state_code: AZ}
+  output:
+    # Four each forces a shared child. Four and three allow 59,496 + 6,480.
+    az_ccap: [59496, 65976]
+
+- name: A dependent charge without attendance reduces the remaining bill
+  period: 2026
+  input:
+    people:
+      mother: {age: 38, employment_income: 15000, weekly_hours_worked_before_lsr: 30}
+      child1: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER}
+      child2: {age: 18, is_disabled: true, pre_subsidy_childcare_expenses: 3000, is_incapable_of_self_care: true}
+    tax_units:
+      return0: {members: [mother, child1, child2]}
+    spm_units:
+      unit: {members: [mother, child1, child2], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      home: {members: [mother, child1, child2], state_code: AZ}
+  output:
+    # 12 x (min((12,000 - 3,000) / 12, 840) - 10).
+    az_ccap: 8880
+
+- name: A confirmed couple on one return has individual invoice ceilings
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, employment_income: 10000, weekly_hours_worked_before_lsr: 35, person_id: 1}
+      second: {age: 35, employment_income: 10000, weekly_hours_worked_before_lsr: 35, person_id: 2}
+      child1: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child2: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child3: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child4: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 1, parent_2_id: 11, pre_subsidy_childcare_expenses: 4800}
+      child5: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 4800}
+      child6: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 13200}
+      child7: {age: 4, childcare_attending_days_per_month: 20, az_ccap_provider_type: CENTER, parent_1_id: 2, parent_2_id: 12, pre_subsidy_childcare_expenses: 13200}
+    tax_units:
+      return0: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7]}
+    spm_units:
+      unit: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7]}
+    households:
+      home: {members: [mother, second, child1, child2, child3, child4, child5, child6, child7], state_code: AZ}
+    marital_units:
+      mother: {members: [mother, second]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+      child4: {members: [child4]}
+      child5: {members: [child5]}
+      child6: {members: [child6]}
+      child7: {members: [child7]}
+  output:
+    # 12 x (5 x 400 + min(1,100, 840 - 10)).
+    az_ccap: 33960

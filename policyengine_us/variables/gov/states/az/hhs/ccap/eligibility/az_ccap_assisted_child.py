@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.az.hhs.ccap.eligibility.az_ccap_eligib
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
@@ -31,6 +32,19 @@ def family_selection(person, year, candidates, designated, limit, selected):
     spouses = person.tax_unit("cohabitating_spouses", year)
     p1 = person("parent_1_id", year)
     p2 = person("parent_2_id", year)
+    household = person.household
+    homes = household.reference_entity.members_entity_id
+    head = person("is_household_head", year)
+    spouse = person("is_household_spouse", year)
+    unique_roles = (household.sum(head) == 1) & (household.sum(spouse) == 1)
+    counts = person("own_children_in_household", year)
+    linked = linked_child_count(person, year)
+    open_slot = (p1 == 0) | (p2 == 0)
+    vacancies = (p1 == 0).astype(int) + (p2 == 0)
+    available = household.sum(vacancies)
+    # A full pair of IDs leaves room only for the parents it names.
+    capacity = household.sum(open_slot) + linked_child_count(person, year, ~open_slot)
+    residents = household.nb_persons()
     age = person("age", year)
     positions = unit.reference_entity.members_position
     # Only visit the small set of oversubscribed applications. A parent
@@ -54,7 +68,33 @@ def family_selection(person, year, candidates, designated, limit, selected):
                 filing_apart = (
                     returns[left] != returns[right] and spouses[left] and spouses[right]
                 )
-                if not (married or filing_apart):
+                same_home = homes[left] == homes[right]
+                household_couple = (
+                    same_home
+                    and unique_roles[left]
+                    and (
+                        (head[left] and spouse[right]) or (head[right] and spouse[left])
+                    )
+                )
+                # R6-5-4914(D): even someone outside this application or
+                # SPM unit could be a child of both parents. Allow two
+                # counts per such resident and one per competing child.
+                shared = False
+                if same_home and counts[left] and counts[right]:
+                    others = residents[left] - 2
+                    competing = np.count_nonzero(homes[applicants] == homes[left])
+                    competing -= int(candidates[left]) + int(candidates[right])
+                    slots = int(open_slot[left]) + int(open_slot[right])
+                    # A third parent can leave only one slot for this pair.
+                    free = available[left] - vacancies[left] - vacancies[right]
+                    extra = counts[left] - linked[left] + counts[right] - linked[right]
+                    shared = (
+                        linked[left] <= counts[left] <= capacity[left] - slots
+                        and linked[right] <= counts[right] <= capacity[right] - slots
+                        and extra <= free
+                        and counts[left] + counts[right] > 2 * others - competing
+                    )
+                if not (married or filing_apart or household_couple or shared):
                     continue
                 # Inferred marital units can pair relatives on one return.
                 siblings = ({p1[left], p2[left]} & {p1[right], p2[right]}) - {0}
@@ -96,8 +136,12 @@ class az_ccap_assisted_child(Variable):
         "Cash Assistance. Otherwise use az_ccap_designated_child for the family's "
         "six choices. For two families in one SPM unit, give every competing child "
         "a resident parent_1_id or parent_2_id matching a person_id. Include both "
-        "parents for a shared child and specify marital units to distinguish "
-        "spouses from other adults."
+        "parents for a shared child if counts could include other residents. "
+        "Under R6-5-4914(D) and R6-5-4918(D), spouses can share a marital "
+        "unit or use unique household head and spouse roles across returns. "
+        "In the 2026 examples, these roles reduce annual aid by $12,960 for "
+        "eight children and conclusive overlap by $6,480 for seven. Income "
+        "and activity tests still apply to the entire SPM unit."
     )
     reference = (
         "https://www.azleg.gov/ars/46/00803.htm",

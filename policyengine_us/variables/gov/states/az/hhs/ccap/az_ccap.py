@@ -39,9 +39,21 @@ def unresolved_family_limit(spm_unit, period, assisted):
     different_parents = spm_unit.max(where(eligible, parent, -1)) != spm_unit.min(
         where(eligible, parent, person.count)
     )
-    paired = spm_unit.any(possible_parent & (person.marital_unit.nb_persons() == 2))
+    marital = person.marital_unit
+    pair = marital.nb_persons() == 2
+    paired = spm_unit.any(possible_parent & pair)
+    # The two possible parents must belong to the same confirmed couple.
+    confirmed = spm_unit.any(
+        pair
+        & (marital.sum(possible_parent) == 2)
+        & (marital.min(unit) == marital.max(unit))
+        & ~marital("is_couple_inferred_from_ages", year)
+    )
     inferred = one_return & paired & different_parents & ~common
-    return excluded & (spm_unit.sum(possible_parent) > 1) & (missing | inferred)
+    parents = spm_unit.sum(possible_parent)
+    return (
+        excluded & (parents > 1) & (missing | inferred) & ~((parents == 2) & confirmed)
+    )
 
 
 class az_ccap(Variable):
@@ -51,6 +63,15 @@ class az_ccap(Variable):
     label = "Arizona Child Care Assistance Program benefit"
     definition_period = MONTH
     defined_for = "az_ccap_eligible"
+    documentation = (
+        "A dependent's separate charge reduces the household balance even "
+        "without attendance. It creates no days. In the 2026 example this "
+        "reduces aid by $1,080 to $8,880 under the current bill copay "
+        "convention. Applying the copay only to the rate under Appendix B "
+        "would give $9,000. Enter a shared marital unit to confirm a couple "
+        "when ages alone suggest one. Individual ceilings on complete "
+        "invoices then reduce the seven-child example by $2,520 annually."
+    )
     reference = (
         "https://des.az.gov/sites/default/files/dl/CCA-1227A.pdf",
         # R6-5-4925 and Appendix B, PDF pages 41 and 44.
@@ -77,9 +98,10 @@ class az_ccap(Variable):
             # Omitted invoices default to -0.0. An explicit zero means free care.
             omitted = (invoices == 0) & np.signbit(invoices)
             unpriced = unpriced & omitted
-            # A parent may repeat the household total. Keep an older
-            # attendee's own charge even when only minors share the bill.
-            invoices = where(shares | (days > 0), max_(invoices, 0), 0)
+            # A filer may repeat the bill. A dependent's separate charge
+            # uses part of it even when no attendance days were entered.
+            filer = person("is_tax_unit_head_or_spouse", year)
+            invoices = where(shares | (days > 0) | ~filer, max_(invoices, 0), 0)
             remainder = max_(bill - spm_unit.sum(invoices), 0)
         covered = assisted_child & (reimbursement > 0)
         authorized = spm_unit.sum(where(covered, invoices, 0))
