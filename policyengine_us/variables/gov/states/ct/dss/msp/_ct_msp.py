@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
-    msp_transition_cola_exclusion,
+    msp_social_security_adjustment,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_spouse_value,
@@ -43,7 +43,7 @@ def ct_msp_income_test(person, period, parameters, tier, federal_result):
     earned = np.round(person("ssi_earned_income", period).astype(float), 2)
     unearned = np.round(
         person("ssi_unearned_income", period).astype(float)
-        - msp_transition_cola_exclusion(person, period, parameters, lag),
+        + msp_social_security_adjustment(person, period, parameters, lag),
         2,
     )
     if p.excluded_va_pensions:

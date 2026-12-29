@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
-    msp_transition_cola_exclusion,
+    msp_social_security_adjustment,
     msp_uses_prior_guideline,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
@@ -11,15 +11,18 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 def msp_unearned_income(
     person: Population, period: Period, parameters: ParameterNode
 ) -> ArrayLike:
-    # A person's annual SSI unearned income, without the Social Security
-    # increase left out while the prior year's poverty guideline applies.
-    cola = msp_transition_cola_exclusion(
+    # Keep this month's check on the annual basis used for SSI exclusions.
+    unearned = person("ssi_unearned_income", period.this_year)
+    in_ma = person.household("state_code", period) == StateCode.MA
+    if not np.any(in_ma):
+        return unearned
+    adjustment = msp_social_security_adjustment(
         person,
         period,
         parameters,
         msp_uses_prior_guideline(person, period, parameters),
     )
-    return person("ssi_unearned_income", period.this_year) - cola * MONTHS_IN_YEAR
+    return unearned + where(in_ma, adjustment * MONTHS_IN_YEAR, 0)
 
 
 def msp_spouse_value(values: ArrayLike, spouse: ArrayLike) -> ArrayLike:

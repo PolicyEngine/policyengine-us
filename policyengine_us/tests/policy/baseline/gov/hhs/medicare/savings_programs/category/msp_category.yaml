@@ -222,8 +222,9 @@
     msp_category:
       2026-01: NONE
 
-- name: Case 17, Massachusetts includes all three expanded income ceilings.
+- name: Case 17, Massachusetts includes each expanded ceiling after rounding up.
   period: 2026
+  absolute_error_margin: 0.01
   input:
     state_code: MA
     age: 67
@@ -237,8 +238,11 @@
       2026-06: 2_793.01
       2026-07: 2_992.50
       2026-08: 2_992.51
+      2026-09: 2_993
+      2026-10: 2_993.01
   output:
-    # 190%, 210%, and 225% of $1,330 per month: $2,527, $2,793 and $2,992.50.
+    # 190% and 210% of $1,330 give $2,527 and $2,793. Under 130 CMR
+    # 520.009(B), 225% gives $2,992.50, rounded up to $2,993.
     # 130 CMR 519.010 and 519.011 include each ceiling.
     msp_category:
       2026-03: QMB
@@ -246,10 +250,16 @@
       2026-05: SLMB
       2026-06: QI
       2026-07: QI
-      2026-08: NONE
+      2026-08: QI
+      2026-09: QI
+      2026-10: NONE
     msp_income_eligible:
-      2026-07: true
-      2026-08: false
+      2026-09: true
+      2026-10: false
+    msp:
+      2026-08: 202.90
+      2026-09: 202.90
+      2026-10: 0
 
 - name: Case 18, Massachusetts moved from federal tiers to the first expanded QMB tier in January 2020.
   period: 2020
@@ -355,7 +365,7 @@
     # 186% of the two-person guideline: 21,640 x 1.86 / 12 = $3,354.20.
     msp_category: {2026-01: QI, 2026-02: NONE}
 
-- name: Case 24, Massachusetts includes the exact 2025 SLMB ceiling.
+- name: Case 24, Massachusetts includes the rounded 2025 SLMB ceiling.
   period: 2025
   input:
     state_code: MA
@@ -363,10 +373,18 @@
     medicare_quarters_of_coverage: 40
     medicare_enrolled: true
     is_medicaid_eligible: false
-    # 210% of the $15,650 annual guideline divided by 12 is $2,738.75.
-    msp_countable_income: {2025-03: 2_738.75, 2025-04: 2_738.76}
+    # 210% of $15,650 / 12 gives $2,738.75, rounded up to $2,739.
+    msp_countable_income:
+      2025-03: 2_738.75
+      2025-04: 2_738.76
+      2025-05: 2_739
+      2025-06: 2_739.01
   output:
-    msp_category: {2025-03: SLMB, 2025-04: QI}
+    msp_category:
+      2025-03: SLMB
+      2025-04: SLMB
+      2025-05: SLMB
+      2025-06: QI
 
 - name: Case 25, Massachusetts includes income at its 2021 QI ceiling under the 30-point disregard.
   period: 2021
@@ -402,16 +420,17 @@
     msp_income_eligible:
       2026-07: [true, true, true, true, true, true, false, false]
 
-- name: Case 26, Massachusetts includes exactly 190 percent of the prior guideline in February.
+- name: Case 26, Massachusetts rounds up 190 percent of the prior guideline in February.
   period: 2026
   input:
-    age: [70, 70]
-    state_code: [MA, MA]
-    pension_income: [29_975, 29_975.12]
+    age: [70, 70, 70, 70]
+    state_code: [MA, MA, MA, MA]
+    pension_income: [29_975, 29_975.12, 29_976, 29_976.12]
   output:
-    # ($29,975 - $240) / 12 = $2,477.916... = $15,650 x 1.90 / 12.
+    # $15,650 x 1.90 / 12 gives $2,477.916..., rounded up to $2,478.
+    # The last two pensions after the $20 exclusion give $2,478 and $2,478.01.
     msp_category:
-      2026-02: [QMB, SLMB]
+      2026-02: [QMB, QMB, QMB, SLMB]
 
 - name: Case 27, New York raw pensions at and one monthly cent over the 2023 limits.
   period: 2023
@@ -468,3 +487,19 @@
     # Each pair is one cent below and at 168%, 202% or 138% of $1,330.
     msp_category:
       2026-04: [QI, NONE, QI, NONE, QI, NONE]
+
+- name: Case 31, Connecticut and Indiana use the first benefit check in their state budgets.
+  period: 2026
+  input:
+    state_code: [CT, IN]
+    age: [70, 70]
+    pension_income: [18_000, 18_000]
+    social_security_retirement: [18_000, 18_000]
+    social_security_retirement_entitlement_year: [2026, 2026]
+    social_security_retirement_entitlement_month: [7, 7]
+  output:
+    # $1,500 of pension until the first $3,600 check in August.
+    msp_category:
+      2026-02: [QMB, QMB]
+      2026-07: [QMB, QMB]
+      2026-08: [NONE, NONE]

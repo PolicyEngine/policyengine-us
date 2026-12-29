@@ -155,12 +155,12 @@
   input:
     state_code: [MA, MA, CT, CT, DC, WA, WA]
     age: [70, 70, 70, 70, 70, 70, 70]
-    social_security_retirement: [36150, 36150.12, 39261.48, 39261.60, 48120.12, 22264.68, 22264.80]
+    social_security_retirement: [36156, 36156.12, 39261.48, 39261.60, 48120.12, 22264.68, 22264.80]
     bank_account_assets: [1000, 1000, 1000, 1000, 1000, 1000, 1000]
   output:
     msp_category:
-      # In MA the February count is still below $2,934.375 after
-      # removing the 2.8% COLA. The March ceiling is $2,992.50.
+      # MA rounds the QI ceiling up to $2,935 through February and
+      # $2,993 from March. The first two March budgets differ by one cent.
       2026-01: [QI, QI, QI, QI, NONE, NONE, NONE]
       2026-03: [QI, NONE, QI, NONE, NONE, NONE, NONE]
       2026-04: [QI, NONE, QI, NONE, NONE, QI, NONE]

@@ -12667,6 +12667,9 @@ candidates:
   - kind: regulation
     citation: "130 CMR 519.011(A)(1)(b) and (B)(1)(b) (Rev. 02/13/26) #page 20-21"
     url: https://www.mass.gov/doc/130-cmr-519000-masshealth-coverage-types-4/download#page=20
+  - kind: regulation
+    citation: 130 CMR 520.009(B)(1)-(3), monthly MassHealth income standards
+    url: https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=19
   - kind: guidance
     citation: MassHealth Eligibility Operations Memo 23-04
     url: https://www.mass.gov/doc/eom-23-04-medicare-savings-buy-in-programs-0/download#page=1
@@ -12683,18 +12686,20 @@ candidates:
       bands ("less than or equal to 210% of the FPL"). For 2020 to 2022, EOM 20-03 raises SLMB "to greater than 130%
       and less than or equal to 150% of the FPL" and QI "to greater than 150% and less than or equal to 165% of the
       FPL".'
-  example: In July 2026, a single Massachusetts Medicare beneficiary with countable income of $2,992.50 a month (225
-    percent of $1,330) is QI under the regulation and has no tier under the statutes, a difference of the $202.90
-    monthly Part B premium.
+  example: In July 2026, 225 percent of $1,330 is $2,992.50. MassHealth rounds the monthly limit up to $2,993.
+    A single beneficiary with $2,993 in countable income qualifies for QI under the regulation and would fail the
+    strict percentage test, a difference of the $202.90 monthly Part B premium.
   pe_us:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicare/savings_programs/eligibility/income/state_fpl_limit/includes_upper_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/_msp_guidelines.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12381
   state: ruled
   note: >-
-    Follow 130 CMR 519.011. Federal law permits a less restrictive income
+    Include the ceiling under 130 CMR 519.011 after rounding it up to the
+    next dollar under 130 CMR 520.009(B). Federal law permits a less restrictive income
     methodology under 42 U.S.C. 1396a(r)(2), and M.G.L. c. 118E, section 25A(b)
     directs the agency to issue regulations. Including the boundary is within
     that authority. Both MassHealth operations memos use inclusive limits.
