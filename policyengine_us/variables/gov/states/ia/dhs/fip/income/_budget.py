@@ -56,6 +56,9 @@ def family_of(person, period, as_entered=False):
     r = role.possible_values
     child = person("ia_fip_is_child", period)
     related = person("is_related_to_head_or_spouse", period.this_year)
+    # A reported application establishes the relationship in every count.
+    separate = person.spm_unit.any(person("ia_fip_separate_applicant", period))
+    related = related | separate
     if not as_entered or not np.any(child & ~related):
         return Family(
             role == r.PARENT,
@@ -79,7 +82,17 @@ def family_of(person, period, as_entered=False):
         & (eligible & person.spm_unit.any(child & eligible))
         & not_on_ssi
     )
-    return Family(parent, stepparent, child, member, member | (parent & not_on_ssi))
+    return Family(
+        where(separate, role == r.PARENT, parent),
+        where(separate, role == r.STEPPARENT, stepparent),
+        where(separate, person("ia_fip_child_has_caretaker", period), child),
+        where(separate, person("ia_fip_group_member", period), member),
+        where(
+            separate,
+            person("ia_fip_income_included", period),
+            member | (parent & not_on_ssi),
+        ),
+    )
 
 
 def divert(earned, unearned, needs):
@@ -145,7 +158,12 @@ def support_by_recipient(person, period):
     grouped = person("ia_fip_group_member", period)
     in_grant = child & grouped
     moves = cares_for_child(person, period) & ~grouped & ~child
-    moves = moves & person.spm_unit.any(in_grant)
+    # For a separate grant, report support on the child it belongs to.
+    # Support for omitted siblings is not the SSI applicant's own income.
+    separate = person.spm_unit.any(person("ia_fip_separate_applicant", period))
+    applicant = person("ia_fip_separate_applicant", period)
+    support = where(applicant & ~child & ~person.spm_unit.any(in_grant), 0, support)
+    moves = moves & person.spm_unit.any(in_grant) & ~separate
     moved = person.spm_unit.sum(moves * support)
     return ~moves * support + in_grant * moved / max_(person.spm_unit.sum(in_grant), 1)
 
@@ -252,7 +270,8 @@ def half_sibling_is_open(spm_unit, period, parameters):
         let_in & ~on_ssi & names_parent(person, period, is_parent_of(related & ~on_ssi))
     )
     together = spm_unit.any(tied) & ~spm_unit.any(can_stay_out) & ~apart
-    return keeps, may_choose, together
+    separate = spm_unit.any(person("ia_fip_separate_applicant", period))
+    return keeps & ~separate, may_choose & ~separate, together
 
 
 def grant_without_children(spm_unit, period, parameters):
@@ -338,7 +357,10 @@ def exempt_support(person, period, exemption):
 def support_paid(person, period, payments):
     """What a person pays each month to people outside the home.
 
-    Each payment is cut to cents before they are added.
+    Under 441 IAC 41.27(4)(b), enter only ordered child support actually
+    paid for a child living elsewhere, including arrears. Omit payments for
+    children now home even when both parents live there. The expense does
+    not identify the child. Each payment is cut to cents before adding.
     """
     return sum(max_(monthly_amount(person, source, period), 0) for source in payments)
 

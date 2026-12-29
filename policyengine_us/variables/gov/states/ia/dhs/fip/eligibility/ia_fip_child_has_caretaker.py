@@ -27,4 +27,7 @@ class ia_fip_child_has_caretaker(Variable):
     def formula(person, period, parameters):
         role = person("ia_fip_caretaker_role", period)
         parent = role == role.possible_values.PARENT
-        return lives_with_caretaker(person, period, parent)
+        applicant = person("ia_fip_separate_applicant", period)
+        choice = person("ia_fip_separate_application", period.this_year)
+        kin = applicant & (choice == choice.possible_values.CHILD_ONLY)
+        return kin | lives_with_caretaker(person, period, parent)

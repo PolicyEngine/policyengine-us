@@ -86,4 +86,18 @@ class ia_fip_is_child(Variable):
             names_parent(person, period, its_parent),
             role_shows_it | names_parent(person, period, anyone),
         )
-        return qualifies & (related | relative_at_home)
+        applicant = person("ia_fip_separate_applicant", period)
+        choice = person("ia_fip_separate_application", period.this_year)
+        c = choice.possible_values
+        kin = applicant & (choice == c.CHILD_ONLY)
+        own = names_parent(person, period, applicant & ~kin)
+        # The SSI child qualifies the parent. Keep barred children for
+        # diversion tests even when all payable siblings stay out.
+        ssi_only = person.spm_unit.any(applicant & (choice == c.SSI_CHILD))
+        barred = ~person("ia_fip_immigration_status_eligible_person", period)
+        selected = kin | (
+            own & (~ssi_only | barred | person("ia_fip_excluded_for_ssi", period))
+        )
+        return qualifies & where(
+            person.spm_unit.any(applicant), selected, related | relative_at_home
+        )
