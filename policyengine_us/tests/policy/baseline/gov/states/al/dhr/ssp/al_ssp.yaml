@@ -1255,9 +1255,11 @@
 - name: Certified nursing continuation ends after the third consecutive month
   period: 2026-04
   input:
-    state_code: AL
-    age: 80
+    state_code: {"2026": AL}
+    age: {"2026": 80}
     al_ssp_care_setting:
+      2026-01: NURSING_FACILITY
+      2026-02: NURSING_FACILITY
       2026-03: NURSING_FACILITY
       2026-04: NURSING_FACILITY
     al_ssp_temporary_nursing_stay_amount:
@@ -1383,3 +1385,40 @@
     # $1,014 exceeds the first person's supplied $1,013 ceiling.
     # $1,014 - $20 = $994, so the second person keeps $60.
     al_ssp: [0, 60]
+
+- name: Certified nursing continuation beside an unrelated home care recipient
+  period: 2026-04
+  input:
+    people:
+      resident:
+        age: {"2026": 80}
+        al_ssp_care_setting:
+          2026-01: NURSING_FACILITY
+          2026-02: NURSING_FACILITY
+          2026-03: NURSING_FACILITY
+          2026-04: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount:
+          2026-01: 60
+          2026-02: 60
+          2026-03: 60
+          2026-04: 60
+      at_home:
+        age: {"2026": 80}
+        al_ssp_care_setting: {2026-03: PRIVATE_HOME_IHC, 2026-04: PRIVATE_HOME_IHC}
+        al_level_b_care: {2026-03: true, 2026-04: true}
+        al_ssp_september_1986_recipient: {2026-03: true, 2026-04: true}
+    marital_units:
+      a: {members: [resident]}
+      b: {members: [at_home]}
+    tax_units:
+      a: {members: [resident]}
+      b: {members: [at_home]}
+    households:
+      a: {members: [resident], state_code: {"2026": AL}}
+      b: {members: [at_home], state_code: {"2026": AL}}
+  output:
+    # No December entry. January through March exhaust three $60 payments.
+    # The unrelated September recipient keeps the $56 Level B rate.
+    al_ssp:
+      2026-03: [60, 56]
+      2026-04: [0, 56]
