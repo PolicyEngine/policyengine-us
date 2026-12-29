@@ -10,7 +10,7 @@ values:
     - receives_snap # Reported SNAP receipt, for households the model gives a $0 allotment.
     - tanf
     - receives_tanf # Reported TANF receipt, for households the model gives a $0 benefit.
-    # Comprehensive Energy Assistance Program (CEAP)
+    # Positive CEAP benefits are checked in tx_dart_reduced_fare_non_veteran_eligible.
     # Housing Choice Voucher Program (Section 8)
     
 metadata:

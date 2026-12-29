@@ -104,3 +104,28 @@
     # 20 CFR 416.1163(b)(1)-(2): (1,450 - 967) * 12 - 1,200 = 4,596.
     ssi_earned_income: 1_200
     ssi_ineligible_child_allocation: 4_596
+
+- name: A reported grant bars the allocation from the first Oklahoma TANF month
+  period: 1996-10
+  input:
+    state_code: {"1996": OK}
+    is_ssi_ineligible_child: {1996-09: true, 1996-10: true}
+    ssi_earned_income: {"1996": 0}
+    ssi_unearned_income: {"1996": 0}
+    is_full_time_student: {"1996": false}
+    ok_tanf: {1996-10: 100}
+  output:
+    # September has no grant, so 705 - 470 = 235. October has a recipient.
+    ssi_ineligible_child_allocation_monthly:
+      1996-09: 235
+      1996-10: 0
+
+- name: An annual Oklahoma grant counts for a child alone in the unit
+  period: 2026-07
+  input:
+    state_code: {"2026": OK}
+    is_ssi_ineligible_child: true
+    ok_tanf: {"2026": 1_200}
+  output:
+    # $1,200 / 12 is positive, eliminating the entire $497 allocation.
+    ssi_ineligible_child_allocation_monthly: 0

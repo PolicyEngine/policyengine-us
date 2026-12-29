@@ -21,6 +21,18 @@ programs:
       source-based historical provision tests. See docs/gov/irs/historical-validation.md
       for the validation scope and limitations.
 
+  - id: federal_scholarship_tax_credit
+    name: Federal Scholarship Tax Credit
+    full_name: Federal Scholarship Tax Credit for qualified elementary and secondary education scholarships
+    category: Taxes
+    agency: IRS
+    status: partial
+    coverage: US
+    variable: federal_scholarship_tax_credit
+    parameter_prefix: gov.irs.credits.federal_scholarship
+    verified_start_year: 2027
+    notes: Donor credit with supplied SGO qualification and state-credit facts; historical balances require explicit annual vintage rollover with fixed TaxUnit membership. For mixed payments or designations, supply the total receipt-level state-credit deduction reduction, including the nondesignated part of each gift. SGO administration and scholarship awards are not modeled.
+
   - id: state_income_tax
     name: State income taxes
     full_name: State income taxes (including credits)
@@ -1200,9 +1212,10 @@ programs:
       - state: OH
         status: complete
         name: Ohio Publicly Funded Child Care
-        full_name: Ohio Child Care Assistance Program (Publicly Funded Child Care)
+        full_name: Ohio Child Care Assistance Program (Publicly Funded Child Care and Child Care Choice Voucher Program)
         variable: oh_child_care_subsidies
         parameter_prefix: gov.states.oh.dcy.ccap
+        notes: The Child Care Choice Voucher Program starts in November 2025 with Procedure Letter 36's monthly payment chart; the model leaves out the voucher from its April 2024 launch until then and the initial enrollment payment the letter adds on top of the monthly payments.
       - state: PA
         status: complete
         name: Pennsylvania CCW
@@ -2682,7 +2695,7 @@ programs:
     coverage: HI
     variable: hi_employee_temporary_disability_insurance_contribution
     parameter_prefix: gov.states.hi.tax.payroll.temporary_disability_insurance
-    verified_start_year: 2004
+    verified_start_year: 2000
     notes: Models the employee contribution as the HRS 392-43(a) limit times the employer's deduction share, which defaults to 1; benefits and employer costs are out of scope.
 
   - id: il_fpp

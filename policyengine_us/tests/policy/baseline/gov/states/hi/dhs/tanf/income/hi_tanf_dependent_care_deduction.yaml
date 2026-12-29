@@ -419,3 +419,17 @@
     # The disabled adult has no care cost: min(0, 175) = 0.
     # Person1 is not disabled, so person1's care cost does not count.
     hi_tanf_dependent_care_deduction: 0
+
+- name: Case 17, each cost rounds down and an SSI recipient's care does not count.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 30, weekly_hours_worked_before_lsr: 40}
+      adult1: {age: 40, is_disabled: true, care_expenses: 1_209}
+      adult2: {age: 50, is_disabled: true, care_expenses: 1_209}
+      on_ssi: {age: 50, is_disabled: true, care_expenses: 1_209, receives_ssi: true}
+    households:
+      home: {members: [worker, adult1, adult2, on_ssi], state_code: HI}
+  output:
+    # floor(100.75) + floor(100.75) = 200
+    hi_tanf_dependent_care_deduction: 200
