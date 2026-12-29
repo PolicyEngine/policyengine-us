@@ -1,0 +1,1 @@
+Oregon SNAP now counts each owner’s business profit to the cent when no costs are deducted. In 2026, a family of four with two businesses gains $1,726 at $65,999.99 and still receives $0 at $66,000. Whether Oregon should compare actual or whole-dollar income remains open.

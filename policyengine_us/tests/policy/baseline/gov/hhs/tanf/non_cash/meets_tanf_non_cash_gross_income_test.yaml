@@ -1427,7 +1427,7 @@
 
 - name: Oregon and Florida families below the limit with only wages, ages and rent
   # 2,500 - 500 - 229 = 1,771. The rent over half of it, 2,000 - 885.50 = 1,114.50
-  # (Oregon rounds the half to 886), is above the cap of 769. Net 1,002, and
+  # exceeds the cap of 769. Net income is 1,771 - 769 = 1,002, and
   # 30 percent rounds up to 301. 1,023 - 301 = 722.
   period: 2026-11
   input:
@@ -1452,3 +1452,94 @@
     meets_tanf_non_cash_gross_income_test: [true, true]
     snap_excess_shelter_expense_deduction: [769, 769]
     snap: [722, 722]
+
+# OAR 461-145-0930 allows no percentage deduction without a cost.
+# $32,768.14 + $32,768.01 = $65,536.15. With wages the totals are
+# $65,999.99, $66,000 and $66,000.01. All exceed January and February's
+# printed standard of $5,359 x 12. From March only the first is below $5,500 x 12.
+- name: Oregon counts two business profits to the cent before testing the annual limit
+  period: 2026
+  input:
+    people:
+      a1: &first_owner {age: 40, self_employment_income: 32_768.14, weekly_hours_worked_before_lsr: 40}
+      a2: &second_owner {age: 38, self_employment_income: 32_768.01, employment_income: 463.84, weekly_hours_worked_before_lsr: 40}
+      a3: *older_child
+      a4: *younger_child
+      b1: *first_owner
+      b2: {<<: *second_owner, employment_income: 463.85}
+      b3: *older_child
+      b4: *younger_child
+      c1: *first_owner
+      c2: {<<: *second_owner, employment_income: 463.86}
+      c3: *older_child
+      c4: *younger_child
+    spm_units: &business_units
+      a: &business_unit
+        members: *group_a
+        housing_cost: 24_000
+        childcare_expenses: 12_000
+        snap_utility_allowance: *no_amount
+        tanf: *no_amount
+        snap_self_employment_has_allowable_cost: false
+      b: {<<: *business_unit, members: *group_b}
+      c: {<<: *business_unit, members: *group_c}
+    households: &business_households
+      a: {members: *group_a, state_code: OR}
+      b: {members: *group_b, state_code: OR}
+      c: {members: *group_c, state_code: OR}
+  output: &business_results
+    meets_tanf_non_cash_gross_income_test: {2026-06: [true, false, false]}
+    # March-September: $2,731 + $2,731 + $39 = $5,501.
+    # $5,501 - $1,100 - $223 - $1,000 = $3,178. Shelter is $2,000 - $1,589 = $411.
+    # Net $2,767 x 30% = $830.10, rounded up to $831. $994 - $831 = $163.
+    # October-December: the $229 standard leaves $3,172. Shelter is $414.
+    # Net $2,758 x 30% rounds up to $828. $1,023 - $828 = $195.
+    # 7 x $163 + 3 x $195 = $1,726.
+    snap:
+      2026-02: [0, 0, 0]
+      2026-03: [163, 0, 0]
+      2026-09: [163, 0, 0]
+      2026-10: [195, 0, 0]
+      2026: [1_726, 0, 0]
+
+- name: Oregon gives the same benefits when the parents exchange businesses
+  period: 2026
+  input:
+    people:
+      a1: &swapped_first {<<: *first_owner, self_employment_income: 32_768.01}
+      a2: &swapped_second {<<: *second_owner, self_employment_income: 32_768.14}
+      a3: *older_child
+      a4: *younger_child
+      b1: *swapped_first
+      b2: {<<: *swapped_second, employment_income: 463.85}
+      b3: *older_child
+      b4: *younger_child
+      c1: *swapped_first
+      c2: {<<: *swapped_second, employment_income: 463.86}
+      c3: *older_child
+      c4: *younger_child
+    spm_units: *business_units
+    households: *business_households
+  output: *business_results
+
+- name: Oregon uses a supplied lower net profit only for the family reporting it
+  period: 2026
+  input:
+    people:
+      a1: *first_owner
+      a2: *second_owner
+      a3: *older_child
+      a4: *younger_child
+      b1: *first_owner
+      b2: {<<: *second_owner, employment_income: 463.85}
+      b3: *older_child
+      b4: *younger_child
+    spm_units:
+      a: {<<: *business_unit, snap_self_employment_income_after_expense_deduction: 65_536.15}
+      b: {<<: *business_unit, members: *group_b, snap_self_employment_income_after_expense_deduction: 60_000}
+    households:
+      a: {members: *group_a, state_code: OR}
+      b: {members: *group_b, state_code: OR}
+  output:
+    # The first family's net matches gross. The second counts $60,463.85.
+    meets_tanf_non_cash_gross_income_test: {2026-06: [true, true]}

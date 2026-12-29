@@ -140,6 +140,16 @@ def yearly_gross_test_income(spm_unit, period, parameters, share):
     net_self_employment = yearly(
         spm_unit, "snap_self_employment_income_after_expense_deduction"
     )
+    # When gross passes through unchanged, the monthly unit sum can lose
+    # an annual cent that the individual profits still retain.
+    unit_net = spm_unit("snap_self_employment_income_after_expense_deduction", period)
+    counted_self_employment = where(
+        is_calculated(unit_net, unit_self_employment),
+        spm_unit.sum(
+            yearly(person, "snap_gross_self_employment_income_person") * earner * share
+        ),
+        net_self_employment * counted_part,
+    )
     unearned = sum(yearly(person, source) for source in p.sources.unearned)
     if "interest_income" in p.sources.unearned:
         excluded = excludes_account_interest(person, period, parameters)
@@ -150,7 +160,7 @@ def yearly_gross_test_income(spm_unit, period, parameters, share):
         person, "child_support_expense"
     )
     total = (
-        max_(spm_unit.sum(earned * share) + net_self_employment * counted_part, 0)
+        max_(spm_unit.sum(earned * share) + counted_self_employment, 0)
         + spm_unit.sum(unearned * share)
         + sum(yearly(spm_unit, source) for source in p.sources.unearned_spm_unit)
     )
