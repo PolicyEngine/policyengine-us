@@ -1,7 +1,5 @@
-Alaska child care assistance corrections committed for January 15, 2027
+Alaska child care assistance now uses own-child counts to identify parents who share a minor outside care. An entered parent role alone counts as one child. An aunt whose only child names her is excluded when the other parent's count matches their named children. In the 2025 example, annual aid rises from $0 to $8,400. Omitting the first parent's count leaves the result unchanged.
 
-Under §4100-2 B, a lower contribution effective in April through July 2019 lasts until renewal. The effective month controls, even if the family reported the change earlier. Annual aid rises by $1,575 for each Anchorage family, from $6,075 to $7,650 for a July–August cut and from $6,390 to $7,965 for a June–August cut.
+A new income drop from April through July 2019 can lower the contribution until renewal unless the family has a certified average. For a July–August cut, annual aid rises from $6,075 to $7,650.
 
-An explicit $4,000 certified monthly average applies from the first month. For quarterly dips starting in January 2026, annual aid falls by $82 from $5,842 to $5,760. Pay entries alone cannot distinguish irregular earnings from separate cuts.
-
-Under 7 AAC 41.013 and manual §§4070-3 D and 4070-4 A.1, an aunt whose only reported child names her no longer fails the student's activity test. In 2025 annual aid rises from $0 to $8,400. With two reported children and one named link, the inactive second parent still counts and aid stays $0. A count alone cannot distinguish a parent from someone reporting an unrelated child as their own. Name both parents when known.
+From August 2019, a certified average applies to temporary dips in the first month, reducing annual aid from $5,842 to $5,760 in the 2026 example.
