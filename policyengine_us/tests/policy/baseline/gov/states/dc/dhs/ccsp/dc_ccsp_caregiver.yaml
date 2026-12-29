@@ -1037,3 +1037,89 @@
   output:
     # 3 × $21,640 = $64,920. Renewal uses 85% × 68% × $198,211 = $114,565.958.
     dc_ccsp_income_eligible: {2026-01: [true, false, true, false]}
+
+- name: First fee step with and without a separately filing grandmother
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 30, person_id: 1, employment_income: 41253.19}
+      baby1: &feeBaby {age: 1, person_id: 2, parent_1_id: 1, parent_2_id: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      pupil1: &feeSibling {age: 8, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, parent_2_id: 9}
+      mother2: {age: 30, person_id: 1, employment_income: 41253.20}
+      baby2: *feeBaby
+      pupil2: *feeSibling
+      mother3: {age: 30, person_id: 1, employment_income: 41253.21}
+      baby3: *feeBaby
+      pupil3: *feeSibling
+      mother4: {age: 30, person_id: 1, employment_income: 41253.19}
+      baby4: *feeBaby
+      pupil4: *feeSibling
+      grandmother4: {age: 66, person_id: 4, pension_income: 8596.80}
+      mother5: {age: 30, person_id: 1, employment_income: 41253.20}
+      baby5: *feeBaby
+      pupil5: *feeSibling
+      grandmother5: {age: 66, person_id: 4, pension_income: 8596.80}
+      mother6: {age: 30, person_id: 1, employment_income: 41253.21}
+      baby6: *feeBaby
+      pupil6: *feeSibling
+      grandmother6: {age: 66, person_id: 4, pension_income: 8596.80}
+    tax_units:
+      return1: {members: [mother1, baby1, pupil1]}
+      return2: {members: [mother2, baby2, pupil2]}
+      return3: {members: [mother3, baby3, pupil3]}
+      return4: {members: [mother4, baby4, pupil4]}
+      separate4: {members: [grandmother4]}
+      return5: {members: [mother5, baby5, pupil5]}
+      separate5: {members: [grandmother5]}
+      return6: {members: [mother6, baby6, pupil6]}
+      separate6: {members: [grandmother6]}
+    spm_units:
+      family1: {members: [mother1, baby1, pupil1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family2: {members: [mother2, baby2, pupil2], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family3: {members: [mother3, baby3, pupil3], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family4: {members: [mother4, baby4, pupil4, grandmother4], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family5: {members: [mother5, baby5, pupil5, grandmother5], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family6: {members: [mother6, baby6, pupil6, grandmother6], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [mother1, baby1, pupil1], state_code: DC}
+      home2: {members: [mother2, baby2, pupil2], state_code: DC}
+      home3: {members: [mother3, baby3, pupil3], state_code: DC}
+      home4: {members: [mother4, baby4, pupil4, grandmother4], state_code: DC}
+      home5: {members: [mother5, baby5, pupil5, grandmother5], state_code: DC}
+      home6: {members: [mother6, baby6, pupil6, grandmother6], state_code: DC}
+  output:
+    # 151% of $27,320 is $41,253.20. Ten days at $98.65 less ten fees of $1.85.
+    dc_ccsp_copay: {2026-01: [0, 18.50, 18.50, 0, 18.50, 18.50]}
+    dc_ccsp: {2026-01: [986.50, 968, 968, 986.50, 968, 968]}
+
+- name: A monthly fee assessment applies only to the reporting family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 30, person_id: 1, employment_income: 41253.199}
+      baby1: *feeBaby
+      pupil1: *feeSibling
+      mother2: {age: 30, person_id: 1, employment_income: 40000, pension_income: 1253.20}
+      baby2: *feeBaby
+      pupil2: *feeSibling
+      mother3: {age: 30, person_id: 1, employment_income: 30000}
+      baby3: *feeBaby
+      pupil3: *feeSibling
+    tax_units:
+      return1: {members: [mother1, baby1, pupil1]}
+      return2: {members: [mother2, baby2, pupil2]}
+      return3: {members: [mother3, baby3, pupil3]}
+    spm_units:
+      family1: {members: [mother1, baby1, pupil1]}
+      family2: {members: [mother2, baby2, pupil2]}
+      family3: {members: [mother3, baby3, pupil3], dc_ccsp_countable_income: {2026-01: 3437.77}}
+    households:
+      home1: {members: [mother1, baby1, pupil1], state_code: DC}
+      home2: {members: [mother2, baby2, pupil2], state_code: DC}
+      home3: {members: [mother3, baby3, pupil3], state_code: DC}
+  output:
+    # Keep the first family's fraction of a cent. The others have $41,253.20
+    # and 12 × $3,437.77 = $41,253.24, both at or above the 151% step.
+    dc_ccsp_copay: {2026-01: [0, 18.50, 18.50]}

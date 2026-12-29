@@ -1,5 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+    PRE_RESPONSE_INPUTS,
+)
+from policyengine_us.variables.gov.states.md.msde.ccs.md_ccs_countable_income import (
+    reported_amount,
+)
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     _spouse_of,
     caregiver_matches,
@@ -94,46 +100,88 @@ def _may_be_the_unnamed_parent(person, period, members):
     return result
 
 
-def annual_family_income(spm_unit, period, members, sources):
+def _cents(amount):
+    # Only restore a cent amount when it reproduces the stored value.
+    # An exact report or a calculated amount can have finer precision.
+    scaled = amount * 100
+    nearest = np.rint(scaled)
+    dollars = nearest / 100
+    return where(
+        (amount == dollars) | (amount == dollars.astype(np.float32)), nearest, scaled
+    )
+
+
+def annual_family_cents(spm_unit, period, members, sources):
     # Restore cents before summing. A float32 monthly total can put the
     # family on the wrong side of a limit even when each entry is exact.
     person = spm_unit.members
     cents = np.zeros(person.count, dtype=np.float64)
+    year = period.this_year
     for source in sources:
-        monthly = has_input_for_period(person.simulation, source, period)
-        amount = person(source, period if monthly else period.this_year)
-        cents += np.rint(amount.astype(np.float64) * 100) * (12 if monthly else 1)
-    return spm_unit.sum(where(members, cents, 0)) / 100
+        annual, supplied = reported_amount(person, source, year)
+        base = PRE_RESPONSE_INPUTS.get(source)
+        if base and has_input_for_period(person.simulation, base, year):
+            # Keep modeled wage changes when they differ from the original entry.
+            original, entered = reported_amount(person, base, year)
+            unchanged = original.astype(np.float32) == annual
+            annual = where(entered & ~supplied & unchanged, original, annual)
+        source_cents = _cents(annual)
+        if has_input_for_period(person.simulation, source, period):
+            monthly, entered = reported_amount(person, source, period)
+            source_cents = where(entered, _cents(monthly) * 12, source_cents)
+        cents += source_cents
+    return spm_unit.sum(where(members, cents, 0))
 
 
-def adjusted_standards(spm_unit, period, parameters):
-    """Annual amounts for smaller families. Keep the original monthly tests elsewhere."""
+def _family_standards(spm_unit, period, parameters, *, include_intact):
+    """Return annual income in cents and the applicable guideline in dollars."""
+    if not current_family_rules(period):
+        return None
     members = family_members(spm_unit, period)
-    changed = spm_unit.any(~members)
-    if not changed.any():
+    smaller = spm_unit.any(~members)
+    changed = smaller.copy()
+    name = "dc_ccsp_countable_income"
+    override = has_input_for_period(spm_unit.simulation, name, period)
+    if override:
+        monthly, supplied = reported_amount(spm_unit, name, period)
+        # A different family's override bypasses the formula for omitted rows.
+        changed |= ~supplied
+    if not include_intact and not changed.any():
         return None
     year = period.this_year
     size = spm_unit.sum(members)
     group = spm_unit.household("state_group_str", year)
     adjusted = fpg(size, group, year, parameters)
-    if has_input_for_period(spm_unit.simulation, "dc_ccsp_countable_income", period):
-        income = spm_unit("dc_ccsp_countable_income", period)
-        annual = np.rint(income.astype(np.float64) * 100) * 12 / 100
+    guideline = where(smaller, adjusted, spm_unit("spm_unit_fpg", year))
+    if override and supplied.all():
+        cents = _cents(monthly) * 12
     else:
         sources = parameters(
             period
         ).gov.states.dc.dhs.ccsp.income.countable_income.sources
-        annual = annual_family_income(spm_unit, period, members, sources)
-    return changed, annual, adjusted, size
+        cents = annual_family_cents(spm_unit, period, members, sources)
+        if override:
+            cents = where(supplied, _cents(monthly) * 12, cents)
+    return changed, cents, guideline, size
+
+
+def adjusted_standards(spm_unit, period, parameters):
+    standards = _family_standards(spm_unit, period, parameters, include_intact=False)
+    if standards is None:
+        return None
+    changed, cents, guideline, size = standards
+    return changed, cents / 100, guideline, size
 
 
 def fee_ratio(person, period, parameters):
     unit = person.spm_unit.reference_entity
-    ratio = unit("dc_ccsp_countable_income", period) / unit("spm_unit_fpg", period)
-    standards = adjusted_standards(unit, period, parameters)
-    if standards is not None:
-        changed, annual, guideline, _ = standards
-        ratio = where(changed, annual / guideline, ratio)
+    standards = _family_standards(unit, period, parameters, include_intact=True)
+    if standards is None:
+        ratio = unit("dc_ccsp_countable_income", period) / unit("spm_unit_fpg", period)
+    else:
+        # The published labels are whole percentages of the annual guideline.
+        _, cents, guideline, _ = standards
+        ratio = (cents // guideline) / 100
     return unit.project(ratio)
 
 
@@ -153,5 +201,5 @@ class dc_ccsp_countable_income(Variable):
         original = add(spm_unit, period, sources)
         if members.all():
             return original
-        annual = annual_family_income(spm_unit, period, members, sources)
-        return where(spm_unit.any(~members), annual / 12, original)
+        cents = annual_family_cents(spm_unit, period, members, sources)
+        return where(spm_unit.any(~members), cents / 1200, original)
