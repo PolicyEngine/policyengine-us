@@ -2,4 +2,4 @@ Utah child care assistance now protects participation between reviews from April
 
 Enter actual monthly wages and each of the three preceding months of business profits, including zeros. Yearly zeros can be saved defaults, so incomplete records still use annual earnings. In the October examples, recording zero pay removes $857 and recording zero August profit removes $900. With complete qualifying records for one source, reporting a change from 14 to 40 hours in ut_ccap_current_weekly_hours adds $900. Leave it at -1 for an unchanged schedule.
 
-Enter hours for every child in paid care and a zero charge for each child in free care. Recording a teenager's free club leaves the family bill for a seven-year-old, allowing $7,920 in 2026.
+Enter hours for every child in paid care and a zero charge for each child in free care. Recording a teenager's free club leaves the family bill for a seven-year-old, allowing $7,920 in 2026, as before.
