@@ -10,10 +10,8 @@ class nh_fanf_payment_standard(Variable):
     reference = "https://gc.nh.gov/rsa/html/xii/167/167-77-g.htm"
     defined_for = StateCode.NH
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve fractions through the strict income test and grant floor.
-        self.dtype = np.float64
+    # Preserve fractions through the strict income test and grant floor.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.fanf.payment_standard

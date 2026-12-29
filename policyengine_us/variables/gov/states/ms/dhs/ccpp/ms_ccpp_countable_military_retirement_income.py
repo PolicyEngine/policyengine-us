@@ -24,10 +24,8 @@ class ms_ccpp_countable_military_retirement_income(Variable):
         "https://www.sos.ms.gov/adminsearch/ACCode/00000340c.pdf#page=28",
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve annual cents through monthly proration.
-        self.dtype = np.dtype(np.float64)
+    # Preserve annual cents through monthly proration.
+    dtype = np.float64
 
     def formula(person, period, parameters):
         eligible_child = person("ms_ccpp_eligible_child", period)
