@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_parent_meets_working_requirements import (
+    parent_is_working,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
 )
@@ -140,7 +143,38 @@ def yearly_amount(spm_unit, period, parameters, variable, annual_amount):
     return where(supplied, entered, annual_amount(spm_unit, period, parameters))
 
 
-def il_ccap_annual_countable_income(spm_unit, period, parameters):
+def _student_claimers(person, period, parameters, role):
+    # 23 Ill. Adm. Code 2060.230(c)(5), (9). Teen pupils qualify
+    # as working families. Only the school or training route adds income.
+    year = period.this_year
+    limit = parameters(period).gov.states.il.dhs.ccap.age_limit.teen_parent
+    teen_pupil = (person("age", year) <= limit) & (
+        person("is_in_k12_school", year) | person("is_in_secondary_school", year)
+    )
+    student = (
+        (role == role.possible_values.RESPONSIBLE)
+        & person("is_full_time_student", year)
+        & ~parent_is_working(person, period)
+        & ~teen_pupil
+    )
+    filer = person("is_tax_unit_head_or_spouse", year)
+    same_return = person.tax_unit.any(student & person("is_tax_unit_dependent", year))
+    # A separate filing identifies no particular claiming return.
+    other_return = person.spm_unit.any(
+        student & filer & person("claimed_as_dependent_on_another_return", year)
+    )
+    return filer & (role == role.possible_values.OUTSIDE) & (same_return | other_return)
+
+
+def il_ccap_annual_eligibility_income(spm_unit, period, parameters):
+    return il_ccap_annual_countable_income(
+        spm_unit, period, parameters, include_claimers=True
+    )
+
+
+def il_ccap_annual_countable_income(
+    spm_unit, period, parameters, include_claimers=False
+):
     """Countable income for the year, added up in 64-bit from whole cents."""
     p = parameters(period).gov.states.il.dhs.ccap.income
     person = spm_unit.members
@@ -150,6 +184,8 @@ def il_ccap_annual_countable_income(spm_unit, period, parameters):
 
     role = person("il_ccap_resolved_family_role", period.this_year)
     member = role != role.possible_values.OUTSIDE
+    if include_claimers and period.start.year >= 2026:
+        member |= _student_claimers(person, period, parameters, role)
     # IDHS 01.02.03 exempts child earnings except for the applicant parent.
     applicant = role == role.possible_values.RESPONSIBLE
     gross_income = np.zeros(person.count, dtype=np.float64)

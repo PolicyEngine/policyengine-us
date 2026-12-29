@@ -4,6 +4,21 @@ from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_military
 )
 
 
+def parent_is_working(person, period):
+    return (
+        add(
+            person,
+            period,
+            [
+                "employment_income",
+                "self_employment_income",
+                "sstb_self_employment_income",
+            ],
+        )
+        > 0
+    )
+
+
 class il_ccap_parent_meets_working_requirements(Variable):
     value_type = bool
     entity = SPMUnit
@@ -15,18 +30,7 @@ class il_ccap_parent_meets_working_requirements(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         parents = working_parents(person, period)
-        is_working = (
-            add(
-                person,
-                period,
-                [
-                    "employment_income",
-                    "self_employment_income",
-                    "sstb_self_employment_income",
-                ],
-            )
-            > 0
-        )
+        is_working = parent_is_working(person, period)
         is_full_time_student = person("is_full_time_student", period)
         ineligible_parent = parents & ~(is_working | is_full_time_student)
         return spm_unit.sum(ineligible_parent) == 0

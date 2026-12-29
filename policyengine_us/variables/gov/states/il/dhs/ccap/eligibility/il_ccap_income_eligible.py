@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_smi im
     il_ccap_annual_smi,
 )
 from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_income import (
-    il_ccap_annual_countable_income,
+    il_ccap_annual_eligibility_income,
     yearly_amount,
 )
 
@@ -34,7 +34,7 @@ class il_ccap_income_eligible(Variable):
             period,
             parameters,
             "il_ccap_countable_income",
-            il_ccap_annual_countable_income,
+            il_ccap_annual_eligibility_income,
         )
         enrolled_in_ccap = spm_unit("il_ccap_enrolled", period)
         initial_rate = p.new_applicants_rate
