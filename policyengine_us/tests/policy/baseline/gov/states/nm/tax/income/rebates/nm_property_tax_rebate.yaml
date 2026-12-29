@@ -809,6 +809,67 @@
     # PIT-RC line 17c, max(0, $300 - $180) / 2 = $60.
     nm_property_tax_rebate: [60, 0]
 
+- name: Only the taxable home counts subsidized rent
+  period: 2025
+  input:
+    people:
+      tenant: {age: 65, rent: 4_500}
+      public: {age: 65, rent: 4_500}
+    tax_units:
+      one: {members: [tenant], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+      two: {members: [public], filing_status: SINGLE, nm_modified_gross_income: 16_000}
+    spm_units:
+      first: {members: [tenant], housing_assistance: 1_500}
+      second: {members: [public], housing_assistance: 1_500}
+    households:
+      taxable: {members: [tenant], state_code: NM, is_in_public_housing: false}
+      exempt: {members: [public], state_code: NM, is_in_public_housing: true}
+  output:
+    # ($4,500 + $1,500) * 6% - $180 for the taxable home only.
+    nm_property_tax_rebate: [180, 0]
+
+- name: Public housing with gross rent and $0 separate property tax in 2025
+  period: 2025
+  input:
+    state_code: NM
+    age: 65
+    filing_status: SINGLE
+    nm_modified_gross_income: 16_000
+    is_in_public_housing: true
+    pre_subsidy_rent: 6_000
+    housing_assistance: 1_500
+    real_estate_taxes: 0
+  output:
+    nm_property_tax_rebate: 0
+
+- name: Public housing with net rent and $300 separate property tax in 2025
+  period: 2025
+  input:
+    state_code: NM
+    age: 65
+    filing_status: SINGLE
+    nm_modified_gross_income: 16_000
+    is_in_public_housing: true
+    rent: 4_500
+    housing_assistance: 1_500
+    real_estate_taxes: 300
+  output:
+    nm_property_tax_rebate: 120
+
+- name: Public housing with net rent and $0 separate property tax in 2024
+  period: 2024
+  input:
+    state_code: NM
+    age: 65
+    filing_status: SINGLE
+    nm_modified_gross_income: 16_000
+    is_in_public_housing: true
+    rent: 4_500
+    housing_assistance: 1_500
+    real_estate_taxes: 0
+  output:
+    nm_property_tax_rebate: 180
+
 - name: An explicit zero on one return leaves the other household's fractional wages intact
   period: 2025
   input:

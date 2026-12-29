@@ -42,6 +42,10 @@ class nm_property_tax_rebate(Variable):
         rent = tax_unit.sum(
             where(has_gross_rent, gross_rent, net_rent + share * subsidy_left)
         )
+        # 2025 PIT-RC RC-5 and 42 USC 1437d(d). Exclude exempt rent
+        # after allocating aid so another tenant never receives its share.
+        if period.start.year >= 2025:
+            rent = where(tax_unit.household("is_in_public_housing", period), 0, rent)
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
         qualifying_tax = joint_return_amount(
             tax_unit, period, property_tax + rent * p.rent_rate, same_home=True
