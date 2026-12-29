@@ -1,0 +1,3 @@
+Fix the filers’ share of an entered untaxed Social Security total. A net repayment by the head and spouse leaves no untaxed benefit, and the share cannot be negative. Otherwise, subtract dependents’ benefits when the total covers them and keep a smaller positive total for the filers. A zero or missing total uses calculated benefits from 2015 onward. Earlier years use entries only. Direct filer entries still take precedence.
+
+Wisconsin assumes the repayment qualifies because prior inclusion is unknown. Counting it once raises the 2024 homestead credit from $715.40 to $855.96 for a pensioner with a child receiving benefits and lowers it from $891.10 to $820.82 for a worker reporting a negative total.
