@@ -11,7 +11,7 @@ class va_tanf_grant_standard(Variable):
     reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfx2fview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51"
 
     def formula(spm_unit, period, parameters):
-        unit_size = spm_unit("va_tanf_assistance_unit_size", period)
+        unit_size = spm_unit("va_tanf_unit_size", period)
         return grant_standard(spm_unit, period, parameters, unit_size)
 
 

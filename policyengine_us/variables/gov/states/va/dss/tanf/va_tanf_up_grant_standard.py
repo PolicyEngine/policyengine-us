@@ -11,14 +11,14 @@ class va_tanf_up_grant_standard(Variable):
     reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfx2fview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51"
 
     def formula(spm_unit, period, parameters):
-        unit_size = spm_unit("va_tanf_assistance_unit_size", period)
+        unit_size = spm_unit("va_tanf_unit_size", period)
         p = parameters(period).gov.states.va.dss.tanf
         # Access July 2020 base values
         p_up_grant_standard = (
             parameters.gov.states.va.dss.tanf.payment.up_grant_standard(f"2020-10-01")
         )
         ceiling = clip(unit_size, 1, p.max_unit_size)
-        additional = max_(unit_size - ceiling, 0)
+        additional = unit_size - ceiling
 
         county = spm_unit.household("county_str", period)
         if_group3 = np.isin(county, p.localities.group3)

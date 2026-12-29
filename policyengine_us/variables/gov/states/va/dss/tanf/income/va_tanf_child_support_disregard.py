@@ -15,7 +15,7 @@ def support_disregard(spm_unit, period, parameters, reserved=0):
     # DCSE's own payment to the family uses the month's disregard first.
     used_by_dcse = spm_unit("va_tanf_support_disregard_used_by_dcse", period)
     reserved = reserved + max_(used_by_dcse, 0)
-    member = spm_unit.members("va_tanf_is_assistance_unit_member", period)
+    member = spm_unit.members("va_tanf_unit_member", period)
     alimony = add(spm_unit.members, period, ["alimony_income"])
     spousal_support = max_(spm_unit.sum(where(member, alimony, 0)), 0)
     same_order = spm_unit("va_tanf_spousal_support_paid_with_child_support", period)

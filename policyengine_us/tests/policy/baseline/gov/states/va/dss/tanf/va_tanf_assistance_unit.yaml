@@ -13,8 +13,8 @@
       home: &arlington {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
     # Two people less the SSI recipient leaves one at $366.
-    va_tanf_is_assistance_unit_member: [false, true]
-    va_tanf_assistance_unit_size: 1
+    va_tanf_unit_member: [false, true]
+    va_tanf_unit_size: 1
     va_tanf: 366
 
 - name: A parent receiving SSI leaves a one-child unit in Pittsylvania
@@ -97,7 +97,7 @@
       child: *ssi_child
   output:
     # The child qualifies the parent, who alone receives $366.
-    va_tanf_is_assistance_unit_member: [true, false]
+    va_tanf_unit_member: [true, false]
     va_tanf: 366
 
 - name: Both parent and child receive SSI
@@ -109,7 +109,7 @@
       child: *ssi_child
   output:
     # Two less two leaves no member and no payment.
-    va_tanf_assistance_unit_size: 0
+    va_tanf_unit_size: 0
     va_tanf: 0
 
 - name: One married parent receives SSI
@@ -174,7 +174,7 @@
       home: {<<: *arlington, members: *six_people}
   output:
     # Six less four leaves two. The child's $500 exceeds $489.
-    va_tanf_assistance_unit_size: 2
+    va_tanf_unit_size: 2
     va_tanf: 0
 
 - name: An undocumented mother has no income to deem
@@ -313,7 +313,7 @@
     # Both members qualify for the $489 standard.
     va_tanf: 489
 
-- name: Before November 2010 the model includes the SSI parent
+- name: The SSI parent is excluded in October 2010
   period: 2010-10
   input: &historical
     <<: *ssi_home
@@ -323,15 +323,15 @@
     households:
       home: {members: [mother, child], state_code: {2010: VA}, county_str: {2010: ARLINGTON_COUNTY_VA}}
   output:
-    # The earlier unit includes both people, 1 + 1 = 2.
-    va_tanf_assistance_unit_size: 2
+    # Two people less one reported recipient leaves one.
+    va_tanf_unit_size: 1
 
-- name: From November 2010 the reported SSI parent is excluded
+- name: The SSI parent is still excluded in November 2010
   period: 2010-11
   input: *historical
   output:
     # Two people less one reported recipient leaves one.
-    va_tanf_assistance_unit_size: 1
+    va_tanf_unit_size: 1
 
 - name: SSI in one family does not change the other family's grant
   period: 2026-01
@@ -418,3 +418,31 @@
   output:
     # The mother is outside the unit. $400 exceeds $366.
     va_tanf: 0
+
+- name: Two undocumented parents who can work stay in the two-parent program
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      mother: *undocumented
+      father: *undocumented_father
+      child: *child
+  output:
+    # Both parents are able-bodied. The child alone gets $366.
+    va_up_tanf_eligibility: true
+    va_tanf_unit_size: 1
+    va_tanf: 366
+
+- name: A parent on SSI beside an undocumented parent isn't a two-parent case
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      mother: *ssi_mother
+      father: *undocumented_father
+      child: *child
+  output:
+    # One parent is on SSI and the other has no income to deem.
+    va_up_tanf_eligibility: false
+    va_tanf_unit_size: 1
+    va_tanf: 366

@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_is_assistance_unit_member import (
-    is_child,
-)
 
 
 class va_tanf_child_support_received(Variable):
@@ -14,20 +11,29 @@ class va_tanf_child_support_received(Variable):
     documentation = (
         "Child support received by the assistance unit in the month, "
         "without spousal support, which is alimony income. "
+        "Support for a child on SSI doesn't count. "
         "Use actual receipts when known, excluding support passed through "
         "or returned by DCSE that Virginia excludes from income. "
         "Otherwise, use the nonnegative monthly share of annual child support."
     )
-    reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=61"
+    reference = (
+        "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=61",
+        # 305.4 F.2
+        "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=73",
+        # (C)
+        "https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section30/",
+    )
 
     def formula(spm_unit, period, parameters):
         return max_(add(spm_unit, period, ["child_support_received"]), 0)
 
-    def formula_2010_11(spm_unit, period, parameters):
-        # Manual 305.4 E, p. 73. Support recorded for an adult belongs to
-        # the child. Only an excluded child's own record identifies it as out.
+    def formula_2003_01_01(spm_unit, period, parameters):
         person = spm_unit.members
-        member = person("va_tanf_is_assistance_unit_member", period)
-        include = member | ~is_child(person, period, parameters)
         support = add(person, period, ["child_support_received"])
-        return max_(spm_unit.sum(where(include, support, 0)), 0)
+        member = person("va_tanf_unit_member", period)
+        child = person("va_tanf_is_dependent_child", period)
+        # An adult may collect the support of any child at home. It stays out only
+        # if there are children and none of them is in the unit.
+        none_in_unit = spm_unit.any(child) & ~spm_unit.any(child & member)
+        counts = where(child, member, ~spm_unit.project(none_in_unit))
+        return max_(spm_unit.sum(where(counts, support, 0)), 0)

@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_grant_standard import (
     grant_standard,
 )
-from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_is_assistance_unit_member import (
+from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_unit_member import (
     is_child,
     on_ssi,
 )
@@ -30,7 +30,7 @@ class va_tanf_income_deemed_from_ineligible_adults(Variable):
 
     def formula_2010_11(spm_unit, period, parameters):
         person = spm_unit.members
-        member = person("va_tanf_is_assistance_unit_member", period)
+        member = person("va_tanf_unit_member", period)
         parent = (
             ~member & ~is_child(person, period, parameters) & ~on_ssi(person, period)
         )
