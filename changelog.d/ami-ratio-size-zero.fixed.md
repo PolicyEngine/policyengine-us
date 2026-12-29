@@ -1,0 +1,1 @@
+Kept tax calculations running when a tax unit enters a size of zero. HUD's income table, which the home energy rebate reads, has no row for zero people, so the calculation now uses the row for one person.
