@@ -29,11 +29,7 @@ class ms_ccpp_activity_eligible(Variable):
         # life-threatening illness; we don't track that at the moment.
         individually_eligible = meets_work_requirement | is_student | is_ssi_disabled
         role = current_roles(person, period)
-        # Keep the filing proxy for unresolved households and teen parents.
-        responsible = (role == MSCCPPFamilyRole.RESPONSIBLE.index) & (
-            person("is_adult", period.this_year) | is_head_or_spouse
-        )
-        tested = responsible | (
-            (role == MSCCPPFamilyRole.NOT_STATED.index) & is_head_or_spouse
-        )
+        # A dependent parent must meet the same activity test as a filer.
+        responsible = role == MSCCPPFamilyRole.RESPONSIBLE.index
+        tested = where(person.spm_unit.any(responsible), responsible, is_head_or_spouse)
         return spm_unit.any(tested) & ~spm_unit.any(tested & ~individually_eligible)
