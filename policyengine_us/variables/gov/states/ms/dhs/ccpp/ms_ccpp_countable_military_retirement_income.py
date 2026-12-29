@@ -4,6 +4,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     group_member_indices,
     linked_child_count,
     possible_parent,
+    PARENT_AGE_GAP,
 )
 from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_is_parent import (
     OwnEntries,
@@ -73,20 +74,17 @@ def family_roles(person, period):
     )
     presumed = ~child & unlinked & person.tax_unit.any(child & blank1 & blank2)
 
-    # A claimant eligible for care herself needs a different child. Discount
-    # every linked child and allow for other unlinked children in the home.
+    # A disabled claimant may herself qualify for care. Her reported child
+    # can be on the other parent's return, but needs an open parent slot.
     spare = person("own_children_in_household", year) - linked_child_count(person, year)
-    candidate = open_slot & (child | person("is_child", year))
-    other = person.filled_array(0)
+    age = person("age", year)
+    candidate = open_slot & child
     applicant = person.filled_array(False)
     index = np.arange(person.count)
-    for row in group_member_indices(person.household):
-        possible = (row >= 0) & (row != index) & candidate[row]
-        possible &= (first[row] != index) & (second[row] != index)
-        on_return = child[row] & (unit[row] == unit)
-        applicant |= possible & on_return
-        other = other + (possible & ~on_return)
-    parent_claimant = child & filer & applicant & (spare > other)
+    for row in group_member_indices(person.spm_unit):
+        possible = (row >= 0) & candidate[row] & (age - age[row] >= PARENT_AGE_GAP)
+        applicant |= possible & (first[row] != index) & (second[row] != index)
+    parent_claimant = child & filer & applicant & (spare > 0)
 
     role = person("ms_ccpp_family_role", year)
     roles = role.possible_values

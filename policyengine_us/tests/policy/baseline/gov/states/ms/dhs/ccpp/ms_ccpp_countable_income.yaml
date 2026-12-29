@@ -1146,3 +1146,46 @@
   output:
     # Neither a filled second slot nor the filing child herself supplies a child in care.
     ms_ccpp_countable_income: [0, 0]
+
+- name: An unnamed parent must be at least twelve years older than the possible child in 2026.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent_gap11: {person_id: {2026: 1}, age: {2026: 18}, is_disabled: {2026: true}, is_ssi_disabled: {2026: true}, ssi: {2026: 0}, own_children_in_household: {2026: 1}, military_retirement_pay_survivors: {2026: 12000}}
+      worker_gap11: {person_id: {2026: 2}, age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      baby_gap11: {person_id: {2026: 3}, age: {2026: 7}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      parent_gap12: {person_id: {2026: 1}, age: {2026: 18}, is_disabled: {2026: true}, is_ssi_disabled: {2026: true}, ssi: {2026: 0}, own_children_in_household: {2026: 1}, military_retirement_pay_survivors: {2026: 12000}}
+      worker_gap12: {person_id: {2026: 2}, age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      baby_gap12: {person_id: {2026: 3}, age: {2026: 6}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      parent_gap13: {person_id: {2026: 1}, age: {2026: 18}, is_disabled: {2026: true}, is_ssi_disabled: {2026: true}, ssi: {2026: 0}, own_children_in_household: {2026: 1}, military_retirement_pay_survivors: {2026: 12000}}
+      worker_gap13: {person_id: {2026: 2}, age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      baby_gap13: {person_id: {2026: 3}, age: {2026: 5}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+    marital_units:
+      parent_gap11: {members: [parent_gap11]}
+      worker_gap11: {members: [worker_gap11]}
+      baby_gap11: {members: [baby_gap11]}
+      parent_gap12: {members: [parent_gap12]}
+      worker_gap12: {members: [worker_gap12]}
+      baby_gap12: {members: [baby_gap12]}
+      parent_gap13: {members: [parent_gap13]}
+      worker_gap13: {members: [worker_gap13]}
+      baby_gap13: {members: [baby_gap13]}
+    tax_units:
+      parent_gap11: {members: [parent_gap11]}
+      worker_gap11: {members: [worker_gap11, baby_gap11]}
+      parent_gap12: {members: [parent_gap12]}
+      worker_gap12: {members: [worker_gap12, baby_gap12]}
+      parent_gap13: {members: [parent_gap13]}
+      worker_gap13: {members: [worker_gap13, baby_gap13]}
+    spm_units:
+      parent_gap11: {members: [parent_gap11, worker_gap11, baby_gap11], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+      parent_gap12: {members: [parent_gap12, worker_gap12, baby_gap12], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+      parent_gap13: {members: [parent_gap13, worker_gap13, baby_gap13], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+    households:
+      parent_gap11: {members: [parent_gap11, worker_gap11, baby_gap11], state_code: {2026: MS}}
+      parent_gap12: {members: [parent_gap12, worker_gap12, baby_gap12], state_code: {2026: MS}}
+      parent_gap13: {members: [parent_gap13, worker_gap13, baby_gap13], state_code: {2026: MS}}
+  output:
+    # Only gaps of 12 and 13 add the $1,000 monthly annuity to $1,500 wages.
+    ms_ccpp_countable_income: [1500, 2500, 2500]
