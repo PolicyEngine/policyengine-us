@@ -13,3 +13,19 @@
     state_code: MA
   output:
     ma_tafdc_immigration_status_eligible: false
+
+- name: Neither new status qualifies a family and a citizen child still qualifies the unit.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, immigration_status: NONIMMIGRANT}
+      child: {age: 10, immigration_status: ASYLUM_APPLICANT}
+      applicant: {age: 35, immigration_status: ASYLUM_APPLICANT}
+      citizen: {age: 10, immigration_status: CITIZEN}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [applicant, citizen]}
+    households:
+      home: {members: [parent, child, applicant, citizen], state_code: MA}
+  output:
+    ma_tafdc_immigration_status_eligible: [false, true]

@@ -492,6 +492,15 @@ FORMULA_READS = {
 # part of the formula's variable nor a variable it is part of): what someone
 # read it with. Formulas not named here read none.
 RULED_READS = {
+    # The first three reads identify self-employment alone. The last two
+    # detect entered SSI. None of these reads adds income to the payment.
+    "ak_ssp": {
+        "employment_income",
+        "self_employment_income",
+        "sstb_self_employment_income",
+        "ssi",
+        "ssi_if_takes_up",
+    },
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement

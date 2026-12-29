@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
+    medicaid_in_current_tax_household,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
     medicaid_filer_spouse_sum,
@@ -121,7 +122,9 @@ def calculated_medicaid_household_income(person, period):
             person("is_tax_unit_head", period) * separate_spouse_income
         ),
     )
-    tax_member_income_sum = person.tax_unit.sum(tax_member_income)
+    tax_member_income_sum = person.tax_unit.sum(
+        tax_member_income * medicaid_in_current_tax_household(person, period.this_year)
+    )
     tax_household_income = tax_member_income_sum + filer_separate_spouse_income
     # With parent links, every dependent shares the taxpayer's
     # household, including that taxpayer's flagged separately filing

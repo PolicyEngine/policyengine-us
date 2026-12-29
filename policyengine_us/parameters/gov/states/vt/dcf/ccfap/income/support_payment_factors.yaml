@@ -1,0 +1,23 @@
+description: Vermont converts scheduled child support payments to monthly expenses with these factors under the Child Care Financial Assistance Program.
+metadata:
+  unit: /1
+  period: month
+  reference:
+    - title: CDD.1110 Income Eligibility and Household Size, section D.4(a)
+      href: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1110-Income-Eligibility-and-Household-Size.pdf#page=10
+weekly:
+  description: Vermont multiplies weekly scheduled expenses by this factor to calculate monthly expenses.
+  values:
+    2026-02-02: 4.3
+biweekly:
+  description: Vermont multiplies biweekly scheduled expenses by this factor to calculate monthly expenses.
+  values:
+    2026-02-02: 2.15
+semimonthly:
+  description: Vermont multiplies semimonthly scheduled expenses by this factor to calculate monthly expenses.
+  values:
+    2026-02-02: 2
+monthly:
+  description: Vermont multiplies monthly scheduled expenses by this factor to calculate monthly expenses.
+  values:
+    2026-02-02: 1
