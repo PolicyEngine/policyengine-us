@@ -13,6 +13,7 @@ class dc_gac_resources_eligible(Variable):
         "https://www.govinfo.gov/content/pkg/PLAW-107publ171/pdf/PLAW-107publ171.pdf",
         "https://www.fns.usda.gov/snap/fy-2015-snap-resource-limit-memo",
         "https://www.ecfr.gov/current/title-7/section-271.2",
+        "https://dhs.dc.gov/sites/default/files/2026-09/ESA%20SNAP%20Policy%20Manual_FY2026-9.24.26%20%281%29.pdf#page=182",
     )
     defined_for = StateCode.DC
 
@@ -44,7 +45,11 @@ class dc_gac_resources_eligible(Variable):
 def child_resource_test(spm_unit, period, standard, higher):
     person = spm_unit.members
     children = person("dc_gac_eligible_child", period)
-    disabled = person("is_usda_disabled", period.this_year)
+    year = period.this_year
+    survivor = person("is_surviving_child_of_disabled_veteran", year)
+    disabled = person("is_usda_disabled", year) | (
+        survivor & person("is_disabled", year)
+    )
     limit = where(spm_unit.any(children & disabled), higher, standard)
     return within_limit(spm_unit, period, limit)
 
