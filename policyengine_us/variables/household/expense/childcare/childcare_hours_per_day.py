@@ -15,10 +15,5 @@ class childcare_hours_per_day(Variable):
         "and childcare_days_per_week blank. The model cannot infer missing shifts. "
         "For shifts starting together, 11, 1, 1, 1 and 1 hours alongside five "
         "eight-hour days give 11 + 4 × 8 = 43 provider hours. With no fee and a "
-        "$40,000 bill, that pays (40 + 3 × 1.5) × 52 × $13.50 = $31,239 in 2025. "
-        "After the January 15, 2027 repair, a 40-hour weekly authorization entered "
-        "once for the year on a $28,080 bill with no fee pays $24,960 instead of "
-        "$2,080 in 2024 and $28,080 instead of $2,340 in 2025. When 15 hours fall "
-        "within a sibling’s 40-hour schedule on a $40,000 bill with no fee, those "
-        "same payments replace $9,360 and $10,530 respectively."
+        "$40,000 bill, that pays (40 + 3 × 1.5) × 52 × $13.50 = $31,239 in 2025."
     )
