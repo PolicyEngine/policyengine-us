@@ -1770,6 +1770,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             # Record answers before sparse boolean inputs default to false.
             _mark_explicit_sparse_inputs("is_veteran", "nj_veteran_status_entered")
             _mark_explicit_sparse_inputs(
+                "tx_mbi_mandatory_payroll_deductions",
+                "tx_mbi_mandatory_payroll_deductions_entered",
+            )
+            _mark_explicit_sparse_inputs(
+                "tx_mbi_gross_earned_income",
+                "tx_mbi_gross_earned_income_entered",
+            )
+            _mark_explicit_sparse_inputs(
                 "medicaid_household_income_monthly",
                 "medicaid_household_income_monthly_entered",
             )
