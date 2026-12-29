@@ -326,3 +326,30 @@
   output:
     # 12 x ($400 x (1.6706 + 1.5974) - $30), or $360 off the entered price.
     co_omnisalud: [15_326.40, 7_640, 0, 0, 0.01, 7_838.88, 7_487.52]
+
+- name: In 2022 only the existing federal benchmark is used
+  period: 2022
+  input:
+    people:
+      missing: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+      entered: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+    tax_units:
+      first: {members: [missing]}
+      second: {members: [entered], slcsp: 8_000}
+    households:
+      home_1: {members: [missing], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [entered], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [0, 8_000]
+
+- name: The eligible adult's own quote starts in 2023
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 18_000
+    immigration_status: UNDOCUMENTED
+    slcsp_age_0: 4_800
+  output:
+    co_omnisalud: 8_018.88

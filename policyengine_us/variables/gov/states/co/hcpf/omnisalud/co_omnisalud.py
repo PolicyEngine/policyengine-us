@@ -22,6 +22,9 @@ class co_omnisalud(Variable):
     """
 
     def formula(tax_unit, period, parameters):
+        return tax_unit("slcsp", period, options=[ADD])
+
+    def formula_2023(tax_unit, period, parameters):
         eligible = tax_unit.members("co_omnisalud_eligible", period)
         enrollees = tax_unit.sum(eligible)
         subsidy = np.zeros(tax_unit.count)
