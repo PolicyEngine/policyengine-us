@@ -283,18 +283,19 @@
       home_c: {members: [worker_c, payer_c, child_c], state_code: NH}
   output:
     # All three have 46,238.40 / 12 = 3,853.20 wages and 2,400 / 12 = 200 pension.
-    # SSI keeps alimony in. (3,853.20 - 65) / 2 + 200 - 20 - 1,491 = 583.10.
-    # SSI pays 994 - (583.10 - 20) = 430.90, regardless of the NH flag.
-    # A alone deducts 3,600 / 12 = 300. 583.10 - 300 / 2 = 433.10.
-    # A counts 433.10 + 430.90 - 13 = 851. Grant = 1,008 - 851 = 157.
+    # B and C deem (3,853.20 - 65) / 2 + 200 - 20 - 1,491 = 583.10.
+    # SSI pays 994 - (583.10 - 20) = 430.90. A's payer uses only 200.
+    # (3,853.20 - 85) / 2 - 1,491 = 393.10. SSI = 994 - 373.10 = 620.90.
+    # NH pools wages and deducts 300, leaving 583.10 - 150 = 433.10.
+    # A counts 433.10 + 620.90 - 13 = 1,041, above 1,008. No grant.
     # B and C count 583.10 + 430.90 - 13 = 1,001. Grant = 1,008 - 1,001 = 7.
     people:
       child_a:
-        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 583.10
-        ssi: 430.90
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 393.10
+        ssi: 620.90
         nh_ssp_unearned_income_deemed_from_ineligible_parent: 433.10
-        nh_ssp_countable_income: 851
-        nh_ssp: 157
+        nh_ssp_countable_income: 1_041
+        nh_ssp: 0
       child_b:
         ssi_unearned_income_deemed_from_ineligible_parent_monthly: 583.10
         ssi: 430.90
@@ -394,18 +395,18 @@
   output:
     people:
       child:
-        # SSI omits interest. 497 - 200 = 297 still comes off earnings.
-        # (4,000 - 100 - 297 - 85) / 2 - 1,491 = 268. SSI = 994 - 248 = 746.
-        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 268
-        ssi: 746
+        # SSI omits interest and the payer uses all 200 pension for support.
+        # (4,000 - 100 - 497 - 85) / 2 - 1,491 = 168. SSI = 994 - 148 = 846.
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 168
+        ssi: 846
         # NH keeps 120 / 12 = 10 interest. 497 - 200 - 10 = 287 remains.
         # (4,000 - 100 - 200 - 287 - 85) / 2 - 1,491 = 173.
         nh_ssp_unearned_income_deemed_from_ineligible_parent: 173
-        # 173 + 746 - 13 = 906. Grant = 1,008 - 906 = 102.
-        nh_ssp_countable_income: 906
-        nh_ssp: 102
+        # 173 + 846 - 13 = 1,006. Grant = 1,008 - 1,006 = 2.
+        nh_ssp_countable_income: 1_006
+        nh_ssp: 2
 
-- name: A blind applicant stops sharing in the month they turn 18
+- name: A blind applicant shares through the month they turn 18
   period: 2026-05
   absolute_error_margin: 0.001
   input:
@@ -439,11 +440,12 @@
       home: {members: [parent, younger, older], state_code: {2026: NH}}
   output:
     # (3,853.20 - 85) / 2 - 994 = 890.10. May has two applicants, 445.05 each.
-    # From June the 18-year-old is neither a recipient nor a student sibling.
+    # He-W 652.03(q) keeps both shares at 890.10 / 2 through June.
+    # From July the 18-year-old is neither a recipient nor a student sibling.
     # The younger child gets all 890.10. The parent never takes a share.
     nh_ssp_unearned_income_deemed_from_ineligible_parent:
       2026-05: [0, 445.05, 445.05]
-      2026-06: [0, 890.10, 0]
+      2026-06: [0, 445.05, 445.05]
       2026-07: [0, 890.10, 0]
 
 - name: A blind nonapplicant can receive a sibling allocation up to the student limit
@@ -1056,3 +1058,322 @@
           2026-01: 0
           2026-02: 2
           2026-03: 2
+
+- name: Older of two blind applicants turns 18 in June with yearly age 17
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      younger:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+      older:
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+    tax_units:
+      joint: {members: [parent, younger, older]}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [younger]}
+      second: {members: [older]}
+    households:
+      home: {members: [parent, younger, older], state_code: NH}
+  output:
+    # Half of 890.10 each through June. SSI = 994 - (445.05 - 20).
+    # NH = 1,008 - (445.05 + 568.95 - 13) = 7. From July the older
+    # child counts only SSI and gets 1,008 - (994 - 13) = 27.
+    ssi:
+      2026-06: [0, 568.95, 568.95]
+      2026-07: [0, 123.90, 994]
+    nh_ssp:
+      2026-06: [0, 7, 7]
+      2026-07: [0, 7, 27]
+      2026: [0, 84, 204]
+
+- name: Older of two blind applicants turns 18 in June with yearly age 18
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      younger:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+      older:
+        age: 18
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+    tax_units:
+      joint: {members: [parent, younger, older]}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [younger]}
+      second: {members: [older]}
+    households:
+      home: {members: [parent, younger, older], state_code: NH}
+  output:
+    # Half of 890.10 each through June. SSI = 994 - (445.05 - 20).
+    # NH = 1,008 - (445.05 + 568.95 - 13) = 7. From July the older
+    # child counts only SSI and gets 1,008 - (994 - 13) = 27.
+    ssi:
+      2026-06: [0, 568.95, 568.95]
+      2026-07: [0, 123.90, 994]
+    nh_ssp:
+      2026-06: [0, 7, 7]
+      2026-07: [0, 7, 27]
+      2026: [0, 84, 204]
+
+- name: Sole blind applicant turns 18 in June with yearly age 17
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      older:
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+    tax_units:
+      joint: {members: [parent, older]}
+    marital_units:
+      adult: {members: [parent]}
+      second: {members: [older]}
+    households:
+      home: {members: [parent, older], state_code: NH}
+  output:
+    # Six months each at 994 - (890.10 - 20) and 994.
+    # NH pays 6 x (7 + 27).
+    ssi: [0, 6_707.40]
+    nh_ssp: [0, 204]
+
+- name: Sole blind applicant turns 18 in June with yearly age 18
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      older:
+        age: 18
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+    tax_units:
+      joint: {members: [parent, older]}
+    marital_units:
+      adult: {members: [parent]}
+      second: {members: [older]}
+    households:
+      home: {members: [parent, older], state_code: NH}
+  output:
+    # Six months each at 994 - (890.10 - 20) and 994.
+    # NH pays 6 x (7 + 27).
+    ssi: [0, 6_707.40]
+    nh_ssp: [0, 204]
+
+- name: Sighted sibling turns 18 in June with yearly age 18
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      younger:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+      older:
+        age: 18
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: false
+        is_full_time_student: false
+    tax_units:
+      joint: {members: [parent, younger, older]}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [younger]}
+      second: {members: [older]}
+    households:
+      home: {members: [parent, younger, older], state_code: NH}
+  output:
+    # Through May (3,853.20 - 497 - 85) / 2 - 994 = 641.60.
+    # No sibling allocation in June. SSI = 994 + 20 less deemed income.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-05: [0, 641.60, 0]
+      2026-06: [0, 890.10, 0]
+    ssi:
+      2026-05: [0, 372.40, 0]
+      2026-06: [0, 123.90, 0]
+    nh_ssp: [0, 84, 0]
+
+- name: Two blind children with yearly ages only
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      younger:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+      older:
+        age: 17
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+    tax_units:
+      joint: {members: [parent, younger, older]}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [younger]}
+      second: {members: [older]}
+    households:
+      home: {members: [parent, younger, older], state_code: NH}
+  output:
+    # Both share 890.10 all year. NH pays 12 x 7 each.
+    nh_ssp: [0, 84, 84]
+
+- name: Verified alimony shifts payment from NH to federal SSI
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+        alimony_expense: 3_600
+        nh_ssp_alimony_is_verified: true
+      younger:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+    tax_units:
+      joint: {members: [parent, younger]}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [younger]}
+    households:
+      home: {members: [parent, younger], state_code: NH}
+  output:
+    # (3,853.20 - 300 - 85) / 2 - 994 = 740.10. SSI = 994 - 720.10.
+    # NH = 1,008 - (740.10 + 273.90 - 13) = 7. Together 12 x 280.90.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 740.10]
+    nh_ssp_unearned_income_deemed_from_ineligible_parent:
+      2026-01: [0, 740.10]
+    ssi: [0, 3_286.80]
+    nh_ssp: [0, 84]
+
+- name: Only one family entered consecutive December and January ages
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a:
+        person_id: 1
+        age: 40
+        employment_income: 46_238.40
+        is_tax_unit_head: true
+      child_a:
+        person_id: 2
+        parent_1_id: 1
+        age: {2025: 17, 2026: 18}
+        monthly_age: {2025-12: 17, 2026-01: 18}
+        is_blind: true
+        is_tax_unit_dependent: true
+      parent_b:
+        person_id: 3
+        age: 40
+        employment_income: 46_238.40
+        is_tax_unit_head: true
+      child_b:
+        person_id: 4
+        parent_1_id: 3
+        age: {2025: 17, 2026: 18}
+        monthly_age: {2026-01: 18}
+        is_blind: true
+        is_tax_unit_dependent: true
+    marital_units:
+      adult_a: {members: [parent_a]}
+      single_a: {members: [child_a]}
+      adult_b: {members: [parent_b]}
+      single_b: {members: [child_b]}
+    tax_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+    families:
+      family_a: {members: [parent_a, child_a]}
+      family_b: {members: [parent_b, child_b]}
+    spm_units:
+      spm_a: {members: [parent_a, child_a]}
+      spm_b: {members: [parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: NH}
+      home_b: {members: [parent_b, child_b], state_code: NH}
+  output:
+    # Only A establishes a January birthday. (3,853.20 - 85) / 2 - 994.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 890.10, 0, 0]
+    nh_ssp_unearned_income_deemed_from_ineligible_parent: [0, 890.10, 0, 0]

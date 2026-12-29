@@ -30,16 +30,19 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
+    monthly_child_status,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.is_ssi_ineligible_parent import (
     _ssi_ineligible_parent,
 )
 
 
-def ssi_parental_deeming_recipients(person, period):
+def ssi_parental_deeming_recipients(person, period, *, child=None):
     """Children among whom SSI divides a parent's deemed income."""
     # The means tests depend on deeming. Use SSI status before those tests.
-    return _ssi_eligible_apart_from_means(person, period) & person("is_child", period)
+    if child is None:
+        child = monthly_child_status(person, period, include_birthday=True)
+    return _ssi_eligible_apart_from_means(person, period) & child
 
 
 def _child_deeming_limit(person, period, parameters, child_support_excluded=True):
@@ -101,17 +104,24 @@ def ssi_parental_deemed_income(
     `pooled_support` replaces the individual deduction with monthly payments
     per person taken once from the deeming parents' combined earnings.
     """
-    if recipients is None:
-        recipients = ssi_parental_deeming_recipients(person, period)
     tax_unit = person.tax_unit
     year = period.this_year
     ineligible_parent = person("is_ssi_ineligible_parent", year)
     federal_children = deeming_children is None
+    child = person("is_child", year)
+    use_annual_parents = False
     if federal_children:
+        child = monthly_child_status(person, period, include_birthday=True)
         # 42 USC 1382c(f)(2)(B) waives both income and resource deeming.
-        deeming_children = _ssi_parental_deeming_child(person, year) & ~person(
-            "ssi_resource_deeming_waiver", period
+        deeming_children = _ssi_parental_deeming_child(
+            person, year, child=child
+        ) & ~person("ssi_resource_deeming_waiver", period)
+        use_annual_parents = np.array_equal(
+            deeming_children, _ssi_parental_deeming_child(person, year)
         )
+    if recipients is None:
+        recipients = ssi_parental_deeming_recipients(person, period, child=child)
+    if use_annual_parents:
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
     else:
         if annual_input(person, period, "is_ssi_ineligible_parent") is None:
@@ -154,7 +164,12 @@ def ssi_parental_deemed_income(
     if pooled_support is None:
         # 416.1161(a)(10): leave out the support each parent pays.
         support_from_unearned, support_from_earned = support_paid_from_income(
-            person, period, unearned * support_off_unearned, earned, support_deducted
+            person,
+            period,
+            unearned * support_off_unearned,
+            earned,
+            support_deducted,
+            include_verified_alimony=federal_children,
         )
         unearned = unearned - support_from_unearned
         earned = earned - support_from_earned

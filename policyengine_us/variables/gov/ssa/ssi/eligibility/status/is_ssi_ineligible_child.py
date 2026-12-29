@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_is_married,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
+    monthly_child_status,
+)
 
 
 class is_ssi_ineligible_child(Variable):
@@ -32,12 +35,12 @@ class is_ssi_ineligible_child(Variable):
         # regularly attending school.
         annual_period = period.this_year
         student = person("is_full_time_student", annual_period) & (
-            person("age", annual_period) < p.deeming_student_age_limit
+            person("age_in_month", period) < p.deeming_student_age_limit
         )
         # Marriage is distinct from the co-resident spouse lookup used for
         # deeming: legal spouses can live apart.
         child = (
-            (person("is_child", annual_period) | student)
+            (monthly_child_status(person, period) | student)
             & ~_ssi_is_married(person, annual_period)
             & ~person("is_household_head", annual_period)
         )
