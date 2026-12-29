@@ -35,15 +35,12 @@
   output:
     # Family size 2, income 36,000/yr = 3,000/mo
     # 85% SMI family size 2 = $56,743/yr -> eligible
-    # Monthly income $3,000 >= $2,645 -> $6/wk copay tier
-    # Monthly copay = $6 * 1 child * (52/12) = $26.00
-    # Max weekly rate: Center C Urban FT Age 3 = $195/wk
-    # Monthly max = $195 * 52 / 12 = $845
-    # Monthly expenses = $10,000 / 12 = $833.33
-    # Uncapped = max(833.33 - 26, 0) = $807.33
-    # Monthly benefit = min(807.33, 845) = $807.33
-    # Annual benefit = $807.33 * 12 = $9,688
-    sc_ccap: 9_688
+    # At $3,000, the fee is $11/wk in January-September and $6/wk in October-December.
+    # Annual copay for one child = (9 * $11 + 3 * $6) * 52 / 12 = $507.
+    # The Urban Center C age-3 cap is $195 * 52 / 12 = $845 per month.
+    # Monthly expenses of $10,000 / 12 = $833.33 are below that cap.
+    # Annual benefit = $10,000 - $507 = $9,493.
+    sc_ccap: 9_493
 
 - name: Case 2, ineligible family gets zero.
   period: 2025
@@ -107,12 +104,12 @@
         members: [person1, person2]
         state_code: SC
   output:
-    # Family size 2, 36,000/yr = 3,000/mo -> $0 copay
-    # FFN, HT, school age = $18/wk -> max monthly = $78
-    # Annual max = $78 * 12 = $936
-    # Capped expense = min(5000/12, 78) = $78/mo
-    # Annual benefit = max(78 - 0, 0) * 12 = $936
-    sc_ccap: 936
+    # At $3,000, the fee is $11/wk in January-September and $6/wk in October-December.
+    # Annual copay for one child = (9 * $11 + 3 * $6) * 52 / 12 = $507.
+    # Half-time school-age FFN care is capped at $24 * 52 / 12 = $104 per month.
+    # Monthly expenses of $5,000 / 12 = $416.67 exceed the cap.
+    # Annual benefit = ($104 * 12) - $507 = $741.
+    sc_ccap: 741
 
 - name: Case 4, copay deducted from capped expense when expense exceeds max rate.
   period: 2025-01
@@ -128,3 +125,194 @@
     # Monthly expense 10_000 / 12 = 833.33 > monthly max -> capped = 433.33
     # Benefit = max(433.33 - 80, 0) = 353.33
     sc_ccap: 353.33
+
+- name: A continuing family of two uses the fee scale in force.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        weekly_hours_worked: 30
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: SC
+        sc_ccap_geography: URBAN
+    axes:
+      - - name: employment_income
+          count: 2
+          min: 31_728
+          max: 31_800
+          index: 0
+          period: 2026
+  output:
+    # Annual wages / 12 give $2,644 and $2,650.
+    sc_ccap_countable_income: [2_644, 2_650]
+    # In January, $2,644 is exempt and $2,650 is in the $6 tier.
+    # One child costs $6 * 52 / 12 = $26 per month in that tier.
+    # In October, both incomes are at or below the new $2,705 cutoff.
+    sc_ccap_copay:
+      2026-01: [0, 26]
+      2026-10: [0, 0]
+    # Urban Center C pays up to $213 * 52 / 12 = $923 per month.
+    # Cap the $1,000 monthly expense at $923, then subtract the copay.
+    sc_ccap: [923, 897]
+
+- name: An excluded sibling's bill cannot use a covered child's rate.
+  period: 2025-11
+  input: &mixed_sibling_bills
+    people:
+      parent:
+        age: {2025: 28}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked: {2025: 25}
+      covered:
+        age: {2025: 3}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 30}
+        pre_subsidy_childcare_expenses: {2025: 1_200}
+      below:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 10}
+        pre_subsidy_childcare_expenses: {2025: 6_000}
+    tax_units:
+      family: {members: &siblings [parent, covered, below]}
+    spm_units:
+      family:
+        members: *siblings
+        tanf: {2025: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 7_200}
+    households:
+      home:
+        members: *siblings
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+  output: &one_covered_bill
+    # min($1,200 / 12, $195 * 52 / 12) + min($6,000 / 12, $0) - $0 = $100.
+    sc_ccap_eligible: true
+    sc_ccap_maximum_weekly_benefit: [0, 195, 0]
+    sc_ccap_copay: 0
+    sc_ccap: 100
+
+- name: Child-level bills are sufficient when no family total is reported.
+  period: 2025-11
+  input:
+    <<: *mixed_sibling_bills
+    spm_units:
+      family:
+        members: *siblings
+        tanf: {2025: 0}
+  # The covered child's bill is $1,200 / 12 = $100, with no copay.
+  output: *one_covered_bill
+
+- name: Unitemized expenses use only the covered child's estimated share.
+  period: 2025-11
+  input:
+    <<: *mixed_sibling_bills
+    people:
+      parent:
+        age: {2025: 28}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked: {2025: 25}
+      covered:
+        age: {2025: 3}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 30}
+      below:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 10}
+  output:
+    # One child is below 15 hours, so $7,200 / 12 is split by hours, 30 to 10.
+    # The covered child's $600 * 30 / 40 = $450 is below $195 * 52 / 12 = $845.
+    sc_ccap: 450
+
+- name: One family bill is split by hours only if a child is below the minimum and all hours are known.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &parent_of_two
+        age: {2026: 34}
+        employment_income: {2026: 21_000}
+        weekly_hours_worked: {2026: 30}
+      partner_a: *parent_of_two
+      all_day_a: &child_all_day
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 40}
+      after_school_a: &child_after_school
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 10}
+      parent_b: *parent_of_two
+      partner_b: *parent_of_two
+      all_day_b: *child_all_day
+      after_school_b: *child_after_school
+      hours_unknown_b:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_days_per_week: {2026: 5}
+      parent_c: *parent_of_two
+      partner_c: *parent_of_two
+      all_day_c: *child_all_day
+      too_old_c:
+        age: {2026: 14}
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_week: {2026: 20}
+    tax_units:
+      a: {members: &home_a [parent_a, partner_a, all_day_a, after_school_a]}
+      b: {members: &home_b [parent_b, partner_b, all_day_b, after_school_b, hours_unknown_b]}
+      c: {members: &home_c [parent_c, partner_c, all_day_c, too_old_c]}
+    spm_units:
+      a:
+        members: *home_a
+        tanf: {2026: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 11_400}
+      b:
+        members: *home_b
+        tanf: {2026: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+      c:
+        members: *home_c
+        tanf: {2026: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 11_400}
+    households:
+      a:
+        members: *home_a
+        state_code: {2026: SC}
+        sc_ccap_geography: {2026: URBAN}
+      b:
+        members: *home_b
+        state_code: {2026: SC}
+        sc_ccap_geography: {2026: URBAN}
+      c:
+        members: *home_c
+        state_code: {2026: SC}
+        sc_ccap_geography: {2026: URBAN}
+  output:
+    # $42,000 / 12 = $3,500 is in the $0 fee band for four or five people.
+    # a: 10 hours < 15, all hours known: $11,400 / 12 * 40 / 50 = $760, below
+    #    the 4-year-old's $191 * 52 / 12 = $827.67.
+    # b: one child's hours are unknown: $14,400 / 12 * 2 / 3 = $800.
+    # c: nobody is below 15 hours, and only the 4-year-old is young enough:
+    #    $11,400 / 12 / 2 = $475.
+    sc_ccap: [760, 800, 475]

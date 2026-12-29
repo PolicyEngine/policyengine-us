@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.tax.income.credits.ks_non_refundable_credits import (
+    ks_credit_order,
+)
+from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap import (
+    applied_state_non_refundable_credit,
+)
 
 
 class ks_fstc(Variable):
@@ -8,42 +14,22 @@ class ks_fstc(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.ksrevenue.gov/pdf/ip21.pdf",
-        "https://www.ksrevenue.gov/pdf/ip22.pdf",
+        # K.S.A. 79-32,271(e): the credit applies "after all other credits" and
+        # "shall not be refundable and may not be carried forward".
+        "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0271.html",
+        "https://www.ksrevenue.gov/pdf/ip24.pdf#page=8",
     )
     defined_for = StateCode.KS
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.ks.tax.income.credits
-        # determine if tax unit is eligible for credit
-        person = tax_unit.members
-        # ... any child dependents?
-        count_all_dependents = tax_unit("tax_unit_dependents", period)
-        child_age = p.food_sales_tax.child_age
-        is_child = person("age", period) < child_age
-        is_child_dependent = person("is_tax_unit_dependent", period) & is_child
-        count_child_dependents = tax_unit.sum(is_child_dependent)
-        has_eligible_child = count_child_dependents > 0
-        # ... any elderly adults?
-        min_adult_age = p.food_sales_tax.min_adult_age
-        elderly_head = tax_unit("age_head", period) >= min_adult_age
-        elderly_spouse = tax_unit("age_spouse", period) >= min_adult_age
-        eligible_age = elderly_head | elderly_spouse
-        # ... any adult disabilities?
-        eligible_blind_disabled = (
-            tax_unit("blind_head", period)
-            | tax_unit("blind_spouse", period)
-            | tax_unit("head_is_disabled", period)
-            | tax_unit("spouse_is_disabled", period)
+        order = ks_credit_order(period, parameters)
+        if "ks_fstc" not in order:
+            return 0
+        return applied_state_non_refundable_credit(
+            tax_unit,
+            period,
+            order,
+            "ks_income_tax_before_credits",
+            "ks_fstc",
+            "ks_fstc_potential",
         )
-        # ... any eligibility for credit?
-        eligible_unit = has_eligible_child | eligible_age | eligible_blind_disabled
-        # determine if income eligible for credit
-        fagi = tax_unit("adjusted_gross_income", period)
-        eligible_income = fagi <= p.food_sales_tax.agi_limit
-        # compute credit amount
-        eligible = eligible_unit & eligible_income
-        exemptions = tax_unit("tax_unit_size", period)
-        old_dependents = count_all_dependents - count_child_dependents
-        fstc_exemptions = max_(0, exemptions - old_dependents)
-        return eligible * fstc_exemptions * p.food_sales_tax.amount

@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.section_911 import section_911_gross_exclusion
 
 
 class tax_unit_is_required_to_file(Variable):
@@ -8,58 +7,47 @@ class tax_unit_is_required_to_file(Variable):
     label = "required to file federal taxes"
     documentation = """
     Whether this tax unit is legally required to file a federal income tax
-    return under IRC § 6012, based on gross income thresholds and filing
-    status. Under § 6012(c), gross income includes amounts excluded under
-    § 911: Form 2555 line 43 when Form 2555 leaf inputs are supplied,
-    otherwise the legacy foreign_earned_income_exclusion amount.
+    return, under IRC § 6012 (gross income) or IRC § 6017 (net earnings from
+    self-employment).
+
+    Section 6017 requires a return from an individual with net earnings from
+    self-employment of $400 or more, however low their gross income. The head
+    and the spouse are each tested on their own net earnings. A dependent's
+    net earnings call for the dependent's own return, not this one.
+
+    Not modeled: section 6017's exclusion of nonresident aliens and the $100
+    floor for church employee income (section 1402(j)(2)(B)), which need
+    inputs PE-US doesn't have, and the other reasons to file in Chart C of the
+    Form 1040 instructions, such as household employment taxes.
     """
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/6012",
-        # Gross income counts amounts excluded under section 911.
-        "https://www.law.cornell.edu/uscode/text/26/6012#c",
-        # Chart A: gross income includes income from sources outside the
-        # United States "even if you can exclude part or all of it".
-        "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=9",
-        # Form 2555 line 43: the line 36 and line 42 exclusions.
-        "https://www.irs.gov/pub/irs-prior/f2555--2025.pdf#page=3",
+        "https://www.law.cornell.edu/uscode/text/26/6017",
+        # Paragraph (a)(1): a return is required "even though he may not be
+        # required to make a return under section 6012". Paragraph (b)(1):
+        # each spouse's net earnings are tested separately.
+        "https://www.law.cornell.edu/cfr/text/26/1.6017-1",
+        # Chart C, item 3: "You had net earnings from self-employment of at
+        # least $400."
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=11",
     )
 
     def formula(tax_unit, period, parameters):
-        # Section 6012(c): for the filing requirement, gross income is
-        # computed without regard to the section 911 exclusion. That is the
-        # gross exclusion on Form 2555 line 43, not the worksheet line 2c
-        # stacking amount, which is net of line 44 and worksheet line 2b and
-        # includes the line 50 housing deduction.
-        section_911_exclusion = section_911_gross_exclusion(tax_unit, period)
-        gross_income = add(tax_unit, period, ["irs_gross_income"]) + (
-            section_911_exclusion
+        required_under_section_6012 = tax_unit(
+            "tax_unit_is_required_to_file_under_section_6012", period
         )
-        p = parameters(period).gov.irs.income.exemption
-        exemption_amount = 0 if p.suspended else p.amount
-
-        # (a)(1)(A), (a)(1)(B)
-        filing_status = tax_unit("filing_status", period).decode_to_str()
-        separate = filing_status == "SEPARATE"
-        standard_deduction = tax_unit("standard_deduction", period)
-        threshold = where(
-            separate,
-            exemption_amount,
-            standard_deduction + exemption_amount,
+        # Section 6017 and Treas. Reg. 1.6017-1(a)(1): an individual with
+        # "self-employment income, as defined in section 1402(b)" must make a
+        # return even when section 6012 asks for none. That is net earnings of
+        # $400 or more. taxable_self_employment_income is the net earnings,
+        # after the section 1402(a)(12) deduction, or zero when they are less
+        # than $400. The Social Security wage base does not limit it, so a
+        # worker with wages above the base still has to file. Each spouse is
+        # tested on their own net earnings (Treas. Reg. 1.6017-1(b)(1)).
+        person = tax_unit.members
+        has_self_employment_income = tax_unit.any(
+            person("is_tax_unit_head_or_spouse", period)
+            & (person("taxable_self_employment_income", period) > 0)
         )
-
-        income_over_exemption_amount = gross_income > threshold
-
-        # (a)(1)(C) - unearned income threshold for dependents
-        unearned_income_threshold = 500 + tax_unit(
-            "additional_standard_deduction", period
-        )
-        # The section 911 exclusion covers earned income only.
-        unearned_income = (
-            gross_income
-            - add(tax_unit, period, ["earned_income"])
-            - section_911_exclusion
-        )
-        unearned_income_over_threshold = unearned_income > unearned_income_threshold
-
-        return income_over_exemption_amount | unearned_income_over_threshold
+        return required_under_section_6012 | has_self_employment_income

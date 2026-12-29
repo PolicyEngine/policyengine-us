@@ -17,7 +17,7 @@
   output:
     # In 2025, food sales tax credit is $0 (sunset)
     # Even though household would be eligible (age 65+, income under limit)
-    ks_fstc: 0
+    ks_fstc_potential: 0
 
 - name: FSTC sunset 2025 - disabled eligible household gets $0
   period: 2025
@@ -37,7 +37,7 @@
         state_code: KS
   output:
     # In 2025, food sales tax credit is $0 (sunset)
-    ks_fstc: 0
+    ks_fstc_potential: 0
 
 - name: FSTC sunset 2025 - household with children gets $0
   period: 2025
@@ -59,7 +59,7 @@
         state_code: KS
   output:
     # In 2025, food sales tax credit is $0 (sunset)
-    ks_fstc: 0
+    ks_fstc_potential: 0
 
 - name: FSTC 2024 - elderly household still gets credit (final year)
   period: 2024
@@ -72,9 +72,9 @@
   output:
     # In 2024, credit is still available
     # 1 person * $125 = $125
-    ks_fstc: 125
+    ks_fstc_potential: 125
 
-- name: FSTC 2024 - family with children still gets credit (final year)
+- name: FSTC 2024 - family with children qualifies for $375 before the tax limit (final year)
   period: 2024
   input:
     people:
@@ -100,19 +100,29 @@
     # In 2024, credit is still available
     # Eligible because parent1 age >= 55
     # 3 persons * $125 = $375
-    ks_fstc: 375
+    ks_fstc_potential: 375
 
-- name: FSTC comparison 2024 vs 2025 - same eligible household
+- name: FSTC 2024 - filer and child give two exemptions, $250 before the tax limit
   period: 2024
   input:
-    age_head: 60
-    blind_head: false
-    adjusted_gross_income: 20_000
-    tax_unit_size: 2
-    state_code: KS
+    people:
+      head:
+        age: 60
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        adjusted_gross_income: 20_000
+    households:
+      household:
+        members: [head, child]
+        state_code: KS
   output:
-    # 2024: 2 persons * $125 = $250
-    ks_fstc: 250
+    # 2024: 1 unclaimable filer + 1 dependent child under 18 = 2 federal
+    # exemptions; 2 * $125 = $250.
+    ks_fstc_potential: 250
 
 - name: FSTC sunset 2025 - large eligible family gets $0
   period: 2025
@@ -143,7 +153,7 @@
         state_code: KS
   output:
     # In 2025, even a large eligible family gets $0
-    ks_fstc: 0
+    ks_fstc_potential: 0
 
 - name: FSTC 2024 - income over limit gets $0
   period: 2024
@@ -155,4 +165,4 @@
     state_code: KS
   output:
     # Income over $30,615 limit - ineligible even in 2024
-    ks_fstc: 0
+    ks_fstc_potential: 0

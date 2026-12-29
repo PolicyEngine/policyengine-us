@@ -10,6 +10,7 @@ class oh_ccap_eligible(Variable):
     reference = (
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/2/16/5180$2-16-01_20221211.pdf",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/2/16/5180$2-16-03_20220227.pdf",
+        "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5180:6-1-02",
         "https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners/Rules%20and%20Resources/2025/PL_21.pdf#page=2",
     )
@@ -24,10 +25,9 @@ class oh_ccap_eligible(Variable):
         has_eligible_child = add(spm_unit, period, ["oh_ccap_eligible_child"]) > 0
         income_eligible = spm_unit("oh_ccap_income_eligible", period)
         activity_eligible = spm_unit("oh_ccap_activity_eligible", period)
-        asset_eligible = (
-            add(spm_unit, period.this_year, ["bank_account_assets"])
-            <= p_ccdf.asset_limit
-        )
+        # Several members' accounts can add up to a hair more than their whole cents.
+        bank_accounts = add(spm_unit, period.this_year, ["bank_account_assets"])
+        asset_eligible = np.round(bank_accounts, 2) <= p_ccdf.asset_limit
         protective_care = spm_unit("oh_ccap_protective_care", period)
         is_homeless = spm_unit.household("is_homeless", period.this_year)
         standard_eligible = income_eligible & asset_eligible & activity_eligible

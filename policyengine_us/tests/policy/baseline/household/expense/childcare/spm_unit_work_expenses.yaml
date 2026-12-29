@@ -58,3 +58,47 @@
         members: [adult_consultant, adult_nonworker]
   output:
     spm_unit_work_expenses: 349.945
+
+- name: 2025 SPM work expenses use the published weekly deduction
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_worker:
+        age: 40
+        weeks_worked: 10
+        employment_income: 20_000
+      adult_nonworker:
+        age: 38
+        weeks_worked: 30
+        employment_income: 0
+      child:
+        age: 12
+        weeks_worked: 52
+        employment_income: 500
+    spm_units:
+      spm_unit:
+        members: [adult_worker, adult_nonworker, child]
+  output:
+    # Census P60-290, endnote 24: $42.00 x 85% x 10 weeks.
+    spm_unit_work_expenses: 357
+
+- name: 2025 SPM work expenses sum the published deduction for two adult earners
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      full_year_worker:
+        age: 40
+        weeks_worked: 52
+        employment_income: 40_000
+      part_year_worker:
+        age: 38
+        weeks_worked: 20
+        employment_income: 15_000
+    spm_units:
+      spm_unit:
+        members: [full_year_worker, part_year_worker]
+  output:
+    # Census P60-290, endnote 24: $42.00 x 85% x (52 + 20) weeks.
+    spm_unit_work_expenses: 2_570.40

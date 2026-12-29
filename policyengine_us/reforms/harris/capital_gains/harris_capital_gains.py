@@ -151,15 +151,11 @@ def create_harris_capital_gains() -> Reform:
 
 
 def create_harris_capital_gains_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.harris.capital_gains.in_effect"
+    ):
         return create_harris_capital_gains()
-
-    p = parameters(period).gov.contrib.harris.capital_gains
-
-    if p.in_effect:
-        return create_harris_capital_gains()
-    else:
-        return None
+    return None
 
 
 harris_capital_gains = create_harris_capital_gains_reform(None, None, bypass=True)

@@ -1,0 +1,266 @@
+# Wisconsin retirees who claim the Schedule SB Line 16 retirement income
+# subtraction owe the tax on the reduced income. For 2025 they may not claim
+# any credit on Form 1 lines 13-20 and 30-35. The household totals must
+# carry the tax and credits of the return the filer elects.
+#
+# The 2025 Wisconsin Form 1 instructions give the exemptions on page 15,
+# standard deduction rows on pages 35–37, and tax rate schedule on page 44.
+# https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf
+# Compute the deduction at the row midpoint and round it half up.
+# Schedule SB line 16 allows up to $24,000 if one filer is 67 or older
+# and up to $48,000 on a joint return if both are 67 or older.
+# https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf#page=7
+#
+# Social Security is not taxed by Wisconsin, and 30% of a net long-term
+# capital gain is excluded. Each filer's modeled Medicare Part B premium,
+# $185 x 12 = $2,220, is subtracted on Schedule SB line 6, so line 7 below
+# is pension + 70% of the gain - $2,220 per filer.
+
+- name: Wisconsin retiree, $20,250 pension, claims the exclusion and owes no tax
+  # Line 7 is 20,250 + 3,500 - 2,220 = 21,530. At midpoint 21,750 the
+  # deduction is 13,560 - 12% x (21,750 - 19,550) = 13,296.
+  # Before credits, tax is (21,530 - 13,296 - 950) x 3.5% = 254.94.
+  # The 20,250 exclusion leaves 1,280, below the full 13,560 deduction.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 68
+        taxable_private_pension_income: 20_250
+        social_security_retirement: 24_000
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_income_tax_before_credits: 254.94
+    wi_retirement_income_exclusion_elected: true
+    wi_income_tax: 0
+    state_income_tax: 0
+    household_state_tax_before_refundable_credits: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Wisconsin retiree, $40,250 pension, claims the exclusion and owes $105.70
+  # Line 7 is 40,250 + 3,500 - 2,220 = 41,530. The table gives 10,896 at
+  # midpoint 41,750. Taxable income is 41,530 - 10,896 - 950 = 29,684.
+  # Before credits, tax is 14,680 x 3.5% + (29,684 - 14,680) x 4.4%
+  # = 1,173.98 rounded to cents.
+  # The exclusion leaves 41,530 - 24,000 = 17,530, with a 13,560 deduction.
+  # Tax is (17,530 - 13,560 - 950) x 3.5% = 105.70.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 68
+        taxable_private_pension_income: 40_250
+        social_security_retirement: 24_000
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_income_tax_before_credits: 1_173.98
+    wi_retirement_income_exclusion_elected: true
+    wi_income_tax: 105.7
+    state_income_tax: 105.7
+    household_state_tax_before_refundable_credits: 105.7
+    household_refundable_state_tax_credits: 0
+
+- name: Wisconsin retiree, $59,250 pension, claims the exclusion and owes $927.58
+  # Line 7 is 59,250 + 3,500 - 2,220 = 60,530. The 24,000 exclusion leaves
+  # 36,530, with an 11,496 deduction at the table midpoint of 36,750.
+  # Taxable income is 36,530 - 11,496 - 950 = 24,084.
+  # Tax is 14,680 x 3.5% + (24,084 - 14,680) x 4.4% = 927.58 rounded to cents.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 68
+        taxable_private_pension_income: 59_250
+        social_security_retirement: 24_000
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_retirement_income_exclusion_elected: true
+    wi_income_tax: 927.58
+    state_income_tax: 927.58
+    household_state_tax_before_refundable_credits: 927.58
+    household_refundable_state_tax_credits: 0
+
+- name: Wisconsin couple both aged 68 claim the $48,000 exclusion and owe no tax
+  # Line 7 is 70,250 - 4,440 = 65,810. The table gives 17,685 at midpoint
+  # 65,750. Taxable income is 65,810 - 17,685 - 1,900 = 46,225.
+  # Before credits, tax is 19,580 x 3.5% + (46,225 - 19,580) x 4.4% = 1,857.68.
+  # The 48,000 exclusion leaves 17,810, below the full 25,110 joint deduction.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 68
+        taxable_private_pension_income: 40_250
+      person2:
+        age: 68
+        taxable_private_pension_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    wi_income_tax_before_credits: 1_857.68
+    wi_retirement_income_exclusion_elected: true
+    wi_income_tax: 0
+    state_income_tax: 0
+    household_state_tax_before_refundable_credits: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Wisconsin retiree who rents claims the exclusion and forgoes the school property tax credit
+  # Line 7 is 41,250 - 2,220 = 39,030. The table gives 11,196 at midpoint
+  # 39,250. Taxable income is 39,030 - 11,196 - 950 = 26,884.
+  # Tax is 14,680 x 3.5% + (26,884 - 14,680) x 4.4% = 1,050.78 rounded to
+  # cents, before the school property tax credit of at most 300.
+  # The exclusion leaves 15,030. Tax is (15,030 - 13,560 - 950) x 3.5% = 18.20.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 68
+        taxable_private_pension_income: 41_250
+        rent: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_retirement_income_exclusion_elected: true
+    wi_income_tax: 18.2
+    state_income_tax: 18.2
+    household_state_tax_before_refundable_credits: 18.2
+    household_refundable_state_tax_credits: 0
+
+- name: Wisconsin filer aged 66 cannot claim the exclusion
+  # Line 7 is 41,250 - 2,220 = 39,030. The table gives 11,196 at midpoint
+  # 39,250. Taxable income is 39,030 - 11,196 - 950 = 26,884.
+  # Tax is 14,680 x 3.5% + (26,884 - 14,680) x 4.4% = 1,050.78 rounded to cents.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 66
+        taxable_private_pension_income: 41_250
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_retirement_income_exclusion_elected: false
+    wi_income_tax: 1_050.78
+    state_income_tax: 1_050.78
+    household_state_tax_before_refundable_credits: 1_050.78
+    household_refundable_state_tax_credits: 0
+
+- name: Vermont household state tax includes the child care contribution on self-employment income
+  # 2024 Form IN-111 line 21, Child Care Contribution Worksheet: Schedule SE
+  # line 6 x 0.5 x 0.0011 = 100,000 x 0.9235 x 0.5 x 0.0011 = 50.79, added
+  # to income tax after credits (line 20) before refundable credits (26c).
+  # https://tax.vermont.gov/sites/tax/files/documents/Income%20Booklet-2024.pdf#page=12
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    self_employment_income: 100_000
+    vt_income_tax_before_refundable_credits: 1_000
+    vt_refundable_credits: 200
+  output:
+    household_state_tax_before_refundable_credits: 1_050.79
+    household_refundable_state_tax_credits: 200
+
+- name: Mississippi household state tax subtracts nonrefundable credits
+  # 2025 Mississippi resident instructions: head of family exemption $8,000,
+  # $1,500 per dependent, standard deduction $3,400; tax is 4.4% of taxable
+  # income over $10,000 (line 17). Credits on lines 18 and 19 reduce it.
+  # https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=8
+  # Taxable income = 30,000 - 3,400 - 8,000 - 3,000 = 15,600;
+  # tax = 0.044 x 5,600 = 246.40; less a credit of 159 = 87.40.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+      child1:
+        age: 3
+      child2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+        ms_cdcc: 159
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MS
+  output:
+    household_state_tax_before_refundable_credits: 87.40
+    household_refundable_state_tax_credits: 0
+
+- name: Colorado household state tax includes the alternative minimum tax
+  # 2025 Form DR 0104: line 13 (tax) + line 14 (alternative minimum tax) +
+  # line 15 = line 16, before the refundable credits on line 31.
+  # https://tax.colorado.gov/sites/tax/files/documents/Book104_2025.pdf#page=11
+  period: 2025
+  input:
+    state_code: CO
+    co_income_tax_before_refundable_credits: 4_000
+    co_amt: 500
+    co_refundable_credits: 100
+  output:
+    household_state_tax_before_refundable_credits: 4_500
+    household_refundable_state_tax_credits: 100
+
+- name: North Carolina household tax before refundable credits excludes the claim of right payment
+  # Structural case: G.S. 105-266.2 makes the payment refundable, including
+  # the amount above the current year's tax. It belongs in the credit total.
+  period: 2025
+  input:
+    state_code: NC
+    nc_income_tax_before_credits: 100
+    nc_non_refundable_credits: 30
+    nc_claim_of_right_payment: 500
+    state_use_tax: 20
+  output:
+    nc_income_tax_before_refundable_credits: 70
+    nc_refundable_credits: 500
+    nc_income_tax: -430
+    state_income_tax: -430
+    household_state_tax_before_refundable_credits: 90
+    household_refundable_state_tax_credits: 500

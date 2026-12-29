@@ -53,7 +53,8 @@ def tax_employer_payroll_tax_reform() -> Reform:
 
         def formula(person, period, parameters):
             sources = parameters(period).gov.irs.gross_income.sources
-            total = 0
+            # Add in 64 bits, as the baseline formula does.
+            total = np.zeros(person.count, dtype=np.float64)
             not_dependent = ~person("is_tax_unit_dependent", period)
             for source in sources:
                 # Add positive values only - losses are deducted later.
@@ -94,9 +95,9 @@ def create_tax_employer_payroll_tax_reform(parameters, period, bypass: bool = Fa
     current_period = period_(period)
     reform_active = False
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if parameter(current_period).in_effect:
-            # If in any of the next five years, the boolean is true,
+            # If in any year of the lookahead window, the boolean is true,
             # set the boolean reform_active to true, and stop the check,
             # i.e., assume the reform is active in all subsequent years.
             reform_active = True

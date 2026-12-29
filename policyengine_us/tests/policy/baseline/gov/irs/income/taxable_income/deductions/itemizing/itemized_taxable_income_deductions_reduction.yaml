@@ -165,6 +165,53 @@
     # Lesser: 200_000; reduction: 200_000 * 2 / 37 = 10_810.81
     itemized_taxable_income_deductions_reduction: 10_810.81
 
+# Wagering losses (section 165(d)) are itemized deductions. Before 2018
+# section 68(c) kept them out of the 80 percent base; from 2026 the reduction
+# counts them like any other itemized deduction.
+- name: 2017 single filer - wagering losses are outside the 80 percent base
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income: 1_000_000
+    filing_status: SINGLE
+    gambling_winnings: 20_000
+    gambling_losses: 20_000
+    charitable_deduction: 10_000
+    interest_deduction: 0
+    salt_deduction: 0
+    casualty_loss_deduction: 0
+    misc_deduction: 0
+    medical_expense_deduction: 0
+  output:
+    wagering_losses_deduction: 20_000
+    # Line 1: 30_000. Line 2: 20_000. Line 3: 10_000. Line 4: 8_000.
+    # Line 7: 1_000_000 - 261_500 = 738_500. Line 8: 22_155.
+    # Line 9: smaller of 8_000 or 22_155.
+    itemized_taxable_income_deductions_reduction: 8_000
+    itemized_taxable_income_deductions: 22_000
+
+- name: 2026 single filer - the reduction counts wagering losses
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income: 1_000_000
+    filing_status: SINGLE
+    gambling_winnings: 30_000
+    gambling_losses: 30_000
+    charitable_deduction: 0
+    interest_deduction: 0
+    salt_deduction: 0
+    casualty_loss_deduction: 0
+    misc_deduction: 0
+    medical_expense_deduction: 0
+  output:
+    # 90% of 30_000
+    wagering_losses_deduction: 27_000
+    # Excess over the 37 percent bracket: 1_000_000 - 640_600 = 359_400
+    # Lesser: 27_000; reduction: 27_000 * 2 / 37 = 1_459.46
+    itemized_taxable_income_deductions_reduction: 1_459.46
+    itemized_taxable_income_deductions: 25_540.54
+
 # Section 68(a)(2) as rewritten by P.L. 119-21, sec. 70111(a): "so much of the
 # taxable income of the taxpayer for the taxable year (determined without
 # regard to this section and increased by such amount of itemized
@@ -324,3 +371,24 @@
     itemized_taxable_income_deductions: 288_140.54
     # 1_000_000 - 288_140.54 - 140_000 = 571_859.46
     taxable_income: 571_859.46
+
+# Section 68(b)(1)(D) before P.L. 119-21 gives separate filers half the joint
+# applicable amount after the section 68(b)(2) adjustment, which rounds down
+# to $50, so the separate amount rounds down to $25. CBO's 2035 forecast is
+# $243,700, and the index grows by 217.68 / 213.471 each year after 2035:
+# 243,700 * (217.68 / 213.471)^4 = 263,496.05 in 2039 -> $263,475
+# (half of 526,992.10 rounded down to $50, $526,950). Rounding the separate
+# amount itself down to $50 would give $263,450.
+# With the OBBB structure switched off, the reduction is 3% of AGI over
+# $263,475: $0, 3% * $1 = $0.03 and 3% * $100 = $3, all below 80% of the
+# $100,000 of itemized deductions.
+- name: 2039 separate filer under prior-law section 68 - half the rounded joint applicable amount
+  period: 2039
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.itemized.limitation.obbb.applies: false
+    adjusted_gross_income: [263_475, 263_476, 263_575]
+    filing_status: [SEPARATE, SEPARATE, SEPARATE]
+    total_itemized_taxable_income_deductions: [100_000, 100_000, 100_000]
+  output:
+    itemized_taxable_income_deductions_reduction: [0, 0.03, 3]

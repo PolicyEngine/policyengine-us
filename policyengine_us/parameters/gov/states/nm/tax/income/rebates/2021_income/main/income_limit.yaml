@@ -1,4 +1,6 @@
-description: New Mexico provides the main 2021 income tax rebate for filers with AGI below this limit, based on filing status.
+description: >-
+  New Mexico provides the main 2021 income tax rebate for filers whose 2021 AGI
+  is below this limit, based on filing status.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD

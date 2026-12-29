@@ -1,0 +1,15 @@
+description: Maryland considers up to this many lower benefit schedule lines when a claimant fails the qualifying wage test for the original line under the Unemployment Insurance program.
+
+values:
+  2012-03-04: 6
+
+metadata:
+  unit: int
+  label: Maryland UI maximum lower schedule lines
+  reference:
+    - title: Md. Code, Labor and Employment § 8-803(a)(2)(ii)
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=1
+    - title: Maryland Department of Labor, Monetary Eligibility Decisions Digest
+      href: https://labor.maryland.gov/uiappeals/decisions/8-802.shtml
+    - title: "2010 Md. Laws ch. 2, §§ 4 and 12 #page 10,25"
+      href: https://mgaleg.maryland.gov/2010rs/chapters_noln/ch_2_sb0107t.pdf#page=10

@@ -38,6 +38,7 @@ ROUNDING_INPUTS = {
     "alimony_expense_ald": 1,
     "health_savings_account_ald": 1,
     "student_loan_interest_ald_eligible": True,
+    "is_tax_unit_head_or_spouse": True,
     "is_tax_unit_dependent": False,
     "is_tax_unit_head": True,
     "is_tax_unit_spouse": False,
@@ -259,9 +260,9 @@ def _probe_fixture(simulation):
             "other_net_gain",
             "limited_business_loss",
             "capital_losses",
-            # MAGI reads all unemployment compensation, even when only its
-            # taxable portion is in the gross-income parameter list.
-            "unemployment_compensation",
+            # MAGI reads total reported or modeled unemployment compensation,
+            # even when only its taxable portion is in the gross-income list.
+            "total_unemployment_compensation",
             "basic_income",
         )
     )

@@ -13,7 +13,15 @@ def create_repeal_dependent_exemptions() -> Reform:
         def formula(tax_unit, period, parameters):
             total_unit_size = tax_unit("tax_unit_size", period)
             dependents = tax_unit("tax_unit_dependents", period)
-            return total_unit_size - dependents
+            # Only the filers' own exemptions remain; a filer who can be
+            # claimed as a dependent has none (IRC 151(d)(2)).
+            dependent_filer = tax_unit("head_or_spouse_is_dependent_elsewhere", period)
+            independent_filers = tax_unit(
+                "head_spouse_count_not_dependent_elsewhere", period
+            )
+            return where(
+                dependent_filer, independent_filers, total_unit_size - dependents
+            )
 
     class reform(Reform):
         def apply(self):
@@ -31,7 +39,7 @@ def create_repeal_dependent_exemptions_reform(parameters, period, bypass: bool =
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).repeal_dependent_exemptions:
             reform_active = True
             break

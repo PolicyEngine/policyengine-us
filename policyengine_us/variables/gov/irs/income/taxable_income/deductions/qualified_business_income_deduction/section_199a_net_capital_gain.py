@@ -21,7 +21,7 @@ class section_199a_net_capital_gain(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 199A(a)(2)(B)",
-            href="https://www.law.cornell.edu/uscode/text/26/199A#a_2_B",
+            href="https://uscode.house.gov/us/usc/t26/s199A/#a-2-B",
         ),
         dict(
             title="26 CFR § 1.199A-1(b)(3)",
@@ -29,7 +29,7 @@ class section_199a_net_capital_gain(Variable):
         ),
         dict(
             title="26 U.S. Code § 1222(11)",
-            href="https://www.law.cornell.edu/uscode/text/26/1222#11",
+            href="https://uscode.house.gov/us/usc/t26/s1222/#11",
         ),
         dict(
             title="2025 Instructions for Form 8995, line 12",
@@ -46,6 +46,7 @@ class section_199a_net_capital_gain(Variable):
     ]
 
     def formula(tax_unit, period, parameters):
+        # Source conflict us:qbid-net-capital-gain-investment-election
         # Treas. Reg. 1.199A-1(b)(3): "net capital gain as defined in section
         # 1222(11) plus any qualified dividend income (as defined in section
         # 1(h)(11)(B))". Neither part is reduced by a Form 4952 line 4g

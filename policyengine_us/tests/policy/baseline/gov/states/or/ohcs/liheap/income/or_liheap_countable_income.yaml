@@ -175,3 +175,41 @@
     total_unemployment_compensation: 6_000
     # Unemployment insurance is "Considered Income? Yes" (page 48).
     or_liheap_countable_income: 6_000
+
+- name: Case 8, a military Survivor Benefit Plan annuity counts like the retiree's own pay.
+  # The survivor annuity is recorded in military_retirement_pay_survivors, not
+  # in military_retirement_pay or survivor_benefits.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        military_retirement_pay_survivors: 9_600
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # The pensions row (page 44) counts regular payments to a person's
+    # surviving dependents in consideration of past services, so the $9,600
+    # annuity counts in full.
+    or_liheap_countable_income: 9_600
+
+# PY2027 manual, pages 44 and 51, counts gross Paid Leave Oregon benefits.
+# https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf#page=44
+- name: PY2027 includes gross Paid Leave Oregon benefits in countable income
+  period: year:2026-10-01
+  input:
+    state_code: OR
+    age: 35
+    or_liheap_countable_earned_income: 12_000
+    pfml_benefits: 3_000
+    ssi: 0
+    tanf: 0
+  output:
+    or_liheap_countable_income: 15_000

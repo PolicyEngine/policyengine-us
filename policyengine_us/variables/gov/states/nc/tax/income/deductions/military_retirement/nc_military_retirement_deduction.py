@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nc.tax.income.deductions.military_retirement.nc_military_retirement_deduction_eligible import (
+    meets_nc_service_or_medical_test,
+)
 
 
 class nc_military_retirement_deduction(Variable):
@@ -30,17 +33,21 @@ class nc_military_retirement_deduction(Variable):
         # When survivor pay is recorded separately, military_retirement_pay
         # contains the recipient's own retirement pay. A qualifying survivor
         # benefit does not make their own otherwise ineligible pay deductible.
-        own_record_eligible = (
-            person("years_in_military", period) >= p.minimum_years
-        ) | person("is_permanently_disabled_veteran", period)
+        own_record_eligible = meets_nc_service_or_medical_test(
+            person, period, parameters
+        )
         # With no qualifying survivor flag, preserve explicit eligibility
         # inputs. Otherwise the combined flag cannot establish own-pay
         # eligibility, which needs the recipient's service or medical record.
         own_pay_eligible = eligible & (~survivor | own_record_eligible)
+        # The fallback to `eligible` when `survivor_pay == 0` is retained for backward
+        # compatibility with legacy callers and tests where
+        # `nc_military_retirement_deduction_eligible` is set directly without populating
+        # the recipient's underlying service records (`years_in_military` or
+        # `is_permanently_disabled_veteran`).
         military_pay_eligible = where(survivor_pay > 0, own_pay_eligible, eligible)
-        # With no separate survivor amount, military_retirement_pay can instead
-        # contain only survivor benefits, as its documentation permits. Mixed
-        # own and survivor pay must be split between the two income inputs.
+        # Mixed own and survivor pay must be split between the two income inputs.
+
         qualifying_pay = (
             person("military_retirement_pay", period) * military_pay_eligible
             + survivor_pay * survivor * eligible

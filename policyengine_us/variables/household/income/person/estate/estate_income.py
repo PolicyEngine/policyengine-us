@@ -13,11 +13,13 @@ class estate_income(Variable):
         "interest, dividends, and capital gains a beneficiary receives from an "
         "estate or trust belong in those separate inputs. Positive amounts "
         "enter federal gross income under IRC § 61(a)(14); losses are deducted "
-        "through loss_ald."
+        "through loss_ald. The passive part (Schedule E Part III column (d) "
+        "less column (c)), which the EITC investment income test counts, is "
+        "the separate passive_estate_income input."
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/61#a_14",
+        "https://uscode.house.gov/us/usc/t26/s61/#a-14",
         "https://www.irs.gov/pub/irs-prior/i1040se--2024.pdf#page=11",
         "https://www.irs.gov/pub/irs-prior/i1041sk1--2024.pdf#page=2",
     )

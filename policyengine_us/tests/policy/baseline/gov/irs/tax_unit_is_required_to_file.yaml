@@ -1,3 +1,439 @@
+# Federal filing requirement for a tax unit nobody can claim as a dependent.
+#
+# 2018 to 2025, 26 U.S.C. 6012(f): no return is required of an unmarried
+# individual whose gross income "does not exceed the standard deduction
+# applicable to such individual ... under section 63", or of a couple whose
+# combined gross income does not exceed the joint standard deduction. The
+# standard deduction includes the additional standard deduction for age and
+# for blindness (section 63(c)(1) and (f)).
+#
+# From 2026, 26 U.S.C. 6012(a)(1): subsection (f) covers only taxable years
+# "before January 1, 2026", and Pub. L. 119-21 does not amend section 6012.
+# No return is required when gross income is "less than" the exemption amount
+# (zero, section 151(d)(5)) plus the basic standard deduction. Subparagraph
+# (B) raises that by one additional standard deduction for each spouse aged
+# 65 or older, "by reason of section 63(f)(1)", and not for blindness. A
+# married individual filing separately has no exception.
+# https://www.law.cornell.edu/uscode/text/26/6012
+#
+# 2026 amounts, Rev. Proc. 2025-32, sec. 4.14: basic standard deduction
+# $16,100 single, $32,200 joint and surviving spouse, $24,150 head of
+# household; additional standard deduction $1,650, or $2,050 if unmarried and
+# not a surviving spouse. https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=18
+# Chart A of the 2017 Form 1040 instructions, the last year under (a)(1), has
+# the same form: age only, and "at least".
+# https://www.irs.gov/pub/irs-prior/i1040gi--2017.pdf#page=8
+#
+# 2025 amounts, Rev. Proc. 2024-40 as amended by Pub. L. 119-21 sec. 70102:
+# $15,750 single, $31,500 joint, $23,625 head of household; additional
+# standard deduction $1,600, or $2,000 if unmarried and not a surviving spouse.
+
+- name: Case 1, 2026, single filer under 65 with gross income a dollar under $16,100.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    taxable_interest_income: 16_099
+  output:
+    tax_unit_is_required_to_file: false
+
+- name: Case 2, 2026, single filer under 65 with gross income of exactly $16,100.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    taxable_interest_income: 16_100
+  output:
+    # (a)(1)(A)(i): excused only if gross income is less than $16,100.
+    tax_unit_is_required_to_file: true
+
+- name: Case 3, 2026, blind single filer under 65 with gross income of $16,100.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    is_blind: true
+    employment_income: 16_100
+  output:
+    # Blindness does not raise the (a)(1) threshold.
+    tax_unit_is_required_to_file: true
+
+- name: Case 4, 2026, blind single filer under 65 with gross income a dollar under $16,100.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    is_blind: true
+    employment_income: 16_099
+  output:
+    tax_unit_is_required_to_file: false
+
+- name: Case 5, 2026, single filer aged 65 with gross income a dollar under $18,150.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 65
+    taxable_interest_income: 18_149
+  output:
+    # $16,100 + $2,050.
+    tax_unit_is_required_to_file: false
+
+- name: Case 6, 2026, single filer aged 65 with gross income of exactly $18,150.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 65
+    taxable_interest_income: 18_150
+  output:
+    tax_unit_is_required_to_file: true
+
+- name: Case 7, 2026, blind single filer aged 65 gets only the age addition.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 70
+    is_blind: true
+    taxable_interest_income: 18_150
+  output:
+    # $16,100 + $2,050 for age; nothing for blindness.
+    tax_unit_is_required_to_file: true
+
+- name: Case 8, 2026, joint return under 65 with combined gross income a dollar under $32,200.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+      person2:
+        age: 40
+        taxable_interest_income: 12_199
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    tax_unit_is_required_to_file: false
+
+- name: Case 9, 2026, joint return under 65 with combined gross income of exactly $32,200.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+      person2:
+        age: 40
+        taxable_interest_income: 12_200
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # (a)(1)(A)(iv): excused only if combined gross income is less than
+    # $32,200.
+    tax_unit_is_required_to_file: true
+
+- name: Case 10, 2026, joint return with one spouse aged 65 and gross income of $33,849.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        taxable_interest_income: 33_849
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $32,200 + $1,650.
+    tax_unit_is_required_to_file: false
+
+- name: Case 11, 2026, joint return with one spouse aged 65 and gross income of $33,850.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        taxable_interest_income: 33_850
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    tax_unit_is_required_to_file: true
+
+- name: Case 12, 2026, joint return with both spouses aged 65 and gross income of $35,499.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_interest_income: 35_499
+      person2:
+        age: 68
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $32,200 + 2 x $1,650.
+    tax_unit_is_required_to_file: false
+
+- name: Case 13, 2026, joint return with both spouses aged 65 and blind at $35,500.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        is_blind: true
+        taxable_interest_income: 35_500
+      person2:
+        age: 68
+        is_blind: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # Two age additions only. The standard deduction is $38,800 with the two
+    # blindness additions, which (a)(1)(B) leaves out.
+    standard_deduction: 38_800
+    tax_unit_is_required_to_file: true
+
+- name: Case 14, 2026, head of household aged 65 with gross income of $26,199.
+  period: 2026
+  input:
+    filing_status: HEAD_OF_HOUSEHOLD
+    age: 66
+    taxable_interest_income: 26_199
+  output:
+    # $24,150 + $2,050.
+    tax_unit_is_required_to_file: false
+
+- name: Case 15, 2026, head of household aged 65 with gross income of $26,200.
+  period: 2026
+  input:
+    filing_status: HEAD_OF_HOUSEHOLD
+    age: 66
+    taxable_interest_income: 26_200
+  output:
+    tax_unit_is_required_to_file: true
+
+- name: Case 16, 2026, surviving spouse aged 65 with gross income of $33,849.
+  period: 2026
+  input:
+    filing_status: SURVIVING_SPOUSE
+    age: 66
+    taxable_interest_income: 33_849
+  output:
+    # $32,200 + $1,650: a surviving spouse takes the married addition.
+    tax_unit_is_required_to_file: false
+
+- name: Case 17, 2026, surviving spouse aged 65 with gross income of $33,850.
+  period: 2026
+  input:
+    filing_status: SURVIVING_SPOUSE
+    age: 66
+    taxable_interest_income: 33_850
+  output:
+    tax_unit_is_required_to_file: true
+
+- name: Case 18, 2026, married individual filing separately with $1 of gross income.
+  period: 2026
+  input:
+    filing_status: SEPARATE
+    age: 70
+    is_blind: true
+    taxable_interest_income: 1
+  output:
+    # The spouse files a separate return, so (a)(1)(A)(iv) does not apply,
+    # and the exemption amount is zero. Age and blindness do not matter.
+    tax_unit_is_required_to_file: true
+
+- name: Case 19, 2026, married individual filing separately with no gross income.
+  period: 2026
+  input:
+    filing_status: SEPARATE
+    age: 40
+  output:
+    # With a zero exemption amount, (a)(1)(A) requires a return unless gross
+    # income is "less than" zero, and a married individual filing separately
+    # has no other exception, so even $0 of gross income meets it.
+    tax_unit_is_required_to_file: true
+
+- name: Case 20, 2025, single filer under 65 with gross income of exactly $15,750.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    taxable_interest_income: 15_750
+  output:
+    # (f)(1): gross income does not exceed the standard deduction. Chart A of
+    # the 2025 instructions says "at least" $15,750.
+    tax_unit_is_required_to_file: false
+
+- name: Case 21, 2025, single filer under 65 with gross income of $15,751.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    taxable_interest_income: 15_751
+  output:
+    tax_unit_is_required_to_file: true
+
+- name: Case 22, 2025, blind single filer under 65 with gross income of $17,750.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    is_blind: true
+    employment_income: 17_750
+  output:
+    # (f)(1): the standard deduction is $15,750 + $2,000 for blindness.
+    # Chart A of the 2025 instructions lists only age.
+    tax_unit_is_required_to_file: false
+
+- name: Case 23, 2025, blind single filer under 65 with gross income of $17,751.
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    is_blind: true
+    employment_income: 17_751
+  output:
+    tax_unit_is_required_to_file: true
+
+- name: Case 24, 2025, joint return with both spouses aged 65 and blind at $37,900.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        is_blind: true
+        taxable_interest_income: 37_900
+      person2:
+        age: 68
+        is_blind: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # (f)(2)(A): $31,500 + 4 x $1,600.
+    tax_unit_is_required_to_file: false
+
+- name: Case 25, 2025, joint return with both spouses aged 65 and blind at $37,901.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        is_blind: true
+        taxable_interest_income: 37_901
+      person2:
+        age: 68
+        is_blind: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    tax_unit_is_required_to_file: true
+
+- name: Case 26, 2025, married individual filing separately with $1 of gross income.
+  period: 2025
+  input:
+    filing_status: SEPARATE
+    age: 70
+    is_blind: true
+    taxable_interest_income: 1
+  output:
+    # (f) excuses only unmarried individuals and joint filers.
+    tax_unit_is_required_to_file: true
+
+- name: Case 27, 2025, married individual filing separately with no gross income.
+  period: 2025
+  input:
+    filing_status: SEPARATE
+    age: 40
+  output:
+    tax_unit_is_required_to_file: false
+
+# From 2026 a filer who can be claimed as a dependent meets the same (A) and
+# (B) threshold as anyone else, with the section 63(c)(5) limited basic
+# standard deduction and the age-only addition: (a)(1)(C) withdraws the (A)
+# exception in further cases ((C)(i)(I), unearned income, and (C)(i)(II),
+# gross income over the standard deduction); it does not replace (A) for
+# these filers.
+
+- name: Case 28, 2026, blind single filer who can be claimed gets only the age addition.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 19
+    is_blind: true
+    claimed_as_dependent_on_another_return: true
+    employment_income: 17_000
+  output:
+    # Limited basic standard deduction min($16,100, $17,000 + $450) =
+    # $16,100; blindness doesn't raise the (A) threshold, and $17,000 is
+    # at least $16,100. The standard deduction itself still has the $2,050
+    # blindness addition. Compare Case 3, where nobody can claim the filer.
+    standard_deduction: 18_150
+    tax_unit_is_required_to_file: true
+
+- name: Case 29, 2026, joint return whose spouse can be claimed, at exactly the joint amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 32_200
+      person2:
+        age: 40
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # Gross income is not less than the $32,200 basic standard deduction, so
+    # a return is due, as in Case 9, where nobody can be claimed.
+    tax_unit_is_required_to_file: true
+
 # 26 U.S.C. 6012(c): for the filing requirement, gross income is computed
 # without regard to the section 911 exclusion. With Form 2555 leaf inputs,
 # that is Form 2555 line 43 (the line 36 housing exclusion plus the line 42
@@ -117,4 +553,766 @@
     foreign_earned_income_exclusion_allocable_deductions: 10_000
   output:
     # $10,000 of gross income, under $15,750, and none of it is unearned.
+    tax_unit_is_required_to_file: false
+
+- name: Gross section 911 exclusion reaches the 2026 age-only threshold for a blind filer
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    is_blind: true
+    employment_income: 10_000
+    foreign_housing_exclusion: 6_100
+    foreign_earned_income_exclusion_allocable_deductions: 6_100
+  output:
+    # Line 2c = max(0, $6,100 - $6,100) = $0; line 43 = $6,100.
+    foreign_earned_income_exclusion: 0
+    foreign_earned_income_exclusion_gross: 6_100
+    # Section 6012(c): $10,000 + $6,100 = $16,100 of filing gross income.
+    # Section 6012(a)(1): $16,100 >= $16,100 basic + $0 age addition.
+    # Blindness does not raise the filing threshold; the standard deduction
+    # is $16,100 + $2,050 = $18,150 and would not require a return under (f).
+    standard_deduction: 18_150
+    tax_unit_is_required_to_file: true
+
+- name: Disability pay treated as wages is earned income for the filing requirement
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        disability_benefits: 10_000
+        disability_benefits_before_minimum_retirement_age: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+  output:
+    # $10,000 of gross income, all earned, under the $14,600 single
+    # threshold, so no unearned income over the (a)(1)(C) amount either.
+    tax_unit_is_required_to_file: false
+
+# Section 6012(a)(1)(A)(iv), the joint-return exception, "shall not apply if
+# for the taxable year ... any other taxpayer is entitled to an exemption for
+# such spouse under section 151(c)". The spouse of a claimable head or spouse
+# then has no exception and must file when their own gross income equals or
+# exceeds the exemption amount ($0 from 2026, $4,050 in 2017).
+
+- name: 6012(a)(1)(A)(iv), 2026 joint return with a claimable spouse and $10,000 of wages
+  period: 2026
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 10_000
+      spouse:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # Limited basic standard deduction (section 63(c)(5)):
+    # min($32,200, max($1,350, $10,000 + $450)) = $10,450. The (A) threshold
+    # is 2 x $0 + $10,450 = $10,450, and $10,000 < $10,450, so (iv) alone
+    # would excuse the couple. But the spouse can be claimed, so the head
+    # loses (iv): own gross income $10,000 >= $0 exemption amount.
+    basic_standard_deduction: 10_450
+    tax_unit_is_required_to_file: true
+
+- name: 6012(a)(1)(A)(iv), 2026 joint return with $10,000 of wages and no claimable spouse
+  period: 2026
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 10_000
+      spouse:
+        age: 20
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # (iv) applies: $10,000 < 2 x $0 + $32,200.
+    tax_unit_is_required_to_file: false
+
+- name: 6012(a)(1)(A)(iv), 2026 joint return with no income and a claimable spouse
+  period: 2026
+  input:
+    people:
+      head:
+        age: 30
+      spouse:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    head_is_dependent_elsewhere: false
+    spouse_is_dependent_elsewhere: true
+    # The head loses (iv): own gross income $0 >= $0 exemption amount.
+    tax_unit_is_required_to_file: true
+
+- name: 6012(a)(1)(A)(iv), 2026 joint return with no income and a claimable head
+  period: 2026
+  input:
+    people:
+      head:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        tax_unit_role_input: HEAD
+      spouse:
+        age: 30
+        tax_unit_role_input: SPOUSE
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # The input roles make the younger, claimable adult the head.
+    head_is_dependent_elsewhere: true
+    spouse_is_dependent_elsewhere: false
+    # The spouse loses (iv): own gross income $0 >= $0 exemption amount.
+    tax_unit_is_required_to_file: true
+
+- name: 6012(a)(1)(A)(iv), 2017 joint return with a claimable spouse and $3,000 of wages
+  period: 2017
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 3_000
+      spouse:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # 2017 exemption amount $4,050 (gov.irs.income.exemption.amount). The head
+    # loses (iv), but own gross income $3,000 < $4,050.
+    # Limited basic standard deduction: max($1,050, $3,000 + $350) = $3,350.
+    # The claimable spouse keeps (iv): $3,000 is under 2 x $0 ((D)(ii)) +
+    # $3,350. The formula's (A) threshold, 2 x $4,050 + $3,350 = $11,450,
+    # gives the same answer.
+    # (C)(i)(II): $3,000 does not exceed the $3,350 standard deduction.
+    # No unearned income.
+    basic_standard_deduction: 3_350
+    tax_unit_is_required_to_file: false
+
+- name: 6012(a)(1)(A)(iv), 2017 joint return with a claimable spouse and $5,000 of wages
+  period: 2017
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 5_000
+      spouse:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # The head loses (iv): own gross income $5,000 >= $4,050.
+    # Without that: limited basic standard deduction max($1,050, $5,350) =
+    # $5,350. The claimable spouse keeps (iv): $5,000 is under 2 x $0
+    # ((D)(ii)) + $5,350. The formula's (A) threshold, 2 x $4,050 + $5,350 =
+    # $13,450, gives the same answer. And (C)(i)(II): $5,000 does not exceed
+    # the $5,350 standard deduction.
+    basic_standard_deduction: 5_350
+    tax_unit_is_required_to_file: true
+
+- name: 6012(a)(1)(A)(iv), 2017, the comparison uses the unclaimable spouse's own gross income
+  period: 2017
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 3_000
+      spouse:
+        age: 20
+        employment_income: 2_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # The head loses (iv), but the head's own gross income $3,000 < $4,050.
+    # Combined gross income $5,000 would meet $4,050; once (iv) is gone, (A)
+    # compares only the head's own. The claimable spouse keeps (iv), since
+    # the head can't be claimed. Limited basic standard deduction:
+    # max($1,050, $5,000 + $350) = $5,350. The claimable spouse keeps (iv):
+    # $5,000 is under 2 x $0 ((D)(ii)) + $5,350. The formula's (A)
+    # threshold, 2 x $4,050 + $5,350 = $13,450, gives the same answer.
+    # (C)(i)(II): $5,000 does not exceed the $5,350 standard deduction.
+    # No unearned income.
+    basic_standard_deduction: 5_350
+    tax_unit_is_required_to_file: false
+
+- name: 6012(a)(1)(C)(ii), 2026, separate_filer_itemizes withdraws the exception whatever the filing status
+  period: 2026
+  input:
+    filing_status: HEAD_OF_HOUSEHOLD
+    age: 70
+    separate_filer_itemizes: true
+    employment_income: 1_000
+  output:
+    # Section 63(c)(6)(A) reaches only a married individual filing a separate
+    # return, and a head of household isn't married (sections 2(b)(1), 2(c),
+    # 63(g), 7703(b)), so basic_standard_deduction keeps the 2026 head of
+    # household amount. The filing test still withdraws the (A) exception
+    # whenever this input is true, whatever the filing status: $1,000 >= $0.
+    # This case pins that input rule; in law the threshold would be $24,150
+    # basic + $2,050 age addition, and no return would be required.
+    basic_standard_deduction: 24_150
+    tax_unit_is_required_to_file: true
+
+# Section 6017: "Every individual (other than a nonresident alien individual)
+# having net earnings from self-employment of $400 or more for the taxable
+# year shall make a return with respect to the self-employment tax". Treas.
+# Reg. 1.6017-1(a)(1) adds that the return is required even of a person who
+# need not file under section 6012.
+# https://www.law.cornell.edu/uscode/text/26/6017
+# https://www.law.cornell.edu/cfr/text/26/1.6017-1
+#
+# Net earnings are profit less half of the 15.3 percent self-employment tax
+# rate (section 1402(a)(12)), so profit x (1 - 0.0765) = profit x 0.9235. In
+# whole dollars the profit that reaches $400 is $434: $433 x 0.9235 = $399.88
+# and $434 x 0.9235 = $400.80. The 2025 Schedule SE instructions give the
+# same $434. https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf#page=3
+#
+# Unless a case says otherwise, gross income is under the section 6012
+# threshold, so only section 6017 can require the return.
+
+- name: 6017, 2025, net earnings a dollar under $400
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 432.05
+  output:
+    # $432.05 x 0.9235 = $399.00, less than $400, so none of it is
+    # self-employment income (section 1402(b)(2)).
+    taxable_self_employment_income: 0
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, net earnings of exactly $400
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    filing_status: SINGLE
+    age: 40
+    # $400 / 0.9235, to the precision the model stores.
+    self_employment_income: 433.13483
+  output:
+    # "$400 or more" (section 6017) includes $400, and "less than $400"
+    # (section 1402(b)(2)) does not.
+    taxable_self_employment_income: 400
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, net earnings a dollar over $400
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 434.22
+  output:
+    # $434.22 x 0.9235 = $401.00.
+    taxable_self_employment_income: 401
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, a whole-dollar profit of $433 is under the floor
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 433
+  output:
+    # $433 x 0.9235 = $399.88.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a whole-dollar profit of $434 reaches the floor
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 434
+  output:
+    # $434 x 0.9235 = $400.80.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, single filer with $5,000 of self-employment income
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 5_000
+  output:
+    # Net earnings: $5,000 x 0.9235 = $4,617.50. Gross income of $5,000 is
+    # under the $15,750 standard deduction.
+    tax_unit_is_required_to_file: true
+    tax_unit_is_required_to_file_under_section_6012: false
+
+- name: 6017, 2025, single filer with $5,000 of wages
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    employment_income: 5_000
+  output:
+    # The same gross income with no self-employment.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, joint return where only the spouse is self-employed
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 10_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        self_employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # The spouse's net earnings: $5,000 x 0.9235 = $4,617.50. Gross income of
+    # $15,000 is under the $31,500 joint standard deduction.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, joint return where each spouse has $300 of self-employment income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        self_employment_income: 300
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        self_employment_income: 300
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    filing_status: JOINT
+    # Each spouse's net earnings are $300 x 0.9235 = $277.05, under $400. The
+    # couple's $554.10 is not tested: section 6017 computes the tax "on the
+    # separate self-employment income of each spouse".
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a dependent child's self-employment is for the child's own return
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 10_000
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        self_employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # The child has $5,000 x 0.9235 = $4,617.50 of net earnings and must file,
+    # but this tax unit is the parent's return. The parent's $10,000 of wages
+    # is under the $23,625 head of household standard deduction.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a self-employment loss
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: -5_000
+  output:
+    # Net earnings are below zero.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a loss in one business reduces the net earnings of another
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 5_000
+    farm_operations_income: -4_700
+  output:
+    # Net earnings add up all of a person's businesses: ($5,000 - $4,700) x
+    # 0.9235 = $277.05. Gross income ignores the loss, and $5,000 is under
+    # $15,750.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2025, a consultant whose only profit is from a specified service business
+  # Section 199A treats this profit apart. Section 6017 doesn't.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    sstb_self_employment_income: 5_000
+  output:
+    # $5,000 x 0.9235
+    taxable_self_employment_income: 4_617.50
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, a partner's self-employment earnings
+  period: 2025
+  input:
+    filing_status: SINGLE
+    age: 40
+    partnership_self_employment_net_earnings: 5_000
+  output:
+    # $5,000 x 0.9235 = $4,617.50.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, wages at the Social Security wage base and $5,000 of self-employment income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    employment_income: 176_100
+    self_employment_income: 5_000
+  output:
+    # The 2025 wage base is $176,100, so the wages leave no room for Social
+    # Security tax on self-employment. Net earnings are still $5,000 x 0.9235
+    # = $4,617.50. Section 6012 also requires this return.
+    tax_unit_is_required_to_file_under_section_6012: true
+    social_security_taxable_self_employment_income: 0
+    taxable_self_employment_income: 4_617.50
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2025, Social Security wages at the wage base don't lift the requirement
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    age: 40
+    # Social Security wages alone, left out of gross income, so that section
+    # 6012 does not decide the case.
+    taxable_earnings_for_social_security: 176_100
+    self_employment_income: 5_000
+  output:
+    # Net earnings of $4,617.50, with gross income of $5,000 under $15,750.
+    social_security_taxable_self_employment_income: 0
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2017, single filer with $5,000 of self-employment income
+  period: 2017
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 5_000
+  output:
+    # Net earnings of $4,617.50. The 2017 section 6012 threshold is the
+    # $4,050 exemption amount plus the $6,350 standard deduction = $10,400.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2017, a whole-dollar profit of $433 is under the floor
+  period: 2017
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 433
+  output:
+    # $433 x 0.9235 = $399.88. The $400 floor is not indexed.
+    tax_unit_is_required_to_file: false
+
+- name: 6017, 2026, single filer with $5,000 of self-employment income
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 5_000
+  output:
+    # Net earnings of $4,617.50, with gross income of $5,000 under $16,100.
+    tax_unit_is_required_to_file: true
+
+- name: 6017, 2026, a whole-dollar profit of $433 is under the floor
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    self_employment_income: 433
+  output:
+    # $433 x 0.9235 = $399.88.
+    tax_unit_is_required_to_file: false
+
+# Several incomes with cents, at the level and one cent from it. 2025 joint
+# level with one spouse aged 65: $31,500 + $1,600 = $33,100, and a return is
+# due only above it. 2026: $32,200 + $1,650 = $33,850, and a return is due at
+# or above it.
+
+- name: Several incomes with cents, 2025, a couple with exactly $33,100.00 need not file
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 32_788.26
+        non_sch_d_capital_gains: 34.80
+        taxable_interest_income: 109.92
+        rental_income: 14.92
+        dividend_income: 152.10
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 32,788.26 + 34.80 + 109.92 + 14.92 + 152.10 = 33,100.00, not above the
+    # level.
+    tax_unit_is_required_to_file: false
+
+- name: Several incomes with cents, 2025, a couple with $33,100.01 must file
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 31_785.78
+        non_sch_d_capital_gains: 302.58
+        taxable_interest_income: 738.58
+        rental_income: 178.49
+        dividend_income: 94.58
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 31,785.78 + 302.58 + 738.58 + 178.49 + 94.58 = 33,100.01.
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2025, each spouse has two and the couple has exactly $33,100.00
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 18_420.37
+        taxable_interest_income: 512.44
+      person2:
+        age: 60
+        employment_income: 13_805.66
+        dividend_income: 361.53
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # (18,420.37 + 512.44) + (13,805.66 + 361.53) = 18,932.81 + 14,167.19 =
+    # 33,100.00.
+    tax_unit_is_required_to_file: false
+
+- name: Several incomes with cents, 2025, each spouse has two and the couple has $33,100.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 18_420.37
+        taxable_interest_income: 512.44
+      person2:
+        age: 60
+        employment_income: 13_805.66
+        dividend_income: 361.54
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 18,932.81 + (13,805.66 + 361.54) = 18,932.81 + 14,167.20 = 33,100.01.
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2026, a couple with $33,849.99 need not file
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 32_315.10
+        non_sch_d_capital_gains: 521.09
+        taxable_interest_income: 29.85
+        rental_income: 890.03
+        dividend_income: 93.92
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 32,315.10 + 521.09 + 29.85 + 890.03 + 93.92 = 33,849.99, less than the
+    # level.
+    tax_unit_is_required_to_file: false
+
+- name: Several incomes with cents, 2026, a couple with exactly $33,850.00 must file
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 31_967.28
+        non_sch_d_capital_gains: 824.66
+        taxable_interest_income: 326.58
+        rental_income: 20.33
+        dividend_income: 711.15
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 31,967.28 + 824.66 + 326.58 + 20.33 + 711.15 = 33,850.00.
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2026, a single filer with exactly $16,100.00 must file
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    employment_income: 15_673.31
+    taxable_interest_income: 237.52
+    dividend_income: 189.17
+  output:
+    # 15,673.31 + 237.52 + 189.17 = 16,100.00.
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2026, a single filer with $16,099.99 need not file
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    employment_income: 15_673.31
+    taxable_interest_income: 237.52
+    dividend_income: 189.16
+  output:
+    # 15,673.31 + 237.52 + 189.16 = 16,099.99.
+    tax_unit_is_required_to_file: false
+
+- name: Several incomes with cents, 2017, a spouse's own gross income of exactly the $4,050 exemption amount
+  period: 2017
+  input: &own_income_2017
+    people:
+      head:
+        age: 30
+        employment_income: 3_901.38
+        taxable_interest_income: 12.44
+        dividend_income: 136.18
+      spouse:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    # 3,901.38 + 12.44 + 136.18 = 4,050.00, which "equals or exceeds the
+    # exemption amount" (section 6012(a)(1)(A)). The head loses (iv), as in
+    # the 2017 cases above. No other test applies: the limited standard
+    # deduction is $3,901.38 + $350 = $4,251.38, above $4,050.
+    filing_status: JOINT
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2017, a spouse's own gross income a cent under the exemption amount
+  period: 2017
+  input:
+    <<: *own_income_2017
+    people:
+      head:
+        age: 30
+        employment_income: 3_901.38
+        taxable_interest_income: 12.44
+        dividend_income: 136.17
+      spouse:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+  output:
+    # 3,901.38 + 12.44 + 136.17 = 4,049.99.
+    filing_status: JOINT
     tax_unit_is_required_to_file: false

@@ -10,12 +10,24 @@ values:
     # "Social Security Benefits" (page 20). The plan checks "Including
     # MediCare deduction", so the benefit is counted gross.
     - social_security
+    - railroad_benefits_excluding_lump_sums
+    # "Special Assistance (SA)" (page 20): facility SA, SA In-Home and SA for
+    # the Certain Disabled. SA-5400 II also counts the SA In-Home payment for
+    # Energy Programs.
+    - nc_sa
     # "General Assistance (GA)" (page 9); plan "General Assistance benefits".
     - general_assistance
     # "Pensions" (page 16); plan "Retirement / pension benefits".
     - pension_income
     # "Retirement Benefits" (page 18).
     - retirement_distributions
+    # "Retirement Benefits" (page 18) covers plans set up by the government,
+    # with "Pensions" (page 16) and "Annuities" (page 3). Military retirement
+    # income (retiree pay plus Survivor Benefit Plan annuities) is a separate
+    # input from the pension inputs that pension_income adds; a household
+    # reports the amount in one or the other. A military survivor annuity
+    # belongs in military_retirement_pay_survivors, not survivor_benefits.
+    - military_retirement_income
     # "Annuities" (page 3) and "Pensions" (page 16): survivor benefits other
     # than Social Security.
     - survivor_benefits
@@ -49,7 +61,9 @@ metadata:
   reference:
     - title: North Carolina Energy Programs Manual, Section 300.09 A (pages 10-11)
       href: https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=10
-    - title: North Carolina Food and Nutrition Services Manual, FNS 300.01 B (page 1) and FNS 300.02 sources of income chart, pages 3, 5, 6, 9, 11, 16, 18, 20, 22, 24, 25 and 26
+    - title: North Carolina Food and Nutrition Services Manual, FNS 300.01 B and C (page 1) and FNS 300.02 sources of income chart, pages 3, 5, 6, 9, 11, 12, 16, 18, 20, 22, 24, 25 and 26
       href: https://policies.ncdhhs.gov/wp-content/uploads/fns-300-sources-of-income.pdf#page=1
     - title: North Carolina FY2026 state plan, item 1.9 countable income checklist, pages 6-7
       href: https://liheapch.acf.gov/docs/2026/state-plans/NC_Plan_2026.pdf#page=6
+    - title: North Carolina Special Assistance In-Home Program Manual, SA-5400 II
+      href: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-In-Home-Program-Manual-Rev-June-2026.pdf#page=47

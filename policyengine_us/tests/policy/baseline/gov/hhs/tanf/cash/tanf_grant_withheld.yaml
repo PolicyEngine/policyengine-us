@@ -1,0 +1,38 @@
+- name: The federal flag starts with Vermont withholding under Bulletin 19-04
+  period: 2019-06
+  input:
+    state_code: VT
+    vt_reach_up_eligible: {2019-05: true, 2019-06: true}
+    vt_reach_up_payment_standard: {2019-05: 620, 2019-06: 620}
+    vt_reach_up_countable_income: {2019-05: 611, 2019-06: 611}
+  output:
+    # $620 - $611 = $9, payable in May and withheld in June.
+    tanf_grant_withheld: {2019-05: false, 2019-06: true}
+
+- name: Only an eligible Vermont family below the minimum has a withheld grant
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 35, immigration_status: CITIZEN}
+      texan: {age: 35, immigration_status: CITIZEN}
+    spm_units:
+      first:
+        members: [applicant]
+        is_demographic_tanf_eligible: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+        vt_reach_up_payment_standard: {2026-01: 620, 2026-02: 620, 2026-03: 620, 2026-04: 620, 2026-05: 620, 2026-06: 620}
+        vt_reach_up_countable_income: {2026-01: 609.99, 2026-02: 610, 2026-03: 610.01, 2026-04: 619.99, 2026-05: 620, 2026-06: 620.01}
+      second:
+        members: [texan]
+    households:
+      vermont: {members: [applicant], state_code: VT}
+      texas: {members: [texan], state_code: TX}
+  output:
+    # $620 less income gives $10.01, $10, $9.99, $0.01, $0 and -$0.01.
+    # Rules 2240 and 2242 withhold only the two positive grants below $10.
+    tanf_grant_withheld:
+      2026-01: [false, false]
+      2026-02: [false, false]
+      2026-03: [true, false]
+      2026-04: [true, false]
+      2026-05: [false, false]
+      2026-06: [false, false]

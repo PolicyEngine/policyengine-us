@@ -1,0 +1,23 @@
+Source: https://jobs.utah.gov/occ/provider/table1026.pdf#page=1
+Retrieved: 2026-12-01
+Source PDF SHA-256: 1014f32b68948e6687f2d5f6c46af92db9f4e1bd19fc404cb3823030916ba560
+Extraction: pdftotext -layout, excerpts from PDF pages 1 and 7.
+
+PDF page 1
+Table Effective: October 1, 2026
+
+Special Needs: Income Group 16 is the threshold for families approved for Special Needs Child
+Care. These families may qualify at a higher income limit for both entry and exit income levels.
+
+PDF page 7
+Household Size-10
+
+                                                           Co-Payment
+      Incom
+        e          Income Range
+      Group                           1 Child           2
+                                                                   > 2 Children
+                                                    Children
+
+     Group 15 11,384.01-11,935    683           711            740
+     Group 16 11,935.01-12,846    776           806            835

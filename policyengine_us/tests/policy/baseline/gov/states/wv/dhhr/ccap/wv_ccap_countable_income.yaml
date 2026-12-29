@@ -1,9 +1,10 @@
 # WV CCAP countable income tests
 # wv_ccap_countable_income uses adds = sources parameter list
-# Sources: employment_income, self_employment_income, social_security, ssi,
-#   unemployment_compensation, workers_compensation, pension_income,
-#   alimony_income, child_support_received, dividend_income, interest_income,
-#   rental_income, veterans_benefits, military_retirement_pay
+# Sources: employment_income, self_employment_income, farm_operations_income,
+#   social_security, ssi, total_unemployment_compensation,
+#   workers_compensation, pension_income, alimony_income,
+#   child_support_received, dividend_income, interest_income, rental_income,
+#   veterans_benefits, military_retirement_income
 # Note: tanf excluded from sources to break circular dependency
 # (TANF recipients are categorically eligible via is_tanf_enrolled)
 
@@ -73,3 +74,15 @@
   output:
     # Monthly: self_employment 36,000/12 = 3,000
     wv_ccap_countable_income: 3_000
+
+- name: Case 4, West Virginia leaves out a retroactive railroad award.
+  # Manual 5.3.2.1 spreads it over the months it covers, which is not modeled.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    railroad_benefits: 18_000
+    railroad_benefits_retroactive_lump_sum: 6_000
+  output:
+    # (18,000 - 6,000) / 12 = 1,000.
+    wv_ccap_countable_income: 1_000

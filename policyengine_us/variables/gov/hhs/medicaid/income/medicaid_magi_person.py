@@ -1,7 +1,10 @@
 from policyengine_us.model_api import *
-
-
-PERSON_LEVEL_MEDICAID_MAGI_ADDITIONS = ["tax_exempt_interest_income"]
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
+    magi_dependents,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
+    filer_social_security_addition,
+)
 
 
 class medicaid_magi_person(Variable):
@@ -9,35 +12,39 @@ class medicaid_magi_person(Variable):
     entity = Person
     label = "Person-level Medicaid MAGI"
     unit = USD
+    documentation = (
+        "Person-level Medicaid AGI plus each person's MAGI additions. "
+        "Filers share return amounts equally. Where tax roles agree, "
+        "dependents keep their own untaxed Social Security and a filer's "
+        "net repayment adds zero. Person MAGI can be negative."
+    )
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#e_14_G",
         "https://www.law.cornell.edu/uscode/text/26/36B#d_2",
+        "https://www.law.cornell.edu/cfr/text/42/435.603#e",
     )
 
     def formula(person, period, parameters):
         agi = person("medicaid_adjusted_gross_income_person", period)
         additions = parameters(period).gov.hhs.medicaid.income.modification
-        person_level_additions = [
-            addition
-            for addition in additions
-            if addition in PERSON_LEVEL_MEDICAID_MAGI_ADDITIONS
-        ]
-        tax_unit_level_additions = [
-            addition for addition in additions if addition not in person_level_additions
-        ]
-        filing_status = person.tax_unit("filing_status", period)
-        frac = where(
-            filing_status == filing_status.possible_values.JOINT,
-            0.5,
-            1.0,
-        )
-        shared_additions = (
-            person("is_tax_unit_head_or_spouse", period)
-            * add(person.tax_unit, period, tax_unit_level_additions)
-            * frac
-        )
-        return max_(
-            0,
-            agi + add(person, period, person_level_additions) + shared_additions,
-        )
+        total = agi
+        for addition in additions:
+            variable = person.entity.get_variable(addition, check_existence=True)
+            if variable.entity.is_person:
+                total = total + person(addition, period)
+            else:
+                if addition == "tax_exempt_social_security":
+                    dependent = magi_dependents(person, period)
+                    amount = filer_social_security_addition(
+                        person.tax_unit, period, dependent
+                    )
+                    total = total + where(
+                        dependent,
+                        person("dependent_tax_exempt_social_security", period),
+                        0,
+                    )
+                else:
+                    amount = person.tax_unit(addition, period)
+                total = total + amount * filer_share(person, period, 0 * amount)
+        return total

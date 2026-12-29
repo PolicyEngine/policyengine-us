@@ -1,0 +1,46 @@
+Source: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=4
+Pages 4-4, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+MANUAL LETTER #3878
+
+SNAP
+
+November 1, 2024
+
+There is no asset test for BBCE (TANF I & R) households.
+Exception: Households that include a member who is disqualified for the work
+requirements, a disqualified alien, an ineligible ABAWD, or a member who failed to
+provide a Social Security Number can remain BBCE (TANF I & R) eligible. However,
+these households must pass the asset test. Only the disqualified household member’s
+assets are applied to the asset test.
+Link Asset 430-05-45
+Eligibility Determination
+The BBCE (TANF I & R) household’s SNAP benefit amount is calculated by subtracting
+30% of the household’s countable net income from the SNAP Thrifty Food Plan for the
+household size. * BBCE (TANF I & R) Households of three (3) or more persons, where
+30% of the countable net income exceeds the SNAP Thrifty Food Plan for the
+household size are not eligible.
+*SNAP households are expected to spend 30% of their own resources on food per FNS.
+All one (1) and two (2) person BBCE households are eligible for the current minimum
+SNAP benefit except in the initial month if the household is eligible for a zero (0) benefit
+due to initial month proration of benefits.
+Link Initial Month Proration 430-05-60-10
+Non-Categorically Eligible Households
+Households in which all members receive TANF and/or SSI that also include a member
+that is disqualified for fraud cannot be categorically eligible. The household will
+automatically pass the asset test but is subject to the 130% gross income test and
+100% net income test.
+Exception:
+When an individual in a SNAP household reports they have received
+lottery and/or gambling winnings equal to or greater than $4,500, we
+must close or deny the SNAP case.
+
+2. Exemptions from Basic Work Requirements 430-05-40-10
+
+Manual Letter 3878
+
+Department of Health & Human Services
+
+Page 4 of 12
+
+

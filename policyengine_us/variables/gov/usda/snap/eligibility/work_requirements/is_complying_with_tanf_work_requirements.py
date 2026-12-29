@@ -10,7 +10,7 @@ class is_complying_with_tanf_work_requirements(Variable):
         "requirements of the Temporary Assistance for Needy Families "
         "(TANF) program under title IV of the Social Security Act. "
         "This is an input variable that the data layer may not yet "
-        "populate; see PolicyEngine/populace#248."
+        "populate; see PolicyEngine/microcosm#248."
     )
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/cfr/text/7/273.7#b_1_iii"
+    reference = "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(iii)"
