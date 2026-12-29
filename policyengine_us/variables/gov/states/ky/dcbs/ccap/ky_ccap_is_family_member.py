@@ -35,7 +35,10 @@ class ky_ccap_is_family_member(Variable):
             (age >= 18)
             & (age < 19)
             & person("is_tax_unit_dependent", period.this_year)
-            & (linked | (~has_parent_ids(person, period.this_year) & on_caretaker_return))
+            & (
+                linked
+                | (~has_parent_ids(person, period.this_year) & on_caretaker_return)
+            )
         )
         dependent = ((age < 18) | child | older_dependent) & family
         return carer | uncertain | dependent
