@@ -110,17 +110,27 @@ class wi_unemployment_spouse_residence(Variable):
         person = tax_unit.members
         filer = person("is_tax_unit_head_or_spouse", period)
         returns = person.tax_unit.reference_entity.members_entity_id
-        # On a blank return, a supplied answer in a two-person marital
-        # unit can only come from the other person's separate return.
+        # A dependent spouse's return carries the claiming filer's answer
+        # about their own marriage. Only filing spouses can share answers.
         pair = filer & (person.marital_unit.nb_persons() == 2)
         partner_answered = tax_unit.any(
-            pair & person.marital_unit.any(supplied[returns])
+            pair & person.marital_unit.any(filer & supplied[returns])
         )
-        partner_yes = tax_unit.any(pair & person.marital_unit.any(answers[returns]))
-        decree = tax_unit.any(filer & person("is_separated_under_decree", period))
+        # Former IRC 143, via IRC 85(b)(3) as of December 31, 1985, treats
+        # qualifying heads of household and spouses under a decree as unmarried.
+        decree = person.marital_unit.any(
+            filer & person("is_separated_under_decree", period)
+        )
+        partner_yes = tax_unit.any(
+            pair & ~decree & person.marital_unit.any(filer & answers[returns])
+        )
+        status = tax_unit("filing_status", period)
+        qualifying_parent = status == status.possible_values.HEAD_OF_HOUSEHOLD
         inferred = wi_unemployment_lived_with_spouse.formula(
             tax_unit, period, parameters
         )
         return where(
-            supplied, answers, where(partner_answered, partner_yes & ~decree, inferred)
+            supplied,
+            answers,
+            where(partner_answered, partner_yes & ~qualifying_parent, inferred),
         )
