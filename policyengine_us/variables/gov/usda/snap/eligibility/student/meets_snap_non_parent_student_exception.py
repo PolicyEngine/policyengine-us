@@ -63,7 +63,8 @@ class meets_snap_non_parent_student_exception(Variable):
     def formula(person, period, parameters):
         # Exception 1: Under 18 or age 50 or older, in the month: the same age
         # that decides the other SNAP age rules, the monthly age if one was
-        # entered and the yearly age otherwise.
+        # entered and the yearly age otherwise. Withheld TANF also uses the month.
+        # Other inputs use the year, as before.
         year = period.this_year
         age = person("age_in_month", period)
         p = parameters(period).gov.usda.snap.student
@@ -93,13 +94,15 @@ class meets_snap_non_parent_student_exception(Variable):
 
         # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs
         # family whose grant is withheld under $10 is "a recipient of aid for
-        # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)). An entered
-        # zero rules out a paid share, but not withheld aid or reported receipt.
+        # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)), and 7 CFR 273.2(j)
+        # counts grants withheld below the minimum. An entered zero rules out
+        # a paid share, but not withheld aid or reported receipt.
         paid = person("tanf_person", year) > 0
         entered = has_input_for_period(person.simulation, "tanf_person", year)
-        withheld = person.spm_unit("ca_calworks_receives_aid_with_take_up", year) & (
-            person.spm_unit("tanf", year) == 0
-        )
+        withheld = (
+            person.spm_unit("ca_calworks_receives_aid_with_take_up", year)
+            & (person.spm_unit("tanf", year) == 0)
+        ) | person.spm_unit("tanf_grant_withheld", period)
         receives_tanf = paid
         if not entered or np.any(withheld):
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit

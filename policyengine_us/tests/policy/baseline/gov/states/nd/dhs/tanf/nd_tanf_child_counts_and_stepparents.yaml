@@ -1,0 +1,426 @@
+# ND TANF Manual 400-19-45-05 and 400-19-45-70-05 govern the family.
+# 400-19-110-05 sets the standards, 400-19-105-25 the earnings disregards.
+# 400-19-55-30-20 deducts support that a minor parent's parents pay.
+
+- name: A married couple with one child each and supplied tax roles.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      father: {age: 32, own_children_in_household: 1, tax_unit_role_input: SPOUSE}
+      older: {age: 7, tax_unit_role_input: DEPENDENT}
+      younger: {age: 2, tax_unit_role_input: DEPENDENT}
+    spm_units:
+      family: {members: [mother, father, older, younger]}
+    tax_units:
+      family: {members: [mother, father, older, younger]}
+    marital_units:
+      couple: {members: [mother, father]}
+      unit_older: {members: [older]}
+      unit_younger: {members: [younger]}
+    households:
+      family: {members: [mother, father, older, younger], state_code: ND}
+  output:
+    # Two caretakers and two children receive 12 x $1,175.
+    nd_tanf: 14100
+
+- name: One child each with a shared marital unit and inferred roles.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 1}
+      father: {age: 32, own_children_in_household: 1}
+      older: {age: 7}
+      younger: {age: 2}
+    spm_units:
+      family: {members: [mother, father, older, younger]}
+    tax_units:
+      family: {members: [mother, father, older, younger]}
+    marital_units:
+      couple: {members: [mother, father]}
+      unit_older: {members: [older]}
+      unit_younger: {members: [younger]}
+    households:
+      family: {members: [mother, father, older, younger], state_code: ND}
+  output:
+    # Two caretakers and two children receive 12 x $1,175.
+    nd_tanf: 14100
+
+- name: One child each with no marital unit or roles supplied.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 1}
+      father: {age: 32, own_children_in_household: 1}
+      older: {age: 7}
+      younger: {age: 2}
+    spm_units:
+      family: {members: [mother, father, older, younger]}
+    tax_units:
+      family: {members: [mother, father, older, younger]}
+    households:
+      family: {members: [mother, father, older, younger], state_code: ND}
+  output:
+    # Two caretakers and two children receive 12 x $1,175.
+    nd_tanf: 14100
+
+- name: Each spouse has children from before and one earns wages.
+  period: 2026-12
+  input:
+    people:
+      mother_her_wages: {age: {2026: 30}, own_children_in_household: {2026: 1}, employment_income_before_lsr: {2026: 9600}}
+      father_her_wages: {age: {2026: 32}, own_children_in_household: {2026: 1}}
+      older_her_wages: {age: {2026: 7}}
+      younger_her_wages: {age: {2026: 2}}
+      mother_his_wages: {age: {2026: 30}, own_children_in_household: {2026: 1}}
+      father_his_wages: {age: {2026: 32}, own_children_in_household: {2026: 1}, employment_income_before_lsr: {2026: 3600}}
+      older_his_wages: {age: {2026: 7}}
+      younger_his_wages: {age: {2026: 2}}
+    spm_units:
+      her_wages: {members: [mother_her_wages, father_her_wages, older_her_wages, younger_her_wages]}
+      his_wages: {members: [mother_his_wages, father_his_wages, older_his_wages, younger_his_wages]}
+    tax_units:
+      her_wages: {members: [mother_her_wages, father_her_wages, older_her_wages, younger_her_wages]}
+      his_wages: {members: [mother_his_wages, father_his_wages, older_his_wages, younger_his_wages]}
+    households:
+      her_wages: {members: [mother_her_wages, father_her_wages, older_her_wages, younger_her_wages], state_code: {2026: ND}}
+      his_wages: {members: [mother_his_wages, father_his_wages, older_his_wages, younger_his_wages], state_code: {2026: ND}}
+  output:
+    # $1,175 less 75% of ($800 - $216) or ($300 - $180).
+    nd_tanf: [737, 1085]
+
+- name: Two children of hers and one of his.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 2}
+      father: {age: 32, own_children_in_household: 1}
+      older: {age: 7}
+      younger: {age: 2}
+      third: {age: 4}
+    spm_units:
+      family: {members: [mother, father, older, younger, third]}
+    tax_units:
+      family: {members: [mother, father, older, younger, third]}
+    households:
+      family: {members: [mother, father, older, younger, third], state_code: ND}
+  output:
+    # 12 x $1,393 for two caretakers and three children.
+    nd_tanf: 16716
+
+- name: Overlapping or incomplete counts do not establish separate parentage.
+  period: 2026-12
+  input:
+    people:
+      mother_two_shared: {age: {2026: 30}, own_children_in_household: {2026: 2}}
+      father_two_shared: {age: {2026: 32}, own_children_in_household: {2026: 2}}
+      older_two_shared: {age: {2026: 7}}
+      younger_two_shared: {age: {2026: 2}}
+      mother_one_shared: {age: {2026: 30}, own_children_in_household: {2026: 1}}
+      father_one_shared: {age: {2026: 32}, own_children_in_household: {2026: 1}}
+      older_one_shared: {age: {2026: 7}}
+      mother_missing: {age: {2026: 30}, own_children_in_household: {2026: 1}}
+      father_missing: {age: {2026: 32}}
+      older_missing: {age: {2026: 7}}
+      younger_missing: {age: {2026: 2}}
+      mother_zero_count: {age: {2026: 30}, own_children_in_household: {2026: 1}}
+      father_zero_count: {age: {2026: 32}, own_children_in_household: {2026: 0}}
+      older_zero_count: {age: {2026: 7}}
+      younger_zero_count: {age: {2026: 2}}
+      mother_mixed: {age: {2026: 30}, own_children_in_household: {2026: 2}, employment_income_before_lsr: {2026: 9600}}
+      father_mixed: {age: {2026: 32}, own_children_in_household: {2026: 1}}
+      older_mixed: {age: {2026: 7}}
+      younger_mixed: {age: {2026: 2}}
+    spm_units:
+      two_shared: {members: [mother_two_shared, father_two_shared, older_two_shared, younger_two_shared]}
+      one_shared: {members: [mother_one_shared, father_one_shared, older_one_shared]}
+      missing: {members: [mother_missing, father_missing, older_missing, younger_missing]}
+      zero_count: {members: [mother_zero_count, father_zero_count, older_zero_count, younger_zero_count]}
+      mixed: {members: [mother_mixed, father_mixed, older_mixed, younger_mixed]}
+    tax_units:
+      two_shared: {members: [mother_two_shared, father_two_shared, older_two_shared, younger_two_shared]}
+      one_shared: {members: [mother_one_shared, father_one_shared, older_one_shared]}
+      missing: {members: [mother_missing, father_missing, older_missing, younger_missing]}
+      zero_count: {members: [mother_zero_count, father_zero_count, older_zero_count, younger_zero_count]}
+      mixed: {members: [mother_mixed, father_mixed, older_mixed, younger_mixed]}
+    households:
+      two_shared: {members: [mother_two_shared, father_two_shared, older_two_shared, younger_two_shared], state_code: {2026: ND}}
+      one_shared: {members: [mother_one_shared, father_one_shared, older_one_shared], state_code: {2026: ND}}
+      missing: {members: [mother_missing, father_missing, older_missing, younger_missing], state_code: {2026: ND}}
+      zero_count: {members: [mother_zero_count, father_zero_count, older_zero_count, younger_zero_count], state_code: {2026: ND}}
+      mixed: {members: [mother_mixed, father_mixed, older_mixed, younger_mixed], state_code: {2026: ND}}
+  output:
+    # The mixed family has one shared child. Without ids it still misses the
+    # $301 due ($739 - $438). Testing only for a smaller count would pay $737.
+    nd_tanf: [0, 0, 0, 0, 0]
+
+- name: Counts including stepchildren still hide a child of each spouse.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 2}
+      father: {age: 32, own_children_in_household: 2}
+      older: {age: 7}
+      younger: {age: 2}
+    spm_units:
+      family: {members: [mother, father, older, younger]}
+    tax_units:
+      family: {members: [mother, father, older, younger]}
+    households:
+      family: {members: [mother, father, older, younger], state_code: ND}
+  output:
+    # Indistinguishable from two shared children. With own counts the grant is $14,100.
+    nd_tanf: 0
+
+- name: A shared child and a niece look like one child each without ids.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, own_children_in_household: 1}
+      father: {age: 32, own_children_in_household: 1}
+      older: {age: 7}
+      younger: {age: 2}
+    spm_units:
+      family: {members: [mother, father, older, younger]}
+    tax_units:
+      family: {members: [mother, father, older, younger]}
+    households:
+      family: {members: [mother, father, older, younger], state_code: ND}
+  output:
+    # Known overpayment of 12 x $1,175 instead of the niece alone at 12 x $366.
+    # Enter parent ids to distinguish the children.
+    nd_tanf: 14100
+
+- name: A true monthly entry overrides the second id only in its own family.
+  period: 2026
+  input:
+    people:
+      mother_entered: {age: 30, person_id: 1}
+      husband_entered: {age: 32, person_id: 2, nd_tanf_is_stepparent: &each_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child_entered: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      mother_unanswered: {age: 30, person_id: 1}
+      husband_unanswered: {age: 32, person_id: 2}
+      child_unanswered: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      entered: {members: [mother_entered, husband_entered, child_entered]}
+      unanswered: {members: [mother_unanswered, husband_unanswered, child_unanswered]}
+    tax_units:
+      entered: {members: [mother_entered, husband_entered, child_entered]}
+      unanswered: {members: [mother_unanswered, husband_unanswered, child_unanswered]}
+    households:
+      entered: {members: [mother_entered, husband_entered, child_entered], state_code: ND}
+      unanswered: {members: [mother_unanswered, husband_unanswered, child_unanswered], state_code: ND}
+  output:
+    # 12 x $739 for the mother and child. The other return still shows two able parents.
+    nd_tanf: [8868, 0]
+
+- name: Nobody supplies a stepparent entry.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child]}
+    tax_units:
+      family: {members: [mother, husband, child]}
+    households:
+      family: {members: [mother, husband, child], state_code: ND}
+  output:
+    # The ids alone show two able parents.
+    nd_tanf: 0
+
+- name: A false entry leaves the two parent ids in force.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child]}
+    tax_units:
+      family: {members: [mother, husband, child]}
+    households:
+      family: {members: [mother, husband, child], state_code: ND}
+  output:
+    # The child does not meet the deprivation requirement.
+    nd_tanf: 0
+
+- name: A named stepchild does not raise the stepparent allowance in either id slot.
+  period: 2026
+  input:
+    people:
+      mother_lower: {age: 30, person_id: 1}
+      husband_lower: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month, employment_income_before_lsr: 12000}
+      child_lower: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      mother_higher: {age: 30, person_id: 1}
+      husband_higher: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month, employment_income_before_lsr: 14400}
+      child_higher: {age: 8, person_id: 3, parent_1_id: 2, parent_2_id: 1}
+    spm_units:
+      lower: {members: [mother_lower, husband_lower, child_lower]}
+      higher: {members: [mother_higher, husband_higher, child_higher]}
+    tax_units:
+      lower: {members: [mother_lower, husband_lower, child_lower]}
+      higher: {members: [mother_higher, husband_higher, child_higher]}
+    households:
+      lower: {members: [mother_lower, husband_lower, child_lower], state_code: ND}
+      higher: {members: [mother_higher, husband_higher, child_higher], state_code: ND}
+  output:
+    # After 27% and $523, $207 or $353 counts. Pay 12 x ($739 - $207 or $353).
+    nd_tanf: [6384, 4632]
+
+- name: Two stepchildren both name the couple.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child, younger]}
+    tax_units:
+      family: {members: [mother, husband, child, younger]}
+    households:
+      family: {members: [mother, husband, child, younger], state_code: ND}
+  output:
+    # One caretaker and two eligible children receive 12 x $962.
+    nd_tanf: 11544
+
+- name: A shared child entered as left out stays out.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2, nd_tanf_is_left_out_child: *each_month}
+    spm_units:
+      family: {members: [mother, husband, child, younger]}
+    tax_units:
+      family: {members: [mother, husband, child, younger]}
+    households:
+      family: {members: [mother, husband, child, younger], state_code: ND}
+  output:
+    # Only the mother and stepchild receive 12 x $739.
+    nd_tanf: 8868
+
+- name: The absent parent id distinguishes the stepchild from a shared child.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child, younger]}
+    tax_units:
+      family: {members: [mother, husband, child, younger]}
+    households:
+      family: {members: [mother, husband, child, younger], state_code: ND}
+  output:
+    # The shared child still has two able parents. Pay 12 x $739.
+    nd_tanf: 8868
+
+- name: An unlinked stepchild beside a shared child keeps the shared child out.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      husband: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month}
+      child: {age: 8, person_id: 3}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: {members: [mother, husband, child, younger]}
+    tax_units:
+      family: {members: [mother, husband, child, younger]}
+    households:
+      family: {members: [mother, husband, child, younger], state_code: ND}
+  output:
+    # The two ids identify the shared child. Only the mother and stepchild get 12 x $739.
+    nd_tanf: 8868
+
+- name: Support paid by a minor mother’s parent reduces countable income.
+  period: 2026
+  input:
+    people:
+      parent_support: {age: 40, person_id: 1, employment_income_before_lsr: 9600, child_support_expense: 1200}
+      daughter_support: {age: 16, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+      baby_support: {age: 1, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+      parent_alimony: {age: 40, person_id: 1, employment_income_before_lsr: 9600, alimony_expense: 1200}
+      daughter_alimony: {age: 16, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+      baby_alimony: {age: 1, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+      parent_son_too: {age: 40, person_id: 1, employment_income_before_lsr: 9600, child_support_expense: 1200}
+      daughter_son_too: {age: 16, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+      baby_son_too: {age: 1, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+      son_son_too: {age: 9, person_id: 4, parent_1_id: 1, parent_2_id: 97}
+    spm_units:
+      support: {members: [parent_support, daughter_support, baby_support]}
+      alimony: {members: [parent_alimony, daughter_alimony, baby_alimony]}
+      son_too: {members: [parent_son_too, daughter_son_too, baby_son_too, son_son_too]}
+    tax_units:
+      support: {members: [parent_support, daughter_support, baby_support]}
+      alimony: {members: [parent_alimony, daughter_alimony, baby_alimony]}
+      son_too: {members: [parent_son_too, daughter_son_too, baby_son_too, son_son_too]}
+    households:
+      support: {members: [parent_support, daughter_support, baby_support], state_code: ND}
+      alimony: {members: [parent_alimony, daughter_alimony, baby_alimony], state_code: ND}
+      son_too: {members: [parent_son_too, daughter_son_too, baby_son_too, son_son_too], state_code: ND}
+  output:
+    # From $962 subtract $584 times 50%, 65%, then 75%, less $100 of support.
+    # Floor each grant: 6 x $770 + 3 x $682 + 3 x $624.
+    # The son adds 12 x ($1,175 - $962).
+    nd_tanf: [8538, 8538, 11094]
+
+- name: Parents of children without babies can still deduct ordered support.
+  period: 2026
+  input:
+    people:
+      parent_teen: {age: 40, person_id: 1, employment_income_before_lsr: 9600, child_support_expense: 1200}
+      daughter_teen: {age: 16, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+      parent_young: {age: 30, person_id: 1, employment_income_before_lsr: 9600, child_support_expense: 1200}
+      daughter_young: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+    spm_units:
+      teen: {members: [parent_teen, daughter_teen]}
+      young: {members: [parent_young, daughter_young]}
+    tax_units:
+      teen: {members: [parent_teen, daughter_teen]}
+      young: {members: [parent_young, daughter_young]}
+    households:
+      teen: {members: [parent_teen, daughter_teen], state_code: ND}
+      young: {members: [parent_young, daughter_young], state_code: ND}
+  output:
+    # $739 less the same earnings after $100 support gives 6 x $547 + 3 x $459 + 3 x $401.
+    nd_tanf: [5862, 5862]
+
+- name: Ordinary returns with rent keep their grants.
+  period: 2026
+  input:
+    people:
+      parent_single: {age: 30, employment_income_before_lsr: 9600, rent: 7200}
+      child_single: {age: 8}
+      parent_couple: {age: 30, employment_income_before_lsr: 9600, rent: 7200}
+      spouse_couple: {age: 32}
+      child_couple: {age: 8}
+      mother_step: {age: 30, person_id: 1, rent: 7200}
+      husband_step: {age: 32, person_id: 2, nd_tanf_is_stepparent: *each_month, employment_income_before_lsr: 12000}
+      child_step: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+    spm_units:
+      single: {members: [parent_single, child_single]}
+      couple: {members: [parent_couple, spouse_couple, child_couple]}
+      step: {members: [mother_step, husband_step, child_step]}
+    tax_units:
+      single: {members: [parent_single, child_single]}
+      couple: {members: [parent_couple, spouse_couple, child_couple]}
+      step: {members: [mother_step, husband_step, child_step]}
+    households:
+      single: {members: [parent_single, child_single], state_code: ND}
+      couple: {members: [parent_couple, spouse_couple, child_couple], state_code: ND}
+      step: {members: [mother_step, husband_step, child_step], state_code: ND}
+  output:
+    # Single parent gets 6 x $447 + 3 x $359 + 3 x $301. Two able parents get $0.
+    # The stepfather has $207 left, giving 12 x $532.
+    nd_tanf: [4662, 0, 6384]

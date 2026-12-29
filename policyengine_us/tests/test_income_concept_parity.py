@@ -203,7 +203,7 @@ CENSUS_EXCLUDED = {
     "assigned_ma_connector_care": HEALTH,
     "assigned_md_premium_assistance": HEALTH,
     "assigned_nj_njhps": HEALTH,
-    "or_healthier_oregon_cost": HEALTH,
+    "or_healthier_oregon_cost_outside_medicaid": HEALTH,
     "assigned_vt_premium_assistance": HEALTH,
     "assigned_wa_cascade_care_savings": HEALTH,
     # Food, housing, energy, child care and early education.
@@ -299,7 +299,7 @@ CBO_EXCLUDED = {
     "assigned_ma_connector_care": OUTSIDE_CBO,
     "assigned_md_premium_assistance": OUTSIDE_CBO,
     "assigned_nj_njhps": OUTSIDE_CBO,
-    "or_healthier_oregon_cost": OUTSIDE_CBO,
+    "or_healthier_oregon_cost_outside_medicaid": OUTSIDE_CBO,
     "assigned_vt_premium_assistance": OUTSIDE_CBO,
     "assigned_wa_cascade_care_savings": OUTSIDE_CBO,
 }
@@ -359,6 +359,8 @@ FORMULA_PARTS = {
     "census_retirement_distributions": ("retirement_distributions",),
     # The federally administered payment plus the amount the state pays.
     "ia_ssa": ("ia_ssa_federal",),
+    # SSI, unless Safety Net Assistance takes its place.
+    "ssi": ("ssi_if_takes_up",),
     # The head's or spouse's share of the tax unit's gain or loss.
     "other_net_gain_person": ("other_net_gain",),
 }
@@ -408,6 +410,10 @@ SUPPORT_PAID = (
     "sums the child and spousal support that household members pay, to take it "
     "off the income used for the grant"
 )
+HOUSING_TEST = (
+    "compares shelter costs, less any housing subsidy, with half of income, "
+    "child support included, to test for a housing allowance"
+)
 FORMULA_READS = {
     "ak_ssp": SPLITS,
     "ar_tea": INCOME_TEST,
@@ -429,23 +435,29 @@ FORMULA_READS = {
     ),
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
+    "hi_oss": f"{OFFSET} and {RECEIPT}",
     "ia_ssa_federal": INCOME_TEST,
+    "id_tafi": (
+        "checks only whether the household entered id_tafi_grant_standard "
+        "itself and adds no income"
+    ),
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": INCOME_TEST,
     "la_oss": OFFSET,
-    "ma_state_supplement": SPLITS,
+    "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
     "md_paa": OFFSET,
     "me_ssp": COUNTS,
+    "me_tanf": HOUSING_TEST,
     "mn_mfip": INCOME_TEST,
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
     "mt_ssp": SPLITS,
     "nd_tanf": SUPPORT_PAID,
-    "ne_adc": OFFSET,
     "nh_ssp": SPLITS,
     "nj_ssp": SPLITS,
     "nv_oss": SPLITS,
+    "ny_safety_net_assistance_for_benefits": RECEIPT,
     "ny_ssp": RECEIPT,
     "oh_rss": INCOME_TEST,
     "ok_ssp": COUNTS,
@@ -518,15 +530,26 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
+    # January and February compare last year's amounts with this year's, count a
+    # rise in the claimant's own Social Security at once and need a payment in
+    # November and December (_hi_oss_budget_month.py).
+    "hi_oss": {
+        "self_employment_income",
+        "social_security",
+        "ssi",
+        "sstb_self_employment_income",
+    },
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
     "in_ssp_rcap": {"ssi"},
     "in_ssp_sapn": {"ssi"},
     "ks_tanf": {"child_support_received"},
     "la_oss": {"ssi"},
+    "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
     "mo_ssp": {"social_security", "ssi", "total_unemployment_compensation"},
+    "ny_safety_net_assistance_for_benefits": {"ny_ssp", "ssi"},
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
     "pa_ssp": {"ssi"},
@@ -566,7 +589,10 @@ RULED_READS = {
 # or a helper's: capital_gains_behavioral_response reads the response
 # parameter its form names and copies and neutralizes variables named in
 # constant lists. ia_ssa and sd_ssp_independent loop over SSI's earned and
-# unearned income sources to test for other income. The school meal formulas
+# unearned income sources to test for other income. hi_oss loops over them to
+# compare the years and to take a twelfth of a year's cents, and builds the
+# names of SSI's totals and deemed amounts from the kind of income. It subtracts
+# them from its payment standard and adds none of them. The school meal formulas
 # read school_meal_{meal}_tier and school_meal_child_{meal}_tier for breakfast
 # and lunch to allocate the subsidy by meal and tier. The four Social Security
 # benefits read social_security_{type}_base, _source, _joint_cola_factor,
@@ -583,6 +609,9 @@ RULED_READS = {
 # passes the names ssi_earned_income, ssi_unearned_income and
 # ssi_blind_or_disabled_working_student_exclusion_monthly to helpers that read
 # them for one or both spouses, to work out the income that lowers the payment.
+# ma_state_supplement reads a couple's SSI earned and unearned income, the
+# support they pay, their student exclusions and the deemed amounts through
+# SSI's helpers, to test whether income uses up the payment standard.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
@@ -590,7 +619,13 @@ READS_BY_COMPUTED_NAME = {
     "capital_gains_behavioral_response",
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
+    "hi_oss",
     "ia_ssa",
+    "ma_state_supplement",
+    "id_tafi",
+    # It asks whether rent and housing_assistance are inputs, by a name that
+    # has_input_for_period takes as an argument.
+    "me_tanf",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",
