@@ -15,8 +15,8 @@ class ny_medicaid_excess_income_six_month_test(Variable):
         "https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.8",
         "https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=202",
         "https://healthweb-back.health.ny.gov/health_care/medicaid/excess_income.htm",
-        # PDF pages 7,12-13
-        "https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/adm/96adm15.pdf#page=7",
+        # PDF pages 5,7,12-13
+        "https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/adm/96adm15.pdf#page=5",
     )
 
     def formula(person, period, parameters):
