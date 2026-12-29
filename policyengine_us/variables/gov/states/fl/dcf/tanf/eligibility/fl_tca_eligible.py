@@ -1,9 +1,13 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    can_be_parent,
     is_child_in_own_unit,
     people_in_unit,
     with_linked_families,
     young_family_is_split,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
 )
 
 
@@ -31,9 +35,16 @@ class fl_tca_eligible(Variable):
         members = spm_unit.members
         in_unit = members("fl_tca_is_in_filing_unit", period)
         minor_child = members("fl_tca_minor_child", period)
-        shares_unit = people_in_unit(spm_unit, period) > 1
+        # Two minor children alone need a named or possible parent among them.
+        unit = spm_unit.members_entity_id
+        named = np.zeros(members.count, dtype=bool)
+        for parent in co_resident_parent_indices(members, period):
+            named |= minor_child & (parent >= 0) & (unit[parent] == unit)
+        caretaker = ~minor_child | named | can_be_parent(members, period, minor_child)
+        shares_unit = (people_in_unit(spm_unit, period) > 1) & spm_unit.any(caretaker)
         split = young_family_is_split(members, period, parameters)
-        shares_home = shares_unit | spm_unit.any(split)
+        residence = young_family_is_split(members, period, parameters, residence=True)
+        shares_home = shares_unit | spm_unit.any(residence)
         # Section 414.0252(8): a minor child isn't married. The model never pairs
         # anybody under 18 because of their age, so an entry shows such a marriage.
         married = (members.marital_unit.nb_persons() == 2) & ~split
