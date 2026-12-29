@@ -3,11 +3,8 @@ from policyengine_us.tools.period_branch import temporary_override_branch
 from policyengine_us.variables.gov.irs.credits.earned_income.eitc_phased_in import (
     phase_in,
 )
-from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
-    DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
-)
-from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
-    amount_in_whole_cents,
+from policyengine_us.variables.gov.irs.credits.earned_income.eitc_reduction import (
+    phase_out,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     tax_unit_parent_indices,
@@ -17,38 +14,15 @@ from policyengine_us.variables.household.demographic.person.is_qualifying_relati
 )
 
 
-def co_parent_below_limit(person, period, parameters):
-    # irs_gross_income zeros out the inferred dependent's own wages.
-    # Use the dependent's positive sources, recovering cents before adding.
-    irs = parameters(period).gov.irs
-    gross = np.zeros(person.count, dtype=np.float64)
-    for source in irs.gross_income.sources:
-        components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
-        for component in components:
-            gross += max_(
-                0, amount_in_whole_cents(person, period, parameters, component)
-            )
-    if "capital_gains" in irs.gross_income.sources:
-        long = amount_in_whole_cents(
-            person, period, parameters, "long_term_capital_gains"
-        )
-        short = amount_in_whole_cents(
-            person, period, parameters, "short_term_capital_gains"
-        )
-        net = amount_in_whole_cents(person, period, parameters, "capital_gains")
-        gross += max_(net, max_(0, long) + max_(0, short))
-    if "taxable_social_security" in irs.gross_income.sources:
-        gross += amount_in_whole_cents(
-            person, period, parameters, "dependent_taxable_social_security"
-        )
-    return meets_qualifying_relative_income_test(
-        person, period, gross, irs.income.exemption.amount
-    )
-
-
 def election_earnings(tax_unit, period, election_year, parameters):
+    return election_earnings_and_single_start(
+        tax_unit, period, election_year, parameters
+    )[0]
+
+
+def election_earnings_and_single_start(tax_unit, period, election_year, parameters):
     # Start with return-year roles. An inferred spouse may be a relative.
-    identified = np.zeros(tax_unit.count, dtype=bool)
+    single_start = np.zeros(tax_unit.count, dtype=bool)
     person = tax_unit.members
     dependent = person("is_tax_unit_dependent", period)
     parent_ids = (person("parent_1_id", period), person("parent_2_id", period))
@@ -83,44 +57,46 @@ def election_earnings(tax_unit, period, election_year, parameters):
                 person("irs_gross_income", period),
                 parameters(period).gov.irs.income.exemption.amount,
             )
-            # IRC 152(c)(3)(B): a disabled sibling can be a qualifying
-            # child at any age, without the qualifying-relative income cap.
-            disabled = person("is_permanently_and_totally_disabled", period)
-            higher = where(below[head], spouse, head)
-            related = parent_pair | (siblings & ~disabled[higher])
-            identified[inferred] = related & (below[head] ^ below[spouse])
-
-            # A child may identify a co-parent outside the inferred pair.
-            # Keep the original roles if that adult cannot be a supported
-            # partner. The links alone do not establish a marriage.
-            in_pair = np.zeros(person.count, dtype=bool)
-            in_pair[head] = in_pair[spouse] = True
-            adult = ~person("is_child", period)
-            co_parent = np.zeros(person.count, dtype=bool)
-            for first, second in (parents, parents[::-1]):
-                other = (
-                    (first >= 0)
-                    & (second >= 0)
-                    & in_pair[first]
-                    & ~in_pair[second]
-                    & adult[second]
-                )
-                co_parent[second[other]] = True
-            if co_parent.any():
-                below_other = co_parent_below_limit(person, period, parameters)
-                identified &= ~tax_unit.any(co_parent & ~below_other)
+            identified = (parent_pair | siblings) & (below[head] ^ below[spouse])
             relative = where(below[head], head, spouse)
             dependent = dependent.copy()
-            dependent[relative[identified[inferred]]] = True
+            dependent[relative[identified]] = True
+
+            # Keep the same earnings even when the links cannot settle
+            # filing status. A disabled sibling may be a qualifying child
+            # at any age (IRC 152(c)(3)(B)).
+            disabled = person("is_permanently_and_totally_disabled", period)
+            single_start[inferred] = identified & (
+                parent_pair | ~(disabled[head] | disabled[spouse])
+            )
+
+            # A co-parent outside the pair or an unlinked adult on the
+            # return could be the filer's spouse.
+            in_pair = np.zeros(person.count, dtype=bool)
+            in_pair[head] = in_pair[spouse] = True
+            linked = in_pair.copy()
+            for first, second in (parents, parents[::-1]):
+                names_pair = (first >= 0) & in_pair[first]
+                linked |= names_pair
+                other_parent = names_pair & (second >= 0) & ~in_pair[second]
+                single_start &= ~tax_unit.any(other_parent)
+            for parent_id in parent_ids:
+                for adult in (head, spouse):
+                    shared = np.zeros(tax_unit.count, dtype=parent_id.dtype)
+                    shared[inferred] = parent_id[adult]
+                    projected = tax_unit.project(shared)
+                    for other_id in parent_ids:
+                        linked |= (other_id != 0) & (other_id == projected)
+            single_start &= ~tax_unit.any(~linked & ~person("is_child", period))
     if (dependent == tax_unit.members("is_tax_unit_dependent", election_year)).all():
-        return tax_unit("eitc_earned_income", election_year), identified
+        return tax_unit("eitc_earned_income", election_year), single_start
     with temporary_override_branch(
         tax_unit.simulation,
         "eitc_election",
         election_year,
         {"is_tax_unit_dependent": dependent},
     ) as branch:
-        return branch.calculate("eitc_earned_income", election_year), identified
+        return branch.calculate("eitc_earned_income", election_year), single_start
 
 
 class eitc(Variable):
@@ -144,21 +120,20 @@ class eitc(Variable):
             # TCDTRA section 211 and ARPA section 9626 substitute only
             # earnings. Keep return-year AGI, rates, and eligibility.
             current = tax_unit("eitc_earned_income", period)
-            prior, identified = election_earnings(
+            prior, single_start = election_earnings_and_single_start(
                 tax_unit, period, election_year, parameters
             )
-            start = tax_unit("eitc_phase_out_start", period)
-            agi = tax_unit("adjusted_gross_income", period)
-            rate = tax_unit("eitc_phase_out_rate", period)
-            reduction = rate * max_(0, max_(prior, agi) - start)
-            if identified.any():
+            reduction = phase_out(tax_unit, period, prior)
+            if single_start.any():
                 children = tax_unit("eitc_child_count", period)
                 single = parameters(period).gov.irs.credits.eitc.phase_out.start
-                income = max_(prior[identified], agi[identified])
+                agi = tax_unit("adjusted_gross_income", period)
+                rate = tax_unit("eitc_phase_out_rate", period)
+                income = max_(prior[single_start], agi[single_start])
                 excess = np.round(income.astype(np.float64), 2) - single.calc(
-                    children[identified]
+                    children[single_start]
                 )
-                reduction[identified] = rate[identified] * max_(0, excess)
+                reduction[single_start] = rate[single_start] * max_(0, excess)
             alternative = min_(
                 phase_in(tax_unit, period, prior),
                 max_(0, maximum - reduction),
