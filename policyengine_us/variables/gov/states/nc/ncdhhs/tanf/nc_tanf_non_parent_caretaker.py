@@ -21,10 +21,14 @@ class nc_tanf_non_parent_caretaker(Variable):
         age_limit = parameters(period).gov.states.nc.ncdhhs.tanf.eligibility.age_limit
         child = person("age", period) < age_limit
         parent = is_parent_of_child_in_spm_unit(person, period, child)
-        parent_or_spouse = person.marital_unit.any(parent)
+        # An open parent ID can account for an own child even when the
+        # adult also reports raising a grandchild.
+        possible = may_be_unnamed_parent(person, period, child)
+        own_child = person("own_children_in_household", period) > 0
+        parent_or_spouse = person.marital_unit.any(parent | (own_child & possible))
         grandparent = person("is_grandparent_raising_grandchild", period)
         # Without the marker, the links must rule this adult out as a
         # parent of every child. A single named parent need not do so.
         marked = person.marital_unit.any(grandparent)
-        identified = marked | ~may_be_unnamed_parent(person, period, child)
+        identified = marked | ~possible
         return ~child & person.spm_unit.any(child) & ~parent_or_spouse & identified

@@ -267,3 +267,77 @@
     # Only the child is in the budget, $4,344 / 2 = $2,172.
     nc_tanf_countable_gross_unearned_income: 0
     nc_tanf: 2_172
+
+- name: An adult without the grandparent marker may be the unnamed parent
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 50
+        person_id: 1
+        is_grandparent_raising_grandchild: false
+        own_children_in_household: 0
+        workers_compensation: 7200
+        child_support_received: 0
+      child: {age: 7, person_id: 3, parent_1_id: 9}
+      parent: {age: 35, person_id: 4, own_children_in_household: 1, workers_compensation: 2400}
+      dependent: {age: 8, person_id: 5, parent_1_id: 4, parent_2_id: 8}
+    households:
+      first: {members: [adult, child], state_code: NC}
+      second: {members: [parent, dependent], state_code: NC}
+    families:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    spm_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [child]}
+      three: {members: [parent]}
+      four: {members: [dependent]}
+  output:
+    # WF-114 pp. 2, 5. 7,200 exceeds 12 x 472. The linked family gets (12 x 472 - 2,400) / 2.
+    nc_tanf_household_size: [2, 2]
+    nc_tanf_countable_gross_unearned_income: [7200, 2400]
+    nc_tanf: [0, 1632]
+
+- name: A marked grandparent reports an own child with one absent parent
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 50
+        person_id: 1
+        is_grandparent_raising_grandchild: true
+        own_children_in_household: 1
+        workers_compensation: 7200
+        child_support_received: 0
+      child: {age: 7, person_id: 3, parent_1_id: 9}
+      parent: {age: 35, person_id: 4, own_children_in_household: 1, workers_compensation: 2400}
+      dependent: {age: 8, person_id: 5, parent_1_id: 4, parent_2_id: 8}
+    households:
+      first: {members: [adult, child], state_code: NC}
+      second: {members: [parent, dependent], state_code: NC}
+    families:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    spm_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [child]}
+      three: {members: [parent]}
+      four: {members: [dependent]}
+  output:
+    # WF-114 pp. 2, 5. 7,200 exceeds 12 x 472. The linked family gets (12 x 472 - 2,400) / 2.
+    nc_tanf_household_size: [2, 2]
+    nc_tanf_countable_gross_unearned_income: [7200, 2400]
+    nc_tanf: [0, 1632]
