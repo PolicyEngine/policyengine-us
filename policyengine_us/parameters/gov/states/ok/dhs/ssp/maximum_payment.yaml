@@ -1,11 +1,22 @@
 description: Oklahoma limits each recipient's monthly payment to this amount under the State Supplemental Payment program.
 values:
-  2026-01-01: 40
+  2017-01-01: 41
+  2025-04-01: 40
 
 metadata:
   unit: currency-USD
   period: month
   label: Oklahoma SSP maximum payment per recipient
   reference:
+    - title: SSA State Assistance Programs for SSI Recipients, Oklahoma Table 1.B (April 2011)
+      href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ok.html
+    - title: OKDHS Maximum Income, Resource, and Payment Standards, Schedule VIII.A (2017)
+      href: https://web.archive.org/web/20180115162541id_/http://www.okdhslive.org/popups/IncomeStandardsPopup.aspx
+    - title: OKDHS Appendix C-1 (7/1/2023), Schedule VIII.A
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=25
+    - title: OKDHS Appendix C-1 (1/1/2025), Schedule VIII.A
+      href: https://web.archive.org/web/20250222193016id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
+    - title: OKDHS Appendix C-1 (4/1/2025), Schedule VIII.A
+      href: https://web.archive.org/web/20250415113601id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
     - title: OKDHS Appendix C-1 (7/1/2026), Schedule VIII.A
-      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
+      href: https://web.archive.org/web/20260903155011id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
