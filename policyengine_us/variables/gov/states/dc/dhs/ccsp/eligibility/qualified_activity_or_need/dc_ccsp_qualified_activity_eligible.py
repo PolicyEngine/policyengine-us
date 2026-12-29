@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
+    caregiver_matches,
+    children_in_care,
+    FIRST_MODELED_YEAR,
+)
 
 
 def _continues_after_job_search(person, period, parameters):
@@ -46,7 +51,17 @@ class dc_ccsp_qualified_activity_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        person = spm_unit.members
+        return spm_unit.any(spm_unit.members("dc_ccsp_child_activity", period))
+
+
+class dc_ccsp_child_activity(Variable):
+    value_type = bool
+    entity = Person
+    label = "Caregivers meet the activity test for DC child care subsidies"
+    definition_period = MONTH
+    defined_for = StateCode.DC
+
+    def formula(person, period, parameters):
         caregiver = person("dc_ccsp_caregiver", period)
         # Each kind of work counts by itself, so a business loss doesn't cancel
         # a job. A loss alone doesn't show work.
@@ -69,4 +84,10 @@ class dc_ccsp_qualified_activity_eligible(Variable):
         ineligible_parent = caregiver & ~(
             is_working | is_student | receives_tanf | qualified_job_search
         )
-        return spm_unit.sum(ineligible_parent) == 0
+        family_passes = ~person.spm_unit.any(ineligible_parent)
+        if period.start.year < FIRST_MODELED_YEAR:
+            return family_passes
+        settled, blocked = caregiver_matches(person, period, ineligible_parent)
+        return where(
+            settled, children_in_care(person, period) & ~blocked, family_passes
+        )

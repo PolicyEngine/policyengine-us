@@ -25,7 +25,9 @@ metadata:
 # (o)(4)(B) the 2022 percentages apply to every later year: they are not indexed.
 # The instructions print the resulting table, not the percentages. These are the
 # final phase-out's starting credit / 0.85 / ($30,000 - its earned income amount),
-# rounded to two decimals, and they give each year's table.
+# rounded to two decimals. They give each year's table except for three bands
+# on the 2020 web page that do not fit their neighbors. For one child and
+# $13,014 of earnings the page prints $454 and the rates give $424.28.
 brackets:
   - threshold:
       2019-01-01: 0

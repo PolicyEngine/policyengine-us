@@ -135,5 +135,5 @@ class ny_ssp(Variable):
             ],
             default=0,
         )
-        replaced = person.spm_unit("ny_safety_net_assistance_replaces_ssi", period)
+        replaced = person("ny_safety_net_assistance_replaces_ssi", period)
         return where(replaced, 0, payment + personal_needs_eligible * personal_needs)
