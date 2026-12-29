@@ -23,7 +23,7 @@ def _reported_totals(tax_unit, period):
         entered.append(value is not None)
     if not any(entered):
         return np.ones(tax_unit.count, dtype=bool)
-    # A person on no listed return gets a return of their own after the listed.
+    # Append a blank row for each unlisted person the builder puts on a new return.
     listed = [row.get("members", []) for row in rows.values()]
     listed = {
         name
@@ -55,7 +55,10 @@ class co_collegeinvest_subtraction(Variable):
         "count_529_contribution_beneficiaries for one spouse only. A "
         "dependent's count and payments are left out. An entered tax unit "
         "total replaces individual payments for that return only and must "
-        "exclude dependent payments."
+        "exclude dependent payments. On nonjoint returns, supplied roles or "
+        "an explicit head identify the filer. Otherwise, presume the sole "
+        "nondependent adult with positive annual earned income files. With "
+        "zero or multiple earners, retain the head and payer fallback."
     )
     definition_period = YEAR
     reference = (
@@ -74,15 +77,26 @@ class co_collegeinvest_subtraction(Variable):
         filers = ~members("is_tax_unit_dependent", period)
         filing_status = tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT
-        # One person files a return that isn't joint. Without entered roles, the
-        # model can take an unmarried partner for a spouse. So only the head's
-        # payments and beneficiaries count, or the other adult's if the head has
-        # no payments.
         head = members("is_tax_unit_head", period)
+        supplied = tax_unit("tax_unit_roles_supplied", period)
+        if has_input_for_period(tax_unit.simulation, "is_tax_unit_head", period):
+            supplied = supplied | tax_unit.any(head)
+
+        # Age-based roles can mistake the filer for a partner or dependent.
+        # Only an entered dependency excludes an adult from this inference.
+        adult = ~members("is_child", period)
+        if has_input_for_period(tax_unit.simulation, "is_tax_unit_dependent", period):
+            adult = adult & filers
+        earner = adult & (members("earned_income", period) > 0)
+        identified = ~joint & (supplied | (tax_unit.sum(earner) == 1))
+        filer = where(tax_unit.project(supplied), head & filers, earner)
+
+        # Ambiguous nonjoint returns keep the head unless only others paid.
         head_pays = tax_unit.any(head & (payments > 0))
         others_pay = tax_unit.any(filers & (payments > 0)) & ~head_pays
         payer = where(tax_unit.project(others_pay), filers & (payments > 0), head)
         counted = filers & (tax_unit.project(joint) | payer)
+        counted = where(tax_unit.project(identified), filer, counted)
         reported = _reported_totals(tax_unit, period)
         investment_amount = max_(tax_unit("investment_in_529_plan", period), 0)
         if not np.all(reported):
@@ -91,11 +105,12 @@ class co_collegeinvest_subtraction(Variable):
         p = parameters(
             period
         ).gov.states.co.tax.income.subtractions.collegeinvest_contribution
-        # A total for the return doesn't say who paid, so the larger count stands.
+        # Only unresolved returns use the larger count with a reported total.
+        use_all = reported & ~identified
         beneficiaries = where(
             joint,
             tax_unit.sum(counts * filers),
-            tax_unit.max(counts * where(tax_unit.project(reported), filers, counted)),
+            tax_unit.max(counts * where(tax_unit.project(use_all), filers, counted)),
         )
         cap = p.max_amount[filing_status] * max_(beneficiaries, 1)
         excess = tax_unit("co_collegeinvest_contributions_over_limit", period)
