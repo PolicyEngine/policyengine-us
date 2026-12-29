@@ -1,0 +1,7 @@
+Virginia Child Care Subsidy Program (CCSP) now counts eligible children living with the applicant even when another filer claims them. In Accomack in 2024, counting both siblings at 12 days each per month raises annual aid from $4,320 to $8,640.
+
+Enter certification, enrollment and provider locality for the year or every applicable month. At age 13 (18 for disability or court supervision), a blank certification answer uses family enrollment. Enter an explicit no if the child was already at the limit when the family applied. Eleven enrolled months add $3,300 for a sibling attending ten days per month ($2,880 to $6,180). January certification alone at 12 days pays $360 instead of $4,320, a $3,960 correction.
+
+A blank or unknown provider locality uses the family's home. For an Arlington preschooler attending ten days per month in 2024, Fairfax County all year pays $7,080, January alone pays $8,290 and no entry pays $8,400. If care continued in Fairfax all year, enter the remaining eleven months or the year. For payable days entered alongside an annual number, each change lasts until the next entry or year end.
+
+From 2024, the initial income test uses group II for Colonial Heights and Williamsburg and group III for Manassas City. The older error assigned these applicants to group I. A Manassas City parent earning $38,400 with one school-age child receives $5,640 instead of zero in 2026. Provider rates are unchanged.

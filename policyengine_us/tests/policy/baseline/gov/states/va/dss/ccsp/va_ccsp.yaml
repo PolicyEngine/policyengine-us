@@ -742,3 +742,412 @@
   output:
     # January 20 × $30 = $600, then 11 × 18 × $30 = $5,940. The year: 12 × 20 × $30 = $7,200.
     va_ccsp: [6_540, 7_200]
+
+- name: Both resident children count when another filer claims the seven-year-old.
+  period: 2024
+  input:
+    people:
+      parent: &ccsp_applicant
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 0
+        immigration_status: CITIZEN
+      older:
+        age: 7
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+        childcare_attending_days_per_month: 12
+        immigration_status: CITIZEN
+      younger: &school_child
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 12
+        immigration_status: CITIZEN
+    tax_units:
+      applicant: {members: [parent, younger]}
+      separate: {members: [older]}
+    spm_units:
+      family: {members: [parent, older, younger], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      home: {members: [parent, older, younger], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # 8VAC20-790-20(A)(5): 12 × (12 + 12) × $30, up from 12 × 12 × $30.
+    va_ccsp: 8_640
+
+- name: January certification alone covers one month at age 13.
+  period: 2024
+  input: &one_child
+    people:
+      parent: *ccsp_applicant
+      child: &teen
+        <<: *school_child
+        age: 13
+        va_ccsp_child_aged_out_during_certification: {2024-01: true}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 8_100}
+    households:
+      home: {members: [parent, child], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # 12 days × $30.
+    va_ccsp: 360
+
+- name: Annual certification covers all twelve months at age 13.
+  period: 2024
+  input:
+    <<: *one_child
+    people:
+      parent: *ccsp_applicant
+      child: &annual_teen {<<: *teen, va_ccsp_child_aged_out_during_certification: true}
+  output:
+    # 12 × $360.
+    va_ccsp: 4_320
+
+# The younger child gets 12 × 8 × $30 = $2,880. Each covered month
+# for the older child adds 10 × $30 = $300 under 8VAC20-790-40(L).
+- name: Certification for eleven months ends with an explicit no.
+  period: 2024
+  input: &siblings
+    people: &pair
+      parent: *ccsp_applicant
+      younger: &seven {<<: *school_child, age: 7, childcare_attending_days_per_month: 8}
+      older: &eleven
+        <<: *teen
+        childcare_attending_days_per_month: 10
+        va_ccsp_child_aged_out_during_certification:
+          {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: false}
+    tax_units:
+      tax: {members: [parent, younger, older]}
+    spm_units:
+      family: &siblings_bill {members: [parent, younger, older], spm_unit_pre_subsidy_childcare_expenses: 8_100}
+    households:
+      home: {members: [parent, younger, older], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp: 6_180
+
+- name: A disabled child turning 18 has the same eleven months.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *pair
+      older: &disabled_teen {<<: *eleven, age: 18, is_disabled: true}
+  output:
+    va_ccsp: 6_180
+
+- name: A January yes and December no leave ten months unanswered.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *pair
+      older: &sparse {<<: *eleven, va_ccsp_child_aged_out_during_certification: {2024-01: true, 2024-12: false}}
+  output:
+    va_ccsp: 3_180
+
+- name: Without either answer only the younger child qualifies.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *pair
+      older: &blank_teen {<<: *school_child, age: 13, childcare_attending_days_per_month: 10}
+  output:
+    va_ccsp: 2_880
+
+- name: Enrollment supplies eleven missing answers.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *pair
+      older: *blank_teen
+    spm_units:
+      family: {<<: *siblings_bill, va_ccsp_enrolled: &through_november {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true}}
+  output:
+    va_ccsp: 6_180
+
+- name: January enrollment supplies one missing answer.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *pair
+      older: *blank_teen
+    spm_units:
+      family: {<<: *siblings_bill, va_ccsp_enrolled: {2024-01: true}}
+  output:
+    va_ccsp: 3_180
+
+- name: A child-specific no overrides annual enrollment.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *pair
+      older: &negative {<<: *blank_teen, va_ccsp_child_aged_out_during_certification: false}
+    spm_units:
+      family: {<<: *siblings_bill, va_ccsp_enrolled: true}
+  output:
+    va_ccsp: 2_880
+
+- name: The default marker leaves the enrollment fallback available.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *pair
+      older: &website {<<: *blank_teen, va_ccsp_child_aged_out_during_certification: -1}
+    spm_units:
+      family: {<<: *siblings_bill, va_ccsp_enrolled: *through_november}
+  output:
+    va_ccsp: 6_180
+
+- name: Age 14 is outside the ordinary extension.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *pair
+      older: {<<: *eleven, age: 14}
+    spm_units:
+      family: {<<: *siblings_bill, va_ccsp_enrolled: true}
+  output:
+    va_ccsp: 2_880
+
+- name: Age 19 is outside the disability extension.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *pair
+      older: {<<: *disabled_teen, age: 19}
+    spm_units:
+      family: {<<: *siblings_bill, va_ccsp_enrolled: true}
+  output:
+    va_ccsp: 2_880
+
+- name: Arlington uses Fairfax only for January when that is the only entry.
+  period: 2024
+  input: &arlington
+    <<: *one_child
+    people:
+      parent: *ccsp_applicant
+      child: &january_provider
+        <<: &preschool {age: 3, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 10}
+        va_ccsp_provider_county: {2024-01: FAIRFAX_COUNTY_VA}
+    households:
+      home: {members: [parent, child], state_code: VA, county: ARLINGTON_COUNTY_VA}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 8_850}
+  output:
+    # 10 × $59 + 11 × 10 × $70.
+    va_ccsp: 8_290
+
+# Twelve months × ten days at $59 in Fairfax or $70 at home in Arlington.
+
+- name: Annual Fairfax provider for an Arlington family.
+  period: 2024
+  input:
+    <<: *arlington
+    people:
+      parent: *ccsp_applicant
+      child: &annual_provider {<<: *preschool, va_ccsp_provider_county: FAIRFAX_COUNTY_VA}
+  output:
+    va_ccsp: 7_080
+
+- name: Monthly Fairfax provider for an Arlington family.
+  period: 2024
+  input:
+    <<: *arlington
+    people:
+      parent: *ccsp_applicant
+      child: &monthly_provider
+        <<: *preschool
+        va_ccsp_provider_county:
+          {2024-01: FAIRFAX_COUNTY_VA, 2024-02: FAIRFAX_COUNTY_VA, 2024-03: FAIRFAX_COUNTY_VA, 2024-04: FAIRFAX_COUNTY_VA, 2024-05: FAIRFAX_COUNTY_VA, 2024-06: FAIRFAX_COUNTY_VA, 2024-07: FAIRFAX_COUNTY_VA, 2024-08: FAIRFAX_COUNTY_VA, 2024-09: FAIRFAX_COUNTY_VA, 2024-10: FAIRFAX_COUNTY_VA, 2024-11: FAIRFAX_COUNTY_VA, 2024-12: FAIRFAX_COUNTY_VA}
+  output:
+    va_ccsp: 7_080
+
+- name: Blank provider for an Arlington family.
+  period: 2024
+  input:
+    <<: *arlington
+    people:
+      parent: *ccsp_applicant
+      child: *preschool
+  output:
+    va_ccsp: 8_400
+
+- name: Unknown provider for an Arlington family.
+  period: 2024
+  input:
+    <<: *arlington
+    people:
+      parent: *ccsp_applicant
+      child: &unknown_provider {<<: *preschool, va_ccsp_provider_county: UNKNOWN}
+  output:
+    va_ccsp: 8_400
+
+- name: Each family keeps its own certification and enrollment schedule.
+  period: 2024
+  input:
+    people:
+      p0: *ccsp_applicant
+      c0: *teen
+      p1: *ccsp_applicant
+      c1: *annual_teen
+      p2: *ccsp_applicant
+      c2: *eleven
+      y2: *seven
+      p3: *ccsp_applicant
+      c3: *disabled_teen
+      y3: *seven
+      p4: *ccsp_applicant
+      c4: *sparse
+      y4: *seven
+      p5: *ccsp_applicant
+      c5: *blank_teen
+      y5: *seven
+      p6: *ccsp_applicant
+      c6: *blank_teen
+      y6: *seven
+      p7: *ccsp_applicant
+      c7: *blank_teen
+      y7: *seven
+      p8: *ccsp_applicant
+      c8: *negative
+      y8: *seven
+      p9: *ccsp_applicant
+      c9: *website
+      y9: *seven
+      p10: *ccsp_applicant
+      c10: *eleven
+      y10: *seven
+    tax_units:
+      t0: {members: [p0, c0]}
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2, y2]}
+      t3: {members: [p3, c3, y3]}
+      t4: {members: [p4, c4, y4]}
+      t5: {members: [p5, c5, y5]}
+      t6: {members: [p6, c6, y6]}
+      t7: {members: [p7, c7, y7]}
+      t8: {members: [p8, c8, y8]}
+      t9: {members: [p9, c9, y9]}
+      t10: {members: [p10, c10, y10]}
+    spm_units:
+      s0: {members: [p0, c0], spm_unit_pre_subsidy_childcare_expenses: 8_100}
+      s1: {members: [p1, c1], spm_unit_pre_subsidy_childcare_expenses: 8_100}
+      s2: {members: [p2, c2, y2], spm_unit_pre_subsidy_childcare_expenses: 8_100}
+      s3: {members: [p3, c3, y3], spm_unit_pre_subsidy_childcare_expenses: 8_100}
+      s4: {members: [p4, c4, y4], spm_unit_pre_subsidy_childcare_expenses: 8_100}
+      s5: {members: [p5, c5, y5], spm_unit_pre_subsidy_childcare_expenses: 8_100}
+      s6: {members: [p6, c6, y6], spm_unit_pre_subsidy_childcare_expenses: 8_100, va_ccsp_enrolled: *through_november}
+      s7: {members: [p7, c7, y7], spm_unit_pre_subsidy_childcare_expenses: 8_100, va_ccsp_enrolled: {2024-01: true}}
+      s8: {members: [p8, c8, y8], spm_unit_pre_subsidy_childcare_expenses: 8_100, va_ccsp_enrolled: true}
+      s9: {members: [p9, c9, y9], spm_unit_pre_subsidy_childcare_expenses: 8_100, va_ccsp_enrolled: *through_november}
+      s10: {members: [p10, c10, y10], spm_unit_pre_subsidy_childcare_expenses: 8_100, va_ccsp_enrolled: true}
+    households:
+      h0: {members: [p0, c0], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h1: {members: [p1, c1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h2: {members: [p2, c2, y2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h3: {members: [p3, c3, y3], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h4: {members: [p4, c4, y4], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h5: {members: [p5, c5, y5], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h6: {members: [p6, c6, y6], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h7: {members: [p7, c7, y7], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h8: {members: [p8, c8, y8], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h9: {members: [p9, c9, y9], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h10: {members: [p10, c10, y10], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # Same amounts as above. In the last family December's no overrides enrollment.
+    va_ccsp: [360, 4_320, 6_180, 6_180, 3_180, 2_880, 6_180, 3_180, 2_880, 6_180, 6_180]
+
+- name: Other families reporting every month cannot change a provider.
+  period: 2024
+  input:
+    people:
+      p0: *ccsp_applicant
+      c0: *january_provider
+      p1: *ccsp_applicant
+      c1: *annual_provider
+      p2: *ccsp_applicant
+      c2: *monthly_provider
+      p3: *ccsp_applicant
+      c3: *preschool
+      p4: *ccsp_applicant
+      c4: *unknown_provider
+    tax_units:
+      t0: {members: [p0, c0]}
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+      t3: {members: [p3, c3]}
+      t4: {members: [p4, c4]}
+    spm_units:
+      s0: {members: [p0, c0], spm_unit_pre_subsidy_childcare_expenses: 8_850}
+      s1: {members: [p1, c1], spm_unit_pre_subsidy_childcare_expenses: 8_850}
+      s2: {members: [p2, c2], spm_unit_pre_subsidy_childcare_expenses: 8_850}
+      s3: {members: [p3, c3], spm_unit_pre_subsidy_childcare_expenses: 8_850}
+      s4: {members: [p4, c4], spm_unit_pre_subsidy_childcare_expenses: 8_850}
+    households:
+      h0: {members: [p0, c0], state_code: VA, county: ARLINGTON_COUNTY_VA}
+      h1: {members: [p1, c1], state_code: VA, county: ARLINGTON_COUNTY_VA}
+      h2: {members: [p2, c2], state_code: VA, county: ARLINGTON_COUNTY_VA}
+      h3: {members: [p3, c3], state_code: VA, county: ARLINGTON_COUNTY_VA}
+      h4: {members: [p4, c4], state_code: VA, county: ARLINGTON_COUNTY_VA}
+  output:
+    # One, twelve, twelve, zero and zero months at the Fairfax rate.
+    va_ccsp: [8_290, 7_080, 7_080, 8_400, 8_400]
+
+- name: An August change to annual payable days runs through December.
+  period: 2024
+  input:
+    <<: *one_child
+    people:
+      parent: *ccsp_applicant
+      child:
+        <<: *school_child
+        age: 8
+        childcare_attending_days_per_month: 18
+        va_ccsp_reimbursable_days: {2024: 20, 2024-08: 5}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  output:
+    # (7 × 20 + 5 × 5) × $30.
+    va_ccsp: 4_950
+
+- name: October replaces the August change to annual payable days.
+  period: 2024
+  input:
+    <<: *one_child
+    people:
+      parent: *ccsp_applicant
+      child:
+        <<: *school_child
+        age: 8
+        childcare_attending_days_per_month: 18
+        va_ccsp_reimbursable_days: {2024: 20, 2024-08: 5, 2024-10: 14}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  output:
+    # (7 × 20 + 2 × 5 + 3 × 14) × $30.
+    va_ccsp: 5_760
+
+- name: Twelve monthly entries isolate the August and October exceptions.
+  period: 2024
+  input:
+    <<: *one_child
+    people:
+      parent: *ccsp_applicant
+      child:
+        <<: *school_child
+        age: 8
+        childcare_attending_days_per_month: 18
+        va_ccsp_reimbursable_days: {2024-01: 20, 2024-02: 20, 2024-03: 20, 2024-04: 20, 2024-05: 20, 2024-06: 20, 2024-07: 20, 2024-08: 5, 2024-09: 20, 2024-10: 14, 2024-11: 20, 2024-12: 20}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  output:
+    # (10 × 20 + 5 + 14) × $30.
+    va_ccsp: 6_570
