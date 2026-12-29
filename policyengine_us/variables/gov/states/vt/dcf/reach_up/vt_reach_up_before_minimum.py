@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_countable_unearned_income import (
     _annual_unearned_cents,
@@ -20,9 +22,11 @@ def _annual_needs_cents(spm_unit, period, p):
     ):
         return (
             _cents(spm_unit("vt_reach_up_basic_needs_allowance", period))
-            + _cents(spm_unit("vt_reach_up_housing_allowance", period))
+            * MONTHS_IN_YEAR
+            + _cents(spm_unit("vt_reach_up_housing_allowance", period)) * MONTHS_IN_YEAR
             + _cents(spm_unit("vt_reach_up_special_housing_allowance", period))
-        ) * MONTHS_IN_YEAR
+            * MONTHS_IN_YEAR
+        )
 
     year = period.this_year
     person = spm_unit.members
@@ -73,19 +77,19 @@ def _annual_earned_cents(spm_unit, period, parameters):
 
 
 def _grant(spm_unit, period, parameters):
-    # Compare annual cents scaled by 1,000 so both the reduction factor
-    # and a year's income divided across twelve months stay exact.
     simulation = spm_unit.simulation
     if has_input_for_period(simulation, "vt_reach_up_payment_standard", period):
+        scale = 1
         standard = (
-            _cents(spm_unit("vt_reach_up_payment_standard", period))
-            * 1_000
-            * MONTHS_IN_YEAR
+            _cents(spm_unit("vt_reach_up_payment_standard", period)) * MONTHS_IN_YEAR
         )
     else:
         p = parameters(period).gov.states.vt.dcf.reach_up.allowance
         needs = _annual_needs_cents(spm_unit, period, p)
-        standard = needs * np.rint(p.ratable_reduction * 1_000)
+        # Use the decimal ratio so both 0.496 and more precise reforms stay exact.
+        factor = Fraction(str(p.ratable_reduction))
+        scale = factor.denominator
+        standard = needs * factor.numerator
 
     if has_input_for_period(simulation, "vt_reach_up_countable_income", period):
         income = (
@@ -103,9 +107,8 @@ def _grant(spm_unit, period, parameters):
         else:
             unearned = _annual_unearned_cents(spm_unit, period, parameters)
         income = earned + unearned
-    grant = standard - max_(income, 0) * 1_000
-    # Remove noise from monthly inputs below the spacing of exact grants.
-    return np.round(max_(grant, 0) / (100 * 1_000 * MONTHS_IN_YEAR), 8)
+    grant = standard - max_(income, 0) * scale
+    return max_(grant, 0) / (100 * scale * MONTHS_IN_YEAR)
 
 
 class vt_reach_up_before_minimum(Variable):

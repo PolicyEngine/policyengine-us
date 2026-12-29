@@ -939,3 +939,56 @@
       p12_home: {members: [p12, c12], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
   output:
     vt_reach_up: [120, 132, 120, 0, 120, 120, 120, 120, 0, 120, 120, 240]
+
+- name: A monthly allowance from annual rent preserves the minimum and its one-cent boundaries.
+  period: 2026
+  input: &pension_homes
+    people:
+      p1: &pensioner {age: 37, immigration_status: CITIZEN, pre_subsidy_rent: 2_446, taxable_pension_income: 6_699.99}
+      c1: &eight {age: 8}
+      p2: {<<: *pensioner, taxable_pension_income: 6_700}
+      c2: *eight
+      p3: {<<: *pensioner, taxable_pension_income: 6_700.01}
+      c3: *eight
+    tax_units:
+      first: {members: [p1, c1]}
+      second: {members: [p2, c2]}
+      third: {members: [p3, c3]}
+    spm_units:
+      first:
+        members: [p1, c1]
+        vt_reach_up_housing_allowance: &monthly_rent
+          2026-01: 203.83333333333334
+          2026-02: 203.83333333333334
+          2026-03: 203.83333333333334
+          2026-04: 203.83333333333334
+          2026-05: 203.83333333333334
+          2026-06: 203.83333333333334
+          2026-07: 203.83333333333334
+          2026-08: 203.83333333333334
+          2026-09: 203.83333333333334
+          2026-10: 203.83333333333334
+          2026-11: 203.83333333333334
+          2026-12: 203.83333333333334
+      second: {members: [p2, c2], vt_reach_up_housing_allowance: *monthly_rent}
+      third: {members: [p3, c3], vt_reach_up_housing_allowance: *monthly_rent}
+    households:
+      first: {members: [p1, c1], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      second: {members: [p2, c2], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      third: {members: [p3, c3], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output: &minimum_payments
+    # (12 * $942 + $2,446) * 0.496 = $6,820. Subtract pensions, then divide
+    # $120.01, $120 and $119.99 by 12. The last floors to $9 and is withheld.
+    vt_reach_up_receives_parent_share: {2026-01: [false, false, false]}
+    vt_reach_up_before_minimum: {2026-01: [10, 10, 9]}
+    vt_reach_up: [120, 120, 0]
+
+- name: Rent alone produces the same payments around the minimum.
+  period: 2026
+  input:
+    <<: *pension_homes
+    spm_units:
+      first: {members: [p1, c1]}
+      second: {members: [p2, c2]}
+      third: {members: [p3, c3]}
+  output: *minimum_payments
