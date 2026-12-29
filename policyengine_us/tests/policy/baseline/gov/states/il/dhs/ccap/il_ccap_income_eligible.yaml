@@ -898,3 +898,22 @@
   output:
     # $137,040 and $137,040.01 both exceed $137,036.592.
     il_ccap_income_eligible: [false, false]
+
+- name: One family's entered SMI and pension total do not mask another family's schedule and pension parts.
+  period: 2026-07
+  input:
+    people:
+      first: {age: {2026: 40}, employment_income: {2026: 108000}, taxable_private_pension_income: {2026: 919}}
+      second: {age: {2026: 40}, employment_income: {2026: 108000}, pension_income: {2026: 920}, taxable_private_pension_income: {2026: 919}}
+      third: {age: {2026: 40}, employment_income: {2026: 108000}, taxable_private_pension_income: {2026: 920}}
+    spm_units:
+      first: {members: [first], spm_unit_size: {2026: 4}, il_ccap_enrolled: true}
+      second: {members: [second], spm_unit_size: {2026: 4}, il_ccap_enrolled: true, il_ccap_smi: 10678.33}
+      third: {members: [third], spm_unit_size: {2026: 4}, il_ccap_enrolled: true}
+    households:
+      first: {members: [first], state_code: {2026: IL}}
+      second: {members: [second], state_code: {2026: IL}}
+      third: {members: [third], state_code: {2026: IL}}
+  output:
+    # $108,919 meets the exact ceiling. Both $108,920 totals exceed it.
+    il_ccap_income_eligible: [true, false, false]
