@@ -571,22 +571,23 @@
   period: 2023
   input:
     people:
+      # Unlike 1 to 4, these IDs can't be mistaken for places in the list of people.
       first_parent: &earlier_parent
-        person_id: {2022: 1}
+        person_id: {2022: 51}
         age: 35
         employment_income: 70_000
         weekly_hours_worked: 40
       first_child: &earlier_child
-        person_id: {2022: 2}
-        parent_1_id: {2022: 1}
-        parent_2_id: {2022: 9}
+        person_id: {2022: 52}
+        parent_1_id: {2022: 51}
+        parent_2_id: {2022: 59}
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         childcare_hours_per_day: 8
         childcare_days_per_week: 5
-      second_parent: {<<: *earlier_parent, person_id: {2022: 3}}
-      second_child: {<<: *earlier_child, person_id: {2022: 4}, parent_1_id: {2022: 3}}
+      second_parent: {<<: *earlier_parent, person_id: {2022: 53}}
+      second_child: {<<: *earlier_child, person_id: {2022: 54}, parent_1_id: {2022: 53}}
     spm_units:
       first: {members: [first_parent, first_child], spm_unit_pre_subsidy_childcare_expenses: 15_000}
       second: {members: [second_parent, second_child], spm_unit_pre_subsidy_childcare_expenses: 15_000}
