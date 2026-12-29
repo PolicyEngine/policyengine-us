@@ -330,7 +330,13 @@
   output:
     meets_snap_asset_test: [false, false]
     meets_snap_categorical_eligibility: [false, true]
-    snap: [0, 24]
+    # The first head's sanction bars categorical eligibility. In the second
+    # home, 65 is not over 65 and the child is not under 14 (HR1 §10102).
+    # Only the child remains eligible. Under 7 CFR 273.11(c)(2), count
+    # 1/3 of $2,700 income and $1,500 rent. After the standard deduction,
+    # $900 - $209 = $691. Excess shelter is $500 - $691 / 2 = $154.50.
+    # Net $536.50 rounds to $537. $298 - ceil(0.30 * $537) = $136.
+    snap: [0, 136]
 
 # A member sanctioned under the general work requirements leaves the SNAP unit
 # while their income still counts in full. Each unit below has one sanctioned

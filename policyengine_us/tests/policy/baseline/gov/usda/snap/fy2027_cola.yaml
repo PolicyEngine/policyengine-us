@@ -270,7 +270,7 @@
 - name: Published FY2027 minimum determines California SNAP benefits from October through December
   period: 2026
   input:
-    age: 65
+    age: 66
     state_code: CA
     # $17,000 / 12 = $1,416.67 a month; less the $20 disregard, $1,396.67 is
     # above the $994 federal SSI rate and both California aged standards
@@ -307,7 +307,7 @@
 - name: Published FY2027 Hawaii allotment decreases from October through December
   period: 2026
   input:
-    age: 65
+    age: 66
     state_code: HI
     # Keep this a zero-income SNAP household by declining SSI.
     takes_up_ssi_if_eligible: false
