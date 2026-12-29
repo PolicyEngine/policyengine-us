@@ -1,1 +1,0 @@
-The earned income credit for 2020 and 2021 works again for returns whose head and unlabelled second adult are parent and child by parent ID. The choice of 2019 earnings had called the income test for relatives without an argument that the test takes since #13541, and the calculation stopped.
