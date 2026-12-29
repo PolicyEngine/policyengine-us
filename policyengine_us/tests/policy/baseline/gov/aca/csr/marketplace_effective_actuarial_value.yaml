@@ -4,7 +4,8 @@
   input:
     pays_aca_premium: true
     is_aca_ptc_eligible: true
-    aca_magi_fraction: 1.25
+    aca_magi: 12_500
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
     selected_marketplace_plan_premium_proxy: 5_000
     used_aca_ptc: 3_000
@@ -13,3 +14,67 @@
     marketplace_csr_category: AV_94
     marketplace_effective_actuarial_value: 0.94
     marketplace_net_premium: 2_000
+
+- name: Texas wage income at the ceiling keeps the 73 percent variation
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 39_125
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $15,650 × 2.50 = $39,125, the inclusive 73% cutoff.
+    aca_fpg: 15_650
+    aca_magi: 39_125
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_73
+    marketplace_effective_actuarial_value: 0.73
+  absolute_error_margin: 0.00001
+
+- name: Texas wage income one cent over the ceiling keeps standard silver
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 39_125.01
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $39,125.01 > $15,650 × 2.50 = $39,125. Standard silver has 70% AV.
+    person_receives_aca: true
+    aca_magi_fraction: 2.50
+    marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
+    marketplace_effective_actuarial_value: 0.70
+  absolute_error_margin: 0.00001
+
+- name: Mixed income at the silver ceiling preserves the 73 percent variation
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 39_104.98
+    taxable_interest_income: 10.01
+    tax_exempt_interest_income: 10.01
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $39,104.98 + $10.01 + $10.01 = $39,125 = 2.50 × $15,650.
+    # 45 CFR 155.305(g)(2)(iii) and 156.420(a)(3) include equality.
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_73
+    marketplace_effective_actuarial_value: 0.73
+
+- name: An extra cent of mixed income exceeds the silver ceiling
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 39_104.99
+    taxable_interest_income: 10.01
+    tax_exempt_interest_income: 10.01
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $39,104.99 + 2 × $10.01 = $39,125.01 > 2.50 × $15,650.
+    marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
+    marketplace_effective_actuarial_value: 0.70

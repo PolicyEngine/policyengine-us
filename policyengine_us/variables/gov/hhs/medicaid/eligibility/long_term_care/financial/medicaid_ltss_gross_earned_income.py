@@ -133,6 +133,8 @@ class medicaid_ltss_gross_earned_income(Variable):
                 v_obj, "is_deleted", False
             ):
                 return False
+            if v_obj.definition_period != year.unit:
+                return False
             try:
                 ab = parameters(year).gov.abolitions
                 if var_name in ab and bool(ab[var_name]):
@@ -250,7 +252,7 @@ class medicaid_ltss_gross_earned_income(Variable):
                 "ssi_earned_income"
             )
             base_obj = _baseline_system.variables.get("ssi_earned_income")
-            if var_obj is None or base_obj is None:
+            if var_obj is None or base_obj is None or var_obj.definition_period != YEAR:
                 ssi_reformed = True
             else:
                 var_fn = var_obj.get_formula(year)

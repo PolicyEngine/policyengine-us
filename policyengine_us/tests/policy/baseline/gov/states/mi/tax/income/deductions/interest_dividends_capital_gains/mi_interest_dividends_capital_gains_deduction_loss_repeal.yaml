@@ -1,0 +1,46 @@
+# MCL 206.30(1)(p): interest, dividends and capital gains "to the extent
+# included in adjusted gross income". A reform that takes loss_ald off
+# gov.irs.ald.deductions leaves all of the interest in federal AGI, with no
+# capital loss taken off.
+
+- name: Current law nets a capital loss against the interest.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 80
+    employment_income: 20_000
+    taxable_interest_income: 5_000
+    long_term_capital_gains: -3_000
+  output:
+    adjusted_gross_income: 22_000
+    # 5,000 - 3,000
+    mi_interest_dividends_capital_gains_deduction: 2_000
+
+- name: After a repeal the deduction is all of the interest.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: MI
+    age: 80
+    employment_income: 20_000
+    taxable_interest_income: 5_000
+    long_term_capital_gains: -3_000
+  output:
+    adjusted_gross_income: 25_000
+    mi_interest_dividends_capital_gains_deduction: 5_000
+
+- name: After a repeal gains count as they do today.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    state_code: MI
+    age: 80
+    employment_income: 20_000
+    taxable_interest_income: 5_000
+    long_term_capital_gains: 3_000
+  output:
+    adjusted_gross_income: 28_000
+    mi_interest_dividends_capital_gains_deduction: 8_000

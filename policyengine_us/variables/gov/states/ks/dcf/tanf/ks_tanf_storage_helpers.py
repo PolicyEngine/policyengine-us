@@ -1,0 +1,76 @@
+import numpy as np
+
+from policyengine_us.model_api import MONTHS_IN_YEAR, has_input_for_period
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
+    income_counts,
+)
+
+# Work in annual cents until the final division. Restore the cents of each
+# yearly input before adding sources or applying percentage disregards.
+ANNUAL_CENTS_PER_MONTHLY_DOLLAR = 100 * MONTHS_IN_YEAR
+
+
+def annual_cents(person, name, period):
+    return np.rint(person(name, period.this_year).astype(np.float64) * 100)
+
+
+def entered_cents(entity, name, period):
+    return entity(name, period).astype(np.float64) * ANNUAL_CENTS_PER_MONTHLY_DOLLAR
+
+
+def gross_cents(person, period, parameters, kind):
+    name = f"tanf_gross_{kind}_income"
+    if has_input_for_period(person.simulation, name, period):
+        return entered_cents(person, name, period)
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources
+    total = np.zeros(person.count, dtype=np.float64)
+    for source in sources[kind]:
+        total += annual_cents(person, source, period)
+    return total
+
+
+def earned_cents(spm_unit, period, parameters):
+    person = spm_unit.members
+    counted = income_counts(person, period) & ~person(
+        "ks_tanf_child_earned_income_exempt", period
+    )
+    wages = gross_cents(person, period, parameters, "earned")
+    name = "ks_tanf_earned_income_after_deductions"
+    if has_input_for_period(person.simulation, name, period):
+        after = entered_cents(person, name, period)
+    else:
+        p = parameters(period).gov.states.ks.dcf.tanf.income.earned_income_disregard
+        excess = np.maximum(wages - p.flat * ANNUAL_CENTS_PER_MONTHLY_DOLLAR, 0)
+        after = excess * (100 - 100 * p.rate) / 100
+    care = annual_cents(spm_unit, "childcare_expenses", period)
+    member = person("ks_tanf_is_monthly_assistance_unit_member", period)
+    care += spm_unit.sum(annual_cents(person, "care_expenses", period) * member)
+    # KEESM 6510 and 6520 allow deductions only against members' wages.
+    net = np.maximum(spm_unit.sum(after * counted * member) - care, 0)
+    return net + spm_unit.sum(wages * counted * ~member)
+
+
+def unearned_cents(spm_unit, period, parameters):
+    person = spm_unit.members
+    return spm_unit.sum(
+        gross_cents(person, period, parameters, "unearned")
+        * income_counts(person, period)
+    )
+
+
+def countable_cents(spm_unit, period, parameters):
+    # Respect directly supplied monthly totals. Otherwise avoid passing
+    # intermediate results through the model's float32 monthly holders.
+    name = "ks_tanf_countable_income"
+    if has_input_for_period(spm_unit.simulation, name, period):
+        return entered_cents(spm_unit, name, period)
+    total = np.zeros(spm_unit.count, dtype=np.float64)
+    for name, calculate in (
+        ("ks_tanf_countable_earned_income", earned_cents),
+        ("ks_tanf_countable_unearned_income", unearned_cents),
+    ):
+        if has_input_for_period(spm_unit.simulation, name, period):
+            total += entered_cents(spm_unit, name, period)
+        else:
+            total += calculate(spm_unit, period, parameters)
+    return total

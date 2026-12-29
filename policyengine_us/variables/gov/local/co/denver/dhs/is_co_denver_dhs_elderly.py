@@ -10,4 +10,4 @@ class is_co_denver_dhs_elderly(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.local.co.denver.dhs
-        return person("age", period) >= p.elderly_age_threshold
+        return person("age_in_month", period.first_month) >= p.elderly_age_threshold

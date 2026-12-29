@@ -17,4 +17,14 @@ class me_ccap_activity_eligible(Variable):
         is_student = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
         individually_eligible = is_employed | is_student | is_disabled
-        return spm_unit.sum(is_head_or_spouse & ~individually_eligible) == 0
+        family_adult = is_head_or_spouse & person("me_ccap_family_member", period)
+        # For child-only families, check the child's tax-unit carers.
+        # Separate filers in the SPM unit need not be caregivers.
+        child = person("me_ccap_eligible_child", period)
+        carer = is_head_or_spouse & person.tax_unit.any(child)
+        return where(
+            spm_unit.any(family_adult),
+            ~spm_unit.any(family_adult & ~individually_eligible),
+            # Preserve the existing benefit for a child alone in the unit.
+            spm_unit.any(child) & ~spm_unit.any(carer & ~individually_eligible),
+        )

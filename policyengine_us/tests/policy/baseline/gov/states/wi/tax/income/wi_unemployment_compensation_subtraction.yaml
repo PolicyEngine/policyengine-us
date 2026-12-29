@@ -277,3 +277,39 @@
     # and $600 - $1,000 / 2 = $100.
     wi_unemployment_lived_with_spouse: [false, false]
     wi_unemployment_compensation_subtraction: [100, 100]
+
+- name: 2026 worksheet line 2 is federal income from Form 1 line 3, with the Schedule I adjustment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        # $25,500 of wages less the $7,500 federal dependent care exclusion.
+        employment_income: 18_000
+        unemployment_compensation: 8_000
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        dependent_care_assistance_exclusion: 7_500
+        cdcc_treated_as_unmarried: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 26_000
+    # Schedule I: 7,500 - 5,000 = 2,500; 26,000 + 2,500 = 28,500
+    wi_federal_agi: 28_500
+    # Line 7: 28,500 - 12,000 = 16,500; line 8: 8,250; line 9: smaller of
+    # 8,000 and 8,250 = 8,000; line 10: 8,000 - 8,000 = 0. Federal AGI from
+    # Form 1 line 1 would give 26,000 - 12,000 = 14,000, 7,000 and 1,000.
+    wi_unemployment_compensation_subtraction: 0
+    wi_agi: 28_500
+    wi_taxable_income: 11_013
+    # 11,013 * 3.5% = 385.455
+    wi_income_tax_before_credits: 385.45

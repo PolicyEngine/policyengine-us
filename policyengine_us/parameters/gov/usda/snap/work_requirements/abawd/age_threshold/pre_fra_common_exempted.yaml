@@ -1,16 +1,18 @@
-description: These age groups are exempt from the pre-FRA SNAP ABAWD time limit under the adopted completed-years statutory reading.
+description: These age groups are exempt from the pre-FRA SNAP ABAWD time limit under the age limits of 7 CFR 273.24(c)(1).
 metadata:
   threshold_unit: year
   amount_unit: bool
   period: year
   type: single_amount
-  label: SNAP ABAWD pre-FRA completed-age exemptions
+  label: SNAP ABAWD pre-FRA age exemptions
   reference:
     - title: 7 U.S.C. 2015(o)(3)(A), 2017 edition
       href: https://www.govinfo.gov/content/pkg/USCODE-2017-title7/html/USCODE-2017-title7-chap51-sec2015.htm
     - title: 7 CFR 273.24(c)(1), 2017 edition
       href: https://www.govinfo.gov/content/pkg/CFR-2017-title7-vol4/pdf/CFR-2017-title7-vol4-sec273-24.pdf
-    - title: USDA OIG Audit 27601-0002-31, Finding 2
+    - title: 89 FR 102342 (December 17, 2024), the age limit was 50 years of age or older until August 2023
+      href: https://www.govinfo.gov/content/pkg/FR-2024-12-17/html/2024-29072.htm
+    - title: USDA OIG Audit 27601-0002-31, Finding 2, reads the statute in completed years
       href: https://usdaoig.oversight.gov/sites/default/files/reports/2023-03/27601-0002-31_fr.pdf
 brackets:
   - threshold:
@@ -22,6 +24,6 @@ brackets:
     amount:
       2017-01-01: false
   - threshold:
-      2017-01-01: 51
+      2017-01-01: 50
     amount:
       2017-01-01: true

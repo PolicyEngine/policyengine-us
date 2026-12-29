@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_engaged_in_sga import (
+    earnings_exceed_ssi_sga,
+)
 
 
 class is_ssi_recipient_for_medicaid(Variable):
@@ -40,7 +43,14 @@ class is_ssi_recipient_for_medicaid(Variable):
         # Section 1619 status is read month by month, so status in any month
         # counts. A yearly read of a monthly yes/no input returns December
         # alone.
-        section_1619a_only = person("is_ssi_disabled_only_under_section_1619a", period)
+        # Section 1619(a) requires continuing disability-based eligibility.
+        # Age or blindness alone neither establishes nor cancels it. The SSI
+        # earnings screen uses annual average monthly earnings as a proxy.
+        section_1619a = (
+            person("meets_ssi_disability_criteria", period)
+            & person("ssi_section_1619a_continuing_recipient", period)
+            & earnings_exceed_ssi_sga(person, period, parameters)
+        )
         section_1619b = np.zeros(person.count, dtype=bool)
         continued = np.zeros(person.count, dtype=bool)
         for month in period.get_subperiods(MONTH):
@@ -49,7 +59,7 @@ class is_ssi_recipient_for_medicaid(Variable):
             )
             section_1619b = section_1619b | in_section_1619b
             paid = (person("ssi", month) > 0) | person("receives_ssi", month)
-            in_section_1619 = in_section_1619b | (paid & section_1619a_only)
+            in_section_1619 = in_section_1619b | (paid & section_1619a)
             continued = continued | (
                 in_section_1619
                 & person("was_medicaid_eligible_before_section_1619", month)
