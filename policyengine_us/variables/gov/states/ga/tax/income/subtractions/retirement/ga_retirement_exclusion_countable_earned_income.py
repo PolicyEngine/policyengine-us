@@ -12,14 +12,34 @@ class ga_retirement_exclusion_countable_earned_income(Variable):
     reference = (
         "https://dor.georgia.gov/document/booklet/2021-it-511-individual-income-tax-booklet/download",  # Page 15
         "https://dor.georgia.gov/document/document/2022-it-511-individual-income-tax-booklet/download",  # Page 15
-        "https://law.justia.com/codes/georgia/title-48/chapter-7/article-2/section-48-7-27/",  # (a)(5)(E)(i)
+        # O.C.G.A. § 48-7-27(a)(5)(E)(i), as amended by HB 1437 (2022)
+        # Section 2-3.
+        "https://www.legis.ga.gov/api/legislation/document/20212022/212122#page=8",
+        # Ga. Comp. R. & Regs. 560-7-4-.02(4)(b)1.
+        "https://rules.sos.ga.gov/gac/560-7-4-.02",
+        # 2026 IT-511, Schedule 1, Page 2, Lines 1-5.
+        "https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=50",
     )
     defined_for = StateCode.GA
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ga.tax.income.agi.exclusions.retirement.cap
-        # Business income is included in the earned income concept for the Georgia retirement income exclusion
-        earned_income = add(
-            person, period, ["earned_income", "partnership_s_corp_income"]
+        # O.C.G.A. § 48-7-27(a)(5)(E)(i) counts net business income as earned
+        # income. Ga. Comp. R. & Regs. 560-7-4-.02(4)(b)1 counts partnership
+        # income as earned only when it is subject to self-employment tax;
+        # the rest is unearned (ga_retirement_exclusion_countable_partnership_income).
+        # The rule counts S corporation income as earned when the taxpayer or
+        # spouse materially participates (IRC 469). The model cannot tell
+        # passive S corporation income from passive partnership income, so S
+        # corporation income stays earned; that split needs an input. A
+        # combined partnership and S corporation amount entered without its
+        # parts also stays earned.
+        partnership_s_corp_income = person("partnership_s_corp_income", period)
+        partnership_income = person("partnership_income", period)
+        s_corp_income = partnership_s_corp_income - partnership_income
+        earned_income = (
+            person("earned_income", period)
+            + person("partnership_self_employment_net_earnings", period)
+            + s_corp_income
         )
         return min_(p.earned_income, earned_income)

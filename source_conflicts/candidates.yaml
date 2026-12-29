@@ -5911,6 +5911,36 @@ candidates:
   note: PE-US counts positive wages, self-employment profit, farm profit or a partner's net earnings, each before
     any loss from another source. The Georgia statute imports no federal definition of earned income, and no
     Department of Revenue source for this refund addresses netting. Nobody has ruled on this choice.
+- id: us-ga:itemized-other-state-income-tax-addback
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Do Georgia itemizers still remove income taxes paid to other states from their itemized deductions
+    from 2024?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. 48-7-27(b)(3), HB 1437 (2022) sections 2-4 and 5-1(a), lines 189-198 and 283-286
+    url: https://www.legis.ga.gov/api/legislation/document/20212022/212122#page=9
+  - kind: instructions
+    citation: 2026 IT-511, Lines 12a-c, page 17
+    url: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=17
+  readings:
+    statute: HB 1437 struck the add-back of income taxes imposed by any jurisdiction other than Georgia and put in
+      its place the section 164 deduction above $10,000 ($5,000 married filing separately), from 2024.
+    other: The booklet applies the $10,000 limit and also has itemizers remove other-state income taxes on Line
+      12b, prorated to the federal cap of $40,400 ($20,200 married filing separately).
+  example: In 2026, full-year resident joint filers itemize $35,000, made up of $20,000 of mortgage interest,
+    $5,000 of gifts to charity, $6,000 of property tax and $4,000 of income tax paid to another state. Georgia
+    itemized deductions are $35,000 under the statute versus $31,000 under the booklet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/tax/income/deductions/ga_deductions.py
+    prs: []
+  state: unreviewed
+  note: PE-US removes only the section 164 deduction above the cap. ga_itemized_deductions_adjustment stays an
+    input for the other Line 12b items, such as investment interest for income Georgia exempts.
 - id: us-ga:liheap-subsidized-renter-energy-burden
   program: liheap
   years:

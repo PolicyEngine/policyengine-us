@@ -3,7 +3,7 @@
   input:
     state_code: GA
     earned_income: 4_000
-    partnership_s_corp_income: 3_000
+    s_corp_income: 3_000
   output:
     ga_retirement_exclusion_countable_earned_income: 5_000
 
@@ -12,6 +12,52 @@
   input:
     state_code: GA
     earned_income: 4_000
+    s_corp_income: 500
+  output:
+    ga_retirement_exclusion_countable_earned_income: 4_500
+
+# Ga. Comp. R. & Regs. 560-7-4-.02(4)(b)1 counts partnership income as earned
+# income only when it is subject to self-employment tax.
+- name: Partnership earnings subject to self-employment tax are earned income.
+  period: 2026
+  input:
+    state_code: GA
+    earned_income: 1_000
+    partnership_income: 3_000
+    partnership_self_employment_net_earnings: 3_000
+  output:
+    ga_retirement_exclusion_countable_earned_income: 4_000
+    ga_retirement_exclusion_countable_partnership_income: 0
+
+- name: Partnership income without self-employment earnings is not earned income.
+  period: 2026
+  input:
+    state_code: GA
+    earned_income: 1_000
+    partnership_income: 3_000
+  output:
+    ga_retirement_exclusion_countable_earned_income: 1_000
+    ga_retirement_exclusion_countable_partnership_income: 3_000
+
+- name: Only the part of partnership income not subject to self-employment tax is unearned.
+  period: 2026
+  input:
+    state_code: GA
+    earned_income: 1_000
+    partnership_income: 10_000
+    partnership_self_employment_net_earnings: 2_500
+  output:
+    # min(1,000 + 2,500, 5,000) = 3,500
+    ga_retirement_exclusion_countable_earned_income: 3_500
+    # 10,000 - 2,500 = 7,500
+    ga_retirement_exclusion_countable_partnership_income: 7_500
+
+- name: A combined partnership and S corporation amount entered without its parts stays earned income.
+  period: 2024
+  input:
+    state_code: GA
+    earned_income: 4_000
     partnership_s_corp_income: 500
   output:
     ga_retirement_exclusion_countable_earned_income: 4_500
+    ga_retirement_exclusion_countable_partnership_income: 0

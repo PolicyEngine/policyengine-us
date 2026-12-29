@@ -131,8 +131,11 @@ def test_ga_deductions_leave_federal_itemized_deductions_unchanged():
     assert simulation.calculate("itemized_taxable_income_deductions", YEAR)[
         0
     ] == pytest.approx(federal_itemized)
+    # From 2024, Georgia also removes the section 164 deduction above $10,000
+    # for this single filer (O.C.G.A. 48-7-27(b)(3)).
+    salt = simulation.calculate("salt_deduction", YEAR)[0]
     assert simulation.calculate("ga_deductions", YEAR)[0] == pytest.approx(
-        federal_itemized - 4_000
+        federal_itemized - max(0, salt - 10_000) - 4_000
     )
 
 

@@ -1,0 +1,1 @@
+Georgia itemizers now remove state and local taxes above $10,000 ($5,000 married filing separately) from 2024, unborn children count as dependents from 2022, partnership income not subject to self-employment tax counts as unearned income for the retirement exclusion, and military survivor benefits are subtracted in full at any age.

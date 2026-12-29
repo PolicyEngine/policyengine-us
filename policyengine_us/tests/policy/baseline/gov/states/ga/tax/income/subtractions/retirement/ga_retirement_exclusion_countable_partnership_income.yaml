@@ -1,0 +1,42 @@
+# Ga. Comp. R. & Regs. 560-7-4-.02(4)(b)1: partnership income not subject to
+# self-employment tax is unearned retirement income, with no $5,000 cap.
+- name: A 66-year-old's partnership income without self-employment earnings counts in full.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 66
+        employment_income: 50_000
+        partnership_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: GA
+  output:
+    ga_retirement_exclusion_countable_partnership_income: [30_000]
+    # Earned income min(50,000, 5,000) = 5,000
+    ga_retirement_exclusion_countable_earned_income: [5_000]
+    # 5,000 + 30,000 = 35,000, under the $65,000 cap from age 65
+    ga_retirement_exclusion: 35_000
+    adjusted_gross_income: 80_000
+    # 80,000 - 35,000 = 45,000
+    ga_agi: 45_000
+    # 45,000 - 15,000 standard deduction = 30,000
+    ga_taxable_income: 30_000
+    # 30,000 * 4.99% = 1,497
+    ga_income_tax_before_non_refundable_credits: 1_497
+
+- name: A partnership loss without self-employment earnings reduces unearned retirement income.
+  period: 2026
+  input:
+    state_code: GA
+    age: 66
+    taxable_pension_income: 20_000
+    partnership_income: -5_000
+  output:
+    ga_retirement_exclusion_countable_partnership_income: -5_000
+    # 20,000 - 5,000 = 15,000
+    ga_retirement_income_exclusion_retirement_income: 15_000

@@ -1,0 +1,20 @@
+description: Georgia counts each unborn child with a detectable human heartbeat as a dependent for the dependent exemption if this is true.
+values:
+  # HB 481 (2019) Section 12 took effect on July 20, 2022. For 2022 the
+  # Department of Revenue took the same $3,000 per unborn child as a
+  # Schedule 1 subtraction; from 2023 it is claimed on Form 500, Line 7b.
+  0000-01-01: false
+  2022-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Georgia unborn child dependent exemption in effect
+  reference:
+    - title: Georgia HB 481 (2019), Section 12, amending O.C.G.A. § 48-7-26(a)
+      href: https://gov.georgia.gov/document/signed-legislation/hb-481pdf/download#page=9
+    - title: Georgia Department of Revenue, LIFE Act Guidance, HB481 FAQs
+      href: https://dor.georgia.gov/life-act-guidance
+    - title: 2022 IT-511 Individual Income Tax Booklet, Schedule 1 Subtractions, item 3
+      href: https://dor.georgia.gov/document/document/2022-it-511-individual-income-tax-booklet/download#page=16
+    - title: "2026 IT-511 Individual Income Tax Booklet, Lines 7a-c and 14 #page 16-17"
+      href: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=16

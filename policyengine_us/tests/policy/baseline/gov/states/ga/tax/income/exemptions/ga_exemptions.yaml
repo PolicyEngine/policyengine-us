@@ -332,3 +332,161 @@
   output:
     # 7,400 joint personal exemption + 3,000 for the child
     ga_exemptions: 10_400
+
+# O.C.G.A. § 48-7-26(a), as amended by HB 481 (2019) Section 12, counts an
+# unborn child with a detectable human heartbeat as a dependent from 2022.
+- name: Joint filers in 2026 with one child and an unborn child claim two dependents.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        is_tax_unit_head: true
+      spouse:
+        age: 33
+        is_tax_unit_spouse: true
+        is_pregnant: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: GA
+  output:
+    # (1 born + 1 unborn) * 5,000 = 10,000
+    ga_exemptions: 10_000
+
+- name: Joint filers in 2026 expecting twins claim each unborn child.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        is_tax_unit_head: true
+      spouse:
+        age: 33
+        is_tax_unit_spouse: true
+        current_pregnancies: 2
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: GA
+  output:
+    # (1 born + 2 unborn) * 5,000 = 15,000
+    ga_exemptions: 15_000
+
+- name: Joint filers in 2021 claim only the born child.
+  period: 2021
+  input:
+    people:
+      head:
+        age: 35
+        is_tax_unit_head: true
+      spouse:
+        age: 33
+        is_tax_unit_spouse: true
+        is_pregnant: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: GA
+  output:
+    # Personal exemption 7,400 + 1 born * 3,000 = 10,400
+    ga_exemptions: 10_400
+
+- name: Joint filers in 2022 claim the unborn child at the 2022 dependent amount.
+  period: 2022
+  input:
+    people:
+      head:
+        age: 35
+        is_tax_unit_head: true
+      spouse:
+        age: 33
+        is_tax_unit_spouse: true
+        is_pregnant: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: GA
+  output:
+    # Personal exemption 7,400 + (1 born + 1 unborn) * 3,000 = 13,400
+    ga_exemptions: 13_400
+
+- name: A dependent's pregnancy adds no exemption.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        is_tax_unit_head: true
+      spouse:
+        age: 33
+        is_tax_unit_spouse: true
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_pregnant: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: GA
+  output:
+    # 1 born * 5,000 = 5,000
+    ga_exemptions: 5_000
+
+- name: Filers whom another taxpayer can claim have no unborn child exemption either.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        is_tax_unit_head: true
+      spouse:
+        age: 33
+        is_tax_unit_spouse: true
+        is_pregnant: true
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        head_or_spouse_is_dependent_elsewhere_without_filing_exception: true
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: GA
+  output:
+    ga_exemptions: 0
