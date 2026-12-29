@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    payments_count_on_return,
+)
 
 
 def compute_charitable_deduction(
@@ -149,9 +152,12 @@ def charitable_deduction_before_floor_given_contribution_base(
     #   (B) Cash & non-cash ordinary to non-50% limit orgs: 30% AGI (reduced by 50% gifts)
     #   (C) Capital gain property to 50% limit orgs: 30% AGI (reduced by ordinary 50% gifts)
     #   (D) Capital gain property to non-50% limit orgs: 20% AGI (taken into account last)
+    if eligible_members is None:
+        # As for property taxes, exclude dependents' own gifts unless
+        # a filer may be missing, in which case all members count.
+        eligible_members = payments_count_on_return(tax_unit, period)
+
     def contributions(variable):
-        if eligible_members is None:
-            return add(tax_unit, period, [variable])
         return tax_unit.sum(
             where(eligible_members, tax_unit.members(variable, period), 0)
         )
