@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_inputs import monthly_age_entered_in_month
 
 
 class ssi_medical_facility_rate_due_to_combined_coverage(Variable):
@@ -26,17 +27,28 @@ class ssi_medical_facility_rate_due_to_combined_coverage(Variable):
         if not p.medical_facility_combined_coverage_applies:
             return False
 
-        # In the month of the 18th birthday the under-18 rule still applies
-        # (SI 00520.011 E.3), so enter monthly_age as 17 for that month.
+        combined = person(
+            "ssi_medicaid_and_private_insurance_pay_majority_of_care", period
+        )
+        if not combined.any():
+            return False
+
+        # SI 00520.011 E.3 ends the limit the month after attainment.
+        # Annual ages alone cannot identify the birthday month.
+        age = person("age_in_month", period)
+        limit = p.medical_facility_combined_coverage_age_limit
+        attained = (
+            (age == limit)
+            & monthly_age_entered_in_month(person, period)
+            & monthly_age_entered_in_month(person, period.last_month)
+            & (person("age_in_month", period.last_month) == limit - 1)
+        )
         return (
-            (
-                person("age_in_month", period)
-                < p.medical_facility_combined_coverage_age_limit
-            )
+            ((age < limit) | attained)
             & ~person("is_ssi_married", period.this_year)
             & ~person("is_household_head", period.this_year)
             & person("ssi_lives_in_medical_treatment_facility", period)
             & ~person("ssi_temporary_institutionalization_applies", period)
             & ~person("ssi_medicaid_pays_majority_of_care", period)
-            & person("ssi_medicaid_and_private_insurance_pay_majority_of_care", period)
+            & combined
         )

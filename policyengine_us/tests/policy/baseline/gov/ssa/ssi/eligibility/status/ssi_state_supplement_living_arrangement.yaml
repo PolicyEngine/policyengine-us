@@ -1357,3 +1357,38 @@
     # The parent's own: ($5,000 - $85) / 2 = $2,457.50.
     md_paa_countable_income: [1_443.50, 2_457.50]
     md_paa: [0, 0]
+
+- name: California applies the blind supplement before the limit and reallocates deeming at home
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 2}
+        employment_income: {2026: 60_000}
+      facility_child:
+        age: {2026: 12}
+        is_blind: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+      home_child:
+        age: {2026: 10}
+        is_blind: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+    marital_units:
+      parent: {members: [parent]}
+      first: {members: [facility_child]}
+      second: {members: [home_child]}
+    tax_units:
+      unit: {members: [parent, facility_child, home_child]}
+    households:
+      home: {members: [parent, facility_child, home_child], state_code: {2026: CA}}
+  output:
+    # ($5,000 - $85) / 2 - $994 = $1,463.50. Without the limit each gets
+    # $994 - ($1,463.50 / 2 - $20) = $282.25 plus the blind rate of $324.32.
+    # The facility child keeps that supplement and gets $30 federal SSI.
+    # At home $1,443.50 exceeds $994 + $324.32, exhausting both payments.
+    ssi: [0, 30, 0]
+    ca_state_supplement_person: [0, 324.32, 0]
