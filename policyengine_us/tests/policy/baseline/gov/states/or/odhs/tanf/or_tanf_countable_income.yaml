@@ -105,3 +105,22 @@
     or_tanf_child_support_disregard: {2026-08: 0}
     or_tanf_countable_income: {2026-08: 100}
     or_tanf_adjusted_income: {2026-08: 100}
+
+- name: Supplied gross in one home does not override calculated pension income in another
+  # A supplied $100 total already excludes -$10. B's calculated total
+  # is $1,200 / 12 - $120 / 12 = $90 before restoring $10, or $100.
+  # Neither home has positive support, so neither subtracts a disregard.
+  period: 2026
+  input:
+    people:
+      a: {age: 40, tanf_gross_unearned_income: {2026-08: 100}, child_support_received: -120}
+      b: {age: 40, pension_income: 1200, child_support_received: -120}
+    spm_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: OR}
+      second: {members: [b], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: [0, 0]}
+    or_tanf_countable_income: {2026-08: [100, 100]}
