@@ -1,3 +1,34 @@
+## [2.299.6] - 2026-12-29
+
+### Fixed
+
+- Added Alaska examples and tests for spouses aged 18 and 17 or 17 and 16.
+  Complete HEAD and SPOUSE roles and joint filing put $38,000 of wages and
+  two $1,200 payments on the younger couple's return as $40,400 of AGI.
+  A separate return for the 25-year-old with $5,400 of income avoids $75 of
+  dependent tax and lowers the parents' premium tax credit income by $5,400.
+  Age and income alone do not reassign roles or returns.
+
+  Documented and tested `takes_up_ak_permanent_fund_dividend_if_eligible: false`
+  for nonapplicants. It removes $1,702 in 2024 and $1,200 in 2026 from gross
+  income. Overriding only the regular dividend leaves energy relief in place.
+  Filing and application examples do not change calculations for identical inputs.
+
+  In 2026, a baby born in the qualifying year with one named, ineligible
+  parent gains $1,200 when an eligible parent under 18 reports enough
+  remaining children to cover every other unlinked child under 18 in the
+  home, even those with two parent IDs. Two such babies gain $2,400.
+  If the count is ambiguous, the baby can miss $1,200 until the second
+  parent ID is entered. A nonapplicant can receive $1,200 in the model
+  until take-up is set to false. Supply the other parent ID when a parent
+  lives elsewhere. For allowable absences during study or service, record
+  Alaska residence under AS 43.23.008.
+- Correct DC General Assistance for Children payments. Count recurring workers’ compensation and railroad pensions, exclude one-time payments and prevent rental losses from reducing other income. Pay one child $437 a month from October 2022 and $471 from October 2023. Round grants down to whole dollars. Count a part-time pupil’s full-time wages only when `dc_gac_is_part_time_student` is entered, less $7.50, mandatory payroll deductions and work costs. Without that entry, a pupil earning $300 a month full-time in 2026 gets $3,240 a year too much. Deduct care only from TANF and POWER members’ earnings and exclude GAC income once.
+- Corrected Nebraska ADC income from September 2022 under 468 NAC 2-007.01 and 2-007.10 (August 29, 2022 edition). In 2026, excluding an SSI parent’s $300 monthly Social Security raises the child’s annual grant from $1,188 to $4,788 (+$3,600). Excluding a known undocumented nonparent’s $1,000 monthly wages raises the annual applicant grant from $0 to $4,788. These amounts use whole-dollar payments under 468 NAC 3-005 and 3-006, unlike the earlier comparison in cents. In a one-adult, one-child home, is_grandparent_raising_grandchild identifies substitute care unless parent evidence applies. Unclear relationships still count as parents.
+- Enter `is_related_to_head_or_spouse: false` to exclude the income and deductions of an unrelated person who is neither a filer nor a dependent from the filer's federal return. If they fail the qualifying relative tests, they also leave the premium tax credit family and the personal exemption count. In 2025, with $12,000 of child interest, the single filer's annual tax falls from $27,947 to $25,067 on $150,000 of wages and from $2,551.50 to $1,125 on $27,000 of wages. The child keeps the $12,000 of interest. Enter a separate tax unit to calculate the child's own tax. The Social Security income test also excludes the child's interest and deductions. The separate survivor-benefits calculation remains unchanged (#12836).
+- Restored other workers’ and employers’ covered-wage overrides on Python tuple chart axes. Varying the first record now preserves the second Oregon worker’s $13.44 transit tax in 2019 and the second Massachusetts employer’s $4,200 paid leave contribution in 2026. List charts and tax rates are unchanged.
+
+
 ## [2.299.5] - 2026-12-29
 
 ### Fixed
