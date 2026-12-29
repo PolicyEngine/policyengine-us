@@ -59,7 +59,8 @@
   period: 2026
   input:
     people:
-      adult: {age: 55, person_id: 1, workers_compensation: 7_200}
+      # The absent parent's ID alone cannot identify the caretaker.
+      adult: {age: 55, person_id: 1, workers_compensation: 7_200, is_grandparent_raising_grandchild: true}
       child: {age: 7, person_id: 2, parent_1_id: 9}
     households:
       home: {members: [adult, child], state_code: NC}
@@ -70,7 +71,8 @@
   period: 2026
   input:
     people:
-      mother: {age: 35, person_id: 1, workers_compensation: 1_200}
+      # The mother's parent ID establishes the grandmother's relationship.
+      mother: {age: 35, person_id: 1, parent_1_id: 3, workers_compensation: 1_200}
       child: {age: 8, person_id: 2, parent_1_id: 1}
       grandmother: {age: 66, person_id: 3, workers_compensation: 7_200, ssi: 0}
     marital_units:
@@ -166,3 +168,102 @@
   output:
     nc_tanf_non_parent_caretaker: [true, true, false]
     nc_tanf_countable_gross_unearned_income: 0
+
+- name: One missing parent ID leaves compensation countable only in that family
+  period: 2026
+  input:
+    people:
+      possible_parent: {age: 35, person_id: 1, workers_compensation: 2_400}
+      child: {age: 7, person_id: 2, parent_1_id: 9}
+      caretaker: {age: 55, person_id: 3, workers_compensation: 2_400}
+      relative: {age: 8, person_id: 4, parent_1_id: 7, parent_2_id: 8}
+    households:
+      first: {members: [possible_parent, child], state_code: NC}
+      second: {members: [caretaker, relative], state_code: NC}
+    families:
+      first: {members: [possible_parent, child]}
+      second: {members: [caretaker, relative]}
+    tax_units:
+      first: {members: [possible_parent, child]}
+      second: {members: [caretaker, relative]}
+    spm_units:
+      first: {members: [possible_parent, child]}
+      second: {members: [caretaker, relative]}
+    marital_units:
+      one: {members: [possible_parent]}
+      two: {members: [child]}
+      three: {members: [caretaker]}
+      four: {members: [relative]}
+  output:
+    # ($5,664 - $2,400) / 2 = $1,632. Both IDs rule out the second
+    # adult as a parent, leaving $5,664 / 2 = $2,832.
+    nc_tanf_non_parent_caretaker: [false, false, true, false]
+    nc_tanf_countable_gross_unearned_income: [2_400, 0]
+    nc_tanf: [1_632, 2_832]
+
+- name: One absent parent does not rule out a resident parent receiving compensation
+  period: 2026
+  input:
+    people:
+      adult: {age: 55, person_id: 1, workers_compensation: 7_200}
+      child: {age: 7, person_id: 2, parent_1_id: 9}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    # $7,200 exceeds the two-person need of $5,664.
+    nc_tanf: 0
+
+- name: Naming a resident mother does not rule out a second resident parent
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1, workers_compensation: 1_200}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      adult: {age: 66, person_id: 3, workers_compensation: 7_200, ssi: 0}
+    marital_units:
+      one: {members: [mother]}
+      two: {members: [child]}
+      three: {members: [adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: NC}
+  output:
+    # $1,200 + $7,200 = $8,400 exceeds 12 x $544 = $6,528.
+    nc_tanf_non_parent_caretaker: [false, false, false]
+    nc_tanf_countable_gross_unearned_income: 8_400
+    nc_tanf: 0
+
+- name: An SSI caretaker's compensation is excluded once and support still counts
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 55
+        is_grandparent_raising_grandchild: true
+        receives_ssi: true
+        workers_compensation: 2_400
+        child_support_received: 1_200
+      child: {age: 7}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    # ($4,344 - $1,200) / 2 = $1,572.
+    nc_tanf_countable_gross_unearned_income: 1_200
+    nc_tanf: 1_572
+
+- name: An excluded grandparent's compensation and pension stay out together
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 55
+        is_grandparent_raising_grandchild: true
+        immigration_status: UNDOCUMENTED
+        workers_compensation: 2_400
+        pension_income: 1_200
+      child: {age: 7}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    # Only the child is in the budget, $4,344 / 2 = $2,172.
+    nc_tanf_countable_gross_unearned_income: 0
+    nc_tanf: 2_172
