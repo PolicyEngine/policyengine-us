@@ -335,7 +335,7 @@
     state_code: IL
     county: COOK_COUNTY_IL
   output:
-    # 61,629 - 6,771 - 600 - 300 + 817 = 54,775 = 350% of 15,650.
+    # At annual equality, $5,135 - $564 - $50 - $25 + $68 = $4,564 <= $54,775 / 12.
     il_hbwd_income_eligible: {"2025-06": true}
     il_hbwd_eligible: {"2025-06": true}
     medicaid: 22956.58
@@ -354,9 +354,9 @@
     state_code: IL
     county: COOK_COUNTY_IL
   output:
-    # 61,629.01 - 6,771 - 600 - 300 + 817 = 54,775.01.
-    # Whole monthly dollars = 4,564 <= 54,775 / 12, so coverage
-    # matches equality. 53,958.01 / 12 earns a $106 premium, 817 / 12 adds $0.
+    # One cent above annual equality still gives $5,135 - $564 - $75 + $68
+    # = $4,564 <= $54,775 / 12. Premiums use $53,958.01 / 12 earned ($106)
+    # and $817 / 12 unearned ($0).
     il_hbwd_income_eligible: {"2025-06": true}
     il_hbwd_eligible: {"2025-06": true}
     medicaid: 22956.58
@@ -375,7 +375,7 @@
     state_code: IL
     county: COOK_COUNTY_IL
   output:
-    # 61,628.99 - 6,771 - 600 - 300 + 817 = 54,774.99, or $4,564 whole monthly.
+    # One cent below annual equality, $5,135 - $564 - $75 + $68 = $4,564.
     il_hbwd_income_eligible: {"2025-06": true}
     il_hbwd_eligible: {"2025-06": true}
     medicaid: 22956.58
@@ -428,9 +428,9 @@
       unit1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
       unit2: {members: [p2], state_code: IL, county: COOK_COUNTY_IL}
   output:
-    # 61,629.01 - 6,771 - 600 - 300 + 817 = 54,775.01 for p1.
-    # All three budgets drop to $4,564 <= $54,775 / 12, with identical
-    # coverage and $106 for $4,251–4,500 earned plus $0 for the dividends.
+    # At equality and a cent either side, each monthly budget is
+    # $5,135 - $564 - $75 + $68 = $4,564 <= $54,775 / 12.
+    # Each pays $106 for earnings and $0 for dividends.
     il_hbwd_income_eligible: {"2025-06": [true, true, true]}
     il_hbwd_eligible: {"2025-06": [true, true, true]}
     medicaid: [22956.58, 22956.58, 22956.58]
@@ -607,3 +607,38 @@
     il_hbwd_eligible: {"2025-06": [true, true, false, true, false, false]}
     # $3,800, $2,500 and $1,300 cost $94, $56 and $31 per month.
     il_hbwd_premium: [1128, 672, 0, 372, 0, 0]
+
+- name: HBWD drops cents from monthly wages, expenses and dividends separately
+  period: 2025
+  input:
+    people:
+      a: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, employment_income: 61621.20, il_aabd_expense_exemption_person: 6778.80, dividend_income: 834}
+      b: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, employment_income: 61621.20, il_aabd_expense_exemption_person: 6778.80, dividend_income: 827.99}
+      c: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, employment_income: 61621.20, il_aabd_expense_exemption_person: 6778.80, dividend_income: 828}
+      d: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, employment_income: 61621.20, il_aabd_expense_exemption_person: 6778.80, dividend_income: 828.01}
+    tax_units:
+      t1: {members: [a]}
+      t2: {members: [b]}
+      t3: {members: [c]}
+      t4: {members: [d]}
+    families:
+      f1: {members: [a]}
+      f2: {members: [b]}
+      f3: {members: [c]}
+      f4: {members: [d]}
+    spm_units:
+      s1: {members: [a]}
+      s2: {members: [b]}
+      s3: {members: [c]}
+      s4: {members: [d]}
+    households:
+      h1: {members: [a], state_code: IL}
+      h2: {members: [b], state_code: IL}
+      h3: {members: [c], state_code: IL}
+      h4: {members: [d], state_code: IL}
+  output:
+    # $5,135 - $564 - $50 - $25 = $4,496. Dividends add $69, $68, $69, $69.
+    # Only $4,564 passes the $54,775 / 12 limit. The premium is $106 x 12.
+    il_hbwd_income_eligible: {"2025-06": [false, true, false, false]}
+    il_hbwd_eligible: {"2025-06": [false, true, false, false]}
+    il_hbwd_premium: [0, 1272, 0, 0]

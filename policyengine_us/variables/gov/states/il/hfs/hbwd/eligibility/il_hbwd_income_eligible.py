@@ -25,7 +25,11 @@ class il_hbwd_income_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.hfs.hbwd.eligibility
         earned, other = yearly_countable_income(
-            person, period, parameters, senior=False
+            person,
+            period,
+            parameters,
+            senior=False,
+            hbwd_eligibility=period.start >= HBWD_TABLE_START,
         )
         unit = person.spm_unit.reference_entity
         child = dependent_child(person, period)
@@ -49,6 +53,7 @@ class il_hbwd_income_eligible(Variable):
             limit = where(
                 child, fpg(1, group, year, parameters) * p.income.limit, limit
             )
-        # PM 06-24-06 and WAG 15-04-03 examples 1-4 drop cents only
-        # from the final monthly budget, leaving the limit intact.
+        # PM 06-24-06 and WAG 15-04-03 examples 1-4 drop cents from each
+        # monthly source and expense. An entered budget is one amount.
+        # Compare whole dollars to the full 350% limit.
         return np.floor(income / MONTH_TO_YEAR_CENTS) <= limit / 12
