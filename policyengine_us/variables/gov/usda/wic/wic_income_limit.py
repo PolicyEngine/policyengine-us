@@ -45,18 +45,66 @@ def early_pregnancy_end(person, period):
     )
 
 
+def pregnancy_ruled_out(person, period):
+    """Remove the annual count only on evidence from this person's own months."""
+    simulation = person.simulation
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = situation.get("people") if isinstance(situation, dict) else None
+    if not isinstance(rows, dict) or not rows or person.count % len(rows):
+        return np.zeros(person.count, dtype=bool)
+
+    ends = person("ri_pregnancy_end_date", period.this_year).astype("datetime64[M]")
+    year = {str(month) for month in period.this_year.get_subperiods(MONTH)}
+    current = str(period)
+    future = [str(period.offset(i, "month")) for i in range(1, 10)]
+
+    def ruled_out(row, end):
+        if not isinstance(row, dict):
+            return False
+        months = row.get("current_pregnancy_month")
+        if not isinstance(months, dict) or not any(
+            months.get(month, 0) > 0 for month in year
+        ):
+            return False
+        # Annual entries and zeros filled in for another home are not evidence.
+        last = max(
+            (
+                key
+                for key in months
+                if isinstance(key, str)
+                and len(key) == 7
+                and key[4] == "-"
+                and key <= current
+            ),
+            default=None,
+        )
+        if last is None:
+            return False
+        ended = months[last] == 0 or (
+            months[last] > 0
+            and end != np.datetime64("1970-01")
+            and last <= str(end) < current
+        )
+        # Month five in September establishes pregnancy back through May.
+        return ended and not any(
+            months.get(month, 0) > gap for gap, month in enumerate(future, 1)
+        )
+
+    people = list(rows.values())
+    return np.array(
+        [ruled_out(people[i % len(people)], end) for i, end in enumerate(ends)]
+    )
+
+
 def wic_economic_unit_size(spm_unit, period, infant_age_limit=None):
     person = spm_unit.members
     foster_child = person("ga_wic_foster_child", period)
     pregnancies = person("current_pregnancies", period.this_year)
     if infant_age_limit is not None:
-        # A positive month supplies timing for this person's annual count.
-        # A calendar of zeros alone leaves the annual fallback in place.
-        has_months = np.zeros(person.count, dtype=bool)
-        for month in period.this_year.get_subperiods(MONTH):
-            has_months |= person("current_pregnancy_month", month) > 0
+        pregnancies = where(pregnancy_ruled_out(person, period), 0, pregnancies)
         active = wic_pregnancy_month(person, period)
-        pregnancies = where(has_months & ~active, 0, pregnancies)
         # An infant can represent the expected child unless the recorded
         # pregnancy ended too early (7 CFR 246.7(d)(2)(vii)).
         infant = person("age", period.this_year) < infant_age_limit
