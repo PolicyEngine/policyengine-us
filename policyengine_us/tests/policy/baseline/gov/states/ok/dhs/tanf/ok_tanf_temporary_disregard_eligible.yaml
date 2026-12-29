@@ -419,3 +419,31 @@
   output:
     ok_tanf_work_expense_person: [240, 0, 240, 0]
     ok_tanf: [95, 45]
+
+- name: The test for the three months leaves the other parent's pay without the care costs
+  # The other parent has no qualifying immigration status. ($1,016 - $120) / 2 =
+  # $448, and $448 - $398 of needs = $50 counts for the parent and the child.
+  period: 2026-01
+  input:
+    people:
+      parent: *new_worker
+      other_parent:
+        age: {2026: 34}
+        immigration_status: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 12_192}
+      child: *child
+    tax_units: {filers: {members: [parent, other_parent, child]}}
+    families: {family: {members: [parent, other_parent, child]}}
+    marital_units: {adults: {members: [parent, other_parent]}, minor: {members: [child]}}
+    spm_units:
+      unit:
+        members: [parent, other_parent, child]
+        receives_tanf: {2025: true, 2026: true}
+        childcare_expenses: {2026: 2_100}
+    households: {home: {members: [parent, other_parent, child], state_code: {2026: OK}}}
+  output:
+    # Without the disregard, $390 - $175 of care + $50 = $265 is above $225.
+    # With it, the $175 comes off the other parent's $448, and nothing counts.
+    ok_tanf_temporary_disregard_eligible: {2026-01: true, 2026-03: true, 2026-04: false}
+    ok_tanf_income_from_outside_case: {2026-01: 0, 2026-03: 0, 2026-04: 50}
+    ok_tanf_countable_income: {2026-01: 0, 2026-03: 0, 2026-04: 265}

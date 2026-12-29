@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
     _receives_ssi,
 )
@@ -7,7 +8,7 @@ from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_left_o
 )
 
 
-def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
+def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts, members_pay):
     p = parameters(period).gov.states.ok.dhs.tanf.income
     person = spm_unit.members
     member = person("ok_tanf_is_assistance_unit_member", period)
@@ -38,10 +39,8 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
     net_earned = after_work_expense * (1 - p.disregard.rate)
     # Care costs come off that pay too. Take what the members' own pay leaves
     # of the deduction for the children in the case.
-    unused_care = max_(
-        person.spm_unit("ok_tanf_dependent_care_deduction", period)
-        - person.spm_unit("ok_tanf_countable_earned_income", period),
-        0,
+    unused_care = spm_unit.project(
+        max_(spm_unit("ok_tanf_dependent_care_deduction", period) - members_pay, 0)
     )
     noncitizen_pay = noncitizen * net_earned
     total_pay = person.spm_unit.sum(noncitizen_pay)
@@ -62,6 +61,20 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
     return spm_unit.sum(
         (outside | noncitizen) * support_received + (spouse | noncitizen) * share
     )
+
+
+def outside_income_beside(spm_unit, period, parameters, members_pay):
+    """What counts from adults outside the case beside this countable pay.
+
+    The temporary disregard asks what would count without it, before the
+    members' countable pay (ok_tanf_countable_earned_income) is known.
+    """
+    name = "ok_tanf_income_from_outside_case"
+    if has_input_for_period(spm_unit.simulation, name, period):
+        return spm_unit(name, period)
+    # The same date as in the variable's two formulas.
+    before_revision = (period.start.year, period.start.month) < (2025, 10)
+    return _outside_income(spm_unit, period, parameters, before_revision, members_pay)
 
 
 class ok_tanf_income_from_outside_case(Variable):
@@ -93,9 +106,11 @@ class ok_tanf_income_from_outside_case(Variable):
     def formula_2015_10_01(spm_unit, period, parameters):
         # Until September 14, 2025, no income of a spouse counted if the
         # spouse's dependent got SSI.
-        return _outside_income(spm_unit, period, parameters, True)
+        members_pay = spm_unit("ok_tanf_countable_earned_income", period)
+        return _outside_income(spm_unit, period, parameters, True, members_pay)
 
     def formula_2025_10_01(spm_unit, period, parameters):
         # The September 2025 revision strikes that sentence. This is the first
         # full month after it.
-        return _outside_income(spm_unit, period, parameters, False)
+        members_pay = spm_unit("ok_tanf_countable_earned_income", period)
+        return _outside_income(spm_unit, period, parameters, False, members_pay)

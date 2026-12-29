@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_earned_income import (
     ordinary_countable_earned_income,
 )
+from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_income_from_outside_case import (
+    outside_income_beside,
+)
 
 # When one family enters a variable read by these helpers, Core reads a blank of
 # another family as zero or false. So they judge each family by its own entries.
@@ -81,15 +84,14 @@ def _passes_temporary_disregard_income_test(spm_unit, period, parameters, candid
     unearned_income = spm_unit.sum(
         member * person("tanf_gross_unearned_income", period)
     )
+    earned = ordinary_countable_earned_income(spm_unit, period, parameters)
     earned_after_care = max_(
-        ordinary_countable_earned_income(spm_unit, period, parameters)
-        - spm_unit("ok_tanf_dependent_care_deduction", period),
-        0,
+        earned - spm_unit("ok_tanf_dependent_care_deduction", period), 0
     )
     ordinary_countable = (
         earned_after_care
         + unearned_income
-        + spm_unit("ok_tanf_income_from_outside_case", period)
+        + outside_income_beside(spm_unit, period, parameters, earned)
     )
     payment_standard = spm_unit("ok_tanf_payment_standard", period)
     return (
