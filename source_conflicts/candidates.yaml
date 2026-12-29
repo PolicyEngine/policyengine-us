@@ -36056,6 +36056,30 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11505
   state: ruled
+- id: us-az:tanf-child-only-shelter-costs
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Whose shelter costs determine the standard when only a child receives aid?
+  sources:
+  - kind: statute
+    citation: A.R.S. section 46-207(D)
+    url: https://www.azleg.gov/ars/46/00207.htm
+  - kind: regulation
+    citation: A.A.C. R6-12-705(A)(4)-(5)
+    url: https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=33
+  readings:
+    statute: The reduction applies if the person does not pay or owe shelter costs, without identifying that person for child-only grants.
+    other: The department gives the full standard to a child applying through a nonparent relative and to child-only cases.
+  example: A niece applying alone through an aunt who pays no rent gets the full standard from July 2010.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_payment_standard.py
+    - policyengine_us/parameters/gov/states/az/hhs/tanf/payment_standard/full_child_only.yaml
+    prs: []
+  state: ruled
 - id: us-tn:medicaid-ltss-declined-csrma-initial-resources
   program: medicaid-ltss
   years:
