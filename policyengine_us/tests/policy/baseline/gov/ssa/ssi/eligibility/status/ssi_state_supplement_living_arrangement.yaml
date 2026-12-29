@@ -1392,3 +1392,77 @@
     # At home $1,443.50 exceeds $994 + $324.32, exhausting both payments.
     ssi: [0, 30, 0]
     ca_state_supplement_person: [0, 324.32, 0]
+
+- name: California pays the blind supplement in a private facility, not in a public one
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      private: &blind
+        age: {2026: 12}
+        is_blind: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_private_insurance_helps_pay_majority_of_care: true
+      public:
+        <<: *blind
+        ssi_in_public_institution_full_month: true
+    marital_units:
+      first: {members: [private]}
+      second: {members: [public]}
+    tax_units:
+      first: {members: [private]}
+      second: {members: [public]}
+    households:
+      first: {members: [private], state_code: {2026: CA}}
+      second: {members: [public], state_code: {2026: CA}}
+  output:
+    ssi: [30, 30]
+    # SI 00520.011 F.4 works out the supplement without the $30 limit for
+    # private facilities only.
+    ssi_state_supplement_living_arrangement: [OWN_HOUSEHOLD, MEDICAL_TREATMENT_FACILITY]
+    ssi_before_combined_limit: [994, 30]
+
+- name: Nebraska's personal needs standard is filled for Medicaid but not for private insurance
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      private: &resident
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ne_aabd_alternate_living_arrangement: INDEPENDENT
+        ne_aabd_monthly_unearned_income: 0
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_private_insurance_helps_pay_majority_of_care: true
+      private_with_income:
+        <<: *resident
+        social_security_survivors: {2026: 612}
+        ne_aabd_monthly_unearned_income: 51
+      medicaid:
+        <<: *resident
+        ssi_private_insurance_helps_pay_majority_of_care: false
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      first: {members: [private]}
+      second: {members: [private_with_income]}
+      third: {members: [medicaid]}
+    tax_units:
+      first: {members: [private]}
+      second: {members: [private_with_income]}
+      third: {members: [medicaid]}
+    spm_units:
+      first: {members: [private]}
+      second: {members: [private_with_income]}
+      third: {members: [medicaid]}
+    households:
+      first: {members: [private], state_code: {2026: NE}}
+      second: {members: [private_with_income], state_code: {2026: NE}}
+      third: {members: [medicaid], state_code: {2026: NE}}
+  output:
+    # $612 / 12 - $20 = $31 countable, above the $30 rate.
+    ssi: [30, 0, 30]
+    ne_aabd_living_arrangement: [LONG_TERM_CARE, LONG_TERM_CARE, LONG_TERM_CARE]
+    # The standard is $75. SI 00520.011 C.6 sets the first two against $994, the
+    # rate without the limit, and the third against $30: $75 - $30 = $45.
+    ne_aabd: [0, 0, 45]

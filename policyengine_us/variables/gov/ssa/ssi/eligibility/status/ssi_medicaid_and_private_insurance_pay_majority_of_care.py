@@ -9,7 +9,8 @@ class ssi_medicaid_and_private_insurance_pay_majority_of_care(Variable):
     documentation = (
         "Both Medicaid and private health insurance contribute, and their combined "
         "payments cover or are expected to cover more than half the cost of care "
-        "for the month."
+        "for the month. If private insurance pays that much alone, enter "
+        "ssi_private_insurance_helps_pay_majority_of_care."
     )
     definition_period = MONTH
     reference = (

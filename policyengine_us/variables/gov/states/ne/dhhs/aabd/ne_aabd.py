@@ -41,7 +41,7 @@ class ne_aabd(Variable):
 
     def formula_2021_01_01(person, period, parameters):
         need = annual_need_cents(person, period, parameters)
-        federal = person("ssi_amount_if_eligible", period)
+        federal = person("ssi_amount_if_eligible_before_combined_limit", period)
         available = spouse_offset(person, period) + extra_income(
             person, period, parameters
         )

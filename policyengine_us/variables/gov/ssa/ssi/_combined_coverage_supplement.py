@@ -11,6 +11,18 @@ from policyengine_us.tools.period_branch import temporary_override_branch
 COMBINED_COVERAGE = "ssi_medical_facility_rate_due_to_combined_coverage"
 
 
+def supplement_ignores_limit(person, period):
+    """Children whose state supplement is worked out without the $30 limit.
+
+    F.4 does so for private medical facilities. In a public one these children
+    get a supplement only where the state has a rate that includes them, so
+    they keep the federal arrangement.
+    """
+    return person(COMBINED_COVERAGE, period) & ~person(
+        "ssi_in_public_institution_full_month", period
+    )
+
+
 def before_combined_limit(person, period, name):
     """A monthly SSI variable as it would be without the $30 limit.
 
@@ -19,14 +31,14 @@ def before_combined_limit(person, period, name):
     else keeps their own value.
     """
     value = person(name, period)
-    combined = person(COMBINED_COVERAGE, period)
-    if not combined.any():
+    exempt = supplement_ignores_limit(person, period)
+    if not exempt.any():
         return value
     # The branch is removed after use, so a later input change is never missed.
     with temporary_override_branch(
         person.simulation,
         f"ssi_before_combined_limit_{period}",
         period,
-        {COMBINED_COVERAGE: np.zeros(person.count, dtype=bool)},
+        {COMBINED_COVERAGE: person(COMBINED_COVERAGE, period) & ~exempt},
     ) as branch:
-        return where(combined, branch.person(name, period), value)
+        return where(exempt, branch.person(name, period), value)

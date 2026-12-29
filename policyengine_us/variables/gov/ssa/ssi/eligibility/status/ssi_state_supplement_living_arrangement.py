@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    supplement_ignores_limit,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
     household_arrangements,
@@ -13,8 +16,9 @@ class ssi_state_supplement_living_arrangement(Variable):
         "The federal living arrangement, except for a child whose $30 rate "
         "depends on private insurance. Medicaid doesn't pay most of that "
         "child's care, so the child keeps the arrangement that would apply "
-        "without the $30 limit. This assumes a private medical facility. "
-        "Public facilities can have different supplementation rules."
+        "without the $30 limit. This assumes a private medical facility "
+        "unless ssi_in_public_institution_full_month is true. A child in a "
+        "public institution keeps the federal arrangement."
     )
     definition_period = MONTH
     possible_values = SSIFederalLivingArrangement
@@ -25,7 +29,7 @@ class ssi_state_supplement_living_arrangement(Variable):
 
     def formula(person, period, parameters):
         federal = person("ssi_federal_living_arrangement", period)
-        combined = person("ssi_medical_facility_rate_due_to_combined_coverage", period)
+        combined = supplement_ignores_limit(person, period)
         if not combined.any():
             return federal
         arrangements = SSIFederalLivingArrangement

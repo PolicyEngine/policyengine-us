@@ -401,3 +401,93 @@
     # ($2,500 - $85) / 2 - $994 = $213.50, all deemed to the home child.
     # $994 - ($213.50 - $20) = $800.50. The facility child has $30 - $0.
     ssi: [0, 30, 800.50]
+
+- name: A public institution bars a minor who is married or heads a household
+  period: 2026-03
+  input:
+    people:
+      married: &resident
+        age: {2026: 17}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_in_public_institution_full_month: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_private_insurance_helps_pay_majority_of_care: true
+      head:
+        <<: *resident
+        is_household_head: true
+      child: *resident
+      spouse:
+        age: {2026: 19}
+    marital_units:
+      couple: {members: [married, spouse]}
+      single: {members: [head]}
+      minor: {members: [child]}
+    tax_units:
+      couple: {members: [married, spouse]}
+      single: {members: [head]}
+      minor: {members: [child]}
+    households:
+      first: {members: [married, spouse]}
+      second: {members: [head]}
+      third: {members: [child]}
+  output:
+    # 20 CFR 416.211(b) lifts the bar for private insurance only for a child.
+    # 42 USC 1382c(c) leaves out married minors and heads of household.
+    ssi: [0, 0, 30, 0]
+
+- name: SSI ends the month after the 18th birthday in a public institution
+  period: 2026-04
+  input:
+    age: {2026: 18}
+    monthly_age: {2026-03: 17, 2026-04: 18, 2026-05: 18}
+    meets_ssi_disability_criteria: {2026: true}
+    ssi_in_public_institution_full_month: &months {2026-03: true, 2026-04: true, 2026-05: true}
+    ssi_lives_in_medical_treatment_facility: *months
+    ssi_private_insurance_helps_pay_majority_of_care: *months
+  output:
+    # SI 00520.011 E.3: "a child will lose eligibility beginning with the month
+    # after the month of attainment of age 18 (i.e., in a public institution
+    # and Medicaid not paying over 50 percent)".
+    ssi:
+      2026-03: 30
+      2026-04: 30
+      2026-05: 0
+
+- name: Approved temporary stay in a public medical facility with private insurance
+  period: 2026-03
+  input:
+    age: {2026: 12}
+    meets_ssi_disability_criteria: {2026: true}
+    ssi_in_public_institution_full_month: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_private_insurance_helps_pay_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+  output:
+    # 20 CFR 416.212(b) continues the community rate, $994 - $0.
+    ssi: 994
+
+- name: A parent's income is not deemed when private insurance pays most of the care alone
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 30_000}
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_private_insurance_helps_pay_majority_of_care: true
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: TX}}
+  output:
+    # SI 00520.011 C.1. As with combined coverage, 20 CFR 416.1165(g)(6)
+    # leaves out the $213.50 that would otherwise be deemed.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 0]
+    ssi: [0, 30]

@@ -27,9 +27,11 @@ class ssi_medical_facility_rate_due_to_combined_coverage(Variable):
         if not p.medical_facility_combined_coverage_applies:
             return False
 
+        # C.1: private insurance can pay most of the cost alone or together
+        # with Medicaid. Either entry reports it.
         combined = person(
             "ssi_medicaid_and_private_insurance_pay_majority_of_care", period
-        )
+        ) | person("ssi_private_insurance_helps_pay_majority_of_care", period)
         if not combined.any():
             return False
 
