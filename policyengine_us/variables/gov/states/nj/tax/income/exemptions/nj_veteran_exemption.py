@@ -6,9 +6,10 @@ class nj_veteran_exemption(Variable):
     entity = TaxUnit
     label = "New Jersey veteran exemption"
     documentation = (
-        "An explicit is_veteran answer of false rules out this person’s "
-        "retired pay as evidence of veteran service for that year. Without "
-        "an answer, armed forces retired pay still qualifies. Set "
+        "Each qualifying taxpayer gets one exemption, including both spouses "
+        "on a joint return. Without an is_veteran answer, positive veterans "
+        "benefits or armed forces retired pay create a presumption of service. "
+        "An explicit no overrides both for that person and year only. Set "
         "military_retirement_pay_is_armed_forces to false for NOAA or Public "
         "Health Service commissioned corps pay, including in datasets without "
         "individual situation entries."
@@ -35,28 +36,18 @@ class nj_veteran_exemption(Variable):
         # under honorable circumstances from active duty"; is_veteran (service
         # ending other than dishonorably, 38 U.S.C. 101(2)) proxies for it.
         veteran = person("is_veteran", period)
-        head = person("is_tax_unit_head", period)
-
-        # N.J.S.A. 54A:3-1(b) gives the taxpayer's spouse separate exemptions
-        # for age (item 4) and blindness or disability (item 6), but item 7
-        # names only the "taxpayer who is a veteran", so a veteran spouse adds
-        # no exemption. The NJ-1040 instructions also allow a veteran spouse
-        # on a joint return; the statute governs.
-        head_is_veteran = tax_unit.any(veteran & head)
-
-        # A person who draws armed forces retired pay is a veteran too, without
-        # the is_veteran entry: the state's list of accepted proof names the "20
-        # Year Retirement Letter". Pay from the NOAA and Public Health Service
-        # corps isn't from the "Armed Forces of the United States". A couple
-        # filing jointly chooses who is listed first, so a retiree on either
-        # side of a joint return gives the one exemption.
-        retiree = person("armed_forces_retirement_pay", period) > 0
         entered = person("nj_veteran_status_entered", period)
-        retiree = retiree & (~entered | veteran)
+        # Another person's answer can suppress the benefits-based is_veteran
+        # formula. Check the same evidence directly for unanswered entries.
+        benefits = person("veterans_benefits", period) > 0
+        retiree = person("armed_forces_retirement_pay", period) > 0
+        qualifies = veteran | (~entered & (benefits | retiree))
+
+        # Each joint filer is a "taxpayer" under N.J.S.A. 54A:3-1(b)(7),
+        # consistent with NJ-1040 line 9, regardless of filing order.
+        head = person("is_tax_unit_head", period)
         spouse = person("is_tax_unit_spouse", period)
         filing_status = tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT
-        filer_is_retiree = tax_unit.any(retiree & head) | (
-            joint & tax_unit.any(retiree & spouse)
-        )
-        return (head_is_veteran | filer_is_retiree) * p.amount
+        filer = head | (spouse & tax_unit.project(joint))
+        return tax_unit.sum(qualifies & filer) * p.amount

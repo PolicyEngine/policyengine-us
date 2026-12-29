@@ -34,7 +34,8 @@
   output:
     nj_veteran_exemption: 0
 
-- name: Joint return on which both spouses are veterans gets one exemption, for the head (N.J.S.A. 54A:3-1(b)(7) names only the taxpayer).
+- name: Joint return on which both spouses are veterans gets two exemptions.
+  # NJ-1040 line 9 gives each qualifying taxpayer $6,000, so 2 x $6,000 = $12,000.
   period: 2026
   absolute_error_margin: 0
   input:
@@ -54,9 +55,10 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    nj_veteran_exemption: 6_000
+    nj_veteran_exemption: 12_000
 
-- name: Joint return on which only the spouse is a veteran gets no exemption.
+- name: Joint return on which only the spouse is a veteran gets one exemption.
+  # The spouse is a taxpayer under N.J.S.A. 54A:3-1(b)(7), so 1 x $6,000 = $6,000.
   period: 2026
   absolute_error_margin: 0
   input:
@@ -78,7 +80,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    nj_veteran_exemption: 0
+    nj_veteran_exemption: 6_000
 
 - name: Separate return cannot claim the exemption for a veteran spouse.
   period: 2026
@@ -473,7 +475,7 @@
     nj_taxable_income: 52_000
     nj_main_income_tax: 854
 
-- name: A joint return with two military retirees gets one exemption.
+- name: A joint return with two military retirees gets two exemptions.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -496,10 +498,11 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # As for two veterans: N.J.S.A. 54A:3-1(b)(7) names only the taxpayer.
-    nj_veteran_exemption: 6_000
-    nj_taxable_income: 52_000
-    nj_main_income_tax: 854
+    # Each retiree qualifies, so 60,000 - 2,000 - 2 x 6,000 = 46,000.
+    # Joint tax is 280 + 1.75% x 26,000 = 735.
+    nj_veteran_exemption: 12_000
+    nj_taxable_income: 46_000
+    nj_main_income_tax: 735
 
 - name: A separate return cannot claim the exemption for a military retiree spouse.
   period: 2026
@@ -712,8 +715,155 @@
         members: [both_no_head, both_no_spouse]
         state_code: NJ
   output:
-    # 60,000 less 2,000 and at most one 6,000 exemption.
+    # Subtract 2,000 and 6,000 for each retiree who did not answer no.
     # 280 + 525 + 2.45% of either 2,000 or 8,000.
     nj_veteran_exemption: [6_000, 6_000, 0]
     nj_taxable_income: [52_000, 52_000, 58_000]
     nj_main_income_tax: [854, 854, 1_001]
+
+- name: A retiree's no leaves the other veteran eligible in either filing order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retired_head:
+        age: 45
+        is_tax_unit_head: true
+        military_retirement_pay: 40_000
+        is_veteran: false
+      veteran_spouse:
+        age: 44
+        is_tax_unit_spouse: true
+        employment_income: 60_000
+        is_veteran: true
+      veteran_head:
+        age: 44
+        is_tax_unit_head: true
+        employment_income: 60_000
+        is_veteran: true
+      retired_spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        military_retirement_pay: 40_000
+        is_veteran: false
+    tax_units:
+      first:
+        members: [retired_head, veteran_spouse]
+        filing_status: JOINT
+      second:
+        members: [veteran_head, retired_spouse]
+        filing_status: JOINT
+    households:
+      first:
+        members: [retired_head, veteran_spouse]
+        state_code: NJ
+      second:
+        members: [veteran_head, retired_spouse]
+        state_code: NJ
+  output:
+    # 60,000 - 2,000 - 6,000 = 52,000. Tax is 280 + 525 + 2.45% x 2,000.
+    nj_veteran_exemption: [6_000, 6_000]
+    nj_taxable_income: [52_000, 52_000]
+    nj_main_income_tax: [854, 854]
+
+- name: Benefits count in either order until that filer answers no.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retired_head:
+        age: {2026: 45, 2027: 46}
+        is_tax_unit_head: {2026: true, 2027: true}
+        military_retirement_pay: {2026: 40_000, 2027: 40_000}
+        is_veteran: {2026: false, 2027: false}
+      spouse:
+        age: {2026: 44, 2027: 45}
+        is_tax_unit_spouse: {2026: true, 2027: true}
+        employment_income: {2026: 60_000, 2027: 60_000}
+        veterans_benefits: {2026: 1_200, 2027: 1_200}
+        is_veteran: {2027: false}
+      head:
+        age: {2026: 44, 2027: 45}
+        is_tax_unit_head: {2026: true, 2027: true}
+        employment_income: {2026: 60_000, 2027: 60_000}
+        veterans_benefits: {2026: 1_200, 2027: 1_200}
+      retired_spouse:
+        age: {2026: 45, 2027: 46}
+        is_tax_unit_spouse: {2026: true, 2027: true}
+        military_retirement_pay: {2026: 40_000, 2027: 40_000}
+        is_veteran: {2026: false, 2027: false}
+    tax_units:
+      first:
+        members: [retired_head, spouse]
+        filing_status: {2026: JOINT, 2027: JOINT}
+      second:
+        members: [head, retired_spouse]
+        filing_status: {2026: JOINT, 2027: JOINT}
+    households:
+      first:
+        members: [retired_head, spouse]
+        state_code: {2026: NJ, 2027: NJ}
+      second:
+        members: [head, retired_spouse]
+        state_code: {2026: NJ, 2027: NJ}
+  output:
+    # Two no answers leave 58,000 taxable, so tax is 280 + 525 + 2.45% x 8,000.
+    nj_veteran_exemption:
+      2026: [6_000, 6_000]
+      2027: [0, 6_000]
+    nj_taxable_income:
+      2026: [52_000, 52_000]
+      2027: [58_000, 52_000]
+    nj_main_income_tax:
+      2026: [854, 854]
+      2027: [1_001, 854]
+
+- name: Two no answers override retired pay and benefits on a joint return.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        military_retirement_pay: 40_000
+        is_veteran: false
+      spouse:
+        age: 44
+        is_tax_unit_spouse: true
+        employment_income: 60_000
+        veterans_benefits: 1_200
+        is_veteran: false
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+    nj_main_income_tax: 1_001
+
+- name: Two veterans filing jointly in 2018 get two $3,000 exemptions.
+  period: 2018
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        is_veteran: true
+      spouse:
+        age: 44
+        is_tax_unit_spouse: true
+        is_veteran: true
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 6_000
