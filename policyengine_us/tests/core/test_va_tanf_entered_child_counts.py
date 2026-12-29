@@ -116,6 +116,32 @@ def test_counts_set_for_everyone_are_all_answers(year, counts, expected):
     assert grants(sim) == expected
 
 
+# An aunt's service cannot waive the five-year wait after only two years.
+# A parent can qualify for $489 - $0 = $489 monthly, or $5,868 annually.
+@pytest.mark.parametrize(
+    "counts, expected", [([0, 0, 0, 0], [0, 0]), ([0, 0, 1, 0], [0, 489])]
+)
+def test_full_array_replaces_omission_and_answer(counts, expected):
+    sim = simulation(None, 0)
+    sim.set_input("own_children_in_household", "2026", np.array(counts))
+    assert grants(sim) == expected
+
+
+@pytest.mark.parametrize(
+    "index, expected", [(0, [0, 0, 489, 0]), (2, [489, 0, 489, 489])]
+)
+def test_count_axis_changes_only_selected_veteran(index, expected):
+    axis = {
+        "name": "own_children_in_household",
+        "period": "2026",
+        "index": index,
+        "min": 0,
+        "max": 1,
+        "count": 2,
+    }
+    assert grants(simulation(None, 0, axes=[[axis]])) == expected
+
+
 @pytest.mark.parametrize("second_count, other_grant", [(0, 0), (None, 489)])
 def test_count_axis_answers_only_for_the_named_veteran(second_count, other_grant):
     axis = {

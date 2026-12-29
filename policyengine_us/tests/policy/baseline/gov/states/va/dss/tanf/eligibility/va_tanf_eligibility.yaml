@@ -3865,11 +3865,11 @@
       home_3: {members: [third_mother, second_stepfather, child_without_link], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
     # Home 1: a zero says that he isn't the parent, not that he isn't married to her.
-    # His service waives the remaining 5 - 2 = 3 years. The model pays all three
-    # people $587 - $0 = $587. By law a stepfather isn't in the unit: $489. Home 2: an
+    # His service waives the remaining 5 - 2 = 3 years. Under §§302 and 304 only
+    # mother and child count: $489 - $0 = $489, or $5,868 a year. Home 2: an
     # uncle exempts nobody, and 2 < 5 pays $0. Home 3 has the family of home 1 without
     # the child's link to her mother. It keeps its $0, by law $489.
-    va_tanf: [587, 0, 0]
+    va_tanf: [489, 0, 0]
 
 - name: Zero own children entered for the year counts in all its months
   period: 2026
@@ -3927,3 +3927,84 @@
     # The count is a yearly entry, and Core reads one for January as the year's. Home 1:
     # 2 < 5 pays $0. Homes 2 and 3: $489 - $0 = $489 for two people.
     va_tanf: [0, 489, 489]
+
+- name: Arlington linked grandparent leaves nine or ten dollars after survivor benefits
+  period: 2026-01
+  input:
+    people:
+      filer_1: {age: 32, employment_income: 54_000}
+      mother_1: {person_id: 12, age: 28, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 13, survivor_benefits: 5_760}
+      child_1: {person_id: 11, age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 12}
+      grandmother_1: {person_id: 13, age: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      filer_2: {age: 32, employment_income: 54_000}
+      mother_2: {person_id: 22, age: 28, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 23, survivor_benefits: 5_748}
+      child_2: {person_id: 21, age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 22}
+      grandmother_2: {person_id: 23, age: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      return_1: {members: [filer_1, mother_1, child_1, grandmother_1]}
+      return_2: {members: [filer_2, mother_2, child_2, grandmother_2]}
+    families: &arlington_relatives
+      single_1: {members: [filer_1]}
+      relatives_1: {members: [mother_1, child_1, grandmother_1]}
+      single_2: {members: [filer_2]}
+      relatives_2: {members: [mother_2, child_2, grandmother_2]}
+    spm_units: *arlington_relatives
+    marital_units:
+      person_1: {members: [filer_1]}
+      person_2: {members: [mother_1]}
+      person_3: {members: [child_1]}
+      person_4: {members: [grandmother_1]}
+      person_5: {members: [filer_2]}
+      person_6: {members: [mother_2]}
+      person_7: {members: [child_2]}
+      person_8: {members: [grandmother_2]}
+    households:
+      home_1: {members: [filer_1, mother_1, child_1, grandmother_1], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [filer_2, mother_2, child_2, grandmother_2], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Manual §§302, 304 and 502.1. $5,760 / 12 = $480 is below both
+    # $1,175 and $974. Three people got $587 - $480 = $107 ($1,284/year).
+    # Two get $489 - $480 = $9, below $10. At $5,748 / 12 = $479,
+    # $489 - $479 = $10 pays $120/year.
+    va_tanf_need_standard: [730, 974, 730, 974]
+    va_tanf_grant_standard: [366, 489, 366, 489]
+    va_tanf: [0, 0, 0, 10]
+
+- name: Pittsylvania grandparent identified only in the first family
+  period: 2026-01
+  input:
+    people:
+      filer_1: {age: 32, employment_income: 54_000}
+      mother_1: {person_id: 12, age: 28, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 13}
+      child_1: {person_id: 11, age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 12}
+      grandmother_1: {person_id: 13, age: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      filer_2: {age: 32, employment_income: 54_000}
+      mother_2: {person_id: 22, age: 28, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      child_2: {person_id: 21, age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      grandmother_2: {person_id: 23, age: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      return_1: {members: [filer_1, mother_1, child_1, grandmother_1]}
+      return_2: {members: [filer_2, mother_2, child_2, grandmother_2]}
+    families: &pittsylvania_relatives
+      single_1: {members: [filer_1]}
+      relatives_1: {members: [mother_1, child_1, grandmother_1]}
+      single_2: {members: [filer_2]}
+      relatives_2: {members: [mother_2, child_2, grandmother_2]}
+    spm_units: *pittsylvania_relatives
+    marital_units:
+      person_1: {members: [filer_1]}
+      person_2: {members: [mother_1]}
+      person_3: {members: [child_1]}
+      person_4: {members: [grandmother_1]}
+      person_5: {members: [filer_2]}
+      person_6: {members: [mother_2]}
+      person_7: {members: [child_2]}
+      person_8: {members: [grandmother_2]}
+    households:
+      home_1: {members: [filer_1, mother_1, child_1, grandmother_1], state_code: VA, county_str: PITTSYLVANIA_COUNTY_VA}
+      home_2: {members: [filer_2, mother_2, child_2, grandmother_2], state_code: VA, county_str: PITTSYLVANIA_COUNTY_VA}
+  output:
+    # Manual §§302 and 304. The linked pair gets 12 x $385 = $4,620.
+    # Without the links keep three people at 12 x $482 = $5,784.
+    va_tanf_grant_standard: [262, 385, 262, 482]
+    va_tanf: [0, 385, 0, 482]

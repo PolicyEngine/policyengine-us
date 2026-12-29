@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    dependent_uses_separate_loss_limit,
+)
 
 
 def carryover_claimed(net_gain, carryover, loss_limit):
@@ -80,10 +83,9 @@ class ut_homeowner_renter_relief_loss_carryforward(Variable):
             return_claimed = tax_unit.sum(filer * own_claimed)
         head = person("is_tax_unit_head", period)
         # A dependent's own return, as dependent_adjusted_gross_income
-        # figures it: a dependent who lives with their spouse files
-        # separately; any other files as single.
+        # figures it, uses the separate limit even when spouses live apart.
         dependent_loss_limit = deduct_losses * where(
-            person("dependent_lives_with_spouse", period),
+            dependent_uses_separate_loss_limit(person, period),
             loss_limit["SEPARATE"],
             loss_limit["SINGLE"],
         )

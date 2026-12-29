@@ -9,6 +9,9 @@ class mn_homestead_credit_refund_property_taxes(Variable):
     definition_period = YEAR
     defined_for = StateCode.MN
     reference = (
+        "https://www.revisor.mn.gov/statutes/cite/290A.03",
+        # PDF pages 9, 14-23.
+        "https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf#page=9",
         "https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-25.pdf#page=2",
         "https://www.revenue.state.mn.us/sites/default/files/2026-03/m1prsr-25.pdf#page=1",
     )
@@ -21,6 +24,14 @@ class mn_homestead_credit_refund_property_taxes(Variable):
         # compares years and adjusts for improvements.
         current = tax_unit("mn_special_refund_current_property_taxes", period)
         share = tax_unit("mn_special_refund_current_home_use_fraction", period)
-        home_bill = current * where(share >= 0, min_(share, 1), 1)
+        # Recover statement cents before applying the unrounded share.
+        # Line 14 then rounds the home-use amount to whole dollars.
+        cents = current.astype(np.float64) * 100
+        whole_cents = np.rint(cents)
+        represents_cents = (whole_cents / 100).astype(current.dtype) == current
+        bill_cents = where(represents_cents, whole_cents, cents)
+        share = share.astype(np.float64)
+        home_share = where(share >= 0, min_(share, 1), 1)
+        home_bill = np.floor(bill_cents * home_share + 0.5) / 100
         paid = add(tax_unit, period, ["real_estate_taxes"])
         return where(qualified >= 0, qualified, where(current >= 0, home_bill, paid))
