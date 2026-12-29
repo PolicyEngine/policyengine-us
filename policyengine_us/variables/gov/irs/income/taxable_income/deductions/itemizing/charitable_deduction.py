@@ -127,6 +127,7 @@ def charitable_deduction_before_floor_given_contribution_base(
     non_50_pct_cash_add_back=None,
     eligible_members=None,
     *,
+    cash_50_variable="federal_scholarship_charitable_cash_donations",
     cash_exclusion=None,
     cash_exclusion_non_50_pct=0,
     charity_rules=None,
@@ -155,7 +156,7 @@ def charitable_deduction_before_floor_given_contribution_base(
             where(eligible_members, tax_unit.members(variable, period), 0)
         )
 
-    cash_50 = contributions("resolved_charitable_cash_donations_50_pct")
+    cash_50 = contributions(cash_50_variable)
     cash_non_50 = contributions("resolved_charitable_cash_donations_non_50_pct")
     if cash_exclusion is not None:
         # Use the reported category first. Allocate unclassified exclusions to
@@ -208,6 +209,7 @@ def charitable_deduction_given_contribution_base(
     positive_agi,
     eligible_members=None,
     *,
+    cash_50_variable="federal_scholarship_charitable_cash_donations",
     cash_exclusion=None,
     cash_exclusion_non_50_pct=0,
 ):
@@ -219,6 +221,7 @@ def charitable_deduction_given_contribution_base(
         parameters,
         positive_agi,
         eligible_members=eligible_members,
+        cash_50_variable=cash_50_variable,
         cash_exclusion=cash_exclusion,
         cash_exclusion_non_50_pct=cash_exclusion_non_50_pct,
     )
