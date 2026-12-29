@@ -17,10 +17,8 @@ class nh_fanf_countable_earned_income_for_eligibility(Variable):
     )
     defined_for = StateCode.NH
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve fractions through the strict income test and grant floor.
-        self.dtype = np.float64
+    # Preserve fractions through the strict income test and grant floor.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         # Per He-W 654.13(b) and (c), applicants who have not received FANF in

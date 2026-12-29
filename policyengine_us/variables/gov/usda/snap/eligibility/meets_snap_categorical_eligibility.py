@@ -178,7 +178,7 @@ class meets_snap_categorical_eligibility(Variable):
         all_members_receive_ssi = spm_unit.all(receives_ssi)
         # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
         # when "all members" receive cash assistance or SSI. TANF is modeled for
-        # the whole SPM unit. Arkansas is the exception: its calculated grant counts
+        # the whole SPM unit except in Kansas and Arkansas. Arkansas TEA counts
         # only in the months that have one, and somebody outside the TEA unit
         # receives nothing. Entered TANF counts for everybody in a month without a
         # qualifying child, because nothing shows whom it covers. So does TEA in a
@@ -218,6 +218,18 @@ class meets_snap_categorical_eligibility(Variable):
                     without_cash = without_cash & ~(
                         in_doubt & passes(spm_unit, period, parameters, outside)
                     )
+        # KEESM 2510(1): a paid or reported Kansas grant covers only its
+        # monthly assistance unit. KEESM 2143.4 leaves excluded SNAP
+        # members out of this non-financial test.
+        kansas = spm_unit.household("state_code", period.this_year) == StateCode.KS
+        if kansas.any():
+            member = person("ks_tanf_is_monthly_assistance_unit_member", period)
+            without_cash = without_cash | (
+                kansas
+                & spm_unit.any(
+                    ~member & ~receives_ssi & ~person("is_snap_excluded_member", period)
+                )
+            )
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )

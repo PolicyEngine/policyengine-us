@@ -247,9 +247,9 @@
       a: {members: [p, c], state_code: {2026: DE, 2027: DE}}
       b: {members: [q, d], state_code: {2026: DE, 2027: DE}}
   output:
-    # 4,000 * 7% = 280. Only b caps at 3,000 * 7% = 210. Subtract from 500.
+    # 190 x 52 / 12 = 823.33 less 280 (4,000 x 7%) or 210 (3,000 x 7%).
     de_poc_copay: [280, 210]
-    de_poc: [220, 290]
+    de_poc: [543.33, 613.33]
 
 - name: The latest renewal replaces the older fee even with a loss, zero or missing income.
   period: 2027-01
