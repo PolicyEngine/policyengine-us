@@ -557,3 +557,218 @@
   output:
     # $433.33 x 12 = $5,199.96. Drop cents, then take 99 whole dollars x 4.
     md_tca_gross_earned_income: 396
+
+- name: Work starts in September under the $575 standard.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 9600
+        tanf_gross_earned_income:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 2400
+          2023-10: 2400
+          2023-11: 2400
+          2023-12: 2400
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4600
+
+- name: Work starts in September under the $612 standard.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 9600
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 2400
+          2026-10: 2400
+          2026-11: 2400
+          2026-12: 2400
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4896
+
+- name: Work ends in June.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 12600
+        tanf_gross_earned_income:
+          2026-01: 2100
+          2026-02: 2100
+          2026-03: 2100
+          2026-04: 2100
+          2026-05: 2100
+          2026-06: 2100
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 3672
+
+- name: Pay in alternating months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 12000
+        tanf_gross_earned_income:
+          2026-01: 1800
+          2026-02: 0
+          2026-03: 2000
+          2026-04: 0
+          2026-05: 2200
+          2026-06: 0
+          2026-07: 1800
+          2026-08: 0
+          2026-09: 2000
+          2026-10: 0
+          2026-11: 2200
+          2026-12: 0
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 3672
+
+- name: Six months at $600 budgeted wages then six without pay.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 3900
+        tanf_gross_earned_income:
+          2026-01: 650
+          2026-02: 650
+          2026-03: 650
+          2026-04: 650
+          2026-05: 650
+          2026-06: 650
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 5184
+
+- name: Monthly wages beside another family's annual wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 9600
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 2400
+          2026-10: 2400
+          2026-11: 2400
+          2026-12: 2400
+      child: {age: 4}
+      worker: {age: 35, employment_income_before_lsr: 5200}
+      dependent: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      other: {members: [worker, dependent], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+      second: {members: [worker, dependent], state_code: MD}
+  output:
+    md_tca: [4896, 4464]
+
+- name: Annual wages alone.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5200
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4464
+
+- name: All zero monthly entries cannot distinguish padding from a report.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5200
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4464

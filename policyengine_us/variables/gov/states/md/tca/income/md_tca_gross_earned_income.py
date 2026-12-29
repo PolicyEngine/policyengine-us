@@ -38,9 +38,16 @@ class md_tca_gross_earned_income(Variable):
         wages, business = earnings_in_cents(person, period, parameters)
         annual = wages + business
         # A direct monthly total has no reliable breakdown. Zero can be padding.
-        if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
-            monthly = person("tanf_gross_earned_income", period)
-            annual = where(monthly != 0, annual_cents(monthly) * MONTHS_IN_YEAR, annual)
+        gross = "tanf_gross_earned_income"
+        if has_input_for_period(person.simulation, gross, period):
+            monthly = person(gross, period)
+            reported = monthly != 0
+            for month in year.get_subperiods(MONTH):
+                if month != period and has_input_for_period(
+                    person.simulation, gross, month
+                ):
+                    reported |= person(gross, month) != 0
+            annual = where(reported, annual_cents(monthly) * MONTHS_IN_YEAR, annual)
         return where(excluded, 0, budget_earnings(annual, p))
 
 
