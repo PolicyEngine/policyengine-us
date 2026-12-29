@@ -10,6 +10,8 @@ metadata:
   reference:
     - title: Connecticut DSS UP-17-01, Unearned Income Disregards effective January 1, 2017
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/policy-transmittals/2017/17-01.pdf?rev=675856c403d14bfb800b938d955d5e1e#page=1
+    - title: Connecticut DSS UP-18-01, 2018 unearned income disregards
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/policy-transmittals/2018/up-18-01.docx?rev=c493fe621ac84d0e9d277e699591e7d6
     - title: Connecticut General Statutes 17b-106(a), prior text in June Special Session Public Act 17-2, section 569
       href: https://www.cga.ct.gov/2017/ACT/pa/2017PA-00002-R00SB-01502SS1-PA.htm
     - title: SSA federal SSI benefit rates, 2011 and 2017
@@ -22,6 +24,8 @@ metadata:
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-010126.pdf
     - title: DSS Program Standards Chart (October 2025)
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart.pdf
+    - title: Connecticut DSS Program Standards Chart as of March 1, 2025, AABD/MAABD Disregards
+      href: https://web.archive.org/web/20250312112059id_/https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030125.pdf?rev=b7fb5af163864e6ca375306ddd890d35#page=1
     - title: DSS Program Standards Chart (July 2022)
       href: https://web.archive.org/web/20221124121428/https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Fact-Sheets-and-Issue-Briefs/Fact-Sheets/DSS-Program-Standards-Chart-Effective-7-1-2022-1.xlsx
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - Connecticut
@@ -36,13 +40,14 @@ metadata:
 # Through January 2017, section 17b-106(a) added each dollar increase in
 # federal SSI to these three disregards. The individual rate rose from
 # $674 in 2011 to $735 in 2017. The indexing requirement was repealed
-# later in 2017. The next available DSS chart is for July 2022.
+# later in 2017. The July 2022 and March 2025 entries use the dates of
+# the DSS charts. Each increase may have taken effect earlier.
 COMMUNITY_ALONE:
   2005-01-01: 183
   2011-01-01: 278
   2017-01-01: 339
   2022-07-01: 409
-  2025-10-01: 535
+  2025-03-01: 535
   2026-01-01: 562
 
 COMMUNITY_SHARED:
@@ -50,7 +55,7 @@ COMMUNITY_SHARED:
   2011-01-01: 345.90
   2017-01-01: 406.9
   2022-07-01: 476.90
-  2025-10-01: 602.90
+  2025-03-01: 602.90
   2026-01-01: 629.90
 
 BOARDING_HOME:
@@ -58,7 +63,7 @@ BOARDING_HOME:
   2011-01-01: 185.70
   2017-01-01: 246.7
   2022-07-01: 316.70
-  2025-10-01: 442.70
+  2025-03-01: 442.70
   2026-01-01: 469.70
 
 MEDICAID_FACILITY:

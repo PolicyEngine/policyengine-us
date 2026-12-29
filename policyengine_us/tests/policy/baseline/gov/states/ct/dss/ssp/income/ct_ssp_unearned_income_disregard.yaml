@@ -102,3 +102,27 @@
   output:
     # Add $735 - $674 to $278, $345.90 and $185.70.
     ct_ssp_unearned_income_disregard: [339, 406.90, 246.70]
+
+- name: Case 8, Connecticut publishes three nonmedical disregards in July 2022 and March 2025.
+  period: 2025-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: &ages {2022: 70, 2025: 73}
+      person2:
+        age: *ages
+        ct_ssp_lives_with_others: {2022-07: true, 2025-03: true}
+      person3:
+        age: *ages
+        ct_ssp_resides_in_boarding_home: {2022-07: true, 2025-03: true}
+    households:
+      first: {members: [person1], state_code: &state {2022: CT, 2025: CT}}
+      second: {members: [person2], state_code: *state}
+      third: {members: [person3], state_code: *state}
+  output:
+    # DSS Program Standards Charts, AABD/MAABD disregards for living alone,
+    # shared living and boarding homes. The charts show amounts as of each date.
+    ct_ssp_unearned_income_disregard:
+      2022-07: [409, 476.90, 316.70]
+      2025-03: [535, 602.90, 442.70]
