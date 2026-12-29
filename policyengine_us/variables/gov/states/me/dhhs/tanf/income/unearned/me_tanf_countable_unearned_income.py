@@ -1,6 +1,15 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_dependent_allocation import (
     dependent_allocation,
+    reported_nonparent,
+)
+from policyengine_us.variables.gov.states.me.dhhs.tanf._maine_tanf_standard import (
+    chart_amount,
+    chart_child,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+    tax_unit_parent_indices,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
     counts_income,
@@ -35,4 +44,51 @@ class me_tanf_countable_unearned_income(Variable):
         child_support_deduction = min_(child_support, p.child_support_deduction)
 
         allocated = dependent_allocation(spm_unit, period, parameters)
-        return max_(gross_unearned - allocated - child_support_deduction, 0)
+        # Child support deductions cannot offset the relative's contribution.
+        net = max_(gross_unearned - allocated - child_support_deduction, 0)
+        return net + _claim_income(spm_unit, period, parameters(period).gov)
+
+
+def _claim_income(spm_unit, period, gov):
+    """IV D(1) and II F(2)(a): count each claimed child only once."""
+    tanf = gov.states.me.dhhs.tanf
+    rate = tanf.income.claim_rate
+    if not rate:
+        return 0
+    person = spm_unit.members
+    year = period.this_year
+    excluded = person("me_tanf_excluded_from_assistance_group", period)
+    if not np.any(excluded):
+        return 0
+    # Core can put everyone on one default return when none was supplied.
+    simulation = person.simulation
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    if situation and "people" in situation and not situation.get("tax_units"):
+        return 0
+    limit = gov.hhs.tanf.cash.eligibility.age_limit
+    filer = (
+        excluded
+        & person("is_tax_unit_head_or_spouse", year)
+        & (person("age", year) >= limit.non_student)
+    )
+    dependent = (
+        person("me_tanf_is_assistance_unit_member", period)
+        & person("is_tax_unit_dependent", year)
+        & chart_child(person, period, limit)
+    )
+    first, second = tax_unit_parent_indices(person, year)
+    identified = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    nonparent = reported_nonparent(person, year)
+    claimed = np.zeros(person.count, dtype=bool)
+    for row in group_member_indices(person.tax_unit):
+        claimed |= (
+            (row >= 0)
+            & filer[row]
+            & (first != row)
+            & (second != row)
+            & (identified | nonparent[row])
+        )
+    children = spm_unit.sum(dependent & claimed).astype(int)
+    return rate * chart_amount(tanf, tanf.standard_of_need, children, True)

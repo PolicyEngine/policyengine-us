@@ -10,10 +10,14 @@
     people:
       adult:
         age: 40
+        is_tax_unit_head: true
         me_tanf_excluded_from_assistance_group: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
         employment_income_before_lsr: 13656
       child:
         age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 101
+        parent_2_id: 102
     tax_units:
       family: {members: [adult, child]}
     spm_units:
@@ -22,8 +26,9 @@
     households:
       home: {members: [adult, child], state_code: ME}
   output:
-    # Only the child counts, so use the one-child maximum.
-    me_tanf: {2025-01: 254, 2025-10: 260, 2025: 3066}
+    # IV D(1) counts half the child's full need as unearned income.
+    # 9 x (290 / 2) + 3 x (296 / 2).
+    me_tanf: {2025-01: 145, 2025-10: 148, 2025: 1749}
 
 - name: Excluded aunt with pension in 2025.
   period: 2025
@@ -31,10 +36,14 @@
     people:
       adult:
         age: 40
+        is_tax_unit_head: true
         me_tanf_excluded_from_assistance_group: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
         pension_income: 6180
       child:
         age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 101
+        parent_2_id: 102
     tax_units:
       family: {members: [adult, child]}
     spm_units:
@@ -43,8 +52,9 @@
     households:
       home: {members: [adult, child], state_code: ME}
   output:
-    # Only the child counts, so use the one-child maximum.
-    me_tanf: {2025-01: 254, 2025-10: 260, 2025: 3066}
+    # IV D(1) counts half the child's full need as unearned income.
+    # 9 x (290 / 2) + 3 x (296 / 2).
+    me_tanf: {2025-01: 145, 2025-10: 148, 2025: 1749}
 
 - name: Excluded aunt with wages in 2026.
   period: 2026
@@ -52,10 +62,14 @@
     people:
       adult:
         age: 40
+        is_tax_unit_head: true
         me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
         employment_income_before_lsr: 13656
       child:
         age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 101
+        parent_2_id: 102
     tax_units:
       family: {members: [adult, child]}
     spm_units:
@@ -64,8 +78,9 @@
     households:
       home: {members: [adult, child], state_code: ME}
   output:
-    # Only the child counts, so use the one-child maximum.
-    me_tanf: {2026-01: 260, 2026-10: 267, 2026: 3141}
+    # IV D(1) counts half the child's full need as unearned income.
+    # 9 x 148 + 3 x floor(303 / 2).
+    me_tanf: {2026-01: 148, 2026-10: 151, 2026: 1785}
 
 - name: Excluded aunt with pension in 2026.
   period: 2026
@@ -73,10 +88,14 @@
     people:
       adult:
         age: 40
+        is_tax_unit_head: true
         me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
         pension_income: 6180
       child:
         age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 101
+        parent_2_id: 102
     tax_units:
       family: {members: [adult, child]}
     spm_units:
@@ -85,8 +104,9 @@
     households:
       home: {members: [adult, child], state_code: ME}
   output:
-    # Only the child counts, so use the one-child maximum.
-    me_tanf: {2026-01: 260, 2026-10: 267, 2026: 3141}
+    # IV D(1) counts half the child's full need as unearned income.
+    # 9 x 148 + 3 x floor(303 / 2).
+    me_tanf: {2026-01: 148, 2026-10: 151, 2026: 1785}
 
 - name: Excluded aunt paying half the rent in 2026.
   period: 2026
@@ -94,11 +114,15 @@
     people:
       adult:
         age: 40
+        is_tax_unit_head: true
         me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
         employment_income_before_lsr: 13656
         rent: 7200
       child:
         age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 101
+        parent_2_id: 102
     tax_units:
       family: {members: [adult, child]}
     spm_units:
@@ -108,8 +132,9 @@
     households:
       home: {members: [adult, child], state_code: ME}
   output:
-    # Count $300 rent. Add $300 to the child maximum.
-    me_tanf: {2026-01: 560, 2026-10: 567, 2026: 6741}
+    # IV D(1) counts half the child's full need as unearned income.
+    # 1785 + 12 x 300 because $300 rent exceeds half need.
+    me_tanf: {2026-01: 448, 2026-10: 451, 2026: 5385}
 
 - name: SSI parent receiving Social Security in 2026.
   period: 2026
@@ -1149,3 +1174,50 @@
   output:
     # Keep the earlier rule. 9 x 36 + 3 x 43.
     me_tanf: 453
+
+- name: Excluded aunt claiming the child in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 40, employment_income_before_lsr: 4800, is_tax_unit_head: true, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 8, parent_1_id: 101, parent_2_id: 102, is_tax_unit_dependent: true}
+    tax_units:
+      group0: {members: [adult, child]}
+    spm_units:
+      group0: {members: [adult, child]}
+    households:
+      group0: {members: [adult, child], state_code: ME}
+  output:
+    # IV D(1) counts half need. 9 x 148 + 3 x floor(151.50).
+    me_tanf: 1785
+
+- name: Excluded aunt without a claim in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 40, employment_income_before_lsr: 4800, is_tax_unit_head: true, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child: {age: 8, parent_1_id: 101, parent_2_id: 102, is_tax_unit_dependent: false}
+    tax_units:
+      group0: {members: [adult]}
+      group1: {members: [child]}
+    spm_units:
+      group0: {members: [adult, child]}
+    households:
+      group0: {members: [adult, child], state_code: ME}
+  output:
+    # Separate returns. Pay the maximum of 260 then 267.
+    me_tanf: 3141
+
+- name: No return supplied for an excluded aunt and niece in the same home.
+  period: 2026
+  input:
+    people:
+      aunt: {age: 40, me_tanf_excluded_from_assistance_group: {2026-01: true}}
+      niece: {age: 8, parent_1_id: 101, parent_2_id: 102}
+    spm_units:
+      family: {members: [aunt, niece]}
+    households:
+      home: {members: [aunt, niece], state_code: ME}
+  output:
+    # No tax claim under IV D(1). The one-child maximum applies.
+    me_tanf: {2026-01: 260}
