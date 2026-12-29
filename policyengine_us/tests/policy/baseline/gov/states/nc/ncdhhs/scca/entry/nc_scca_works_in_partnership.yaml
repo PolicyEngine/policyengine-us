@@ -13,13 +13,13 @@
 - name: Receipts and continuation identify work only in the absence of another business
   period: 2026-05
   input:
-    state_code: [NC, NC, NC, NC, NC, NC, NC, NC]
-    partnership_income: [1, 1, 1, 1, 1, 1, 1, 1]
+    state_code: {"2026": [NC, NC, NC, NC, NC, NC, NC, NC]}
+    partnership_income: {"2026": [1, 1, 1, 1, 1, 1, 1, 1]}
     nc_scca_self_employment_gross_receipts: [-0.01, 0, 0.01, 0, 0, 1, 1, 1]
     nc_scca_in_self_employment_startup: [false, false, false, true, false, false, false, false]
     nc_scca_in_self_employment_seasonal_variation: [false, false, false, false, true, false, false, false]
-    farm_operations_income: [0, 0, 0, 0, 0, -1, 0, 0]
-    sstb_self_employment_income: [0, 0, 0, 0, 0, 0, 1, 0]
-    rental_income: [0, 0, 0, 0, 0, 0, 0, 1]
+    farm_operations_income: {"2026": [0, 0, 0, 0, 0, -1, 0, 0]}
+    sstb_self_employment_income: {"2026": [0, 0, 0, 0, 0, 0, 1, 0]}
+    rental_income: {"2026": [0, 0, 0, 0, 0, 0, 0, 1]}
   output:
     nc_scca_works_in_partnership: [false, false, true, true, true, false, false, false]

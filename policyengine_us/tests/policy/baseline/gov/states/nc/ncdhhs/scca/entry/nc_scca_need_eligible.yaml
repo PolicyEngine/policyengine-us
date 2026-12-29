@@ -1940,8 +1940,8 @@
 - name: Self-employed landlords need positive rent or verified work
   period: 2026-05
   input:
-    state_code: [NC, NC, NC]
-    rental_income: [-0.01, 0, 0.01]
-    is_self_employed: [true, true, true]
+    state_code: {"2026": [NC, NC, NC]}
+    rental_income: {"2026": [-0.01, 0, 0.01]}
+    is_self_employed: {"2026": [true, true, true]}
   output:
     nc_scca_employment_eligible: [false, false, true]
