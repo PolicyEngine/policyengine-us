@@ -96,6 +96,73 @@
     has_qualifying_non_marketplace_health_coverage_at_interview: true
     is_aca_ptc_eligible: false
 
+- name: September spenddown before aging out in Texas
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 19
+    monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 19, 2026-11: 19, 2026-12: 19}
+    employment_income_before_lsr: 50_000
+    medicaid_household_income_monthly: {2026-09: 4_167, 2026-10: 0}
+    tx_medicaid_family_medically_needy_income: {2026-09: 4_167, 2026-10: 0}
+    medicaid_family_medically_needy_expenses: {2026-09: 4_300}
+    slcsp: 8_400
+    selected_marketplace_plan_premium_proxy: 8_400
+  output:
+    age_in_month: {2026-09: 18, 2026-10: 19}
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 1
+    tx_medicaid_family_medically_needy_eligible: {2026-09: true, 2026-10: true}
+    tx_medicaid_family_medically_needy_spend_down: {2026-10: 0}
+    medicaid_medically_needy_non_mec: true
+    used_aca_ptc: 3_420
+
+- name: Six months of Florida family coverage and one spenddown month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income_before_lsr: 31_725
+        medicaid_transitional_coverage_months: 6
+        medicaid_family_medically_needy_expenses: {2026-10: 3_000}
+        medicaid_cost_if_enrolled: 12_000
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child], slcsp: 12_000, selected_marketplace_plan_premium_proxy: 6_000}
+    households:
+      h: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      parent:
+        medicaid_medically_needy_non_mec: true
+        medicaid: 7_000
+        is_aca_marketplace_enrollee: true
+    aca_required_contribution_percentage: 0.0419
+    marketplace_share_of_year_outside_family_medicaid: 0.5
+    aca_ptc: 10_670.72
+    used_aca_ptc: 5_335.36
+
+- name: Florida medically needy non-MEC after an advance credit award
+  period: 2026
+  input:
+    state_code: FL
+    age: 20
+    employment_income_before_lsr: 36_000
+    aca_advance_ptc_paid_on_eligible_estimate: true
+    medicaid_family_medically_needy_expenses: {2026-06: 3_000}
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 1
+    medicaid_medically_needy_non_mec: true
+    is_aca_ptc_eligible: true
+    medicaid_enrolled: true
+    medicaid: 1_000
+
 - name: New York outpatient coverage after meeting the monthly excess does not establish MEC.
   period: 2026
   input:
