@@ -26,10 +26,15 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     person = spm_unit.members
     year = period.this_year
     member = person("me_tanf_is_assistance_unit_member", period)
+    excluded_status = ~person("me_tanf_immigration_eligible_person", period)
     supported = (
         ~member
         & ~person("me_tanf_excluded_from_assistance_group", period)
-        & (person("receives_ssi", period) | (person("ssi", period) > 0))
+        & (
+            excluded_status
+            | person("receives_ssi", period)
+            | (person("ssi", period) > 0)
+        )
     )
     if not np.any(supported):
         return np.zeros(spm_unit.count)
@@ -53,11 +58,15 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     limit = gov.hhs.tanf.cash.eligibility.age_limit
     filer = person("is_tax_unit_head_or_spouse", year)
     adult = member & filer & (person("age", year) >= limit.non_student)
+    couple = person.marital_unit
+    same_return = couple.min(group) == couple.max(group)
+    same_unit = couple.min(units) == couple.max(units)
     spouse = (
         supported
-        & (person.marital_unit.nb_persons() == 2)
-        & person.marital_unit.any(adult)
-        & (person.marital_unit.min(group) == person.marital_unit.max(group))
+        & (couple.nb_persons() == 2)
+        & couple.any(adult)
+        & same_unit
+        & (same_return | excluded_status)
     )
     parents_elsewhere = (
         (person("parent_1_id", year) != 0)
@@ -68,7 +77,9 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     child = (
         supported & ~spouse & chart_child(person, period, limit) & ~parents_elsewhere
     )
-    has_spouse = total(spouse) > 0
+    # Charge the need to the participating adult's return even when
+    # the excluded spouse files separately.
+    has_spouse = total(adult & couple.any(spouse)) > 0
     parent = adult & ~person("is_grandparent_raising_grandchild", year)
     responsible = parent | (adult & has_spouse[group])
     children = total(child) * (total(parent) > 0)
