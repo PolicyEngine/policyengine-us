@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    counted_pay,
+)
 
 
 class snap_earned_income_person(Variable):
@@ -9,7 +12,8 @@ class snap_earned_income_person(Variable):
     documentation = (
         "Each person's monthly wages that count for SNAP: none for a pupil whose "
         "earnings are excluded, only those from other jobs for a Federal Work-Study "
-        "participant (wages_outside_work_study), and all for anyone else. "
+        "participant (monthly_wages_outside_work_study if entered for the month, "
+        "otherwise a twelfth of wages_outside_work_study), and all for anyone else. "
         "Self-employment income is added in snap_earned_income."
     )
     reference = (
@@ -19,6 +23,9 @@ class snap_earned_income_person(Variable):
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)(vi)",
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(3)(ii)(A)",
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(7)",
+        # Income counts "only in the month it is expected to be received, unless
+        # the income is averaged".
+        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(c)(2)(i)",
     )
     unit = USD
 
@@ -29,5 +36,17 @@ class snap_earned_income_person(Variable):
         other_wages = max_(person("wages_outside_work_study", period), 0)
         participant = person("is_federal_work_study_participant", period.this_year)
         work_study_pay = participant * max_(wages - other_wages, 0)
+        # A participant's entry for the month replaces the year's wages. It can be
+        # more than a twelfth of them, because it is for pay in some months only.
+        monthly_wages = person("monthly_wages_outside_work_study", period)
+        counted = where(
+            participant & (monthly_wages >= 0),
+            earned - person("employment_income", period) + monthly_wages,
+            earned - work_study_pay,
+        )
+        entry = counted_pay(person, period, "monthly_employment_income", -1)
+        counted = where(
+            entry >= 0, earned - person("employment_income", period) + entry, counted
+        )
         excluded_child = person("snap_excluded_child_earner", period)
-        return (earned - work_study_pay) * ~excluded_child
+        return counted * ~excluded_child

@@ -1,0 +1,27 @@
+# The federal age limits start in July 2010 in the model.
+- name: NJ, 2009, a parent and a child with $100 of support a month
+  period: 2009-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+        child_support_received: 1200
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_wfnj_unit_member: [true, true]
+    nj_wfnj_eligible_unit_size: 2
+    nj_wfnj_child_support: 100

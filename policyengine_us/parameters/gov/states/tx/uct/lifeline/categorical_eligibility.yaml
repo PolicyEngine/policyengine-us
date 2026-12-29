@@ -2,6 +2,7 @@ description: Texas entitles a household to its Lifeline discount through partici
 values:
   2014-01-01:
     - chip_enrolled
+    - tx_lifeline_approved_for_free_school_lunch
     - tanf
     - receives_tanf # Reported TANF receipt, for households the model gives a $0 benefit.
     - tx_ceap # Low Income Home Energy Assistance Program (LIHEAP).

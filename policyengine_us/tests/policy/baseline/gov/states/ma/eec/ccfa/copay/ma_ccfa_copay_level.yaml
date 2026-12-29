@@ -42,3 +42,36 @@
     state_code: MA
   output:
     ma_ccfa_copay_level: 28
+
+- name: The FY2027 schedule puts a family of two at the October level 2 ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 24_516
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MA
+  output:
+    # Monthly income is $24,516 / 12 = $2,043. The level 2 ceilings
+    # are $1,763 + $231 = $1,994 and $1,803 + $240 = $2,043.
+    ma_ccfa_copay_level:
+      2026-09: 3
+      2026-10: 2
+    ma_ccfa_base_copay:
+      # September: ($2,043 - $1,763) * 0.0445.
+      2026-09: 12.46
+      # October: ($2,043 - $1,803) * 0.04.
+      2026-10: 9.60

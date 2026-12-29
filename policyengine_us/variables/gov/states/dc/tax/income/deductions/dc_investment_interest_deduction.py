@@ -103,3 +103,29 @@ def dc_investment_interest_adjustment(tax_unit, period, allowable_interest):
         max_included,
     )
     return allowable_interest - included_interest
+
+
+def dc_adjusted_itemized_amount(tax_unit, period, variable, adjustment):
+    """An entered amount below Schedule A interest cannot contain it all."""
+    amount = tax_unit(variable, period)
+    if has_input_for_period(tax_unit.simulation, variable, period):
+        interest = tax_unit("interest_deduction", period)
+        amount_cents = np.rint(amount.astype(np.float64) * 100)
+        interest_cents = np.rint(interest.astype(np.float64) * 100)
+        adjustment = where(
+            (adjustment < 0) & (amount_cents < interest_cents), 0, adjustment
+        )
+    return amount + adjustment
+
+
+def dc_federal_itemization(tax_unit, period, adjustment):
+    """Share the corrected Schedule A between the election and section 68."""
+    simulation = tax_unit.simulation
+    interest = tax_unit("interest_deduction", period)
+    overrides = {"interest_deduction": interest + adjustment}
+    total = "total_itemized_taxable_income_deductions"
+    if has_input_for_period(simulation, total, period):
+        overrides[total] = dc_adjusted_itemized_amount(
+            tax_unit, period, total, adjustment
+        )
+    return get_override_branch(simulation, "dc_federal_itemization", period, overrides)

@@ -9,7 +9,9 @@ class wa_wccc_authorized_hours(Variable):
     default_value = -1
     label = "Washington WCCC authorized hours"
     documentation = (
-        "Total in-home or relative hours including contingency hours. "
-        "Zero is an explicit authorization. The default of -1 means unspecified."
+        "All hours authorized for the month with an in-home provider or "
+        "relative. The extra hours approved for a school-age child belong in "
+        "it. Zero is an explicit authorization. The default of -1 means "
+        "not entered."
     )
     reference = "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190"
