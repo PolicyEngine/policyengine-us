@@ -753,3 +753,22 @@
       home1: {members: [parent1, child1, sibling1], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
   output:
     il_ccap_countable_income: [4700, 3200]
+
+- name: Default roles and zero links preserve the claimant fallback and exempt sibling wages.
+  period: 2026-07
+  input:
+    people:
+      claimant: {age: {2026: 56}, military_retirement_pay: {2026: 36000}, il_ccap_family_role: {2026: NOT_STATED}, person_id: {2026: 0}, own_children_in_household: {2026: 0}}
+      parent: {age: {2026: 27}, employment_income: {2026: 18000}, il_ccap_family_role: {2026: NOT_STATED}, person_id: {2026: 0}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, il_ccap_family_role: {2026: NOT_STATED}}
+      sibling: {age: {2026: 17}, employment_income: {2026: 9000}, is_tax_unit_dependent: {2026: true}, il_ccap_family_role: {2026: NOT_STATED}}
+    tax_units:
+      claimant: {members: [claimant, child, sibling]}
+      separate: {members: [parent]}
+    spm_units:
+      family: {members: [claimant, parent, child, sibling]}
+    households:
+      home: {members: [claimant, parent, child, sibling], state_code: {2026: IL}}
+  output:
+    # ($36,000 + $18,000) / 12. The sibling is not applying for a child.
+    il_ccap_countable_income: 4500

@@ -1,9 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_is_parent import (
     OwnEntries,
+    parent_rows,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
     is_parent_of_any,
     linked_child_count,
     possible_parent,
@@ -39,6 +41,11 @@ class il_ccap_resolved_family_role(Variable):
 
     def formula_2026(person, period, parameters):
         person = OwnEntries(person, period, period.start)
+        # OwnEntries has already resolved both slots if any IDs carried over.
+        if "co_resident_parent_1_index" not in person.values:
+            first, second = parent_rows(person, period)
+            person.values["co_resident_parent_1_index"] = first
+            person.values["co_resident_parent_2_index"] = second
         return _resolve_family(person, period.first_month)
 
 
@@ -62,9 +69,9 @@ def _resolve_family(person, period):
     other_parent = possible_parent(person, year) & person.tax_unit.any(
         eligible_child & other_slot_blank
     )
-    spouse_of_parent = person.marital_unit.any(
-        linked_child_count(person, year, eligible_child) > 0
-    ) & person.tax_unit.any(eligible_child)
+    named = linked_child_count(person, year, eligible_child) > 0
+    spouse = person.marital_unit.any(named)
+    spouse_of_parent = spouse & person.tax_unit.any(eligible_child)
     responsible = (
         head_or_spouse
         & ~eligible_child
@@ -80,19 +87,30 @@ def _resolve_family(person, period):
 
     role = person("il_ccap_family_role", year)
     roles = role.possible_values
-    named = linked_child_count(person, year, eligible_child) > 0
-    spouse = person.marital_unit.any(named)
     grandparent = linked_child_count(person, year, named) > 0
     # Both distinct slots must be filled on every child. An explicit
     # nonresident ID fills a slot, but a missing or duplicate ID does not.
     one = person("parent_1_id", year)
     two = person("parent_2_id", year)
     complete = (one != 0) & (two != 0) & (one != two) & ~no_resident_parent
+    # A slot that matches multiple residents is unresolved, not evidence
+    # that the other parent lives elsewhere.
+    ids = person("person_id", year)
+    if np.any(complete & ((first < 0) | (second < 0))):
+        for member in group_member_indices(person.household):
+            ambiguous = ((first < 0) & (one == ids[member])) | (
+                (second < 0) & (two == ids[member])
+            )
+            complete &= ~((member >= 0) & ambiguous)
+    children = eligible_child | (
+        person("is_child", year) & person("is_tax_unit_dependent", year)
+    )
     separate = (
         head_or_spouse
-        & ~person.tax_unit.any(eligible_child | named)
+        & (ids != 0)
+        & ~person.tax_unit.any(children | named)
         & person.spm_unit.any(eligible_child)
-        & ~person.spm_unit.any(eligible_child & ~complete)
+        & ~person.spm_unit.any(children & ~complete)
     )
     # Keep the original filer activity test for an unresolved claimant.
     return select(
