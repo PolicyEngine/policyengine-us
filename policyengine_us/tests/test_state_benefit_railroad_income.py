@@ -938,6 +938,10 @@ NOT_A_GAP = {
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.
     "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
+    # Puerto Rico's own credit stands in the list of refundable state credits. It
+    # takes taxable Social Security out of earned gross income, and Puerto Rico's
+    # gross income list holds no railroad benefits to take out.
+    "pr_earned_income_credit": "Puerto Rico credit: earned gross income only",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.

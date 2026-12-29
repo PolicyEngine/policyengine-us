@@ -888,3 +888,25 @@
     refundable_ctc: [3000, 0]
     pr_earned_income_credit: [3398, 0]
     household_refundable_state_tax_credits: [3398, 0]
+
+- name: Wages of a Texas and a Puerto Rico family count in 2014 without the federal gross income parameters
+  period: 2014
+  # IRC 24(d)(1)(B)(i), 15% of earnings above $3,000 in 2014. Texas is
+  # 15% x ($20,000 - $3,000) = $2,550. Local wages in Puerto Rico are exempt
+  # from federal tax (IRC 933) without an entry of federal pay, so nothing counts.
+  input:
+    people:
+      tx_parent: {age: 40, employment_income: 20_000}
+      tx_child_1: {age: 9}
+      tx_child_2: {age: 8}
+      pr_parent: {age: 40, employment_income: 20_000}
+      pr_child_1: {age: 9}
+      pr_child_2: {age: 8}
+    tax_units:
+      tx: {members: [tx_parent, tx_child_1, tx_child_2]}
+      pr: {members: [pr_parent, pr_child_1, pr_child_2]}
+    households:
+      tx: {members: [tx_parent, tx_child_1, tx_child_2], state_code: TX}
+      pr: {members: [pr_parent, pr_child_1, pr_child_2], state_code: PR}
+  output:
+    ctc_phase_in_relevant_earnings: [2_550, 0]

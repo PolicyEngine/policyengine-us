@@ -27,9 +27,12 @@ class ctc_phase_in_relevant_earnings(Variable):
         # Section 24(d)(1)(B)(i) counts only earnings included in taxable
         # income. Without a positive section 933 amount, assume local pay.
         in_pr = tax_unit("has_home_in_puerto_rico_for_federal_credits", period)
-        exempt = tax_unit("puerto_rico_income", period)
-        gross = add(tax_unit, period, ["irs_gross_income"])
-        taxable = where(exempt > 0, max_(0, gross - exempt), 0)
-        earnings = where(in_pr, min_(earnings, taxable), earnings)
+        if in_pr.any():
+            exempt = tax_unit("puerto_rico_income", period)
+            taxable = np.zeros_like(earnings)
+            if (in_pr & (exempt > 0)).any():
+                gross = add(tax_unit, period, ["irs_gross_income"])
+                taxable = where(exempt > 0, max_(0, gross - exempt), 0)
+            earnings = where(in_pr, min_(earnings, taxable), earnings)
         earnings_over_threshold = max_(0, earnings - ctc.refundable.phase_in.threshold)
         return earnings_over_threshold * ctc.refundable.phase_in.rate
