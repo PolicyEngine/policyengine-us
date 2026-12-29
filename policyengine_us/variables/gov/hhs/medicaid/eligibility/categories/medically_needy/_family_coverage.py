@@ -2,6 +2,9 @@
 
 import numpy as np
 from policyengine_us.model_api import MONTH, MONTHS_IN_YEAR
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.transitional.medicaid_transitional_coverage_fraction import (
+    transitional_months,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
     schedules,
 )
@@ -68,7 +71,7 @@ def spenddown_budgets(person, period, parameters):
                 month
             ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
             covered = (
-                (person("monthly_age", month) < groups.child.age_limit.AR)
+                (person("age_in_month", month) < groups.child.age_limit.AR)
                 | person("is_medically_needy_caretaker_for_medicaid", period)
                 | person("is_pregnant", period)
             )
@@ -125,8 +128,7 @@ def family_coverage(person, period, parameters):
     count = np.zeros(person.count, dtype=int)
     fl = state == "FL"
     tx = state == "TX"
-    if tx.any():
-        tx = tx & ~person("tx_medicaid_medically_needy_chip_eligible", period)
+    family_months = transitional_months(person, period)
     budgets = spenddown_budgets(person, period, parameters)
     for month in period.get_subperiods(MONTH):
         groups = parameters(
@@ -134,7 +136,7 @@ def family_coverage(person, period, parameters):
         ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
         pregnant = groups.pregnant[state].astype(bool) & pregnancy
         child = groups.child.child[state].astype(bool) & (
-            person("monthly_age", month) < groups.child.age_limit[state]
+            person("age_in_month", month) < groups.child.age_limit[state]
         )
         category = child | parent | pregnant
         qualifies = np.zeros(person.count, dtype=bool)
@@ -158,6 +160,7 @@ def family_coverage(person, period, parameters):
         if tx.any():
             texas = (
                 tx
+                & ~person("tx_medicaid_medically_needy_chip_eligible", month)
                 & category
                 & person("tx_medicaid_family_medically_needy_eligible", month)
             )
@@ -178,7 +181,9 @@ def family_coverage(person, period, parameters):
         earlier = groups.pregnant[state].astype(bool) & person(
             "medicaid_family_medically_needy_pregnancy_continuation", month
         )
-        any_direct = any_direct | (direct & ~protected & ~earlier)
+        after_transition = month.start.month > family_months
+        qualifies = qualifies & after_transition
+        any_direct = any_direct | (direct & after_transition & ~protected & ~earlier)
         protected = protected | (pregnant & qualifies)
-        count = count + (qualifies | protected | earlier)
+        count = count + ((qualifies | protected | earlier) & after_transition)
     return count, any_direct

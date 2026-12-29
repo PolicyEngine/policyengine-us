@@ -17,3 +17,9 @@ class medicaid_transitional_coverage_fraction(Variable):
         state = person.household("state_code_str", period)
         eligible = ~np.isin(state, categories.transitional.ineligible_jurisdictions)
         return eligible * np.clip(months, 0, MONTHS_IN_YEAR) / MONTHS_IN_YEAR
+
+
+def transitional_months(person, year):
+    """Whole family coverage months after applying the state and category gates."""
+    fraction = person("medicaid_transitional_coverage_fraction", year)
+    return np.rint(fraction * MONTHS_IN_YEAR).astype(int)

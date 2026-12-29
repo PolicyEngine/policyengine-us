@@ -112,6 +112,124 @@
     medicaid_working_disabled_buy_in_premium: 470
     medicaid: 5_000
 
+# Mississippi Eligibility Manual 400.10.03. One marital bill of 5% of $3,000.
+- name: One Mississippi spouse purchasing coverage owes the full marital premium.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        weekly_hours_worked: 40
+        hours_worked_last_week: 40
+        employment_income_before_lsr: 36_690
+      person2:
+        age: 43
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        weekly_hours_worked: 40
+        hours_worked_last_week: 40
+        employment_income_before_lsr: 36_690
+        takes_up_medicaid_if_eligible: false
+    marital_units:
+      couple: {members: [person1, person2]}
+    tax_units:
+      joint: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: MS}
+  output:
+    ms_wd_countable_earned_income: {2026-03: [3_000, 3_000]}
+    ms_wd_eligible: {2026-03: [true, true]}
+    ms_wd_premium: {2026-03: [75, 75]}
+    medicaid_category: [WORKING_DISABLED_BUY_IN, WORKING_DISABLED_BUY_IN]
+    medicaid_enrolled: [true, false]
+    medicaid_working_disabled_buy_in_premium_person: {2026-03: [150, 0]}
+    medicaid_working_disabled_buy_in_premium: 1_800
+    medicaid_premium: 1_800
+
+- name: Illinois preserves a full year of family coverage when Buy-In is declined.
+  period: 2026
+  input: &family_extension
+    people:
+      worker: &disabled_parent
+        age: 40
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        weekly_hours_worked: 40
+        hours_worked_last_week: 40
+        employment_income_before_lsr: 39_000
+        bank_account_assets: 21_000
+        medicaid_transitional_coverage_months: 12
+        medicaid_cost_if_enrolled: 12_000
+        takes_up_medicaid_buy_in:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      child: &child {age: 8}
+    tax_units:
+      family: {members: [worker, child]}
+    spm_units:
+      family: {members: [worker, child], spm_unit_cash_assets: 21_000}
+    households:
+      family: {members: [worker, child], state_code: IL}
+  output:
+    people:
+      worker:
+        is_transitional_for_medicaid: true
+        medicaid_enrolled: true
+        medicaid: 12_000
+    medicaid_working_disabled_buy_in_premium: 0
+
+- name: Declining Buy-In after six family months leaves those six months covered.
+  period: 2026
+  input:
+    <<: *family_extension
+    people:
+      worker:
+        <<: *disabled_parent
+        medicaid_transitional_coverage_months: 6
+      child: *child
+  output:
+    people:
+      worker:
+        medicaid_part_year_family_coverage: true
+        medicaid_enrolled_for_any_month: true
+        medicaid: 6_000
+    medicaid_working_disabled_buy_in_premium: 0
+
+- name: An Illinois worker pays only for July after six family months and declines from August.
+  period: 2026
+  input:
+    <<: *family_extension
+    people:
+      worker:
+        <<: *disabled_parent
+        medicaid_transitional_coverage_months: 6
+        takes_up_medicaid_buy_in:
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+        il_hbwd_premium: 1_128
+      child: *child
+  output:
+    people:
+      worker:
+        medicaid_coverage_months_if_enrolled: 7
+        medicaid: 7_000
+    medicaid_working_disabled_buy_in_premium: 94
+
 # 1 TAC 360.111 and 360.117. Two independent workers have the same
 # premium quote on $4,500 gross less $800 monthly withholding.
 - name: Texas charges only the worker who buys coverage.
