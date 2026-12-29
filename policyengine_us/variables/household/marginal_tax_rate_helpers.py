@@ -71,14 +71,12 @@ class Perturbation:
         input_variables: Variables the branch keeps as inputs; it drops the
             rest and recalculates them.
         responses: Behavioral responses to hold at their simulated values.
-        raised_values: The raised value of each raised input variable.
-        monthly_wages: Month-specific inputs for workers whose pay rises.
+        raised_values: Raised input values by variable and period.
     """
 
     input_variables: set[str]
     responses: dict[str, np.ndarray]
-    raised_values: dict[str, np.ndarray]
-    monthly_wages: dict[Period, np.ndarray]
+    raised_values: dict[tuple[str, Period], np.ndarray]
 
 
 def raised_monthly_wages(person, year, increment):
@@ -103,7 +101,7 @@ def raised_monthly_wages(person, year, increment):
     wages[:, selected] = (
         cents[:, selected] + np.diff(cumulative, axis=0, prepend=0)
     ) / 100
-    return dict(zip(months, wages))
+    return {(variable, month): value for month, value in zip(months, wages)}
 
 
 def prepare_perturbation(simulation, period, increments) -> Perturbation:
@@ -133,7 +131,9 @@ def prepare_perturbation(simulation, period, increments) -> Perturbation:
     for variable, increment in increments.items():
         if variable not in period_input_variables:
             variable = PRE_RESPONSE_INPUTS.get(variable, variable)
-        raised_values[variable] = simulation.calculate(variable, period) + increment
+        raised_values[variable, make_period(period)] = (
+            simulation.calculate(variable, period) + increment
+        )
     if "capital_gains" in increments and "long_term_capital_gains" in increments:
         # Raising both can turn a missing total into a nonzero amount or
         # bring an entered loss to zero. Keep each person's original choice
@@ -141,15 +141,16 @@ def prepare_perturbation(simulation, period, increments) -> Perturbation:
         responses["uses_entered_capital_gains"] = simulation.person(
             "uses_entered_capital_gains", period
         )
-    monthly_wages = {}
     if (
         "monthly_employment_income" in input_variables
         and "employment_income" in increments
     ):
-        monthly_wages = raised_monthly_wages(
-            simulation.person, make_period(period), increments["employment_income"]
+        raised_values.update(
+            raised_monthly_wages(
+                simulation.person, make_period(period), increments["employment_income"]
+            )
         )
-    return Perturbation(input_variables, responses, raised_values, monthly_wages)
+    return Perturbation(input_variables, responses, raised_values)
 
 
 def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
@@ -167,13 +168,11 @@ def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
     drop_inherited_values(branch)
     for variable, response in perturbation.responses.items():
         branch.set_input(variable, period, response)
-    for variable, value in perturbation.raised_values.items():
+    for (variable, period), value in perturbation.raised_values.items():
         # The branch still holds the base values cached for the months of
         # the period, which monthly programs such as TANF read.
         branch.delete_arrays(variable, period)
         branch.set_input(variable, period, value)
-    for month, wages in perturbation.monthly_wages.items():
-        branch.set_input("monthly_employment_income", month, wages)
 
 
 @contextmanager
