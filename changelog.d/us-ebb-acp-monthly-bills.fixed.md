@@ -1,5 +1,5 @@
-Fulfilled the January 15, 2027 commitment to account for changing broadband
-bills. Enter optional `fcc_monthly_broadband_cost` before Lifeline, including
+The Emergency Broadband Benefit and the Affordable Connectivity Program now
+account for changing broadband bills. Enter optional `fcc_monthly_broadband_cost` before Lifeline, including
 zero outside service. Each bill loses one twelfth of annual Lifeline, floored
 at zero. Missing months or −1 keep one twelfth of annual net cost.
 On $400 in 2021, EBB pays $266.67 by default, $400 for eight $50 bills from
