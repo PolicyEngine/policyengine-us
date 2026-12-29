@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.nm.tax.income._filers import (
     filers_marked_as_dependents,
     minor_spouses_with_joint_amounts,
 )
+from policyengine_us.variables.gov.states.nm.tax.income._separate_returns import (
+    joint_return_amount,
+)
 
 
 class nm_net_capital_gains_deduction(Variable):
@@ -111,21 +114,15 @@ class nm_net_capital_gains_deduction(Variable):
         )
         others = person.marital_unit.any(tax_unit.project(tax_unit.nb_persons() > 1))
         couple = couple & ~(separate_head & minor_spouse & others)
-        # Only the filer of a separate return can be in such a couple, so
-        # each tax unit sums at most one couple member's combined amount.
-        pooled = tax_unit.any(couple)
-        couple_long_term_gain = tax_unit.sum(
-            couple * person.marital_unit.sum(tax_unit.project(unit_long_term_gain))
+        long_term_gain = joint_return_amount(
+            tax_unit, period, unit_long_term_gain, couple
         )
-        couple_short_term_gain = tax_unit.sum(
-            couple * person.marital_unit.sum(tax_unit.project(unit_short_term_gain))
+        short_term_gain = joint_return_amount(
+            tax_unit, period, unit_short_term_gain, couple
         )
-        couple_business_gain = tax_unit.sum(
-            couple * person.marital_unit.sum(tax_unit.project(unit_business_gain))
+        business_gain = joint_return_amount(
+            tax_unit, period, unit_business_gain, couple
         )
-        long_term_gain = where(pooled, couple_long_term_gain, unit_long_term_gain)
-        short_term_gain = where(pooled, couple_short_term_gain, unit_short_term_gain)
-        business_gain = where(pooled, couple_business_gain, unit_business_gain)
         # NMSA 7-2-34 defines "net capital gain" by IRC Section 1222(11): net
         # long-term capital gain less any net short-term capital loss, so
         # short-term gains are excluded. The definition is in subsection (D)

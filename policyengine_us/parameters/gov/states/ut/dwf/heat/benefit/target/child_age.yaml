@@ -6,5 +6,7 @@ metadata:
   period: year
   label: Utah HEAT target group child age
   reference:
-    - title: Utah HEAT Manual, Section 604 Target Groups
+    - title: Utah HEAT Manual, Section 604 Target Groups, effective March 1, 2025 to September 30, 2026
       href: https://jobs.utah.gov/infosource/heatpolicy/Policy/Obsolete_Policy/Obsolete_600/Obsolete_604_(3_1_25_to_9_30_26)_Target_Groups.htm
+    - title: Utah HEAT Manual, Section 604 Target Groups, effective October 1, 2026
+      href: https://jobs.utah.gov/infosource/heatpolicy/Policy/600_Payment_Calculation/604_Target_Groups.htm

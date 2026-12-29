@@ -45,3 +45,25 @@
     # 5,070 * 0.55 = 2,788.50
     tanf_fpg: 5_070
     ct_tfa_need_standard: 2_788.5
+
+- name: February 2026 need standard for a family of two
+  period: 2026-02
+  input:
+    spm_unit_size:
+      2026: 2
+    state_code:
+      2026: CT
+  output:
+    # Round $21,150 / 12 up to $1,763, then round 55% ($969.65) up.
+    ct_tfa_need_standard: 970
+
+- name: March 2025 need standard switches to the new guideline
+  period: 2025-03
+  input:
+    spm_unit_size:
+      2025: 2
+    state_code:
+      2025: CT
+  output:
+    # Round $21,150 / 12 up to $1,763, then round 55% ($969.65) up.
+    ct_tfa_need_standard: 970

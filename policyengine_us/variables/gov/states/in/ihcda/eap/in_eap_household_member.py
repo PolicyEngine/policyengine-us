@@ -13,8 +13,8 @@ class in_eap_household_member(Variable):
         "identify a guest staying for under three months. Do not "
         "enter money that reimburses a live-in caregiver for the costs of the care as "
         "employment_income: that input holds wages and salaries, and Section 3.2 does "
-        "not count the money. Either entry can change one award by up to $625 a year. It "
-        "can also make the SPM units of a home stand alone, as in "
+        "not count the money. Either entry can change one award by up to $800 a year "
+        "in PY2023 and PY2024. It can also make the SPM units of a home stand alone, as in "
         "in_eap_separate_household. Then the awards of the home together can change by "
         "more, for example by $1,625."
     )

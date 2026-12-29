@@ -17,7 +17,10 @@ class il_tanf_adult_in_filing_unit(Variable):
         "a parent shared with the sibling who meets payment requirements and "
         "is a filing adult in the same SPM unit. Keep the sibling if pregnant, "
         "if own_children_in_household is positive, or if anyone at home "
-        "names the sibling as a parent."
+        "names the sibling as a parent. Apply the same safeguards to the "
+        "sibling's spouse in the same SPM unit. Leave the spouse out too "
+        "when a marital unit, joint return or spouse role identifies the "
+        "couple. Ages alone do not establish a marriage."
     )
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=13482",  # PM 04-01-02
@@ -51,13 +54,13 @@ class il_tanf_adult_in_filing_unit(Variable):
             age > limits.student_dependent,
             age >= limits.minor_child,
         )
-        grown_sibling = (
-            adult
-            & past_child_age
-            & ~person("is_pregnant", period)
-            & (person("own_children_in_household", period) == 0)
+        no_own_child = (
+            ~person("is_pregnant", period)
+            & (person("own_children_in_household", period.this_year) == 0)
             & (linked_child_count(person, period) == 0)
-            & person.spm_unit.any(child)
+        )
+        grown_sibling = (
+            adult & past_child_age & no_own_child & person.spm_unit.any(child)
         )
         first, second = co_resident_parent_indices(person, period)
         units = person.spm_unit.reference_entity.members_entity_id
@@ -73,9 +76,14 @@ class il_tanf_adult_in_filing_unit(Variable):
                     & ((index == first[member]) | (index == second[member]))
                 )
             grown_sibling &= (member < 0) | ~child[member] | shared
+        couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
+            "is_couple_inferred_from_ages", period.this_year
+        )
+        sibling_unit = person.marital_unit.max(where(grown_sibling, units, -1))
+        siblings_spouse = adult & couple & (sibling_unit == units) & no_own_child
         adult = where(
             pregnancy_only,
             person.marital_unit.any(pregnant_adult),
-            adult & ~grown_sibling,
+            adult & ~grown_sibling & ~siblings_spouse,
         )
         return adult & ~excluded
