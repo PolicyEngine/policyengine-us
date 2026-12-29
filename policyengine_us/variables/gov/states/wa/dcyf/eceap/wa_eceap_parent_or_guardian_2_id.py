@@ -10,15 +10,14 @@ class wa_eceap_parent_or_guardian_2_id(Variable):
     documentation = (
         "person_id of a parent or legal guardian of this ECEAP or Birth to "
         "Three applicant who lives in the same household; 0 when not "
-        "entered. Enter every such parent or guardian: with only one "
-        "entered, the other's income is left out. Name actual guardians, not "
-        "somebody who only claims the child for tax. Enter person_id for "
-        "everybody in the household, nonzero and distinct. When neither is "
-        "entered or neither resolves, the family is assessed together. "
-        "Ordinary parent IDs can identify siblings of a named applicant. "
-        "The count excludes unrelated placements. Enter "
-        "wa_eceap_applicant_family_size for a different PAO-43 count. "
-        "Enter child support received on the parent, not on the child."
+        "entered. Name every resident parent or guardian using distinct "
+        "nonzero person IDs. An omitted guardian's income can be lost unless "
+        "an ordinary parent ID identifies them, which keeps the shared test. "
+        "A valid link starts a separate assessment from July 2021 for preschool "
+        "or July 2024 for Birth to Three. Enter a family size if links and tax "
+        "returns leave membership open. Otherwise the unit is assessed together "
+        "when membership is uncertain. Child support can be reported on the "
+        "parent or the child."
     )
     reference = (
         "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=44",

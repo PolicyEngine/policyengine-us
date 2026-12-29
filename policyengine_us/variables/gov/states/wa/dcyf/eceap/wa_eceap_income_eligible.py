@@ -20,7 +20,7 @@ def eceap_has_prior_income(person, prior_year, parameters):
     p = parameters(prior_year)
     eceap = p.gov.states.wa.dcyf.eceap
     if "income_sources" not in eceap:
-        return False
+        return False, False
     # Look for income records, so prior-year demographics alone do not turn
     # missing income into zero. Include reported components of aggregate sources.
     income_variables = (
@@ -35,6 +35,11 @@ def eceap_has_prior_income(person, prior_year, parameters):
         "wa_eceap_child_support_paid",
         "wa_eceap_kinship_care_grant",
     )
+    found = False
+    itemized = np.zeros(person.count, dtype=bool)
+    check_totals = has_input_for_period(
+        simulation, "wa_eceap_family_income", prior_year
+    )
     for name in income_variables:
         # The person-level market-income total excludes this household item.
         if name == "debt_relief":
@@ -44,34 +49,45 @@ def eceap_has_prior_income(person, prior_year, parameters):
             income_periods = [prior_year]
         else:
             income_periods = prior_year.get_subperiods(variable.definition_period)
-        if any(
-            has_input_for_period(simulation, name, income_period)
-            for income_period in income_periods
-        ):
-            return True
-    return False
+        for income_period in income_periods:
+            if not has_input_for_period(simulation, name, income_period):
+                continue
+            if not check_totals:
+                return True, False
+            found = True
+            if name == "tanf":
+                itemized |= person.spm_unit(name, income_period) != 0
+            else:
+                itemized |= person(name, income_period) != 0
+    return found, person.spm_unit.any(itemized) if found else False
 
 
-def eceap_income_and_basis(person, period, parameters, uses_fpg):
+def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=False):
     year = period.this_year
     spm_unit = person.spm_unit
     prior_year = year.offset(-1, YEAR)
     # PAO-45(1) permits either the prior calendar year or the 12 months before
     # application. With no detected prior-year inputs in the simulation, use
     # the application year's reported annual income as a proxy for the lookback.
-    income_year = (
-        prior_year if eceap_has_prior_income(person, prior_year, parameters) else year
+    prior, itemized = eceap_has_prior_income(person, prior_year, parameters)
+    income_year = prior_year if prior else year
+    p = parameters(period).gov.states.wa.dcyf.eceap
+    policy = p.income
+    rules = (
+        policy.foster_child_family_of_one
+        if birth_to_three
+        else policy.preschool_family_rules_in_effect
     )
+    applicant_verified = np.zeros(person.count, dtype=bool)
     reported_cents = spm_unit("wa_eceap_application_family_income_cents", period)
     # Verification applies to this application only. Core otherwise carries
     # even a verified zero forward to months without an application entry.
-    if has_input_for_period(
+    if rules and has_input_for_period(
         person.simulation, "wa_eceap_applicant_income_cents", period
     ):
         applicant_cents = person("wa_eceap_applicant_income_cents", period)
-        reported_cents = where(
-            applicant_cents != UNREPORTED_INCOME, applicant_cents, reported_cents
-        )
+        applicant_verified = applicant_cents != UNREPORTED_INCOME
+        reported_cents = where(applicant_verified, applicant_cents, reported_cents)
     has_exact_income = reported_cents != UNREPORTED_INCOME
     annual = spm_unit("wa_eceap_family_income", income_year)
     supplied = has_input_for_period(
@@ -87,13 +103,11 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         verified |= prior_total >= 0
     income = where(has_exact_income, reported_cents / 100, annual)
 
-    p = parameters(period).gov.states.wa.dcyf.eceap
-    policy = p.income
     spm_size = spm_unit("spm_unit_size", year)
     size = spm_size
     unrelated = related_foster = family_of_one = np.zeros(person.count, dtype=bool)
     unrelated_children = 0
-    if policy.foster_child_family_of_one:
+    if rules:
         care = person("wa_eceap_care_arrangement", period)
         unspecified_care = care == WAECEAPCareArrangement.UNSPECIFIED
         legacy_kinship = unspecified_care & person("wa_eceap_kinship_care", year)
@@ -110,13 +124,10 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
             | legacy_kinship
             | (care == WAECEAPCareArrangement.ADOPTED_FROM_CARE)
         )
-        unrelated_children = spm_unit.sum(unrelated)
-        # PAO-43 and PAO-44(1): income belonging to an unrelated placement
-        # is outside the ordinary family assessment.
+        # The ordinary unit first excludes unrelated placements in July 2024.
+        if policy.foster_child_family_of_one:
+            unrelated_children = spm_unit.sum(unrelated)
         size = where(family_of_one, 1, max_(1, spm_size - unrelated_children))
-
-    entered = person("wa_eceap_applicant_family_size", year)
-    size = where(~family_of_one & (entered > 0), entered, size)
 
     needs_adjusted_income = (
         ((unrelated_children > 0) | (income_year != year) | supplied)
@@ -132,24 +143,23 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
                 person,
                 income_year,
                 parameters,
-                unrelated,
+                unrelated if policy.foster_child_family_of_one else False,
             ),
             income,
         )
 
-    named, amount, linked_size = named_parent_income(
-        person,
-        income_year,
-        year,
-        parameters,
-        unrelated,
-        related_foster,
-    )
-    size = where(named & ~family_of_one & (entered <= 0), linked_size, size)
-    use_named = named & ~has_exact_income & (~verified | (income_year != year))
-    income = where(use_named, amount, income)
+    if rules:
+        entered = person("wa_eceap_applicant_family_size", year)
+        named, amount, linked_size = named_parent_income(
+            person, income_year, year, parameters, unrelated, related_foster, entered
+        )
+        # Shared verified amounts always travel with the ordinary unit size.
+        use_named = named & ~has_exact_income & (~verified | itemized)
+        income = where(use_named, amount, income)
+        use_count = ~family_of_one & (use_named | applicant_verified)
+        size = where(use_count & named, linked_size, size)
+        size = where(use_count & (entered > 0), entered, size)
 
-    if policy.foster_child_family_of_one:
         # PAO-44 exceptions supersede even a verified family amount.
         grant = (
             person("wa_eceap_care_grant_cents", period) / 100
@@ -202,12 +212,12 @@ class wa_eceap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     documentation = (
-        "After family-of-one rules, use verified applicant cents, shared "
-        "application cents, then a verified annual total when prior-year "
-        "income is not itemized. Otherwise use the named parents' income. "
-        "Without ECEAP IDs the family is assessed together, even with a "
-        "reported size or unrelated placement. Enter wa_eceap_applicant_family_size to "
-        "supply the PAO-43 count independently of parent IDs. "
+        "From July 2021, preschool applies care rules first. Verified applicant "
+        "cents use the applicant's family size. Shared cents and annual totals "
+        "use the ordinary unit size. Named parents replace shared income only "
+        "when family membership is settled and no verified amount applies. "
+        "Itemized prior income in this unit supersedes its prior total for "
+        "named parents. A size alone does not separate a family. "
         "Monthly application income test. Use a verified lookback income if "
         "provided, otherwise read the previous calendar year when historical "
         "inputs exist in the simulation. With one year of data, the application "

@@ -14,7 +14,7 @@ class wa_eceap_application_family_income_cents(Variable):
     documentation = (
         "One amount applies to the whole SPM unit. When applicants have "
         "different parents, enter wa_eceap_applicant_income_cents for each "
-        "verified family. Shared application cents override named income. "
+        "verified family. Shared cents use the unit size and override named income. "
         "Enter the countable family income from the previous calendar year or "
         "previous 12 months as verified for this application. Integer cents "
         "retain precision when adjacent cent amounts share the same float32 "
@@ -41,7 +41,9 @@ class wa_eceap_applicant_income_cents(Variable):
     documentation = (
         "Enter the verified countable annual total for this applicant's family "
         "in the application month, including only its own TANF. Zero is a "
-        "verified amount. Omit to use shared verified cents or calculated "
+        "verified amount. Enter a size or use the resolved named family. "
+        "An unresolved count defaults to the unit size. From July 2021 for "
+        "preschool and July 2024 for Birth to Three these cents override shared "
         "income. The family-of-one care rules take priority over either entry."
     )
     reference = wa_eceap_application_family_income_cents.reference

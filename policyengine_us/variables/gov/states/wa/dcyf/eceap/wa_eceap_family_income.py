@@ -23,13 +23,11 @@ def eceap_countable_family_income(
     # excluded; a net repayment still counts, as before.
     is_child = person("is_child", period)
     benefit = person("social_security", period)
-    child_benefit = where(is_child, min_(benefit, 0), benefit)
+    child_benefit = where(is_child & ~unrelated, min_(benefit, 0), benefit)
     social_security = spm_unit.sum(where(unrelated, 0, child_benefit))
     # PAO-45(3): the input is limited to documented, court-ordered payments
     # made by parents or guardians of ECEAP applicants in the family.
-    support_paid = spm_unit.sum(
-        where(unrelated, 0, max_(person("wa_eceap_child_support_paid", period), 0))
-    )
+    support_paid = spm_unit.sum(max_(person("wa_eceap_child_support_paid", period), 0))
     return max_(income + social_security - support_paid, 0).astype(np.float32)
 
 
@@ -43,15 +41,16 @@ class wa_eceap_family_income(Variable):
     default_value = -1
     documentation = (
         "An entered total covers the whole SPM unit, including applicants "
-        "with named parents when prior-year income is not itemized. "
+        "with named parents, and uses the unit size. Nonzero prior income "
+        "details in this unit supersede its prior total for named families. "
         "Verified application cents take precedence over yearly totals. "
         "Calendar-year ordinary countable income of the SPM family. Exclude "
         "Social Security issued in a child's name, using is_child (age under "
         "18) in the income year, and deduct positive qualifying support paid, "
         "with income floored at zero. SSI remains countable. A directly "
         "supplied amount is treated as verified countable income. The family "
-        "may have lived in another state in its income year. The monthly "
-        "application assessment excludes income of unrelated placements."
+        "may have lived in another state in its income year. From July 2024 "
+        "the ordinary monthly assessment excludes unrelated placements."
     )
     reference = (
         # PDF pages 44-45.
