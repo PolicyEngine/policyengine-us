@@ -1,1 +1,1 @@
-Let Georgia SNAP households deduct the actual cost of a single utility, counting water and sewage as one and the electricity bill after the Georgia Power discount, and restore Georgia's utility allowances from October 2015.
+Let Georgia SNAP households deduct the actual cost of a single utility, counting water and sewage as one and the electricity bill after the Georgia Power discount, and restore Georgia's limited and telephone allowances from October 2015.

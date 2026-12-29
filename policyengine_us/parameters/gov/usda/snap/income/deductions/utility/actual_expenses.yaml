@@ -9,7 +9,8 @@ values:
   # first fiscal year researched. Georgia's participant guide of April 12, 2010 already
   # allows the actual cost of "only one utility other than a heating or cooling expense",
   # verified with the bills of the previous 12 months. The model holds one amount a year
-  # for each bill, which stands in for their average, and treats it as verified.
+  # for each bill and treats it as verified. Enter 12 times the monthly cost that counts:
+  # the average of the past bills or, if a bill has changed for good, its new amount.
   2015-10-01:
     - GA
   # Starts with the model's limited allowance for Kentucky (limited/active.yaml). The
