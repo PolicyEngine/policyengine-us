@@ -250,3 +250,57 @@
           2026: NJ
   output:
     nj_ssp: [12.68, 12.68, 31.25]
+
+- name: January 2017 Medicaid institution rate.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # POMS SI 01415.049 J.2.a, OS G total $40 less $30 federal SSI.
+    nj_ssp: 10
+
+- name: January 2019 Medicaid institution rate.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # POMS SI 01415.051 J.2.a, OS G total $50 less $30 federal SSI.
+    nj_ssp: 20
+
+- name: Living only with an ineligible spouse before the 2021 adjustment.
+  period: 2020-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 45}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: NJ}
+  output:
+    # POMS SI 01415.052 J.2.a, OS C total $936 less $783 federal SSI.
+    nj_ssp: [153, 0]
+
+- name: Living only with an ineligible spouse after the 2021 adjustment.
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 45}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: NJ}
+  output:
+    # POMS SI 01415.053 J.2.a, OS C total $946.99 less $794 federal SSI.
+    nj_ssp: [152.99, 0]
