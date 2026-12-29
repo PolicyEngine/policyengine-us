@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
     is_parent_of_child_in_spm_unit,
     possible_parent,
 )
@@ -75,10 +76,46 @@ def outside_relative(person, period, child, parent, parameters):
     return related & grown & ~child & ~parent & ~person("is_pregnant", period)
 
 
+def parents_absent(person, period, child):
+    """Every dependent child names two different parents outside the home."""
+    year = period.this_year
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    absent = (first != 0) & (second != 0) & (first != second)
+    for index in co_resident_parent_indices(person, year):
+        absent &= index < 0
+    # An ambiguous or self link can also resolve to -1.
+    ids = person("person_id", year)
+    for row in household_member_indices(person):
+        absent &= (row < 0) | ((first != ids[row]) & (second != ids[row]))
+    unit = person.spm_unit
+    return unit.any(child) & ~unit.any(child & ~absent)
+
+
+def grown_pupil(person, period, parameters, child):
+    year = period.this_year
+    adult = ~child
+    pupil = person("is_in_secondary_school", year)
+    limit = parameters(period).gov.states.tn.dhs.ff.secondary_student_age_limit
+    # Only narrow the adult fallback. Enrollment alone says nothing about
+    # whether the pupil is raising the child.
+    return (
+        adult
+        & pupil
+        & (np.floor(person("age", year)) > limit)
+        & ~person("is_pregnant", year)
+        & ~person.spm_unit.any(adult & person("is_parent", year))
+        & person.spm_unit.any(adult & ~pupil)
+        & parents_absent(person, period, child)
+    )
+
+
 def is_caretaker(person, period, parameters):
     child = is_dependent_child(person, period, parameters)
     adult = ~child
     parent = person("is_parent", period.this_year) & adult
     # Identify parents before exclusions so an excluded parent does not
     # transfer caretaker status to a different adult in the same unit.
+    if "2008-11" <= str(period) < "2010-07":
+        adult &= ~grown_pupil(person, period, parameters, child)
     return parent | (adult & ~person.spm_unit.any(parent))
