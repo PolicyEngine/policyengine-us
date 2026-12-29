@@ -346,3 +346,22 @@
     # $7,000 workplace + $2,000 IRA + $1,000 solo + $100 ABLE - $1,000.
     savers_credit_qualified_contributions: 9_100
     self_employed_pension_contribution_ald_person: 1_000
+
+- name: A farm employer contribution does not count after workplace deferrals fill the room
+  period: 2026
+  input:
+    age: 40
+    employment_income: 30_000
+    traditional_401k_contributions_desired: 24_500
+    farm_operations_income: 20_000
+    self_employed_pension_plan_business: SCHEDULE_F
+    self_employed_pension_contributions_desired: 3_000
+    retirement_distributions: 24_500
+  output:
+    # The farm's employer room is .20 x (20,000 - 20,000 x .9235 x .153 / 2)
+    # = 3,717.409, so the 3,000 is allowed. Deferral room is 24,500 -
+    # 24,500 = 0. Distributions offset the 24,500 workplace deferrals.
+    self_employed_pension_contributions: 3_000
+    allowable_self_employed_pension_elective_deferrals: 0
+    savers_credit_qualified_contributions: 0
+    savers_credit_person: 0

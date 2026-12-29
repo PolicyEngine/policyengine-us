@@ -1,0 +1,92 @@
+# D.C. Code 4-205.15(a)(1) puts a parent into the unit whatever the parent's schooling.
+# 2026 standards: $629 a month for two people, $983 for four.
+- name: A parent of 18 whom the baby names
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 40, weekly_hours_worked_before_lsr: 40, person_id: 51}
+      young_parent: {age: 18, weekly_hours_worked_before_lsr: 40, person_id: 52}
+      child: {age: 10, person_id: 53}
+      baby: {age: 1, person_id: 54, parent_1_id: 52}
+    tax_units:
+      family: {members: [grandmother, young_parent, child, baby]}
+    spm_units:
+      family: {members: [grandmother, young_parent, child, baby]}
+    households:
+      family: {members: [grandmother, young_parent, child, baby], state_code: DC}
+  output:
+    # 12 x $983
+    dc_tanf: 11_796
+
+- name: The same family beside a home that enters is_parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 40, weekly_hours_worked_before_lsr: 40, person_id: 51}
+      young_parent: {age: 18, weekly_hours_worked_before_lsr: 40, person_id: 52}
+      child: {age: 10, person_id: 53}
+      baby: {age: 1, person_id: 54, parent_1_id: 52}
+      neighbor: {age: 30, weekly_hours_worked_before_lsr: 40, person_id: 55, is_parent: true}
+      neighbor_child: {age: 5, person_id: 56}
+    tax_units:
+      family: {members: [grandmother, young_parent, child, baby]}
+      other: {members: [neighbor, neighbor_child]}
+    spm_units:
+      family: {members: [grandmother, young_parent, child, baby]}
+      other: {members: [neighbor, neighbor_child]}
+    households:
+      family: {members: [grandmother, young_parent, child, baby], state_code: DC}
+      other: {members: [neighbor, neighbor_child], state_code: DC}
+  output:
+    # 12 x $983 and 12 x $629
+    dc_tanf: [11_796, 7_548]
+
+- name: The same family after that home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: {age: 30, weekly_hours_worked_before_lsr: 40, person_id: 55, is_parent: true}
+      neighbor_child: {age: 5, person_id: 56}
+      grandmother: {age: 40, weekly_hours_worked_before_lsr: 40, person_id: 51}
+      young_parent: {age: 18, weekly_hours_worked_before_lsr: 40, person_id: 52}
+      child: {age: 10, person_id: 53}
+      baby: {age: 1, person_id: 54, parent_1_id: 52}
+    tax_units:
+      other: {members: [neighbor, neighbor_child]}
+      family: {members: [grandmother, young_parent, child, baby]}
+    spm_units:
+      other: {members: [neighbor, neighbor_child]}
+      family: {members: [grandmother, young_parent, child, baby]}
+    households:
+      other: {members: [neighbor, neighbor_child], state_code: DC}
+      family: {members: [grandmother, young_parent, child, baby], state_code: DC}
+  output:
+    # 12 x $629 and 12 x $983
+    dc_tanf: [7_548, 11_796]
+
+- name: A parent of 18 with a count of own children beside a home that enters is_parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 40, weekly_hours_worked_before_lsr: 40, person_id: 51}
+      young_parent: {age: 18, weekly_hours_worked_before_lsr: 40, person_id: 52, own_children_in_household: 1}
+      child: {age: 10, person_id: 53}
+      baby: {age: 1, person_id: 54}
+      neighbor: {age: 30, weekly_hours_worked_before_lsr: 40, person_id: 55, is_parent: true}
+      neighbor_child: {age: 5, person_id: 56}
+    tax_units:
+      family: {members: [grandmother, young_parent, child, baby]}
+      other: {members: [neighbor, neighbor_child]}
+    spm_units:
+      family: {members: [grandmother, young_parent, child, baby]}
+      other: {members: [neighbor, neighbor_child]}
+    households:
+      family: {members: [grandmother, young_parent, child, baby], state_code: DC}
+      other: {members: [neighbor, neighbor_child], state_code: DC}
+  output:
+    # 12 x $983 and 12 x $629
+    dc_tanf: [11_796, 7_548]
