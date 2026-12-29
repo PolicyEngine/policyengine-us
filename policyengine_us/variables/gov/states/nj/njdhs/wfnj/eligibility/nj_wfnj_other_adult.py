@@ -13,17 +13,19 @@ class nj_wfnj_other_adult(Variable):
     label = "Relative or unmarried partner outside the New Jersey WFNJ family"
     definition_period = MONTH
     defined_for = StateCode.NJ
-    # N.J.A.C. 10:90-2.7(a)1
+    # N.J.A.C. 10:90-2.7(a)1 and 2.10, PDF pages 48 and 59-60.
     reference = "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=48"
     documentation = """
     Each child names a parent here. Shared parent ids show a sibling of a
     parent, and a parent's own id for their parent shows a grandparent.
     The unmarried partner entry needs both parent ids for every child.
 
-    Keep the previous grant if a parent receives SSI, a parent or child
-    isn't a citizen, or any other adult is unidentified or could be a
-    parent, spouse, grown child or caregiver. Support received by another
-    adult could be for a child here and also leaves the grant unchanged.
+    Each child must be a citizen. A parent must be a citizen or a qualified
+    lawful permanent resident who has completed the wait under 2.10.
+    Keep the previous grant if a parent receives SSI or any other adult
+    is unidentified or could be a parent, spouse, grown child or caregiver.
+    Support received by another adult could be for a child here and also
+    leaves the grant unchanged.
     With multiple other adults, keep the previous grant if a parent has
     wages without hours and an outside adult has profit and pays support.
     Changing only some months can increase the error for the year.
@@ -45,12 +47,21 @@ class nj_wfnj_other_adult(Variable):
             parent[index[child & here]] = True
 
         other = ~child & ~parent
-        citizen = person("immigration_status", year).decode_to_str() == "CITIZEN"
+        status = person("immigration_status", year).decode_to_str()
+        citizen = status == "CITIZEN"
+        # Immigration eligibility itself depends on family settlement.
+        wait = parameters(period).gov.hhs.tanf.five_year_bar_years
+        resident = (
+            (status == "LEGAL_PERMANENT_RESIDENT")
+            & person("is_citizen_or_legal_immigrant", year)
+            & (person("nj_wfnj_years_since_us_entry", period) >= wait)
+        )
         on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
         family = (
             home.any(child)
             & ~home.any(child & ~has_parent)
-            & ~home.any((parent | child) & ~citizen)
+            & ~home.any(child & ~citizen)
+            & ~home.any(parent & ~(citizen | resident))
             & ~home.any(parent & on_ssi)
         )
 
