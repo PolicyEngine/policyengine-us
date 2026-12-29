@@ -8,7 +8,6 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_excluded_st
     outside_unit_by_student_age,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    PARENT_AGE_GAP as REPORTED_PARENT_AGE_GAP,
     group_member_indices,
     has_parent_ids,
     linked_child_count,
@@ -26,6 +25,17 @@ CHILD_AGE_LIMIT = 19
 def dc_tanf_receives_ssi(person, period):
     """Reported receipt counts too: the model can work out $0 for a recipient."""
     return (person("ssi", period) > 0) | person("receives_ssi", period)
+
+
+def dc_tanf_unrelated_child(person, period):
+    """A child of the program's age who is no relative of the filers.
+
+    dc_gac_eligible_child leaves out an unrelated child on SSI and a minor who
+    cares for the others, so it doesn't tell who is unrelated.
+    """
+    return person("dc_pap_eligible_child", period) & ~person(
+        "is_related_to_head_or_spouse", period
+    )
 
 
 def dc_tanf_unrelated_dependent(person, period):
@@ -47,15 +57,15 @@ def dc_tanf_unrelated_dependent(person, period):
     child = ~claimed & (age < CHILD_AGE_LIMIT)
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     own_related = np.zeros(person.count, dtype=bool)
-    # A reported child is at least 12 years younger, as in the parent links.
+    # A count can also describe an adopted child who is closer in age.
     reported_related = np.zeros(person.count, dtype=bool)
     unrelated_children = np.zeros(person.count)
     for member in group_member_indices(person.spm_unit):
         gap = age - age[member]
         younger = (member >= 0) & (gap >= PARENT_AGE_GAP)
-        parent_age = (member >= 0) & (gap >= REPORTED_PARENT_AGE_GAP)
+        any_younger = (member >= 0) & (gap > 0)
         own_related |= younger & child[member] & open_slot[member]
-        reported_related |= parent_age & child[member] & open_slot[member]
+        reported_related |= any_younger & child[member] & open_slot[member]
         unrelated_children += younger & claimed[member] & open_slot[member]
     # A child whose two parents are other people explains no count.
     unrelated_children += linked_child_count(person, year, claimed & ~open_slot)
