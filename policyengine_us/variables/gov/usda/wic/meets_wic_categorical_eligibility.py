@@ -21,13 +21,14 @@ class meets_wic_categorical_eligibility(Variable):
 
     def formula(person, period, parameters):
         spm_unit = person.spm_unit
+        state = person.household("state_code", period.this_year)
         # https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_ii
         meets_snap_or_tanf_route = (
             (spm_unit("snap", period) > 0)
             | family_receives_tanf(spm_unit, period)
             | spm_unit("receives_snap", period)
             | spm_unit("receives_tanf", period)
-            | spm_unit("nd_tanf_certified_eligible", period)
+            | ((state == StateCode.ND) & spm_unit("nd_tanf_certified_eligible", period))
         )
         receives_medicaid = medicaid_enrollment_for_wic_and_lifeline(person, period)
         # "is a member of a family in which a pregnant woman or an infant receives [Medicaid]."
@@ -43,7 +44,7 @@ class meets_wic_categorical_eligibility(Variable):
         return (
             foster_child
             | meets_snap_or_tanf_route
-            | spm_unit("ne_adc_has_unissued_grant", period)
+            | ((state == StateCode.NE) & spm_unit("ne_adc_has_unissued_grant", period))
             | receives_medicaid
             | pregnant_or_infant_medicaid_in_spmu
         )

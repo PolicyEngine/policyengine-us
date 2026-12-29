@@ -235,7 +235,8 @@ class meets_snap_categorical_eligibility(Variable):
         )
         # A withheld Nebraska grant covers the ADC unit. The rule needs every
         # member of the household to receive ADC or SSI.
-        ne_withheld = spm_unit("ne_adc_has_unissued_grant", period)
+        nebraska = spm_unit.household("state_code", period.this_year) == StateCode.NE
+        ne_withheld = nebraska & spm_unit("ne_adc_has_unissued_grant", period)
         if ne_withheld.any():
             ne_withheld = ne_withheld & spm_unit.all(
                 person("ne_adc_unit_member", period)

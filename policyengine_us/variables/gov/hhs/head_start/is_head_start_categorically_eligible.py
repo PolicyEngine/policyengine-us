@@ -15,6 +15,27 @@ HEAD_START_REPORTED_ASSISTANCE = (
 )
 
 
+def head_start_assistance(person, period, programs):
+    # Supplied values bypass the state restriction on calculated benefits.
+    total = 0
+    for program in programs:
+        amount = add(person.spm_unit, period, [program])
+        if program == "nd_tanf_certified_eligible":
+            amount = where(
+                person.household("state_code", period.this_year) == StateCode.ND,
+                amount,
+                0,
+            )
+        elif program == "ne_adc_has_unissued_grant":
+            amount = where(
+                person.household("state_code", period.this_year) == StateCode.NE,
+                amount,
+                0,
+            )
+        total = total + amount
+    return total > 0
+
+
 def head_start_fanf_eligible(person, month, parameters):
     # RSA 167:77-g. The modeled payment standard starts in July 2017.
     # Abolition removes modeled TANF eligibility, not reported receipt.
@@ -45,11 +66,11 @@ class is_head_start_categorically_eligible(Variable):
 
         # A family can be eligible for New Hampshire FANF with a zero cash grant.
         family_eligible = (
-            (add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0)
+            head_start_assistance(person, period, HEAD_START_ASSISTANCE_AMOUNTS)
             | family_receives_tanf(person.spm_unit, period)
             # Another family's entry of that status stores false for this one.
             | person.spm_unit("az_tanf_withheld_aid", period)
-            | (add(person.spm_unit, period, list(HEAD_START_REPORTED_ASSISTANCE)) > 0)
+            | head_start_assistance(person, period, HEAD_START_REPORTED_ASSISTANCE)
         )
         # A yearly read of a monthly flag would only check December.
         for month in period.get_subperiods(MONTH):

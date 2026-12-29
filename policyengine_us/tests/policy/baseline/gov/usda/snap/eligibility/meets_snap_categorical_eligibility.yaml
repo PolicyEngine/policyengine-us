@@ -557,3 +557,46 @@
     ks_tanf: [168, 0]
     ks_tanf_payment_withheld: [false, true]
     meets_snap_categorical_eligibility: [true, true]
+
+- name: Only Nebraska ADC withholding qualifies the covered household for SNAP
+  period: 2026
+  input:
+    people:
+      ne_parent: {age: 30, ssi: 0, medicaid_enrolled: false, is_household_head: true, meets_snap_general_work_requirements: {2026-06: true}, ne_adc_unit_member: {2026-06: true}}
+      ne_child: {age: 3, ssi: 0, medicaid_enrolled: false, is_household_head: false, meets_snap_general_work_requirements: {2026-06: true}, ne_adc_unit_member: {2026-06: true}}
+      ne_oh_parent: {age: 30, ssi: 0, medicaid_enrolled: false, is_household_head: true, meets_snap_general_work_requirements: {2026-06: true}, ne_adc_unit_member: {2026-06: true}}
+      ne_oh_child: {age: 3, ssi: 0, medicaid_enrolled: false, is_household_head: false, meets_snap_general_work_requirements: {2026-06: true}, ne_adc_unit_member: {2026-06: true}}
+      nd_parent: {age: 30, ssi: 0, medicaid_enrolled: false, is_household_head: true, meets_snap_general_work_requirements: {2026-06: true}}
+      nd_child: {age: 3, ssi: 0, medicaid_enrolled: false, is_household_head: false, meets_snap_general_work_requirements: {2026-06: true}}
+    tax_units:
+      ne: {members: [ne_parent, ne_child]}
+      ne_oh: {members: [ne_oh_parent, ne_oh_child]}
+      nd: {members: [nd_parent, nd_child]}
+    spm_units:
+      ne:
+        members: [ne_parent, ne_child]
+        head_start_countable_income: 90_000
+        tanf: 0
+        snap: 0
+        is_tanf_non_cash_eligible: {2026-06: false}
+        ne_adc_has_unissued_grant: {2026-06: true}
+      ne_oh:
+        members: [ne_oh_parent, ne_oh_child]
+        head_start_countable_income: 90_000
+        tanf: 0
+        snap: 0
+        is_tanf_non_cash_eligible: {2026-06: false}
+        ne_adc_has_unissued_grant: {2026-06: true}
+      nd:
+        members: [nd_parent, nd_child]
+        head_start_countable_income: 90_000
+        tanf: 0
+        snap: 0
+        is_tanf_non_cash_eligible: {2026-06: false}
+        nd_tanf_certified_eligible: {2026-06: true}
+    households:
+      ne: {members: [ne_parent, ne_child], state_code: NE}
+      ne_oh: {members: [ne_oh_parent, ne_oh_child], state_code: OH}
+      nd: {members: [nd_parent, nd_child], state_code: ND}
+  output:
+    meets_snap_categorical_eligibility: {2026-06: [true, false, false]}

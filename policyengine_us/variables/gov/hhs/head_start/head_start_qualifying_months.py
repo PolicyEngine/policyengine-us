@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.head_start.is_head_start_categorically_eligible import (
     HEAD_START_ASSISTANCE_AMOUNTS,
     HEAD_START_REPORTED_ASSISTANCE,
+    head_start_assistance,
     head_start_fanf_eligible,
 )
 
@@ -120,7 +121,9 @@ class head_start_qualifying_months(Variable):
             if reads_each_month(variable, period):
                 monthly_programs.append(program)
             else:
-                whole_year = whole_year | (add(person.spm_unit, period, [program]) > 0)
+                whole_year = whole_year | head_start_assistance(
+                    person, period, [program]
+                )
         if whole_year.all():
             return full_year
         # Count from the first month with any monthly assistance.
@@ -129,7 +132,7 @@ class head_start_qualifying_months(Variable):
             assisted = head_start_fanf_eligible(person, month, parameters)
             assisted = assisted | person.spm_unit("tanf_grant_withheld", month)
             for program in monthly_programs:
-                assisted = assisted | (add(person.spm_unit, month, [program]) > 0)
+                assisted = assisted | head_start_assistance(person, month, [program])
             months = where((months == 0) & assisted, MONTHS_IN_YEAR - index, months)
         # Categorical eligibility needs a positive total across the programs
         # or a qualifying flag, so the loop finds a first month for

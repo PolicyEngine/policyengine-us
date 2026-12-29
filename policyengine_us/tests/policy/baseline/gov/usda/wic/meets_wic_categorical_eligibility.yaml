@@ -136,3 +136,59 @@
     # 7 CFR 246.7(d)(2)(vi)(A). 309 - 3,600 / 12 = 9.
     ks_tanf: 0
     meets_wic_categorical_eligibility: [true, true]
+
+- name: Only in-state June TANF certification and ADC withholding count for WIC
+  period: 2026
+  input:
+    people:
+      nd_oh_parent: {age: 30, ssi: 0, medicaid_enrolled: false, is_household_head: true, meets_snap_general_work_requirements: {2026-06: true}}
+      nd_oh_child: {age: 3, ssi: 0, medicaid_enrolled: false, is_household_head: false, meets_snap_general_work_requirements: {2026-06: true}}
+      nd_parent: {age: 30, ssi: 0, medicaid_enrolled: false, is_household_head: true, meets_snap_general_work_requirements: {2026-06: true}}
+      nd_child: {age: 3, ssi: 0, medicaid_enrolled: false, is_household_head: false, meets_snap_general_work_requirements: {2026-06: true}}
+      ne_oh_parent: {age: 30, ssi: 0, medicaid_enrolled: false, is_household_head: true, meets_snap_general_work_requirements: {2026-06: true}, ne_adc_unit_member: {2026-06: true}}
+      ne_oh_child: {age: 3, ssi: 0, medicaid_enrolled: false, is_household_head: false, meets_snap_general_work_requirements: {2026-06: true}, ne_adc_unit_member: {2026-06: true}}
+      ne_parent: {age: 30, ssi: 0, medicaid_enrolled: false, is_household_head: true, meets_snap_general_work_requirements: {2026-06: true}, ne_adc_unit_member: {2026-06: true}}
+      ne_child: {age: 3, ssi: 0, medicaid_enrolled: false, is_household_head: false, meets_snap_general_work_requirements: {2026-06: true}, ne_adc_unit_member: {2026-06: true}}
+    tax_units:
+      nd_oh: {members: [nd_oh_parent, nd_oh_child]}
+      nd: {members: [nd_parent, nd_child]}
+      ne_oh: {members: [ne_oh_parent, ne_oh_child]}
+      ne: {members: [ne_parent, ne_child]}
+    spm_units:
+      nd_oh:
+        members: [nd_oh_parent, nd_oh_child]
+        head_start_countable_income: 90_000
+        tanf: 0
+        snap: 0
+        is_tanf_non_cash_eligible: {2026-06: false}
+        nd_tanf_certified_eligible: {2026-06: true}
+      nd:
+        members: [nd_parent, nd_child]
+        head_start_countable_income: 90_000
+        tanf: 0
+        snap: 0
+        is_tanf_non_cash_eligible: {2026-06: false}
+        nd_tanf_certified_eligible: {2026-06: true}
+      ne_oh:
+        members: [ne_oh_parent, ne_oh_child]
+        head_start_countable_income: 90_000
+        tanf: 0
+        snap: 0
+        is_tanf_non_cash_eligible: {2026-06: false}
+        ne_adc_has_unissued_grant: {2026-06: true}
+      ne:
+        members: [ne_parent, ne_child]
+        head_start_countable_income: 90_000
+        tanf: 0
+        snap: 0
+        is_tanf_non_cash_eligible: {2026-06: false}
+        ne_adc_has_unissued_grant: {2026-06: true}
+    households:
+      nd_oh: {members: [nd_oh_parent, nd_oh_child], state_code: OH}
+      nd: {members: [nd_parent, nd_child], state_code: ND}
+      ne_oh: {members: [ne_oh_parent, ne_oh_child], state_code: OH}
+      ne: {members: [ne_parent, ne_child], state_code: NE}
+  output:
+    meets_wic_categorical_eligibility:
+      2026-05: [false, false, false, false, false, false, false, false]
+      2026-06: [false, false, true, true, false, false, true, true]
