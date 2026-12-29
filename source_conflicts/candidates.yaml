@@ -3663,6 +3663,56 @@ candidates:
   note: Both readings rest on statutory text. PE-US applies the "less than" test in (3)(b), which the Department of
     Revenue's booklets repeat, so income equal to the limit is ineligible (co_ptc_rebate_eligible.yaml Cases 2 and 7,
     co_ptc_rebate.yaml Case 4). The definition in (5)(c) points the other way. PolicyEngine has not ruled.
+- id: us-co:denver-property-tax-relief-homeowner-income-limit
+  program: property-tax-relief
+  years:
+    from: 2025
+    type: tax
+  question: Is Denver's 2025 income limit for homeowner property tax relief 80% of area median income, as the ordinance says, or 60%, as the guidelines spell out in words?
+  sources:
+  - kind: statute
+    citation: Denver Council Bill 26-0096 (signed), D.R.M.C. 53-495(d)(5) (PDF pages 4-5)
+    url: https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=4
+  - kind: guidance
+    citation: Denver Property Tax Relief Program Guidelines, May 2026, eligibility requirements for homeowners (PDF page 2)
+    url: https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=2
+  readings:
+    statute: The ordinance sets the limit at "eighty (80) percent of the Denver area median income".
+    other: The guidelines say "equal to or less than sixty percent (80%) of the Denver Area Median Income (AMI)", so the words give 60% and the figure gives 80%.
+  example: A 62-year-old homeowner living alone with $72,950 of income in 2025 is at the 80% limit and gets the $372 base amount. At 60% the limit would be $54,712.50 and the homeowner would get nothing.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/local/co/denver/dhs/property_tax_relief/ami_rate/homeowner.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12314
+  state: ruled
+  note: Follows the ordinance under the statute-first rule in CONTRIBUTING.md. Denver's published 2025 homeowner income table uses 80% too.
+- id: us-co:denver-property-tax-relief-disability
+  program: property-tax-relief
+  years:
+    from: 2025
+    type: tax
+  question: Must a disabled Denver property tax relief applicant receive a public benefit payment?
+  sources:
+  - kind: statute
+    citation: Denver Council Bill 26-0096 (signed), D.R.M.C. 53-492(k) (PDF page 2)
+    url: https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=2
+  - kind: guidance
+    citation: Denver Property Tax Relief Program Guidelines, May 2026, disability and proof requirements (PDF pages 2-3)
+    url: https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=2
+  readings:
+    statute: The disability must be severe enough to qualify for full benefits under "any bona fide plan of a public or private organization". Receipt of benefits is unnecessary.
+    other: Page 2 requires an applicant who "receives a public benefit payment", although page 3 accepts a doctor's written opinion as proof of disability.
+  example: A disabled 48-year-old Denver renter with no income or benefit payments pays $5,400 in rent in 2025. The ordinance gives the renter $1,000 and the payment requirement gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/local/co/denver/dhs/is_co_denver_dhs_elderly_disabled.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12314
+  state: ruled
+  note: The ordinance defines disability directly, so the statute-first rule in CONTRIBUTING.md applies.
 - id: us-co:quarterly-wage-credit-cap
   program: unemployment-insurance
   years:
@@ -4486,6 +4536,46 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11292
   state: ruled
+- id: us-dc:tanf-income-and-assets-of-parent-on-ssi
+  program: tanf
+  years:
+    from: 2015
+    type: calendar
+  question: Do the income and assets of a parent who gets SSI count for the D.C. TANF grant of the children at home?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-205.11(b)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11#(b)
+  - kind: statute
+    citation: D.C. Code § 4-205.15(e)(1)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(e)(1)
+  - kind: statute
+    citation: D.C. Code § 4-205.22(b)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22#(b)(2)
+  - kind: manual
+    citation: ESA Policy Manual, PDF pages 101, 242 and 250
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101
+  readings:
+    statute: A person who gets SSI is ineligible for TANF and left out of the unit. The income and assets of a parent at
+      home who is left out as ineligible count as those of a deemed parent do. That is earnings less $90, plus other income,
+      less the standard of assistance for that parent and for others at home whom the parent claims and the unit leaves out.
+    other: The manual says that staff "should never deem the income and/or assets of an SSI recipient to the group", and
+      counts a parent's assets "except parents receiving SSI".
+  example: In September 2026 a parent on SSI earns $1,100 a month and has one child. The Code counts 1,100 - 90 - 504 = $506,
+    so the child gets $0. The manual gives the child $504. With another parent and no other income the Code gives
+    the family 629 - 506 = $123 a month.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/dc_tanf_is_assistance_unit_member.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13248
+    - https://github.com/PolicyEngine/policyengine-us/pull/13449
+  state: ruled
+  note: The Code controls. The model checks a working SSI parent's wages when applicants rely on that parent's
+    hours or when excluding a separate filer who claims an unrelated child. In other homes it can still leave out
+    income and assets that the Code counts. In 2026 the Code counts nothing for a parent with one child up to
+    $594 of monthly wages or $504 of other income alone.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
@@ -7016,6 +7106,88 @@ candidates:
     disability rules, the unemployment insurance rules (HAR 12-5) or the employer handbook. A published agency reading
     would reopen this under the agency-breaks-ties principle if the text leaves the question open. Short excerpts are
     in source_conflicts/sources/us-hi/.
+- id: us-hi:tanf-standard-of-assistance-rounding
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+  question: How is the 62 percent Standard of Assistance rounded for continuing Hawaii TANF households subject to the work reduction?
+  sources:
+  - kind: regulation
+    citation: Hawaii Administrative Rules §§ 17-678-3.01 and 17-678-5, PDF pages 7–8
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7
+  - kind: regulation
+    citation: Hawaii Administrative Rules § 17-680-7(d), PDF page 5
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=5
+  - kind: guidance
+    citation: Hawaii DHS 2025 TANF Report to the Thirty-Third Legislature, PDF page 5
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2024/11/RYamane_2025-HRS-Sect-346-51.5-TANF-Legislative-Report-DHS-BESSD-signed.pdf#page=5
+  readings:
+    statute: The Standard of Assistance rounds down after applying the assistance rate and the work reduction. The payment also rounds down.
+    other: The legislative report gives a continuing family of three with no income $789 after the March 2025 rate increase.
+  example: A continuing work-eligible family of three with no income has $1,590 × 0.62 × 0.80 = $788.64 before rounding. The adopted rules give $788.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dhs/tanf/hi_tanf_maximum_benefit.py
+    - policyengine_us/variables/gov/states/hi/dhs/tanf/hi_tanf.py
+    - policyengine_us/variables/gov/states/hi/dhs/tanf/hi_tanf_payment_standard.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11462
+  state: ruled
+- id: us-hi:tanf-net-income-at-standard
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Does a Hawaii TANF unit stay eligible when its net income equals the standard of assistance?
+  sources:
+  - kind: regulation
+    citation: Hawaii Administrative Rules § 17-676-54.1(a), PDF page 36
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=36
+  - kind: regulation
+    citation: Hawaii Administrative Rules §§ 17-680-7(b) and 17-680-9, PDF pages 5-7
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=5
+  readings:
+    statute: The specific net income limits end eligibility only when income exceeds the standard. Sections 17-676-54.1(a) and 17-680-9 say so.
+    other: Section 17-680-7(b), the general payment rule, ends eligibility when income equals the standard.
+  example: A continuing work-eligible parent and child with $627 of net income in January 2026 stay eligible for a $0 payment under the specific limits and are ineligible under the general rule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dhs/tanf/eligibility/hi_tanf_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11462
+  state: unreviewed
+  note: The payment is $0 either way. Only the eligible flag differs, and hi_tanf_payment_withheld leaves these units out.
+- id: us-hi:tanf-standard-of-need-large-unit-rounding
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: How is the Standard of Need calculated for Hawaii TANF units with more than eight members?
+  sources:
+  - kind: regulation
+    citation: Hawaii Administrative Rules § 17-678-4(a), PDF pages 7–8
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7
+  - kind: guidance
+    citation: U.S. Department of Health and Human Services 2006 Poverty Guidelines, Hawaii column
+    url: https://aspe.hhs.gov/2006-hhs-poverty-guidelines
+  - kind: plan
+    citation: Hawaii TANF State Plan § 11.1, effective October 1, 2023, PDF page 22
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=22
+  readings:
+    statute: Add the annual guideline increment for each additional person, divide the resulting annual guideline by twelve, and round down.
+    other: Using the state plan table's $326 as a fixed monthly increment adds $326 per person to the eight-person standard.
+  example: The annual guideline for eleven people is $38,640 + 3 × $3,910. This gives $4,197 monthly under the adopted rule. Adding $326 three times to $3,220 gives $4,198.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/hi/dhs/tanf/hi_tanf_standard_of_need.py
+    - policyengine_us/parameters/gov/states/hi/dhs/tanf/standard_of_need/additional_person.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11462
+  state: unreviewed
 - id: us-hi:ui-taxable-wage-base-2010-rounding
   program: unemployment-insurance
   years:
@@ -18728,6 +18900,7 @@ candidates:
     - policyengine_us/variables/gov/states/nd/dhs/tanf/nd_tanf.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11403
+    - https://github.com/PolicyEngine/policyengine-us/pull/11473
   state: ruled
   note: The amended regulation and Release 26.1 remove the cap effective April 1, 2026. The TANF case "From April 2026 the child care deduction has no CCAP cap." pins the regulation's reading. The manual excerpt is in source_conflicts/sources/us-nd/tanf-manual-400-19-55-30-10.txt.
 - id: us-nd:tanf-co-resident-minor-parent-earnings
@@ -20336,6 +20509,31 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:nm-works-standalone-vocational-training
+  program: nm-works
+  years:
+    from: 2024
+    type: calendar
+  question: Does standalone high-school-equivalent vocational or technical training qualify an 18-year-old for the New Mexico Works dependent-child route?
+  sources:
+  - kind: statute
+    citation: NMSA 1978 Section 27-2B-3(E)(2), PDF page 135
+    url: https://www.nmlegis.gov/Sessions/24%20Regular/final/SB0014.pdf#page=135
+  - kind: regulation
+    citation: 8.102.420.9(B)(2) NMAC
+    url: https://www.srca.nm.gov/parts/title08/08.102.0420.html
+  readings:
+    statute: Age 18 requires high-school enrollment or the separately defined regulated special-education route.
+    other: An 18-year-old may also qualify in standalone high-school-equivalent vocational or technical training.
+  example: In January 2026, a parent and an 18-year-old in standalone vocational training with no qualifying special education get $0 under the statute or $439 at zero countable income under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/hca/nm_works/eligibility/nm_works_dependent_child_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11468
+  state: unreviewed
+  note: The candidate covers the replacement regulation effective July 1, 2024.
 - id: us-nm:child-income-tax-credit-agi-rounding
   program: income-tax
   years:
@@ -21022,6 +21220,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ny/tax/income/taxable_income/deductions/itemized/ny_mortgage_interest_deduction.py
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/itemized_deduction/wi_itemized_deduction_credit_excess_mortgage_interest.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10596
   state: ruled
@@ -21029,7 +21228,7 @@ candidates:
     ny_mortgage_interest_deduction.yaml pin it: "The second home''s value limits its own non-acquisition debt" and "The
     main home''s value limits its own non-acquisition debt" give $22,500 home by home and $25,000 with Pub. 936''s total.
     The readings differ only when one home''s home equity debt exceeds its own room while the other home has room to
-    spare. Ruled in November 2026 to follow the statute.'
+    spare. Ruled in November 2026 to follow the statute. Wisconsin uses the same per-home calculation from 2026.'
 - id: us-ny:itemized-deduction-adjustment-college-tuition-base
   program: income-tax
   years:
@@ -23764,6 +23963,58 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify whether statutory silence permits the filing-status restriction; no individual policy ruling is supplied.
+- id: us-ri:ccap-continuation-income-equality
+  program: child-care-assistance
+  years:
+    from: 2015
+    to: 2026
+    type: calendar
+  question: Does a family already eligible for transitional child care retain eligibility at exactly the income ceiling?
+  sources:
+  - kind: statute
+    citation: 2014 R.I. Public Laws ch. 145, art. 15 § 2, R.I. Gen. Laws § 40-5.2-20(f)(2)
+    url: https://webserver.rilegislature.gov/PublicLaws/law14/law14145-15.htm
+  - kind: statute
+    citation: 2016 R.I. Public Laws ch. 142, art. 7 § 7
+    url: https://webserver.rilegislature.gov/PublicLaws/law16/law16142-07.htm
+  - kind: statute
+    citation: 2017 R.I. Public Laws ch. 302, art. 9 § 1
+    url: https://webserver.rilegislature.gov/PublicLaws/law17/law17302-09.htm
+  - kind: statute
+    citation: 2022 R.I. Public Laws ch. 231, art. 13 § 1, R.I. Gen. Laws § 40-5.2-20(f)(2)
+    url: https://webserver.rilegislature.gov/PublicLaws/law22/law22231-13.htm
+  - kind: statute
+    citation: 2026 R.I. Public Laws ch. 84, art. 10 §§ 6 and 12, R.I. Gen. Laws § 40-5.2-20(g)(2)
+    url: https://webserver.rilegislature.gov/PublicLaws/law26/law26084-10.htm
+  - kind: regulation
+    citation: 2015 CCAP rule § 0850.02.04(A)(1)(b), (c), and (f)
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/8081.pdf#page=21
+  - kind: regulation
+    citation: 2019 CCAP rule § 4.6.1(A)(1)(a)(1), (2), and (5)
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_10838_20190822120618.pdf#page=31
+  - kind: regulation
+    citation: 2022 CCAP rule § 4.6.1(A)(1)(a)(1), (2), and (5)
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_12801_20220705102934421.pdf#page=34
+  - kind: regulation
+    citation: 2026 CCAP rule § 4.6.1(A)(1)(a)(1), (2), and (5)
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13468_20260522112045640.pdf#page=33
+  readings:
+    statute: Continue eligibility through 225% of the federal poverty guideline, through 300% from July 1, 2022,
+      and through 325% from January 1, 2027.
+    other: Deny continuation at equality under the rule's below and reach clauses, even though its above clause
+      describes losing eligibility only after income exceeds the ceiling and its family cost-sharing table sets
+      a co-payment for income up to and including the ceiling.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ri/dhs/ccap/income/fpl_rate/transitional.yaml
+    - policyengine_us/variables/gov/states/ri/dhs/ccap/eligibility/ri_ccap_income_eligible.py
+    prs: []
+  state: unreviewed
+  note: The income screen uses the inclusive statutory ceiling when the model receives the enrollment input. The
+    model applies the same reading at 325% from January 2027. The years stop at 2026 because the June 2026 rule
+    states only the 300% ceiling, and no rule carrying the 325% ceiling has been found; extend them if the rule
+    for 2027 keeps the below and reach clauses.
 - id: us-ri:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -31489,6 +31740,30 @@ candidates:
     lead (https://github.com/PolicyEngine/policyengine-us/pull/12044): the 2026-11-15 ruling covers residence, so
     an uninsured child who lives in another household does not bar the parent, even when the child is eligible
     for Medicaid. Case 17 of meets_medicaid_adult_group_child_coverage_requirement.yaml pins that reading.'
+- id: us:individual-shared-responsibility-separate-minimum
+  program: aca
+  years:
+    from: 2018
+    to: 2018
+    type: tax
+  question: Is a separate filer with positive income below $5 exempt from the payment?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 6012(f) (2018)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleF-chap61-subchapA-partII-subpartB-sec6012.htm
+  - kind: instructions
+    citation: 2018 Form 1040 instructions, filing requirements chart for separate filers
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2018.pdf
+  readings:
+    statute: A separate filer with gross income must file even when income is below $5.
+    other: The chart starts the filing requirement at $5.
+  example: A separate filer with one cent of wages and no coverage or other exemption owes the flat payment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/aca/individual_shared_responsibility/individual_shared_responsibility_payment.py
+    prs: []
+  state: unreviewed
 - id: us:long-term-care-premium-index-adjustment
   program: income-tax
   years:
@@ -33306,6 +33581,30 @@ candidates:
     prs: []
   state: ruled
   note: For a parent and child with $44,248 of wages and $300 monthly care in 2025, adjusted income of $42,478.08 yields $3,266 in assistance. Testing unadjusted wages yields $0.
+- id: us:individual-shared-responsibility-threshold-equality
+  program: aca
+  years:
+    from: 2014
+    to: 2018
+    type: tax
+  question: Does income equal to the filing threshold exempt the household from the payment?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 5000A(e)(2) (2016)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleD-chap48-sec5000A.htm
+  - kind: instructions
+    citation: 2018 Instructions for Form 8965, Step 4, line 6
+    url: https://www.irs.gov/pub/irs-prior/i8965--2018.pdf#page=16
+  readings:
+    statute: The exemption applies when household income is less than the threshold.
+    other: The worksheet also exempts income equal to the threshold.
+  example: A single 40-year-old with $12,000 of wages and no coverage or other exemption in 2018 owes $695 at equality.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/aca/individual_shared_responsibility/individual_shared_responsibility_payment.py
+    prs: []
+  state: unreviewed
 - id: us-sd:cca-hourly-private-pay-cap
   program: ccdf
   years:
@@ -43347,6 +43646,93 @@ candidates:
     prs: []
   state: unreviewed
   note: Section 32(f) has the credit determined under tables, so PolicyEngine gives at least $1 in the final phase-out below the income limit.
+- id: us-ga:medicaid-parent-current-poverty-guideline
+  program: medicaid
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Which poverty guideline applies to the five-point disregard in Georgia's Medicaid parent and caretaker income limit in 2026?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(e)(14)(I)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#e_14_I
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4)
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#d_4
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual section 2669, step 4
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2669/
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual Appendix A2, 2026 parent/caretaker column
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
+  readings:
+    statute: Apply the applicable family-size poverty guideline to the state base standard.
+    other: Apply the 2026 table's printed combined dollar amounts, which repeat the 2025 parent column.
+  example: For three people in 2026, the $551 base plus five percent of the $27,320 annual guideline gives $664.83 per month, or $665 under the model's monthly whole-dollar convention. The appendix prints $662.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_parent_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12404
+  state: ruled
+- id: us-ga:medicaid-parent-additional-member-amount
+  program: medicaid
+  years:
+    from: 2024
+    type: calendar
+  question: How much does Georgia's monthly Medicaid parent and caretaker income standard rise for each family member above the last listed size, $150 as the Georgia Medicaid Policy Manual prints, or $50 as the approved state plan page S25 sets?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.110(c), income standard
+    url: https://www.law.cornell.edu/cfr/text/42/435.110#c
+  - kind: plan
+    citation: Georgia approved state plan page S25-3, Parents and Other Caretaker Relatives (GA-13-0020-MM1), approved 02/07/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=19
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual Appendix A2, 2026 parent/caretaker column (the 2024 table prints the same amount)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
+  readings:
+    statute: No statute is supplied; 42 CFR 435.110(c) says "The agency must establish in its State plan the income standard as follows". Georgia's S25-3 lists standards for family sizes 1 to 11 and then "Increment amount $ 50".
+    other: Appendix A2 lists the parent column for family sizes 1 to 12 and then "For each additional member, add:" $150, or $173 in the column that includes the five-point disregard.
+  example: For 13 people in 2026 the base standard is $1,394 a month under the manual and $1,294 under the state plan. With the five-point disregard the limits are $1,745 and $1,645. Each further member widens the gap by $100. Family sizes 2 to 12 are the same under both texts.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ga/dch/medicaid/parent/income_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12404
+  state: ruled
+  note: 'PE-US follows the manual, the table Georgia caseworkers apply and the more recent text: additional_person is $150 and published_additional_person is $173. Ruled by the project lead, 2026-12-28. The manual''s own step from size 11 to size 12 is $50, the state plan''s increment.'
+- id: us-ga:medicaid-parent-one-person-budget-group
+  program: medicaid
+  years:
+    from: 2024
+    type: calendar
+  question: Does Georgia's Medicaid parent and caretaker group have an income standard for a household of one, as the approved state plan page S25 lists, or no one-person group, as the Georgia Medicaid Policy Manual notes?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.110(c), income standard
+    url: https://www.law.cornell.edu/cfr/text/42/435.110#c
+  - kind: plan
+    citation: Georgia approved state plan page S25-3, Parents and Other Caretaker Relatives (GA-13-0020-MM1), approved 02/07/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=19
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual Appendix A2, note under the 2026 income limits table
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
+  readings:
+    statute: No statute is supplied; 42 CFR 435.110(c) says "The agency must establish in its State plan the income standard as follows". Georgia's S25-3 lists $310 a month for household size 1.
+    other: Appendix A2 also prints $310 for family size 1, and notes under the table that "A Budget Group of One does not exist for Parent/Caretaker with Child(ren) Medicaid or Pregnant Woman Medicaid."
+  example: An aunt with no income raises her niece and files no tax return, so her Medicaid household has one person. She is under the state plan's $310 standard. Under the manual's note she has no parent and caretaker group.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_parent_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12404
+  state: ruled
+  note: 'PE-US follows the manual''s note, so a household of one is outside the parent and caretaker group at any income. Ruled by the project lead, 2026-12-28.'
 - id: us-ca:la-general-relief-two-earners
   program: general-relief
   years:

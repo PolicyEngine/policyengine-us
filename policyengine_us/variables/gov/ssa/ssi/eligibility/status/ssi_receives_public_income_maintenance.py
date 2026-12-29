@@ -13,12 +13,15 @@ class ssi_receives_public_income_maintenance(Variable):
         "(416.1163(b)). A child in a TANF grant held down by a family cap "
         "is not treated as receiving TANF (POMS SI 01320.410). This input "
         "is not derived from modeled benefits: SNAP counts SSI as income, "
-        "so deriving it from modeled SNAP would make SSI depend on itself."
+        "so deriving it from modeled SNAP would make SSI depend on itself. "
+        "For allocations, a positive Oklahoma TANF amount entered for a "
+        "one-person SPM unit also counts in Oklahoma. In larger units, "
+        "enter this flag for each child receiving the grant."
     )
     definition_period = YEAR
     default_value = False
     reference = (
-        "https://www.ecfr.gov/current/title-20/section-416.1142#p-416.1142(a)",
+        "https://www.ecfr.gov/current/title-20/section-416.1142#p-416.1142(a)(1)",
         "https://www.ecfr.gov/current/title-20/section-416.1163#p-416.1163(b)",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320141",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320410",

@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    counted_pay,
+)
 
 
 def monthly_unemployment(person, period):
@@ -51,18 +54,21 @@ def excludes_account_interest(person, period, parameters):
     return excluded[state].astype(bool)
 
 
+def unearned_source(person, period, source):
+    if source != "total_unemployment_compensation":
+        return add(person, period, [source])
+    # Amounts entered for every month count first, then a dated claim, then
+    # the year's average.
+    amount = monthly_unemployment(person, period)
+    return counted_pay(person, period, "monthly_unemployment_compensation", amount)
+
+
 def calculated_unearned_income(person, period, parameters):
     """The person's counted unearned income, added up from its sources."""
     p = parameters(period).gov.usda.snap.income
-    sources = p.sources.unearned
-    unemployment = "total_unemployment_compensation"
-    if unemployment in sources:
-        others = [source for source in sources if source != unemployment]
-        unearned = monthly_unemployment(person, period)
-        if others:
-            unearned = unearned + add(person, period, others)
-    else:
-        unearned = add(person, period, sources)
+    unearned = 0
+    for source in p.sources.unearned:
+        unearned = unearned + unearned_source(person, period, source)
     if "interest_income" not in p.sources.unearned:
         return unearned
     excluded = excludes_account_interest(person, period, parameters)
