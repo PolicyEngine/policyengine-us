@@ -9,11 +9,16 @@ class in_withheld_income_tax(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "The estimate assumes no Indiana tax is withheld from a deductible "
-        "civil service pension. If any was withheld, enter the person’s total "
-        "Indiana income tax withheld."
+        "The estimate assumes no Indiana tax is withheld from Social Security "
+        "or the deductible portions of civil service pensions and military "
+        "retired pay. If any was withheld, enter the person’s total Indiana "
+        "income tax withheld."
     )
-    reference = "https://forms.in.gov/download.aspx?id=2464"
+    reference = (
+        "https://forms.in.gov/download.aspx?id=2464",
+        "https://forms.in.gov/Download.aspx?id=17336#page=17",
+        "https://forms.in.gov/Download.aspx?id=17336#page=21",
+    )
 
     def formula(person, period, parameters):
         agi = person("adjusted_gross_income_person", period)
@@ -22,5 +27,12 @@ class in_withheld_income_tax(Variable):
         # personal exemption amount
         personal_exemptions = p.exemptions.base.amount
         annuity = person("in_civil_service_annuity_deduction_person", period)
-        reduced_agi = max_(agi - personal_exemptions - annuity, 0)
-        return p.agi_rate * reduced_agi
+        social_security = person("taxable_social_security", period)
+        military = person("in_military_retirement_deduction_person", period)
+        base = agi - personal_exemptions
+        # Employers withhold on wages, whatever lowers federal income. So taking
+        # out the untaxed amounts can't take the estimate below the wages less the
+        # exemption, or below the base itself where a loss has lowered that.
+        wages = person("irs_employment_income", period) - personal_exemptions
+        untaxed = annuity + social_security + military
+        return p.agi_rate * max_(max_(base - untaxed, min_(base, wages)), 0)

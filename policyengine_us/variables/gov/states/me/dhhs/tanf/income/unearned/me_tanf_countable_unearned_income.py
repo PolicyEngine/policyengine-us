@@ -18,7 +18,7 @@ class me_tanf_countable_unearned_income(Variable):
     definition_period = MONTH
     reference = (
         "https://www.mainelegislature.org/legis/statutes/22/title22sec3762.html",
-        "https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-331",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-11/TANF%20126A%20Rule%20Pages%20%28Clean%29%20.pdf#page=8",
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=7",
     )
     defined_for = StateCode.ME

@@ -136,11 +136,18 @@ NJ:
 NM:
   2015-01-01: 2_000
 NY:
-  2015-01-01: 2_000
-  2024-01-01: 31_175
-  # NY DOH GIS 25 MA/03 and 26 MA/05 publish the January 1 standards.
-  2025-01-01: 32_396
-  2026-01-01: 33_038
+  metadata:
+    uprating:
+      parameter: gov.hhs.fpg_uprating
+      rounding:
+        type: nearest
+        interval: 1
+  values:
+    2015-01-01: 2_000
+    2024-01-01: 31_175
+    # NY DOH GIS 25 MA/03 and 26 MA/05 publish the January 1 standards.
+    2025-01-01: 32_396
+    2026-01-01: 33_038
 NC:
   2015-01-01: 2_000
 ND:
