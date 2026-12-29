@@ -16,7 +16,7 @@ class vt_ccfap_categorically_exempt(Variable):
     def formula(spm_unit, period, parameters):
         # Reach Up (VT TANF) recipients — MONTH variable
         reach_up = spm_unit("is_tanf_enrolled", period)
-        # Protective Services Authorization or an existing protective services input.
+        # The annual protective services flag alone never waives assets.
         protective = (
             add(
                 spm_unit,
@@ -26,7 +26,7 @@ class vt_ccfap_categorically_exempt(Variable):
             > 0
         )
         authorized = spm_unit.any(
-            spm_unit.members("vt_ccfap_has_protective_services_authorization", period)
+            spm_unit.members("vt_ccfap_protective_services_waiver", period)
         )
         # Foster care — MONTH variable
         foster = add(spm_unit, period, ["is_in_foster_care"]) > 0

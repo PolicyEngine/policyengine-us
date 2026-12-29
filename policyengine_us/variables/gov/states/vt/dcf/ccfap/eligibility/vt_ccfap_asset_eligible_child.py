@@ -13,10 +13,5 @@ class vt_ccfap_asset_eligible_child(Variable):
     reference = "https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1105-Asset-Limit.pdf#page=2"
 
     def formula(person, period):
-        return person.spm_unit("is_ccdf_asset_eligible", period.this_year)
-
-    def formula_2024_10_01(person, period):
-        # October is the first model month covered by the October 7 waiver.
-        return vt_ccfap_asset_eligible_child.formula(person, period) | person(
-            "vt_ccfap_has_protective_services_authorization", period
-        )
+        ordinary = person.spm_unit("is_ccdf_asset_eligible", period.this_year)
+        return ordinary | person("vt_ccfap_protective_services_waiver", period)
