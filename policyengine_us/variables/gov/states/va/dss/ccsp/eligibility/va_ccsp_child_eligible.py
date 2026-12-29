@@ -22,7 +22,12 @@ class va_ccsp_child_eligible(Variable):
         court_supervision = person("is_under_court_supervision", period.this_year)
         age_limit = where(is_disabled | court_supervision, p.disabled_child, p.child)
         aged_out = person("va_ccsp_child_aged_out_during_certification", period)
-        age_eligible = (age < age_limit) | (aged_out & (age < age_limit + 1))
+        # 8VAC20-790-40(L): use age at determination. Only a missing
+        # child answer falls back to this family's enrollment.
+        enrolled = person.spm_unit("va_ccsp_enrolled", period)
+        continuing = (aged_out == 1) | ((aged_out == -1) & enrolled)
+        first_year = (age >= age_limit) & (age < age_limit + 1)
+        age_eligible = (age < age_limit) | (first_year & continuing)
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
