@@ -37,7 +37,7 @@ class pell_grant_worksheet_in_whole_dollars(Variable):
         if not np.any(applies):
             return applies
         year = period.offset(-2, "year")
-        known = filed_in_dollars(tax_unit, period, year) | entered(
+        known = filed_in_dollars(tax_unit, period, year, parameters) | entered(
             tax_unit, "pell_grant_head_income_tax_paid", period
         )
         for name in [*TAX_LINES, "taxable_income"]:

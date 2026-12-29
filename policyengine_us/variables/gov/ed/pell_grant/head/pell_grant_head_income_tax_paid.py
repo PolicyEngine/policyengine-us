@@ -79,7 +79,9 @@ def filed_tax(tax_unit, period, year, parameters, sources):
     p = parameters(year).gov.irs
     tax, deduction = schedule_se(tax_unit.members, year, p)
     inputs = {
-        "adjusted_gross_income": return_agi(tax_unit, period, year, parameters),
+        "adjusted_gross_income": return_agi(
+            tax_unit, period, year, parameters, separated=True
+        ),
         "self_employment_tax": tax,
         "self_employment_tax_ald_person": deduction,
     }
@@ -136,7 +138,7 @@ class pell_grant_head_income_tax_paid(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.ed.pell_grant.sai.allowances
 
-        def line_24(year):
+        def amount(year):
             if year == period:
                 return tax_unit_non_dep_add(tax_unit, year, p.income_tax_paid_sources)
             return separate_returns(
@@ -149,11 +151,11 @@ class pell_grant_head_income_tax_paid(Variable):
                     "taxable_income",
                     "alternative_minimum_tax",
                 ],
-                lambda unit: earlier_tax(unit, year),
+                lambda unit: line_24(unit, year),
             )
 
-        def earlier_tax(tax_unit, year):
-            filed = filed_in_dollars(tax_unit, period, year)
+        def line_24(tax_unit, year):
+            filed = filed_in_dollars(tax_unit, period, year, parameters)
             if np.any(filed):
                 reported = filed_tax(
                     tax_unit, period, year, parameters, p.income_tax_paid_sources
@@ -188,4 +190,4 @@ class pell_grant_head_income_tax_paid(Variable):
             return worksheet_step(tax_unit, period, tax)
 
         # Form 1040 line 24 cannot be negative.
-        return max_(0, from_income_year(tax_unit, period, line_24))
+        return max_(0, from_income_year(tax_unit, period, amount))

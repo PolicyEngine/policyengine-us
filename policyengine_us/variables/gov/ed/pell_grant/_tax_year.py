@@ -8,7 +8,7 @@ from policyengine_us.model_api import (
     tax_unit_non_dep_add,
     where,
 )
-from policyengine_us.tools.period_branch import open_temporarily
+from policyengine_us.tools.period_branch import drop_recomputed_values, open_temporarily
 
 
 def uses_earlier_year(population, period):
@@ -45,7 +45,7 @@ def wages_off_the_return(person, year):
     return person("employment_income", year) - on_the_return
 
 
-def filers_earned_income(tax_unit, period, year):
+def filers_earned_income(tax_unit, period, year, parameters):
     """The filers' income earned from work in the tax year that the award uses.
 
     On the return it is Form 1040 line 1z plus the business income. Without the
@@ -57,7 +57,7 @@ def filers_earned_income(tax_unit, period, year):
     person = tax_unit.members
     filer = ~person("is_tax_unit_dependent", year)
     original = earnings - tax_unit.sum(filer * wages_off_the_return(person, year))
-    filed = filed_in_dollars(tax_unit, period, year)
+    filed = filed_in_dollars(tax_unit, period, year, parameters)
     if not np.any(filed):
         return original
     wages, business, farm = earned_lines(tax_unit, year)
@@ -94,7 +94,7 @@ def earned_lines(tax_unit, year):
     )
 
 
-def filed_in_dollars(tax_unit, period, year):
+def filed_in_dollars(tax_unit, period, year, parameters):
     """Only reconstruct returns whose income lines we can identify."""
     filed = uses_earlier_year(tax_unit, period) & tax_unit(
         "pell_grant_return_filed_in_whole_dollars", period
@@ -103,9 +103,7 @@ def filed_in_dollars(tax_unit, period, year):
         return filed
     person = tax_unit.members
     filer = ~person("is_tax_unit_dependent", year)
-    p = tax_unit.simulation.tax_benefit_system.get_parameters_at_instant(
-        year.start
-    ).gov.irs
+    p = parameters(year).gov.irs
     supported = {
         "irs_employment_income",
         "taxable_dependent_care_benefits",
@@ -136,9 +134,6 @@ def entered(population, name, year):
     if not has_input_for_period(sim, name, year):
         return np.zeros(population.count, dtype=bool)
     situation = sim.situation_input or getattr(sim, "_ltss_builder_input", None)
-    while not situation and sim.parent_branch is not None:
-        sim = sim.parent_branch
-        situation = sim.situation_input or getattr(sim, "_ltss_builder_input", None)
     situation = situation or {}
     records = situation.get(population.entity.plural, {})
     if not records:
@@ -159,8 +154,6 @@ def separate_returns(tax_unit, year, names, calculate):
     sim = tax_unit.simulation
     award_tax = "pell_grant_head_income_tax_paid" in names
     label = "pell_grant_missing_award_tax" if award_tax else "pell_grant_missing_lines"
-    if sim.branch_name in (label, "pell_grant_proprietors"):
-        return calculate(tax_unit)
     missing = {}
     for name in names:
         if has_input_for_period(sim, name, year):
@@ -190,12 +183,17 @@ def separate_returns(tax_unit, year, names, calculate):
             label,
             lambda: get_override_branch(sim, label, year, {}, inherit_calculated=False),
         ) as branch:
-            for name, blank in zip(missing, pattern):
-                if blank:
-                    branch.delete_arrays(name, year)
+            blanks = {name for name, blank in zip(missing, pattern) if blank}
+            # The helper matches substrings. Keep every supplied line except
+            # those missing on this group of returns.
+            drop_recomputed_values(
+                branch, blanks, preserve_inputs=set(sim.input_variables) - blanks
+            )
             if se in missing and not has_input_for_period(branch, se, year):
                 # A spouse may have entered tax on the same joint return.
-                values = where(supplied, person(se, year), branch.calculate(se, year))
+                values = where(
+                    supplied, person(se, year), branch.populations["person"](se, year)
+                )
                 with temporary_override_branch(
                     branch, "pell_grant_proprietors", year, {se: values}
                 ) as owners:
@@ -233,7 +231,7 @@ def schedule_se(person, year, p):
     return tax, deduction
 
 
-def return_agi(tax_unit, period, year, parameters):
+def return_agi(tax_unit, period, year, parameters, *, separated=False):
     """Read the same line 11 for eligibility, the worksheet and the Tax Table."""
     if year == period:
         return tax_unit("adjusted_gross_income", year)
@@ -245,7 +243,7 @@ def return_agi(tax_unit, period, year, parameters):
 
     def income(unit):
         original = unit("adjusted_gross_income", year)
-        filed = filed_in_dollars(unit, period, year)
+        filed = filed_in_dollars(unit, period, year, parameters)
         if not np.any(filed) or has_input_for_period(
             unit.simulation, "adjusted_gross_income", year
         ):
@@ -286,6 +284,8 @@ def return_agi(tax_unit, period, year, parameters):
             gross = gross - whole_dollars(line)
         return where(filed, gross, original)
 
+    if separated:
+        return income(tax_unit)
     return separate_returns(
         tax_unit, year, ["adjusted_gross_income", "above_the_line_deductions"], income
     )

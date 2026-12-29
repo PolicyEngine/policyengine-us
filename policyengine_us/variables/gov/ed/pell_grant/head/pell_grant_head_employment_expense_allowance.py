@@ -34,7 +34,9 @@ class pell_grant_head_employment_expense_allowance(Variable):
         earnings = from_income_year(
             person,
             period,
-            lambda year: filers_earned_income(person.tax_unit, period, year),
+            lambda year: filers_earned_income(
+                person.tax_unit, period, year, parameters
+            ),
         )
         allowance = min_(
             worksheet_step(person, period, max_(0, earnings) * p.rate), p.cap
