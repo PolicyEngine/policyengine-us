@@ -67,3 +67,34 @@
     # $565 = $5. The $5 of care costs could bring it to $10, so it stays if all the
     # savings together are within the limit: $9,000.03 + $2,999.97 = $12,000.
     wa_tanf: [5, 0]
+
+- name: An entered WA total excludes the SSI child's $150,000.06 once.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 32}
+      owner_1: &ssi_wa_owner {age: 7, is_tax_unit_dependent: true, is_disabled: true, ssi: 9_000, bank_account_assets: 150_000.06}
+      child_1: &ssi_wa_child {age: 3, is_tax_unit_dependent: true}
+      parent_2: {age: 32}
+      owner_2: *ssi_wa_owner
+      child_2: *ssi_wa_child
+      parent_3: {age: 32}
+      owner_3: *ssi_wa_owner
+      child_3: *ssi_wa_child
+    tax_units:
+      return_1: {members: [parent_1, owner_1, child_1]}
+      return_2: {members: [parent_2, owner_2, child_2]}
+      return_3: {members: [parent_3, owner_3, child_3]}
+    spm_units:
+      cent_below: {members: [parent_1, owner_1, child_1], spm_unit_cash_assets: 162_000.05}
+      at_limit: {members: [parent_2, owner_2, child_2], spm_unit_cash_assets: 162_000.06}
+      cent_above: {members: [parent_3, owner_3, child_3], spm_unit_cash_assets: 162_000.07}
+    households:
+      home_1: {members: [parent_1, owner_1, child_1], state_code: WA, household_vehicles_owned: 0, household_vehicles_value: 0, household_vehicles_debt: 0}
+      home_2: {members: [parent_2, owner_2, child_2], state_code: WA, household_vehicles_owned: 0, household_vehicles_value: 0, household_vehicles_debt: 0}
+      home_3: {members: [parent_3, owner_3, child_3], state_code: WA, household_vehicles_owned: 0, household_vehicles_value: 0, household_vehicles_debt: 0}
+  output:
+    # $162,000.06 - $150,000.06 = $12,000. Only the last family exceeds the limit.
+    wa_tanf_resources_eligible: {2026-01: [true, true, false]}
+    # The parent and younger child receive 12 x $570 = $6,840.
+    wa_tanf: [6_840, 6_840, 0]

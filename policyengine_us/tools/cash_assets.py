@@ -6,12 +6,12 @@ CENTS = 100
 def in_cents(amount):
     """Stored dollar amounts in cents, to the whole cent that each can stand for.
 
-    An amount stands for a whole cent if single precision stores both as the same
-    number. Any other amount, such as an uprated balance, keeps its fraction.
+    Use whole cents only if they round-trip at the original storage precision.
+    Other amounts, such as uprated balances, keep their fractions.
     """
     exact = amount.astype(np.float64) * CENTS
     whole = np.rint(exact)
-    is_whole = (whole / CENTS).astype(np.float32) == amount.astype(np.float32)
+    is_whole = (whole / CENTS).astype(amount.dtype) == amount
     return np.where(is_whole, whole, exact)
 
 
@@ -24,13 +24,15 @@ def cash_assets_without(spm_unit, year, excluded, accounts):
     """
     person = spm_unit.members
     own = np.zeros(person.count, dtype=np.float64)
+    account_total = np.zeros(spm_unit.count, dtype=np.float64)
     for account in accounts:
-        own = own + in_cents(person(account, year))
-    everybody = spm_unit.sum(own)
+        balance = person(account, year)
+        own = own + in_cents(balance)
+        # Mirror the dollar addition order of adds to identify derived totals.
+        account_total = account_total + spm_unit.sum(balance)
     stored = spm_unit("spm_unit_cash_assets", year)
-    # Single precision can store the total a fraction of a cent off, so taking an
-    # exact amount from it would leave a family at the limit just above it. If the
-    # stored total is the sum of the members' accounts, use the exact sum.
-    is_sum = (everybody / CENTS).astype(stored.dtype) == stored
-    total = np.where(is_sum, everybody, in_cents(stored))
-    return np.maximum(total - spm_unit.sum(own * excluded), 0) / CENTS
+    # For a matching total, sum the included balances directly in cents.
+    # Otherwise deduct only the excluded balances from the entered total.
+    included = spm_unit.sum(own * ~excluded)
+    remaining = in_cents(stored) - spm_unit.sum(own * excluded)
+    return np.maximum(np.where(stored == account_total, included, remaining), 0) / CENTS

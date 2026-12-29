@@ -37,3 +37,65 @@
     nc_tanf_resources_eligible: [true, true, false, true]
     # The parent and the second child get half of $472 a month: 12 x $236 = $2,832.
     nc_tanf: [2_832, 2_832, 0, 2_832]
+
+- name: An entered NC total excludes the undocumented child's $150,000.06 once.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 32}
+      owner_1: &undocumented_owner {age: 7, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED, bank_account_assets: 150_000.06}
+      child_1: &undocumented_child {age: 3, is_tax_unit_dependent: true}
+      parent_2: {age: 32}
+      owner_2: *undocumented_owner
+      child_2: *undocumented_child
+      parent_3: {age: 32}
+      owner_3: *undocumented_owner
+      child_3: *undocumented_child
+    tax_units:
+      return_1: {members: [parent_1, owner_1, child_1]}
+      return_2: {members: [parent_2, owner_2, child_2]}
+      return_3: {members: [parent_3, owner_3, child_3]}
+    spm_units:
+      cent_below: {members: [parent_1, owner_1, child_1], spm_unit_cash_assets: 153_000.05}
+      at_limit: {members: [parent_2, owner_2, child_2], spm_unit_cash_assets: 153_000.06}
+      cent_above: {members: [parent_3, owner_3, child_3], spm_unit_cash_assets: 153_000.07}
+    households:
+      home_1: {members: [parent_1, owner_1, child_1], state_code: NC}
+      home_2: {members: [parent_2, owner_2, child_2], state_code: NC}
+      home_3: {members: [parent_3, owner_3, child_3], state_code: NC}
+  output:
+    # $153,000.06 - $150,000.06 = $3,000. Only the last family exceeds the limit.
+    nc_tanf_resources_eligible: [true, true, false]
+    # The parent and younger child receive 12 x ($472 / 2) = $2,832.
+    nc_tanf: [2_832, 2_832, 0]
+
+- name: An entered NC total excludes the SSI child's $150,000.06 once.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 32}
+      owner_1: &ssi_nc_owner {age: 7, is_tax_unit_dependent: true, is_disabled: true, ssi: 9_000, bank_account_assets: 150_000.06}
+      child_1: &ssi_nc_child {age: 3, is_tax_unit_dependent: true}
+      parent_2: {age: 32}
+      owner_2: *ssi_nc_owner
+      child_2: *ssi_nc_child
+      parent_3: {age: 32}
+      owner_3: *ssi_nc_owner
+      child_3: *ssi_nc_child
+    tax_units:
+      return_1: {members: [parent_1, owner_1, child_1]}
+      return_2: {members: [parent_2, owner_2, child_2]}
+      return_3: {members: [parent_3, owner_3, child_3]}
+    spm_units:
+      cent_below: {members: [parent_1, owner_1, child_1], spm_unit_cash_assets: 153_000.05}
+      at_limit: {members: [parent_2, owner_2, child_2], spm_unit_cash_assets: 153_000.06}
+      cent_above: {members: [parent_3, owner_3, child_3], spm_unit_cash_assets: 153_000.07}
+    households:
+      home_1: {members: [parent_1, owner_1, child_1], state_code: NC}
+      home_2: {members: [parent_2, owner_2, child_2], state_code: NC}
+      home_3: {members: [parent_3, owner_3, child_3], state_code: NC}
+  output:
+    # $153,000.06 - $150,000.06 = $3,000. Only the last family exceeds the limit.
+    nc_tanf_resources_eligible: [true, true, false]
+    # The parent and younger child receive 12 x ($472 / 2) = $2,832.
+    nc_tanf: [2_832, 2_832, 0]
