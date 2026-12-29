@@ -1,0 +1,15 @@
+description: Alaska pays this share of the capped Temporary Assistance grant in summer when both parents can work full time.
+values:
+  2015-01-01: null
+  2026-01-01: 0.5
+
+metadata:
+  unit: /1
+  label: Alaska ATAP two-parent summer payment rate
+  reference:
+    - title: AS 47.27.025 - Cash assistance
+      href: https://www.akleg.gov/basis/statutes.asp#47.27.025
+    - title: 7 AAC 45.523 - Maximum payment levels
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.523&secEnd=7.45.523
+    - title: Alaska TANF State Plan (2026–2028)
+      href: https://health.alaska.gov/media/hgja52sa/alaska-tanf-state-plan-2026-2028.pdf

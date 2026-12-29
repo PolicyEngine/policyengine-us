@@ -1,0 +1,14 @@
+description: Alaska pays no monthly Temporary Assistance grant below this amount.
+values:
+  2015-01-01: null
+  2026-01-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Alaska ATAP minimum monthly payment
+  reference:
+    - title: AS 47.27.025 - Cash assistance
+      href: https://www.akleg.gov/basis/statutes.asp#47.27.025
+    - title: 7 AAC 45.525 - Determining the amount of payment
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.525&secEnd=7.45.525
