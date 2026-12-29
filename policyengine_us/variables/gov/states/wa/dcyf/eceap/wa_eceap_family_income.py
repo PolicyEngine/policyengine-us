@@ -27,7 +27,9 @@ def eceap_countable_family_income(
     social_security = spm_unit.sum(where(unrelated, 0, child_benefit))
     # PAO-45(3): the input is limited to documented, court-ordered payments
     # made by parents or guardians of ECEAP applicants in the family.
-    support_paid = spm_unit.sum(max_(person("wa_eceap_child_support_paid", period), 0))
+    support_paid = spm_unit.sum(
+        where(unrelated, 0, max_(person("wa_eceap_child_support_paid", period), 0))
+    )
     return max_(income + social_security - support_paid, 0).astype(np.float32)
 
 

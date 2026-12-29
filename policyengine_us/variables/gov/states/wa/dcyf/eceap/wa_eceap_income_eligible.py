@@ -65,6 +65,10 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         prior_year if eceap_has_prior_income(person, prior_year, parameters) else year
     )
     reported_cents = spm_unit("wa_eceap_application_family_income_cents", period)
+    applicant_cents = person("wa_eceap_applicant_income_cents", period)
+    reported_cents = where(
+        applicant_cents != UNREPORTED_INCOME, applicant_cents, reported_cents
+    )
     has_exact_income = reported_cents != UNREPORTED_INCOME
     income = where(
         has_exact_income,
@@ -122,7 +126,15 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
             income,
         )
 
-    named, amount = named_parent_income(person, income_year, year, parameters)
+    named, amount, linked_size = named_parent_income(
+        person,
+        income_year,
+        year,
+        parameters,
+        unrelated,
+        (unrelated_children > 0) | (entered > 0),
+    )
+    size = where(named & ~family_of_one & (entered <= 0), linked_size, size)
     income = where(named & ~has_exact_income, amount, income)
 
     if policy.foster_child_family_of_one:
@@ -178,8 +190,9 @@ class wa_eceap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     documentation = (
-        "Outside the family-of-one rule, verified application cents take "
-        "priority over named parents or guardians. Without a valid name, "
+        "After family-of-one rules, use verified applicant cents, shared "
+        "application cents, then named parents or guardians. An adjusted "
+        "family without ECEAP IDs uses known resident parents. Otherwise "
         "use shared SPM income. Enter wa_eceap_applicant_family_size to "
         "supply the PAO-43 count independently of parent IDs. "
         "Monthly application income test. Use a verified lookback income if "

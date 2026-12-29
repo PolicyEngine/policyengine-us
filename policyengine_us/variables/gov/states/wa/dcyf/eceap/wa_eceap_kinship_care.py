@@ -13,7 +13,8 @@ class wa_eceap_kinship_care(Variable):
         "before July 2021. From July 2021, when the family-of-one rule applies, "
         "derive this child's applicable income from the reported kinship grant, "
         "SSI, and Social Security components under the standards in effect "
-        "in the application month. From July 2026 no care payments count. "
+        "in the application month. July 2024 is the first modeled survivor "
+        "listing. Earlier treatment is unknown. From July 2026 no care payments count. "
         "To report a verified total of applicable payments in cents, specify "
         "the monthly care arrangement."
     )

@@ -12,8 +12,9 @@ class wa_birth_to_three_eceap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     documentation = (
-        "Outside the family-of-one rule, verified application cents take "
-        "priority over named parents or guardians. Without a valid name, "
+        "After family-of-one rules, use verified applicant cents, shared "
+        "application cents, then named parents or guardians. An adjusted "
+        "family without ECEAP IDs uses known resident parents. Otherwise "
         "use shared SPM income. Enter wa_eceap_applicant_family_size to "
         "supply the PAO-43 count independently of parent IDs. "
         "Monthly application income test using the same income lookback and "

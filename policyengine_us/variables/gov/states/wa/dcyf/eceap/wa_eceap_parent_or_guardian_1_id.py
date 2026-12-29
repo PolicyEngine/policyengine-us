@@ -14,12 +14,12 @@ class wa_eceap_parent_or_guardian_1_id(Variable):
         "entered, the other's income is left out. Name actual guardians, not "
         "somebody who only claims the child for tax. Enter person_id for "
         "everybody in the household, nonzero and distinct. When neither is "
-        "entered, or neither names somebody in the household, the child is "
-        "assessed on the income of the whole SPM unit, which can count "
-        "people who aren't the child's parents. Also enter "
-        "wa_eceap_applicant_family_size when the SPM unit has anybody "
-        "outside this child's PAO-43 family, such as a host. Otherwise the "
-        "parents' income is compared with the limit for the whole SPM unit. "
+        "entered and an unrelated placement or reported family size adjusts "
+        "the assessment, known resident parent links supply the parents. "
+        "Unresolved links leave the shared assessment in place. With links "
+        "the count includes the applicant, linked parents and minor siblings "
+        "sharing a parent, excluding unrelated placements. Enter "
+        "wa_eceap_applicant_family_size for a different PAO-43 count. "
         "Enter child support received on the parent, not on the child."
     )
     reference = (

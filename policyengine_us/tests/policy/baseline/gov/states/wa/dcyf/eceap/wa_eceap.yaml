@@ -391,3 +391,65 @@
   output:
     # $30,000 exceeds $14,580 × 200% = $29,160 even with a risk factor.
     wa_eceap: {2023-03: [0, 0, 0, 0]}
+
+- name: Known parents exclude the host grandmother when a foster placement changes family size in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 2, social_security: 16_000}
+      mother: {age: 30, person_id: 1, parent_1_id: 2, employment_income: 20_000}
+      applicant: {age: 4, person_id: 3, parent_1_id: 1}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      unit: {members: [grandmother, mother, applicant, foster], tanf: 0}
+    tax_units:
+      unit: {members: [grandmother, mother, applicant, foster]}
+    households:
+      home: {members: [grandmother, mother, applicant, foster], state_code: WA}
+  output:
+    # $36,000 exceeds $24,860 × 130% for three. Mother's $20,000 is
+    # below $19,720 × 130% = $25,636 for two. Restore the $11,309 slot.
+    wa_eceap: [0, 0, 11_309, 0]
+
+- name: Known parents exclude the host grandmother when a foster placement changes family size in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 2, social_security: 16_000}
+      mother: {age: 30, person_id: 1, parent_1_id: 2, employment_income: 25_000}
+      applicant: {age: 4, person_id: 3, parent_1_id: 1}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+    spm_units:
+      unit: {members: [grandmother, mother, applicant, foster], tanf: 0, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      unit: {members: [grandmother, mother, applicant, foster]}
+    households:
+      home: {members: [grandmother, mother, applicant, foster], state_code: WA}
+  output:
+    # $41,000 exceeds $25,820 × 130% for three. Mother's $25,000 is
+    # below $20,440 × 130% = $26,572 for two. Basic Food alone pays
+    # 2 × $15,638 / 12 = $2,606.33. Both half-year rates give $13,473.50.
+    wa_eceap: [0, 0, 13_473.50, 0]
+
+- name: Sister B's TANF is outside sister A's verified application.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, person_id: 1, employment_income: 25_000}
+      b: {age: 31, person_id: 2}
+      applicant: {age: 4, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 2_500_000, 2024-02: 2_500_000, 2024-03: 2_500_000, 2024-04: 2_500_000, 2024-05: 2_500_000, 2024-06: 2_500_000, 2024-07: 2_500_000, 2024-08: 2_500_000, 2024-09: 2_500_000, 2024-10: 2_500_000, 2024-11: 2_500_000, 2024-12: 2_500_000}}
+      cousin: {age: 8, person_id: 4, parent_1_id: 2}
+    spm_units:
+      unit: {members: [a, b, applicant, cousin], tanf: 6_000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      unit: {members: [a, b, applicant, cousin]}
+    households:
+      home: {members: [a, b, applicant, cousin], state_code: WA}
+  output:
+    # $25,000 < $20,440 × 130% = $26,572 < $25,000 + $6,000.
+    # Basic Food alone pays $2,606.33 for November and December.
+    # All months pay ($11,309 + $15,638) / 2 = $13,473.50.
+    wa_eceap: [0, 0, 13_473.50, 0]

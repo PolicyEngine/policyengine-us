@@ -1076,7 +1076,7 @@
   output:
     # Shared income includes $1,000 SSI. The child has $2,000 grant +
     # $1,000 SSI + $12,000 SSDI = $15,000 < $13,590 × 130% = $17,667.
-    # Survivor payments first count in July 2024.
+    # July 2024 is the first modeled survivor listing. Earlier law is unknown.
     # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=44
     wa_eceap_family_income: 1_000
     wa_eceap_income_eligible:
@@ -1604,3 +1604,80 @@
     wa_eceap_income_eligible:
       2024-06: [false, true]
       2024-07: [false, true]
+
+- name: Verified zero and missing income stay separate across homes reusing IDs.
+  period: 2026
+  input:
+    people:
+      first: {age: 30, person_id: 1, employment_income: 80_000}
+      a: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_income_cents: {2026-06: 0}}
+      second: {age: 30, person_id: 1, employment_income: 90_000}
+      b: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      one: {members: [first, a], tanf: 0}
+      two: {members: [second, b], tanf: 0}
+    tax_units:
+      one: {members: [first, a]}
+      two: {members: [second, b]}
+    households:
+      one: {members: [first, a], state_code: WA}
+      two: {members: [second, b], state_code: WA}
+  output:
+    # Only A reports $0 in June. Both earnings exceed both limits in July.
+    wa_eceap_income_eligible:
+      2026-06: [false, true, false, false]
+      2026-07: [false, false, false, false]
+    wa_birth_to_three_eceap_income_eligible:
+      2026-06: [false, true, false, false]
+      2026-07: [false, false, false, false]
+
+- name: Adoption support overrides verified zero through June 2026 for both programs.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 100_000}
+      child:
+        age: 2
+        wa_eceap_care_arrangement: {2026-06: ADOPTED_FROM_CARE, 2026-07: ADOPTED_FROM_CARE}
+        wa_eceap_applicant_income_cents: {2026-06: 0, 2026-07: 10_000_000}
+        wa_eceap_care_grant_cents: {2026-06: 5_000_000, 2026-07: 5_000_000}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $50,000 exceeds both one-person limits in June. July counts $0.
+    wa_eceap_income_eligible:
+      2026-06: [false, false]
+      2026-07: [false, true]
+    wa_birth_to_three_eceap_income_eligible:
+      2026-06: [false, false]
+      2026-07: [false, true]
+
+- name: Resident links identify a sibling but exclude hosts with the same IDs in another home.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income: 40_000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 8, person_id: 3, parent_1_id: 1}
+      host: {age: 60, person_id: 4, employment_income: 80_000}
+      other: {age: 30, person_id: 1, employment_income: 40_000}
+      applicant: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      grandparent: {age: 60, person_id: 3}
+    spm_units:
+      one: {members: [parent, child, sibling, host], tanf: 0}
+      two: {members: [other, applicant, grandparent], tanf: 0}
+    tax_units:
+      one: {members: [parent, child, sibling, host]}
+      two: {members: [other, applicant, grandparent]}
+    households:
+      one: {members: [parent, child, sibling, host], state_code: WA}
+      two: {members: [other, applicant, grandparent], state_code: WA}
+  output:
+    # $34,103.82 for two < $40,000 < $42,128.25 for three.
+    # Only the first applicant has a sibling. Shared totals are $120,000 and $40,000.
+    wa_eceap_income_eligible:
+      2026-01: [false, true, false, false, true, false, true]
