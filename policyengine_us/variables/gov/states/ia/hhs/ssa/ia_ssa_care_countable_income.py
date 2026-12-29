@@ -63,7 +63,7 @@ class ia_ssa_care_countable_income(Variable):
         # absent parent, as SSI does. SSI's amount adds students aged 18 to 21.
         excluded_support = max_(
             ~adult
-            * person("child_support_received", period)
+            * person("ssi_child_support_income", period)
             * ssi.income.exclusions.child_support_share,
             person("ssi_child_support_exclusion", period),
         )

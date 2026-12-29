@@ -27,7 +27,7 @@ def ok_ssp_income(person, period, parameters, *, combined):
     unearned = max_(
         unearned
         - child
-        * np.floor(max_(person("child_support_received", period), 0) + 0.5)
+        * np.floor(max_(person("ssi_child_support_income", period), 0) + 0.5)
         * ssi.income.exclusions.child_support_share,
         0,
     )
