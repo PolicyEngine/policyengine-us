@@ -640,3 +640,313 @@
       2026-12: [0, 990]
     # 6 x $990 and 12 x $990.
     co_child_care_subsidies: [5_940, 11_880]
+
+# A parent earning $1,000 a month owes floor($10 x 0.55) = $5.
+# Adams County Rate Plan, October 2025, Center, After School, tiers 1 and 2.
+# $22.95 x 16 = $367.20. Pay the lesser of that and the bill, less $5.
+- name: Adams after-school care below the ceiling.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $352 - $5.
+    co_ccap_subsidy: 347
+    co_ccap_charges_above_rate: 0
+    co_ccap_after_school_subsidy: 347
+
+- name: At the Adams after-school ceiling.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4406.4}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $367.20 - $5.
+    co_ccap_subsidy: 362.2
+    co_ccap_charges_above_rate: 0
+    co_ccap_after_school_subsidy: 362.2
+
+- name: Above the Adams after-school ceiling.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4800}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $400 - $367.20 stays with the provider as a write-off.
+    co_ccap_subsidy: 362.2
+    co_ccap_charges_above_rate: 32.8
+    co_ccap_after_school_subsidy: 362.2
+
+- name: Twelve months of Adams after-school care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income: {2026: 12_000}}
+      child:
+        age: {2026: 8}
+        childcare_hours_per_day: {2026: 3}
+        childcare_attending_days_per_month: {2026: 16}
+        co_quality_rating_of_child_care_facility: {2026: 1}
+        after_school_expenses: {2026: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: CO}
+        county: {2026: ADAMS_COUNTY_CO}
+  output:
+    # 12 x ($352 - $5).
+    co_ccap_subsidy: 4164
+    co_ccap_charges_above_rate: 0
+    co_ccap_after_school_subsidy: 4164
+
+- name: September still uses the regular part-time rate.
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $19.16 x 16 - $5.
+    co_ccap_subsidy: 301.56
+    co_ccap_charges_above_rate: 45.44
+
+- name: Denver keeps the regular part-time rate.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: DENVER_COUNTY_CO}
+  output:
+    # $21.26 x 16 - $5.
+    co_ccap_subsidy: 335.16
+    co_ccap_charges_above_rate: 11.84
+
+- name: Level 3 keeps the regular rate and discounted fee.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 3}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $23.67 x 16 covers $352. The fee falls to $5 x 0.8.
+    co_ccap_subsidy: 348
+    co_ccap_charges_above_rate: 0
+
+- name: Six hours keeps the full-time fee and the after-school ceiling.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 6}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $22.95 x 16 covers $352. The full fee is $10.
+    co_ccap_subsidy: 342
+    co_ccap_charges_above_rate: 0
+
+- name: An additional $10 regular charge keeps the regular rate.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+        pre_subsidy_childcare_expenses: {2025: 120}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $20.53 x 16 - $5. The provider absorbs $362 - $328.48.
+    co_ccap_subsidy: 323.48
+    co_ccap_charges_above_rate: 33.52
+
+- name: A blank county keeps the regular ceiling alongside an identified Adams family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &worker {age: 32, employment_income: 12_000}
+      child_a: &pupil
+        age: 8
+        childcare_hours_per_day: 3
+        childcare_attending_days_per_month: 16
+        co_quality_rating_of_child_care_facility: 1
+        after_school_expenses: 4_800
+      parent_b: *worker
+      child_b: *pupil
+    households:
+      blank: {members: &a [parent_a, child_a], state_code: CO}
+      adams: {members: &b [parent_b, child_b], state_code: CO, county: ADAMS_COUNTY_CO}
+    spm_units: &separate
+      first: {members: *a}
+      second: {members: *b}
+    families: *separate
+    tax_units: *separate
+    marital_units: &singles
+      one: {members: [parent_a]}
+      two: {members: [child_a]}
+      three: {members: [parent_b]}
+      four: {members: [child_b]}
+  output:
+    # Blank: $37.33 x 55% rounds to $20.53. 12 x ($20.53 x 16 - $5).
+    # Adams: 12 x ($22.95 x 16 - $5). Both ceilings bind below $400.
+    co_ccap_subsidy: [3_881.76, 4_346.40]
+
+- name: Adams five days weekly and twelve monthly across the October change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *worker
+      child_a: &weekly
+        age: 8
+        childcare_hours_per_day: 3
+        childcare_days_per_week: 5
+        after_school_expenses: 6_000
+      parent_b: *worker
+      child_b: &monthly
+        <<: *weekly
+        childcare_days_per_week: 0
+        childcare_attending_days_per_month: 12
+    households: &locations
+      first: {members: *a, state_code: CO, county_str: ADAMS_COUNTY_CO}
+      second: {members: *b, state_code: CO, county_fips: "08001"}
+    spm_units: *separate
+    families: *separate
+    tax_units: *separate
+    marital_units: *singles
+  output:
+    # (9 x $19.16 + 3 x $22.95) x (260/12 or 12 days) - 12 x $5.
+    co_ccap_subsidy: [5_167.95, 2_835.48]
+
+- name: Adams five days weekly and twelve monthly for a full year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *worker
+      child_a: *weekly
+      parent_b: *worker
+      child_b: *monthly
+    households: *locations
+    spm_units: *separate
+    families: *separate
+    tax_units: *separate
+    marital_units: *singles
+  output:
+    # $22.95 x (260 or 144 days) - 12 x $5.
+    co_ccap_subsidy: [5_907, 3_244.80]
+
+- name: Six-hour Adams days use the after-school ceiling with the full fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: {<<: *pupil, childcare_hours_per_day: 6}
+    households:
+      home: {members: [parent, child], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    # $37.33 x 16 would cover $400. Instead pay 12 x ($22.95 x 16 - $10).
+    co_ccap_subsidy: 4_286.40
+
+- name: Missing days cannot distinguish a five-day week from twelve days a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: {<<: *weekly, childcare_days_per_week: 0}
+    households:
+      home: {members: [parent, child], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    # Keep the regular estimate of $20.53 x 260 - 12 x $5. Applying
+    # $22.95 to 260 assumed days would widen the error for 144 days.
+    co_ccap_subsidy: 5_277.80
