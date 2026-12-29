@@ -1,0 +1,1 @@
+Louisiana child care assistance now counts a possible partner when the number of own children shows a shared child. In 2026, leaving out a stepfather who did not work paid $8,316 too much for the year. A mother earning $56,760 and her child's stepfather earning $9,425 received $5,676 too little.
