@@ -1,4 +1,9 @@
+from numbers import Real
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
 
 
 class sd_cca_parent_in_eligible_activity(Variable):
@@ -8,8 +13,8 @@ class sd_cca_parent_in_eligible_activity(Variable):
     definition_period = MONTH
     defined_for = StateCode.SD
     reference = (
+        # PDF pages 35, 37, 44.
         "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=35",
-        "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37",
     )
 
     def formula(person, period, parameters):
@@ -18,7 +23,31 @@ class sd_cca_parent_in_eligible_activity(Variable):
         weekly_hours = person("weekly_hours_worked", period.this_year)
         # BEES Section 10.1.1 converts weekly hours with a 4.3 factor and
         # rounds the result up to the next whole monthly hour.
-        monthly_hours = np.ceil(weekly_hours * p.weekly_to_monthly_factor)
+        converted = weekly_hours * p.weekly_to_monthly_factor
+        stored_monthly_hours = np.ceil(converted)
+        boundary = p.monthly_hours - 1
+        candidate = (converted > boundary) & (converted <= p.monthly_hours)
+        # From the August 2026 manual, resolve only a possible extra
+        # qualifying hour. Both sides of 79 / 4.3 can store identically.
+        if period.start >= (2026, 8, 1) and np.any(candidate):
+            year = period.this_year
+            entries = entered_values(person, "weekly_hours_worked", year)
+            if entries is not None:
+                original = np.array(
+                    [x if isinstance(x, Real) else np.nan for x in entries],
+                    dtype=np.float64,
+                )
+                response = person("weekly_hours_worked_behavioural_response", year)
+                unchanged = (original.astype(weekly_hours.dtype) == weekly_hours) & (
+                    response == 0
+                )
+                # Compare before rounding up so the exact quotient stays
+                # on the whole hour even if multiplication rounds upward.
+                at_or_below = original <= boundary / float(p.weekly_to_monthly_factor)
+                converted = where(
+                    candidate & unchanged & at_or_below, boundary, converted
+                )
+        monthly_hours = np.ceil(converted)
         # An employed caretaker must work at least 80 hours per month at a
         # salary equivalent to the federal minimum wage (BEES Manual Section
         # 7.1).
@@ -34,11 +63,13 @@ class sd_cca_parent_in_eligible_activity(Variable):
         # federal minimum wage, converted with the 4.3 factor); as a
         # simplification, reported work hours stand in for that derivation, so
         # a caretaker whose reported hours fall short of the income-derived
-        # hours does not qualify through this path.
+        # hours does not qualify through this path. Keep the stored hours
+        # here because the manual derives hours from net income rather
+        # than the original weekly entry.
         self_employment_income = person("self_employment_income", period)
-        meets_self_employment_requirement = (monthly_hours >= p.monthly_hours) & (
-            self_employment_income >= p.monthly_hours * min_wage
-        )
+        meets_self_employment_requirement = (
+            stored_monthly_hours >= p.monthly_hours
+        ) & (self_employment_income >= p.monthly_hours * min_wage)
         # Full-time students meet the 12-semester-credit-hour minimum; the
         # combined 80-hour work-plus-school path and positive TANF activity
         # hours are represented through the CCDF activity-test fallback.
