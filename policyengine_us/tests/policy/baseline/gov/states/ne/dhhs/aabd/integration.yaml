@@ -1957,3 +1957,18 @@
     ssi_if_takes_up: 0
   output:
     ne_aabd: 1447
+
+- name: Unused retirement below the 2020 federal spouse allocation
+  period: 2020
+  input:
+    people:
+      client: {age: 75, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY}
+      spouse: {age: 60, social_security_retirement: 4680}
+    marital_units: &retired
+      couple: {members: [client, spouse]}
+    tax_units: *retired
+    spm_units: *retired
+    households:
+      home: {members: [client, spouse], state_code: NE}
+  output:
+    ne_aabd: {2020: [48, 0], 2020-01: [4, 0]}
