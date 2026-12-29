@@ -15,7 +15,9 @@ class aca_dependents_in_other_tax_units(Variable):
     definition_period = YEAR
     reference = "https://www.ecfr.gov/current/title-26/section-1.36B-1#p-1.36B-1(d)"
 
-    def formula(tax_unit, period, parameters):
+    # The test of who has to file starts with the 2015 parameters. Before 2015
+    # nobody's income can be added, so the family size leaves these people out too.
+    def formula_2015(tax_unit, period, parameters):
         person = tax_unit.members
         linked = claimed_in_other_tax_unit(person, period)
         if not linked.any():
