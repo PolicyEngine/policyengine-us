@@ -13,6 +13,7 @@ from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income_person import (
     calculated_unearned_income,
     excludes_account_interest,
+    monthly_unemployment,
 )
 
 
@@ -73,7 +74,10 @@ def counted_unearned_income(spm_unit, period, parameters, share, rounding):
         is_counted_whole = share == 1
         rounded_total = 0
         for source in p.unearned:
-            amount = add(person, period, [source])
+            if source == "total_unemployment_compensation":
+                amount = monthly_unemployment(person, period)
+            else:
+                amount = add(person, period, [source])
             if source == "interest_income":
                 # Interest that the state excludes isn't in the person's total.
                 amount = amount * ~excludes_account_interest(person, period, parameters)
