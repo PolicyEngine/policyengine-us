@@ -366,6 +366,8 @@
   input:
     age: 70
     state_code: WA
+    # Exclude independent all-group coverage outside SSI and MSP.
+    has_aged_or_disabled_medicaid_besides_msp: false
     gross_medicare_part_b_premium: 2_400
     base_part_b_premium: 2_400
     ssi: 0
@@ -405,6 +407,8 @@
   period: 2025
   input:
     age: 70
+    # Texas covers the SSI group without an independent all-group buy-in.
+    state_code: TX
     gross_medicare_part_b_premium: 3_108
     # Both pathways cover January, and SSI buy-in also covers February.
     msp_part_b_premium_coverage:

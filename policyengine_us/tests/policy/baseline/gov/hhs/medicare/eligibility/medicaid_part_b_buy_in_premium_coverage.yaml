@@ -266,14 +266,34 @@
         age: 70
         taxable_pension_income: 30_000
         receives_ssi:
-          2026: false
           2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
       person2:
         age: 70
         taxable_pension_income: 30_000
         receives_ssi:
-          2026: true
           2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
     households:
       household1: {members: [person1], state_code: TX}
       household2: {members: [person2], state_code: TX}
