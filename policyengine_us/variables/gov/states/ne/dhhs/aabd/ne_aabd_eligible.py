@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
     _ssi_couple_total,
@@ -73,10 +76,55 @@ def _ne_aabd_meets_non_ssi_conditions(person, period):
     )
 
 
-def _state_entries_complete(person, period, spouse, spouse_row):
+def _ssi_payable(person, period, parameters, spouse):
+    # 469 NAC 2-010.01(B)(vi)(3), first full month after June 6, 2022.
+    payable = person("ssi_if_takes_up", period) > 0
+    year = period.this_year
+    if (
+        period.start.date.isoformat() < "2022-07-01"
+        or parameters(period).gov.ssa.ssi.abolish_ssi
+        or has_input_for_period(person.simulation, "ssi_if_takes_up", period)
+        or has_input_for_period(person.simulation, "ssi_if_takes_up", year)
+        or has_input_for_period(
+            person.simulation, "ssi_countable_income_monthly", period
+        )
+        or has_input_for_period(person.simulation, "ssi_countable_income", year)
+    ):
+        return payable
+
+    wages = person("ne_aabd_monthly_earnings", period)
+    reported = (wages >= 0) & (spouse < 0) & person("is_ssi_aged", year)
+    if not np.any(reported):
+        return payable
+
+    # Only replace the annual average when the federal budget is wages alone.
+    wages_only = (
+        reported
+        & person("is_ssi_eligible", period)
+        & (person("ssi_earned_income", year) == person("employment_income", year))
+        & (person("ssi_marital_unearned_income", period) == 0)
+        & (person("ne_aabd_monthly_unearned_income", period) <= 0)
+        & (person("ssi_in_kind_support_and_maintenance_monthly", period) == 0)
+        & (
+            person("ssi_unearned_income_deemed_from_ineligible_parent_monthly", period)
+            == 0
+        )
+        & (person("ssi_income_deemed_from_ineligible_spouse_monthly", period) == 0)
+        & (
+            person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
+            == 0
+        )
+    )
+    countable = _apply_ssi_exclusions_monthly(wages, 0, parameters, period)
+    return where(
+        wages_only, countable < person("ssi_amount_if_eligible", period), payable
+    )
+
+
+def _state_entries_complete(person, period, parameters, spouse, spouse_row):
     # 469 NAC ch. 2, pp. 38-39. A pending claim satisfies the filing rule.
     year = period.this_year
-    filed = (person("ssi_if_takes_up", period) <= 0) | person(
+    filed = ~_ssi_payable(person, period, parameters, spouse) | person(
         "ne_aabd_ssi_application_pending", period
     )
     joint = person("ne_aabd_couple_rate_applies", period)
@@ -142,7 +190,7 @@ class ne_aabd_eligible(Variable):
 
         candidate = _ne_aabd_meets_non_ssi_conditions(
             person, period
-        ) & _state_entries_complete(person, period, spouse, spouse_row)
+        ) & _state_entries_complete(person, period, parameters, spouse, spouse_row)
         need = annual_need_cents(person, period, parameters)
         income = annual_countable_cents(person, period, parameters)
         # Half-counted earnings and a couple split can leave quarter cents.

@@ -1886,3 +1886,74 @@
       single: {members: [pensioner], state_code: NE}
   output:
     ne_aabd: [0, 0, 0]
+
+- name: Monthly wages determine whether an SSI application is required
+  period: 2026
+  input:
+    people:
+      seasonal: &seasonal
+        age: 75
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+        takes_up_ssi_if_eligible: false
+        employment_income: 30000
+        ne_aabd_monthly_earnings: {2026-01: 5000, 2026-02: 5000, 2026-03: 5000, 2026-04: 5000, 2026-05: 5000, 2026-06: 5000, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      pending:
+        <<: *seasonal
+        ne_aabd_ssi_application_pending: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      unknown: {<<: *seasonal, ne_aabd_monthly_earnings: -1}
+    marital_units: &workers
+      seasonal: {members: [seasonal]}
+      pending: {members: [pending]}
+      unknown: {members: [unknown]}
+    spm_units: *workers
+    tax_units: *workers
+    households:
+      seasonal: {members: [seasonal], state_code: NE}
+      pending: {members: [pending], state_code: NE}
+      unknown: {members: [unknown], state_code: NE}
+  output:
+    ne_aabd:
+      2026: [0, 8682, 2874]
+      2026-01: [0, 0, 239.5]
+      2026-07: [0, 1447, 239.5]
+
+- name: July 2022 uses the SSI rate for the first full amendment month
+  period: 2022-07
+  input:
+    people:
+      zero: &worker
+        age: {2022: 75}
+        employment_income: {2022: 30000}
+        ne_aabd_alternate_living_arrangement: {2022: ASSISTED_LIVING_FACILITY}
+        takes_up_ssi_if_eligible: {2022: false}
+        ne_aabd_monthly_earnings: {2022-06: 0, 2022-07: 0}
+      below: {<<: *worker, ne_aabd_monthly_earnings: 1766.98}
+      equal: {<<: *worker, ne_aabd_monthly_earnings: 1767}
+    marital_units: &boundary_units
+      zero: {members: [zero]}
+      below: {members: [below]}
+      equal: {members: [equal]}
+    tax_units: *boundary_units
+    spm_units: *boundary_units
+    households:
+      zero: {members: [zero], state_code: {2022: NE}}
+      below: {members: [below], state_code: {2022: NE}}
+      equal: {members: [equal], state_code: {2022: NE}}
+  output:
+    # ($1,767 - $85) / 2 = $841. Two cents less leaves SSI payable.
+    ne_aabd:
+      2022-06: [1236, 0, 0]
+      2022-07: [0, 0, 395]
+
+- name: An explicit SSI decision controls even in a reported zero wage month
+  period: 2026-07
+  input:
+    state_code: {2026: NE}
+    age: {2026: 75}
+    employment_income: {2026: 30000}
+    takes_up_ssi_if_eligible: {2026: false}
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    ne_aabd_monthly_earnings: 0
+    ssi_if_takes_up: 0
+  output:
+    ne_aabd: 1447
