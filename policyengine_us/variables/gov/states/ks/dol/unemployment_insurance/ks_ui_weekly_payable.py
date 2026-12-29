@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_payable import (
+    weekly_payable,
+)
 
 
 class ks_ui_weekly_payable(Variable):
@@ -12,8 +15,8 @@ class ks_ui_weekly_payable(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ks.dol.unemployment_insurance.partial
-        wba = person("ks_ui_weekly_benefit_amount", period)
-        earnings = person("ks_ui_gross_weekly_earnings", period)
-        reduction = max_(earnings - p.disregard_rate * wba, 0)
-        # K.S.A. 44-703(m) limits partial unemployment to earnings below WBA.
-        return where(earnings < wba, np.floor(max_(wba - reduction, 0)), 0)
+        return weekly_payable(
+            person("ks_ui_weekly_benefit_amount", period),
+            person("ks_ui_gross_weekly_earnings", period),
+            p.disregard_rate,
+        )

@@ -7,23 +7,98 @@ class il_bap_eligible(Variable):
     label = "Eligible person for the Illinois Chicago Department of Aging Benefit Access Program (BAP)"
     definition_period = YEAR
     defined_for = StateCode.IL
-    reference = "https://ilaging.illinois.gov/benefitsaccess.html"
+    reference = (
+        "https://ilaging.illinois.gov/benefitsaccess.html",
+        "https://ilga.gov/legislation/ilcs/fulltext?DocName=032000250K3.07",
+        "https://ilga.gov/legislation/ilcs/fulltext?DocName=032000250K3.05",
+        "https://ilga.gov/legislation/ilcs/fulltext?DocName=032000250K3.06",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.idoa.bap
         age = person("age", period)
 
         senior = age >= p.senior_age_threshold
-        income = person("adjusted_gross_income_person", period)
-        household_income = person.spm_unit.sum(income)
-        size = person.spm_unit("spm_unit_size", period)
-        capped_size = min_(size, 3)
-        income_limit = p.income_limit[capped_size]
-        income_eligible = household_income <= income_limit
-        eligible_senior = senior & income_eligible
-
         disabled = person("is_permanently_and_totally_disabled", period)
-        disabled_age = age >= p.disabled
-        eligible_disabled = disabled & disabled_age & income_eligible
+        can_claim = senior | (disabled & (age >= p.disabled))
+        additional_resident = person("is_il_bap_qualified_additional_resident", period)
+        dependent = person("is_tax_unit_dependent", period)
 
-        return eligible_senior | eligible_disabled
+        # Keep the existing income measure for the alternative test when
+        # support is uncertain. AGI includes taxable Social Security but no
+        # railroad benefits (320 ILCS 25/3.07(D), (E)).
+        railroad = person("railroad_benefits", period).astype(np.float64)
+        income = (
+            railroad
+            + person("social_security", period)
+            + person("adjusted_gross_income_person", period)
+            - person("taxable_social_security", period)
+        )
+        # As in Illinois FPP, use the federal AGI calculated for the
+        # dependent's own filing test and its matching untaxed benefits.
+        # The filer's AGI calculation leaves out the dependent's wages.
+        dependent_income = (
+            railroad
+            + person("medicaid_adjusted_gross_income_person", period)
+            + person("dependent_tax_exempt_social_security", period)
+        )
+        # Restore excluded interest for claimant and spouse (25/3.07(A)).
+        own_income = where(dependent, dependent_income, income) + person(
+            "tax_exempt_interest_income", period
+        )
+        # Round each person's amount before adding across the household.
+        cents = round_(own_income * 100).astype(np.int64)
+        alternative_cents = round_(income * 100).astype(np.int64)
+
+        # Include a spouse filing separately without counting a joint filer twice.
+        tax_unit = person.tax_unit.reference_entity.members_entity_id
+        couple = person.marital_unit
+        separate = (couple.nb_persons() == 2) & (
+            couple.min(tax_unit) != couple.max(tax_unit)
+        )
+
+        def claim_total(values, own):
+            # A dependent claiming independently never brings in their filer.
+            on_return = where(dependent, own, person.tax_unit.sum(values))
+            return where(separate, couple.sum(on_return), on_return)
+
+        # Supported dependents on either return and explicit residents raise
+        # the limit without contributing income (25/3.05-3.06).
+        filer = ~dependent & ~additional_resident
+        supported = dependent & ~can_claim & ~additional_resident
+        size = claim_total(filer | supported, 1) + person.household.sum(
+            additional_resident
+        )
+        household_income = claim_total(cents * filer, cents)
+
+        # Support is uncertain for dependents who can claim and for minors
+        # on their own return. Test once without the whole group and once
+        # with both their size and income. Never count a claimant twice.
+        uncertain = dependent & can_claim & ~additional_resident
+        minor = person("is_child", period)
+        # A lone minor can be assigned the dependent role by default even
+        # though no other filer on that return can claim them.
+        unclaimed = (
+            minor
+            & (~dependent | (person.tax_unit.nb_persons() == 1))
+            & ~person("claimed_as_dependent_on_another_return", period)
+            & ~additional_resident
+        )
+
+        def with_support_unknown(values):
+            others = person.household.sum(values * unclaimed) - claim_total(
+                values * unclaimed, values * unclaimed
+            )
+            return others + claim_total(values * uncertain, 0)
+
+        # 320 ILCS 25/4(a-5) requires income strictly below the limit.
+        limit = p.income_limit[min_(size, 3).astype(int)]
+        full_size = size + with_support_unknown(np.ones_like(age))
+        full_limit = p.income_limit[min_(full_size, 3).astype(int)]
+        full_income = household_income + with_support_unknown(alternative_cents)
+        income_eligible = (household_income < limit * 100) | (
+            full_income < full_limit * 100
+        )
+
+        # An additional resident files no separate claim (25/3.05a).
+        return can_claim & income_eligible & ~additional_resident

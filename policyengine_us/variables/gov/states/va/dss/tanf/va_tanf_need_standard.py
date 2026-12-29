@@ -24,8 +24,8 @@ class va_tanf_need_standard(Variable):
 
 
 def _need_standard_amount(spm_unit, period, p, table):
-    unit_size = spm_unit("spm_unit_size", period.this_year)
-    ceiling = min_(unit_size, p.max_unit_size)
+    unit_size = spm_unit("va_tanf_unit_size", period)
+    ceiling = clip(unit_size, 1, p.max_unit_size)
     additional = unit_size - ceiling
 
     county = spm_unit.household("county_str", period)
@@ -41,4 +41,4 @@ def _need_standard_amount(spm_unit, period, p, table):
         table.group2.addition,
     )
 
-    return main + additional * addition
+    return where(unit_size > 0, main + additional * addition, 0)

@@ -199,3 +199,124 @@
     # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
     # Nine people: $1,699 + $190 = $1,889.
     me_tanf_standard_of_need: [353, 556, 745, 938, 1_127, 1_317, 1_508, 1_699, 1_889]
+
+- name: A child in a separate assistance unit uses the January 2026 child-only row.
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 45, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      family:
+        members: [caregiver, child]
+    spm_units:
+      caregiver_unit:
+        members: [caregiver]
+      child_unit:
+        members: [child]
+    households:
+      home:
+        members: [caregiver, child]
+        state_code: ME
+  output:
+    spm_units:
+      child_unit:
+        # Rule 125A, PDF p. 2. min($260, $296 - $0) = $260.
+        me_tanf_standard_of_need: 296
+        me_tanf_maximum_benefit: 260
+        me_tanf: 260
+
+- name: A child alone uses the child-only rates on both sides of October 2021.
+  period: 2021
+  input:
+    people:
+      caregiver: {age: 45, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      family:
+        members: [caregiver, child]
+    spm_units:
+      caregiver_unit:
+        members: [caregiver]
+      child_unit:
+        members: [child]
+    households:
+      home:
+        members: [caregiver, child]
+        state_code: ME
+  output:
+    spm_units:
+      child_unit:
+        # Rule 118A p. 128: min(176, 212 - 0) = 176. Rule 125A: min(178, 214) = 178.
+        me_tanf_standard_of_need: {2021-09: 212, 2021-10: 214}
+        me_tanf_maximum_benefit: {2021-09: 176, 2021-10: 178}
+        me_tanf: {2021-09: 176, 2021-10: 178}
+
+- name: Only the unit without a parent or tax-unit head uses the October 2024 child-only row.
+  period: 2024
+  input:
+    people:
+      parent: {age: 45, immigration_status: CITIZEN}
+      child_with_parent: {age: 5, immigration_status: CITIZEN}
+      child_in_separate_unit: {age: 8, immigration_status: CITIZEN}
+      minor_parent: {age: 17, immigration_status: CITIZEN, is_tax_unit_head: true}
+      infant: {age: 0, immigration_status: CITIZEN}
+    tax_units:
+      family:
+        members: [parent, child_with_parent, child_in_separate_unit]
+      minor_parent_family:
+        members: [minor_parent, infant]
+    spm_units:
+      child_unit:
+        members: [child_in_separate_unit]
+      parent_unit:
+        members: [parent, child_with_parent]
+      minor_parent_unit:
+        members: [minor_parent, infant]
+    households:
+      home:
+        members: [parent, child_with_parent, child_in_separate_unit, minor_parent, infant]
+        state_code: ME
+  output:
+    spm_units:
+      child_unit:
+        # Rule 125A, PDF p. 2. min($254, $290 - $0) = $254.
+        me_tanf_standard_of_need: {2024-10: 290}
+        me_tanf_maximum_benefit: {2024-10: 254}
+        me_tanf: {2024-10: 254}
+      parent_unit:
+        # Two people on the adult-included row. min($669, $769 - $0) = $669.
+        me_tanf_standard_of_need: {2024-10: 769}
+        me_tanf_maximum_benefit: {2024-10: 669}
+        me_tanf: {2024-10: 669}
+      minor_parent_unit:
+        # The minor parent heads the tax unit. min($669, $769 - $0) = $669.
+        me_tanf_standard_of_need: {2024-10: 769}
+        me_tanf_maximum_benefit: {2024-10: 669}
+        me_tanf: {2024-10: 669}
+
+- name: A single child switches charts in October 2019.
+  period: 2019
+  input:
+    people:
+      caregiver: {age: 45, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      family:
+        members: [caregiver, child]
+    spm_units:
+      caregiver_unit:
+        members: [caregiver]
+      child_unit:
+        members: [child]
+    households:
+      home:
+        members: [caregiver, child]
+        state_code: ME
+  output:
+    spm_units:
+      child_unit:
+        # Before: min(282, 346). Rule 118A p. 128: min(173, 209).
+        me_tanf_standard_of_need: {2019-09: 346, 2019-10: 209}
+        me_tanf_maximum_benefit: {2019-09: 282, 2019-10: 173}
+        me_tanf: {2019-09: 282, 2019-10: 173}
