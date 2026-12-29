@@ -721,3 +721,15 @@
   output:
     # $1,500 + $1,500.01 exceeds $3,000 by $0.01, so neither spouse is paid.
     oh_rss: [0, 0]
+
+- name: Ohio pays a full SSI recipient across the 2022 federal increase.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2021: OH, 2022: OH}
+    age: {2021: 70, 2022: 71}
+    oh_rss_certified: {2021-12: true, 2022-01: true}
+    medicaid_enrolled: {2021: true, 2022: true}
+  output:
+    # Ohio RSS pays $1,100 + $200 less $794 or $841 of federal SSI.
+    oh_rss: {2021-12: 506, 2022-01: 459}
