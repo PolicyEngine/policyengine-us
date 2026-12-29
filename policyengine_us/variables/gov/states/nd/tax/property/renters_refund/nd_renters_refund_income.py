@@ -42,10 +42,8 @@ class nd_renters_refund_income(Variable):
         "NDCC 57-02-08.1(5)(c), the formula restores the applicant's "
         "dependents' health premiums and the other bills they paid "
         "(tax_unit_dependent_paid_other_medical_expenses) to a derived "
-        "subtotal only to the extent removed. Dependent payments are a "
-        "share of the tax unit's recorded other medical bills. A supplied "
-        "subtotal marked with itemized_medical_expenses_is_schedule_a "
-        "omits the full reported payment even without separate bill inputs. "
+        "subtotal or a supplied subtotal identified by "
+        "itemized_medical_expenses_is_schedule_a. "
         "A positive applied exclusion alone does not establish that dependent "
         "payments are omitted. A supplied subtotal defaults to including those "
         "payments. The itemized_medical_expenses_filer_only input also restores "
@@ -162,11 +160,6 @@ class nd_renters_refund_income(Variable):
             # Only the Schedule A marker says that the subtotal also omits the
             # other bills dependents paid.
             dependent_other_expenses = where(schedule_a, dependent_other_expenses, 0)
-        else:
-            # Schedule A floors the remaining patient bills at zero. Restore
-            # at most the amount removed from this return's recorded bills.
-            bills = add(tax_unit, period, ["other_medical_expenses"])
-            dependent_other_expenses = min_(dependent_other_expenses, max_(0, bills))
         medical_expenses = (
             medical_expenses + dependent_premiums + dependent_other_expenses
         )
