@@ -34,8 +34,9 @@ class il_fpp_income_level(Variable):
         "Security counts in full and a spouse's doesn't count. An entered "
         "medicaid_magi_person counts as entered. An entered AGI already "
         "contains the taxed part of the applicant's Social Security. If the "
-        "other entries don't explain all of that AGI, the rest counts as "
-        "taxed benefits, up to 85% of them. Income "
+        "taxed part is missing, unexplained AGI counts as taxed benefits up "
+        "to 85% of benefits. For dependents, the model calculates the untaxed "
+        "part separately and always applies this estimate. Income "
         "excluded under section 911 is entered for the whole return, so it "
         "counts for a person who files alone and is left out for a couple, "
         "whose entry doesn't say which spouse earned it."
@@ -93,11 +94,17 @@ class il_fpp_income_level(Variable):
                     person("dependent_tax_exempt_social_security", period),
                     untaxed,
                 )
-                # An entered AGI already contains the taxed benefits. If it is
-                # higher than the other entries explain, the rest can be taxed
-                # benefits too. At most 85% of them are ever taxed (26 USC
-                # 86(a)(2)(B)), so the other 15% always counts on top.
-                unexplained = where(has_agi, max_(agi - calculated_agi, 0), 0)
+                # Estimate taxed benefits from unexplained AGI only when the
+                # filer omitted the taxed part. Dependents use a separate
+                # calculation that ignores this entry. At least 15% of benefits
+                # remain untaxed under 26 USC 86(a)(2)(B).
+                _, has_taxed_benefits = reported_amount(
+                    person, "taxable_social_security", period
+                )
+                guesses_taxed_benefits = has_agi & (dependent | ~has_taxed_benefits)
+                unexplained = where(
+                    guesses_taxed_benefits, max_(agi - calculated_agi, 0), 0
+                )
                 p_taxable = parameters(period).gov.irs.social_security.taxability
                 never_taxed = 1 - p_taxable.rate.additional.benefit_cap
                 benefits = max_(person("social_security", period), 0)
