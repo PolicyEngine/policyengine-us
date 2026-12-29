@@ -404,3 +404,31 @@
     is_medicaid_eligible: [true, false]
     msp_part_b_premium_coverage: [0, 2434.80]
     medicare_part_b_premium: [2434.80, 0]
+
+- name: Connecticut uses federal limits in January 2018 and restores expanded QMB in February
+  # $21,760 and $23,760 exceed $16,389 but are below $25,615.40.
+  # $12,380 - $240 equals the inclusive federal QMB limit of $12,140.
+  # 11 x $134 = $1,474, leaving $134 of $1,608 due for the first two.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CT, CT, CT]
+    age: [70, 70, 70]
+    social_security_retirement: [22000, 24000, 12380]
+    bank_account_assets: [1000, 1000, 1000]
+  output:
+    msp_category:
+      2018-01: [NONE, NONE, QMB]
+      2018-02: [QMB, QMB, QMB]
+      2018-03: [QMB, QMB, QMB]
+      2018-04: [QMB, QMB, QMB]
+      2018-05: [QMB, QMB, QMB]
+      2018-06: [QMB, QMB, QMB]
+      2018-07: [QMB, QMB, QMB]
+      2018-08: [QMB, QMB, QMB]
+      2018-09: [QMB, QMB, QMB]
+      2018-10: [QMB, QMB, QMB]
+      2018-11: [QMB, QMB, QMB]
+      2018-12: [QMB, QMB, QMB]
+    msp_part_b_premium_coverage: [1474, 1474, 1608]
+    medicare_part_b_premium: [134, 134, 0]

@@ -48,6 +48,10 @@ metadata:
 CT:
   0000-01-01: 0
   2014-01-01: 2.31
+  # Connecticut General Statutes §17b-256f, History. The January 31
+  # restoration first applies at the start of February.
+  2018-01-01: 0
+  2018-01-31: 2.31
 DC:
   0000-01-01: 0
   2007-02-01: 3.00
