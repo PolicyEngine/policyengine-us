@@ -1,0 +1,144 @@
+# SSA 1902(xx)(9)(A)(ii)(III). Sharing a return with a qualifying
+# dependent does not by itself make a claimed adult their caregiver.
+- name: A claimed son has no exemption through his brother, while a daughter is named by her child
+  period: 2027
+  input:
+    people:
+      filer: &filer
+        age: 50
+        is_tax_unit_head: true
+        medicaid_community_engagement_pass_through_eligible: false
+      spouse: &spouse
+        age: 48
+        is_tax_unit_spouse: true
+        medicaid_community_engagement_pass_through_eligible: false
+      son: &adult
+        age: 21
+        is_tax_unit_dependent: true
+        medicaid_community_engagement_pass_through_eligible: false
+      brother: &child
+        age: 8
+        is_tax_unit_dependent: true
+      grandparent: *filer
+      daughter: {<<: *adult, person_id: 42}
+      toddler: {<<: *child, age: 2, parent_1_id: 42}
+    tax_units:
+      first: {members: [filer, spouse, son, brother]}
+      second: {members: [grandparent, daughter, toddler]}
+    households:
+      first: {members: [filer, spouse, son, brother]}
+      second: {members: [grandparent, daughter, toddler]}
+  output:
+    medicaid_work_requirement_eligible: [true, true, false, true, true, true, true]
+
+- name: Reversing the households keeps the exemption with the named parent
+  period: 2027
+  input:
+    people:
+      grandparent: *filer
+      daughter: {<<: *adult, person_id: 42}
+      toddler: {<<: *child, age: 2, parent_1_id: 42}
+      filer: *filer
+      spouse: *spouse
+      son: *adult
+      brother: *child
+    tax_units:
+      first: {members: [grandparent, daughter, toddler]}
+      second: {members: [filer, spouse, son, brother]}
+    households:
+      first: {members: [grandparent, daughter, toddler]}
+      second: {members: [filer, spouse, son, brother]}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true, true, false, true]
+
+- name: An explicit parent flag in another home preserves a daughter's own-child count
+  period: 2027
+  input:
+    people:
+      grandparent: *filer
+      daughter: {<<: *adult, own_children_in_household: 1}
+      toddler: {<<: *child, age: 2}
+      filer: *filer
+      parent: {<<: *adult, is_parent: true}
+      child: *child
+      sibling: *adult
+    tax_units:
+      first: {members: [grandparent, daughter, toddler]}
+      second: {members: [filer, parent, child, sibling]}
+    households:
+      first: {members: [grandparent, daughter, toddler]}
+      second: {members: [filer, parent, child, sibling]}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true, true, true, false]
+
+- name: A disabled adult exempts a linked parent but not a sister
+  period: 2027
+  input:
+    people:
+      filer: {<<: *filer, age: 64}
+      sister: {<<: *adult, age: 24}
+      brother: {<<: *adult, age: 30, is_disabled: true, parent_2_id: 45}
+      parent: {<<: *adult, age: 49, person_id: 45}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, true]
+
+- name: A claimed student independently qualifies beside a younger sibling
+  period: 2027
+  input:
+    people:
+      filer: *filer
+      student: {<<: *adult, age: 20, is_full_time_student: true}
+      child: *child
+  output:
+    medicaid_work_requirement_eligible: [true, true, true]
+
+- name: A parent flag and a count in the first home do not exempt a sibling in the second
+  period: 2027
+  input:
+    people:
+      grandparent: *filer
+      daughter: {<<: *adult, own_children_in_household: 1}
+      parent: {<<: *adult, is_parent: true}
+      toddler: {<<: *child, age: 2}
+      filer: *filer
+      son: *adult
+      brother: *child
+    tax_units:
+      first: {members: [grandparent, daughter, parent, toddler]}
+      second: {members: [filer, son, brother]}
+    households:
+      first: {members: [grandparent, daughter, parent, toddler]}
+      second: {members: [filer, son, brother]}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true, true, false, true]
+
+- name: A parent flag and a count in the second home leave the first home unchanged
+  period: 2027
+  input:
+    people:
+      filer: *filer
+      son: *adult
+      brother: *child
+      grandparent: *filer
+      daughter: {<<: *adult, own_children_in_household: 1}
+      parent: {<<: *adult, is_parent: true}
+      toddler: {<<: *child, age: 2}
+    tax_units:
+      first: {members: [filer, son, brother]}
+      second: {members: [grandparent, daughter, parent, toddler]}
+    households:
+      first: {members: [filer, son, brother]}
+      second: {members: [grandparent, daughter, parent, toddler]}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, true, true, true, true]
+
+- name: A link only to a fourteen-year-old does not establish care of a younger sibling
+  period: 2027
+  input:
+    people:
+      filer: *filer
+      daughter: {<<: *adult, age: 34, person_id: 42}
+      teenager: {<<: *child, age: 14, parent_1_id: 42}
+      sibling: *child
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, true]

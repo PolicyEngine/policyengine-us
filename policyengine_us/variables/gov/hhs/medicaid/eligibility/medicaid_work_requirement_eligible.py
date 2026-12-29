@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+    possible_parent,
+)
 
 
 class medicaid_work_requirement_eligible(Variable):
@@ -63,10 +68,8 @@ class medicaid_work_requirement_eligible(Variable):
         )
         # Entitled to or enrolled in Medicare Part A or B.
         medicare_eligible = person("is_medicare_eligible", period)
-        # parent, guardian, caretaker of a disabled person
         is_dependent = person("is_tax_unit_dependent", period)
         is_disabled = person("is_disabled", period)
-        has_disabled = person.tax_unit.any(is_dependent & is_disabled)
         # SSA 1902(xx)(9)(A)(ii)(IV): a veteran with a disability rated as
         # total under 38 U.S.C. 1155, which 42 CFR 435.554(c)(4) reads as "a
         # temporary or permanent disability ... rated as 100 percent (total)".
@@ -107,10 +110,16 @@ class medicaid_work_requirement_eligible(Variable):
         has_long_distance_medical_travel = person(
             "has_long_distance_medical_travel_for_medicaid_ce", period
         )
-        # parent, guardian, caretaker of a dependent child 13 years of age or under  p.694 (III)
-        child_age_eligible = age <= p.dependent_age_limit
-        has_eligible_dependent_child = person.tax_unit.any(
-            is_dependent & child_age_eligible
+        # SSA 1902(xx)(9)(A)(ii)(III). Presume the filer and spouse care
+        # for qualifying dependents. A claimed adult needs a link to the
+        # child or evidence of parenthood for a child without parent IDs.
+        needs_care = is_dependent & ((age <= p.dependent_age_limit) | is_disabled)
+        linked_parent = linked_child_count(person, period, needs_care) > 0
+        unlinked_child = needs_care & ~has_parent_ids(person, period)
+        caregiver = person.tax_unit.any(needs_care) & (
+            ~is_dependent
+            | linked_parent
+            | (possible_parent(person, period) & person.tax_unit.any(unlinked_child))
         )
         exempted_from_work = (
             is_enrolled_at_least_half_time
@@ -120,7 +129,7 @@ class medicaid_work_requirement_eligible(Variable):
             | is_aian_exempt
             | has_ihs_coverage
             | medicare_eligible
-            | has_disabled
+            | caregiver
             | eligible_veteran
             | eligible_disabled
             | medically_frail
@@ -136,5 +145,4 @@ class medicaid_work_requirement_eligible(Variable):
             | meets_seasonal_worker_income
             | exempted_from_work
         )
-        meets_conditions = meets_base_requirement | has_eligible_dependent_child
-        return where(work_required_age, meets_conditions, True)
+        return where(work_required_age, meets_base_requirement, True)
