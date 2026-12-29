@@ -10,7 +10,9 @@ class is_tanf_work_requirement_noncompliant(Variable):
         "Temporary Assistance for Needy Families (TANF) program. SNAP's time "
         "limit takes a parent in a family with a TANF cash grant to comply, "
         "because States cut or end the grant of a family whose parent refuses "
-        "to work. Set true to say otherwise. This doesn't change the grant."
+        "to work. Set true to say otherwise. A January entry applies to every "
+        "later month of the same year until another month is entered. "
+        "This doesn't change the grant."
     )
     definition_period = MONTH
     default_value = False
