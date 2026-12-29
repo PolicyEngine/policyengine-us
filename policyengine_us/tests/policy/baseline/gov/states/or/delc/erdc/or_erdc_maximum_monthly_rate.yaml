@@ -524,3 +524,39 @@
     # 158 * 6.50 = 1,027 and 136 * 11 = 1,496, below 1,110 and 1,563.
     # 171 * 6.50 = 1,111.50 is held to the full-time rate of 1,110.
     or_erdc_maximum_monthly_rate: [1_110, 1_110, 1_027, 1_496, 1_110]
+
+- name: Only an approved primary provider gets the part-time monthly rate.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      toddler: &approved
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_B
+        or_erdc_provider_type: ENHANCED_FAMILY
+        or_erdc_age_group: TODDLER
+        or_erdc_monthly_care_hours: 215
+        or_erdc_monthly_billed_hours: 63
+        or_erdc_monthly_billed_charge: 800
+        or_erdc_part_time_billing_approved: true
+      below: {<<: *approved, or_erdc_monthly_billed_hours: 62}
+      top: {<<: *approved, or_erdc_monthly_billed_hours: 135}
+      full: {<<: *approved, or_erdc_monthly_billed_hours: 136}
+      secondary: {<<: *approved, or_erdc_provider_is_primary: false}
+      hourly: {<<: *approved, or_erdc_part_time_billing_approved: false}
+      standard:
+        <<: *standard_family
+        or_erdc_monthly_billed_hours: 63
+        or_erdc_part_time_billing_approved: true
+    spm_units:
+      family: {members: [toddler], or_erdc_eligible: true, or_erdc_copay: 5}
+      comparisons: {members: [below, top, full, secondary, hourly, standard]}
+    households:
+      first: {members: [toddler], state_code: OR}
+      second: {members: [below, top, full, secondary, hourly, standard], state_code: OR}
+  output:
+    # 63 through 135 hours: 831 * 0.75 = 623.25 rounded to 623.
+    # 62 * 4.99 = 309.38, 63 * 4.99 = 314.37 and 63 * 6.50 = 409.50.
+    # 136 hours earns 831. The approved bill pays min(800, 623) - 5 = 618.
+    or_erdc_maximum_monthly_rate: [623, 309.38, 623, 831, 314.37, 314.37, 409.50]
+    or_erdc_group_benefit: [618, 0]

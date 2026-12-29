@@ -31,12 +31,13 @@ class or_erdc_allowable_child_care_cost(Variable):
         charge = where(monthly_charge >= 0, monthly_charge, average_charge)
         # An hourly bill is paid at the provider's own hourly charge, up to the
         # published rate, for the payable hours only. So leave out the charge
-        # for hours past the limit. The full-time rate pays for the month.
+        # for hours past the limit. Monthly rates pay for the month.
         charged_hours = person("or_erdc_charged_hours", period)
         payable_hours = person("or_erdc_payable_hours", period)
         full_time = person("or_erdc_full_time_rate_applies", period)
         payable_share = np.ones_like(charge)
-        hourly = ~full_time & (charged_hours > 0)
+        part_time = person("or_erdc_part_time_rate_applies", period)
+        hourly = ~full_time & ~part_time & (charged_hours > 0)
         np.divide(payable_hours, charged_hours, out=payable_share, where=hourly)
         maximum_rate = person("or_erdc_maximum_monthly_rate", period)
         cost = min_(charge * payable_share, maximum_rate)
