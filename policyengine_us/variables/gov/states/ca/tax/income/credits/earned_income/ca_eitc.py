@@ -41,16 +41,36 @@ class ca_eitc(Variable):
         final_rate = final.rate.calc(child_count)
         final_min = final.min_amount * scale
 
-        def credit_for(income):
+        def first_schedule(income):
             phased_in = phase_in_rate * min_(income, phase_in_end)
             phased_out = phase_out_rate * max_(0, income - phase_out_start)
-            first_credit = adjustment_factor * max_(0, phased_in - phased_out)
-            final_credit = adjustment_factor * (
-                final_max - final_rate * (income - final_start)
-            )
+            return adjustment_factor * max_(0, phased_in - phased_out)
+
+        def final_schedule(income):
+            return adjustment_factor * (final_max - final_rate * (income - final_start))
+
+        def credit_for(income):
+            first_credit = first_schedule(income)
             uses_final = (first_credit <= final_starting_credit) & (
                 income >= final_start
             )
+            final_credit = final_schedule(income)
+            width = final.table_band_width
+            if width and adjustment_factor == final.base_adjustment_factor:
+                # FTB 3514 bands include both endpoints, e.g. $19,951 to
+                # $20,000. Keep the formula where the midpoint is still
+                # on the first schedule or the lookup includes cents.
+                upper = np.ceil(income.astype(np.float64) / width) * width
+                midpoint = upper - (width - 1) / 2
+                use_table = (
+                    uses_final
+                    & (income == round_(income))
+                    & (midpoint >= final_start)
+                    & (first_schedule(midpoint) <= final_starting_credit)
+                )
+                final_credit = where(
+                    use_table, round_(final_schedule(midpoint)), final_credit
+                )
             credit = where(uses_final, max_(final_credit, final_min), first_credit)
             # FTB 3514: earned income and federal AGI must both be below the limit.
             return where(income < final.end, credit, 0)

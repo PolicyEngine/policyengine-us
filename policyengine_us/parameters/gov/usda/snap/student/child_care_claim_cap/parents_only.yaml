@@ -1,0 +1,138 @@
+description: Whether the state gives the Supplemental Nutrition Assistance Program student exemption for caring for a dependent child under age six only to a parent while a parent of the child lives in the household.
+metadata:
+  unit: bool
+  period: month
+  label: SNAP student child care exception parents-only rule
+  propagate_metadata_to_children: true
+  breakdown:
+    - state_code
+  reference:
+    - title: Georgia SNAP Policy Manual, section 3245, Students
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3245/
+    - title: Georgia DFCS Food Stamp Student Eligibility guide (FS Manual 3245), revised September 10, 2010
+      href: https://dfcs.georgia.gov/document/document/student-eligibility/download
+    - title: Georgia DFCS SNAP Policy Manual, section 3245, July 2022 edition
+      href: https://gadhs.gitlab.io/pamms-prototype/pamms/SNAP/3200/TFS3245.html
+    - title: Georgia SNAP Policy Manual, section 3245, May 2024 edition
+      href: https://gitlab.com/gadhs/pamms-sources/dfcs-snap/-/blob/8c1157d6a8e34e8c211f528184d1c3cc646e1733/modules/snap/pages/3245.adoc#L77
+    - title: 7 CFR 273.5(b)(8) - Students, care of a dependent household member under the age of 6
+      href: https://www.law.cornell.edu/cfr/text/7/273.5
+# The federal regulation exempts any student who is responsible for the child's
+# care. This file has the states whose text asks for a parent. The model reads
+# it where the state also limits the number of claims, and where both parent ids
+# of every child under six are known and name a parent in the home. A full-time
+# student whose own child under 12 has an unknown parent id can still claim. A
+# state that is false keeps the reading of the regulation, which does not assert
+# that its own text lets another student claim beside a parent.
+AK:
+  2005-01-01: false
+AL:
+  2005-01-01: false
+AR:
+  2005-01-01: false
+AZ:
+  2005-01-01: false
+CA:
+  2005-01-01: false
+CO:
+  2005-01-01: false
+CT:
+  2005-01-01: false
+DC:
+  2005-01-01: false
+DE:
+  2005-01-01: false
+FL:
+  2005-01-01: false
+GA:
+  2005-01-01: false
+  # Section 3245 decides who is responsible for a child's care by these
+  # criteria: "the student is the parent of the minor child; when no parent is
+  # present, the student has parental control of the minor child". The third
+  # criterion, "the student is responsible for the physical care of the child",
+  # also applies to either caregiver. Reading it as an alternative would
+  # make the restriction "when no parent is present" ineffective. The guide
+  # revised September 10, 2010 and the editions of July 2022 and May 2024 have
+  # the same criteria. The start is the date of that guide, as in
+  # per_household.yaml.
+  2010-09-01: true
+HI:
+  2005-01-01: false
+IA:
+  2005-01-01: false
+ID:
+  2005-01-01: false
+IL:
+  2005-01-01: false
+IN:
+  2005-01-01: false
+KS:
+  2005-01-01: false
+KY:
+  2005-01-01: false
+LA:
+  2005-01-01: false
+MA:
+  2005-01-01: false
+MD:
+  2005-01-01: false
+ME:
+  2005-01-01: false
+MI:
+  2005-01-01: false
+MN:
+  2005-01-01: false
+MO:
+  2005-01-01: false
+MS:
+  2005-01-01: false
+MT:
+  2005-01-01: false
+NC:
+  2005-01-01: false
+ND:
+  2005-01-01: false
+NE:
+  2005-01-01: false
+NH:
+  2005-01-01: false
+NJ:
+  2005-01-01: false
+NM:
+  2005-01-01: false
+NV:
+  2005-01-01: false
+NY:
+  2005-01-01: false
+OH:
+  2005-01-01: false
+OK:
+  2005-01-01: false
+OR:
+  2005-01-01: false
+PA:
+  2005-01-01: false
+RI:
+  2005-01-01: false
+SC:
+  2005-01-01: false
+SD:
+  2005-01-01: false
+TN:
+  2005-01-01: false
+TX:
+  2005-01-01: false
+UT:
+  2005-01-01: false
+VA:
+  2005-01-01: false
+VT:
+  2005-01-01: false
+WA:
+  2005-01-01: false
+WI:
+  2005-01-01: false
+WV:
+  2005-01-01: false
+WY:
+  2005-01-01: false

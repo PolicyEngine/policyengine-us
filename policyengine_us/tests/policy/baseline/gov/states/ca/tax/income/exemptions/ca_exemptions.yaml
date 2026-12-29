@@ -585,3 +585,16 @@
   input: {state_code: CA, filing_status: SINGLE, adjusted_gross_income: -100, ca_taxable_income: 0, aged_blind_count: 0}
   # No phase-out reduces the $158 personal credit, and no bracket has taxable income.
   output: {ca_exemptions: 158, ca_income_tax_before_credits: 0, ca_mental_health_services_tax: 0}
+
+# Line 32: $153 - $6 × ceil(($253,703 - $252,203) / $1,250) = $141.
+- name: Separate California RDP uses pro forma AGI and separate increments on line 32
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    filing_status: SINGLE
+    ca_separate_return: PARTNER_TAKES_STANDARD
+    adjusted_gross_income: 252_203
+    ca_federal_agi_adjustment: 1_500
+  output:
+    ca_exemptions: 141
