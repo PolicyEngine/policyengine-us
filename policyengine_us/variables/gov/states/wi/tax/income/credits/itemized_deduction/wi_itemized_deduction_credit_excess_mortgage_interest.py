@@ -10,7 +10,16 @@ def _outside_purchase_share(tax_unit, period, paid, second_paid):
     debt = purchase + tax_unit("second_home_non_acquisition_debt", period)
     purchase_share = np.divide(purchase, debt, out=np.ones_like(debt), where=debt > 0)
     second_share = np.divide(second_paid, paid, out=np.zeros_like(paid), where=paid > 0)
-    return where(outside, second_share * purchase_share, 0)
+    # Without payments, only a sole outside purchase can be identified.
+    sole_purchase = (
+        (purchase > 0)
+        & (tax_unit("first_home_mortgage_balance", period) == 0)
+        & (tax_unit("first_home_non_acquisition_debt", period) == 0)
+        & (tax_unit("second_home_non_acquisition_debt", period) == 0)
+    )
+    return where(
+        outside, where(paid > 0, second_share * purchase_share, sole_purchase), 0
+    )
 
 
 def _payments(tax_unit, period):
@@ -57,11 +66,7 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
 
     def formula_2026(tax_unit, period, parameters):
         federal_interest = add(tax_unit, period, ["deductible_mortgage_interest"])
-        simulation = tax_unit.simulation
-        holder = simulation.get_holder("deductible_mortgage_interest")
-        supplied = not holder.is_derived(period, simulation.branch_name)
         paid, second_paid = _payments(tax_unit, period)
-        outside = tax_unit("second_home_is_out_of_state", period)
         equity = [
             tax_unit("first_home_non_acquisition_debt", period).astype(float),
             tax_unit("second_home_non_acquisition_debt", period).astype(float),
@@ -96,11 +101,9 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
         )
         debt = sum(balances) + sum(equity)
         share = np.divide(qualified, debt, out=np.ones_like(debt), where=debt > 0)
-        # With no payment breakdown, a supplied deduction has no
-        # identifiable out-of-state portion.
-        allowed = where(paid > 0, paid, federal_interest) * share
+        # A deduction without gross payments is already limited. Apply the
+        # debt fraction only to payments reported for this tax unit.
+        # Payments below the deduction cannot be the full gross amount.
+        allowed = where(paid >= federal_interest, paid * share, federal_interest)
         excluded = _outside_purchase_share(tax_unit, period, paid, second_paid)
-        adjustment = allowed * (1 - excluded) - federal_interest
-        if supplied:
-            return where(outside | (sum(equity) > 0), adjustment, 0)
-        return adjustment
+        return allowed * (1 - excluded) - federal_interest

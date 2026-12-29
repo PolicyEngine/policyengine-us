@@ -20672,6 +20672,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ny/tax/income/taxable_income/deductions/itemized/ny_mortgage_interest_deduction.py
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/itemized_deduction/wi_itemized_deduction_credit_excess_mortgage_interest.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10596
   state: ruled
@@ -20679,7 +20680,7 @@ candidates:
     ny_mortgage_interest_deduction.yaml pin it: "The second home''s value limits its own non-acquisition debt" and "The
     main home''s value limits its own non-acquisition debt" give $22,500 home by home and $25,000 with Pub. 936''s total.
     The readings differ only when one home''s home equity debt exceeds its own room while the other home has room to
-    spare. Ruled in November 2026 to follow the statute.'
+    spare. Ruled in November 2026 to follow the statute. Wisconsin uses the same per-home calculation from 2026.'
 - id: us-ny:itemized-deduction-adjustment-college-tuition-base
   program: income-tax
   years:
