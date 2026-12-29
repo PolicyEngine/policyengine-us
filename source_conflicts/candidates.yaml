@@ -33246,6 +33246,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
   state: open
   note: PolicyEngine uses the dated FNS age thresholds for the FRA phases and keeps the final threshold until each state adopts HR1. California uses the pre-HR1 branch through May 2026. The statute-versus-agency question for the FRA-era threshold remains open.
+- id: us-sd:cca-phase-out-copay
+  program: ccdf
+  years:
+    from: 2024
+    type: calendar
+  question: Does the ordinary fee scale apply without a ceiling during graduated phase-out?
+  sources:
+  - kind: manual
+    citation: South Dakota BEES CCA Policy Manual, section 3.1.3
+    url: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf
+  - kind: plan
+    citation: South Dakota FFY 2025–2027 CCDF State Plan, initial plan, section 3.1.1(a), page 43
+    url: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/2025-2027_State_Plan_original.pdf#page=43
+  - kind: plan
+    citation: South Dakota FFY 2025–2027 CCDF State Plan, Amendment 4, section 3.1.1(a), page 43
+    url: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/Amendment_4.pdf#page=43
+  readings:
+    statute: The manual leaves the fee calculation unchanged during phase-out.
+    other: The state plan expressly requires a fee below 2% of gross income throughout the twelve months.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/sd/dss/cca/copay/sd_cca_copay.py
+    prs: []
+  state: ruled
+  note: From October 2024 the model keeps the ordinary scale and applies the plan's ceiling in every phase-out month.
 - id: us-sd:cca-initial-income-limit-equality
   program: ccdf
   years:

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def excluded_minor(person, period, p):
@@ -27,6 +30,11 @@ class sd_cca_countable_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.sd.dss.cca.income
         gross_income = spm_unit("sd_cca_gross_income", period)
+        supplied = reported(spm_unit, "sd_cca_gross_income", period)
+        if supplied.any() and not supplied.all():
+            gross_income = where(
+                supplied, gross_income, add(spm_unit, period, p.sources)
+            )
         person = spm_unit.members
         # Self-employment income is floored at zero per person (Section 6), so
         # the child exclusion and 4% disregard operate on the same figure that
