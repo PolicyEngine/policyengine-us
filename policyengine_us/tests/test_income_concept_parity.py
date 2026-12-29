@@ -514,6 +514,8 @@ RULED_READS = {
     },
     "co_oap": {"ssi"},
     "co_state_supplement": {"ssi"},
+    # Through support_decisions, which tests the support at each renewal.
+    "co_tanf": {"child_support_received"},
     "employer_payroll_tax_fixed_employer_cost_change": {
         "employer_federal_unemployment_tax",
         "employer_medicare_tax",
@@ -617,6 +619,8 @@ RULED_READS = {
 READS_BY_COMPUTED_NAME = {
     "ak_ssp",
     "capital_gains_behavioral_response",
+    # The names are the monthly support reports and the renewal month.
+    "co_tanf",
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "hi_oss",

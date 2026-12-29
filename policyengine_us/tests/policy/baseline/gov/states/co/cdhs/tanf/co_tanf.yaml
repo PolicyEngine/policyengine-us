@@ -1990,3 +1990,82 @@
   output:
     co_tanf_countable_child_support: 6060
     co_tanf: 5302
+
+- name: Support counts at a renewal and at the one six months earlier, not in every January.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+      parent_b: {age: 32}
+      first_b: {age: 7}
+      second_b: {age: 8}
+      parent_c: {age: 32}
+      first_c: {age: 7}
+      second_c: {age: 8}
+      parent_d: {age: 32}
+      first_d: {age: 7}
+      second_d: {age: 8}
+      parent_e: {age: 32}
+      first_e: {age: 7}
+      second_e: {age: 8}
+      parent_f: {age: 32}
+      first_f: {age: 7}
+      second_f: {age: 8}
+      parent_g: {age: 32}
+      first_g: {age: 7}
+      second_g: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 3
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 6
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+      c:
+        members: [parent_c, first_c, second_c]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 12
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+      d:
+        members: [parent_d, first_d, second_d]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 7
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+      e:
+        members: [parent_e, first_e, second_e]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+      f:
+        members: [parent_f, first_f, second_f]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 8
+        co_tanf_current_child_support_received: {2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550, 2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      g:
+        members: [parent_g, first_g, second_g]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 8
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+      c: {members: [parent_c, first_c, second_c], state_code: CO}
+      d: {members: [parent_d, first_d, second_d], state_code: CO}
+      e: {members: [parent_e, first_e, second_e], state_code: CO}
+      f: {members: [parent_f, first_f, second_f], state_code: CO}
+      g: {members: [parent_g, first_g, second_g], state_code: CO}
+  output:
+    # Aid is $620 a month. Support that ended in December doesn't count at a
+    # renewal in March, June or December: 12 x $620 = $7,440. With a renewal in
+    # July there is one in January too, which denies six months: $3,720. With one
+    # in January the year is denied. Support since August 2025 ends aid at the
+    # February renewal, six months before the one in August: $620. Support from
+    # July to December 2025 isn't six months of reports in February: $7,440.
+    co_tanf: [7_440, 7_440, 7_440, 3_720, 0, 620, 7_440]

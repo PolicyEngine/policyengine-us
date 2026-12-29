@@ -25,7 +25,8 @@ class co_tanf_countable_child_support(Variable):
 
 
 def support_decisions(spm_unit, period, parameters):
-    """Opening and final annual amounts, months before renewal, final equality rule."""
+    """Opening and final annual amounts, months before renewal, final equality rule,
+    and the renewal six months earlier: amount, months before it, equality rule."""
     first = period.first_month
     enrolled = spm_unit("is_tanf_enrolled", first)
     p = parameters(first).gov.states.co.cdhs.tanf
@@ -43,6 +44,7 @@ def support_decisions(spm_unit, period, parameters):
     final = opening
     elapsed = MONTHS_IN_YEAR
     equality = p.need_standard.allow_equality_without_earnings
+    earlier, before, earlier_equality = opening, MONTHS_IN_YEAR, equality
     variable = "co_tanf_redetermination_month"
     if has_input_for_period(spm_unit.simulation, variable, period):
         named = spm_unit(variable, period)
@@ -63,7 +65,36 @@ def support_decisions(spm_unit, period, parameters):
                     rules.need_standard.allow_equality_without_earnings,
                     equality,
                 )
-    return opening, final, elapsed, equality
+                # 3.605.5.C and 3.606.1.E: support counts at a renewal, and aid
+                # is certified for six months. An enrolled unit has a January
+                # renewal only if the named one comes six months later.
+                months = int(support.redetermination_months)
+                enrolled_before = renews & enrolled
+                if offset != months:
+                    opening = where(enrolled_before, 0, opening)
+                if offset > months:
+                    previous = month.offset(-months, MONTH)
+                    rules = parameters(previous).gov.states.co.cdhs.tanf
+                    support = rules.income.child_support
+                    if support.redetermination_months > 0:
+                        earlier = where(
+                            enrolled_before,
+                            _renewal_support(spm_unit, previous, support),
+                            earlier,
+                        )
+                        before = where(enrolled_before, offset - months, before)
+                        earlier_equality = where(
+                            enrolled_before,
+                            rules.need_standard.allow_equality_without_earnings,
+                            earlier_equality,
+                        )
+    return (
+        opening,
+        final,
+        elapsed,
+        equality,
+        (earlier, min_(before, elapsed), earlier_equality),
+    )
 
 
 def monthly_report(spm_unit, month, variable="co_tanf_current_child_support_received"):

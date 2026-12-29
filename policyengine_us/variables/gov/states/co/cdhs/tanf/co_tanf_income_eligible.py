@@ -32,17 +32,19 @@ def eligible_months(spm_unit, period, parameters):
     equality = parameters(
         period
     ).gov.states.co.cdhs.tanf.need_standard.allow_equality_without_earnings
-    opening, final, elapsed, final_equality = support_decisions(
+    opening, final, elapsed, final_equality, renewal = support_decisions(
         spm_unit, period, parameters
     )
+    earlier, before, earlier_equality = renewal
     if has_input_for_period(simulation, total, period) or has_input_for_period(
         simulation, support, period
     ):
-        opening = final = cents(spm_unit(total, period))
+        opening = final = earlier = cents(spm_unit(total, period))
     else:
         other = other_unearned_income(spm_unit, period, parameters)
         opening = opening + other
         final = final + other
+        earlier = earlier + other
     earned = cents(spm_unit("co_tanf_countable_earned_income_need", period))
     need = cents(spm_unit("co_tanf_need_standard", period))
     gross = spm_unit("co_tanf_countable_gross_earned_income", period)
@@ -54,5 +56,9 @@ def eligible_months(spm_unit, period, parameters):
         return (income < need) | ((income == need) & no_earnings & allow_equality)
 
     first = passes(opening, equality)
+    middle = passes(earlier, earlier_equality)
     last = passes(final, final_equality)
-    return first * elapsed + last * (MONTHS_IN_YEAR - elapsed), first
+    months = (
+        first * before + middle * (elapsed - before) + last * (MONTHS_IN_YEAR - elapsed)
+    )
+    return months, first

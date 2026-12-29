@@ -14,4 +14,5 @@ class co_tanf_direct_child_support_received(Variable):
     quantity_type = STOCK
     default_value = -1
     set_input = None
-    reference = "9 CCR 2503-6, November 2016, section 3.605.3.E.1–2, p. 53"
+    # November 2016 edition, section 3.605.3.E.1-2.
+    reference = "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=6901&fileName=9%20CCR%202503-6#page=53"

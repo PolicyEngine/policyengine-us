@@ -72,7 +72,7 @@ class co_tanf(Variable):
 def _payment_proxy(spm_unit, period, parameters, net):
     """Preserve the former proxy only for payment when the route is unknown."""
     first = period.first_month
-    opening, final, elapsed, _ = support_decisions(spm_unit, period, parameters)
+    opening, final, elapsed, *_ = support_decisions(spm_unit, period, parameters)
     enrolled = spm_unit("is_tanf_enrolled", first)
     # The April window formerly extended backwards. Use it only to identify
     # ongoing ambiguous payments, never to determine earlier eligibility.
