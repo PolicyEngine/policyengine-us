@@ -61,4 +61,9 @@ class tx_ccs_copay(Variable):
         board_copay = spm_unit("tx_ccs_board_copay", period)
         share = where(p_copay.board.applies[region], board_copay, statewide_copay)
         # TWC waived the share of cost for every family in the spring of 2020.
-        return where(p_copay.waived, 0, share)
+        waived = p_copay.waived
+        # 40 TAC §809.19(a)(3) exempts families experiencing homelessness
+        # under either scale. Coverage is confirmed here from 2021.
+        if period.start.year >= 2021:
+            waived = waived | spm_unit.household("is_homeless", period.this_year)
+        return where(waived, 0, share)
