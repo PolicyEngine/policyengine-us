@@ -70,9 +70,14 @@ class in_tanf_unearned_income(Variable):
             outside & ~minor & ~parent & person.marital_unit.any(parent & participating)
         )
         children = linked_child_count(person, year, child)
-        unlinked = child & without_ids
+        # An absent parent's id leaves room for the reported parent only
+        # when the other slot is blank and neither id resolves at home.
+        free_slot = (person("parent_1_id", year) == 0) | (
+            person("parent_2_id", year) == 0
+        )
+        unlinked = child & free_slot & (first < 0) & (second < 0)
         remaining = max_(person("own_children_in_household", year) - linked, 0)
-        remaining = where(presumed, person.spm_unit.sum(unlinked), remaining)
+        remaining = where(presumed, person.spm_unit.sum(child & without_ids), remaining)
         children = children + min_(remaining, person.spm_unit.sum(unlinked)).astype(int)
 
         # Count only a nonparticipating spouse with no income, never oneself.

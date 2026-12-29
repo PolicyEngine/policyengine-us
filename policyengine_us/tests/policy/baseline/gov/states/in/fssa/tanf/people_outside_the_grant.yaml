@@ -645,3 +645,46 @@
   output:
     # $409 - ($600 - $90 - $409 or $248) gives $308 or $147.
     in_tanf: [308, 147]
+
+- name: A reported count covers a sibling naming only an absent parent
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h29_mother: {age: {2026: 30}, person_id: {2026: 1}, own_children_in_household: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 500}
+      h29_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h29_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}}
+      h11_mother: {age: {2026: 30}, person_id: {2026: 1}, own_children_in_household: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 500}
+      h11_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h11_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}}
+      h30_mother: {age: {2026: 30}, person_id: {2026: 1}, own_children_in_household: {2026: 3}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 500}
+      h30_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h30_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}}
+    marital_units:
+      h29_mother: {members: [h29_mother]}
+      h29_child: {members: [h29_child]}
+      h29_sibling: {members: [h29_sibling]}
+      h11_mother: {members: [h11_mother]}
+      h11_child: {members: [h11_child]}
+      h11_sibling: {members: [h11_sibling]}
+      h30_mother: {members: [h30_mother]}
+      h30_child: {members: [h30_child]}
+      h30_sibling: {members: [h30_sibling]}
+    tax_units:
+      h29_separate: {members: [h29_child]}
+      h29_return: {members: [h29_mother, h29_sibling]}
+      h11_separate: {members: [h11_child]}
+      h11_return: {members: [h11_mother, h11_sibling]}
+      h30_separate: {members: [h30_child]}
+      h30_return: {members: [h30_mother, h30_sibling]}
+    spm_units:
+      h29_family: {members: [h29_mother, h29_child, h29_sibling]}
+      h11_family: {members: [h11_mother, h11_child, h11_sibling]}
+      h30_family: {members: [h30_mother, h30_child, h30_sibling]}
+    households:
+      h29_home: {members: [h29_mother, h29_child, h29_sibling], state_code: {2026: IN}}
+      h11_home: {members: [h11_mother, h11_child, h11_sibling], state_code: {2026: IN}}
+      h30_home: {members: [h30_mother, h30_child, h30_sibling], state_code: {2026: IN}}
+  output:
+    # At counts 1, 2 and 3, $248 - ($500 - $90 - allowance) uses $248, $409 and $409.
+    in_tanf: [86, 247, 247]
