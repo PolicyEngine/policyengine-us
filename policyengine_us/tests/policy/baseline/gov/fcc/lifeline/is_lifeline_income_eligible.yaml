@@ -12,7 +12,7 @@
     fcc_fpg_ratio: 1.4
     state_code: CA
   output:
-    # 1.4 x $15,650 = $21,910, below California's $31,700 limit.
+    # 1.4 x $15,650 = $21,910, below the $23,400 one-person limit through May 2025.
     is_lifeline_income_eligible: true
 
 - name: Above federal 135% but below Texas 150% in Texas - eligible
@@ -71,7 +71,7 @@
   output:
     # 20,745.96 + 45.30 + 336.25 = 21,127.51. The 2025 guideline for one person is
     # $15,650, and 135% of it is $21,127.50.
-    # $21,127.51 is below California's $31,700 limit.
+    # $21,127.51 is below the $23,400 one-person limit through May 2025.
     is_lifeline_income_eligible: true
 
 - name: Inferred dependent puts income one cent below the Lifeline limit
@@ -306,8 +306,8 @@
   period: 2025
   input:
     people:
-      a: {age: 45, employment_income: 40_000, medicaid_enrolled: false, ssi: 0}
-      b: {age: 45, employment_income: 32_000, medicaid_enrolled: false, ssi: 0}
+      a: {age: 45, employment_income: 21_910, medicaid_enrolled: false, ssi: 0}
+      b: {age: 45, employment_income: 24_000, medicaid_enrolled: false, ssi: 0}
     tax_units:
       t1: {members: [a]}
       t2: {members: [b]}
@@ -318,7 +318,7 @@
       h1: {members: [a], state_code: CA}
       h2: {members: [b], state_code: CA}
   output:
-    # $21,910 by entered ratio, $32,000 by wages.
+    # 1.4 x $15,650 = $21,910. At $24,000 only June's $24,200 limit is met.
     lifeline: [228, 133]
 
 - name: No California income expansion before the supported schedules
@@ -334,7 +334,7 @@
   input:
     state_code: CA
     age: 45
-    employment_income: 32_000
+    employment_income: 24_000
     is_on_tribal_land: true
     is_rural: true
     snap: 0

@@ -82,8 +82,13 @@ def california_months(spm_unit, period, parameters, ratio, supplied):
     for month in period.get_subperiods(MONTH):
         limits = parameters(month).gov.states.ca.fcc.lifeline.income_limit
         limit = select(
-            [size <= 2, size == 3, size == 4],
-            [limits.one_or_two, limits.three, limits.four],
+            [size == 1, size == 2, size == 3, size >= 4],
+            [
+                limits.one,
+                limits.two,
+                limits.three,
+                limits.four + (size - 4) * limits.additional_person,
+            ],
         )
         covered = ca & (limit > 0)
         if not covered.any():
