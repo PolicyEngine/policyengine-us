@@ -39,11 +39,13 @@ def gross_capital_gains(person, period):
     return max_(long_term + short_term, person("capital_gains", period))
 
 
-def dependent_positive_income(person, period, parameters):
+def dependent_positive_income(person, period, parameters, excluded_sources=()):
     """Positive sources before Social Security, on the same basis as
     dependent_income_and_deductions but before business and capital losses.
     """
     sources = parameters(period).gov.irs.gross_income.sources
+    if excluded_sources:
+        sources = [source for source in sources if source not in excluded_sources]
     gross_income = 0
     for source in sources:
         components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
