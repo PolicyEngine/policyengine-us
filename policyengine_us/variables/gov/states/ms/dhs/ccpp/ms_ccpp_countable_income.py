@@ -52,14 +52,26 @@ class ms_ccpp_countable_income(Variable):
             earned = countable_earned_income(
                 person, period, parameters, sum_monthly_income
             )
-        unearned = sum_monthly_income(
-            person, period, p.countable_income.unearned_sources
-        )
+        personal = []
+        unit_sources = []
+        shared = []
+        for name in p.countable_income.unearned_sources:
+            population = spm_unit.simulation.get_variable_population(name)
+            if population.entity.key == person.entity.key:
+                personal.append(name)
+            elif population.entity.key == spm_unit.entity.key:
+                unit_sources.append(name)
+            else:
+                shared.append(name)
+        unearned = sum_monthly_income(person, period, personal)
         member = family_member(person, period)
         cents = MONTHS_IN_YEAR * 100
-        return (
-            spm_unit.sum(where(member, np.rint((earned + unearned) * cents), 0)) / cents
-        )
+        total = spm_unit.sum(where(member, np.rint((earned + unearned) * cents), 0))
+        if unit_sources:
+            total += np.rint(sum_monthly_income(spm_unit, period, unit_sources) * cents)
+        if shared:
+            total += np.rint(add(spm_unit, period, shared).astype(np.float64) * cents)
+        return total / cents
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.ccpp.income
