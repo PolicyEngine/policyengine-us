@@ -12,9 +12,9 @@ class nv_tanf_eligible(Variable):
     def formula(spm_unit, period, parameters):
         demographic_eligible = spm_unit("nv_tanf_demographic_eligible", period)
 
-        # Must have at least one U.S. citizen or qualified immigrant
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        # The size-one table minimum cannot qualify an otherwise ineligible unit.
+        immigration_eligible = spm_unit.any(
+            spm_unit.members("nv_tanf_meets_immigration_requirement", period)
         )
 
         # Must meet income eligibility

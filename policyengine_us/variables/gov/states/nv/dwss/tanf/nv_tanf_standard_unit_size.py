@@ -1,6 +1,35 @@
 from policyengine_us.model_api import *
 
 
+class nv_tanf_meets_immigration_requirement(Variable):
+    value_type = bool
+    entity = Person
+    label = "Meets the Nevada TANF immigration requirement"
+    definition_period = MONTH
+    reference = (
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/home/features/Chapter_A_1000_12-15-15.pdf#page=2",
+        "https://www.govinfo.gov/content/pkg/PLAW-118publ42/html/PLAW-118publ42.htm",
+    )
+    documentation = (
+        "Use the month-end list from May 2015, including Compact residents "
+        "for all of March 2024. A true annual entry qualifies the person. "
+        "False can also mean blank and does not override a qualifying status."
+    )
+
+    def formula(person, period, parameters):
+        return person("is_citizen_or_legal_immigrant", period.this_year)
+
+    def formula_2015_05_01(person, period, parameters):
+        year = period.this_year
+        p = parameters(period.stop).gov.dhs.immigration
+        status = person("immigration_status", year)
+        return (
+            person("is_citizen_or_legal_immigrant", year)
+            | (status == status.possible_values.CITIZEN)
+            | np.isin(status.decode_to_str(), p.qualified_noncitizen_status)
+        )
+
+
 class nv_tanf_standard_unit_size(Variable):
     value_type = int
     entity = SPMUnit
@@ -26,15 +55,7 @@ class nv_tanf_standard_unit_size(Variable):
     def formula_2015_05_01(spm_unit, period, parameters):
         year = period.this_year
         person = spm_unit.members
-        # The list at month end includes a status added during the month: residents
-        # under a Compact of Free Association from March 2024 (Pub. L. 118-42).
-        p = parameters(period.stop).gov.dhs.immigration
-        status = person("immigration_status", year)
-        meets_requirement = (
-            person("is_citizen_or_legal_immigrant", year)
-            | (status == status.possible_values.CITIZEN)
-            | np.isin(status.decode_to_str(), p.qualified_noncitizen_status)
-        )
+        meets_requirement = person("nv_tanf_meets_immigration_requirement", period)
         # A-630.1.2: the income of members who don't meet the citizenship
         # requirement counts in full, but their needs are not included.
         size = spm_unit("spm_unit_size", year) - spm_unit.sum(~meets_requirement)

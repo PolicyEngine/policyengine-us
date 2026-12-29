@@ -253,6 +253,8 @@
   output:
     nv_tanf_standard_unit_size: [1, 2, 2]
     nv_tanf_payment_standard: [254, 320, 320]
+    # C-140.1 less zero income. The blank citizens receive 12 x $320 = $3,840.
+    nv_tanf: [254, 320, 320]
 
 - name: A parent from a Compact of Free Association state counts from March 2024
   period: 2024-03
@@ -274,3 +276,52 @@
     # Pub. L. 118-42, div. G, section 209(f)(3), in force since March 9, 2024.
     nv_tanf_standard_unit_size: {2024-02: 1, 2024-03: 2}
     nv_tanf: {2024-02: 254, 2024-03: 320}
+
+- name: Compact residents qualify together from March and a citizen child qualifies all year
+  period: 2024-03
+  input:
+    people:
+      parent: {age: {"2024": 32}, immigration_status: {"2024": COFA_RESIDENT}}
+      child: {age: {"2024": 7}, immigration_status: {"2024": COFA_RESIDENT}}
+      other_parent: {age: {"2024": 32}, immigration_status: {"2024": COFA_RESIDENT}}
+      citizen: {age: {"2024": 7}, immigration_status: {"2024": CITIZEN}}
+    spm_units:
+      compact: {members: [parent, child]}
+      mixed: {members: [other_parent, citizen]}
+    households:
+      first: {members: [parent, child], state_code: {"2024": NV}}
+      second: {members: [other_parent, citizen], state_code: {"2024": NV}}
+  output:
+    # March 9 is included at month end. With zero earnings and assets,
+    # 10 x $320 = $3,200 and 2 x $254 + 10 x $320 = $3,708.
+    nv_tanf_standard_unit_size: {2024-02: [1, 1], 2024-03: [2, 2]}
+    nv_tanf:
+      2024-01: [0, 254]
+      2024-02: [0, 254]
+      2024-03: [320, 320]
+      2024-04: [320, 320]
+      2024-05: [320, 320]
+      2024-06: [320, 320]
+      2024-07: [320, 320]
+      2024-08: [320, 320]
+      2024-09: [320, 320]
+      2024-10: [320, 320]
+      2024-11: [320, 320]
+      2024-12: [320, 320]
+
+- name: A true immigration entry includes an otherwise undocumented parent
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: UNDOCUMENTED
+        is_citizen_or_legal_immigrant: true
+      child: {age: 7, immigration_status: CITIZEN}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320
