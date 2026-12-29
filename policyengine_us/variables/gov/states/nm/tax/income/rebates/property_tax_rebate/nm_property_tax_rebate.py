@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.tax.income._separate_returns import (
     joint_return_amount,
+    property_rebate_income,
 )
 
 
@@ -43,11 +44,9 @@ class nm_property_tax_rebate(Variable):
         )
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
         qualifying_tax = joint_return_amount(
-            tax_unit, period, property_tax + rent * p.rent_rate
+            tax_unit, period, property_tax + rent * p.rent_rate, same_home=True
         )
-        income = joint_return_amount(
-            tax_unit, period, tax_unit("nm_modified_gross_income", period)
-        )
+        income = property_rebate_income(tax_unit, period, parameters)
         max_liability = p.max_property_tax_liability.calc(income, right=True)
         rebate = max_(0, qualifying_tax - max_liability)
         filing_status = tax_unit("filing_status", period)
