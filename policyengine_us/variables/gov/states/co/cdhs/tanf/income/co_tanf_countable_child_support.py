@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.cdhs.tanf.income.co_tanf_current_child_support_received import (
+    annual_current_support,
+    cents,
+)
 
 
 class co_tanf_countable_child_support(Variable):
@@ -17,48 +21,62 @@ class co_tanf_countable_child_support(Variable):
     reference = "https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=50"
 
     def formula(spm_unit, period, parameters):
-        budget_month = period.first_month
-        enrolled = spm_unit("is_tanf_enrolled", budget_month)
-        received = spm_unit.members("child_support_received", period)
-        p = parameters(budget_month).gov.states.co.cdhs.tanf.income.child_support
-        if hasattr(p, "redetermination_months"):
-            application = spm_unit.sum(max_(received, 0))
-            variable = "co_tanf_current_child_support_received"
-            if has_input_for_period(spm_unit.simulation, variable, budget_month):
-                current = spm_unit(variable, budget_month)
-                application = where(
-                    current == -1, application, max_(current, 0) * MONTHS_IN_YEAR
-                )
-            renewal = 0
-            if np.any(enrolled):
-                renewal = _renewal_support(spm_unit, budget_month, p)
-            countable = where(enrolled, renewal, application)
-        else:
-            countable = where(enrolled, 0, spm_unit.sum(received))
+        return support_decisions(spm_unit, period, parameters)[1]
 
-        variable = "co_tanf_redetermination_month"
-        if has_input_for_period(spm_unit.simulation, variable, period):
-            renewal_month = spm_unit(variable, period)
-            for month in period.get_subperiods(MONTH):
-                renews = renewal_month == month.start.month
-                if np.any(renews):
-                    p = parameters(month).gov.states.co.cdhs.tanf.income.child_support
-                    if hasattr(p, "redetermination_months"):
-                        countable = where(
-                            renews, _renewal_support(spm_unit, month, p), countable
-                        )
-        return countable
+
+def support_decisions(spm_unit, period, parameters):
+    """Opening and final annual amounts, months before renewal, final equality rule."""
+    first = period.first_month
+    enrolled = spm_unit("is_tanf_enrolled", first)
+    p = parameters(first).gov.states.co.cdhs.tanf
+    support = p.income.child_support
+    receipts = cents(spm_unit.members("child_support_received", period))
+    application = spm_unit.sum(max_(receipts, 0))
+    annual = annual_current_support(spm_unit, period)
+    application = where(annual >= 0, annual, application)
+    current = monthly_report(spm_unit, first)
+    application = where(current >= 0, current * MONTHS_IN_YEAR, application)
+    recipient = 0
+    if support.redetermination_months > 0 and np.any(enrolled):
+        recipient = _renewal_support(spm_unit, first, support)
+    opening = where(enrolled, recipient, application)
+    final = opening
+    elapsed = MONTHS_IN_YEAR
+    equality = p.need_standard.allow_equality_without_earnings
+    variable = "co_tanf_redetermination_month"
+    if has_input_for_period(spm_unit.simulation, variable, period):
+        named = spm_unit(variable, period)
+        for offset, month in enumerate(period.get_subperiods(MONTH)):
+            selected = named == month.start.month
+            if not offset or not np.any(selected):
+                continue
+            rules = parameters(month).gov.states.co.cdhs.tanf
+            support = rules.income.child_support
+            if support.redetermination_months <= 0:
+                continue
+            renews = selected & (enrolled | spm_unit("is_tanf_enrolled", month))
+            if np.any(renews):
+                final = where(renews, _renewal_support(spm_unit, month, support), final)
+                elapsed = where(renews, offset, elapsed)
+                equality = where(
+                    renews,
+                    rules.need_standard.allow_equality_without_earnings,
+                    equality,
+                )
+    return opening, final, elapsed, equality
+
+
+def monthly_report(spm_unit, month, variable="co_tanf_current_child_support_received"):
+    if has_input_for_period(spm_unit.simulation, variable, month):
+        return cents(spm_unit(variable, month))
+    return np.full(spm_unit.count, -1.0)
 
 
 def _renewal_support(spm_unit, budget_month, p):
-    variable = "co_tanf_current_child_support_received"
-    history = []
-    for offset in range(1, p.redetermination_months + 1):
-        month = budget_month.offset(-offset, MONTH)
-        monthly_support = spm_unit(variable, month)
-        # Use a payment only when it was reported for that month.
-        recorded = has_input_for_period(spm_unit.simulation, variable, month)
-        history.append(where(recorded, monthly_support, 0))
+    history = [
+        monthly_report(spm_unit, budget_month.offset(-offset, MONTH))
+        for offset in range(1, p.redetermination_months + 1)
+    ]
 
     total = np.round(np.sum(history, axis=0, dtype=np.float64), 2)
     consistent = np.all(np.asarray(history) > 0, axis=0)

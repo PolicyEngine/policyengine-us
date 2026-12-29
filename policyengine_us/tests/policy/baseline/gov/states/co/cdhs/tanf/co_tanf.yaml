@@ -1215,3 +1215,778 @@
     # $1,200 from the parent + $1,200 from the 35-hour worker. Exempt the
     # $1,200 from the 34-hour worker.
     co_tanf_countable_gross_earned_income: 2_400
+
+- name: Only enrolled units renew and a denial starts in the decision month.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 6000}
+      second_a: {age: 8}
+      parent_b: {age: 32}
+      first_b: {age: 7}
+      second_b: {age: 8}
+      parent_c: {age: 32}
+      first_c: {age: 7}
+      second_c: {age: 8}
+      parent_d: {age: 32}
+      first_d: {age: 7}
+      second_d: {age: 8}
+      parent_e: {age: 32}
+      first_e: {age: 7}
+      second_e: {age: 8}
+      parent_f: {age: 32}
+      first_f: {age: 7}
+      second_f: {age: 8}
+      parent_g: {age: 32}
+      first_g: {age: 7}
+      second_g: {age: 8}
+      parent_h: {age: 32}
+      first_h: {age: 7}
+      second_h: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+        co_tanf_redetermination_month: 7
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+      c:
+        members: [parent_c, first_c, second_c]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 7
+        co_tanf_current_child_support_received: {2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550}
+      d:
+        members: [parent_d, first_d, second_d]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 8
+        co_tanf_current_child_support_received: {2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550}
+      e:
+        members: [parent_e, first_e, second_e]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 9
+        co_tanf_current_child_support_received: {2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550}
+      f:
+        members: [parent_f, first_f, second_f]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 10
+        co_tanf_current_child_support_received: {2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550}
+      g:
+        members: [parent_g, first_g, second_g]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 11
+        co_tanf_current_child_support_received: {2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550}
+      h:
+        members: [parent_h, first_h, second_h]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 12
+        co_tanf_current_child_support_received: {2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550}
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+      c: {members: [parent_c, first_c, second_c], state_code: CO}
+      d: {members: [parent_d, first_d, second_d], state_code: CO}
+      e: {members: [parent_e, first_e, second_e], state_code: CO}
+      f: {members: [parent_f, first_f, second_f], state_code: CO}
+      g: {members: [parent_g, first_g, second_g], state_code: CO}
+      h: {members: [parent_h, first_h, second_h], state_code: CO}
+  output:
+    co_tanf_countable_child_support: [6000, 6600, 6600, 6600, 6600, 6600, 6600, 6600]
+    co_tanf_income_eligible: [false, false, true, true, true, true, true, true]
+    co_tanf: [0, 0, 3720, 4340, 4960, 5580, 6200, 6820]
+
+- name: Six positive reports must total strictly over $3,000 for each family.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+      parent_b: {age: 32}
+      first_b: {age: 7}
+      second_b: {age: 8}
+      parent_c: {age: 32}
+      first_c: {age: 7}
+      second_c: {age: 8}
+      parent_d: {age: 32}
+      first_d: {age: 7}
+      second_d: {age: 8}
+      parent_e: {age: 32}
+      first_e: {age: 7}
+      second_e: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2025-07: 500, 2025-08: 500, 2025-09: 500, 2025-10: 500, 2025-11: 499.99, 2025-12: 500}
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2025-07: 500, 2025-08: 500, 2025-09: 500, 2025-10: 500, 2025-11: 500, 2025-12: 500}
+      c:
+        members: [parent_c, first_c, second_c]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2025-07: 500, 2025-08: 500, 2025-09: 500, 2025-10: 500, 2025-11: 500.01, 2025-12: 500}
+      d:
+        members: [parent_d, first_d, second_d]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2025-08: 500, 2025-09: 500, 2025-10: 500, 2025-11: 500, 2025-12: 550}
+      e:
+        members: [parent_e, first_e, second_e]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2025: 9000}
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+      c: {members: [parent_c, first_c, second_c], state_code: CO}
+      d: {members: [parent_d, first_d, second_d], state_code: CO}
+      e: {members: [parent_e, first_e, second_e], state_code: CO}
+  output:
+    co_tanf_countable_child_support: [0, 0, 6000.02, 0, 0]
+    co_tanf: [7440, 7440, 0, 7440, 7440]
+
+- name: Annual current support excludes arrears and an explicit first month takes priority.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 9000}
+      second_a: {age: 8}
+      parent_b: {age: 32}
+      first_b: {age: 7, child_support_received: 9000}
+      second_b: {age: 8}
+      parent_c: {age: 32}
+      first_c: {age: 7, child_support_received: 9000}
+      second_c: {age: 8}
+      parent_d: {age: 32}
+      first_d: {age: 7, child_support_received: 9000}
+      second_d: {age: 8}
+      parent_e: {age: 32}
+      first_e: {age: 7, child_support_received: 600}
+      second_e: {age: 8}
+      parent_f: {age: 32}
+      first_f: {age: 7, child_support_received: 600}
+      second_f: {age: 8}
+      parent_g: {age: 32}
+      first_g: {age: 7, child_support_received: 600}
+      second_g: {age: 8}
+      parent_h: {age: 32}
+      first_h: {age: 7, child_support_received: 9000}
+      second_h: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+        co_tanf_current_child_support_received: 0
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+        co_tanf_current_child_support_received: -1
+      c:
+        members: [parent_c, first_c, second_c]
+        is_tanf_enrolled: false
+      d:
+        members: [parent_d, first_d, second_d]
+        is_tanf_enrolled: false
+        co_tanf_current_child_support_received: 9000
+      e:
+        members: [parent_e, first_e, second_e]
+        is_tanf_enrolled: false
+      f:
+        members: [parent_f, first_f, second_f]
+        is_tanf_enrolled: false
+        co_tanf_current_child_support_received: {2026-01: 50}
+      g:
+        members: [parent_g, first_g, second_g]
+        is_tanf_enrolled: false
+        co_tanf_current_child_support_received: {2026-01: 600}
+      h:
+        members: [parent_h, first_h, second_h]
+        is_tanf_enrolled: false
+        co_tanf_current_child_support_received: {2026: 9000, 2026-01: 0}
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+      c: {members: [parent_c, first_c, second_c], state_code: CO}
+      d: {members: [parent_d, first_d, second_d], state_code: CO}
+      e: {members: [parent_e, first_e, second_e], state_code: CO}
+      f: {members: [parent_f, first_f, second_f], state_code: CO}
+      g: {members: [parent_g, first_g, second_g], state_code: CO}
+      h: {members: [parent_h, first_h, second_h], state_code: CO}
+  output:
+    co_tanf_countable_child_support: [0, 9000, 9000, 9000, 600, 600, 7200, 0]
+    co_tanf: [7440, 0, 0, 0, 7440, 7440, 0, 7440]
+
+- name: A yearly current total gives its monthly average at application.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+        co_tanf_current_child_support_received: 9000
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+  output:
+    co_tanf_current_child_support_received: {"2026-01":750}
+    co_tanf_countable_child_support: 9000
+    co_tanf: 0
+
+- name: The need boundary includes equality only without earnings.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5051.99}
+      second_a: {age: 8}
+      parent_b: {age: 32}
+      first_b: {age: 7, child_support_received: 5052}
+      second_b: {age: 8}
+      parent_c: {age: 32}
+      first_c: {age: 7, child_support_received: 5052.01}
+      second_c: {age: 8}
+      parent_d: {age: 32, employment_income: 900}
+      first_d: {age: 7, child_support_received: 5052}
+      second_d: {age: 8}
+      parent_e: {age: 32}
+      first_e: {age: 7, child_support_received: 2525.01}
+      second_e: {age: 8, child_support_received: 2526.99}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+      c:
+        members: [parent_c, first_c, second_c]
+        is_tanf_enrolled: false
+      d:
+        members: [parent_d, first_d, second_d]
+        is_tanf_enrolled: false
+      e:
+        members: [parent_e, first_e, second_e]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+      c: {members: [parent_c, first_c, second_c], state_code: CO}
+      d: {members: [parent_d, first_d, second_d], state_code: CO}
+      e: {members: [parent_e, first_e, second_e], state_code: CO}
+  output:
+    co_tanf: [7440, 7440, 0, 0, 7440]
+
+- name: A January renewal in a July budget leaves six months after interest.
+  period: "year:2026-07"
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32, interest_income: 120}
+      first_a: {age: 7}
+      second_a: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: {2026-07: true}
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+  output:
+    co_tanf_countable_child_support: 6600
+    co_tanf: 3660
+
+- name: An expired history cannot deny aid and only reported direct support reduces payment.
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+      parent_b: {age: 32}
+      first_b: {age: 7}
+      second_b: {age: 8}
+      parent_c: {age: 32}
+      first_c: {age: 7}
+      second_c: {age: 8}
+      parent_d: {age: 32}
+      first_d: {age: 7}
+      second_d: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2016-07: 550, 2016-08: 550, 2016-09: 550, 2016-10: 550, 2016-11: 550, 2016-12: 550}
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2016-07: 550, 2016-08: 550, 2016-09: 550, 2016-10: 550, 2016-11: 550, 2016-12: 550}
+        co_tanf_direct_child_support_received: {2017-01: 100, 2017-02: 100, 2017-03: 100}
+      c:
+        members: [parent_c, first_c, second_c]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 3
+        co_tanf_current_child_support_received: {2016-09: 550, 2016-10: 550, 2016-11: 550, 2016-12: 550, 2017-01: 550, 2017-02: 550}
+      d:
+        members: [parent_d, first_d, second_d]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 3
+        co_tanf_current_child_support_received: {2016-09: 550, 2016-10: 550, 2016-11: 550, 2016-12: 550, 2017-01: 550, 2017-02: 550}
+        co_tanf_direct_child_support_received: {2017-01: 100, 2017-02: 100, 2017-03: 100}
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+      c: {members: [parent_c, first_c, second_c], state_code: CO}
+      d: {members: [parent_d, first_d, second_d], state_code: CO}
+  output:
+    co_tanf_countable_child_support: [0, 0, 0, 0]
+    co_tanf: [5544, 5244, 5544, 5244]
+
+- name: County pass-through, direct support and unknown route before the April exclusion.
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+      third_a: {age: 9}
+      parent_b: {age: 32}
+      first_b: {age: 7}
+      second_b: {age: 8}
+      third_b: {age: 9}
+      parent_c: {age: 32}
+      first_c: {age: 7}
+      second_c: {age: 8}
+      third_c: {age: 9}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a, third_a]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2015-07: 505, 2015-08: 505, 2015-09: 505, 2015-10: 505, 2015-11: 505, 2015-12: 505, 2016-01: 505, 2016-02: 505, 2016-03: 505, 2016-04: 505, 2016-05: 505, 2016-06: 505, 2016-07: 505, 2016-08: 505, 2016-09: 505, 2016-10: 505, 2016-11: 505, 2016-12: 505}
+        co_tanf_direct_child_support_received: {2016-01: 0, 2016-02: 0, 2016-03: 0, 2016-04: 0, 2016-05: 0, 2016-06: 0, 2016-07: 0, 2016-08: 0, 2016-09: 0, 2016-10: 0, 2016-11: 0, 2016-12: 0}
+      b:
+        members: [parent_b, first_b, second_b, third_b]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2015-07: 505, 2015-08: 505, 2015-09: 505, 2015-10: 505, 2015-11: 505, 2015-12: 505, 2016-01: 505, 2016-02: 505, 2016-03: 505, 2016-04: 505, 2016-05: 505, 2016-06: 505, 2016-07: 505, 2016-08: 505, 2016-09: 505, 2016-10: 505, 2016-11: 505, 2016-12: 505}
+        co_tanf_direct_child_support_received: {2016-01: 505, 2016-02: 505, 2016-03: 505, 2016-04: 505, 2016-05: 505, 2016-06: 505, 2016-07: 505, 2016-08: 505, 2016-09: 505, 2016-10: 505, 2016-11: 505, 2016-12: 505}
+      c:
+        members: [parent_c, first_c, second_c, third_c]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2015-07: 505, 2015-08: 505, 2015-09: 505, 2015-10: 505, 2015-11: 505, 2015-12: 505, 2016-01: 505, 2016-02: 505, 2016-03: 505, 2016-04: 505, 2016-05: 505, 2016-06: 505, 2016-07: 505, 2016-08: 505, 2016-09: 505, 2016-10: 505, 2016-11: 505, 2016-12: 505}
+    households:
+      a: {members: [parent_a, first_a, second_a, third_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b, third_b], state_code: CO}
+      c: {members: [parent_c, first_c, second_c, third_c], state_code: CO}
+  output:
+    co_tanf: [6732, 672, 672]
+
+- name: County pass-through, direct support and unknown route before the April exclusion.
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+      third_a: {age: 9}
+      parent_b: {age: 32}
+      first_b: {age: 7}
+      second_b: {age: 8}
+      third_b: {age: 9}
+      parent_c: {age: 32}
+      first_c: {age: 7}
+      second_c: {age: 8}
+      third_c: {age: 9}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a, third_a]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 7
+        co_tanf_current_child_support_received: {2017-01: 505, 2017-02: 505, 2017-03: 505, 2017-04: 505, 2017-05: 505, 2017-06: 505, 2017-07: 505, 2017-08: 505, 2017-09: 505, 2017-10: 505, 2017-11: 505, 2017-12: 505}
+        co_tanf_direct_child_support_received: {2017-01: 0, 2017-02: 0, 2017-03: 0, 2017-04: 0, 2017-05: 0, 2017-06: 0, 2017-07: 0, 2017-08: 0, 2017-09: 0, 2017-10: 0, 2017-11: 0, 2017-12: 0}
+      b:
+        members: [parent_b, first_b, second_b, third_b]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 7
+        co_tanf_current_child_support_received: {2017-01: 505, 2017-02: 505, 2017-03: 505, 2017-04: 505, 2017-05: 505, 2017-06: 505, 2017-07: 505, 2017-08: 505, 2017-09: 505, 2017-10: 505, 2017-11: 505, 2017-12: 505}
+        co_tanf_direct_child_support_received: {2017-01: 505, 2017-02: 505, 2017-03: 505, 2017-04: 505, 2017-05: 505, 2017-06: 505, 2017-07: 505, 2017-08: 505, 2017-09: 505, 2017-10: 505, 2017-11: 505, 2017-12: 505}
+      c:
+        members: [parent_c, first_c, second_c, third_c]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 7
+        co_tanf_current_child_support_received: {2017-01: 505, 2017-02: 505, 2017-03: 505, 2017-04: 505, 2017-05: 505, 2017-06: 505, 2017-07: 505, 2017-08: 505, 2017-09: 505, 2017-10: 505, 2017-11: 505, 2017-12: 505}
+    households:
+      a: {members: [parent_a, first_a, second_a, third_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b, third_b], state_code: CO}
+      c: {members: [parent_c, first_c, second_c, third_c], state_code: CO}
+  output:
+    co_tanf: [6732, 5217, 5217]
+
+- name: Support and interest at the need standard fail the strict test in 2014.
+  period: 2014
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+      parent_b: {age: 32, interest_income: 5052}
+      first_b: {age: 7}
+      second_b: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+  output:
+    co_tanf_income_eligible: [false, false]
+    co_tanf: [0, 0]
+
+- name: Support and interest at the need standard fail the strict test in 2015.
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+      parent_b: {age: 32, interest_income: 5052}
+      first_b: {age: 7}
+      second_b: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+  output:
+    co_tanf_income_eligible: [false, false]
+    co_tanf: [0, 0]
+
+- name: Support and interest at the need standard fail the strict test in 2016.
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+      parent_b: {age: 32, interest_income: 5052}
+      first_b: {age: 7}
+      second_b: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+  output:
+    co_tanf_income_eligible: [false, false]
+    co_tanf: [0, 0]
+
+- name: Support and interest at the need standard fail the strict test in 2017.
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+      parent_b: {age: 32, interest_income: 5052}
+      first_b: {age: 7}
+      second_b: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+  output:
+    co_tanf_income_eligible: [false, false]
+    co_tanf: [0, 0]
+
+- name: Support and interest at the need standard fail the strict test in 2018.
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+      parent_b: {age: 32, interest_income: 5052}
+      first_b: {age: 7}
+      second_b: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+  output:
+    co_tanf_income_eligible: [false, false]
+    co_tanf: [0, 0]
+
+- name: Support and interest at the need standard fail the strict test in 2019.
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+      parent_b: {age: 32, interest_income: 5052}
+      first_b: {age: 7}
+      second_b: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+  output:
+    co_tanf_income_eligible: [false, false]
+    co_tanf: [0, 0]
+
+- name: Support and interest at the need standard fail the strict test in 2020.
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+      parent_b: {age: 32, interest_income: 5052}
+      first_b: {age: 7}
+      second_b: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+  output:
+    co_tanf_income_eligible: [false, false]
+    co_tanf: [0, 0]
+
+- name: Support and interest at the need standard fail the strict test in 2021.
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+      parent_b: {age: 32, interest_income: 5052}
+      first_b: {age: 7}
+      second_b: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+  output:
+    co_tanf_income_eligible: [false, false]
+    co_tanf: [0, 0]
+
+- name: Equality without earnings at the February 2022 decision.
+  period: "year:2022-02"
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+  output:
+    co_tanf_income_eligible: false
+
+- name: Equality without earnings at the March 2022 decision.
+  period: "year:2022-03"
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 5052}
+      second_a: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: false
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+  output:
+    co_tanf_income_eligible: true
+
+- name: An unknown payment route retains the historical deduction for six prior $505 receipts.
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+      third_a: {age: 9}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a, third_a]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2015-07: 505, 2015-08: 505, 2015-09: 505, 2015-10: 505, 2015-11: 505, 2015-12: 505}
+    households:
+      a: {members: [parent_a, first_a, second_a, third_a], state_code: CO}
+  output:
+    co_tanf_countable_child_support: 0
+    co_tanf: 672
+
+- name: A single direct payment affects only its own month.
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: true
+        co_tanf_direct_child_support_received: {2017-01: 100}
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+  output:
+    co_tanf: 5444
+
+- name: A July enrollment can reinstate a family after a failed application.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7, child_support_received: 6000}
+      second_a: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: {2026-01: false, 2026-07: true}
+        co_tanf_redetermination_month: 7
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+  output:
+    co_tanf_countable_child_support: 0
+    co_tanf: 3720
+
+- name: A March renewal can admit an enrolled family at equality after a strict January decision.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32, interest_income: 5052}
+      first_a: {age: 7}
+      second_a: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 3
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+  output:
+    co_tanf_income_eligible: true
+    co_tanf: 870
+
+- name: A supplied total stays intact when equality becomes eligible in March.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32, interest_income: 120}
+      first_a: {age: 7, child_support_received: 1800}
+      second_a: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 3
+        co_tanf_countable_gross_unearned_income: 5052
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+  output:
+    co_tanf: 870
+
+- name: A later average cannot replace the three actual pre-April payments.
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+      third_a: {age: 9}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a, third_a]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 7
+        co_tanf_current_child_support_received: {2017-01: 450, 2017-02: 480, 2017-03: 500, 2017-04: 530, 2017-05: 530, 2017-06: 540}
+    households:
+      a: {members: [parent_a, first_a, second_a, third_a], state_code: CO}
+  output:
+    co_tanf_countable_child_support: 6060
+    co_tanf: 5302
