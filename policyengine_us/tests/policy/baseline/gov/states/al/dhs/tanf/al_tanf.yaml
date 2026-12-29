@@ -1531,3 +1531,66 @@
     al_tanf_countable_income:
       2026-12: [12, 306, 0]
     al_tanf: [3_636, 110, 3_648]
+
+- name: Full-time dependent pupil wages in 2020
+  period: 2020
+  input:
+    people:
+      parent: {age: 35}
+      pupil:
+        age: 16
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 5_040
+    spm_units:
+      family: {members: [parent, pupil]}
+    tax_units:
+      family: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: AL}
+  output:
+    # Before 2021 the $420 monthly wage still counts.
+    al_tanf: 0
+
+- name: Full-time dependent pupil wages in 2021
+  period: 2021
+  input:
+    people:
+      parent: {age: 35}
+      pupil:
+        age: 16
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 5_040
+    spm_units:
+      family: {members: [parent, pupil]}
+    tax_units:
+      family: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: AL}
+  output:
+    # Manual §3230(H) excludes the wages. 12 x $190.
+    al_tanf: 2_280
+
+- name: Full-time dependent pupil wages in 2022
+  period: 2022
+  input:
+    people:
+      parent: {age: 35}
+      pupil:
+        age: 16
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 5_040
+    spm_units:
+      family: {members: [parent, pupil]}
+    tax_units:
+      family: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: AL}
+  output:
+    # Manual §3230(H) excludes the wages. 12 x $190.
+    al_tanf: 2_280
