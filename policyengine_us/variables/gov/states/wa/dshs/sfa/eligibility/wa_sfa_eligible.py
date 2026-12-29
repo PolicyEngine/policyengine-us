@@ -12,7 +12,6 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_demog
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
-    has_parent_ids,
 )
 
 
@@ -20,7 +19,9 @@ def _is_caretaker(person, period, children, adult):
     """Use the child's parent links, or the adults on the child's return."""
     year = period.this_year
     first, second = co_resident_parent_indices(person, year)
-    linked = has_parent_ids(person, year)
+    # A child's IDs may name absent parents, as for siblings living
+    # together. In that case the return still identifies the caretaker.
+    linked = (first >= 0) | (second >= 0)
     filer = person("is_tax_unit_head", year) | person("is_tax_unit_spouse", year)
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     index = np.arange(person.count)
