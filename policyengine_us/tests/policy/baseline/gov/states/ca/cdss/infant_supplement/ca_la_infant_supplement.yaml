@@ -1180,7 +1180,7 @@
   output:
     ca_la_infant_supplement: 10_800  # 12 × $900.
 
-- name: Without both IDs on each child main's two base payments per child stay
+- name: Both parents report every child so both bases and both plans are known
   period: 2025
   input:
     people:
@@ -1222,10 +1222,8 @@
         members: [fifth, sixth, no_link, also_unlinked]
         state_code: CA
   output:
-    # 12 × (2 × $900 + 2 × $200) with both IDs on each child.
-    # Without both IDs, main pays $48,000 in each of the last two homes,
-    # $21,600 too much. Both IDs on each child give $26,400.
-    ca_la_infant_supplement: [26_400, 48_000, 48_000]
+    # ACIN I-10-20 and ACL 16-50 Q4 give 12 × (2 × $900 + 2 × $200).
+    ca_la_infant_supplement: [26_400, 26_400, 26_400]
 
 - name: Residential base limits the independent living plan
   period: 2025
@@ -1245,7 +1243,7 @@
   output:
     ca_la_infant_supplement: 16_548
 
-- name: Incomplete links limit independent living plans to paid bases
+- name: Both children are shared so both approved independent living plans count
   period: 2025
   input:
     people:
@@ -1267,7 +1265,8 @@
         members: [first, second, child1, child2]
         state_code: CA
   output:
-    ca_la_infant_supplement: 34_800
+    # ACIN I-10-20 and ACL 16-50 Q4 give 12 × (2 × $900 + 2 × $200).
+    ca_la_infant_supplement: 26_400
 
 - name: One baby reported by both, linked to neither, no custodian
   period: 2025
@@ -1605,7 +1604,7 @@
   output:
     ca_la_infant_supplement: 16_548
 
-- name: Entered residential placement retains the base with second parent custody
+- name: Family parent with custody receives the base beside a residential placement
   period: 2025
   input:
     people:
@@ -1617,7 +1616,8 @@
         members: [first, second, child1]
         state_code: CA
   output:
-    ca_la_infant_supplement: 16_548
+    # ACIN I-10-20 and ACL 16-57 give the family custodian 12 × $900.
+    ca_la_infant_supplement: 10_800
 
 - name: Separate reported babies with parent links
   period: 2025
@@ -1668,7 +1668,8 @@
         members: [first, second, child1, child2, child3]
         state_code: CA
   output:
-    ca_la_infant_supplement: 33_096
+    # ACIN I-10-20 and ACL 16-57 give 12 × (2 × $1,379 + $900).
+    ca_la_infant_supplement: 43_896
 
 - name: Residential flags beside a residential placement with separate babies
   period: 2025
@@ -1703,3 +1704,165 @@
   output:
     ca_la_infant_supplement: 5_400
     ca_la_expectant_parent_payment: [0, 2_700, 0]
+
+- name: A reported December baby without parent links first qualifies in December
+  period: 2025
+  input:
+    people:
+      parent: &reporting_group
+        age: 19
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+        own_children_in_household: 1
+      baby: {age: 0, birth_year: 2025, social_security_birth_month: 12}
+    households:
+      home: &birth_home {members: [parent, baby], state_code: CA}
+  output:
+    ca_la_infant_supplement_eligible_person:
+      2025-11: [false, false]
+      2025-12: [true, false]
+    ca_la_infant_supplement:
+      2025-11: 0
+      2025-12: 1_379
+      2025: 1_379
+
+- name: An unknown birth month leaves all twelve reported months
+  period: 2025
+  input:
+    people:
+      parent: *reporting_group
+      baby: {age: 0, birth_year: 2025}
+    households:
+      home: *birth_home
+  output:
+    ca_la_infant_supplement: 16_548
+
+- name: Both parents report the only child and the family parent has custody
+  period: 2025
+  input:
+    people:
+      family: &family_report {person_id: 11, age: 19, ca_foster_care_placement_type: FOSTER_FAMILY_HOME, own_children_in_household: 1}
+      group: &group_report {person_id: 12, age: 19, ca_foster_care_placement_type: GROUP_HOME, own_children_in_household: 1}
+      baby: {age: 1, ca_infant_supplement_primary_custody_parent_id: 11}
+    households:
+      home: &only_child_home {members: [family, group, baby], state_code: CA}
+  output:
+    ca_la_infant_supplement: 10_800
+
+- name: Both parents report the only child and the group home parent has custody
+  period: 2025
+  input:
+    people:
+      family: *family_report
+      group: *group_report
+      baby: {age: 1, ca_infant_supplement_primary_custody_parent_id: 12}
+    households:
+      home: *only_child_home
+  output:
+    ca_la_infant_supplement: 16_548
+
+- name: Two family placements have the same rate for their only child
+  period: 2025
+  input:
+    people: &equal_family_reports
+      family: *family_report
+      group: {<<: *family_report, person_id: 12}
+      baby: {age: 1}
+    households:
+      home: *only_child_home
+  output:
+    ca_la_infant_supplement: 10_800
+
+- name: A placement in another home leaves the shared family rate unchanged
+  period: 2025
+  input:
+    people:
+      <<: *equal_family_reports
+      other: {age: 19, ca_foster_care_placement_type: STRTP, own_children_in_household: 1}
+    households:
+      home: *only_child_home
+      unrelated: {members: [other], state_code: CA}
+  output:
+    ca_la_infant_supplement: [10_800, 16_548]
+
+- name: A shared July baby without links follows three expectant payments
+  period: 2025
+  input:
+    people:
+      first: *family_report
+      second: &pregnant_report
+        age: 19
+        is_in_foster_care: true
+        own_children_in_household: 1
+        current_pregnancy_month: {2025-04: 7, 2025-05: 8, 2025-06: 9, 2025-07: 0}
+      baby: {age: 0, birth_year: 2025, social_security_birth_month: 7}
+    households:
+      home: &pregnancy_home {members: [first, second, baby], state_code: CA}
+  output:
+    ca_la_expectant_parent_payment:
+      2025-04: [0, 900, 0]
+      2025-05: [0, 900, 0]
+      2025-06: [0, 900, 0]
+      2025: [0, 2_700, 0]
+    ca_la_infant_supplement:
+      2025-06: 0
+      2025-07: 900
+      2025: 5_400
+
+- name: Custody of a born child does not block the next pregnancy
+  period: 2025
+  input:
+    people:
+      first: *family_report
+      second: *pregnant_report
+      baby: {age: 1}
+    households:
+      home: *pregnancy_home
+  output:
+    ca_la_expectant_parent_payment: [0, 2_700, 0]
+
+- name: Different rates without custody leave the unlinked claims unresolved
+  period: 2025
+  input:
+    people:
+      family: *family_report
+      group: *group_report
+      baby: {age: 1}
+    households:
+      home: *only_child_home
+  output:
+    ca_la_infant_supplement: 27_348
+
+- name: Two nieces leave equal reports ambiguous and a future baby need not be the reported child
+  period: 2025
+  input:
+    people:
+      first: *two_first
+      second: *two_second
+      baby1: {age: 1}
+      baby2: {age: 1}
+      niece1: {age: 3}
+      niece2: {age: 4}
+      parent: *reporting_group
+      resident: {age: 1}
+      future: {age: 0, birth_year: 2025, social_security_birth_month: 12}
+    households:
+      ambiguous: {members: [first, second, baby1, baby2, niece1, niece2], state_code: CA}
+      possible_sibling: {members: [parent, resident, future], state_code: CA}
+  output:
+    ca_la_infant_supplement: [48_000, 16_548]
+
+- name: Two parents using flags share a July birth beside an unrelated entered placement
+  period: 2025
+  input:
+    people:
+      first: {age: 19, is_in_foster_care: true, own_children_in_household: 1}
+      second: *pregnant_report
+      baby: {age: 0, birth_year: 2025, social_security_birth_month: 7}
+      other: {age: 19, ca_foster_care_placement_type: GROUP_HOME}
+    households:
+      home: *pregnancy_home
+      unrelated: {members: [other], state_code: CA}
+  output:
+    ca_la_infant_supplement: [5_400, 0]
+    ca_la_expectant_parent_payment: [0, 2_700, 0, 0]

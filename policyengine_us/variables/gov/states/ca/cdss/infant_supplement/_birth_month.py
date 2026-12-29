@@ -1,5 +1,6 @@
-from policyengine_us.model_api import MONTHS_IN_YEAR, max_
+from policyengine_us.model_api import MONTHS_IN_YEAR, max_, min_, where
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     linked_child_count,
 )
 
@@ -17,11 +18,30 @@ def unborn_children(person, period, parameters):
     return p.pay_from_birth_month & before_birth
 
 
+def child_roster(person, period):
+    """Include linked children and possible unlinked children, not minor parents."""
+    year = period.this_year
+    first, second = co_resident_parent_indices(person, year)
+    parent = (person("own_children_in_household", year) > 0) | (
+        linked_child_count(person, year) > 0
+    )
+    child = person("is_child", year) | (person("birth_year", year) >= period.start.year)
+    return (first >= 0) | (second >= 0) | (child & ~parent)
+
+
 def born_child_count(person, period, unborn):
-    """Count linked children once, retaining any excess annual count."""
+    """Apply MPP 45-200.2 to linked children and any extra reports."""
     reported = person("own_children_in_household", period.this_year)
     linked = linked_child_count(person, period.this_year)
     future = linked_child_count(person, period.this_year, unborn)
     # The annual roster may include future births or omit linked children.
     # Only the excess over all links represents additional unlinked children.
-    return max_(reported, linked) - future
+    born = linked - future
+    extra = max_(reported - linked, 0)
+    if unborn.any():
+        roster = child_roster(person, period)
+        available = person.household.sum(roster & ~unborn) - born
+        # A count larger than the entire roster can include omitted children.
+        complete = reported <= person.household.sum(roster)
+        extra = where(complete, min_(extra, available), extra)
+    return born + extra

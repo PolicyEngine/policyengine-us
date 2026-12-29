@@ -24,7 +24,7 @@ class ca_la_expectant_parent_payment_eligible(Variable):
         eligible_based_on_pregnancy_month = (
             pregnancy_month >= p.pregnancy_month.min
         ) & (pregnancy_month <= p.pregnancy_month.max)
-        placement = effective_placement(person, period, parameters)
+        placement = effective_placement(person, period, parameters, infant=False)
         dependent = person("ca_foster_care_minor_dependent", period)
         return (
             p.in_effect

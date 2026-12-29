@@ -43,15 +43,16 @@ class ca_foster_care_placement_type(Variable):
         "and group home flags and a directly entered dependent status when "
         "determining which programs qualify. NONE reports no placement. "
         "A blank (NOT_STATED) uses this person's foster care and group home "
-        "answers. If this parent and another with a stated placement other "
-        "than NONE each have a born child in the home this month, the blank "
+        "answers for each pregnancy month, regardless of infant custody. "
+        "For the infant supplement, if two parents, one with a placement other "
+        "than NONE, each have a born child this month, the blank "
         "counts as NONE unless parent IDs account for all children reported "
         "by these parents. Enter each child's parent IDs and identify the "
         "primary custodian for a shared child. For each born child shared "
         "with a parent with a stated placement, the parent leaving placement "
         "blank must have custody, the other parent must report no plan, and "
-        "the one-payment rule must apply. If any such entered parent is in "
-        "a group home or STRTP, both foster care answers must also be yes. "
+        "the one-payment rule must apply. A residential placement does "
+        "not override another parent's flags for separate linked children. "
         "CFL 16/17-07, page 1, sets the Kin-GAP rate outside group homes "
         "at $900. Applying the July 2026 family rate to Kin-GAP is inferred. "
         "Neither emergency program nor adoption assistance appears in "
@@ -78,7 +79,7 @@ def placement_from_flags(person, period):
     )
 
 
-def effective_placement(person, period, parameters):
+def effective_placement(person, period, parameters, *, infant=True):
     """Resolve blank rows when an input replaces the formula for the array."""
     placement = person("ca_foster_care_placement_type", period)
     types = placement.possible_values
@@ -86,6 +87,9 @@ def effective_placement(person, period, parameters):
     if missing.any():
         placement = placement.copy()
         inferred = types.encode(placement_from_flags(person, period))
+        if not infant:
+            placement[missing] = inferred[missing]
+            return placement
         unborn = unborn_children(person, period, parameters)
         parent = born_child_count(person, period, unborn) > 0
         entered = parent & ~missing & (placement != types.NONE)
@@ -93,11 +97,7 @@ def effective_placement(person, period, parameters):
 
         reported = person("own_children_in_household", period.this_year)
         incomplete = reported > linked_child_count(person, period.this_year)
-        residential = (placement == types.GROUP_HOME) | (placement == types.STRTP)
         unresolved = incomplete | person.household.any(entered & incomplete)
-        unresolved |= person.household.any(entered & residential) & (
-            inferred != types.STRTP
-        )
 
         # Check each shared child against the particular entered co-parent.
         first, second = co_resident_parent_indices(person, period.this_year)
@@ -113,7 +113,9 @@ def effective_placement(person, period, parameters):
             )
             unresolved[blank[shared & ~settled]] = True
 
-        inferred[mixed & unresolved] = types.NONE.index
+        # NONE can qualify through direct dependent status. Keep an
+        # unresolved infant claim distinct from that explicit placement.
+        inferred[mixed & unresolved] = types.NOT_STATED.index
         placement[missing] = inferred[missing]
     return placement
 
@@ -141,8 +143,8 @@ def allows_dependent_payment(placement, arc_eligible):
     )
 
 
-def is_residential(person, period, parameters):
-    placement = effective_placement(person, period, parameters)
+def is_residential(person, period, parameters, *, infant=True):
+    placement = effective_placement(person, period, parameters, infant=infant)
     types = placement.possible_values
     # Legacy callers can supply eligibility and the group flag directly
     # without setting is_in_foster_care.

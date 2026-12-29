@@ -16,6 +16,6 @@ class ca_foster_care_minor_dependent(Variable):
         age = person("age_in_month", period)
         p = parameters(period).gov.states.ca.foster_care
         age_eligible = age < p.age_threshold
-        placement = effective_placement(person, period, parameters)
+        placement = effective_placement(person, period, parameters, infant=False)
         arc = placement == placement.possible_values.APPROVED_RELATIVE_CAREGIVER
         return age_eligible & (is_afdc_fc(placement) | arc)
