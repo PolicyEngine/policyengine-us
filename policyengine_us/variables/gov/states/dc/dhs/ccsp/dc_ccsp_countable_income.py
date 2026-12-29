@@ -49,11 +49,11 @@ def family_members(spm_unit, period):
     partner = person("is_unmarried_partner_of_household_head", period.this_year)
     parents |= has_children & (partner | person.spm_unit.any(outside))
     members = child | parents | _spouse_of(person, period, parents)
-    unnamed = _may_be_the_unnamed_parent(person, period, members)
+    unnamed = _may_be_the_unnamed_parent(person, period, members, child)
     return ~settled | person.spm_unit.any(unnamed) | members
 
 
-def _may_be_the_unnamed_parent(person, period, members):
+def _may_be_the_unnamed_parent(person, period, members, child):
     """Adults who may be the second parent of a child who names only one.
 
     The same entries describe a couple with a common child and a parent whose
@@ -63,7 +63,6 @@ def _may_be_the_unnamed_parent(person, period, members):
     or siblings.
     """
     year = period.this_year
-    child = children_in_care(person, period)
     first, second = co_resident_parent_indices(person, period)
     first_id = person("parent_1_id", year)
     second_id = person("parent_2_id", year)
