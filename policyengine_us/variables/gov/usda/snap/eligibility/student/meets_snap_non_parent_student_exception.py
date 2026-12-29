@@ -103,8 +103,11 @@ class meets_snap_non_parent_student_exception(Variable):
             person.spm_unit("ca_calworks_receives_aid_with_take_up", year)
             & (person.spm_unit("tanf", year) == 0)
         ) | person.spm_unit("tanf_grant_withheld", period)
-        # Nebraska withholds ADC grants under $10.
-        withheld = withheld | person.spm_unit("ne_adc_has_unissued_grant", period)
+        # Nebraska withholds ADC grants under $10. They cover only the ADC unit.
+        withheld = withheld | (
+            person.spm_unit("ne_adc_has_unissued_grant", period)
+            & person("ne_adc_unit_member", period)
+        )
         receives_tanf = paid
         if not entered or np.any(withheld):
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit

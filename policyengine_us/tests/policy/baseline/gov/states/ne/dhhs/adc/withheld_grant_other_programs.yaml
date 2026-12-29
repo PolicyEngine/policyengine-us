@@ -202,3 +202,90 @@
     ne_adc_has_unissued_grant: {2026-01: [false, true]}
     head_start: [0, 0, 0, 0, 14_303.86, 0]
     free_school_meals: [0, 0]
+
+- name: A withheld Nebraska grant does not cover a grown student outside the ADC unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 41, social_security: 5_820}
+      child: {age: 8}
+      daughter:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        employment_income_before_lsr: 6_000
+        weekly_hours_worked_before_lsr: 10
+    spm_units:
+      unit: {members: [parent, child, daughter]}
+    households:
+      home: {members: [parent, child, daughter], state_code: NE}
+  output:
+    # $897 x 55% - $485 = $8.35 withheld for the parent and the child.
+    ne_adc_has_unissued_grant: {2026-01: true}
+    ne_adc_unit_member: {2026-01: [true, true, false]}
+    meets_snap_non_parent_student_exception: {2026-01: [false, false, false]}
+    # SNAP for two: $546 - 30% x ($485 - $209) = $463 for nine months and
+    # $562 - 30% x ($485 - $217) = $481 for three.
+    snap: 5_610
+
+- name: A withheld Nebraska grant gives no SNAP by category beside a working adult daughter
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 41, social_security: 5_820}
+      child: {age: 8}
+      daughter:
+        age: 20
+        employment_income_before_lsr: 40_800
+        weekly_hours_worked_before_lsr: 40
+        pre_subsidy_rent: 24_000
+    spm_units:
+      unit: {members: [parent, child, daughter]}
+    households:
+      home: {members: [parent, child, daughter], state_code: NE}
+  output:
+    # Gross income of $485 + $3,400 = $3,885 a month exceeds the limit for
+    # three, and the daughter receives neither ADC nor SSI.
+    ne_adc_has_unissued_grant: {2026-01: true}
+    meets_snap_categorical_eligibility: {2026-01: false, 2026-10: false}
+    snap: 0
+
+- name: A withheld Nebraska grant gives no cooling aid for a young child on SSI outside it
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, social_security: 5_820}
+      child: {age: 9}
+      young_child: {age: 4, ssi: 11_928}
+    spm_units:
+      unit: {members: [parent, child, young_child], has_cooling_expense: true}
+    households:
+      home: {members: [parent, child, young_child], state_code: NE}
+  output:
+    # $493.35 - $485 = $8.35 withheld for the parent and the older child.
+    ne_adc_has_unissued_grant: {2026-01: true}
+    ne_adc_unit_member: {2026-01: [true, true, false]}
+    ne_liheap_cooling: 0
+
+- name: A sliver of a cent is no withheld Nebraska grant, a cent is
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 9}
+      other_parent: {age: 30}
+      other_child: {age: 9}
+    tax_units: &two_homes
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    families: *two_homes
+    spm_units:
+      first: {members: [parent, child], ne_adc_calculated_grant: 0.00003}
+      second: {members: [other_parent, other_child], ne_adc_calculated_grant: 0.01}
+    households:
+      first: {members: [parent, child], state_code: NE}
+      second: {members: [other_parent, other_child], state_code: NE}
+  output:
+    ne_adc_has_unissued_grant: [false, true]
