@@ -425,3 +425,37 @@
     # state supplement is a separate variable.
     ssi: 11_928
     medicaid_cost_group: ADULT_OTHER
+
+- name: A California buy-in worker and an unrelated expansion adult keep their separate prices.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 30
+        employment_income: 26_000
+        is_disabled: true
+      adult:
+        age: 28
+        is_disabled: true
+    families:
+      worker: {members: [worker]}
+      adult: {members: [adult]}
+    tax_units:
+      worker: {members: [worker]}
+      adult: {members: [adult]}
+    spm_units:
+      worker: {members: [worker]}
+      adult: {members: [adult]}
+    marital_units:
+      worker: {members: [worker]}
+      adult: {members: [adult]}
+    households:
+      worker: {members: [worker], state_code: CA}
+      adult: {members: [adult], state_code: CA}
+  output:
+    # Only the worker qualifies through disability. The adult qualifies by income.
+    medicaid_category: [WORKING_DISABLED_BUY_IN, ADULT]
+    medicaid_cost_group: [DISABLED, ADULT_OTHER]
+    # CA disabled = 35,893.60 x 0.89. CA expansion adult = 7,000.
+    medicaid_cost_if_enrolled: [31_945.30, 7_000]
