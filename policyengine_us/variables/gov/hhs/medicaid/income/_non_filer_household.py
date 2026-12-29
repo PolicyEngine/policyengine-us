@@ -254,9 +254,13 @@ def medicaid_non_filer_member_sum(person, period, values):
     Links identify parents, children and siblings. Parents are
     medicaid_parent_indices: the co-resident parents the ids name, plus the
     established spouse of a lone named co-resident parent, since 42 CFR
-    435.603(b) counts step relatives. Siblings share a nonzero parent id,
+    435.603(b) counts step relatives. Remaining child counts can identify
+    a second parent for one child or a complete set of children with blank
+    slots after accounting for a reported parent of the filer or spouse.
+    Siblings share a nonzero parent id,
     including an absent parent's, or a co-resident parent, including an
-    inferred step parent. A child-age person without ids is unlinked. The original family-level proxy still relates unlinked children
+    inferred step parent. A child-age person without ids is unlinked.
+    The original family-level proxy still relates unlinked children
     to each other and to unlinked parents in their family (parents some of
     whose children no id names). So a parent that a child count reports is
     never erased, though moving a household onto this rule can remove another

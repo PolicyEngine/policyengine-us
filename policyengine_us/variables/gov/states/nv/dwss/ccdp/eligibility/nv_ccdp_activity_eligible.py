@@ -23,7 +23,10 @@ class nv_ccdp_activity_eligible(Variable):
         # a guardian or designated relative caregiver and their spouses, not
         # every adult at the address. parent_1_id and parent_2_id name parents,
         # whoever claims the child, and the Medicaid helper adds a lone linked
-        # parent's established spouse as the stepparent. A child or minor parent
+        # parent's established spouse as the stepparent. A remaining count
+        # can identify a second parent for one child or a full set of siblings.
+        # A grandparent's count used by the filer is already accounted for.
+        # A child or minor parent
         # with no linked parent in the unit falls to the head and spouse of their
         # tax unit. So without ids a parent who doesn't claim the child isn't
         # checked, and an adult who shares the child's tax unit is, because that

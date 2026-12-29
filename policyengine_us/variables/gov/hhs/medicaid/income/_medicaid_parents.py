@@ -12,10 +12,13 @@ is deliberately bounded:
   whose tax unit (either partner's) carries the cohabiting-spouses flag. A
   two-person marital unit alone is not enough, since PE builds one marital unit
   for everyone when a situation omits marital units.
-- Without an established spouse, a reported child count can fill a zero
-  slot only when both the child and the additional parent are unique. Children
-  who name the adult, and children whose step parent the adult is, use up the
-  count first.
+- From 2014 a count can fill a blank slot for a unique child or an entire
+  unambiguous set. Named children, stepchildren and a reported filer or
+  spouse use the count first. The age gap estimates missing relationships,
+  and is not a legal requirement.
+- An absent parent's id can rule out a match and settle another child's
+  blank slot. Use ids to distinguish an aunt or grandmother from a parent
+  when the counts cannot.
 - Raw ids, including an absent parent's, are unchanged, so is_parent and
   sibling links through an absent parent's id are unaffected.
 
@@ -120,7 +123,7 @@ def medicaid_parent_indices(person, period):
         explained = linked_child_count(person, period) + np.bincount(
             step[step >= 0], minlength=person.count
         )
-        reported = person("own_children_in_household", period) > explained
+        remaining = person("own_children_in_household", period) - explained
         family = person.family.reference_entity.members_entity_id
         # A child's claimant may be an aunt in a different family from
         # the named parent. A count cannot bridge those family groups.
@@ -138,11 +141,37 @@ def medicaid_parent_indices(person, period):
         possible = (person("parent_1_id", period) == 0) | (
             person("parent_2_id", period) == 0
         )
-        target = np.full(person.count, -1, dtype=int)
-        count = np.zeros(person.count, dtype=int)
+        # A reported parent has a child on this return even at a short age
+        # gap. Reserve one count without identifying either spouse as the
+        # child. An established link to either already uses that count.
+        reported = person("is_parent_of_filer_or_spouse", period)
+        filer = person("is_tax_unit_head_or_spouse", period)
+        unit = person.tax_unit.reference_entity.members_entity_id
+        grown = np.zeros(person.count, dtype=int)
+        linked = np.zeros(person.count, dtype=bool)
+        if np.any(reported):
+            for member in household_member_indices(person):
+                on_return = (
+                    reported
+                    & (member >= 0)
+                    & (member != own)
+                    & filer[member]
+                    & (unit[member] == unit)
+                )
+                linked |= on_return & (
+                    (first[member] == own)
+                    | (second[member] == own)
+                    | (step[member] == own)
+                )
+                grown += on_return & possible[member]
+        reserved = (grown > 0) & ~linked
+        remaining -= reserved
+
+        parents = []
+        children = []
         for member in household_member_indices(person):
             match = (
-                reported
+                (remaining > 0)
                 & adult
                 & (member >= 0)
                 & (member != own)
@@ -152,16 +181,30 @@ def medicaid_parent_indices(person, period):
                 & (first[member] != own)
                 & (second[member] != own)
                 & (step[member] != own)
+                # With two possible filers the flag cannot distinguish
+                # which adult uses the count or rule out the other.
+                & ~(reserved & ((grown > 1) | (filer[member] & (unit[member] == unit))))
                 & ~is_in_law(own, member)
             )
-            target = np.where(match, member, target)
-            count += match
+            parents.append(own[match])
+            children.append(member[match])
 
-        # Reject competing adults before assigning any row.
-        candidates = own[(count == 1) & (missing & child)[target]]
-        claims = np.bincount(target[candidates], minlength=person.count)
-        unique = candidates[claims[target[candidates]] == 1]
-        step[target[unique]] = unique
+        parent = np.concatenate(parents)
+        target = np.concatenate(children)
+        count = np.bincount(parent, minlength=person.count)
+        eligible = missing & child
+        # Keep the single-child inference. For siblings every possible
+        # child must have a fillable slot and need the same unique adult.
+        single = count == 1
+        complete = (count > 1) & (count == remaining)
+        complete[parent[~eligible[target]]] = False
+        claims = np.bincount(target[single[parent]], minlength=person.count)
+        alternatives = np.bincount(target, minlength=person.count)
+        complete[parent[alternatives[target] > 1]] = False
+        assign = eligible[target] & (
+            (single[parent] & (claims[target] == 1)) | complete[parent]
+        )
+        step[target[assign]] = parent[assign]
 
     fill_first = (first < 0) & (step >= 0)
     fill_second = (first >= 0) & (second < 0) & (step >= 0)
