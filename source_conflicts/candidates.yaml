@@ -11333,7 +11333,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/8942
   state: unreviewed
-  note: 'PE-US follows the manual and regulation: the scale is keyed to assistance unit size, proxied by SPM unit
+  note: 'PE-US follows the manual and regulation: the scale is keyed to assistance unit size, based on benefit group
     size and capped at seven, and the parameter''s comment records the web app''s Number of Children label (benefit/payment_maximum.yaml,
     ky_ktap_payment_maximum.py). The KY FACES page is written for kinship caregivers, whose child-only cases count
     only the children, so the label may describe that audience; confirm which count the agency applies.'
@@ -23465,6 +23465,32 @@ candidates:
     the statute, and the code follows ORS 316.685(1)(b). The formula subtracts every federal refundable credit except
     the EITC, and gov.irs.credits.refundable lists the section 1341 credit, so that credit reduces the subtraction.
     The worksheet's list conflicts with the statute.
+- id: us-or:erdc-payable-billed-hours
+  program: erdc
+  years:
+    from: 2024
+    type: calendar
+  question: Does Oregon ERDC cap ordinary payable billed hours at 125 percent or 100 percent of authorized hours?
+  sources:
+  - kind: regulation
+    citation: OAR 414-175-0075(6)(b) and (8)(a)(A)
+    url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0075
+  - kind: instructions
+    citation: DELC Calculating Payments for ERDC, PTA-1070, pages 1 and 2
+    url: https://www.oregon.gov/delc/providers/CCLD_Library/PTA-1070-Calculating-Payments-for-ERDC-EN.pdf
+  readings:
+    statute: OAR 414-175-0075(8)(a)(A) limits ordinary payable billed hours to 125 percent of the hours authorized.
+    other: DELC instructs providers to report all billed hours and limits payment to 100 percent of authorized hours.
+  example: A certified center in Area A bills 129 hours for a preschooler with 108 authorized hours. At $11 an hour, the rule gives a $1,419 ceiling and the DELC instructions give $1,188.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/or/delc/erdc/hours/or_erdc_payable_hours.py
+    - policyengine_us/parameters/gov/states/or/delc/erdc/hours/payable_limit_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11496
+  state: unreviewed
+  note: 'The rule applies the payable-hours limit to authorized hours. The travel allowance under OAR 414-175-0023(5)(c) is part of the upstream calculation of authorized hours. The 125 percent comes on top of it: the rule takes 125 percent of the authorized hours. Order DELC 11-2025 (page 7) has this text from January 2026, and the version in force from January 2024 has the same words. The DELC provider guide with the 2024 rates gives the 100 percent instruction.'
 - id: us-or:federal-tax-subtraction-niit
   program: income-tax
   years:
@@ -26476,6 +26502,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11554
   state: unreviewed
   note: The model keeps the published Table 4 endpoint as a table value. The copayment lookup starts group 16 above the group 15 upper bound of $11,935. The income screen applies the 85% ceiling separately.
+- id: us-ut:fep-gross-income-limit-cents
+  program: tanf
+  years:
+    from: 2012
+    type: calendar
+  question: Does Utah FEP use the exact 185% gross income ceiling or the whole-dollar limit displayed in DWS Table 1?
+  sources:
+  - kind: regulation
+    citation: Utah Admin. Code R986-200-239(1), September 15, 2022 Utah State Bulletin, printed page 120
+    url: https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126
+  - kind: manual
+    citation: Utah DWS current Table 1, effective October 1, 2022, two-person row
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_1_-_Financial_Monthly_Income_Limits_and_Assistance_Amounts.htm
+  - kind: manual
+    citation: Utah DWS obsolete Table 1, May 2012 through September 2022, two-person row
+    capture: source_conflicts/sources/us-ut/dws-fep-obsolete-table-1-two-person.txt
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_Tables%2c_Appendices%2c_and_Charts/Table_1/Obsolete_Table_1_(05_01_12_to_09_30_22).htm
+  readings:
+    statute: The regulation uses an inclusive limit of 185% of the Standard Needs Budget. DWS manual section 610-2 also uses this formula.
+    other: Both tables show a two-person gross income limit of $843 on a $456 Standard Needs Budget.
+  example: A two-person household with $843.60 gross countable income passes the test under the formula and exceeds the displayed limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/fep/eligibility/ut_fep_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11382
+  state: unreviewed
+  note: PolicyEngine US applies the regulation. The threshold is $456 times 1.85, or $843.60.
 - id: us-ut:ctc-modified-agi-other-state-bond-interest
   program: income-tax
   years:
@@ -32469,11 +32524,13 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10121
   state: unreviewed
-  note: 'The code follows Form 7206: the Schedule C business takes Schedule 1 line 15 in proportion to its share of
-    the positive net profits of Schedule C, Schedule F and K-1 box 14 code A, through form_7206_line_7, the helper the
-    self-employed health insurance limit uses for the same earned income. Code not yet on main:
-    self_employed_pension_earned_income. Its texts for the register are captured in
-    source_conflicts/sources/us/p560-2025-p39.txt (step 2) and f7206-2023-p1.txt (lines 5 to 8).'
+  note: >-
+    The code follows Form 7206 and splits Schedule 1 line 15 in proportion to the selected plan businesses' share
+    of the positive net profits of Schedule C, Schedule F and K-1 box 14 code A through form_7206_line_7. With all
+    profitable businesses selected, they take the whole deduction unless other profits, such as owners' draw
+    profits subject to SECA, also enter the split. The cited example assumes a plan under Schedule C only.
+    Its texts for the register are captured in source_conflicts/sources/us/p560-2025-p39.txt (step 2) and
+    f7206-2023-p1.txt (lines 5 to 8).
 - id: us:separate-filer-zero-income-threshold
   program: income-tax
   years:
@@ -35998,6 +36055,30 @@ candidates:
     - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_dependent_child.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11505
+  state: ruled
+- id: us-az:tanf-child-only-shelter-costs
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Whose shelter costs determine the standard when only a child receives aid?
+  sources:
+  - kind: statute
+    citation: A.R.S. section 46-207(D)
+    url: https://www.azleg.gov/ars/46/00207.htm
+  - kind: regulation
+    citation: A.A.C. R6-12-705(A)(4)-(5)
+    url: https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=33
+  readings:
+    statute: The reduction applies if the person does not pay or owe shelter costs, without identifying that person for child-only grants.
+    other: The department gives the full standard to a child applying through a nonparent relative and to child-only cases.
+  example: A niece applying alone through an aunt who pays no rent gets the full standard from July 2010.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_payment_standard.py
+    - policyengine_us/parameters/gov/states/az/hhs/tanf/payment_standard/full_child_only.yaml
+    prs: []
   state: ruled
 - id: us-tn:medicaid-ltss-declined-csrma-initial-resources
   program: medicaid-ltss
@@ -44040,3 +44121,66 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12179
   state: unreviewed
+- id: us-me:tanf-secondary-student-age-limit
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+  question: Does Maine's TANF extension for full-time secondary students include a student who is already 21, or end on the 21st birthday?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. section 3762(3)(B)(4) (PDF page 3)
+    url: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+  - kind: regulation
+    citation: 10-144 C.M.R. chapter 331, Chapter II, section A(2)(c) (PDF page 2)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=2
+  readings:
+    statute: Covers "needy children, 19 to 21 years of age, who are in full-time attendance in secondary school", which could take in a student aged 21.
+    other: Such a student may receive assistance "until they graduate or become 21 years old, whichever comes first".
+  example: In October 2026 a caretaker on SSI lives with a child aged 8 and a full-time secondary student aged 21, with no other income. The maximum grant is $705 if the student is an adult in the unit and $509 on the child-only chart if the student is a child.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/dependent_child_age_limit/student.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11104
+  state: unreviewed
+  note: >-
+    Maine's student age parameter treats the statute's age range as inclusive.
+    It covers full-time secondary students through age 21 and stops at 22.
+    Chapter II ends the extension on the 21st birthday or at graduation, if earlier.
+    Both quotations come from reviews of pull request 11104.
+    The sources still need capturing and checking.
+- id: us-me:tanf-standard-of-need-fixed-differential
+  program: tanf
+  years:
+    from: 2017
+    to: 2020
+    type: calendar
+  question: Which standard of need applies in the months when Maine's printed TANF charts don't keep the difference between the standard of need and the maximum payment that the statute fixes?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. section 3769-C(1)(C) and (D), enacted by 2017 Public Law, chapter 284, section NNNNNNN-11 (PDF page 424)
+    url: https://lldc.mainelegislature.org/Open/Laws/2017/2017_PL_c284.pdf#page=424
+  - kind: regulation
+    citation: 10-144 C.M.R. chapter 331, Appendix, Maximum Benefit and Standard of Need chart, Rule 118A (PDF page 128)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
+  - kind: plan
+    citation: Maine TANF State Plan 2021, Attachment A (PDF page 29)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Maine%20TANF%20State%20Plan%202021.pdf#page=29
+  - kind: plan
+    citation: Maine TANF State Plan of October 31, 2017, Attachment A, "Max. Gap" column (PDF pages 29-30)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/documents/ofi/reports/2017/TANF-State-Plan-10-31-17.pdf#page=29
+  readings:
+    statute: From October 1, 2017, and again each October, the department "shall increase the standard of need to maintain the same differential between the maximum payment and the standard of need that was in effect on January 1, 2017". For four children with no adult that was $141 ($649 less $508), so the need is $762 from October 2018 and $779 from October 2019. For each person past eight it was $35 ($159 less $124), so the need grows by $183 from October 2017.
+    other: The 2021 plan prints a need of $891 for four children from October 2018. The plan and Rule 118A print $908 from October 2019 to May 2020 and $779 from June 2020. The maximums are $621, $638 and $638. The 2021 plan prints $184 for each person past eight from October 2017, with a maximum of $148.
+  example: In October 2019 a caretaker on SSI lives with four children, one of whom gets $270 a month in Social Security. The grant is $638 with a need of $908 and $509 with a need of $779.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/standard_of_need/child_only_amount.yaml
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/standard_of_need/additional_person.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11104
+  state: unreviewed
+  note: The code uses the printed amounts until this is ruled on. They look like misprints. $891 is $750 plus the $141 difference, where the maximum rose by $12, and $908 is $891 plus the next year's $17 rise. The 2017 plan prints $189 for each person past eight, and $184 once. In every other cell of both charts from November 2013 to October 2026 the difference stays the same. The sources still need capturing.
