@@ -4,6 +4,15 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def only_child_at_home(person, period):
+    """An adult's count identifies the other resident only in a shared pair."""
+    pair = (person.household.nb_persons() == 2) & (person.spm_unit.nb_persons() == 2)
+    adult_parent = (person("age_in_month", period) >= 18) & (
+        person("own_children_in_household", period.this_year) == 1
+    )
+    return pair & ~adult_parent & person.spm_unit.any(adult_parent)
+
+
 class nm_works_has_qualifying_caretaker(Variable):
     value_type = bool
     entity = Person
@@ -13,7 +22,8 @@ class nm_works_has_qualifying_caretaker(Variable):
     reference = "https://www.srca.nm.gov/parts/title08/08.102.0400.html"
     documentation = (
         "Whether the child lives with a qualifying parent, guardian or relative. "
-        "Unless an ID names a parent at home, a related tax dependent living with "
+        "From July 2024, a sole adult reporting one child can identify the "
+        "other resident across returns. Absent a link, a related dependent with "
         "an adult tax-unit head or spouse in the same SPM unit is a proxy. So is a "
         "minor living there who heads their own return. "
         "Set this directly for other qualifying caretakers or to correct the proxy."
@@ -34,3 +44,15 @@ class nm_works_has_qualifying_caretaker(Variable):
         minor_filer = minor & person("is_tax_unit_head", year)
         proxy = (related_dependent | minor_filer) & person.spm_unit.any(adult_filer)
         return has_parent | proxy
+
+    def formula_2024_07_01(person, period):
+        caretaker = nm_works_has_qualifying_caretaker.formula(person, period)
+        # 8.102.400.12(A)(2) NMAC. Enter a documented exemption directly.
+        minor = person("age_in_month", period) < 18
+        married = person.family("is_married", period.this_year) | (
+            person.marital_unit.nb_persons() == 2
+        )
+        minors_alone = (person.household.nb_persons() == 2) & person.household.all(
+            minor & ~married
+        )
+        return (caretaker | only_child_at_home(person, period)) & ~minors_alone

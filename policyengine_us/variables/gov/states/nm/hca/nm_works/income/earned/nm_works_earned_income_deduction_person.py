@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_has_qualifying_caretaker import (
+    only_child_at_home,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class nm_works_earned_income_deduction_person(Variable):
@@ -19,13 +25,24 @@ class nm_works_earned_income_deduction_person(Variable):
 
         gross_earned = person("nm_works_earned_income_person", period)
 
-        # Count adults in the SPM unit to determine single vs two-parent
         spm_unit = person.spm_unit
-        adult_count = add(spm_unit, period, ["is_tax_unit_head_or_spouse"])
+        member = person("nm_works_benefit_group_member", period)
+        filer = person("is_tax_unit_head_or_spouse", period.this_year)
+        member_count = spm_unit.sum(member)
+        adult_count = spm_unit.sum(member & filer)
 
+        # A qualifying pupil may also file. In a two-member case a link
+        # to the other participant settles which filer is the parent.
+        child = person("nm_works_dependent_child_eligible", period)
+        first, second = co_resident_parent_indices(person, period.this_year)
+        units = spm_unit.reference_entity.members_entity_id
+        linked = ((first >= 0) & member[first] & (units[first] == units)) | (
+            (second >= 0) & member[second] & (units[second] == units)
+        )
+        identified = child & member & (linked | only_child_at_home(person, period))
+        single = (member_count == 2) & spm_unit.any(identified)
         pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
-        member_count = spm_unit.sum(person("nm_works_benefit_group_member", period))
-        adult_count = where(pregnancy_only, member_count, adult_count)
+        adult_count = where(pregnancy_only, member_count, where(single, 1, adult_count))
 
         # Flat deduction depends on single vs two-parent
         single_parent_flat = p.single_parent.amount

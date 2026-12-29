@@ -279,7 +279,7 @@
     # has no child: $0.
     nm_works: [439, 0, 439]
 
-- name: Tax returns that split a family take no grant away
+- name: Five-year-olds filing alone or on an absent father's return with a resident adult filer
   period: 2026-01
   input:
     people:
@@ -519,3 +519,117 @@
   output:
     # Only annual pupils receive 12 times $439.
     nm_works: [5268, 0, 5268, 0]
+
+- name: Own child count distinguishes two residents across returns
+  period: 2026
+  input:
+    people:
+      adult: {age: 45, own_children_in_household: 1}
+      student: {age: 18, is_in_secondary_school: true}
+      other: {age: 45}
+      filer: {age: 18, is_in_secondary_school: true}
+      mother: {age: 23, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: {age: 5}
+      relative: {age: 23, is_tax_unit_dependent: true}
+      minor: {age: 5}
+      outside: {age: 65}
+    tax_units:
+      unit_1: {members: [adult]}
+      unit_2: {members: [student]}
+      unit_3: {members: [other]}
+      unit_4: {members: [filer]}
+      unit_5: {members: [outside, mother, child, relative, minor]}
+    spm_units:
+      unit_1: {members: [adult, student]}
+      unit_2: {members: [other, filer]}
+      unit_3: {members: [mother, child]}
+      unit_4: {members: [relative, minor]}
+      unit_5: {members: [outside]}
+    households:
+      unit_1: {members: [adult, student], state_code: {2026: NM}}
+      unit_2: {members: [other, filer], state_code: {2026: NM}}
+      unit_3: {members: [mother, child], state_code: {2026: NM}}
+      unit_4: {members: [relative, minor], state_code: {2026: NM}}
+      unit_5: {members: [outside], state_code: {2026: NM}}
+  output:
+    # Only the two identified parents qualify for 12 times $439.
+    nm_works: [5268, 0, 5268, 0, 0]
+
+- name: Unlinked minor mother alone with baby
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, own_children_in_household: 1}
+      baby: {age: 1}
+    tax_units:
+      unit_1: {members: [mother, baby]}
+    spm_units:
+      unit_1: {members: [mother, baby]}
+    households:
+      unit_1: {members: [mother, baby], state_code: {2026: NM}}
+  output:
+    # Only an exemption permits 12 times $439 here.
+    nm_works: 0
+
+- name: Linked minor mother alone with baby
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, own_children_in_household: 1}
+      baby: {age: 1, parent_1_id: 1}
+    tax_units:
+      unit_1: {members: [mother, baby]}
+    spm_units:
+      unit_1: {members: [mother, baby]}
+    households:
+      unit_1: {members: [mother, baby], state_code: {2026: NM}}
+  output:
+    # Only an exemption permits 12 times $439 here.
+    nm_works: 0
+
+- name: Documented caretaker exemption for minor mother
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, own_children_in_household: 1}
+      baby: {age: 1, parent_1_id: 1, nm_works_has_qualifying_caretaker: true}
+    tax_units:
+      unit_1: {members: [mother, baby]}
+    spm_units:
+      unit_1: {members: [mother, baby]}
+    households:
+      unit_1: {members: [mother, baby], state_code: {2026: NM}}
+  output:
+    # Only an exemption permits 12 times $439 here.
+    nm_works: 5268
+
+- name: One earning parent with a special education pupil without tax roles
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income_before_lsr: 12000}
+      pupil: {age: 20, parent_2_id: 1, is_in_secondary_school: true, nm_works_receives_special_education: true, has_individualized_education_program: true}
+    spm_units:
+      unit_1: {members: [parent, pupil]}
+    households:
+      unit_1: {members: [parent, pupil], state_code: {2026: NM}}
+  output:
+    # 12 times ($439 - floor(($1,000 - $125) / 2)).
+    nm_works: 24
+
+- name: One earning parent with a special education pupil filing separately
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income_before_lsr: 12000}
+      pupil: {age: 20, parent_2_id: 1, is_in_secondary_school: true, nm_works_receives_special_education: true, has_individualized_education_program: true}
+    tax_units:
+      unit_1: {members: [parent]}
+      unit_2: {members: [pupil]}
+    spm_units:
+      unit_1: {members: [parent, pupil]}
+    households:
+      unit_1: {members: [parent, pupil], state_code: {2026: NM}}
+  output:
+    # 12 times ($439 - floor(($1,000 - $125) / 2)).
+    nm_works: 24
