@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
     medicaid_income_eligible,
 )
+from policyengine_us.variables.gov.states.ga.dch.medicaid.ga_medicaid_parent_income_limit import (
+    ga_parent_limit_for_month,
+)
 
 
 class is_parent_for_medicaid_fc(Variable):
@@ -25,13 +28,19 @@ class is_parent_for_medicaid_fc(Variable):
 def meets_parent_income_test(person, month, parameters):
     year = month.this_year
     limit = person("medicaid_parent_income_limit", year)
-    eligible = medicaid_income_eligible(person, year, parameters, limit)
     if not parameters(month).gov.states.ga.dch.medicaid.pathways.in_effect:
-        return eligible
+        return medicaid_income_eligible(person, year, parameters, limit)
     # DFCS §§2162 and 2195 use the same prospective budget for the two routes.
     use_budget = person.household("state_code", year) == StateCode.GA
     if not use_budget.any():
-        return eligible
+        return medicaid_income_eligible(person, year, parameters, limit)
+    if month != year.get_subperiods(MONTH)[-1] and not has_input_for_period(
+        person.simulation, "medicaid_parent_income_limit", year
+    ):
+        limit = where(
+            use_budget, ga_parent_limit_for_month(person, month, parameters), limit
+        )
+    eligible = medicaid_income_eligible(person, year, parameters, limit)
     name = "ga_pathways_monthly_household_income"
     if not has_input_for_period(person.simulation, name, month):
         use_budget = use_budget & person(

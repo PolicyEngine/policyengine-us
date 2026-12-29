@@ -1,5 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.sparse_overrides import with_reported_value
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income import (
+    calculated_medicaid_household_income,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    _entered,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -27,6 +33,23 @@ class ga_pathways_monthly_household_income(Variable):
             size, person.household("state_group_str", year), year, parameters
         )
         annual_income = person("medicaid_income_level", year) * annual_fpg
+        # Core fills omitted rows of annual inputs with zero. Use household
+        # dollars for missing ratios and calculate any missing dollar rows.
+        level_entered = _entered(person, "medicaid_income_level", year)
+        dollars_entered = _entered(person, "medicaid_household_income", year)
+        if level_entered is not None or dollars_entered is not None:
+            dollars = person("medicaid_household_income", year)
+            if dollars_entered is not None and not dollars_entered.all():
+                dollars = where(
+                    dollars_entered,
+                    dollars,
+                    calculated_medicaid_household_income(person, year, parameters),
+                )
+            annual_income = (
+                dollars
+                if level_entered is None
+                else where(level_entered, annual_income, dollars)
+            )
         monthly_income = np.round(annual_income / MONTHS_IN_YEAR, 2)
         return with_reported_value(
             person, period, "ga_pathways_monthly_household_income", monthly_income

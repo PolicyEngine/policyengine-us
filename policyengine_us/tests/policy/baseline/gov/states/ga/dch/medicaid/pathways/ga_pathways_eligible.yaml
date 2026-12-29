@@ -33,7 +33,7 @@
       2023-06: false
       2023-07: true
 
-- name: January 2027 is not modeled pending waiver extension
+- name: The renewed demonstration starting January 2027 is outside the modeled period
   period: 2027
   input:
     state_code: GA
@@ -590,3 +590,86 @@
     # person1: $84,120 / 12 = $7,010. person2: $84,132 / 12 = $7,011.
     ga_pathways_eligible:
       2026-12: [true, false]
+
+- name: Case 24, a parent above the December 2023 two-person ceiling of $540 needs qualifying activity.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 12_000
+        ga_pathways_monthly_household_income: {2023-12: 600}
+        ga_pathways_activity_hours: {2023-12: 0}
+      person2: {age: 7}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    is_parent_for_medicaid: [false, false]
+    ga_pathways_eligible:
+      2023-12: [false, false]
+    medicaid_category: [NONE, OLDER_CHILD]
+
+- name: Case 25, regular parent coverage takes priority when the new monthly limit takes effect in March.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 6_528
+        weekly_hours_worked_before_lsr: 16
+        ga_pathways_activity_hours: {2025-01: 80, 2025-02: 80, 2025-03: 80}
+      person2: {age: 7}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    # $544 is above the $543 parent ceiling until March, when it rises to $546.
+    ga_pathways_eligible:
+      2025-01: [true, false]
+      2025-02: [true, false]
+      2025-03: [false, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+- name: Case 26, missing annual ratios and household dollars preserve another worker's earnings.
+  period: 2026
+  input:
+    people:
+      person1: {age: 31, weekly_hours_worked_before_lsr: 20, medicaid_income_level: 0.75}
+      person2: {age: 35, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 48_000}
+      person3: {age: 32, weekly_hours_worked_before_lsr: 20, medicaid_household_income: 12_000}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+    households:
+      household1: {members: [person1], state_code: GA}
+      household2: {members: [person2], state_code: GA}
+      household3: {members: [person3], state_code: GA}
+  output:
+    ga_pathways_monthly_household_income:
+      2026-12: [997.5, 4_000, 1_000]
+    ga_pathways_eligible:
+      2026-12: [true, false, true]
+    medicaid_category: [SECTION_1115_MEC_ADULT, NONE, SECTION_1115_MEC_ADULT]
+
+- name: Case 27, the 2023 poverty guideline applies through February 2024.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 6_492
+        ga_pathways_activity_hours: {2024-02: 80, 2024-03: 80}
+      person2: {age: 7}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    # Monthly income of $541 exceeds $540 for February but falls below $543 for March.
+    ga_pathways_eligible:
+      2024-02: [true, false]
+      2024-03: [false, false]

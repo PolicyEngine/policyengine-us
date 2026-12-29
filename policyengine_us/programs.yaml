@@ -2686,6 +2686,18 @@ programs:
     variable: ca_fera
     parameter_prefix: gov.states.ca.cpuc.fera
 
+  - id: ga_pathways
+    name: Georgia Pathways
+    full_name: Georgia Pathways to Coverage
+    category: Healthcare
+    agency: State
+    status: partial
+    coverage: GA
+    variable: ga_pathways_eligible
+    parameter_prefix: gov.states.ga.dch.medicaid.pathways
+    verified_years: "2023-2026"
+    notes: Monthly Medicaid eligibility from July 2023 through December 2026.
+
   - id: ga_power_iqd
     name: Georgia Power Income-Qualified Discount
     full_name: Georgia Power Income-Qualified Discount (Rider Schedule IQD-1)
