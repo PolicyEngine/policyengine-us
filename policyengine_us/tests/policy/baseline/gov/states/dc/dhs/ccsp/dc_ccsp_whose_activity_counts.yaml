@@ -207,10 +207,11 @@
   output:
     # The grandmother is the parent of the child of 8, the daughter of the infant.
     # 1: the infant isn't in care, so only the grandmother counts: $4,408.80.
-    # 2: the infant is in care and its mother has no activity. 3: she works:
+    # 2: Under §§2.4–2.5 the infant's mother has no activity. The worker's
+    # eight-year-old gets 120 × $36.74 = $4,408.80. 3: both mothers work:
     # $4,408.80 + $11,838. 4: the daughter of 19 isn't the parent of the child in
     # care, so the teen parent waiver doesn't apply, and $150,000 is too much.
-    dc_child_care_subsidies: [4_408.80, 0, 16_246.80, 0]
+    dc_child_care_subsidies: [4_408.80, 4_408.80, 16_246.80, 0]
 
 - name: What counts as an activity of a parent whom a working grandparent claims.
   period: 2026
