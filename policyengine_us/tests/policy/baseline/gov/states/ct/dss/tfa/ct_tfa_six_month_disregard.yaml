@@ -806,3 +806,296 @@
         state_code: CT
   output:
     ct_tfa: [2701, 5446]
+
+- name: Pay falls in August after the aid has ended
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      a1:
+        age: 5
+      a2:
+        age: 5
+      b0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 1342.99
+          2026-09: 1342.99
+          2026-10: 1342.99
+          2026-11: 1342.99
+          2026-12: 1342.99
+      b1:
+        age: 5
+      b2:
+        age: 5
+      c0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 1343
+          2026-09: 1343
+          2026-10: 1343
+          2026-11: 1343
+          2026-12: 1343
+      c1:
+        age: 5
+      c2:
+        age: 5
+      d0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2000
+          2026-09: 2000
+          2026-10: 2000
+          2026-11: 2000
+          2026-12: 2000
+      d1:
+        age: 5
+      d2:
+        age: 5
+    spm_units:
+      aunit:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+      bunit:
+        members: [b0, b1, b2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+      cunit:
+        members: [c0, c1, c2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+      dunit:
+        members: [d0, d1, d2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      ahome:
+        members: [a0, a1, a2]
+        state_code: CT
+      bhome:
+        members: [b0, b1, b2]
+        state_code: CT
+      chome:
+        members: [c0, c1, c2]
+        state_code: CT
+      dhome:
+        members: [d0, d1, d2]
+        state_code: CT
+  output:
+    # $5,446 through June, nothing in July. A new application needs less than
+    # $1,253 after the $90 deduction. Then five more grants of $915.
+    ct_tfa: [10021, 10021, 5446, 5446]
+
+- name: Months across the new year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      a1:
+        age: 5
+      a2:
+        age: 5
+      b0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 5200
+          2025-12: 2400
+          2026-01: 2400
+          2026-02: 2400
+          2026-03: 2400
+          2026-04: 2400
+          2026-05: 2400
+          2026-06: 2400
+          2026-07: 2400
+          2026-08: 2400
+          2026-09: 2400
+          2026-10: 2400
+          2026-11: 2400
+          2026-12: 2400
+      b1:
+        age: 5
+      b2:
+        age: 5
+      c0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-07: 2500
+          2025-08: 2500
+          2025-09: 2500
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      c1:
+        age: 5
+      c2:
+        age: 5
+      d0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-07: 2500
+          2025-08: 2500
+          2025-09: 2500
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      d1:
+        age: 5
+      d2:
+        age: 5
+    spm_units:
+      aunit:
+        members: [a0, a1, a2]
+        is_tanf_enrolled:
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+      bunit:
+        members: [b0, b1, b2]
+        is_tanf_enrolled:
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+      cunit:
+        members: [c0, c1, c2]
+        is_tanf_enrolled:
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+      dunit:
+        members: [d0, d1, d2]
+        is_tanf_enrolled:
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+    households:
+      ahome:
+        members: [a0, a1, a2]
+        state_code:
+          2025: CT
+          2026: CT
+      bhome:
+        members: [b0, b1, b2]
+        state_code:
+          2025: CT
+          2026: CT
+      chome:
+        members: [c0, c1, c2]
+        state_code:
+          2025: CT
+          2026: CT
+      dhome:
+        members: [d0, d1, d2]
+        state_code:
+          2025: CT
+          2026: CT
+  output:
+    # April is the seventh month and the last one with pay: 2 x $893 + 9 x $915.
+    # The second family passed the $5,108 limit in November 2025. The others
+    # used up six months in December, and the last one has no pay this year.
+    ct_tfa: [10021, 0, 0, 10936]
