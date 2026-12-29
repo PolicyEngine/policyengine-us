@@ -49,12 +49,20 @@ def support_decisions(spm_unit, period, parameters):
     if has_input_for_period(spm_unit.simulation, variable, period):
         named = spm_unit(variable, period)
         for offset, month in enumerate(period.get_subperiods(MONTH)):
-            selected = named == month.start.month
-            if not offset or not np.any(selected):
-                continue
             rules = parameters(month).gov.states.co.cdhs.tanf
             support = rules.income.child_support
-            if support.redetermination_months <= 0:
+            months = int(support.redetermination_months)
+            if not offset or months <= 0:
+                continue
+            # For opening recipients, process the pair at its later renewal.
+            # Use budget offsets so the year can start in any calendar month.
+            selected = named == month.start.month
+            if offset < months:
+                selected = selected & ~enrolled
+            else:
+                previous = month.offset(-months, MONTH)
+                selected = selected | (enrolled & (named == previous.start.month))
+            if not np.any(selected):
                 continue
             renews = selected & (enrolled | spm_unit("is_tanf_enrolled", month))
             if np.any(renews):
@@ -66,14 +74,12 @@ def support_decisions(spm_unit, period, parameters):
                     equality,
                 )
                 # 3.605.5.C and 3.606.1.E: support counts at a renewal, and aid
-                # is certified for six months. An enrolled unit has a January
-                # renewal only if the named one comes six months later.
-                months = int(support.redetermination_months)
+                # is certified for six months. Keep the opening decision when
+                # the first renewal falls in the first month of the budget.
                 enrolled_before = renews & enrolled
                 if offset != months:
                     opening = where(enrolled_before, 0, opening)
                 if offset > months:
-                    previous = month.offset(-months, MONTH)
                     rules = parameters(previous).gov.states.co.cdhs.tanf
                     support = rules.income.child_support
                     if support.redetermination_months > 0:

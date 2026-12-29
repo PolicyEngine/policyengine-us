@@ -1295,9 +1295,11 @@
       g: {members: [parent_g, first_g, second_g], state_code: CO}
       h: {members: [parent_h, first_h, second_h], state_code: CO}
   output:
-    co_tanf_countable_child_support: [6000, 6600, 6600, 6600, 6600, 6600, 6600, 6600]
-    co_tanf_income_eligible: [false, false, true, true, true, true, true, true]
-    co_tanf: [0, 0, 3720, 4340, 4960, 5580, 6200, 6820]
+    # b: January counts 12 x $550 and denies aid. July counts $0,
+    # restoring eligibility for July through December: 6 x $620 = $3,720.
+    co_tanf_countable_child_support: [6000, 0, 6600, 6600, 6600, 6600, 6600, 6600]
+    co_tanf_income_eligible: [false, true, true, true, true, true, true, true]
+    co_tanf: [0, 3720, 3720, 4340, 4960, 5580, 6200, 6820]
 
 - name: Six positive reports must total strictly over $3,000 for each family.
   period: 2026
@@ -2064,8 +2066,160 @@
   output:
     # Aid is $620 a month. Support that ended in December doesn't count at a
     # renewal in March, June or December: 12 x $620 = $7,440. With a renewal in
-    # July there is one in January too, which denies six months: $3,720. With one
-    # in January the year is denied. Support since August 2025 ends aid at the
+    # January or July, January denies aid and July counts no support, restoring
+    # 6 x $620 = $3,720. Support since August 2025 ends aid at the
     # February renewal, six months before the one in August: $620. Support from
     # July to December 2025 isn't six months of reports in February: $7,440.
-    co_tanf: [7_440, 7_440, 7_440, 3_720, 0, 620, 7_440]
+    co_tanf: [7_440, 7_440, 7_440, 3_720, 3_720, 620, 7_440]
+
+- name: Either renewal gives the same grant and leaves each neighboring family on its January default.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a: {age: 32}
+      first_a: {age: 7}
+      second_a: {age: 8}
+      parent_b: {age: 32}
+      first_b: {age: 7}
+      second_b: {age: 8}
+      parent_c: {age: 32}
+      first_c: {age: 7}
+      second_c: {age: 8}
+      parent_d: {age: 32}
+      first_d: {age: 7}
+      second_d: {age: 8}
+      parent_e: {age: 32}
+      first_e: {age: 7}
+      second_e: {age: 8}
+      parent_f: {age: 32}
+      first_f: {age: 7}
+      second_f: {age: 8}
+      parent_g: {age: 32}
+      first_g: {age: 7}
+      second_g: {age: 8}
+      parent_h: {age: 32}
+      first_h: {age: 7}
+      second_h: {age: 8}
+      parent_i: {age: 32}
+      first_i: {age: 7}
+      second_i: {age: 8}
+      parent_j: {age: 32}
+      first_j: {age: 7}
+      second_j: {age: 8}
+      parent_k: {age: 32}
+      first_k: {age: 7}
+      second_k: {age: 8}
+      parent_l: {age: 32}
+      first_l: {age: 7}
+      second_l: {age: 8}
+      parent_m: {age: 32}
+      first_m: {age: 7}
+      second_m: {age: 8}
+      parent_n: {age: 32}
+      first_n: {age: 7}
+      second_n: {age: 8}
+      parent_o: {age: 32}
+      first_o: {age: 7}
+      second_o: {age: 8}
+      parent_p: {age: 32}
+      first_p: {age: 7}
+      second_p: {age: 8}
+    spm_units:
+      a:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 3
+        co_tanf_current_child_support_received: {2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      b:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_current_child_support_received: {2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      c:
+        members: [parent_c, first_c, second_c]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 9
+        co_tanf_current_child_support_received: {2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      d:
+        members: [parent_d, first_d, second_d]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_current_child_support_received: {2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      e:
+        members: [parent_e, first_e, second_e]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 2
+        co_tanf_current_child_support_received: {2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      f:
+        members: [parent_f, first_f, second_f]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_current_child_support_received: {2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      g:
+        members: [parent_g, first_g, second_g]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 8
+        co_tanf_current_child_support_received: {2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      h:
+        members: [parent_h, first_h, second_h]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_current_child_support_received: {2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      i:
+        members: [parent_i, first_i, second_i]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 3
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550, 2026-01: 0, 2026-02: 0, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      j:
+        members: [parent_j, first_j, second_j]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550, 2026-01: 0, 2026-02: 0, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      k:
+        members: [parent_k, first_k, second_k]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 3
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550, 2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      l:
+        members: [parent_l, first_l, second_l]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550, 2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      m:
+        members: [parent_m, first_m, second_m]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 6
+        co_tanf_current_child_support_received: {2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      n:
+        members: [parent_n, first_n, second_n]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_current_child_support_received: {2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      o:
+        members: [parent_o, first_o, second_o]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_redetermination_month: 12
+        co_tanf_current_child_support_received: {2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+      p:
+        members: [parent_p, first_p, second_p]
+        is_tanf_enrolled: {2026-01: true}
+        co_tanf_current_child_support_received: {2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+    households:
+      a: {members: [parent_a, first_a, second_a], state_code: CO}
+      b: {members: [parent_b, first_b, second_b], state_code: CO}
+      c: {members: [parent_c, first_c, second_c], state_code: CO}
+      d: {members: [parent_d, first_d, second_d], state_code: CO}
+      e: {members: [parent_e, first_e, second_e], state_code: CO}
+      f: {members: [parent_f, first_f, second_f], state_code: CO}
+      g: {members: [parent_g, first_g, second_g], state_code: CO}
+      h: {members: [parent_h, first_h, second_h], state_code: CO}
+      i: {members: [parent_i, first_i, second_i], state_code: CO}
+      j: {members: [parent_j, first_j, second_j], state_code: CO}
+      k: {members: [parent_k, first_k, second_k], state_code: CO}
+      l: {members: [parent_l, first_l, second_l], state_code: CO}
+      m: {members: [parent_m, first_m, second_m], state_code: CO}
+      n: {members: [parent_n, first_n, second_n], state_code: CO}
+      o: {members: [parent_o, first_o, second_o], state_code: CO}
+      p: {members: [parent_p, first_p, second_p], state_code: CO}
+  output:
+    # Six $550 payments exceed $3,000. Under 3.605.5.C and 3.606.1.E,
+    # September, August and December denials leave 8, 7 and 11 x $620.
+    # A January-February gap clears March. Resumption leads to September
+    # denial, while no further payments leave all 12 x $620 payable.
+    # Each second family uses January alone: July-December receipts deny
+    # the year in j and l, and the others receive 12 x $620.
+    co_tanf: [4960, 7440, 4960, 7440, 4340, 7440, 4340, 7440, 4960, 0, 7440, 0, 6820, 7440, 6820, 7440]
