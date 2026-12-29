@@ -203,11 +203,16 @@ class meets_snap_categorical_eligibility(Variable):
                     )
         # Idaho asks for TAFI, AABD or SSI for everybody (IDAPA 16.03.04.178).
         # Somebody outside the TAFI family has none, so the ordinary tests decide.
-        without_cash = without_cash | spm_unit.any(
-            outside_idaho_tafi_family(person, period, parameters)
-            & ~receives_ssi
-            & ~person("is_snap_excluded_member", period)
+        # They also decide if that person is a legal noncitizen or a student who can't
+        # get SNAP, or fails its work rules (.179). Only an undocumented relative is
+        # no member here (7 CFR 273.2(j)(2)(ix)).
+        no_idaho_cash = outside_idaho_tafi_family(person, period, parameters) & (
+            ~receives_ssi
         )
+        if no_idaho_cash.any():
+            status = person("immigration_status", period.this_year)
+            undocumented = status == status.possible_values.UNDOCUMENTED
+            without_cash = without_cash | spm_unit.any(no_idaho_cash & ~undocumented)
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
