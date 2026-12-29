@@ -3,7 +3,7 @@ from policyengine_us.tools.general import has_input_for_period
 
 
 def monthly_unemployment(person, period):
-    """Average reported compensation over a confirmed period of receipt."""
+    """Average total compensation over a confirmed period of receipt."""
     year = period.this_year
     simulation = person.simulation
     total = np.round(
@@ -26,10 +26,6 @@ def monthly_unemployment(person, period):
         & (months < MONTHS_IN_YEAR)
         & (start + months <= MONTHS_IN_YEAR + 1)
     )
-    if not has_input_for_period(simulation, "total_unemployment_compensation", year):
-        if not has_input_for_period(simulation, "unemployment_compensation", year):
-            return average
-        known &= person("unemployment_compensation", year) > 0
     if not has_input_for_period(simulation, "unemployment_compensation_months", year):
         if not has_input_for_period(simulation, "weeks_unemployed", year):
             return average
