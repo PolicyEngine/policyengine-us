@@ -1,0 +1,3 @@
+Correct Massachusetts paid leave contributions for workers outside coverage, including employees of towns that have not opted in under chapter 175M §10. With full deductions, a covered worker pays the family rate plus 40% of the medical rate (0.13% and 0.62% from October 2019, 0.12% and 0.56% in 2022). Excluding a worker earning $60,000 in 2022 removes $206.40. Using 24 covered workers instead of 25 total employees removes the mandatory 60% medical share of $1,116 on $300,000 of covered 2019 payroll.
+
+For hypothetical rate changes, estimate missing covered wages using equal monthly pay before applying the wage cap. If both rates stop October 1, 2026, a covered worker earning $60,000 pays $207 and an employer with 25 covered workers pays $189 with full deductions.
