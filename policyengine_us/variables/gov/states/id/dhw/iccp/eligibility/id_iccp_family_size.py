@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
 )
 
@@ -11,16 +12,18 @@ def iccp_family_member(person, period, parameters):
     year = period.this_year
     included = ~person("id_iccp_outside_family", period)
     first, second = co_resident_parent_indices(person, period)
-    if not np.any((first >= 0) | (second >= 0)):
+    # Match the first effective month of child_earnings_age_threshold.
+    current = period.start >= (2025, 7, 1)
+    if not np.any((first >= 0) | (second >= 0)) and (not current or included.all()):
         return included
 
     p = parameters(period).gov.states.id.dhw.iccp.income
-    child = (person("age", year) < p.child_earnings_age_threshold) | person(
+    age = person("age", year)
+    child = (age < p.child_earnings_age_threshold) | person(
         "id_iccp_eligible_child", period
     )
-    dependent = person("is_tax_unit_dependent", year) | person(
-        "claimed_as_dependent_on_another_return", year
-    )
+    on_return = person("is_tax_unit_dependent", year)
+    dependent = on_return | person("claimed_as_dependent_on_another_return", year)
     unit = person.spm_unit.reference_entity.members_entity_id
     children = person.spm_unit.sum(child)
     counts = np.zeros(person.count, dtype=int)
@@ -34,11 +37,15 @@ def iccp_family_member(person, period, parameters):
         local_second & common_parent[second]
     )
 
-    # A blank second slot can still belong to another adult, unless the
-    # common parent identifies that adult as the child's grandparent.
+    # A blank second slot can still belong to an unidentified adult.
+    # A shared resident grandparent identifies the parent's siblings too.
     grandparent = np.zeros(person.count, dtype=bool)
     for parent, local in links:
         grandparent[parent[local & common_parent]] = True
+    relative = grandparent.copy()
+    if current:
+        for parent, local in links:
+            relative |= local & grandparent[parent]
     one = person("parent_1_id", year)
     two = person("parent_2_id", year)
     complete = (one != 0) & (two != 0) & (one != two)
@@ -52,7 +59,7 @@ def iccp_family_member(person, period, parameters):
         person, year
     )
     outside = (
-        adult & all_linked & (all_complete | grandparent) & ~protected & ~extra_children
+        adult & all_linked & (all_complete | relative) & ~protected & ~extra_children
     )
 
     # A spouse can be identified even when only one grandparent is named.
@@ -60,7 +67,48 @@ def iccp_family_member(person, period, parameters):
     spouse = person.marital_unit.any(outside) | (
         filer & person.tax_unit.any(outside & filer)
     )
-    return included & ~(adult & (sibling | outside | spouse))
+    excluded = adult & (sibling | outside | spouse)
+    if not current:
+        return included & ~excluded
+
+    # A tax return can span households or SPM units.
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+
+    def on_local_return(mask):
+        result = np.zeros(person.count, dtype=bool)
+        for member in household_member_indices(person):
+            result |= (
+                (member >= 0)
+                & mask[member]
+                & (unit[member] == unit)
+                & (tax_unit[member] == tax_unit)
+            )
+        return result
+
+    # For the sibling test alone, one eligible 18-year-old with no IDs
+    # can be tied to the younger children's parent by that parent's return.
+    blank = child & on_return & (age == 18) & (one == 0) & (two == 0)
+    if blank.any():
+        candidate = (
+            filer
+            & (counts == children - 1)
+            & (person.spm_unit.sum(blank) == 1)
+            & person.spm_unit.any(child & (age < 18))
+        )
+        shared = candidate & on_local_return(blank)
+        for parent, local in links:
+            excluded |= adult & ~protected & local & shared[parent]
+
+    # Sections 104-106: a separate filing flag cannot identify a claimant.
+    # Keep children and anyone independently linked to the applicant.
+    excluded_filer = filer & (excluded | ~included)
+    family_parent = named | person.marital_unit.any(named)
+    grown = on_return & ~child & ~family_parent
+    if grown.any() and excluded_filer.any():
+        for parent, local in links:
+            grown &= ~(local & family_parent[parent])
+        excluded |= grown & on_local_return(excluded_filer)
+    return included & ~excluded
 
 
 def iccp_guideline(unit, size, state_group, period, parameters):
