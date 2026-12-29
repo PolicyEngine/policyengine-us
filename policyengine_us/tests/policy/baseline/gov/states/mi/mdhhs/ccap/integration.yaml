@@ -888,3 +888,111 @@
     # min(1,500, 7.15 x 90 x 26 / 12) - 15 x 26 / 12 = 1,361.75.
     mi_ccap: 1_361.75
     mi_ccap_family_contribution: 15
+
+- name: Missing parent links preserve the higher need across returns.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate_returns
+    people:
+      parent: &short_hours
+        person_id: 1
+        age: 30
+        weekly_hours_worked_before_lsr: 5
+        employment_income: 12_000
+      adult: &long_hours
+        person_id: 2
+        age: 55
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 12_000
+      infant: &center_child
+        person_id: 3
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 30_000
+        # CENTER is the default provider in every month.
+        mi_ccap_star_rating:
+          2026-01: STAR_5
+          2026-02: STAR_5
+          2026-03: STAR_5
+          2026-04: STAR_5
+          2026-05: STAR_5
+          2026-06: STAR_5
+          2026-07: STAR_5
+          2026-08: STAR_5
+          2026-09: STAR_5
+          2026-10: STAR_5
+          2026-11: STAR_5
+          2026-12: STAR_5
+    tax_units:
+      parent_return: {members: [parent, infant]}
+      adult_return: {members: [adult]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      adult_unit: {members: [adult]}
+      infant_unit: {members: [infant]}
+    spm_units:
+      unit: {members: [parent, adult, infant]}
+    households:
+      home: {members: [parent, adult, infant], state_code: MI}
+  output: &higher_need
+    mi_ccap_is_outside_program_group: {2026-10: [false, false, false]}
+    mi_ccap_authorized_hours: {2026-10: 90}
+    mi_ccap: {2026-03: 1_872, 2026-04: 1_872, 2026-10: 1_872, 2026: 22_464}
+
+- name: The excluded grandmother works longer than the infant's parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_returns
+    people:
+      parent: {<<: *short_hours, parent_1_id: 2}
+      adult: *long_hours
+      infant: {<<: *center_child, parent_1_id: 1, parent_2_id: 91}
+  output:
+    mi_ccap_is_outside_program_group: {2026-10: [false, true, false]}
+    # BEM 710 pp. 1-2. Only the parent's 2 x 5 + 10 hours count from April.
+    mi_ccap_authorized_hours: {2026-03: 90, 2026-04: 20, 2026-10: 20}
+    # BEM 706. The 80 hours of care cap at 20 and pay a 30-hour block.
+    # Five stars waive the contribution. The $2,500 monthly bill exceeds
+    # both 90 x $9.60 x 26 / 12 and 30 x $9.60 x 26 / 12.
+    mi_ccap:
+      2026-03: 1_872
+      2026-04: 624
+      2026-10: 624
+      2026: 11_232  # 3 x 1,872 + 9 x 624
+
+- name: A second resident parent on a separate return supplies the higher need.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_returns
+    people:
+      parent: *short_hours
+      adult: *long_hours
+      infant: {<<: *center_child, parent_1_id: 1, parent_2_id: 2}
+  output: *higher_need
+
+- name: Explicit zero parent IDs and child counts preserve the higher need.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_returns
+    people:
+      parent:
+        <<: *short_hours
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+      adult:
+        <<: *long_hours
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+      infant:
+        <<: *center_child
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+  output: *higher_need

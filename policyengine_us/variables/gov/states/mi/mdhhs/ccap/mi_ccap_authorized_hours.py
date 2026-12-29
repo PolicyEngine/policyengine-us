@@ -9,7 +9,9 @@ class mi_ccap_authorized_hours(Variable):
     defined_for = StateCode.MI
     label = "Michigan CDC authorized hours per two-week pay period"
     reference = (
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/EXF/BP/Public/BEM/710.pdf#page=1"
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/703.pdf#page=4",
+        # PDF pages 1-2
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/EXF/BP/Public/BEM/710.pdf#page=1",
     )
 
     def formula(spm_unit, period, parameters):
@@ -33,6 +35,13 @@ class mi_ccap_authorized_hours(Variable):
         # zero so they never raise the authorized hours.
         head_spouse_need = where(is_head_or_spouse, need_per_parent, 0)
         if p.two_parent_uses_highest_hours:
+            if p.eligibility.child_specific_payments:
+                # BEM 703 p. 4. Keep the original maximum when no head or
+                # spouse in the group can represent a parent.
+                outside = person("mi_ccap_is_outside_program_group", period)
+                has_parent = spm_unit.any(is_head_or_spouse & ~outside)
+                exclude = outside & spm_unit.project(has_parent)
+                head_spouse_need = where(exclude, 0, head_spouse_need)
             need_hours = spm_unit.max(head_spouse_need)
         else:  # noqa
             # Prior rule (before 2024-11-03): authorize on the fewest hours.
