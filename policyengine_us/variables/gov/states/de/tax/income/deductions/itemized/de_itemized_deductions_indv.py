@@ -216,12 +216,6 @@ class de_itemized_deductions_indv(Variable):
                         & (amount < 2 * limit)
                         & (total_expense == unit.sum(paid))
                     )
-                    # Preserve the existing election for inferred pairs.
-                    legacy = (
-                        (period.start.year < 2025)
-                        & (unit("de_dependent_personal_credit_units", period) == 1)
-                        & (unit.sum(paid > limit) == 1)
-                    )
                     marital = person.marital_unit.reference_entity.members_entity_id
                     shared = unit.max(where(head_or_spouse, marital, -1)) == unit.min(
                         where(head_or_spouse, marital, np.inf)
@@ -237,7 +231,7 @@ class de_itemized_deductions_indv(Variable):
                         married |= (status == values.JOINT) | (
                             status == values.SEPARATE
                         )
-                    eligible &= legacy | married
+                    eligible &= married
                     # While the SALT phase-out applies, require an unreduced
                     # cap under both joint and separate income tests.
                     salt = parameters(

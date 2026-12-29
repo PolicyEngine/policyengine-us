@@ -273,7 +273,7 @@
     de_itemized_deductions_indv: [5000, 3000, 0]
     de_income_tax: [4715.5]
 
-- name: 2024 Separate marital units retain only the legacy split
+- name: 2024 Separate marital units keep payments within both column limits
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -314,13 +314,14 @@
       u2: {members: [u2p0, u2p1, u2p2, u2p3], state_code: DE}
       u3: {members: [u3p0, u3p1, u3p2], state_code: DE}
   output:
-    # T(63000) - 220 = 2921.50, with T(2400) covered by 110.
+    # The payer keeps 5000 and the other column takes 6600 - 5000 = 1600.
+    # Joint tax on 72000 - 6600 = 2943.50 + .066 * 5400 - 3 * 110 = 2969.90.
     # Other pairs use the joint result T(65400) - 220 or 440,
     # and T(63000) - 330 with the mortgage.
-    de_itemized_deductions_indv: [5000, 1600, 0, 1600, 5000, 1600, 5000, 0, 0, 5000, 4000, 0]
-    de_income_tax: [2921.5, 3079.9, 2859.9, 2811.5]
+    de_itemized_deductions_indv: [1600, 5000, 0, 1600, 5000, 1600, 5000, 0, 0, 5000, 4000, 0]
+    de_income_tax: [2969.9, 3079.9, 2859.9, 2811.5]
 
-- name: 2020 Legacy split before the 2024 return
+- name: 2020 Separate marital units keep capped payments before rebates
   period: 2020
   absolute_error_margin: 0.01
   input:
@@ -337,9 +338,11 @@
     households:
       u0: {members: [u0p0, u0p1, u0p2], state_code: DE}
   output:
-    # T(63000) - 220 - 600 refundable credit = 2321.50. T(2400) < 110.
-    de_itemized_deductions_indv: [5000, 1600, 0]
-    de_income_tax: [2321.5]
+    # The payer keeps 5000 and the other column takes 6600 - 5000 = 1600.
+    # Joint tax on 72000 - 6600 less two rebates:
+    # 2943.50 + .066 * 5400 - 3 * 110 - 2 * 300 = 2369.90.
+    de_itemized_deductions_indv: [1600, 5000, 0]
+    de_income_tax: [2369.9]
 
 - name: 2025 Separate marital units after the legacy years
   period: 2025
@@ -584,3 +587,83 @@
     # At half the supplied filing status cap, T(67500) + T(28500) - 220 = 4413.75.
     de_itemized_deductions_indv: [12500, 1500]
     de_income_tax: [4413.75]
+
+- name: 2024 Only the family with supplied spouse roles can choose its allocation
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 42, employment_income: 68000, tax_unit_role_input: UNSPECIFIED}
+      b: {age: 39, employment_income: 4000, real_estate_taxes: 6600, tax_unit_role_input: UNSPECIFIED}
+      c: {age: 9, tax_unit_role_input: UNSPECIFIED}
+      d: {age: 42, employment_income: 68000, tax_unit_role_input: HEAD}
+      e: {age: 39, employment_income: 4000, real_estate_taxes: 6600, tax_unit_role_input: SPOUSE}
+      f: {age: 9, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    tax_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    households:
+      first: {members: [a, b, c], state_code: DE}
+      second: {members: [d, e, f], state_code: DE}
+  output:
+    # Unspecified roles retain the capped payment. T(65400) - 330 = 2969.90.
+    # Spouses take 5000 and 1600. T(63000) - 220 = 2921.50 and
+    # T(2400) = .022 * 400 = 8.80 is covered by 110.
+    de_itemized_deductions_indv: [1600, 5000, 0, 5000, 1600, 0]
+    de_income_tax: [2969.90, 2921.50]
+
+- name: 2024 A cash gift stays with the donor while spouses can move property tax
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 42, employment_income: 75000, charitable_cash_donations: 4000}
+      b: {age: 39, employment_income: 4000, real_estate_taxes: 6600}
+      c: {age: 9}
+      d: {age: 42, employment_income: 75000, charitable_cash_donations: 4000}
+      e: {age: 39, employment_income: 4000, real_estate_taxes: 6600}
+      f: {age: 9}
+    marital_units:
+      couple: {members: [a, b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    tax_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    households:
+      first: {members: [a, b, c], state_code: DE}
+      second: {members: [d, e, f], state_code: DE}
+  output:
+    # Spouses owe T(75000 - 4000 - 5000) - 220 = 3119.50. T(2400) < 110.
+    # Separate units use T(79000 - 4000 - 6600) - 330 = 3167.90.
+    de_itemized_deductions_indv: [9000, 1600, 0, 5600, 5000, 0]
+    de_income_tax: [3119.50, 3167.90]
+
+- name: 2024 Spouses enter equal shares of the first spouse's payment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, employment_income: 20805, real_estate_taxes: 7424, de_itemized_deductions_indv: 3712}
+      b: {age: 42, employment_income: 17885, de_itemized_deductions_indv: 3712}
+      c: {age: 9, de_itemized_deductions_indv: 0}
+    marital_units:
+      couple: {members: [a, b]}
+      child: {members: [c]}
+    tax_units:
+      family: {members: [a, b, c]}
+    households:
+      family: {members: [a, b, c], state_code: DE}
+  output:
+    # 261 + .048 * 7093 = 601.464 is covered by 110 + 553.362.
+    # The second column owes 261 + .048 * 4173 - 220 = 241.304.
+    de_income_tax: [241.30]

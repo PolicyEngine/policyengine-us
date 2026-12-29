@@ -1,0 +1,1 @@
+Fixed Delaware property tax allocations for 2018–2024 inferred pairs in separate marital units with no evidence of marriage, one dependent credit and one payer above the column limit. Keeping payments within both caps raises tax by $48.40 in the $68,000 and $4,000 wage example with $6,600 paid by the lower earner. Spouses retain their choice of allocation.
