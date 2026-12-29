@@ -10,3 +10,16 @@ class ma_medicaid_worker_supplemental_premium(Variable):
         "https://www.mass.gov/info-details/masshealth-premium-schedule-for-members"
     )
     defined_for = StateCode.MA
+
+    def formula_2026(person, period, parameters):
+        # Use reported private coverage as a proxy. Override the monthly
+        # status when MassHealth contributes through another program.
+        return any_(
+            person,
+            period.this_year,
+            [
+                "has_esi",
+                "has_marketplace_health_coverage_at_interview",
+                "has_non_marketplace_direct_purchase_health_coverage_at_interview",
+            ],
+        )

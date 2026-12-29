@@ -30536,9 +30536,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11817
   state: ruled
   note: Ruled 2026-12-09. The approved plan elects the three groups, so PolicyEngine keeps the three
-    Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
-    demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
-    model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+    Massachusetts flags at true. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin these
+    group elections. The separate Massachusetts family financial rules entry records why the group flags
+    alone do not open a 2026 community spenddown.
 - id: us-ut:ui-2026-maximum-wba
   program: unemployment-insurance
   years:
@@ -31639,8 +31639,11 @@ candidates:
     citation: 130 CMR 501.002(B)-(C), scope
     url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-501-002
   - kind: regulation
-    citation: 130 CMR 506.009(A), one-time deductible
-    url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-506-009
+    citation: 130 CMR 506.000, Eligibility Letter 250, January 30, 2026, sections 506.009 and 506.010 reserved
+    url: https://www.mass.gov/doc/130-cmr-506000-masshealth-financial-requirements-4/download#page=7
+  - kind: regulation
+    citation: '130 CMR 505.004, Eligibility Letter 254, February 13, 2026, CommonHealth #page 11-12'
+    url: https://www.mass.gov/doc/130-cmr-505000-masshealth-coverage-types-5/download#page=11
   - kind: regulation
     citation: 130 CMR 515.002(B)-(C), scope
     url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-515-002
@@ -31648,12 +31651,12 @@ candidates:
     citation: 130 CMR 520.028(B), deductible
     url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-028
   - kind: plan
-    citation: 'MassHealth section 1115 demonstration, Tables 2 and 3 and CommonHealth #page 42-48,626'
+    citation: 'MassHealth section 1115 demonstration, Tables 2 and 3 and CommonHealth #page 42-49,626'
     url: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ma-masshealth-wftc-overlay-09252026.pdf#page=42
   readings:
     statute: The approved state plan lists pregnancy, children and parents.
-    other: The general community deductible in chapter 520 has a different scope. Chapter 506 limits the one-time
-      deductible to disability-based CommonHealth.
+    other: The community deductible in chapter 520 has a different scope. Memo 23-28 removed the former
+      one-time CommonHealth deductible for disabled adults. The 2026 state text reserves section 506.009.
   example: A child without a disability does not gain a new standalone family route from bills alone.
   pe_us:
     follows: not-modelled
@@ -31663,9 +31666,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
   state: ruled
   note: The community screen stays inactive for this pathway. Sections 501.002 and 515.002 separate ordinary
-    families from the aged and institutional rules. Tables 2 and 3 of the current demonstration separate ordinary
-    family groups from deductible pathways for disability and institutional care. Do not infer a general community
-    spenddown from the older plan list.
+    families from the aged and institutional rules. Tables 2 and 3 of the demonstration identify the coverage
+    groups. The 2026 CommonHealth rules provide disability-based coverage without creating a general
+    community family spenddown.
 - id: us-mt:medicaid-family-financial-rules
   program: medicaid
   years:

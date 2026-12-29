@@ -15,6 +15,7 @@ class MedicaidCategory(Enum):
     MEDICALLY_NEEDY = "Medically needy"
     WORKING_DISABLED_BUY_IN = "Working disabled Buy-In"
     SECTION_1115_MEC_ADULT = "Section 1115 MEC adult"
+    MA_COMMONHEALTH_CHILD = "MassHealth CommonHealth child"
     HEALTHIER_MISSISSIPPI_WAIVER = "Healthier Mississippi Waiver"
 
 
@@ -79,6 +80,12 @@ class medicaid_category(Variable):
             for name, category in variable_to_category.items()
             if name in categories
         }
+        # Table 3 of the MassHealth demonstration gives otherwise
+        # uncovered disabled children a separate non-worker pathway.
+        variable_to_category["ma_commonhealth_child_medicaid_eligible"] = (
+            MedicaidCategory.MA_COMMONHEALTH_CHILD
+        )
+
         variable_to_category["ms_hmw_eligible"] = (
             MedicaidCategory.HEALTHIER_MISSISSIPPI_WAIVER
         )

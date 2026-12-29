@@ -1,0 +1,48 @@
+description: Massachusetts applies these rules to children with disabilities who qualify for MassHealth CommonHealth.
+metadata:
+  label: Massachusetts CommonHealth children
+  reference:
+    - title: "130 CMR 505.004(D)-(G), disabled children and disability findings #page 11-12"
+      href: https://www.mass.gov/doc/130-cmr-505000-masshealth-coverage-types-5/download#page=11
+    - title: "130 CMR 506.011(A)-(C) and (J), premiums and exemptions #page 8-9,11-12"
+      href: https://www.mass.gov/doc/130-cmr-506000-masshealth-financial-requirements-4/download#page=8
+    - title: MassHealth Eligibility Operations Memo 25-18, CommonHealth full premiums
+      href: https://www.mass.gov/doc/eom-25-18-increase-in-premium-billing-amounts-for-2026-and-future-annual-premium-billing-amount-changes-beginning-in-2027-0/download#page=2
+    - title: MassHealth section 1115 demonstration, Table 3, CommonHealth Children
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ma-masshealth-wftc-overlay-09252026.pdf#page=49
+sga_exception_age:
+  description: Massachusetts disregards substantial gainful activity for working children beginning at this age.
+  metadata:
+    label: CommonHealth working child disability exception age
+    unit: year
+  values:
+    2026-01-01: 18
+minimum_premium_age:
+  description: Massachusetts exempts children younger than this age from MassHealth premiums.
+  metadata:
+    label: CommonHealth minimum premium age
+    unit: year
+  values:
+    2026-01-01: 1
+tier_limits:
+  description: Massachusetts sets these inclusive federal poverty level limits for the CommonHealth child premium tiers.
+  metadata:
+    label: CommonHealth child premium tier upper limits
+    unit: /1
+  values:
+    2026-01-01: [2, 2.5, 3]
+monthly_amounts:
+  description: Massachusetts charges these monthly CommonHealth premiums per child in ascending income tiers.
+  metadata:
+    label: CommonHealth child monthly premiums
+    unit: currency-USD
+    period: month
+  values:
+    2026-01-01: [13.2, 22, 30.8]
+maximum_children:
+  description: Massachusetts caps the family premium in the child tiers at the cost for this many children.
+  metadata:
+    label: Maximum children billed in the CommonHealth child tiers
+    unit: person
+  values:
+    2026-01-01: 3

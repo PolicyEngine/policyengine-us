@@ -78,10 +78,12 @@ def masshealth(person, period, p, ratio):
         + steps * np.asarray(p.premium_increment)[start]
     )
     supplement = band(ratio, p.supplemental_steps, [0, *p.supplemental_rates])
-    reduced = person("ma_medicaid_worker_supplemental_premium", period)
-    return np.where(
-        ratio > p.premium_floor_fpl, charge * np.where(reduced, supplement, 1), 0
-    )
+    # 130 CMR 506.011(B)(2)(c)-(d). An assistance award offsets
+    # the full premium and precludes the supplemental rate.
+    award = np.maximum(person("ma_commonhealth_premium_assistance", period), 0)
+    reduced = person("ma_medicaid_worker_supplemental_premium", period) & (award == 0)
+    net = charge * np.where(reduced, supplement, 1) - award
+    return np.where(ratio > p.premium_floor_fpl, np.maximum(net, 0), 0)
 
 
 def north_carolina(person, year, parameters, p, income, line, pair, charge):
