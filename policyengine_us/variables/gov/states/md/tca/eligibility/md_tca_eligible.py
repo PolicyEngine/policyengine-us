@@ -9,6 +9,7 @@ class md_tca_eligible(Variable):
     defined_for = StateCode.MD
     reference = (
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.03.aspx",
+        "https://dsd.maryland.gov/regulations/Pages/07.03.03.06.aspx",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.11.aspx",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.12.aspx",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.10.aspx",
@@ -20,13 +21,16 @@ class md_tca_eligible(Variable):
     def formula(spm_unit, period, parameters):
         return meets_requirements(spm_unit, period)
 
+    def formula_2022_11(spm_unit, period, parameters):
+        return meets_requirements(spm_unit, period, exclude_ssi=True)
+
     def formula_2022_12_01(spm_unit, period, parameters):
         countable_income = spm_unit("md_tca_countable_income", period)
         grant_standard = spm_unit("md_tca_maximum_benefit", period)
         # Deny or close the case when net countable income equals the standard.
         below_standard = countable_income != grant_standard
         return (
-            meets_requirements(spm_unit, period)
+            meets_requirements(spm_unit, period, exclude_ssi=True)
             & below_standard
             & ~all_children_undocumented(spm_unit, period)
         )
@@ -43,7 +47,7 @@ def all_children_undocumented(spm_unit, period):
     return spm_unit.any(child) & ~spm_unit.any(child & (~undocumented | pregnant))
 
 
-def meets_requirements(spm_unit, period):
+def meets_requirements(spm_unit, period, exclude_ssi=False):
     # Must have at least one eligible child (uses federal demographic rules)
     has_children = spm_unit("is_demographic_tanf_eligible", period)
 
@@ -52,9 +56,11 @@ def meets_requirements(spm_unit, period):
 
     # Must meet immigration status eligibility (citizen or qualified alien)
     # Per COMAR 07.03.17.09 and 8 USC 1641
-    immigration_eligible = (
-        add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
-    )
+    person = spm_unit.members
+    qualified = person("is_citizen_or_legal_immigrant", period.this_year)
+    if exclude_ssi:
+        qualified = qualified & (person("ssi", period) <= 0)
+    immigration_eligible = spm_unit.any(qualified)
 
     # Must meet child support cooperation requirements
     # Per COMAR 07.03.03.10 and Md. Code, Human Services § 5-312(e)(2)
