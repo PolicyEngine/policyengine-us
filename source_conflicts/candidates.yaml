@@ -8176,13 +8176,13 @@ candidates:
     statute: No statute is supplied; the regulation's table prints 79 for earned income 1251-1500 and unearned
       income 501-750, in the text effective February 1, 2009 (33 Ill. Reg. 1681) and unchanged by the amendment
       effective March 25, 2022 (46 Ill. Reg. 5705).
-    other: The HFS premium chart (June 2009) and the HFS 3792 brochure print 69 for the same cell, which PE-US
-      gives (31 + 38).
+    other: The HFS premium chart (June 2009) and the HFS 3792 brochure print 69 for the same cell (31 + 38).
   example: Countable earned income of $1,300 and gross unearned income of $600 a month give a $79 premium under the
-    regulation and a $69 premium under the chart and in PE-US.
+    regulation and in PE-US, compared with $69 under the chart.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/exceptional_amount.yaml
     - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/earned.yaml
     - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/unearned.yaml
     - policyengine_us/variables/gov/states/il/hfs/hbwd/il_hbwd_premium.py
@@ -8192,10 +8192,8 @@ candidates:
   note: 'Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
     https://github.com/PolicyEngine/policyengine-us/pull/10372#issuecomment-6451385205. Under "Regulations are law" the
     regulation binds, and the written canons have no exception for an apparent typesetting error, so the 69 in the
-    HFS chart and the HFS 3792 brochure does not override it. PE-US gives 69 because its premium adds an earned
-    component (31) and an unearned component (38), which cannot represent a cell that departs from that sum. Issue
-    10471, which encodes the full 21 x 21 table, will make PE-US follow the ruling. The other 440 cells of the
-    regulation and the chart agree.'
+    HFS chart and the HFS 3792 brochure does not override it. From April 2022 PE-US applies the printed 79 at
+    this intersection only, retaining the earned and unearned components for the other cells.'
 - id: us-il:ipass-assist-2023-guideline-year
   program: ipass-assist
   years:

@@ -448,3 +448,61 @@
     il_hbwd_premium:
       "2025-06": [0, 6, 6, 0, 0, 6, 6]
       "2025-07": [0, 0, 0, 0, 6, 6, 6]
+
+- name: Disability insurance and job expenses put a worker in the statutory $79 cell
+  period: 2025
+  input:
+    state_code: IL
+    age: 40
+    is_disabled: true
+    employment_income: 21000
+    il_aabd_expense_exemption_person: 2200.44
+    disability_benefits: 7200
+    il_hbwd_eligible:
+      "2025-01": true
+      "2025-02": true
+      "2025-03": true
+      "2025-04": true
+      "2025-05": true
+      "2025-06": true
+      "2025-07": true
+      "2025-08": true
+      "2025-09": true
+      "2025-10": true
+      "2025-11": true
+      "2025-12": true
+  output:
+    # $1,750 - $50 - $25 - $183.37 = $1,491.63 earned and $600 unearned.
+    il_hbwd_premium: 948
+
+- name: Both edges of the exceptional earned and unearned bands
+  period: 2025-06
+  input:
+    people:
+      p0: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1250.99, il_hbwd_countable_unearned_income: 600}
+      p1: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1251, il_hbwd_countable_unearned_income: 600}
+      p2: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1251.01, il_hbwd_countable_unearned_income: 600}
+      p3: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1500.99, il_hbwd_countable_unearned_income: 600}
+      p4: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1501, il_hbwd_countable_unearned_income: 600}
+      p5: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1501.01, il_hbwd_countable_unearned_income: 600}
+      p6: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 500.99}
+      p7: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 501}
+      p8: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 501.01}
+      p9: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 750.99}
+      p10: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 751}
+      p11: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 751.01}
+    households:
+      home: {members: [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11], state_code: {"2025": IL}}
+  output:
+    # Outside the cell, $25 or $38 plus $38, then $31 plus $19 or $56.
+    il_hbwd_premium: [63, 79, 79, 79, 76, 76, 50, 79, 79, 79, 87, 87]
+
+- name: Annual countable earnings retain their cents before band selection
+  period: 2025
+  input:
+    state_code: IL
+    il_hbwd_eligible: {"2025-06": true}
+    il_hbwd_countable_earned_income: 3011.99
+  output:
+    # Rounding the monthly share to $251 would incorrectly charge $6.
+    il_hbwd_premium: {"2025-06": 0}
