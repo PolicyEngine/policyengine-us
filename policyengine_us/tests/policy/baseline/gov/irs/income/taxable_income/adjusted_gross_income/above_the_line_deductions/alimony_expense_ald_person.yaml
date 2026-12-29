@@ -1,0 +1,71 @@
+- name: Only the payer whose 2017 agreement adopted repeal in 2021 loses the deduction.
+  period: 2024
+  input:
+    people:
+      modified:
+        divorce_year: 2017
+        alimony_expense: 6_000
+        alimony_agreement_adopts_repeal: true
+      unchanged:
+        divorce_year: 2017
+        alimony_expense: 6_000
+        alimony_agreement_adopts_repeal: false
+    tax_units:
+      first: {members: [modified]}
+      second: {members: [unchanged]}
+    households:
+      home_one: {members: [modified]}
+      home_two: {members: [unchanged]}
+  output:
+    # IRS Topic 452: $6,000 x 0 with express adoption, $6,000 x 1 without.
+    alimony_expense_ald_person: [0, 6_000]
+
+- name: 2018 agreement in 2018 with the repeal flag true.
+  period: 2018
+  input:
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: true
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): before repeal, $6,000 x 1.
+    alimony_expense_ald_person: 6_000
+
+- name: 2018 agreement in 2019 with the repeal flag true.
+  period: 2019
+  input:
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: true
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): express adoption, $6,000 x 0.
+    alimony_expense_ald_person: 0
+
+- name: 2018 agreement in 2019 with the repeal flag false.
+  period: 2019
+  input:
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: false
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): old rules retained, $6,000 x 1.
+    alimony_expense_ald_person: 6_000
+
+- name: 2019 agreement in 2019 with the repeal flag false.
+  period: 2019
+  input:
+    divorce_year: 2019
+    alimony_agreement_adopts_repeal: false
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): new agreement, $6,000 x 0.
+    alimony_expense_ald_person: 0
+
+- name: 2019 agreement in 2019 with the repeal flag true.
+  period: 2019
+  input:
+    divorce_year: 2019
+    alimony_agreement_adopts_repeal: true
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): new agreement, $6,000 x 0.
+    alimony_expense_ald_person: 0
