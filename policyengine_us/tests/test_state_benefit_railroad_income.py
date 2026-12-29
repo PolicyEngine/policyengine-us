@@ -956,10 +956,15 @@ FEDERAL_GAPS = {
 }
 # Names R5 finds that carry no railroad gap, and why.
 NOT_A_GAP = {
+    "aca_ptc_coverage_family_premium_by_month": (
+        "the price of a health plan; the household's income isn't read here"
+    ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.
     "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
+    # The guideline is a limit and holds no income. The ratio above has the gap.
+    "school_meal_fpg": "School meal poverty guideline: TX Lifeline free lunch test",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.
