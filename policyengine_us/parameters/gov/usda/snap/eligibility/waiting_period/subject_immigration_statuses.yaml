@@ -14,8 +14,9 @@ description: The Department of Agriculture limits the qualified alien waiting pe
 # waiting period.
 # The FNS October 31, 2025 memo, Attachment 1 (file page 7), labels conditional
 # entrants "Eligible immediately" before P.L. 119-21, which conflicts with
-# 7 CFR 273.4(a)(6)(iii)(D) and the FNS December 2025 Q&A chart (file page 4);
-# the regulation is followed.
+# 7 CFR 273.4(a)(6)(iii)(D) and the FNS December 2025 Q&A chart (file page 4).
+# The memo's table (file page 12) labels battered noncitizens the same way,
+# against 7 CFR 273.4(a)(6)(iii)(C). The regulation is followed for both.
 values:
   2003-04-01:
     - LEGAL_PERMANENT_RESIDENT

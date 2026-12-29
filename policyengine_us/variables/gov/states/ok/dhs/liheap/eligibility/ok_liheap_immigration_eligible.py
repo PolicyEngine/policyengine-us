@@ -26,6 +26,6 @@ class ok_liheap_immigration_eligible(Variable):
         # COFA residents from April 2024.
         # NOTE: The eCFR text of 7 CFR 273.4(a)(6) still lists refugees and
         # asylees; reading that unamended text would keep them eligible.
-        # Noncitizen nationals and 273.4(a)(3)-(5) groups have no status value.
+        # Noncitizen nationals and 273.4(a)(3)-(4) groups have no status value.
         # Annual eligibility uses the first month's circumstances.
         return person("is_snap_immigration_status_eligible", period.first_month)

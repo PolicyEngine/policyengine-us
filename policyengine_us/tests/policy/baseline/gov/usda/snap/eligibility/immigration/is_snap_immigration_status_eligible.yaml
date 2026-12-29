@@ -705,7 +705,7 @@
     state_code: TX
   output:
     # P.L. 118-42, div. G, section 209(f) took effect on March 9.
-    # Monthly eligibility is evaluated on the first day of the month.
+    # The model reads the list on the first day of each month.
     is_snap_immigration_status_eligible:
       2024-03: false
       2024-04: true

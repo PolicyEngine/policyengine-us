@@ -32634,7 +32634,8 @@ candidates:
   note: PolicyEngine follows the statute. The USDA memos of July 12, 2024 and October 31, 2025
     (file pages 6, 7 and 11 of the latter) agree that citizens of the Freely Associated States
     lawfully residing under a compact qualify immediately without a five-year wait.
-    Only the older list in 7 CFR 273.4(a) omits them.
+    Only the older list in 7 CFR 273.4(a) omits them. The July 2024 memo's text is in
+    source_conflicts/sources/us/fns-caa-2024-cofa-memo.txt.
 - id: us:snap-large-household-cap-effective-date
   program: snap
   years:
