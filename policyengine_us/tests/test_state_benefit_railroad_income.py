@@ -938,6 +938,8 @@ NOT_A_GAP = {
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.
     "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
+    # The guideline is a limit and holds no income. The ratio above has the gap.
+    "school_meal_fpg": "School meal poverty guideline: TX Lifeline free lunch test",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.
