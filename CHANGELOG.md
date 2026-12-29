@@ -1,3 +1,10 @@
+## [2.292.8] - 2026-12-29
+
+### Changed
+
+- Record that Alabama, Arizona, Iowa and Louisiana energy assistance rules are checked through fiscal year 2027, and cite Utah's current target group rule.
+
+
 ## [2.292.7] - 2026-12-29
 
 ### Fixed
