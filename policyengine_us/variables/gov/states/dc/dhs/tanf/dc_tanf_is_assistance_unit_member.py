@@ -22,6 +22,14 @@ def dc_tanf_receives_ssi(person, period):
     return (person("ssi", period) > 0) | person("receives_ssi", period)
 
 
+def dc_tanf_unrelated_dependent(person, period):
+    # D.C. Code § 4-205.15(a), (d) excludes unrelated dependents even
+    # when they do not qualify for General Assistance for Children.
+    return person("is_tax_unit_dependent", period) & ~person(
+        "is_related_to_head_or_spouse", period
+    )
+
+
 def dc_tanf_earlier_sanction_rate(parameters, period):
     """The work sanction's share a year ahead: the model had it a year early."""
     p = parameters(period.offset(1, "year")).gov.states.dc.dhs.tanf
@@ -40,13 +48,13 @@ def dc_tanf_parent_entries(person, period, child):
     home = person.spm_unit
     age = person("age", year)
     ids = [person(name, year) for name in ("parent_1_id", "parent_2_id")]
-    gac_child = person("dc_gac_eligible_child", period)
+    unrelated = dc_tanf_unrelated_dependent(person, period)
     children = home.sum(child)
     younger = np.zeros(person.count)
     younger_children = np.zeros(person.count)
     siblings = np.zeros(person.count)
     for member in group_member_indices(home):
-        here = (member >= 0) & ~gac_child[member]
+        here = (member >= 0) & ~unrelated[member]
         far_younger = here & (age - age[member] >= PARENT_AGE_GAP)
         younger += far_younger
         younger_children += far_younger & child[member]
@@ -75,7 +83,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(e)(1)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(a)",
-        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(a)",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(d)",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=92",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101",
     )
@@ -88,15 +96,14 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # D.C. Code 4-205.15(e)(1) excludes "an individual who receives SSI
         # benefits", a parent or a child.
         receives_ssi = dc_tanf_receives_ssi(person, period)
-        # General Assistance for Children has an assistance unit of its own.
-        gac_child = person("dc_gac_eligible_child", period)
+        unrelated = dc_tanf_unrelated_dependent(person, period)
         if period.start.year < FIRST_MODELED_YEAR:
             # The limit for savings starts then. Without it the tests below can't
             # be made, and everybody else counts.
-            return ~gac_child
+            return ~unrelated
         home = person.spm_unit
         child = person("dc_pap_eligible_child", period)
-        related_child = child & ~gac_child
+        related_child = child & ~unrelated
         old_enough, parent, others_named, one_family = dc_tanf_parent_entries(
             person, period, related_child
         )
@@ -122,7 +129,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
         no_parent = others_named | (counted & ~is_parent & (own_children == 0))
         stranger = (
             head_or_spouse
-            & person.tax_unit.any(gac_child)
+            & person.tax_unit.any(unrelated)
             & ~claims
             & ~receives_ssi
             & no_parent
@@ -166,7 +173,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # And for savings, if an adult who may be no parent has some of them and only
         # the age or disability of a person on SSI keeps the total under the limit.
         accounts = dc_cash_assets(person, period)
-        outside = receives_ssi | gac_child | stranger
+        outside = receives_ssi | unrelated | stranger
         savings = home.sum(accounts * ~outside)
         over_limit = np.round(savings, 2) > limits.standard
         savings_unknown = home.any(unknown & ~outside & (accounts > 0)) & over_limit
@@ -181,9 +188,9 @@ class dc_tanf_is_assistance_unit_member(Variable):
             total = home("spm_unit_cash_assets", year).astype(np.float64)
             rest = np.round(np.round(total, 2) - home.sum(accounts * outside), 2)
             pooled_unknown = (
-                home.any(receives_ssi & higher_limit & ~gac_child)
+                home.any(receives_ssi & higher_limit & ~unrelated)
                 & ~home.any(higher_limit & ~outside)
-                & home.any(receives_ssi & ~gac_child & (accounts == 0))
+                & home.any(receives_ssi & ~unrelated & (accounts == 0))
                 & (rest > limits.standard)
             )
             savings = where(total > 0, rest, savings)
@@ -206,9 +213,9 @@ class dc_tanf_is_assistance_unit_member(Variable):
             standard = table.amount[np.clip(size, 0, table.max_unit_size).astype(int)]
             heads = members & head_or_spouse
             joint = person.tax_unit.any(heads & ~person("is_tax_unit_head", period))
-            infant_exempt = ~joint & home.any(infant & (~gac_child | ~enrolled))
+            infant_exempt = ~joint & home.any(infant & (~unrelated | ~enrolled))
             required = work.required_hours
-            youngest = home.min(where(gac_child & enrolled, np.inf, age))
+            youngest = home.min(where(unrelated & enrolled, np.inf, age))
             enough = where(
                 home.sum(heads) > 1,
                 home.sum(heads * hours) >= required.two_parents.amount,
@@ -232,9 +239,9 @@ class dc_tanf_is_assistance_unit_member(Variable):
             return where(eligible, net * where(fails, 1 - rate, 1), 0)
 
         # Everybody together can be over the limit too, with the savings of people on SSI.
-        savings_of_ssi = accounts * (receives_ssi & ~gac_child)
+        savings_of_ssi = accounts * (receives_ssi & ~unrelated)
         limit_of_all = where(
-            home.any(higher_limit & ~gac_child),
+            home.any(higher_limit & ~unrelated),
             limits.elderly_disabled,
             limits.standard,
         )
@@ -243,7 +250,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # Compare with the grant if the possible relative were left out.
         # Keep the smaller unit on ties and when it already pays nothing.
         smaller = ~outside
-        larger = ~gac_child
+        larger = ~unrelated
         without_relative = smaller & ~unknown
         regular = work.sanction.rate
         small_grant = grant(smaller, savings, regular)
@@ -253,7 +260,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
             savings - home.sum(accounts * (unknown & smaller)),
             regular,
         )
-        claims_other = unknown & head_or_spouse & person.tax_unit.any(gac_child)
+        claims_other = unknown & head_or_spouse & person.tax_unit.any(unrelated)
         closer = abs(large_grant - target) < abs(small_grant - target)
         # With no countable income of the separate filer, restoring the
         # SSI parent would offset nothing. Otherwise compare both grants.
@@ -326,4 +333,4 @@ class dc_tanf_is_assistance_unit_member(Variable):
             | two_families
             | sanction_unknown
         )
-        return (~receives_ssi & ~stranger | unsettled) & ~gac_child
+        return (~receives_ssi & ~stranger | unsettled) & ~unrelated
