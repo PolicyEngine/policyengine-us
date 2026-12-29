@@ -1101,3 +1101,174 @@
   output:
     # After the loss, $2,000.99 falls a cent short for the second owner.
     ut_ccap: [900, 0]
+
+- name: A high monthly total alone leaves the usual 14-hour week unchanged
+  period: 2026-10
+  input: &current_job
+    people:
+      parent: &long_month
+        <<: *annual_worker
+        employment_income: {2026: 7_280}
+        weekly_hours_worked_before_lsr: {2026: 14}
+        ut_ccap_employment_hours: {2026-10: 173}
+        ut_ccap_employment_pay: {2026-10: 1_730}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: 0
+
+- name: A yearly unstated schedule also keeps the usual week
+  period: 2026-10
+  input:
+    <<: *current_job
+    people:
+      parent: {<<: *long_month, ut_ccap_current_weekly_hours: {2026: -1}}
+      child: *center_child
+  output:
+    ut_ccap: 0
+
+- name: A reported change to 40 hours qualifies but zero hours do not
+  period: 2026-10
+  input:
+    <<: *current_job
+    axes:
+      - - {name: ut_ccap_current_weekly_hours, period: "2026-10", count: 2, min: 0, max: 40}
+  output:
+    # $1,730 covers 173 hours. The $1,000 monthly bill is capped at $900.
+    ut_ccap: [0, 900]
+
+- name: A current week must reach 15 hours even with 173 paid hours
+  period: 2026-10
+  input:
+    <<: *current_job
+    axes:
+      - - {name: ut_ccap_current_weekly_hours, period: "2026-10", count: 3, min: 14, max: 16}
+  output:
+    ut_ccap: [0, 900, 900]
+
+- name: March fails the wage test and April through July are protected
+  period: 2026-04
+  input:
+    <<: *current_job
+    people:
+      parent:
+        <<: *annual_worker
+        employment_income: {2026: 7_800}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        ut_ccap_employment_hours: {2026-03: 65, 2026-04: 65, 2026-05: 65, 2026-06: 65, 2026-07: 65}
+        ut_ccap_employment_pay: {2026-03: 471.24, 2026-04: 471.24, 2026-05: 471.24, 2026-06: 471.24, 2026-07: 471.24}
+      child: {<<: *center_child, ut_ccap_provider_type: {2026: LICENSED_CENTER}}
+    spm_units:
+      family:
+        <<: *care_family
+        ut_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true}
+  output:
+    # 65 x $7.25 = $471.25. Manual 330-2 protects four months at $900.
+    ut_ccap:
+      2026-03: 0
+      2026-04: 900
+      2026-05: 900
+      2026-06: 900
+      2026-07: 900
+
+- name: October enrollment alone protects only October
+  period: 2026-10
+  input: &quarter
+    <<: *ongoing_work
+    people:
+      parent: &short_quarter
+        <<: *annual_worker
+        employment_income: {2026: 7_800}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        ut_ccap_employment_hours: {2026-10: 65, 2026-11: 65, 2026-12: 65}
+        ut_ccap_employment_pay: {2026-10: 471.24, 2026-11: 471.24, 2026-12: 471.24}
+      child: *center_child
+  output:
+    ut_ccap: {2026-10: 900, 2026-11: 0, 2026-12: 0}
+
+- name: Enrollment in all three months protects three payments
+  period: 2026-10
+  input:
+    <<: *quarter
+    spm_units:
+      family: &continuing
+        <<: *care_family
+        ut_ccap_enrolled: {2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    ut_ccap: {2026-10: 900, 2026-11: 900, 2026-12: 900}
+
+- name: An October review with no further enrollment protects no payment
+  period: 2026-10
+  input:
+    <<: *quarter
+    spm_units:
+      family: &reviewed {<<: *enrolled_family, ut_ccap_at_redetermination: {2026-10: true}}
+  output:
+    ut_ccap: {2026-10: 0, 2026-11: 0, 2026-12: 0}
+
+- name: October alone, a review, saved false, and continuing enrollment are independent
+  period: 2026-10
+  input:
+    people:
+      parent: *short_quarter
+      child: *center_child
+      b: *short_quarter
+      bc: *center_child
+      c: *short_quarter
+      cc: *center_child
+      d: *short_quarter
+      dc: *center_child
+      e: *short_quarter
+      ec: *center_child
+    spm_units:
+      first: *enrolled_family
+      second: {<<: *reviewed, members: [b, bc]}
+      third: {<<: *care_family, members: [c, cc], ut_ccap_enrolled: {2026: false}}
+      fourth: {<<: *continuing, members: [d, dc]}
+      fifth:
+        <<: *care_family
+        members: [e, ec]
+        ut_ccap_enrolled: {2026: true}
+        ut_ccap_at_redetermination: {2026-10: true}
+    households:
+      first: *utah_home
+      second: {<<: *utah_home, members: [b, bc]}
+      third: {<<: *utah_home, members: [c, cc]}
+      fourth: {<<: *utah_home, members: [d, dc]}
+      fifth: {<<: *utah_home, members: [e, ec]}
+  output:
+    # Yearly enrollment covers each month, but the review is October only.
+    ut_ccap:
+      2026-10: [900, 0, 0, 900, 0]
+      2026-11: [0, 0, 0, 900, 900]
+      2026-12: [0, 0, 0, 900, 900]
+
+- name: A current zero replaces a qualifying job week and 15 replaces a short business week
+  period: 2026-10
+  input:
+    <<: *missing_records
+    people:
+      parent:
+        <<: *job_hours
+        ut_ccap_employment_pay: {2026-10: 1_254.25}
+        ut_ccap_current_weekly_hours: {2026-10: 0}
+      child: *center_child
+      owner:
+        <<: *owner_hours
+        weekly_hours_worked_before_lsr: {2026: 14}
+        ut_ccap_self_employment_profit: {2026-07: 700, 2026-08: 601, 2026-09: 700}
+        ut_ccap_current_weekly_hours: {2026-10: 15}
+      second_child: *center_child
+  output:
+    # Both meet the wage floor exactly. Only the owner now works 15 hours.
+    ut_ccap: [0, 900]
+
+- name: Saved false enrollment alone provides no protection
+  period: 2026-10
+  input:
+    <<: *quarter
+    spm_units:
+      family: {<<: *care_family, ut_ccap_enrolled: {2026: false}}
+  output:
+    ut_ccap: {2026-10: 0, 2026-11: 0, 2026-12: 0}
