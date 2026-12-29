@@ -733,7 +733,8 @@
     # $35,499.99 of other income. Taxed: 85% x ($45,499.99 - $34,000) + $4,500 = $14,274.99.
     # $49,774.98 + $5,725.01 = $55,499.99, below $55,500.
     il_bap_eligible: [false, true, false, false]
-    il_cta_benefit: [0, 900, 0, 0]
+    # The children of 9 and 7 get the CTA reduced fare for children: ($75 - $35) x 12 = $480.
+    il_cta_benefit: [0, 900, 480, 480]
 
 - name: Entered AGI with 85 percent of Social Security taxed, at the limit for three
   period: 2026
@@ -748,4 +749,5 @@
   output:
     # $35,500 + $20,000 = $55,500.
     il_bap_eligible: [false, false, false, false]
-    il_cta_benefit: [0, 480, 0, 0]
+    # The children of 9 and 7 get the CTA reduced fare for children: ($75 - $35) x 12 = $480.
+    il_cta_benefit: [0, 480, 480, 480]
