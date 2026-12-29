@@ -130,3 +130,63 @@
     # At or below the 218,000 joint threshold: base premium only.
     gross_medicare_part_b_premium: 2_434.8
     income_adjusted_part_d_premium_surcharge: 0
+
+- name: An earlier living-apart attestation does not carry into the 2026 determination.
+  period: 2026
+  input:
+    age: 70
+    filing_status: SEPARATE
+    medicare_irmaa_lived_apart_all_tax_year:
+      2024: true
+    medicare_irmaa_magi_two_years_prior: 120_000
+    medicare_part_d_enrolled: true
+  output:
+    medicare_irmaa_lived_apart_all_tax_year: false
+    gross_medicare_part_b_premium: 7_790.4
+    income_adjusted_part_d_premium_surcharge: 999.6
+
+- name: A direct SSA status for one return leaves another joint return on the joint schedule.
+  period: 2026
+  input:
+    people:
+      person1: {age: 70, medicare_part_d_enrolled: true}
+      person2: {age: 70, medicare_part_d_enrolled: true}
+      person3: {age: 60}
+    tax_units:
+      first:
+        members: [person1]
+        filing_status: SINGLE
+        medicare_irmaa_filing_status: SEPARATE
+        medicare_irmaa_magi_two_years_prior: 120_000
+      second:
+        members: [person2, person3]
+        filing_status: JOINT
+        medicare_irmaa_lived_apart_all_tax_year: true
+        medicare_irmaa_magi_two_years_prior: 120_000
+  output:
+    medicare_irmaa_filing_status: [SEPARATE, JOINT]
+    gross_medicare_part_b_premium: [7_790.4, 2_434.8, 0]
+    income_adjusted_part_d_premium_surcharge: [999.6, 0, 0]
+
+- name: A lone historical filing status leaves both tax units' income projections intact.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, taxable_pension_income: 150_000, medicare_part_d_enrolled: true}
+      person2: {age: 70, taxable_pension_income: 150_000, medicare_part_d_enrolled: true}
+    tax_units:
+      first:
+        members: [person1]
+        filing_status:
+          "year:2024:1": JOINT
+          2026: SINGLE
+      second:
+        members: [person2]
+        filing_status:
+          2026: SINGLE
+  output:
+    medicare_irmaa_filing_status: [JOINT, SINGLE]
+    medicare_irmaa_magi_two_years_prior: [135_253.01, 135_253.01]
+    gross_medicare_part_b_premium: [2_434.8, 3_409.2]
+    income_adjusted_part_d_premium_surcharge: [0, 174]

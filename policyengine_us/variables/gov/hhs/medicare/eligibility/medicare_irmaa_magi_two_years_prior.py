@@ -60,9 +60,9 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         "single-year dataset thus supplies its own year's income to the two "
         "benefit years whose income year precedes it. Any input supplied for "
         "the year two years prior, or earlier, turns this off: the year's "
-        "inputs are then taken as given. A filing status supplied for such a "
-        "year does not count: it sets the IRMAA schedule "
-        "(medicare_irmaa_filing_status), not the income. "
+        "inputs are then taken as given. A filing status or IRMAA attestation "
+        "alone does not establish an income history. When the tax year's "
+        "income is calculated, its filing status still affects the return. "
         "When the earliest input year is the benefit year itself, as for a "
         "household entered for one year or a dataset's own year, the income "
         "two years prior is imputed from the benefit year's income, so the "
@@ -84,7 +84,16 @@ class medicare_irmaa_magi_two_years_prior(Variable):
 
     def formula(tax_unit, period, parameters):
         prior_period = period.offset(-2, "year")
-        first_input_year = earliest_input_year(tax_unit.simulation)
+        first_input_year = earliest_input_year(
+            tax_unit.simulation,
+            exclude=(
+                "filing_status",
+                "medicare_irmaa_missing_return_status",
+                "medicare_irmaa_filing_status",
+                "medicare_irmaa_reported_filing_status",
+                "medicare_irmaa_lived_apart_all_tax_year",
+            ),
+        )
         if first_input_year is None or prior_period.start.year < first_input_year:
             # Inputs start after the year two years prior. Use the earliest
             # year that has them, which may be the benefit year itself.
@@ -115,11 +124,19 @@ class medicare_irmaa_magi_two_years_prior(Variable):
 
         def provided(variable, population):
             holder = simulation.get_holder(variable)
-            value = holder.get_array(prior_period, simulation.branch_name)
-            if value is None and variable == "section_911_excluded_income":
+            branch_name = simulation.branch_name
+            # A neutralized variable reads as its default. Otherwise count only
+            # an entered value: a stored value may have been calculated, so the
+            # result would depend on what was calculated first.
+            if (
+                holder.variable.is_neutralized
+                or prior_period in holder.get_input_periods(branch_name)
+            ):
+                return holder.get_array(prior_period, branch_name)
+            if variable == "section_911_excluded_income":
                 # Defaults to the stacking amount, as its formula does.
                 return provided("foreign_earned_income_exclusion", population)
-            return population.empty_array() if value is None else value
+            return population.empty_array()
 
         magi = provided("adjusted_gross_income", tax_unit)
         for variable in TAX_UNIT_ADDITIONS:

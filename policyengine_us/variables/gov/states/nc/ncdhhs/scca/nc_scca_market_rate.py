@@ -13,7 +13,12 @@ class nc_scca_market_rate(Variable):
     defined_for = "nc_scca_child_eligible"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.nc.ncdhhs.scca
-        county = person.household("county_str", period)
+        rates = parameters(period).gov.states.nc.ncdhhs.scca.childcare_market_rates
         age_group = person("nc_scca_age_group", period)
-        return p.childcare_market_rates[county][age_group]
+        county = person.household("county_str", period.this_year)
+        in_nc = person.household("state_code_str", period.this_year) == "NC"
+        # All age groups cover the same counties. The vectorized lookup also
+        # runs for out-of-state households and can receive an UNKNOWN county.
+        has_rate = in_nc & np.isin(county, list(rates["1"]))
+        safe_county = where(has_rate, county, "ALAMANCE_COUNTY_NC")
+        return where(has_rate, rates[age_group][safe_county], 0)

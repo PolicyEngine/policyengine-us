@@ -16,7 +16,11 @@ class medicare_irmaa_lived_apart_all_tax_year(Variable):
         "Provide this input for the benefit year when the IRMAA return was filed separately. "
         "Set it to true if spouses lived apart throughout the tax year used to "
         "determine Medicare Part B or Part D IRMAA, normally two years before the "
-        "benefit year. "
+        "benefit year. Each spouse must attest separately for that year. "
         "If omitted, a separate filer uses the schedule for spouses who "
         "lived together at some point in the IRMAA tax year."
     )
+
+    def formula(tax_unit, period, parameters):
+        # Each determination needs its own attestation.
+        return False

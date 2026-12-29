@@ -2,7 +2,9 @@
 # 2026-08-03 (tested in 2027, inside the weekly rate era). The weekly maximum
 # is keyed on region x provider category x age band x level of service, with
 # informal/in-home/relative rates flat statewide (region and age moot). DSS
-# approval adds 75% to the base rate (x 1.75).
+# approval adds 75% to the base rate (x 1.75). Qualified family day care
+# providers receive a 25% enhancement for children under three under
+# ARSD 67:47:01:10.02.
 # Each case establishes an approved activity and sets county_str (region),
 # sd_cca_provider_type, age (age band), and childcare_hours_per_week (level of
 # service). Values are transcribed from the CCA Weekly Reimbursement Rates
@@ -567,3 +569,91 @@
     sd_cca_weekly_rate: 177.1875
     sd_cca_copay: 0
     sd_cca: 767.8125
+
+- name: Qualified family infant care receives the 25% weekly enhancement
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 24000}
+      child:
+        age: {2026: 0.5}
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        sd_cca_specialized_infant_toddler_rate_eligible: true
+        childcare_hours_per_week: {2026: 40}
+    spm_units:
+      family:
+        members: [parent, child]
+        meets_ccdf_activity_test: {2026: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output:
+    # ARSD 67:47:01:10.02 and DSS weekly reimbursement rates, PDF p. 1:
+    # $180 urban full-time family infant rate x 1.25 = $225/week.
+    sd_cca_weekly_rate: [0, 225]
+    sd_cca_copay: 0
+    # The model's weekly-to-monthly conversion: $225 x 52 / 12 = $975.
+    sd_cca: 975
+
+- name: Weekly specialized rate qualification, age, provider and special-needs boundaries
+  period: 2026-09
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      toddler:
+        age: {2026: 2.99}
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        sd_cca_specialized_infant_toddler_rate_eligible: true
+        childcare_hours_per_week: {2026: 20}
+      preschooler:
+        age: {2026: 3}
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        sd_cca_specialized_infant_toddler_rate_eligible: true
+        childcare_hours_per_week: {2026: 40}
+      unqualified:
+        age: {2026: 0.5}
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        sd_cca_specialized_infant_toddler_rate_eligible: false
+        childcare_hours_per_week: {2026: 40}
+      center:
+        age: {2026: 0.5}
+        sd_cca_provider_type: LICENSED_CENTER
+        sd_cca_specialized_infant_toddler_rate_eligible: true
+        childcare_hours_per_week: {2026: 40}
+      informal:
+        age: {2026: 0.5}
+        sd_cca_provider_type: INFORMAL
+        sd_cca_specialized_infant_toddler_rate_eligible: true
+        childcare_hours_per_week: {2026: 40}
+      both_approved:
+        age: {2026: 0.5}
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        sd_cca_specialized_infant_toddler_rate_eligible: true
+        sd_cca_special_needs_rate_approved: true
+        childcare_hours_per_week: {2026: 40}
+      no_care:
+        age: {2026: 0.5}
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        sd_cca_specialized_infant_toddler_rate_eligible: true
+        childcare_hours_per_week: {2026: 0}
+    spm_units:
+      family:
+        members: [toddler, preschooler, unqualified, center, informal, both_approved, no_care]
+        meets_ccdf_activity_test: {2026: true}
+    households:
+      home:
+        members: [toddler, preschooler, unqualified, center, informal, both_approved, no_care]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output:
+    # ARSD 67:47:01:10.02 and DSS weekly reimbursement rates, PDF p. 1:
+    # The part-time toddler rate is $88.75 x 1.25 = $110.9375.
+    # At age three or without qualifying family care, use the published base.
+    # The approved special-needs rate is 1.75 x $180 = $315.
+    sd_cca_weekly_rate: [110.9375, 175, 180, 276, 116.25, 315, 0]

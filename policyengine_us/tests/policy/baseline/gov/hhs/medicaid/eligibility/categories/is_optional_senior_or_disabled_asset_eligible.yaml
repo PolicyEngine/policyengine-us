@@ -1022,6 +1022,31 @@
     # Child: 6,000 + 68.81 = 6,068.81. The parent's own 6,000 stays within the limit.
     is_optional_senior_or_disabled_asset_eligible: [true, false]
 
+- name: Missouri child is one cent over the one-parent limit when marital units are omitted
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        bank_account_assets: 6_000
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+        is_blind: true
+        bank_account_assets: 68.81
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # The parent has $6,000 < $6,068.80. The child has $6,000 + $68.81 = $6,068.81.
+    is_optional_senior_or_disabled_asset_eligible: [true, false]
+
 # Appendix K sets the limit for a child living with two parents at the couple
 # limit, which 2026 reads as the July 2025 value of 12,137.55.
 - name: Missouri child with two parents whose resources are exactly at the couple limit, eligible
@@ -1189,9 +1214,109 @@
   output:
     is_optional_senior_or_disabled_asset_eligible: [false, true]
 
-# Only Missouri's parameter is set, so this test reads an Illinois child's own
-# resources. The parent's own 100,000 is above the 17,500 Illinois limit.
-- name: Illinois child is not deemed the parent's resources under this test
+# COMAR 10.09.24.06(B)(3)(a)(iii) counts the co-resident parent's
+# resources. Under 20 CFR 416.1202(b), $2,500,000 - $2,000 = $2,498,000
+# for the child. Both exceed $2,000. SSI excludes the interest from
+# income (20 CFR 416.1124(c)(22)).
+- name: Maryland optional ABD counts a disabled child's deemed parental resources
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        is_tax_unit_head: true
+        taxable_interest_income: 100_000
+        ssi_countable_resources: 2_500_000
+      child:
+        age: 16
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      family: {members: [parent, child], tax_unit_is_filer: true}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [false, false]
+    is_optional_senior_or_disabled_for_medicaid: [false, false]
+
+# Without tax or marital units, age order pairs these adults. The parent
+# link rules out treating them as spouses for the resource test.
+# $2,500 > $2,000 for the senior despite income of $10,800 - $240 = $10,560.
+# The adult child's $0 passes the asset test but age 35 alone does not qualify.
+- name: Maryland senior living with an adult child uses the individual resource limit
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 70
+        person_id: 1
+        social_security_retirement: 10_800
+        ssi_countable_resources: 2_500
+        takes_up_ssi_if_eligible: false
+      adult_child:
+        age: 35
+        person_id: 2
+        parent_1_id: 1
+    households:
+      home: {members: [senior, adult_child], state_code: MD}
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [false, true]
+    is_optional_senior_or_disabled_for_medicaid: [false, false]
+
+# Apply SSI's method under 42 CFR 435.601(b) pending confirmation of
+# Ohio's parental resource rule. $2,500,000 - $2,000 = $2,498,000 for
+# the child. Both the parent's and the child's resources exceed $2,000.
+- name: Ohio disabled child is deemed parental resources above the SSI allowance
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        ssi_countable_resources: 2_500_000
+      child:
+        age: 16
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [false, false]
+
+# Under SSI's method (42 CFR 435.601(b)), each has a $2,000 limit.
+# $2,500 exceeds it and $0 does not, even though their sum is below $3,000.
+- name: Ohio senior living with an adult child uses the individual resource limit
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 70
+        person_id: 1
+        ssi_countable_resources: 2_500
+      adult_child:
+        age: 35
+        person_id: 2
+        parent_1_id: 1
+    households:
+      home: {members: [senior, adult_child], state_code: OH}
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [false, true]
+
+# The parent's $100,000 and the child's $100,000 - $2,000 = $98,000
+# under 20 CFR 416.1202(b) both exceed Illinois's $17,500 limit.
+- name: Illinois blind child is deemed parental resources above the SSI allowance
   period: 2026
   input:
     people:
@@ -1217,7 +1342,7 @@
         members: [person1, person2]
         state_code: IL
   output:
-    is_optional_senior_or_disabled_asset_eligible: [false, true]
+    is_optional_senior_or_disabled_asset_eligible: [false, false]
 
 # MHABD 0805.020.10 deems a parent's resources and leaves out resources owned
 # solely by a stepparent, and a stepparent is not a second parent. With no
@@ -1473,3 +1598,72 @@
     state_code: NY
   output:
     is_optional_senior_or_disabled_asset_eligible: false
+
+- name: New York disabled child with a parent below New York's resource standard is not disqualified by federal SSI parental deeming.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        ssi_countable_resources: 30_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 10
+        is_ssi_disabled: true
+        ssi_countable_resources: 0
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: NY}
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [true, true]
+
+# Arkansas, Oklahoma and South Carolina use the Medicare Savings Program limits:
+# $10,320 for one person and $15,470 for a couple in 2027.
+- name: Arkansas individual at the 2027 Medicare Savings Program limit is asset-eligible.
+  period: 2027
+  input:
+    age: 70
+    ssi_countable_resources: 10_320
+    state_code: AR
+  output:
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: South Carolina individual one dollar above the 2027 Medicare Savings Program limit is asset-ineligible.
+  period: 2027
+  input:
+    age: 70
+    ssi_countable_resources: 10_321
+    state_code: SC
+  output:
+    is_optional_senior_or_disabled_asset_eligible: false
+
+- name: Oklahoma couple at the 2027 Medicare Savings Program limit is asset-eligible.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 7_735
+      person2:
+        age: 70
+        ssi_countable_resources: 7_735
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_joint: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # 7,735 + 7,735 = 15,470, equal to the couple limit.
+    is_optional_senior_or_disabled_asset_eligible: [true, true]

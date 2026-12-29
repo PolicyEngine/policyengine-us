@@ -23,7 +23,9 @@ class medicare_irmaa_filing_status(Variable):
         "does not stop medicare_irmaa_magi_two_years_prior from imputing that "
         "year's income. Without a reported historical filing status, "
         "the premium year's status is used as a proxy. With the current-year "
-        "income option, the default is the premium year's filing status."
+        "income option, the default is the premium year's filing status. "
+        "If you change which tax units reported historical returns in a "
+        "mixed situation, rebuild the simulation to refresh the missing entries."
     )
 
     def formula(tax_unit, period, parameters):
@@ -36,10 +38,19 @@ class medicare_irmaa_filing_status(Variable):
         ):
             historical = tax_unit("filing_status", prior)
             missing = tax_unit("medicare_irmaa_missing_return_status", prior)
-            if missing.any():
-                return where(missing, tax_unit("filing_status", period), historical)
-            return historical
-        return tax_unit("filing_status", period)
+            status = where(missing, tax_unit("filing_status", period), historical)
+        else:
+            status = tax_unit("filing_status", period)
+
+        # A direct SSA determination may be supplied for just one tax unit.
+        if has_input_for_period(
+            tax_unit.simulation, "medicare_irmaa_reported_filing_status", period
+        ):
+            reported = tax_unit("medicare_irmaa_reported_filing_status", period)
+            return where(
+                reported == reported.possible_values.UNREPORTED, status, reported
+            )
+        return status
 
 
 def annual_irmaa(person, period, scales):

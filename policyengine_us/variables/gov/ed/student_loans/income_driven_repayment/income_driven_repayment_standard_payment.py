@@ -36,7 +36,7 @@ class income_driven_repayment_standard_payment(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1098e#b_6_A",
+        "https://uscode.house.gov/us/usc/t20/s1098e/#b-6-A",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(b)(5)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(f)(2)(ii)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(f)(3)(ii)",

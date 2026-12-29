@@ -1,15 +1,24 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.marketplace_share_of_year_outside_family_medicaid import (
+    share_outside_family_medicaid,
+)
 
 
 class basic_health_program(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Basic Health Program"
+    label = "Basic Health Program payment outside family Medicaid months"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.medicaid.gov/federal-policy-guidance/downloads/cib12102025.pdf#page=4"
+    reference = (
+        "https://www.medicaid.gov/federal-policy-guidance/downloads/cib12102025.pdf#page=4",
+        # From 2027: who counts in the payment (page 2) and the income
+        # reconciliation factor (page 3). PDF pages 2-3
+        "https://www.medicaid.gov/federal-policy-guidance/downloads/cib092326.pdf#page=2",
+    )
     defined_for = "basic_health_program_tax_unit_enrolled"
     documentation = (
+        "Equal family Medicaid counts among enrollees reduce payment to the remaining months. Different counts retain the annual payment. "
         "Initial BHP payment proxy using the 2026 CMS federal funding "
         "methodology: the adjusted reference premium minus the household "
         "contribution amount, multiplied by the income reconciliation factor "
@@ -19,7 +28,11 @@ class basic_health_program(Variable):
         "methodology averages the PTC component over one-percentage-point FPL "
         "increments within each rate-cell income band; this proxy instead uses "
         "the household's own MAGI and applicable contribution percentage, "
-        "mirroring how aca_ptc is computed."
+        "mirroring how aca_ptc is computed. "
+        "The reference premium counts only enrollees who meet the premium tax "
+        "credit's immigration status test, so from 2027 an enrollee who is "
+        "lawfully present but not an 'eligible alien' (26 U.S.C. "
+        "36B(e)(2)(B)) stays enrolled and brings no federal payment."
     )
 
     def formula(tax_unit, period, parameters):
@@ -43,4 +56,12 @@ class basic_health_program(Variable):
             max_(0, adjusted_reference_premium - contribution),
             0,
         )
-        return ptc_component * p.income_reconciliation_factor * p.federal_payment_rate
+        share = share_outside_family_medicaid(
+            tax_unit, period, "basic_health_program_enrolled"
+        )
+        return (
+            ptc_component
+            * p.income_reconciliation_factor
+            * p.federal_payment_rate
+            * share
+        )

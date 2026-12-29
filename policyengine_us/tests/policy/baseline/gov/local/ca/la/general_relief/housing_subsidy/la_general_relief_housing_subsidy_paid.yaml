@@ -31,14 +31,14 @@
     la_general_relief_base_amount: 375
     rent: 12_000
   output:
-    # Allowance = min(12,000 / 12, 950) = 950.
-    la_general_relief_housing_subsidy_amount: 950
-    la_general_relief_rent_contribution: 200
-    # Payment = min(1,000, 950 + 200) = 1,000; paid = 1,000 - 200 = 800.
-    la_general_relief_housing_subsidy: 1_000
-    la_general_relief_housing_subsidy_paid: 800
-    # Cash GR = 375 - 200 = 175.
-    la_general_relief: 175
+    # Only one participant is present. DPSS 46-103 gives $475 plus $100.
+    la_general_relief_housing_subsidy_amount: 475
+    la_general_relief_rent_contribution: 100
+    # Payment = min(1,000, 475 + 100) = 575. Additional aid = 575 - 100.
+    la_general_relief_housing_subsidy: 575
+    la_general_relief_housing_subsidy_paid: 475
+    # Cash GR = 375 - 100 = 275.
+    la_general_relief: 275
 
 - name: Supplied zero contribution leaves the entire payment as additional subsidy
   period: 2024-01
@@ -165,3 +165,29 @@
     la_general_relief_housing_subsidy_paid: 200
     # Cash GR = 221 - 100 = 121.
     la_general_relief: 121
+
+- name: Rent caps the payment for two participating spouses
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      couple_a: {age: {2026: 40}, rent: {2026: 12000}}
+      couple_b: {age: {2026: 40}}
+    families:
+      couple: {members: [couple_a, couple_b]}
+    tax_units:
+      couple_a: {members: [couple_a]}
+      couple_b: {members: [couple_b]}
+    marital_units:
+      couple: {members: [couple_a, couple_b]}
+    spm_units:
+      couple: {members: [couple_a, couple_b], la_general_relief_housing_subsidy_program_eligible: {2026: true}}
+    households:
+      couple: {members: [couple_a, couple_b], in_la: {2026: true}, state_code: {2026: CA}, is_homeless: {2026: true}}
+  output:
+    # Rent caps $950 + $200 at $1,000. Subtract the $200 contribution once to get $800 of additional aid.
+    la_general_relief_housing_subsidy_amount: 950
+    la_general_relief_rent_contribution: 200
+    la_general_relief_housing_subsidy: 1000
+    la_general_relief_housing_subsidy_paid: 800
+    la_general_relief: 175

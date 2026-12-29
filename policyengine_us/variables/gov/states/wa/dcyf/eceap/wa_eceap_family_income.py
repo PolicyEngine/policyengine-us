@@ -37,14 +37,20 @@ class wa_eceap_family_income(Variable):
     label = "Washington ECEAP family income"
     unit = USD
     definition_period = YEAR
+    # A missing unit in a partially supplied array differs from verified zero.
+    default_value = -1
     documentation = (
+        "An entered total covers the whole SPM unit, including applicants "
+        "with named parents, and uses the unit size. Nonzero prior income "
+        "details in this unit supersede its prior total for named families. "
+        "Verified application cents take precedence over yearly totals. "
         "Calendar-year ordinary countable income of the SPM family. Exclude "
         "Social Security issued in a child's name, using is_child (age under "
         "18) in the income year, and deduct positive qualifying support paid, "
         "with income floored at zero. SSI remains countable. A directly "
         "supplied amount is treated as verified countable income. The family "
-        "may have lived in another state in its income year. The monthly "
-        "application assessment excludes income of unrelated placements."
+        "may have lived in another state in its income year. From July 2024 "
+        "the ordinary monthly assessment excludes unrelated placements."
     )
     reference = (
         # PDF pages 44-45.
