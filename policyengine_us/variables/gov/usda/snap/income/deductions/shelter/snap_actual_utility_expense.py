@@ -16,12 +16,14 @@ class snap_actual_utility_expense(Variable):
         "of qualifying assistance entries and, for a bill for electricity, piped or "
         "bottled gas, fuel oil, wood, coal or another heating fuel, explicit heating "
         "and cooling expense flags. It counts no bill in a home with a member who "
-        "can't get SNAP because of immigration status."
+        "can't get SNAP because of immigration status. In Georgia it counts the "
+        "electricity bill after the Georgia Power discount."
     )
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.9#d_6_iii_G_3",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6",
+        "https://pamms.dhs.ga.gov/dfcs/snap/3617/",
     )
 
     def formula(spm_unit, period, parameters):
@@ -49,5 +51,14 @@ class snap_actual_utility_expense(Variable):
                 "trash_expense",
             ],
         )
+        # The household pays the electricity bill less this discount. Unlike other
+        # subsidies, the discount doesn't depend on SNAP, and it is never more than the
+        # bill.
+        discount = spm_unit("ga_power_iqd_spm_unit", period)
         complete = has_complete_utility_inputs(spm_unit, period, p)
-        return is_in(region, p.actual_expenses) * individual * complete * bills
+        return (
+            is_in(region, p.actual_expenses)
+            * individual
+            * complete
+            * (bills - discount)
+        )

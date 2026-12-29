@@ -1274,3 +1274,96 @@
     snap_actual_utility_expense: 330.03
     snap_excess_shelter_expense_deduction: 230.015
     snap: 105
+
+# Georgia SNAP Manual section 3617 allows the actual cost "when only one utility expense
+# is incurred other than heating and/or cooling", and lists "water/sewage" as one item.
+# A telephone bill alone gets the telephone standard ($47), and two bills, the telephone
+# among them, get the limited allowance ($358). Georgia applies these rules without the
+# entries Kentucky asks for (full_year_entries_required). An electricity bill without a
+# heating or cooling entry counts as one that pays for neither.
+# https://pamms.dhs.ga.gov/dfcs/snap/3617/
+- name: Georgia counts water and sewage as one bill and deducts the actual cost of a single utility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35, 35, 35, 35, 35]
+    employment_income_before_lsr: [18_000, 18_000, 18_000, 18_000, 18_000, 18_000, 18_000, 18_000]
+    weekly_hours_worked_before_lsr: [40, 40, 40, 40, 40, 40, 40, 40]
+    rent: [7_206, 7_206, 7_206, 7_206, 7_206, 7_206, 7_206, 7_206]
+    state_code: [GA, GA, GA, GA, GA, GA, GA, GA]
+    water_expense: [420, 420, 420, 0, 0, 0, 420, 0]
+    sewage_expense: [300, 300, 0, 0, 0, 0, 0, 0]
+    pre_subsidy_electricity_expense: [0, 600, 0, 1_800, 0, 0, 0, 0]
+    trash_expense: [0, 0, 240, 0, 0, 0, 0, 0]
+    cooking_fuel_expense: [0, 0, 0, 0, 360, 0, 0, 0]
+    phone_expense: [0, 0, 0, 0, 0, 600, 600, 0]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [IUA, LUA, LUA, IUA, IUA, IUA, LUA, NONE]
+    snap_utility_allowance:
+      2026-01: [0, 358, 358, 0, 0, 47, 358, 0]
+    # (420 + 300) / 12, 1,800 / 12 and 360 / 12.
+    snap_actual_utility_expense:
+      2026-01: [60, 0, 0, 150, 30, 0, 0, 0]
+
+# The model starts Georgia's limited allowance and the actual cost with fiscal year 2016,
+# the first one researched.
+- name: Georgia's actual cost of a single utility starts in October 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    employment_income_before_lsr: 18_000
+    weekly_hours_worked_before_lsr: 40
+    state_code: GA
+    water_expense: 420
+  output:
+    snap_utility_allowance_type:
+      2015-09: IUA
+      2015-10: IUA
+    snap_actual_utility_expense:
+      2015-09: 0
+      2015-10: 35
+
+# A recipient of disability benefits qualifies for the Georgia Power discount of $24
+# plus $9.50 a month, and pays the electricity bill of $150 less that discount.
+- name: Georgia deducts the electricity bill after the Georgia Power discount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    social_security_disability: 14_400
+    state_code: GA
+    pre_subsidy_electricity_expense: 1_800
+  output:
+    ga_power_iqd_spm_unit:
+      2026-01: 33.5
+    snap_utility_allowance_type:
+      2026-01: IUA
+    # 150 - 33.50
+    snap_actual_utility_expense:
+      2026-01: 116.5
+
+# Kentucky counts no bill in such a home (has_complete_utility_inputs). Georgia counts
+# the bill, and the shelter deduction leaves out the share of the member who can't get
+# SNAP (section 3635), as it does for rent.
+- name: Georgia counts a water bill in a home with a member who can't get SNAP because of immigration status
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 35, employment_income_before_lsr: 16_200, weekly_hours_worked_before_lsr: 40}
+      spouse: {age: 35, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 0}
+    tax_units:
+      tax_unit: {members: [worker, spouse]}
+    spm_units:
+      spm_unit:
+        members: [worker, spouse]
+        water_expense: 420
+    households:
+      household: {members: [worker, spouse], state_code: GA}
+  output:
+    snap_utility_allowance_type:
+      2026-01: IUA
+    snap_actual_utility_expense:
+      2026-01: 35
