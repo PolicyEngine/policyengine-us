@@ -248,7 +248,7 @@
   input:
     people:
       parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, tax_unit_role_input: HEAD}
-      child: *care13000
+      child: &dependent_child {<<: *care13000, tax_unit_role_input: DEPENDENT}
       pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, tax_unit_role_input: DEPENDENT}
     tax_units: *returns3
     spm_units: *returns3
@@ -262,7 +262,7 @@
   input:
     people:
       parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, tax_unit_role_input: HEAD}
-      child: *care13000
+      child: *dependent_child
       pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, tax_unit_role_input: DEPENDENT, nh_ccap_specified_relative_status: LIVES_WITH_RELATIVE}
     tax_units: *returns3
     spm_units: *returns3
@@ -276,7 +276,7 @@
   input:
     people:
       parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2, tax_unit_role_input: HEAD}
-      child: *care13000
+      child: *dependent_child
       pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, tax_unit_role_input: DEPENDENT}
     tax_units: *returns3
     spm_units: *returns3
@@ -290,7 +290,7 @@
   input:
     people:
       parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, tax_unit_role_input: HEAD}
-      child: *care13000
+      child: *dependent_child
       pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, tax_unit_role_input: DEPENDENT, nh_ccap_specified_relative_status: NO_RELATIVE}
     tax_units: *returns3
     spm_units: *returns3
@@ -304,7 +304,7 @@
   input:
     people:
       parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, nh_ccap_specified_relative_status: UNKNOWN}
-      child: *care13000
+      child: {<<: *care13000, nh_ccap_specified_relative_status: UNKNOWN}
       pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, nh_ccap_specified_relative_status: UNKNOWN}
     tax_units: *returns3
     spm_units: *returns3
