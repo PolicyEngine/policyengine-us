@@ -5,15 +5,14 @@ from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income
 )
 
 
-def assessment_month_income(person, period, parameters):
-    """Annualize the lump sum only for its payee in the month of receipt."""
-    income = person("medicaid_magi_person", period)
-    received = person("ak_energy_relief_received_in_medicaid_assessment_month", period)
+def annualized_energy_relief(person, year, parameters):
+    """Twelve times the lump sum, only for its payee in the month of receipt."""
+    received = person("ak_energy_relief_received_in_medicaid_assessment_month", year)
     if not received.any():
-        return income
-    relief = one_time_energy_relief(person, period, parameters)
+        return np.zeros(person.count)
+    relief = one_time_energy_relief(person, year, parameters)
     # Restore cents in 64 bits before converting to an annual rate.
-    return income + received * np.round(relief.astype(np.float64), 2) * 12
+    return received * np.round(relief.astype(np.float64), 2) * MONTHS_IN_YEAR
 
 
 class medicaid_household_income_member(Variable):
@@ -46,4 +45,7 @@ class medicaid_household_income_member(Variable):
             "medicaid_person_is_required_to_file", period
         )
 
-        return where(excluded, 0, assessment_month_income(person, period, parameters))
+        income = person("medicaid_magi_person", period) + annualized_energy_relief(
+            person, period, parameters
+        )
+        return where(excluded, 0, income)
