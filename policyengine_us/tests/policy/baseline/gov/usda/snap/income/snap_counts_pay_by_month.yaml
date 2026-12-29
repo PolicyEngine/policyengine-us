@@ -1211,3 +1211,15 @@
     # $480 x 4.3 = $2,064. Nine months at 546 - 433 and three at 562 - 431.
     snap_counts_pay_by_month: true
     snap: 1410
+
+- name: Kansas restores each monthly payment to cents before summing
+  period: 2026
+  input:
+    age: 34
+    state_code: KS
+    employment_income: 126001.24
+    monthly_employment_income: {2026-01: 10500.02, 2026-02: 10500.02, 2026-03: 10500.02, 2026-04: 10500.02, 2026-05: 10500.02, 2026-06: 10500.02, 2026-07: 10500.02, 2026-08: 10500.02, 2026-09: 10500.02, 2026-10: 10500.02, 2026-11: 10500.02, 2026-12: 10500.02}
+  output:
+    # 12 x $10,500.02 = $126,000.24, exactly $1 below annual wages.
+    # Adding stored float32 values before rounding gives $126,000.23.
+    snap_counts_pay_by_month: true

@@ -14,7 +14,7 @@ def entered_pay(person, year, variable):
     complete = np.all(amounts >= 0, axis=0)
     situation = person.simulation.situation_input or {}
     people = situation.get("people")
-    if people:
+    if people and any(variable in inputs for inputs in people.values()):
         # Axes repeat the original people in the same order. Array inputs
         # have no person dictionaries and already passed the period checks.
         supplied = []

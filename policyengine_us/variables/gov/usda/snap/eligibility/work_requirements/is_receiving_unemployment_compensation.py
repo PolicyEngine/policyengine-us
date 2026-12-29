@@ -138,5 +138,7 @@ class is_receiving_unemployment_compensation(Variable):
         entered = entered_pay(person, period.this_year, variable)
         if not np.any(entered):
             return allocated
-        accepted = entered & person.spm_unit("snap_counts_pay_by_month", period.this_year)
+        accepted = entered & person.spm_unit(
+            "snap_counts_pay_by_month", period.this_year
+        )
         return where(accepted, person(variable, period) > 0, allocated)
