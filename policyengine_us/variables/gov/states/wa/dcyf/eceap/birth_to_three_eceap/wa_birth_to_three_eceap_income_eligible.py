@@ -12,6 +12,10 @@ class wa_birth_to_three_eceap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     documentation = (
+        "Outside the family-of-one rule, verified application cents take "
+        "priority over named parents or guardians. Without a valid name, "
+        "use shared SPM income. Enter wa_eceap_applicant_family_size to "
+        "supply the PAO-43 count independently of parent IDs. "
         "Monthly application income test using the same income lookback and "
         "care arrangement rules as preschool ECEAP. The Birth to Three income "
         "limit uses FPG through June 2026 and SMI beginning July 2026. The model "

@@ -1,0 +1,1 @@
+Washington ECEAP and Birth to Three now assess named parents or guardians and apply the family-of-one rule from July 2021. A preschooler in foster care with no grant and a caregiver earning $150,000 gains a school-day slot worth $11,309 a year in 2023, up from $0.

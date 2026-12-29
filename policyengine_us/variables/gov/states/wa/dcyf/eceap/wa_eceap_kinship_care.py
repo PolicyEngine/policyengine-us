@@ -10,7 +10,7 @@ class wa_eceap_kinship_care(Variable):
     documentation = (
         "Set on the applicant in kinship or relative care. With no specific "
         "monthly care arrangement, the model uses the shared SPM family basis "
-        "before July 2024. From July 2024, when the family-of-one rule applies, "
+        "before July 2021. From July 2021, when the family-of-one rule applies, "
         "derive this child's applicable income from the reported kinship grant, "
         "SSI, and Social Security components under the standards in effect "
         "in the application month. From July 2026 no care payments count. "
@@ -18,6 +18,7 @@ class wa_eceap_kinship_care(Variable):
         "the monthly care arrangement."
     )
     reference = (
+        "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=44",
         "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48",
         "https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandards.pdf#page=48",
     )
