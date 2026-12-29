@@ -95,3 +95,16 @@
   output:
     # 20% of the spouses' 50,000.
     mo_business_income_deduction: 10_000
+
+- name: Missouri uses Schedule C profit before the federal QBI tip exclusion
+  period: 2025
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 300
+    tip_income: 100
+    treasury_tipped_occupation_code: 802
+  output:
+    # Federal QBI = 300 - 100. Missouri's deduction = 300 x 20% = 60.
+    qualified_business_income: 200
+    mo_business_income_deduction: 60

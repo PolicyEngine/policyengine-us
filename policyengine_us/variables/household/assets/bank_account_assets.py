@@ -14,3 +14,6 @@ class bank_account_assets(Variable):
     definition_period = YEAR
     uprating = "gov.bls.cpi.cpi_u"
     reference = "https://secure.ssa.gov/poms.nsf/lnx/0501140200"
+
+    # Preserve cents in asset balances around million-dollar limits.
+    dtype = np.float64

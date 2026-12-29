@@ -1224,3 +1224,56 @@
     msp_countable_income:
       2026-02: [3_100.62, 3_100.62]
       2026-03: [3_188, 3_188]
+
+- name: Case 41, Massachusetts uses the 2027 COLA instead of carrying the 2026 increase forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 70
+    social_security_retirement: 37_320
+  output:
+    # 328.746 / 317.265 gives 3.6%. $3,110 / 1.036 - $20 is below $2,992.50.
+    msp_countable_income:
+      2027-01: 2_981.93
+      2027-02: 2_981.93
+    msp_category:
+      2027-01: QI
+      2027-02: QI
+
+- name: Case 42, a benefit starting this year has no December increase to exclude.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [70, 70, 70, 70]
+    state_code: [MA, MA, MA, TX]
+    social_security_retirement: [36_000, 18_000, 36_000, 36_000]
+    social_security_retirement_entitlement_year: [2026, 2026, 2025, 2025]
+    social_security_retirement_entitlement_month: [1, 7, 1, 1]
+    social_security_retirement_first_cola_year: [2027, 2027, 2027, 2026]
+  output:
+    # Annual inputs still spread evenly across twelve months.
+    msp_countable_income:
+      2026-02: [2_980, 1_480, 2_980, 2_980]
+    msp_category:
+      2026-02: [NONE, QMB, NONE, NONE]
+
+- name: Case 43, Massachusetts excludes the deemed spouse's increase before comparing budgets.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 68, pension_income: 24_000, is_tax_unit_head: true}
+      person2: {age: 63, social_security_retirement: 16_800, is_tax_unit_spouse: true}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: MA}
+  output:
+    # $2,000 plus $1,400 / 1.028 less $20 is below $3,348.75 (190%).
+    msp_countable_income:
+      2026-02: [3_341.87, 3_341.87]
+    msp_category:
+      2026-02: [QMB, NONE]

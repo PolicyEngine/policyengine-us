@@ -790,3 +790,29 @@
     ssi: 994
     # $5.55 / 12 = $0.4625 a month is other cash income, as in Case 2.
     sd_ssp: 0
+
+- name: Case 39, January 2025 assisted living cap applies for the calendar year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 65
+    sd_ssp_care_certified:
+      2025-01: true
+      2025-07: true
+    sd_ssp_approved_care_cost:
+      2025-01: 3_000
+      2025-07: 3_000
+  output:
+    # July 2025 LTSS fee schedule, service 08054, note 2: $75.05/day
+    # effective January 1, 2025, including room and board.
+    # https://www.dhs.sd.gov/content/dam/digital/united-states/south-dakota/sdo/pdf/long-term-services-and-supports/provider-portal/fee-schedules/LTSS-Fee-Schedule-and-In-Home-Services-Fee-Schedule-Effective-7-1-25.pdf#page=1
+    # SSA 2025 individual SSI maximum: $967/month.
+    # https://www.ssa.gov/oact/cola/SSIamts.html
+    # Both months have 31 days: 31 x 75.05 - 967 = 1,359.55.
+    sd_ssp_care:
+      2025-01: 1_359.55
+      2025-07: 1_359.55
+    sd_ssp:
+      2025-01: 1_359.55
+      2025-07: 1_359.55

@@ -60,7 +60,11 @@ class msp_countable_income(Variable):
     In a month that still uses the prior year's poverty guideline (Massachusetts
     in January and February), unearned income leaves out each spouse's Social
     Security increase effective the previous December (42 U.S.C. 1396d(p)(2)(D);
-    130 CMR 520.015(F)).
+    130 CMR 520.015(F)). Estimate the increase from the applicable payment
+    year's historical or projected rate. A component that starts this year
+    or first receives a later COLA has no such increase. Assume continuing
+    receipt for undated benefits. If only the total is available, apply
+    any reported later start to that whole amount.
 
     Under 42 U.S.C. 1396a(r)(2) a state may exclude more than the $20 SSI
     general income exclusion; Illinois and Mississippi use their larger

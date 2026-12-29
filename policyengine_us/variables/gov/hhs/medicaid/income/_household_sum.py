@@ -6,6 +6,7 @@ from policyengine_us.model_api import where
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
+    medicaid_in_current_tax_household,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
     medicaid_filer_spouse_sum,
@@ -44,7 +45,7 @@ def medicaid_household_sum(
     # unit joins the unit's tax household, which its dependents and claimants
     # elsewhere share (42 CFR 435.603(f)(2) and (f)(4)).
     tax_household = (
-        person.tax_unit.sum(values)
+        person.tax_unit.sum(values * medicaid_in_current_tax_household(person, period))
         + separate_spouse_values
         + person.tax_unit.sum(medicaid_filer_spouse_sum(person, period, values))
         + medicaid_external_claimed_sum(
@@ -56,11 +57,7 @@ def medicaid_household_sum(
         medicaid_claiming_tax_unit_value(person, period, tax_household),
         tax_household,
     )
-    # With parent links, a tax dependent's co-resident spouse joins their tax
-    # household once (42 CFR 435.603(f)(4)).
-    tax_route = where(
-        has_parent_ids,
-        tax_route + medicaid_tax_dependent_spouse_sum(person, period, values),
-        tax_route,
-    )
+    # A tax dependent's co-resident spouse joins their tax household once
+    # (42 CFR 435.603(f)(4)).
+    tax_route = tax_route + medicaid_tax_dependent_spouse_sum(person, period, values)
     return where(person("medicaid_uses_non_filer_rules", period), non_filer, tax_route)

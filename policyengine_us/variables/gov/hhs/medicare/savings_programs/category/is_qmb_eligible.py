@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_income_limit import (
-    msp_meets_income_limit,
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
+    msp_tier_limits,
 )
 
 
@@ -35,7 +35,7 @@ class is_qmb_eligible(Variable):
         )
         asset_eligible = person("msp_asset_eligible", period)
 
-        income_eligible = msp_meets_income_limit(person, period, parameters, "qmb")
+        income_eligible, _, _ = msp_tier_limits(person, period, parameters)
 
         return (
             medicare_eligible & immigration_eligible & income_eligible & asset_eligible

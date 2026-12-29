@@ -1,0 +1,22 @@
+description: California groups whole-dollar income in bands of this width for the CalEITC final phase-out under the fixed 2022 rates through 2025.
+values:
+  2019-01-01: 0
+  2022-01-01: 50
+  2026-01-01: 0
+metadata:
+  unit: currency-USD
+  period: year
+  label: CalEITC final phase-out income band width
+  reference:
+    - title: 26 U.S.C. 32(f), income tables
+      href: https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section32&num=0&edition=prelim
+    - title: California Revenue and Taxation Code 17052(a) and (o)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052
+    - title: 2022 California Form 3514, Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2022/2022-3514-instructions.html
+    - title: 2023 California Form 3514, Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2023/2023-3514-instructions.html
+    - title: 2024 California Form 3514, Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2024/2024-3514-booklet.html
+    - title: 2025 California Form 3514, Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html

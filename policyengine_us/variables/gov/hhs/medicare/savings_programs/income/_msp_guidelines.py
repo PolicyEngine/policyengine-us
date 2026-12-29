@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_benefit_levers import cola_events
 
 
 def msp_uses_prior_guideline(person, period, parameters):
@@ -29,9 +30,35 @@ def msp_transition_cola_exclusion(person, period, parameters, uses_prior_guideli
     # poverty-level adjustment. This is each person's monthly increase in the
     # months the caller flags (for Massachusetts, the months that still use
     # the prior year's guideline), and zero otherwise.
-    # Read in January or later, the rate is the one effective that December.
     if not np.any(uses_prior_guideline):
         return 0
-    rate = parameters(period).gov.ssa.cola_history.rate
+    year = period.start.year
+    events = cola_events(parameters, year)
+    if not events or events[-1]["payment_year"] != year:
+        return 0
+    event = events[-1]
+    rate = event["rate"]
+    # Infer the pre-increase amount only for benefits exposed to this
+    # event. Undated annual benefits are assumed to have been in payment.
     benefit = person("social_security", period)
-    return where(uses_prior_guideline, benefit * rate / (1 + rate), 0)
+    unexposed = 0
+    components = 0
+    missed_event = False
+    for component in ("retirement", "disability", "survivors", "dependents"):
+        prefix = f"social_security_{component}"
+        start = person(f"{prefix}_entitlement_year", period.this_year)
+        first = person(f"{prefix}_first_cola_year", period.this_year)
+        month = person(f"{prefix}_first_cola_month", period.this_year)
+        missed = (
+            (start >= year)
+            | (first > year)
+            | ((first == year) & (month > event["payment_month"]))
+        )
+        amount = person(prefix, period)
+        components = components + amount
+        missed_event = missed_event | missed
+        unexposed = unexposed + where(missed, amount, 0)
+    # If only the aggregate amount and a start date are available, use the
+    # reported date for that amount.
+    exposed = where((components == 0) & missed_event, 0, max_(benefit - unexposed, 0))
+    return where(uses_prior_guideline, exposed * rate / (1 + rate), 0)

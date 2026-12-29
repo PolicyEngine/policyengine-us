@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_income_limit import (
-    msp_meets_income_limit,
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
+    msp_tier_limits,
 )
 
 
@@ -38,9 +38,9 @@ class is_qi_eligible(Variable):
         )
         asset_eligible = person("msp_asset_eligible", period)
 
-        income_eligible = ~msp_meets_income_limit(
-            person, period, parameters, "slmb"
-        ) & msp_meets_income_limit(person, period, parameters, "qi")
+        # The state may include the SLMB ceiling or fold SLMB into QMB.
+        qmb, slmb, qi = msp_tier_limits(person, period, parameters)
+        income_eligible = qi & ~qmb & ~slmb
 
         # QI excludes those eligible for other Medicaid coverage
         medicaid_eligible = person("is_medicaid_eligible", period.this_year)

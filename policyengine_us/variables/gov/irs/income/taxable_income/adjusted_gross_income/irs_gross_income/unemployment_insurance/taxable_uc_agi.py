@@ -15,7 +15,7 @@ class taxable_uc_agi(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/85#c_2",
+        "https://uscode.house.gov/us/usc/t26/s85/#c-2",
         # 2020 Instructions for Form 1040 (rev. 4-2021), Unemployment
         # Compensation Exclusion Worksheet, lines 1 through 6.
         "https://www.irs.gov/pub/irs-prior/i1040gi--2020.pdf#page=88",

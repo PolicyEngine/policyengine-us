@@ -1,0 +1,13 @@
+description: Texas applies the Child Care Services teen-parent rules through this age without attending high school or the equivalent.
+values:
+  2013-01-08: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Texas CCS teen-parent maximum age without attending high school or the equivalent
+  reference:
+    - title: 40 TAC §809.2(27), Teen parent
+      href: https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=9
+    - title: Texas Workforce Commission Chapter 809 Child Care Services final rules adopted December 18, 2012
+      href: https://www.twc.texas.gov/sites/default/files/ogc/docs/fr-809-ch-rev-12-12-twc.pdf#page=48
