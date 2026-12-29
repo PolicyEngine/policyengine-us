@@ -69,3 +69,38 @@
   output:
     # Pub. L. 115-97 section 11051(c): new agreement, $6,000 x 0.
     alimony_expense_ald_person: 0
+
+- name: New York subtracts payments only for the filer with both elections.
+  period: 2024
+  input:
+    people:
+      both:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 52_000
+        divorce_year: 2018
+        alimony_expense: 30_000
+        alimony_agreement_adopts_repeal: true
+        ny_alimony_agreement_adopts_section_612_w: true
+      federal_only:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 52_000
+        divorce_year: 2018
+        alimony_expense: 30_000
+        alimony_agreement_adopts_repeal: true
+    tax_units:
+      first: {members: [both]}
+      second: {members: [federal_only]}
+    households:
+      first: {members: [both], state_code: NY}
+      second: {members: [federal_only], state_code: NY}
+  output:
+    alimony_expense_ald_person: [0, 0]
+    adjusted_gross_income: [52_000, 52_000]
+    ny_recomputed_federal_agi: [52_000, 52_000]
+    # IT-225 S-136 applies only to the first return ($52,000 - $30,000).
+    ny_agi: [22_000, 52_000]
+    # IT-201 single schedule after $8,000 standard deduction:
+    # $599.50 + 5.5% x ($14,000 or $44,000 less $13,900).
+    ny_income_tax_before_credits: [605, 2_255]

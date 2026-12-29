@@ -19,6 +19,22 @@ metadata:
   - title: Georgia Rule 560-7-4-.02(3) and (4)(b), Retirement Income Exclusion
     href: https://www.law.cornell.edu/regulations/georgia/Ga-Comp-R-Regs-R-560-7-4-.02
 values:
+  # Preserve the previous source list before the 2021 worksheet.
+  0000-01-01:
+  - taxable_interest_income
+  - ga_non_georgia_municipal_bond_interest
+  - dividend_income
+  - rental_income # royalties included in the rental income
+  - ga_retirement_exclusion_countable_capital_gains
+  - alimony_income
+  - taxable_pension_income
+  - taxable_ira_distributions
+  - taxable_401k_distributions
+  - taxable_403b_distributions
+  - taxable_sep_distributions
+  - keogh_distributions
+  - taxable_roth_conversions
+  - military_retirement_pay_survivors
   2021-01-01:
   - taxable_interest_income
   - ga_non_georgia_municipal_bond_interest
