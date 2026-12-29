@@ -110,7 +110,12 @@ class dc_tanf_is_assistance_unit_member(Variable):
         own_children = person("own_children_in_household", year)
         # An explicit is_parent in another home can replace inferred
         # values with false. Preserve this family's own links and counts.
-        is_parent = person("is_parent", year) | parent | (own_children > 0)
+        is_parent = (
+            person("is_parent", year)
+            | parent
+            | (own_children > 0)
+            | (linked_child_count(person, year) > 0)
+        )
         counted = home.any(~child & (own_children > 0))
         if has_input_for_period(person.simulation, "is_parent", year):
             counted = counted | home.any(~child & person("is_parent", year))
@@ -295,6 +300,11 @@ class dc_tanf_is_assistance_unit_member(Variable):
         )
         early = dc_tanf_earlier_sanction_rate(parameters, period)
         sanctioned_grant = grant(larger, savings_of_all, early)
+        # dc_tanf_work_sanction_rate makes the early cut only if it leaves the
+        # payment for the children and an exempt caregiver without SSI.
+        kept = (related_child | (claims & exempt)) & ~receives_ssi
+        kept_size = min_(home.sum(kept), table.max_unit_size).astype(int)
+        cut_applies = np.round(sanctioned_grant, 2) >= table.amount[kept_size]
         sanction_unknown = (
             enrolled
             & ~home.any(infant)
@@ -302,6 +312,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & ~linked_only
             & ~all_over_limit
             & ~over_limit
+            & cut_applies
             & (sanctioned_grant < small_grant)
             & (abs(sanctioned_grant - target) < abs(small_grant - target))
         )

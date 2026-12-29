@@ -4350,3 +4350,52 @@
     # §§ 4-205.11(b) and 4-205.22(b)(2) count $700 - $90 - $504 = $106.
     # The two-person grant is $629 - $106 = $523.
     dc_tanf: 523
+
+- name: Case 158, A filer whose claimed child names them keeps that link beside a parent reporting parenthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2026: 61}, person_id: {2026: 1}, ssi: {2026: 9600}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 12}, person_id: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      filer: {age: {2026: 35}, person_id: {2026: 3}, weekly_hours_worked: {2026: 35}, employment_income: {2026: 13200}}
+      claimed: {age: {2026: 10}, person_id: {2026: 4}, parent_1_id: {2026: 3}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: {age: {2026: 37}, is_parent: {2026: true}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 1920}}
+      dependent: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax_one: {members: [recipient, child]}
+      tax_two: {members: [filer, claimed]}
+      nearby_tax: {members: [neighbor, dependent]}
+    spm_units:
+      unit: {members: [recipient, child, filer, claimed]}
+      nearby_spm_units: {members: [neighbor, dependent]}
+    households:
+      home: {members: [recipient, child, filer, claimed], state_code: {2026: DC}}
+      nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
+  output:
+    # The filer is a parent, so the first child may be theirs too, and the wages
+    # count. The same home gets $0 when it is calculated alone.
+    dc_tanf: [0, 7548]
+
+- name: Case 159, The parent on SSI stays out if the early cut would leave less than the children's own payment.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2027: 40}, ssi: {2027: 9600}}
+      worker: {age: {2027: 40}, weekly_hours_worked: {2027: 14}, employment_income: {2027: 13200}}
+      younger: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      older: {age: {2027: 11}, is_tax_unit_dependent: {2027: true}}
+      grown: {age: {2027: 20}}
+    tax_units:
+      parents: {members: [recipient, worker, younger, older]}
+      grown_return: {members: [grown]}
+    spm_units:
+      unit: {members: [recipient, worker, younger, older, grown], is_tanf_enrolled: {2027-01: true}}
+    households:
+      home: {members: [recipient, worker, younger, older, grown], state_code: {2027: DC}}
+  output:
+    # The 25% cut would leave less than the $629 for two children, so it doesn't
+    # apply early and can't settle whether the parent on SSI counts. By law the
+    # grown child is out too, and $460.29 is due.
+    dc_tanf: 629.49
