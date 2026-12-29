@@ -1,0 +1,1 @@
+Exclude dependents’ own real estate taxes and charitable gifts from the filers’ federal itemized deductions. In 2024, Nebraska itemized deductions for a couple with $30,000 in gifts and $1,000 in property taxes fall from $33,623.60 to $31,000 when their dependent pays $4,500 in property taxes.
