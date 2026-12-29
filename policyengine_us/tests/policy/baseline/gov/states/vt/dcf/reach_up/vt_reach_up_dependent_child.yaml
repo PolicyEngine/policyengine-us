@@ -637,3 +637,153 @@
       youth2: {<<: *child20, own_children_in_household: 1}
   output:
     vt_reach_up: [0, 7_440]
+
+- name: The 17-year-old unmarried partner lives with the household head.
+  period: 2026
+  input:
+    <<: *co_parents
+    people:
+      older: {<<: *older_partner, is_household_head: true}
+      younger:
+        <<: *partner_student
+        age: 17
+      infant: *baby
+  output: *partner_wages
+
+- name: The 17-year-old unmarried partner heads the household.
+  period: 2026
+  input:
+    <<: *co_parents
+    people:
+      older: {<<: *older_partner, is_unmarried_partner_of_household_head: true}
+      younger:
+        <<: *partner_student
+        age: 17
+        is_unmarried_partner_of_household_head: false
+        is_household_head: true
+      infant: *baby
+  output: *partner_wages
+
+- name: The 17-year-old spouse lives with the household head.
+  period: 2026
+  input:
+    <<: *co_parents
+    people:
+      older: {<<: *older_partner, is_household_head: true}
+      younger:
+        <<: *partner_student
+        age: 17
+        is_unmarried_partner_of_household_head: false
+        is_household_spouse: true
+      infant: *baby
+  output: *partner_wages
+
+- name: The 17-year-old spouse heads the household.
+  period: 2026
+  input:
+    <<: *co_parents
+    people:
+      older: {<<: *older_partner, is_household_spouse: true}
+      younger:
+        <<: *partner_student
+        age: 17
+        is_unmarried_partner_of_household_head: false
+        is_household_head: true
+      infant: *baby
+  output: *partner_wages
+
+- name: The 18-year-old unmarried partner lives with the household head.
+  period: 2026
+  input:
+    <<: *co_parents
+    people:
+      older: {<<: *older_partner, is_household_head: true}
+      younger:
+        <<: *partner_student
+        age: 18
+      infant: *baby
+  output: *partner_wages
+
+- name: The 18-year-old unmarried partner heads the household.
+  period: 2026
+  input:
+    <<: *co_parents
+    people:
+      older: {<<: *older_partner, is_unmarried_partner_of_household_head: true}
+      younger:
+        <<: *partner_student
+        age: 18
+        is_unmarried_partner_of_household_head: false
+        is_household_head: true
+      infant: *baby
+  output: *partner_wages
+
+- name: The 18-year-old spouse lives with the household head.
+  period: 2026
+  input:
+    <<: *co_parents
+    people:
+      older: {<<: *older_partner, is_household_head: true}
+      younger:
+        <<: *partner_student
+        age: 18
+        is_unmarried_partner_of_household_head: false
+        is_household_spouse: true
+      infant: *baby
+  output: *partner_wages
+
+- name: The 18-year-old spouse heads the household.
+  period: 2026
+  input:
+    <<: *co_parents
+    people:
+      older: {<<: *older_partner, is_household_spouse: true}
+      younger:
+        <<: *partner_student
+        age: 18
+        is_unmarried_partner_of_household_head: false
+        is_household_head: true
+      infant: *baby
+  output: *partner_wages
+
+- name: A full-time pupil of 18 living with a parent keeps the entire grant.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: &renting_parent {age: 42, pre_subsidy_rent: 3_696}
+      youth: &pupil18 {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 6_000}
+    marital_units:
+      a: {members: [adult]}
+      b: {members: [youth]}
+  output:
+    # ($942 + $308) * 0.496 = $620. All $500 of monthly earnings are excluded.
+    vt_reach_up: {2026-01: 620, 2026: 7_440}
+    vt_reach_up_countable_earned_income_person: {2026-01: [0, 0]}
+
+- name: Only the second household denies child status in January.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      adult1: *renting_parent
+      youth1: *pupil18
+      adult2: *renting_parent
+      youth2: &denied {<<: *pupil18, vt_reach_up_dependent_child: {2026-01: false}}
+  output:
+    # Without a dependent child the unit is ineligible and ($500 - $350) * 0.75 counts.
+    vt_reach_up_countable_earned_income_person: {2026-01: [0, 0, 0, 112.50]}
+    vt_reach_up: {2026-01: [620, 0]}
+
+- name: Only the first household denies child status in January.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      adult1: *renting_parent
+      youth1: *denied
+      adult2: *renting_parent
+      youth2: *pupil18
+  output:
+    vt_reach_up_countable_earned_income_person: {2026-01: [0, 112.50, 0, 0]}
+    vt_reach_up: {2026-01: [0, 620]}
