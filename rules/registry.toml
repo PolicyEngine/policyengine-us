@@ -2142,6 +2142,14 @@ finding = "Simulation.apply_reform"
 reason = "It rebuilds the per-person growth series after a reform, and refuses a reform that sets one of them."
 until = "The per-person growth series are calculated parameters (https://github.com/PolicyEngine/policyengine-us/issues/13395)."
 
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/il/dhs/ccap/il_ccap_countable_income.py"
+function = "_entries"
+finding = "simulation._get_visible_branch_names"
+reason = "It finds which rows of an income were entered, also after an input was replaced on a branch, so that a family's own entry decides and a blank doesn't read as zero."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
 # Taxes on benefits, and calculating a dataset in parts.
 [[include.exception]]
 rule = "core.usage.replaced-methods"
