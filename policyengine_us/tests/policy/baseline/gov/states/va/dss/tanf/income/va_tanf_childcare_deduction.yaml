@@ -1832,3 +1832,28 @@
     # §502.1 pays 9 x floor(587 - .8 x (800 - 209)) + 3 x floor(587 - .8 x (800 - 217)) = $1,386.
     # §305.3 B.5 adds 11 x $200 plus $120, $200 or $0 in June.
     va_tanf: [3706, 3786, 3786, 3786, 3786, 3586, 3586]
+
+- name: December infant bill after a nonstudent sibling turns eighteen
+  period: 2026
+  input:
+    people:
+      exhausted_parent: {age: 40, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 40}
+      exhausted_infant: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0}}
+      exhausted_sibling: {age: 17, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}, va_tanf_dependent_care_expenses: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100}}
+      remaining_parent: {age: 40, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 40}
+      remaining_infant: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0}}
+      remaining_sibling: {age: 17, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}, va_tanf_dependent_care_expenses: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100}}
+    tax_units:
+      exhausted: &exhausted_members {members: [exhausted_parent, exhausted_infant, exhausted_sibling]}
+      remaining: &remaining_members {members: [remaining_parent, remaining_infant, remaining_sibling]}
+    spm_units:
+      exhausted: {<<: *exhausted_members, childcare_expenses: 1100}
+      remaining: {<<: *remaining_members, childcare_expenses: 1200}
+    households:
+      exhausted: {<<: *exhausted_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      remaining: {<<: *remaining_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Keep the three-person standard. Eleven $100 bills leave $0 or $100
+    # for the infant in December, on top of $1,386 + $1,100.
+    va_tanf: [2486, 2586]
+    va_tanf_childcare_deduction: {2026-12: [0, 100]}
