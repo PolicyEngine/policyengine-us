@@ -30,8 +30,11 @@ class me_tanf_earned_income_after_disregard_person(Variable):
 
         year = period.this_year
         in_secondary_school = person("is_in_secondary_school", year)
-        full_time_student = person("me_tanf_is_full_time_student", year)
-        dependent_child = person("me_tanf_is_dependent_child", period)
+        # A monthly report of part-time school outweighs the year's answer.
+        full_time_student = person("me_tanf_is_full_time_student", year) & ~person(
+            "me_tanf_part_time_secondary_student", period
+        )
+        dependent_child = person("me_tanf_is_child_in_assistance_unit", period)
 
         # Secondary enrollment without a full-time flag can be part-time study.
         part_time_student = in_secondary_school | person(

@@ -326,3 +326,32 @@
     # person1: outside the assistance unit
     # person2: ($500 - $108) * 0.5 = $196
     me_tanf_earned_income_after_disregard_person: [0, 196]
+
+- name: Case 3, a part-time month brings a pupil's wages back into the count.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      pupil:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        me_tanf_part_time_secondary_student: {2026-10: true}
+        employment_income_before_lsr: 7_200  # $600/month
+      child: {age: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, pupil, child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, pupil, child]
+        state_code: ME
+  output:
+    # In October the pupil of 18 isn't a dependent child, so the wages count:
+    # ($600 - $108) * 0.5 = $246. In November they are left out.
+    me_tanf_earned_income_after_disregard_person:
+      2026-10: [0, 246, 0]
+      2026-11: [0, 0, 0]
+    # Rule 127A, PDF page 4, adult included, size 3: min($943, $1,078) = $943
+    me_tanf: {2026-11: 943}
