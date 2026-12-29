@@ -88,10 +88,10 @@
   period: 2018-02
   input:
     people:
-      free: {age: 70, il_bap_eligible: true}
-      reduced: {age: 65, il_bap_eligible: false}
+      free: {age: {2018: 70}, il_bap_eligible: {2018: true}}
+      reduced: {age: {2018: 65}, il_bap_eligible: {2018: false}}
     households:
-      home: {members: [free, reduced], state_code: IL}
+      home: {members: [free, reduced], state_code: {2018: IL}}
   output:
     il_cta_benefit: [105, 55]
 
@@ -99,10 +99,10 @@
   period: 2021-11
   input:
     people:
-      free: {age: 70, il_bap_eligible: true}
-      reduced: {age: 65, il_bap_eligible: false}
+      free: {age: {2021: 70}, il_bap_eligible: {2021: true}}
+      reduced: {age: {2021: 65}, il_bap_eligible: {2021: false}}
     households:
-      home: {members: [free, reduced], state_code: IL}
+      home: {members: [free, reduced], state_code: {2021: IL}}
   output:
     il_cta_benefit: [105, 55]
 
@@ -110,10 +110,10 @@
   period: 2021-12
   input:
     people:
-      free: {age: 70, il_bap_eligible: true}
-      reduced: {age: 65, il_bap_eligible: false}
+      free: {age: {2021: 70}, il_bap_eligible: {2021: true}}
+      reduced: {age: {2021: 65}, il_bap_eligible: {2021: false}}
     households:
-      home: {members: [free, reduced], state_code: IL}
+      home: {members: [free, reduced], state_code: {2021: IL}}
   output:
     il_cta_benefit: [75, 40]
 
