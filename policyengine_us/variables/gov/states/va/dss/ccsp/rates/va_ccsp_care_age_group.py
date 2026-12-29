@@ -9,6 +9,11 @@ class VACCSPCareAgeGroup(Enum):
     SCHOOL_AGE = "School Age"
 
 
+def first_school_age_year(age_months, age_groups):
+    start = next(reversed(age_groups.thresholds), np.inf)
+    return (age_months >= start) & (age_months < start + MONTHS_IN_YEAR)
+
+
 class va_ccsp_care_age_group(Variable):
     value_type = Enum
     possible_values = VACCSPCareAgeGroup
@@ -29,8 +34,13 @@ class va_ccsp_care_age_group(Variable):
         rates = parameters(period).gov.states.va.dss.ccsp.maximum_reimbursement_rate
         age_groups = rates.care_age_group
         in_school = person("is_in_k12_school", period)
-        school_age_start = next(reversed(age_groups.thresholds), np.inf)
-        preschool = (age_months == school_age_start) & ~in_school
+        # August 2023 is handled at monthly lookup only.
+        if period.start.year == 2023:
+            preschool = (
+                age_months == next(reversed(age_groups.thresholds), np.inf)
+            ) & ~in_school
+        else:
+            preschool = first_school_age_year(age_months, age_groups) & ~in_school
         return where(
             preschool, VACCSPCareAgeGroup.PRESCHOOL.index, age_groups.calc(age_months)
         )
