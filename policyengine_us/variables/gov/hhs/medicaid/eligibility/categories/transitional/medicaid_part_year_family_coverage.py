@@ -18,7 +18,8 @@ class medicaid_part_year_family_coverage(Variable):
         ) & person("takes_up_chip_if_eligible", period)
         return (
             part_year
-            & ~person("is_medicaid_eligible", period)
+            # An unpurchased Buy-In offer is eligibility without enrollment.
+            & ~person("medicaid_enrolled", period)
             & person("is_medicaid_immigration_status_eligible", period)
             & person("takes_up_medicaid_if_eligible", period)
             & ~retained_chip
