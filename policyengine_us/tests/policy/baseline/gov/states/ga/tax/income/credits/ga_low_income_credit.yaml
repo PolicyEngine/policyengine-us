@@ -7,6 +7,7 @@
     age_spouse: 70
     tax_unit_size: 2
     ga_income_tax_before_non_refundable_credits: 1000000
+    takes_up_snap_if_eligible: false
   output:
     ga_low_income_credit: 32
 - name: Georgia low income credits one aged
@@ -18,6 +19,7 @@
     age_spouse: 56
     tax_unit_size: 2
     ga_income_tax_before_non_refundable_credits: 1000000
+    takes_up_snap_if_eligible: false
   output:
     ga_low_income_credit: 78
 - name: Georgia low income credits both aged - higher income bracket
@@ -29,6 +31,7 @@
     age_spouse: 75
     tax_unit_size: 3
     ga_income_tax_before_non_refundable_credits: 1000000
+    takes_up_snap_if_eligible: false
   output:
     ga_low_income_credit: 25
 - name: Georgia low income credits - one aged and no exemptions
@@ -40,6 +43,7 @@
     age_spouse: 56
     tax_unit_size: 0
     ga_income_tax_before_non_refundable_credits: 1000000
+    takes_up_snap_if_eligible: false
   output:
     ga_low_income_credit: 26
 - name: Georgia low income credits - lower income bracket
@@ -51,6 +55,7 @@
     age_spouse: 56
     tax_unit_size: 0
     ga_income_tax_before_non_refundable_credits: 1000000
+    takes_up_snap_if_eligible: false
   output:
     ga_low_income_credit: 8
 - name: Georgia low income credits - no exemptions
@@ -73,6 +78,7 @@
     age_spouse: 64
     tax_unit_size: 1
     ga_income_tax_before_non_refundable_credits: 1000000
+    takes_up_snap_if_eligible: false
   output:
     ga_low_income_credit: 16
 - name: Georgia low income credits - two exemptions
@@ -84,6 +90,7 @@
     age_spouse: 64
     tax_unit_size: 2
     ga_income_tax_before_non_refundable_credits: 1000000
+    takes_up_snap_if_eligible: false
   output:
     ga_low_income_credit: 16
 
@@ -262,6 +269,8 @@
     tax_units:
       worker_return: {members: [worker], filing_status: SEPARATE}
       spouse_return: {members: [spouse], filing_status: SEPARATE}
+    spm_units:
+      spm_unit: {members: [worker, spouse], takes_up_snap_if_eligible: false}
     households:
       household: {members: [worker, spouse], state_code: GA}
   output:
@@ -481,3 +490,25 @@
   output:
     # 3 units x 26
     ga_low_income_credit_potential: 78
+
+- name: 2025 two unrelated separate filers in one home don't use each other's income when each has a marital unit
+  period: 2025
+  input:
+    people:
+      filer: {age: 35, employment_income: 9_000}
+      housemate: {age: 34, employment_income: 12_000}
+    marital_units:
+      filer_unit: {members: [filer]}
+      housemate_unit: {members: [housemate]}
+    tax_units:
+      filer_return: {members: [filer], filing_status: SEPARATE}
+      housemate_return: {members: [housemate], filing_status: SEPARATE}
+    spm_units:
+      spm_unit: {members: [filer, housemate], takes_up_snap_if_eligible: false}
+    households:
+      household: {members: [filer, housemate], state_code: GA}
+  output:
+    # Each absent spouse's income is assumed equal: $9,000 x 2 = $18,000 and
+    # $12,000 x 2 = $24,000. In one shared marital unit they would be linked as
+    # spouses, and $9,000 + $12,000 = $21,000 would deny the credit to both.
+    ga_low_income_credit_potential: [5, 0]
