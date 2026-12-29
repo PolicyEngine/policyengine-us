@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours i
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
 )
 
@@ -45,7 +46,10 @@ class la_ccap_household_role(Variable):
         "partner: one of these entries, is_unmarried_partner_of_household_head, "
         "parent ids naming both adults, or their child counts. An adult whose "
         "own_children_in_household exceeds what ids and the parent's count can "
-        "explain separately may be a partner, including a stepparent. A shared "
+        "explain separately may be a partner, including a stepparent. This count "
+        "alone does not identify a partner who shares a parent id with a head or "
+        "is married to someone else. A grown dependent identified as a partner "
+        "by a shared child count must meet the activity rule unless exempt. A shared "
         "marital unit or is_household_spouse beside is_household_head can identify "
         "a stepparent at least 15 years older than the parent. A possible partner "
         "counts as in a home that the inputs do not settle, because the rule "
@@ -184,7 +188,27 @@ class la_ccap_household_role(Variable):
         remaining = own - linked_child_count(person, year)
         head_remaining = spm_unit.max(where(head & ~may_have_grown_child, remaining, 0))
         available = max_(spm_unit.sum(~grown & unlinked) - head_remaining, 0)
-        shares_child = (remaining > available) & ~may_have_grown_child
+        # An unexplained count alone does not make a sibling or someone
+        # else's spouse a partner. Siblings can name an absent parent in
+        # either slot. Compare only co-residents in the same SPM unit.
+        parent_1 = person("parent_1_id", year)
+        parent_2 = person("parent_2_id", year)
+        marital_unit_id = person.marital_unit.reference_entity.members_entity_id
+        married = person.marital_unit.nb_persons() == 2
+        other_spouse = np.zeros(person.count, dtype=bool)
+        sibling = np.zeros(person.count, dtype=bool)
+        rows = np.arange(person.count)
+        for row in household_member_indices(person):
+            other = (row >= 0) & (spm_unit_id[row] == spm_unit_id) & (row != rows)
+            other_spouse |= (
+                other & married & (marital_unit_id[row] == marital_unit_id) & ~head[row]
+            )
+            for parent_id in (parent_1, parent_2):
+                shared = (parent_id == parent_1[row]) | (parent_id == parent_2[row])
+                sibling |= other & head[row] & (parent_id != 0) & shared
+        shares_child = (remaining > available) & ~(
+            may_have_grown_child | other_spouse | sibling
+        )
 
         # A possible partner can be shown by a household relationship, a
         # cohabiting spouse on a return, or a shared child shown by ids or
@@ -212,8 +236,6 @@ class la_ccap_household_role(Variable):
         # one of them lives in the home and nothing else shows a partner. If
         # neither parent lives in the home, another adult may be the partner of
         # the head of household, unless ids make that adult the head's own child.
-        parent_1 = person("parent_1_id", year)
-        parent_2 = person("parent_2_id", year)
         both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
         all_named = ~spm_unit.any(child & ~both_named)
         every_child_named = ~spm_unit.any(child & ~has_parent_in(parent))
@@ -286,7 +308,7 @@ class la_ccap_household_role(Variable):
             [
                 known & outside,
                 where(known, head, named_parent),
-                adult,
+                adult | (grown & shares_child & may_be_partner),
             ],
             [
                 LaCCAPHouseholdRole.NON_MEMBER,

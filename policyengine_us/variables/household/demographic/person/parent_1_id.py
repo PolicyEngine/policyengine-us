@@ -29,4 +29,8 @@ class parent_1_id(Variable):
         "medicaid_claiming_tax_unit_id is set, person ids must be distinct "
         "across the whole simulation. An id that matches two members of one "
         "household or tax unit breaks this contract and resolves to neither."
+        " For Louisiana CCAP, show separately filing spouses with a shared "
+        "marital unit or is_household_head and is_household_spouse. For a child "
+        "claimed by a grandparent, name the parent on the child or enter "
+        "own_children_in_household when only one assignment is possible."
     )

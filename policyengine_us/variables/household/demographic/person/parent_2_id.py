@@ -31,4 +31,8 @@ class parent_2_id(Variable):
         "household or tax unit breaks this contract and resolves to neither. "
         "If both parents live in the home, name both because some programs, "
         "such as Alaska's child care assistance, count only named parents."
+        " For Louisiana CCAP, show separately filing spouses with a shared "
+        "marital unit or is_household_head and is_household_spouse. For a child "
+        "claimed by a grandparent, name the parent on the child or enter "
+        "own_children_in_household when only one assignment is possible."
     )
