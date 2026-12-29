@@ -1690,3 +1690,89 @@
       family: {members: [family_parent, family_infant, family_older], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
     va_tanf_childcare_deduction: {2004-06: 0, 2004-07: 0}
+
+- name: Dependent mother working full time out of school beside a part-time grandmother
+  period: 2026
+  input:
+    people:
+      linked_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 2400}
+      linked_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 7200, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false}
+      linked_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400, parent_1_id: 102}
+      count_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 2400}
+      count_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 7200, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false, own_children_in_household: 1}
+      count_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400}
+      unknown_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 2400}
+      unknown_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 7200, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false}
+      unknown_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400}
+      mother_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 2400}
+      mother_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 7200, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false}
+      mother_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400, parent_1_id: 102, va_tanf_dependent_care_payer_id: 102}
+      grandmother_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 2400}
+      grandmother_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 7200, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false}
+      grandmother_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400, parent_1_id: 102, va_tanf_dependent_care_payer_id: 101}
+    tax_units:
+      linked: {members: [linked_grandmother, linked_mother, linked_baby]}
+      count: {members: [count_grandmother, count_mother, count_baby]}
+      unknown: {members: [unknown_grandmother, unknown_mother, unknown_baby]}
+      mother: {members: [mother_grandmother, mother_mother, mother_baby]}
+      grandmother: {members: [grandmother_grandmother, grandmother_mother, grandmother_baby]}
+    spm_units:
+      linked: {members: [linked_grandmother, linked_mother, linked_baby], childcare_expenses: 2400}
+      count: {members: [count_grandmother, count_mother, count_baby], childcare_expenses: 2400}
+      unknown: {members: [unknown_grandmother, unknown_mother, unknown_baby], childcare_expenses: 2400}
+      mother: {members: [mother_grandmother, mother_mother, mother_baby], childcare_expenses: 2400}
+      grandmother: {members: [grandmother_grandmother, grandmother_mother, grandmother_baby], childcare_expenses: 2400}
+    households:
+      linked: {members: [linked_grandmother, linked_mother, linked_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      count: {members: [count_grandmother, count_mother, count_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      unknown: {members: [unknown_grandmother, unknown_mother, unknown_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      mother: {members: [mother_grandmother, mother_mother, mother_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      grandmother: {members: [grandmother_grandmother, grandmother_mother, grandmother_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # $1,386 + 12 * $200 = $3,786 or $1,386 + 12 * $120 = $2,826.
+    va_tanf_earned_income_before_deductions: {2026-01: [800, 800, 800, 800, 800]}
+    va_tanf_childcare_deduction: {2026-01: [200, 200, 120, 200, 120]}
+    va_tanf: [3786, 3786, 2826, 3786, 2826]
+
+- name: Dependent mother working full time with exempt student wages beside a part-time grandmother
+  period: 2026
+  input:
+    people:
+      linked_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 9600}
+      linked_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 4800, is_full_time_student: true, is_in_secondary_school: true, is_in_k12_school: true}
+      linked_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400, parent_1_id: 102}
+      count_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 9600}
+      count_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 4800, is_full_time_student: true, is_in_secondary_school: true, is_in_k12_school: true, own_children_in_household: 1}
+      count_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400}
+      unknown_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 9600}
+      unknown_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 4800, is_full_time_student: true, is_in_secondary_school: true, is_in_k12_school: true}
+      unknown_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400}
+      mother_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 9600}
+      mother_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 4800, is_full_time_student: true, is_in_secondary_school: true, is_in_k12_school: true}
+      mother_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400, parent_1_id: 102, va_tanf_dependent_care_payer_id: 102}
+      grandmother_grandmother: {age: 40, person_id: 101, weekly_hours_worked_before_lsr: 12, employment_income_before_lsr: 9600}
+      grandmother_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 4800, is_full_time_student: true, is_in_secondary_school: true, is_in_k12_school: true}
+      grandmother_baby: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400, parent_1_id: 102, va_tanf_dependent_care_payer_id: 101}
+    tax_units:
+      linked: {members: [linked_grandmother, linked_mother, linked_baby]}
+      count: {members: [count_grandmother, count_mother, count_baby]}
+      unknown: {members: [unknown_grandmother, unknown_mother, unknown_baby]}
+      mother: {members: [mother_grandmother, mother_mother, mother_baby]}
+      grandmother: {members: [grandmother_grandmother, grandmother_mother, grandmother_baby]}
+    spm_units:
+      linked: {members: [linked_grandmother, linked_mother, linked_baby], childcare_expenses: 2400}
+      count: {members: [count_grandmother, count_mother, count_baby], childcare_expenses: 2400}
+      unknown: {members: [unknown_grandmother, unknown_mother, unknown_baby], childcare_expenses: 2400}
+      mother: {members: [mother_grandmother, mother_mother, mother_baby], childcare_expenses: 2400}
+      grandmother: {members: [grandmother_grandmother, grandmother_mother, grandmother_baby], childcare_expenses: 2400}
+    households:
+      linked: {members: [linked_grandmother, linked_mother, linked_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      count: {members: [count_grandmother, count_mother, count_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      unknown: {members: [unknown_grandmother, unknown_mother, unknown_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      mother: {members: [mother_grandmother, mother_mother, mother_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      grandmother: {members: [grandmother_grandmother, grandmother_mother, grandmother_baby], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # $1,386 + 12 * $200 = $3,786 or $1,386 + 12 * $120 = $2,826.
+    va_tanf_earned_income_before_deductions: {2026-01: [800, 800, 800, 800, 800]}
+    va_tanf_childcare_deduction: {2026-01: [200, 200, 120, 200, 120]}
+    va_tanf: [3786, 3786, 2826, 3786, 2826]

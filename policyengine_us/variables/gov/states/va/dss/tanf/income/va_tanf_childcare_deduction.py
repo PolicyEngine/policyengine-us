@@ -4,6 +4,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     has_parent_ids,
     linked_child_count,
     possible_parent,
+    tax_unit_parent_indices,
 )
 
 
@@ -105,7 +106,16 @@ class va_tanf_childcare_deduction(Variable):
         own_child = (linked_child_count(person, year, child) > 0) | (
             possible_parent(person, year) & person.tax_unit.any(child_without_ids)
         )
-        parent = potential_caretaker & own_child
+        # A dependent may also care for a child on this return. Without
+        # IDs, require an own-child count and another unlinked child.
+        first, second = tax_unit_parent_indices(person, year)
+        linked = np.concatenate((first[child], second[child]))
+        named = np.bincount(linked[linked >= 0], minlength=person.count) > 0
+        other_unlinked = person.tax_unit.sum(child_without_ids) > child_without_ids
+        dependent_parent = dependent & (
+            named | (other_unlinked & (person("own_children_in_household", year) > 0))
+        )
+        parent = (potential_caretaker & own_child) | dependent_parent
         same_return = potential_caretaker & person.tax_unit.any(child)
         caretaker = where(
             spm_unit.project(spm_unit.any(parent)),
@@ -120,7 +130,7 @@ class va_tanf_childcare_deduction(Variable):
         sources = parameters.gov.hhs.tanf.cash.income.sources.earned("2010-07-01")
         earnings = add(person, period, sources)
         hours = where(monthly_hours >= 0, monthly_hours, weekly_hours)
-        worker = adult & ((hours > 0) | (earnings > 0))
+        worker = (adult | dependent_parent) & ((hours > 0) | (earnings > 0))
         any_part_time = spm_unit.any(worker & part_time)
         mixed_workers = any_part_time & spm_unit.any(worker & ~(caretaker & part_time))
         inferred_part_time = spm_unit.project(any_part_time & ~mixed_workers)
