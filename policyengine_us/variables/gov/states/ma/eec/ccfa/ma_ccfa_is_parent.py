@@ -10,7 +10,12 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 CARRIED_OVER = ("own_children_in_household", "person_id", "parent_1_id", "parent_2_id")
 
 
-def own_entry(person, name, year, day):
+def entry_key(period):
+    """Core stores a short selector as a year starting on the selected date."""
+    return period.start, period.size if period.unit == YEAR else 1
+
+
+def own_entry(person, name, year, day, arrivals=None, ids=None):
     """Each person's own newest entry for a yearly input, and who has one.
 
     Core fills in the people whom a household's entries leave out, so only the
@@ -34,13 +39,23 @@ def own_entry(person, name, year, day):
             entry = {default: entry}
         given = [to_period(k) for k, v in entry.items() if v is not None]
         # An entry for two years at once starts with the first of them.
-        starts.append({(p.start, p.size if p.unit == YEAR else 1) for p in given})
+        starts.append({entry_key(p) for p in given})
+    for group in (situation or {}).get("axes") or ():
+        for axis in group or ():
+            if not isinstance(axis, dict) or axis.get("name") != name:
+                continue
+            index = axis.get("index") or 0
+            if 0 <= index < len(starts):
+                starts[index].add(entry_key(to_period(axis.get("period") or default)))
     first = 0 if name in CARRIED_OVER else year.start.year
     last = year.start.year
     holder = simulation.get_holder(name)
     # The model records each array that is set after the calculation was built. Such
     # an array answers for everybody, also if it repeats the entries.
-    set_later = {when for _, when in getattr(holder, "_ltss_set_inputs", None) or ()}
+    set_later = {
+        (branch, entry_key(when))
+        for branch, when in getattr(holder, "_ltss_set_inputs", None) or ()
+    }
     # Somebody's person_id is the same in every year, so one for a later year counts
     # for a person who has no earlier one.
     inputs = [
@@ -68,16 +83,51 @@ def own_entry(person, name, year, day):
         later = [entry for entry in inputs if entry.start > day]
         later.sort(key=lambda x: x.start, reverse=True)
         inputs = later + sorted(began, key=lambda x: x.start)
+    reports = []
     for entry in inputs:
-        stored, key = person(name, entry), (entry.start, entry.size)
+        stored, key = person(name, entry), entry_key(entry)
         own = person.filled_array(True)
-        if starts and entry not in set_later:
+        replaced = (
+            set_later
+            and (holder._branch_storing(entry, simulation.branch_name), key)
+            in set_later
+        )
+        if starts and not replaced:
             own = np.resize([key in dates for dates in starts], person.count)
-            # Core stores 0 for people without an entry. So another value comes from
-            # the situation's axes, which answer for everybody in that home.
-            own = own | person.household.any(~own & (stored != 0))
+        reports.append((entry.start, stored, own))
         value = where(own, stored, value)
         entered = entered | own
+
+    if arrivals is not None and name == "own_children_in_household":
+        # A first positive report can cover the whole year. Only a transition
+        # from a reported zero beside a known parent dates an arrival.
+        zero = person.filled_array(False)
+        positive = person.filled_array(False)
+        for start, stored, own in sorted(reports, key=lambda r: r[0]):
+            if start > year.start:
+                arrives = own & (stored > 0) & zero & person.spm_unit.any(positive)
+                if np.any(arrives):
+                    arrivals[start] = arrives
+            zero = where(own, stored == 0, zero)
+            positive = where(own, stored > 0, positive)
+    elif arrivals and name in ("parent_1_id", "parent_2_id", "is_parent"):
+        # Keep the usual yearly precedence except for a new link or status
+        # corroborated by that same adult's change of count.
+        prior = np.zeros_like(value)
+        for start, stored, own in sorted(reports, key=lambda r: r[0]):
+            if start in arrivals:
+                arriving = arrivals[start]
+                if name == "is_parent":
+                    matched = own & stored & arriving
+                else:
+                    matched = person.filled_array(False)
+                    for member in group_member_indices(person.household):
+                        matched |= (
+                            (member >= 0) & arriving[member] & (stored == ids[member])
+                        )
+                    matched &= own & (stored != 0)
+                value = where(matched, stored if start <= day else prior, value)
+            prior = where(own, stored, prior)
     return value, entered
 
 
@@ -116,8 +166,11 @@ class OwnEntries:
     def __init__(self, person, year, day):
         self.person = person
         self.values, entered = {}, {}
-        for name in (*CARRIED_OVER, "is_parent"):
-            self.values[name], entered[name] = own_entry(person, name, year, day)
+        arrivals = {}
+        for name in ("own_children_in_household", "person_id"):
+            self.values[name], entered[name] = own_entry(
+                person, name, year, day, arrivals
+            )
         # Without an entry, the model numbers the rows, and a row number can be
         # somebody's entered ID. Beside somebody with an ID, a person without one has
         # none here. If nobody in the home has one, the place in the home is the ID.
@@ -127,6 +180,10 @@ class OwnEntries:
             [self.values["person_id"], 0],
             person.household.reference_entity.members_position,
         )
+        for name in ("parent_1_id", "parent_2_id", "is_parent"):
+            self.values[name], entered[name] = own_entry(
+                person, name, year, day, arrivals, self.values["person_id"]
+            )
         # Without an entry, the model works parent status out from the entries as Core
         # reads them. Here it follows the person's own child count.
         self.values["is_parent"] = where(
@@ -173,7 +230,7 @@ def counted_parents(person, year, day):
 
 
 def child_count_changes(person, year):
-    """Whether somebody's child count starts in a month after January of ``year``.
+    """Which families need a calculated monthly roster.
 
     An entered ma_ccfa_is_parent holds for the whole year instead.
     """
@@ -183,8 +240,14 @@ def child_count_changes(person, year):
         holder = simulation.get_holder(name)
         return [x.start for x in holder.get_input_periods(simulation.branch_name)]
 
-    later = [year.start < x <= year.stop for x in starts("own_children_in_household")]
-    return any(later) and year.start not in starts("ma_ccfa_is_parent")
+    if year.start in starts("ma_ccfa_is_parent"):
+        # Core supplies false for every missing row beside an annual roster.
+        _, supplied = own_entry(person, "ma_ccfa_is_parent", year, year.start)
+        return ~person.spm_unit.any(supplied)
+    later = any(
+        year.start < x <= year.stop for x in starts("own_children_in_household")
+    )
+    return person.filled_array(later)
 
 
 class ma_ccfa_is_parent(Variable):
@@ -207,9 +270,10 @@ class ma_ccfa_is_parent(Variable):
         "has a newer one. A child count for a later month of the year counts from "
         "that month on, and for the months before only if the person has no "
         "earlier count. This yearly answer is the one for January, and "
-        "ma_ccfa_is_parent_in_month has the one for each month. A parent ID for a "
-        "later month holds for the whole year, but one for the whole year or from "
-        "January goes before it. An is_parent entry "
+        "ma_ccfa_is_parent_in_month has the one for each month. A new parent ID "
+        "or reported status starts with a matching rise from an entered zero "
+        "beside a known parent. Otherwise a first report can cover the year "
+        "and a January or annual ID takes precedence. An is_parent entry "
         "holds for its own year only, and a person_id for every year. Beside "
         "others with a person_id, a parent ID can't name a person who has none."
     )
