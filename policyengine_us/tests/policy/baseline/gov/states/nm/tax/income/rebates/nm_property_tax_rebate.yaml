@@ -927,3 +927,93 @@
   output:
     # $9,000 + ($2,000 + $1,000) + $4,000 = $16,000. ($300 - $180) / 2 = $60.
     nm_property_tax_rebate: [60, 0]
+
+- name: Joint Social Security plus interest around $16000 with $430 property tax
+  period: 2025
+  input:
+    people:
+      first: {age: 68, social_security: 3_022.08, real_estate_taxes: 430, takes_up_ssi_if_eligible: false}
+      second: {age: 68, social_security: 10_340.44, takes_up_ssi_if_eligible: false}
+    tax_units:
+      joint: {members: [first, second], filing_status: JOINT}
+    households:
+      home: {members: [first, second], state_code: NM}
+    axes:
+      - - {name: interest_income, index: 0, min: 2637.47, max: 2637.49, count: 3, period: 2025}
+  output:
+    # $13,362.52 + $2637.48 = $16000. min($250, $430 - $180) until income exceeds $16,000.
+    nm_property_tax_rebate: [250, 250, 0]
+
+- name: Joint Social Security plus interest around $15000 with $360 property tax
+  period: 2025
+  input:
+    people:
+      first: {age: 68, social_security: 3_022.08, real_estate_taxes: 360, takes_up_ssi_if_eligible: false}
+      second: {age: 68, social_security: 10_340.44, takes_up_ssi_if_eligible: false}
+    tax_units:
+      joint: {members: [first, second], filing_status: JOINT}
+    households:
+      home: {members: [first, second], state_code: NM}
+    axes:
+      - - {name: interest_income, index: 0, min: 1637.47, max: 1637.49, count: 3, period: 2025}
+  output:
+    # $13,362.52 + $1637.48 = $15000. $360 less $150 through $15,000, then less $180.
+    nm_property_tax_rebate: [210, 210, 180]
+
+- name: Income axis on the second return with entered zero on the first
+  period: 2025
+  input:
+    people:
+      first: {age: 68, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+      second: {age: 68, employment_income: 20_000, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+      third: {age: 68, employment_income: 15_000, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+    tax_units:
+      one: {members: [first], filing_status: SINGLE, nm_modified_gross_income: 0}
+      two: {members: [second], filing_status: SINGLE}
+      three: {members: [third], filing_status: SINGLE}
+    households:
+      a: {members: [first], state_code: NM}
+      b: {members: [second], state_code: NM}
+      c: {members: [third], state_code: NM}
+    axes:
+      - - {name: nm_modified_gross_income, index: 1, min: 16_000, max: 16_001, count: 2, period: 2025}
+  output:
+    # $200 less $20, $180 or ineligibility, and $150 respectively.
+    nm_property_tax_rebate: [180, 20, 50, 180, 0, 50]
+
+- name: Income axis on the second return with calculated zero on the first
+  period: 2025
+  input:
+    people:
+      first: {age: 68, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+      second: {age: 68, employment_income: 20_000, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+      third: {age: 68, employment_income: 15_000, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+    tax_units:
+      one: {members: [first], filing_status: SINGLE}
+      two: {members: [second], filing_status: SINGLE}
+      three: {members: [third], filing_status: SINGLE}
+    households:
+      a: {members: [first], state_code: NM}
+      b: {members: [second], state_code: NM}
+      c: {members: [third], state_code: NM}
+    axes:
+      - - {name: nm_modified_gross_income, index: 1, min: 16_000, max: 16_001, count: 2, period: 2025}
+  output:
+    # $200 less $20, $180 or ineligibility, and $150 respectively.
+    nm_property_tax_rebate: [180, 20, 50, 180, 0, 50]
+
+- name: A supplied zero benefit total leaves another return's Social Security intact
+  period: 2025
+  input:
+    people:
+      first: {age: 68, social_security: 20_000, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+      second: {age: 68, social_security: 15_000, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+    tax_units:
+      one: {members: [first], filing_status: SINGLE, tax_unit_social_security: 0}
+      two: {members: [second], filing_status: SINGLE}
+    households:
+      a: {members: [first], state_code: NM}
+      b: {members: [second], state_code: NM}
+  output:
+    # $200 less $20 at zero income and $150 at $15,000.
+    nm_property_tax_rebate: [180, 50]
