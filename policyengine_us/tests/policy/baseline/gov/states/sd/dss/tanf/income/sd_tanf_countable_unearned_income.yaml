@@ -1,0 +1,14 @@
+- name: The December 2009 interest and support rules first apply in the January calculation.
+  period: 2010-01
+  input:
+    state_code: {2009: SD, 2010: SD}
+    # Each month has $100 in interest, $100 in child support and $100 in other income.
+    tanf_gross_unearned_income: {2009-12: 300, 2010-01: 300}
+    taxable_interest_income: {2009: 1_200, 2010: 1_200}
+    child_support_received: {2009: 1_200, 2010: 1_200}
+    sd_tanf_non_trust_interest: {2009-12: 100, 2010-01: 100}
+    sd_tanf_child_support_received: {2009-12: 60, 2010-01: 60}
+  output:
+    # December: $300 - $100 in support = $200.
+    # January: $200 + $60 in available support - $100 in exempt interest = $160.
+    sd_tanf_countable_unearned_income: {2009-12: 200, 2010-01: 160}

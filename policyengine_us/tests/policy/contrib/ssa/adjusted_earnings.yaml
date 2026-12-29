@@ -1,0 +1,33 @@
+- name: Owners' draw tax with the section 164(f) deduction
+  period: 2027
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.contrib.ssa.owners_draw.half_seca_deduction: true
+    employment_income: 20_000
+    s_corp_income: 10_000
+  output:
+    # 10,000 * 0.9235 * 12.4% = 1,145.14. The draw adds no wages.
+    owners_draw_oasdi_tax: 1_145.14
+    # 20,000 - 1,145.14 / 2 = 19,427.43.
+    self_employment_tax_ald_person: 572.57
+    adjusted_earnings: 19_427.43
+
+- name: Owners' draw tax without the section 164(f) deduction
+  period: 2027
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.contrib.ssa.owners_draw.half_seca_deduction: false
+    employment_income: 20_000
+    s_corp_income: 10_000
+  output:
+    # 10,000 * 0.9235 * 12.4% = 1,145.14. The draw adds no wages.
+    owners_draw_oasdi_tax: 1_145.14
+    # 20,000 - 0 = 20,000 even though the tax is due.
+    self_employment_tax_ald_person: 0
+    adjusted_earnings: 20_000

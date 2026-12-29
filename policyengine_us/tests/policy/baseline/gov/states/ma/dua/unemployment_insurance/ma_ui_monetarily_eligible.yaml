@@ -67,3 +67,103 @@
     ma_ui_base_period_wages: 34_440
   output:
     ma_ui_monetarily_eligible: true
+
+# Section 31: 3 × $500 = $1,500. $7,800 / 13 / 2 = $300, and $9,300 exceeds 30 ×
+# $300 = $9,000 and $6,300.
+- name: Returning claimant who meets every test
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 7_800
+    ma_ui_second_high_quarter_wages: 1_500
+    ma_ui_quarters_with_wages: 2
+    ma_ui_base_period_wages: 9_300
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+  output:
+    ma_ui_meets_requalifying_test: true
+    ma_ui_monetarily_eligible: true
+
+# $1,200 in the base period after the earlier year began, and $400 in the
+# current quarter before the new claim, make $1,600, above 3 × $500 = $1,500.
+# $9,000 equals 30 × $300 and exceeds $6,300.
+- name: Returning claimant whose wages since the prior year reach past the base period
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 7_800
+    ma_ui_second_high_quarter_wages: 1_200
+    ma_ui_quarters_with_wages: 2
+    ma_ui_base_period_wages: 9_000
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_600
+  output:
+    ma_ui_meets_requalifying_test: true
+    ma_ui_monetarily_eligible: true
+
+# $1,499.99 is below 3 × $500 = $1,500. $9,299.99 exceeds $9,000 and $6,300.
+- name: Returning claimant one cent short of only the requalifying wages
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 7_800
+    ma_ui_second_high_quarter_wages: 1_499.99
+    ma_ui_quarters_with_wages: 2
+    ma_ui_base_period_wages: 9_299.99
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 500
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+  output:
+    ma_ui_meets_requalifying_test: false
+    ma_ui_monetarily_eligible: false
+
+# 3 × $400 = $1,200. Ceil($5,000 / 13) = $385 and floor($385 / 2) = $192.
+# $6,299.99 is below $6,300 but above 30 × $192 = $5,760.
+- name: Returning claimant one cent below only the fixed floor
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 5_000
+    ma_ui_second_high_quarter_wages: 1_299.99
+    ma_ui_quarters_with_wages: 2
+    ma_ui_base_period_wages: 6_299.99
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 400
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_299.99
+  output:
+    ma_ui_meets_requalifying_test: true
+    ma_ui_monetarily_eligible: false
+
+# 3 × $300 = $900. $8,999.99 is below 30 × $300 = $9,000 but above $6,300.
+- name: Returning claimant one cent below only the weekly benefit multiple
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 7_800
+    ma_ui_second_high_quarter_wages: 1_199.99
+    ma_ui_quarters_with_wages: 2
+    ma_ui_base_period_wages: 8_999.99
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+  output:
+    ma_ui_meets_requalifying_test: true
+    ma_ui_monetarily_eligible: false
+
+# 3 × $300 = $900. $6,300 of base-period wages always gives a weekly benefit
+# rate, so these inputs conflict on purpose: they test a zero rate alone.
+- name: Returning claimant with only a zero new weekly benefit rate
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 0
+    ma_ui_quarters_with_wages: 0
+    ma_ui_base_period_wages: 6_300
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_prior_weekly_benefit_amount: 300
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+  output:
+    ma_ui_meets_requalifying_test: true
+    ma_ui_monetarily_eligible: false

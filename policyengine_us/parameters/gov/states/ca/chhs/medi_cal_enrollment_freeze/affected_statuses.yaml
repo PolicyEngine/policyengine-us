@@ -4,6 +4,8 @@ values:
   2016-01-01: []
   2026-01-01:
     - UNDOCUMENTED
+    - ASYLUM_APPLICANT
+    - NONIMMIGRANT
 
 metadata:
   unit: list
