@@ -1,8 +1,29 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    group_member_indices,
     is_parent_of_child_in_spm_unit,
 )
+
+
+def _count_explained_by_adults(person, year, first, second, full, own_children):
+    # A dependent can report a grown child on the same return. Count a
+    # named child only once and never displace two known parents.
+    age = person("age", year)
+    adult = person("is_adult", year)
+    index = np.arange(person.count)
+    possible = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.tax_unit):
+        named = (first[member] == index) | (second[member] == index)
+        grown = (age >= age[member] + PARENT_AGE_GAP) & ~full[member]
+        possible += (member >= 0) & adult[member] & (named | grown)
+    reported = person("is_parent_of_filer_or_spouse", year)
+    return (
+        person("is_tax_unit_dependent", year)
+        & (own_children > 0)
+        & (own_children <= max_(possible, reported))
+    )
 
 
 class mn_ccap_activity_eligible(Variable):
@@ -12,11 +33,19 @@ class mn_ccap_activity_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     documentation = (
-        "If another adult filing separately is the child's second parent, "
-        "enter the child's parent ids, the adult's own_children_in_household "
-        "or is_unmarried_partner_of_household_head."
+        "Enter both parent IDs on the child, including a parent filing "
+        "separately. Two distinct IDs exclude an unrelated unmarried partner "
+        "even if one parent lives elsewhere. With a blank slot the partner "
+        "remains a possible parent. For two separate filers and one child, "
+        "enter own_children_in_household of one for each when only one "
+        "parent ID is known. A dependent's count may refer to a grown "
+        "child on the return. Use is_grandparent_raising_grandchild for "
+        "a grandparent providing care."
     )
     reference = (
+        # CCAP Policy Manual sections 4.1, 4.6.1, 5.3 and 5.9.
+        "https://www.dhs.state.mn.us/main/groups/manuals/documents/pub/mndhs-063513.pdf",
+        "https://www.revisor.mn.gov/rules/3400.0040/#rule.3400.0040.5",
         # Minnesota family definition, subdivision 14.
         "https://www.revisor.mn.gov/statutes/cite/142E.01",
         # Minn. Stat. 142E.12, subd. 1(b) — minimum weekly hours for an
@@ -35,13 +64,6 @@ class mn_ccap_activity_eligible(Variable):
         child = person("mn_ccap_eligible_child", period)
         # Section 5.3: a separate return may belong to a parent or spouse.
         parent = is_parent_of_child_in_spm_unit(person, year, child)
-        caretaker = (filer & person.tax_unit.any(child)) | parent
-        caretaker |= person.marital_unit.any(caretaker)
-        caretaker |= person("is_unmarried_partner_of_household_head", year)
-        caretaker |= person("is_grandparent_raising_grandchild", year)
-
-        # Retain all filers unless every eligible child has a parent in
-        # this unit, a two-filer return or a head reporting own children.
         first, second = co_resident_parent_indices(person, year)
         units = spm_unit.members_entity_id
         linked = ((first >= 0) & (units[first] == units)) | (
@@ -49,6 +71,44 @@ class mn_ccap_activity_eligible(Variable):
         )
         head = person("is_tax_unit_head", year)
         own_children = person("own_children_in_household", year)
+        partner = person("is_unmarried_partner_of_household_head", year)
+        current_rules = parameters(
+            period
+        ).gov.states.mn.dcyf.ccap.certification_and_weekly_rules_in_effect
+        if current_rules:
+            # A nonresident parent's ID still occupies a slot.
+            one = person("parent_1_id", year)
+            two = person("parent_2_id", year)
+            full = (one != 0) & (two != 0) & (one != two)
+            partner = partner & person.spm_unit.any(child & ~full)
+            named = is_parent_of_child_in_spm_unit(person, year, child & linked)
+            explained = _count_explained_by_adults(
+                person, year, first, second, full, own_children
+            )
+            parent = named | (parent & ~explained)
+
+            # Only two separate filers reporting the same sole child can
+            # complete a partial link. Do not guess among other claimants.
+            claimant = head & person("is_adult", year) & (own_children == 1)
+            partial = linked & ((one == 0) ^ (two == 0))
+            unambiguous = (
+                (person.spm_unit.nb_persons() == 3)
+                & (person.household.nb_persons() == 3)
+                & (person.spm_unit.sum(claimant) == 2)
+                & person.spm_unit.any(child & partial)
+                & ~person.spm_unit.any(claimant & ((one != 0) | (two != 0)))
+            )
+            parent |= claimant & unambiguous
+
+        caretaker = (filer & person.tax_unit.any(child)) | parent
+        spouse = person.marital_unit.any(caretaker)
+        if current_rules:
+            spouse &= person.marital_unit.nb_persons() == 2
+        caretaker |= spouse | partner
+        caretaker |= person("is_grandparent_raising_grandchild", year)
+
+        # Retain all filers unless every eligible child has a parent in
+        # this unit, a two-filer return or a head reporting own children.
         known = (
             linked
             | (person.tax_unit.sum(filer) >= 2)
@@ -95,9 +155,7 @@ class mn_ccap_activity_eligible(Variable):
         active = (
             on_mfip_or_dwp | fallback | (no_inactive_caretaker & has_active_caretaker)
         )
-        if not parameters(
-            period
-        ).gov.states.mn.dcyf.ccap.certification_and_weekly_rules_in_effect:
+        if not current_rules:
             return is_homeless | active
         enrolled = spm_unit("mn_ccap_enrolled", period)
         at_redetermination = spm_unit("mn_ccap_at_redetermination", period)
