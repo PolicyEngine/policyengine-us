@@ -792,14 +792,15 @@
       2024-04: [true, true]
     ne_adc_eligible: {2024-02: false, 2024-03: false, 2024-04: true}
     ne_adc_grant_unit_size: {2024-03: 1, 2024-04: 2}
-    # Two people get $843 x 55% for nine months, April through December.
+    # Two people get $843 x 55% = $463.65, paid as $463 a month, for nine
+    # months, April through December.
     ne_adc:
       2023-12: 0
       2024-02: 0
       2024-03: 0
-      2024-04: 463.65
-      2024: 4172.85
-      2025-01: 463.65
+      2024-04: 463
+      2024: 4_167
+      2025-01: 463
 
 - name: Case 28, an annual denial applies only to the child with the determination.
   period: 2024-04
@@ -829,4 +830,4 @@
       h3: {members: [p3, c3], state_code: {2024: NE}}
   output:
     ne_adc_eligible: [false, true, false]
-    ne_adc: [0, 463.65, 0]
+    ne_adc: [0, 463, 0]
