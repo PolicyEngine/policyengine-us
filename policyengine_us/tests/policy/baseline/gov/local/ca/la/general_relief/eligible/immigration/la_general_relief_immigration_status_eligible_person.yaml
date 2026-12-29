@@ -37,3 +37,14 @@
     immigration_status: UNDOCUMENTED
   output:
     la_general_relief_immigration_status_eligible_person: false
+
+- name: Neither a student visa nor a pending asylum application qualifies a head or spouse.
+  period: 2026
+  input:
+    people:
+      head: {immigration_status: NONIMMIGRANT, is_tax_unit_head_or_spouse: true}
+      spouse: {immigration_status: ASYLUM_APPLICANT, is_tax_unit_head_or_spouse: true}
+    households:
+      la: {members: [head, spouse], in_la: true}
+  output:
+    la_general_relief_immigration_status_eligible_person: [false, false]

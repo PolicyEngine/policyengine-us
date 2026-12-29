@@ -55,5 +55,10 @@ class ny_qualifying_relative_dependent(Variable):
             + taxable_social_security
         )
         return qualifying_relative & meets_qualifying_relative_income_test(
-            person, period, gross_income, irs.income.exemption.amount
+            person,
+            period,
+            parameters,
+            gross_income,
+            irs.income.exemption.amount,
+            restore_gift=True,
         )

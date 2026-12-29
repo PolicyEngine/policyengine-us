@@ -565,6 +565,9 @@ NO_RAILROAD_INCOME = {
     # Title II benefits. The payment counts railroad benefits by month, through
     # SSI's list of unearned income.
     _STATE_CODE + "hi/dhs/oss/_hi_oss_budget_month.py": SOCIAL_SECURITY_ONLY,
+    # HAR 17-656.1-2 names "A recipient of Supplemental Security Income or
+    # Social Security Disability Insurance" as not work eligible.
+    _STATE_CODE + "hi/dhs/tanf/eligibility/hi_tanf_work_eligible_person.py": SIGNAL,
     _STATE_CODE + "il/hfs/hbwd/eligibility/il_hbwd_disability_eligible.py": SIGNAL,
     # 89 Ill. Adm. Code 120.73(d) leaves "the annual Retirement Survivors
     # Disability Insurance (RSDI) Cost of Living Adjustment (COLA)" out of SLIB
@@ -590,6 +593,12 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "ms/dhs/tanf/eligibility/"
     "ms_tanf_is_deprived_of_parental_support.py": SIGNAL,
     _STATE_CODE + "ms/dom/wd/eligibility/ms_wd_disability_eligible.py": SIGNAL,
+    # 469 NAC 2-010.01(B)(ii)(b) counts railroad retirement as unearned income.
+    _STATE_CODE + "ne/dhhs/aabd/_budget.py": (
+        "This file names Social Security only to add its parts in cents. The "
+        "unearned income it sums is SSI's list, "
+        "gov.ssa.ssi.income.sources.unearned, which holds railroad_benefits."
+    ),
     # Reads the disability benefit only to infer that a parent is incapacitated.
     _STATE_CODE + "nc/ncdhhs/scca/entry/"
     "nc_scca_child_caretaker_need_eligible.py": SIGNAL,
@@ -866,6 +875,13 @@ FEDERAL_GAPS = {
     "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
+    # Head of household status can rest on the gross income test for a qualifying
+    # relative (IRC 152(d)(1)(B)), which reads the gross income list and the
+    # relative's taxable Social Security. IRC 86(d)(4) counts the tier 1 share there
+    # too. PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    "filing_status": "Filing status: a relative's gross income decides head of household",
+    # The limit differs by filing_status and holds no income itself.
+    "gov.irs.ald.loss.capital.max": "Capital loss limit by filing status: IL SCRETD",
     # Under IRC 36B(d)(2)(B)(iii), taxpayers add their untaxed Social Security
     # benefits to AGI, including the untaxed Social Security-equivalent share of
     # tier 1. On main, these inputs omit the railroad amounts.
@@ -925,6 +941,10 @@ FEDERAL_GAPS = {
     "medicare_part_b_premium": "Part B premium: energy aid in 28 states, WA exemption",
     "is_adult_for_medicaid": "Medicaid adult test: MS HMW other coverage",
     "is_medicaid_eligible": "Medicaid test: CA CCHIP, CO CHP+",
+    # The list holds is_adult_for_medicaid.
+    "gov.hhs.medicaid.eligibility.categories.covered": (
+        "Medicaid group list: state checks for other Medicaid groups"
+    ),
     # The category reads the work requirement, which reads Medicare eligibility.
     "medicaid_category": "Medicaid category: AR, CT, IL, MI and MT programs",
     # These choose the Medicaid cost group that prices coverage. Under 65, reported
