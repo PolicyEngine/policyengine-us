@@ -1,0 +1,12 @@
+description: Alaska begins distribution of the annual Permanent Fund Dividend in this month.
+values:
+  2015-01-01: 10
+metadata:
+  unit: month
+  period: year
+  label: Alaska scheduled Permanent Fund Dividend payment month
+  reference:
+    - title: Alaska Permanent Fund Dividend Division, Payment Schedule
+      href: https://pfd.alaska.gov/payments/payment-schedule
+    - title: 42 CFR § 435.603(e)(1) - Lump-sum income counted only in month received
+      href: https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(e)(1)

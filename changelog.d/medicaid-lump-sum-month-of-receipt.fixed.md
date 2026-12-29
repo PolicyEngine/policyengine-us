@@ -1,0 +1,1 @@
+Medicaid now counts one-time Alaska energy relief in the receipt month when timing is known. For an Alaska worker earning $24,400 in 2024, October receipt raises annualized income from $25,803.83 to $29,381.87 while the regular dividend stays spread over twelve months.
