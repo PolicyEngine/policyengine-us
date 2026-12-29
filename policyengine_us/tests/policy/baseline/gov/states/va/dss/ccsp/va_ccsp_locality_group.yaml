@@ -242,8 +242,12 @@
 - name: The three city corrections start in 2024 and leave Chesterfield in II.
   period: 2023
   input:
-    state_code: [VA, VA, VA, VA]
-    county: [COLONIAL_HEIGHTS_CITY_VA, WILLIAMSBURG_CITY_VA, MANASSAS_CITY_VA, CHESTERFIELD_COUNTY_VA]
+    state_code:
+      2023: &virginia [VA, VA, VA, VA]
+      2024: *virginia
+    county:
+      2023: &localities [COLONIAL_HEIGHTS_CITY_VA, WILLIAMSBURG_CITY_VA, MANASSAS_CITY_VA, CHESTERFIELD_COUNTY_VA]
+      2024: *localities
   output:
     va_ccsp_locality_group:
       2023: [GROUP_I, GROUP_I, GROUP_I, GROUP_II]
