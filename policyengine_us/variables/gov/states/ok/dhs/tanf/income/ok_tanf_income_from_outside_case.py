@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_dependent_care_deduction import (
+    pay_eligible_for_care,
+)
 from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
     _receives_ssi,
 )
@@ -56,7 +59,11 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts, members
     # Care costs come off that pay too. Take what the members' own pay leaves
     # of the deduction for the children in the case.
     unused_care = spm_unit.project(
-        max_(spm_unit("ok_tanf_dependent_care_deduction", period) - members_pay, 0)
+        max_(
+            spm_unit("ok_tanf_dependent_care_deduction", period)
+            - pay_eligible_for_care(spm_unit, period, members_pay),
+            0,
+        )
     )
     noncitizen_pay = noncitizen * net_earned
     total_pay = person.spm_unit.sum(noncitizen_pay)

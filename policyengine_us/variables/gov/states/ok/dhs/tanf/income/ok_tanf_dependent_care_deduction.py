@@ -1,7 +1,21 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_earned_income import (
+    ordinary_countable_earned_income,
+    program_pay,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_minors_childcare_charge,
 )
+
+
+def pay_eligible_for_care(spm_unit, period, earned):
+    # OAC 340:10-3-33(3)(A) excludes program wages from the care deduction.
+    return max_(earned - program_pay(spm_unit, period), 0)
+
+
+def earnings_after_care(spm_unit, period, earned):
+    care = spm_unit("ok_tanf_dependent_care_deduction", period)
+    return earned - min_(care, pay_eligible_for_care(spm_unit, period, earned))
 
 
 class ok_tanf_dependent_care_deduction(Variable):
@@ -65,4 +79,18 @@ class ok_tanf_dependent_care_deduction(Variable):
             person("care_expenses", period) * member * incapacitated_adult
         )
 
-        return min_(childcare_expenses + adult_care_expenses, total_max_deduction)
+        deduction = min_(childcare_expenses + adult_care_expenses, total_max_deduction)
+        program = program_pay(spm_unit, period)
+        if not (program > 0).any():
+            return deduction
+        # Retain unused care for a parent excluded for immigration status.
+        excluded_parent = spm_unit.any(
+            person("ok_tanf_left_out_by_age_or_status", period)
+            & ~person("is_citizen_or_legal_immigrant", period.this_year)
+        )
+        ordinary = ordinary_countable_earned_income(spm_unit, period, parameters)
+        return where(
+            (program > 0) & ~excluded_parent,
+            min_(deduction, ordinary - program),
+            deduction,
+        )
