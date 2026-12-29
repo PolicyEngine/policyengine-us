@@ -168,3 +168,22 @@
     # Head qualifies through the actual spouse; the third adult through age.
     wa_ssp_payment_category: [STANDARD, NONE, STANDARD]
     wa_ssp: [38.25, 0, 38.25]
+
+# WSR 18-24-032 raises only the medical institution rate in January 2019.
+- name: Washington standard and institutional rates across the January 2019 change.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        wa_ssp_payment_category: {2018-12: STANDARD, 2019-01: STANDARD}
+      person2:
+        wa_ssp_payment_category: {2018-12: MEDICAL_INSTITUTION, 2019-01: MEDICAL_INSTITUTION}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2018: WA, 2019: WA}
+  output:
+    wa_ssp:
+      2018-12: [40, 27.28]
+      2019-01: [40, 40]
