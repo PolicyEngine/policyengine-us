@@ -317,3 +317,44 @@
     ny_medicaid_excess_income_size: {2026-03: [1, 1]}
     ny_medicaid_family_medically_needy_income: {2026-03: [5_910, 2_910]}
     ny_medicaid_family_medically_needy_spend_down: {2026-03: [4_074, 1_074]}
+
+- name: Separately filing stepparent contributes support in March only.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person1: {age: 40, person_id: 101, employment_income: 48000, is_tax_unit_head: true}
+      person2: {age: 38, person_id: 102, employment_income: 36000, is_tax_unit_head: true}
+      person3:
+        age: 12
+        person_id: 103
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        ny_medicaid_excess_income_stepparent_provides_support: {2026-03: true, 2026-04: false}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NY
+    tax_units:
+      first:
+        members: [person1, person3]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+      second:
+        members: [person2]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+    marital_units:
+      couple:
+        members: [person1, person2]
+      child:
+        members: [person3]
+    families:
+      family:
+        members: [person1, person2, person3]
+  output:
+    people:
+      person3:
+        ny_medicaid_excess_income_size: {2026-03: 3, 2026-04: 2}
+        ny_medicaid_family_medically_needy_income: {2026-03: 6820, 2026-04: 3910}
+        ny_medicaid_family_medically_needy_spend_down: {2026-03: 3678, 2026-04: 1421}
