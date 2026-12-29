@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.hhs.medicaid.medically_needy.tx_medicaid_family_medically_needy_income import (
+    current_income,
+)
 from policyengine_us.variables.gov.states.tx.hhs.medicaid.medically_needy._family_budget import (
     tx_monthly_guideline,
 )
@@ -29,5 +32,5 @@ class tx_medicaid_family_medically_needy_spend_down(Variable):
         standard = p.amount[listed] + extra * p.additional_person
 
         _, disregard = tx_monthly_guideline(person, period, parameters, size)
-        income = person("tx_medicaid_family_medically_needy_income", period)
+        income = current_income(person, period, parameters)
         return max_(np.round(income - standard - disregard, 2), 0)

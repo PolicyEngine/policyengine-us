@@ -1782,6 +1782,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 "medicaid_household_income_monthly_entered",
             )
             _mark_explicit_sparse_inputs(
+                "tx_medicaid_family_medically_needy_resources",
+                "tx_medicaid_family_medically_needy_resources_entered",
+            )
+            _mark_explicit_sparse_inputs(
+                "tx_medicaid_family_medically_needy_income",
+                "tx_medicaid_family_medically_needy_income_entered",
+            )
+            _mark_explicit_sparse_inputs(
                 "medicaid_ltss_home_ownership_share",
                 "medicaid_ltss_home_ownership_share_explicit_marker",
             )
