@@ -359,6 +359,13 @@ FORMULA_PARTS = {
     "census_retirement_distributions": ("retirement_distributions",),
     # The federally administered payment plus the amount the state pays.
     "ia_ssa": ("ia_ssa_federal",),
+    # The main benefit plus the clothing and infant allowances of members in
+    # the teen parent's unit (106 CMR 704.236).
+    "ma_tafdc_if_claimed": (
+        "ma_tafdc_potential_main_benefit",
+        "ma_tafdc_clothing_allowance",
+        "ma_tafdc_infant_benefit",
+    ),
     # SSI, unless Safety Net Assistance takes its place.
     "ssi": ("ssi_if_takes_up",),
     # The head's or spouse's share of the tax unit's gain or loss.
@@ -416,6 +423,7 @@ HOUSING_TEST = (
 )
 FORMULA_READS = {
     "ak_ssp": SPLITS,
+    "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
     "ca_la_infant_supplement": COUNTS,
@@ -463,6 +471,10 @@ FORMULA_READS = {
     "oh_rss": INCOME_TEST,
     "ok_ssp": COUNTS,
     "or_ssp": RECEIPT,
+    "or_tanf": (
+        "takes the counted child support that the state keeps back out of the "
+        "income that lowers a one-caretaker family's grant"
+    ),
     "pa_ssp": RECEIPT,
     "pa_tanf": INCOME_TEST,
     "reduced_price_school_meals": REDUCED_PRICE_SCHOOL_MEAL_SHARE,
@@ -503,6 +515,7 @@ RULED_READS = {
         "ssi",
         "ssi_if_takes_up",
     },
+    "al_ssp": {"employment_income", "ssi"},
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
@@ -584,6 +597,7 @@ RULED_READS = {
     "ny_safety_net_assistance_for_benefits": {"ny_ssp", "ssi"},
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
+    "or_tanf": {"child_support_received"},
     "pa_ssp": {"ssi"},
     # Reduced-price meals calculate free meals first, so that a branch that
     # supplies them drops the value, and test whether a caller supplied them.
@@ -653,6 +667,8 @@ RULED_READS = {
 # first.
 READS_BY_COMPUTED_NAME = {
     "ak_ssp",
+    # Alabama tests gross income by reading each SSI source in annual cents.
+    "al_ssp",
     "capital_gains_behavioral_response",
     # The names are the monthly support reports and the renewal month.
     "co_tanf",
