@@ -1,4 +1,5 @@
 from policyengine_core.data_storage.store_history import next_sequence_number
+from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
@@ -104,8 +105,10 @@ class mn_msa_living_arrangement(Variable):
         "facility does not count as sharing the household. From 2019, people "
         "with SSI of their own count as living alone if homeless (is_homeless) "
         "or displaced (mn_msa_is_displaced_by_disaster for either member "
-        "of a qualifying couple), unless their federal SSI "
-        "living arrangement is another person's household. "
+        "of a qualifying couple), unless SSI places them in another person's "
+        "household. From April 2024, displacement requires the person's "
+        "own SSI arrangement A (OWN_HOUSEHOLD). Homelessness still qualifies "
+        "a child in the parental household (arrangement C). "
         "A homeless child also counts as living alone when parental income "
         "alone prevents an SSI payment. "
         "Since January 2018 the state also treats a person in a shared home "
@@ -179,11 +182,8 @@ class mn_msa_living_arrangement(Variable):
         self_and_spouse = _ssi_couple_total(person, period.this_year, at_home)
         shares_home = person.household.sum(at_home) > self_and_spouse
         if period.start.year >= 2019:
-            # Combined Manual 0020.21, since the issue of March 2019 at the
-            # latest: somebody who "receives SSI with Federal Living Arrangement
-            # A due to a presidential disaster declaration and/or being homeless"
-            # gets the standard for living alone. Social Security puts somebody
-            # who is homeless in arrangement A (POMS SI 00835.060 E.1). That
+            # Social Security assigns homeless people to arrangement A
+            # (POMS SI 00835.060 E.1). That
             # includes a child with a parent, because a family without a
             # residence isn't a household (SI 01310.140 A), although the
             # model's SSI has its own arrangement for the child. The $30 in a
@@ -205,6 +205,15 @@ class mn_msa_living_arrangement(Variable):
                 _ssi_couple_total(person, period.this_year, displaced.astype(int)) > 0,
                 displaced,
             )
+            # Combined Manual 0020.21 (April 2024, p. 17, and January 2026,
+            # pp. 4-5) specifies arrangement A for disaster displacement. The
+            # edition of March 2019 only asks for the full rate, which C has,
+            # too. Apply it individually after sharing the report.
+            if period.start >= instant("2024-04-01"):
+                displaced = displaced & (
+                    federal_arrangement
+                    == federal_arrangement.possible_values.OWN_HOUSEHOLD
+                )
             # SI 01310.140 B.1.b excludes parental deeming without a residence.
             # Only restore the arrangement here. SSI itself is unchanged.
             deemed = person(

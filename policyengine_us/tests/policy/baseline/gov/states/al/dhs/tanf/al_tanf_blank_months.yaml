@@ -1,0 +1,122 @@
+# A blank month and an entered zero look the same once anybody in the calculation
+# has that month. A month counts as zero only if the person's own months add up to
+# their sources for the year. 2026 grant for two people: $304 a month.
+- name: A pension with only January entered keeps its average in the other months
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        pension_income: 1_200
+        tanf_gross_unearned_income:
+          2026-01: 100
+      child1:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+  output:
+    # $1,200 / 12 = $100 a month. 12 x ($304 - $100) = $2,448.
+    al_tanf: 2_448
+
+- name: A pension with only January entered beside a family with every month entered
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        pension_income: 1_200
+        tanf_gross_unearned_income:
+          2026-01: 100
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        pension_income: 1_200
+        tanf_gross_unearned_income:
+          2026-01: 100
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 100
+          2026-08: 100
+          2026-09: 100
+          2026-10: 100
+          2026-11: 100
+          2026-12: 100
+      child2:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+  output:
+    al_tanf: [2_448, 2_448]
+
+- name: A child's entries don't empty the parent's blank months
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        interest_income: 3_600
+        tanf_gross_unearned_income:
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+      child1:
+        age: 6
+        interest_income: 1
+        tanf_gross_unearned_income:
+          2026-01: 1
+      parent2:
+        age: 35
+        interest_income: 3_600
+        tanf_gross_unearned_income:
+          2026-12: 300
+      child2:
+        age: 6
+        interest_income: 10
+        tanf_gross_unearned_income:
+          2026-01: 1
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+          2026-07: 1
+          2026-08: 1
+          2026-09: 1
+          2026-10: 1
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+  output:
+    al_tanf_countable_income:
+      # The first parent's January keeps $300. The second parent's January too.
+      2026-01: [301, 301]
+      2026-12: [300, 300]
