@@ -1,0 +1,1 @@
+New Mexico's low-income comprehensive rebate now uses both spouses' modified gross income when they file linked separate returns. Each return keeps its own exemptions under NMSA 7-2-14(C). In 2025, two seniors with $17,400 in SSI and one student dependent receive $120.50 and $94.50 ($215 total) instead of $491. SSI, marital grouping and the property tax rebate are unchanged.
