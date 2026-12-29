@@ -21,7 +21,9 @@ class is_tanf_recipient_paid_or_withheld(Variable):
         'other purposes." New Hampshire He-W 670.03(b)(5) says "No payment shall '
         'be made" below the minimum and cites 45 CFR 233.20(a)(3)(viii), which '
         'deems the individual "a recipient of aid for all other purposes" except '
-        "community work experience. Ohio also counts grants withheld under "
+        "community work experience. Hawaii HAR 17-680-7(e) says "
+        '"The family shall be considered a financial assistance recipient for '
+        'all other purposes". Ohio also counts grants withheld under '
         "OAC 5101:1-23-40(E). Every other state goes by the paid amount."
     )
     reference = (
@@ -30,6 +32,7 @@ class is_tanf_recipient_paid_or_withheld(Variable):
         "https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_ii_II",
         "https://www.law.cornell.edu/uscode/text/42/9840#a_1_B_i",
         "https://cdss.ca.gov/ord/entres/getinfo/pdf/12EAS.pdf#page=58",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=6",
         "https://gc.nh.gov/rules/state_agencies/he-w600.html",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-40",
         "https://www.law.cornell.edu/cfr/text/45/233.20#a_3_viii",
@@ -47,6 +50,15 @@ class is_tanf_recipient_paid_or_withheld(Variable):
             recipient = recipient | (
                 california & receives_calworks_aid(spm_unit, period, "tanf", parameters)
             )
+
+        hawaii = state == StateCode.HI
+        if hawaii.any() and not _payment_decides(
+            spm_unit, period, {"tanf", "tanf_if_takes_up", "hi_tanf"}, parameters
+        ):
+            for month in period.get_subperiods(MONTH):
+                recipient = recipient | (
+                    hawaii & spm_unit("hi_tanf_payment_withheld", month)
+                )
 
         ohio = state == StateCode.OH
         if ohio.any() and not _payment_decides(

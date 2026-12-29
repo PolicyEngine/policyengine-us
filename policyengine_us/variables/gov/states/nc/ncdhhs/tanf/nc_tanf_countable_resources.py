@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.cash_assets import cash_assets_without
+from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.nc_tanf_excluded_non_parent_adult import (
+    may_be_unnamed_parent,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
 )
@@ -49,11 +52,13 @@ class nc_tanf_countable_resources(Variable):
             is_child = person("age", period) < p.eligibility.age_limit
             qualified = person("nc_tanf_immigration_status_eligible", period)
             # WF-115 I.C.2 counts the savings of "any parent" left out for
-            # immigration status, a minor parent included. In a unit without
-            # an adult the parent is a minor, and no entry has to say which.
-            minor_parent = is_parent_of_child_in_spm_unit(
-                person, period, is_child
-            ) | ~person.spm_unit.any(~is_child)
+            # immigration status, a minor parent included. A named parent's
+            # own blank ids cannot make their children possible parents.
+            named_parent = is_parent_of_child_in_spm_unit(person, period, is_child)
+            minor_parent = named_parent | (
+                ~person.spm_unit.any(~is_child)
+                & may_be_unnamed_parent(person, period, is_child & ~named_parent)
+            )
             excluded = (
                 excluded
                 | (is_child & ~qualified & ~minor_parent)

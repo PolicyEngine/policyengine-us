@@ -93,7 +93,11 @@
       2026-10: [237, 174, 229, 245, 189, 237]
     # 1: 3 x ($800 - $237) = $1,689. 2: 9 x ($800 - $185) + 3 x ($800 - $174) = $7,413.
     # 3: 3 x ($800 - $229) = $1,713. 5: 9 x ($800 - $185) + 3 x ($800 - $189) = $7,368.
-    oh_child_care_subsidies: [1_689, 7_413, 1_713, 0, 7_368, 0]
+    oh_ccap: [1_689, 7_413, 1_713, 0, 7_368, 0]
+    # In the other months, 1, 3, 4 and 6 are above that limit and below 200%, $3,525
+    # through September. So they get the Child Care Choice Voucher: the lower of $800 for
+    # a toddler at a center and the $800 charge, for 9, 9, 12 and 12 months.
+    oh_ccvp: [7_200, 0, 7_200, 9_600, 0, 9_600]
 
 - name: An enrolled family of three with $1,000 a week pays the copayment of the band below.
   period: 2026-10

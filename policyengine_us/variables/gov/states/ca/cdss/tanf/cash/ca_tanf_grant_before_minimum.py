@@ -4,6 +4,10 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_
     monthly_maximum_payment,
 )
 
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_countable_income_recipient import (
+    recipient_income,
+)
+
 HALF_CENTS_PER_DOLLAR = 200
 ONE_CENT = 0.01
 
@@ -17,6 +21,35 @@ def drop_cents(annual_amount):
     """
     half_cents = np.rint(annual_amount.astype(float) * HALF_CENTS_PER_DOLLAR)
     return half_cents // (HALF_CENTS_PER_DOLLAR * MONTHS_IN_YEAR)
+
+
+def monthly_income(spm_unit, period, parameters, annual_amount):
+    """MPP 44-315.316 uses earnings in the month anticipated."""
+    year = period.this_year
+    average = drop_cents(annual_amount)
+    if is_set_directly(spm_unit, year, "ca_tanf_earned_income") or is_set_directly(
+        spm_unit, year, "ca_tanf_countable_income_recipient"
+    ):
+        return average
+
+    person = spm_unit.members
+    months = year.get_subperiods(MONTH)
+    earnings = [
+        spm_unit.sum(
+            np.rint(person("ca_tanf_earned_income_person", month).astype(float) * 100)
+        )
+        for month in months
+    ]
+    varies = np.ptp(earnings, axis=0) > 0
+    if not varies.any():
+        return average
+
+    # Annualize this month's earnings and apply this month's disregard
+    # before dropping cents from the monthly share.
+    earned = earnings[period.start.month - 1] * MONTHS_IN_YEAR / 100
+    p = parameters(period).gov.states.ca.cdss.tanf.cash.income
+    amount = recipient_income(spm_unit, year, p, earned)
+    return where(varies, drop_cents(amount), average)
 
 
 class ca_tanf_grant_before_minimum(Variable):
@@ -40,7 +73,7 @@ class ca_tanf_grant_before_minimum(Variable):
         # risen since January. An amount that was entered, or that a reform
         # changed, applies evenly to each month.
         # The MAP of a unit that counts another adult is too high already. Leave out
-        # the increase there, and round income up from a cent below a whole dollar.
+        # the increase there and preserve the earlier income rounding tolerance.
         has_other_adult = spm_unit("ca_tanf_has_other_adult", year)
         maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
         if not is_set_directly(spm_unit, year, "ca_tanf_maximum_payment"):
@@ -52,9 +85,14 @@ class ca_tanf_grant_before_minimum(Variable):
             maximum_payment = maximum_payment + increase
         pregnancy_special_need = spm_unit("ca_tanf_pregnancy_special_need", period)
         # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.
-        countable_income = drop_cents(
-            spm_unit("ca_tanf_countable_income_recipient", year)
-            + where(has_other_adult, ONE_CENT, 0)
+        annual_amount = spm_unit("ca_tanf_countable_income_recipient", year)
+        tolerance = max_(
+            ONE_CENT, 4 * np.spacing(np.abs(annual_amount).astype(np.float32))
+        )
+        countable_income = where(
+            has_other_adult,
+            np.floor((annual_amount + tolerance) / MONTHS_IN_YEAR),
+            monthly_income(spm_unit, period, parameters, annual_amount),
         )
         # SSI/SSP recipients are excluded from the AU (MPP 82-832.1(d)), so
         # they are left out of both sides of the immigration proration.

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import (
+    credit_exclusion,
+)
 
 
 class va_child_dependent_care_deduction_cdcc_limit(Variable):
@@ -32,5 +35,5 @@ class va_child_dependent_care_deduction_cdcc_limit(Variable):
         # multiplied by the decimal (line 31) — already reduced by the IRC § 129
         # employer-provided dependent care benefits under § 21(c). Mirror that
         # reduction so the deduction base matches the federal credit's base.
-        exclusion = tax_unit("dependent_care_assistance_exclusion", period)
+        exclusion = credit_exclusion(tax_unit, period, parameters)
         return max_(dollar_limit - exclusion, 0)

@@ -374,19 +374,19 @@
     # Without an eligible foster child, count $12,000 / 12 = $1,000.
     id_iccp_countable_income: 1_000
 
-- name: Do not round a four-person household above the exact applicant limit
+- name: Do not let addition push a four-person household above the posted applicant limit
   period: 2026-10
   absolute_error_margin: 0
   input:
     people:
       parent_one:
         age: {2026: 35}
-        social_security: {2026: 31_320.72}
-        pension_income: {2026: 21_554.88}
-        interest_income: {2026: 1_363.44}
+        social_security: {2026: 14_664.48}
+        pension_income: {2026: 12_918.36}
+        interest_income: {2026: 1_939.56}
       parent_two:
         age: {2026: 36}
-        pension_income: {2026: 3_510.96}
+        pension_income: {2026: 12_273.60}
       child_one:
         age: {2026: 3}
       child_two:
@@ -398,10 +398,11 @@
         members: [parent_one, parent_two, child_one, child_two]
         state_code: {2026: ID}
   output:
-    # $2,610.06 + $1,796.24 + $113.62 + $292.58 = $4,812.50 per month.
-    # The $33,000 x 175% / 12 applicant limit includes equality.
+    # $1,222.04 + $1,076.53 + $161.63 + $1,022.80 = $3,483 per month.
+    # The department's applicant limit is 130% of the 2025 guideline, rounded up:
+    # $32,150 x 130% / 12 = $3,482.92, so $3,483. It includes equality.
     id_iccp_income_eligible: true
-    id_iccp_countable_income: 4_812.50
+    id_iccp_countable_income: 3_483
 
 - name: Count the parent's income when a foster child and an own child both need care
   period: 2026-10
@@ -612,8 +613,8 @@
       starting_home: {members: [starting_parent, starting_foster_child], state_code: {2026: ID}}
   output:
     # Section 072.13 leaves out the parent's $60,000 / 12 = $5,000 only in a
-    # licensed month. The two-person applicant limit in section 070.01 is
-    # $21,640 x 175% / 12 = $3,155.83.
+    # licensed month. The department's two-person applicant limit is
+    # $21,150 x 130% / 12 = $2,291.25, rounded up to $2,292.
     id_iccp_countable_income: {"2026-10": [0, 5_000], "2026-11": [5_000, 0]}
     # Pay min($1,200 / 12, $500) - $0 in a licensed month, and $0 otherwise.
     id_iccp: {"2026-10": [100, 0], "2026-11": [0, 100]}
@@ -647,8 +648,8 @@
   output:
     id_iccp_eligible_child: [false, true, true]
     # Section 072.13 counts a foster parent's income for their own child. Count
-    # $60,000 / 12 = $5,000, above the three-person applicant limit in section
-    # 070.01 of $27,320 x 175% / 12 = $3,984.17.
+    # $60,000 / 12 = $5,000, above the department's three-person applicant
+    # limit of $26,650 x 130% / 12 = $2,887.08, rounded up to $2,888.
     id_iccp_countable_income: 5_000
     id_iccp_income_eligible: false
     id_iccp_eligible: false
@@ -685,7 +686,7 @@
   output:
     # Section 072.13 leaves out the licensed parent's $5,000. Count the other
     # adult's $60,000 / 12 = $5,000 less the standard 50% in section 075.03.a:
-    # $2,500, below the three-person applicant limit of $3,984.17.
+    # $2,500, below the three-person applicant limit of $2,888.
     id_iccp_countable_income: 2_500
     id_iccp_income_eligible: true
     id_iccp_eligible: true
@@ -726,7 +727,7 @@
     # adult's $48,000 / 12 = $4,000. Section 073 deducts support paid by a
     # parent who receives benefits, and doesn't require the payer's income to
     # count: $4,000 - $14,400 / 12 = $2,800. Without the deduction, $4,000
-    # exceeds the three-person applicant limit of $3,984.17.
+    # exceeds the three-person applicant limit of $2,888.
     id_iccp_countable_income: 2_800
     id_iccp_income_eligible: true
     id_iccp_eligible: true
