@@ -95,7 +95,7 @@
         is_tax_unit_head: true
         meets_ssi_disability_criteria: false
         employment_income: 24_000
-        ssi_countable_resources: 2_000
+        medicaid_worker_buy_in_resources: {2026-10: 2_000, 2026-11: 2_000}
         medicaid_worker_buy_in_medically_improved: {2026-10: true, 2026-11: true}
       basic:
         age: 41
