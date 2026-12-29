@@ -1,0 +1,18 @@
+description: Minnesota doesn't reduce itemized deductions below the standard deduction if this is true.
+values:
+  2015-01-01: true
+  # Section 290.0122, subdivision 2, has no such limit from 2019.
+  2019-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Minnesota itemized deduction reduction limited to the excess over the standard deduction
+  reference:
+    - title: 2015 Minnesota Schedule M1M, Worksheet for Line 1, steps 12 to 19
+      href: https://web.archive.org/web/20161215065750/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_15.pdf#page=3
+    - title: Minnesota Statutes 2018, section 290.0131, subdivision 12(a)
+      href: https://www.revisor.mn.gov/statutes/2018/cite/290.0131#stat.290.0131.12
+    - title: 2018 Minnesota Schedule M1SA, Worksheet for Line 28, steps 12 to 17
+      href: https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=8
+    - title: Minnesota Statutes 2019, section 290.0122, subdivision 2
+      href: https://www.revisor.mn.gov/statutes/2019/cite/290.0122#stat.290.0122.2

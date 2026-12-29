@@ -1,0 +1,65 @@
+# 2025 Schedule OR-A, line 7: "Personal property taxes." Line 9 is the total of
+# lines 5 to 7, up to the federal limit (40,000 for 2025 and 10,000 for 2024):
+# https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a-inst_101-007-1_2025.pdf#page=3
+
+- name: Oregon deducts personal property taxes after a sales tax election
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 42, employment_income: 171_600, charitable_cash_donations: 19_296, real_estate_taxes: 12_000}
+    households:
+      home: {members: [filer], state_code: OR}
+    tax_units:
+      return:
+        members: [filer]
+        personal_property_taxes: 1_500
+        state_and_local_tax_election: SALES_TAX
+        state_withheld_income_tax: 8_580
+        local_income_tax: 1_716
+        state_sales_tax: 700
+        local_sales_tax: 0
+  output:
+    # Line 5: 0 after the election. Lines 6 and 7: 12,000 + 1,500. Gifts:
+    # 19,296.
+    or_itemized_deductions: 32_796
+
+- name: Oregon deducts personal property taxes beside a local income tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 42, employment_income: 120_000, charitable_cash_donations: 24_000, real_estate_taxes: 2_000}
+    households:
+      home: {members: [filer], state_code: OR}
+    tax_units:
+      return:
+        members: [filer]
+        personal_property_taxes: 1_500
+        state_withheld_income_tax: 5_000
+        local_income_tax: 1_000
+        state_sales_tax: 0
+        local_sales_tax: 0
+  output:
+    # Lines 5, 6 and 7: 1,000 + 2,000 + 1,500. Gifts: 24,000.
+    or_itemized_deductions: 28_500
+
+- name: Oregon caps lines 5 to 7 together
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 42, employment_income: 120_000, charitable_cash_donations: 24_000, real_estate_taxes: 8_000}
+    households:
+      home: {members: [filer], state_code: OR}
+    tax_units:
+      return:
+        members: [filer]
+        personal_property_taxes: 3_000
+        state_withheld_income_tax: 5_000
+        local_income_tax: 1_000
+        state_sales_tax: 0
+        local_sales_tax: 0
+  output:
+    # 1,000 + 8,000 + 3,000 = 12,000, above the cap of 10,000. Gifts: 24,000.
+    or_itemized_deductions: 34_000

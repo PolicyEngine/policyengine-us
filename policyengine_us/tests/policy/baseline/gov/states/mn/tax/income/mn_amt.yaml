@@ -110,3 +110,77 @@
     # 25% x (300,000 - 150,000) = 37,500; line 25 exemption 57,800.
     # Line 27 AMT = 6.75% x (300,000 - 57,800) = 6.75% x 242,200 = 16,348.50.
     mn_amt: 16_348.50
+
+# Schedule M1MT, line 21, for each year: with 100,000 of income the exemption
+# is whole and the tax is 6.75% of the rest.
+- name: Minnesota minimum tax exemption in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [HEAD_OF_HOUSEHOLD, JOINT, SEPARATE]
+    mn_amt_taxable_income: [100_000, 100_000, 75_000]
+    mn_basic_tax: [0, 0, 0]
+  output:
+    # 0.0675 * (100,000 - 55,020), and likewise with 73,360 and 36,680.
+    mn_amt: [3036.15, 1798.20, 2586.60]
+
+- name: Minnesota minimum tax exemption in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [HEAD_OF_HOUSEHOLD, JOINT, SEPARATE]
+    mn_amt_taxable_income: [100_000, 100_000, 75_000]
+    mn_basic_tax: [0, 0, 0]
+  output:
+    # 0.0675 * (100,000 - 55,270), and likewise with 73,690 and 36,840.
+    mn_amt: [3019.28, 1775.93, 2575.80]
+
+- name: Minnesota minimum tax exemption in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [HEAD_OF_HOUSEHOLD, JOINT, SEPARATE]
+    mn_amt_taxable_income: [100_000, 100_000, 75_000]
+    mn_basic_tax: [0, 0, 0]
+  output:
+    # 0.0675 * (100,000 - 55,710), and likewise with 74,280 and 37,140.
+    mn_amt: [2989.58, 1736.10, 2555.55]
+
+- name: Minnesota minimum tax exemption in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [HEAD_OF_HOUSEHOLD, JOINT, SEPARATE]
+    mn_amt_taxable_income: [100_000, 100_000, 75_000]
+    mn_basic_tax: [0, 0, 0]
+  output:
+    # 0.0675 * (100,000 - 56,820), and likewise with 75,760 and 37,880.
+    mn_amt: [2914.65, 1636.20, 2505.60]
+
+- name: Minnesota minimum tax exemption in 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [HEAD_OF_HOUSEHOLD, JOINT, SEPARATE]
+    mn_amt_taxable_income: [100_000, 100_000, 75_000]
+    mn_basic_tax: [0, 0, 0]
+  output:
+    # 0.0675 * (100,000 - 58,190), and likewise with 77,590 and 38,800.
+    mn_amt: [2822.18, 1512.68, 2443.50]
+
+- name: Minnesota minimum tax exemption in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [HEAD_OF_HOUSEHOLD, JOINT, SEPARATE]
+    mn_amt_taxable_income: [100_000, 100_000, 75_000]
+    mn_basic_tax: [0, 0, 0]
+  output:
+    # 0.0675 * (100,000 - 59,150), and likewise with 78,880 and 39,440.
+    mn_amt: [2757.38, 1425.60, 2400.30]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    payments_count_on_return,
+)
 
 
 def compute_charitable_deduction(
@@ -127,6 +130,7 @@ def charitable_deduction_before_floor_given_contribution_base(
     non_50_pct_cash_add_back=None,
     eligible_members=None,
     *,
+    cash_50_variable="federal_scholarship_charitable_cash_donations",
     cash_exclusion=None,
     cash_exclusion_non_50_pct=0,
     charity_rules=None,
@@ -148,14 +152,17 @@ def charitable_deduction_before_floor_given_contribution_base(
     #   (B) Cash & non-cash ordinary to non-50% limit orgs: 30% AGI (reduced by 50% gifts)
     #   (C) Capital gain property to 50% limit orgs: 30% AGI (reduced by ordinary 50% gifts)
     #   (D) Capital gain property to non-50% limit orgs: 20% AGI (taken into account last)
+    if eligible_members is None:
+        # As for property taxes, exclude dependents' own gifts unless
+        # a filer may be missing, in which case all members count.
+        eligible_members = payments_count_on_return(tax_unit, period)
+
     def contributions(variable):
-        if eligible_members is None:
-            return add(tax_unit, period, [variable])
         return tax_unit.sum(
             where(eligible_members, tax_unit.members(variable, period), 0)
         )
 
-    cash_50 = contributions("resolved_charitable_cash_donations_50_pct")
+    cash_50 = contributions(cash_50_variable)
     cash_non_50 = contributions("resolved_charitable_cash_donations_non_50_pct")
     if cash_exclusion is not None:
         # Use the reported category first. Allocate unclassified exclusions to
@@ -208,6 +215,7 @@ def charitable_deduction_given_contribution_base(
     positive_agi,
     eligible_members=None,
     *,
+    cash_50_variable="federal_scholarship_charitable_cash_donations",
     cash_exclusion=None,
     cash_exclusion_non_50_pct=0,
 ):
@@ -219,6 +227,7 @@ def charitable_deduction_given_contribution_base(
         parameters,
         positive_agi,
         eligible_members=eligible_members,
+        cash_50_variable=cash_50_variable,
         cash_exclusion=cash_exclusion,
         cash_exclusion_non_50_pct=cash_exclusion_non_50_pct,
     )
@@ -240,7 +249,7 @@ class charitable_deduction(Variable):
     unit = USD
     documentation = "Deduction from taxable income for charitable donations."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/170"
+    reference = "https://uscode.house.gov/us/usc/t26/s170/"
 
     def formula(tax_unit, period, parameters):
         positive_agi = tax_unit("positive_agi", period)

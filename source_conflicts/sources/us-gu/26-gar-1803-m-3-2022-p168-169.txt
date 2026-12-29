@@ -1,0 +1,31 @@
+Source: https://col.guamcourts.gov/sites/default/files/26GAR001-01.pdf#page=168
+Section 1803(m), heading and paragraph (3), pages 168-169, with page footers and headers, fetched 2026-12-24, text extracted with pdftotext -layout (poppler). "[...]" marks paragraphs (1) and (2), left out.
+PDF SHA256: f507e443a3a13e139ba41bed3940490c31755a51f4b6071f265ff9aa56b941c4
+
+                    (m) Treatment of a Household Member who fails or refuses
+               to sign the Declaration and/or fails to provide acceptable Alien
+               Verification.
+
+[...]
+
+                         (3) Food Stamps: When a member fails or refuses to
+                    sign the declaration in the Food Stamp Application Form,
+                    and/or fails to provide acceptable verification of alien status,
+                    he/she is treated as a non-household member. That member
+
+                                                168
+
+COL4/18/2022
+
+                               26 GAR - PUBLIC HEALTH SOCIAL SERVICES
+                       DIV. 1 - DIRECTOR OF PUBLIC HEALTH & SOCIAL SERVICES
+
+                    is EXCLUDED from the Food Stamp household. However,
+                    the ENTIRE RESOURCES of that member is counted as
+                    resources of the household. The INCOME of that member is
+                    PRO-RATED and his share of his income excluded but the
+                    remaining amount is counted as the household’s income.
+                              EXAMPLE: Household size 5. Non-compliant
+                          member has income of $500.00. 500 divided by 5 = 100.
+                          500 - 100 = 400. The $400.00 pro-rated share shall be
+                          considered as income to the household.

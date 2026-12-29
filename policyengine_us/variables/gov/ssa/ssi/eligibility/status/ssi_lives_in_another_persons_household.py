@@ -7,6 +7,6 @@ class ssi_lives_in_another_persons_household(Variable):
     label = "Lives in another person's household for SSI purposes"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/cfr/text/20/416.1132",
+        "https://www.ecfr.gov/current/title-20/section-416.1132",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0500835200",
     )

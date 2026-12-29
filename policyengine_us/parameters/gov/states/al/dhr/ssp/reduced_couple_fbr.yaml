@@ -1,0 +1,11 @@
+description: Alabama lists this reduced monthly federal benefit rate for couples in its published SSP chart, with zero indicating use of the federal calculation.
+values:
+  1995-01-01: 458
+  1996-01-01: 0
+metadata:
+  label: Alabama SSP published reduced couple federal benefit rate
+  unit: currency-USD
+  period: month
+  reference:
+    - title: Alabama Administrative Code 660-2-4-.26a, January 1995 chart, page 26
+      href: https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=26
