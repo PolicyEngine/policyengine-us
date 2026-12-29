@@ -1,3 +1,10 @@
+## [2.292.9] - 2026-12-29
+
+### Fixed
+
+- Apply the $55 minimum and $1,226 maximum from Kansas's fiscal year 2027 plan to the Low Income Energy Assistance Program from October 2026.
+
+
 ## [2.292.8] - 2026-12-29
 
 ### Changed
