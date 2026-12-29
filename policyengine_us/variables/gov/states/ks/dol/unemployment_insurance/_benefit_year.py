@@ -39,6 +39,7 @@ WAGES_LEFT = (
 # Kansas's variables that depend on the day the benefit year began, each after the
 # ones it reads.
 READ_THE_START_DAY = (
+    "ks_ui_max_weeks",
     "ks_ui_weekly_benefit_amount_with_all_wages",
     "ks_ui_meets_requalifying_test",
     "ks_ui_weekly_benefit_amount",

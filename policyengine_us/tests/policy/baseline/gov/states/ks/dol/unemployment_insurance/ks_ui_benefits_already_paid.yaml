@@ -2092,3 +2092,69 @@
     ks_ui_benefits_already_paid: [2_030, 2_442, 1_632]
     ks_ui_weeks_already_paid: [10, 9, 4]
     ks_ui: [2_448, 2_856, 3_672]
+
+- name: June 7 2020 claim with reduced weeks and no prior weeks out of work
+  period: 2021
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2020: 9600, 2021: 9600}
+        ks_ui_base_period_wages: {2020: 28800, 2021: 28800}
+        ks_ui_quarters_with_wages: {2020: 3, 2021: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: 159, 2021: -208}
+        weeks_unemployed: {2021: 13}
+        ks_ui_gross_weekly_earnings: {2020: 400, 2021: 0}
+        ks_ui_benefits_already_paid_reported: {2021: 1650}
+      p1:
+        ks_ui_high_quarter_wages: {2020: 9600, 2021: 9600}
+        ks_ui_base_period_wages: {2020: 28800, 2021: 28800}
+        ks_ui_quarters_with_wages: {2020: 3, 2021: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: 159, 2021: -208}
+        weeks_unemployed: {2021: 13}
+        ks_ui_gross_weekly_earnings: {2020: 389, 2021: 0}
+        ks_ui_benefits_already_paid_reported: {2021: 1936}
+      p2:
+        ks_ui_high_quarter_wages: {2020: 9600, 2021: 9600}
+        ks_ui_base_period_wages: {2020: 28800, 2021: 28800}
+        ks_ui_quarters_with_wages: {2020: 3, 2021: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: 159, 2021: -208}
+        weeks_unemployed: {2021: 9}
+        ks_ui_gross_weekly_earnings: {2020: 389, 2021: 0}
+        ks_ui_benefits_already_paid_reported: {2021: 1936}
+      p3:
+        ks_ui_high_quarter_wages: {2020: 9600, 2021: 9600}
+        ks_ui_base_period_wages: {2020: 28800, 2021: 28800}
+        ks_ui_quarters_with_wages: {2020: 3, 2021: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: 159, 2021: -208}
+        weeks_unemployed: {2021: 10}
+        ks_ui_gross_weekly_earnings: {2020: 389, 2021: 0}
+        ks_ui_benefits_already_paid_reported: {2021: 1936}
+      p4:
+        ks_ui_high_quarter_wages: {2020: 9600, 2021: 9600}
+        ks_ui_base_period_wages: {2020: 28800, 2021: 28800}
+        ks_ui_quarters_with_wages: {2020: 3, 2021: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: 159, 2021: -208}
+        weeks_unemployed: {2021: 11}
+        ks_ui_gross_weekly_earnings: {2020: 389, 2021: 0}
+        ks_ui_benefits_already_paid_reported: {2021: 1936}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2020: KS, 2021: KS}
+      h1:
+        members: [p1]
+        state_code: {2020: KS, 2021: KS}
+      h2:
+        members: [p2]
+        state_code: {2020: KS, 2021: KS}
+      h3:
+        members: [p3]
+        state_code: {2020: KS, 2021: KS}
+      h4:
+        members: [p4]
+        state_code: {2020: KS, 2021: KS}
+  output:
+    # 408 - (400 - 102) = 110, 1650 / 110 = 15. At 389, 1936 / 121 = 16, leaving 10.
+    ks_ui_max_weeks: [26, 26, 26, 26, 26]
+    ks_ui_weeks_already_paid: [15, 16, 16, 16, 16]
+    ks_ui: [4488, 4080, 3672, 4080, 4080]

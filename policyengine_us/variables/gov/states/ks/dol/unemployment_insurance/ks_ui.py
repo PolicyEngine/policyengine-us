@@ -382,8 +382,10 @@ class ks_ui(Variable):
       established", which points to $637. The state's notice in the Kansas
       Register gives $165 and $663 to new claims filed on or after July 1. The
       model uses the benefit year's $159 and $637.
-    - The unemployment rate that sets the maximum weeks is also fixed when the
-      benefit year begins, but every rate in the model gives 16 weeks.
+    - ks_ui_max_weeks uses the same start for both the week and dollar limits.
+      Covered claims from January 1, 2020 through September 4, 2021 get 26
+      weeks in those pay years. Annual data cannot split payments at the
+      September cutoff. Blank starts and 2022 payments keep the ordinary limit.
 
     Not modeled: alternative base periods, including a claim after a qualifying
     injury (44-705(g)), which has no eight-times test of its own; waiting-week

@@ -35,3 +35,140 @@
       person:
         # Rate 2.8% < 5%.
         ks_ui_max_weeks: 16
+
+- name: December 31 before the temporary limit
+  period: 2019
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2018: 9600, 2019: 9600}
+        ks_ui_base_period_wages: {2018: 28800, 2019: 28800}
+        ks_ui_quarters_with_wages: {2018: 3, 2019: 3}
+        unemployment_insurance_benefit_year_start_day: {2019: 365}
+        weeks_unemployed: {2019: 1}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2018: KS, 2019: KS}
+  output:
+    # HB 2196 section 12 starts coverage the next day.
+    ks_ui_max_weeks: 16
+
+- name: January 1 coverage and a June claim reaching the wage ceiling
+  period: 2020
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2019: 9600, 2020: 9600}
+        ks_ui_base_period_wages: {2019: 28800, 2020: 28800}
+        ks_ui_quarters_with_wages: {2019: 3, 2020: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: -1}
+        weeks_unemployed: {2020: 30}
+      p1:
+        ks_ui_high_quarter_wages: {2019: 9600, 2020: 9600}
+        ks_ui_base_period_wages: {2019: 28800, 2020: 28800}
+        ks_ui_quarters_with_wages: {2019: 3, 2020: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: 1}
+        weeks_unemployed: {2020: 30}
+      p2:
+        ks_ui_high_quarter_wages: {2019: 9600, 2020: 9600}
+        ks_ui_base_period_wages: {2019: 28800, 2020: 28800}
+        ks_ui_quarters_with_wages: {2019: 3, 2020: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: 2}
+        weeks_unemployed: {2020: 30}
+      p3:
+        ks_ui_high_quarter_wages: {2019: 9600, 2020: 9600}
+        ks_ui_base_period_wages: {2019: 28800, 2020: 28800}
+        ks_ui_quarters_with_wages: {2019: 3, 2020: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: 159}
+        weeks_unemployed: {2020: 30}
+      p4:
+        ks_ui_high_quarter_wages: {2019: 9600, 2020: 9600}
+        ks_ui_base_period_wages: {2019: 28800, 2020: 28800}
+        ks_ui_quarters_with_wages: {2019: 3, 2020: 3}
+        unemployment_insurance_benefit_year_start_day: {2020: 0}
+        weeks_unemployed: {2020: 30}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2019: KS, 2020: KS}
+      h1:
+        members: [p1]
+        state_code: {2019: KS, 2020: KS}
+      h2:
+        members: [p2]
+        state_code: {2019: KS, 2020: KS}
+      h3:
+        members: [p3]
+        state_code: {2019: KS, 2020: KS}
+      h4:
+        members: [p4]
+        state_code: {2019: KS, 2020: KS}
+  output:
+    # After waiting, min(29 x 408, 26 x 408, 28800 / 3) = 9600. A blank keeps 16.
+    ks_ui_max_weeks: [16, 26, 26, 26, 16]
+    ks_ui_maximum_benefit_amount: [6528, 9600, 9600, 9600, 6528]
+    ks_ui: [6528, 9600, 9600, 9600, 6528]
+
+- name: September 4 through 6 and an unknown start
+  period: 2021
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2020: 9600, 2021: 9600}
+        ks_ui_base_period_wages: {2020: 28800, 2021: 28800}
+        ks_ui_quarters_with_wages: {2020: 3, 2021: 3}
+        unemployment_insurance_benefit_year_start_day: {2021: 247}
+        weeks_unemployed: {2021: 1}
+      p1:
+        ks_ui_high_quarter_wages: {2020: 9600, 2021: 9600}
+        ks_ui_base_period_wages: {2020: 28800, 2021: 28800}
+        ks_ui_quarters_with_wages: {2020: 3, 2021: 3}
+        unemployment_insurance_benefit_year_start_day: {2021: 248}
+        weeks_unemployed: {2021: 1}
+      p2:
+        ks_ui_high_quarter_wages: {2020: 9600, 2021: 9600}
+        ks_ui_base_period_wages: {2020: 28800, 2021: 28800}
+        ks_ui_quarters_with_wages: {2020: 3, 2021: 3}
+        unemployment_insurance_benefit_year_start_day: {2021: 249}
+        weeks_unemployed: {2021: 1}
+      p3:
+        ks_ui_high_quarter_wages: {2020: 9600, 2021: 9600}
+        ks_ui_base_period_wages: {2020: 28800, 2021: 28800}
+        ks_ui_quarters_with_wages: {2020: 3, 2021: 3}
+        unemployment_insurance_benefit_year_start_day: {2021: 0}
+        weeks_unemployed: {2021: 1}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2020: KS, 2021: KS}
+      h1:
+        members: [p1]
+        state_code: {2020: KS, 2021: KS}
+      h2:
+        members: [p2]
+        state_code: {2020: KS, 2021: KS}
+      h3:
+        members: [p3]
+        state_code: {2020: KS, 2021: KS}
+  output:
+    # The ordinary schedule resumes September 5.
+    ks_ui_max_weeks: [26, 16, 16, 16]
+
+- name: A June 2021 start cannot extend temporary coverage into 2022
+  period: 2022
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2021: 9600, 2022: 9600}
+        ks_ui_base_period_wages: {2021: 28800, 2022: 28800}
+        ks_ui_quarters_with_wages: {2021: 3, 2022: 3}
+        unemployment_insurance_benefit_year_start_day: {2021: 158, 2022: -208}
+        weeks_unemployed: {2022: 10}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2021: KS, 2022: KS}
+  output:
+    # The pay year is outside the temporary period.
+    ks_ui_max_weeks: 16
