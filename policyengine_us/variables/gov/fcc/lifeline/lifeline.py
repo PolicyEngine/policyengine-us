@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.fcc.lifeline.is_lifeline_eligible import (
+    categorically_eligible,
+)
+from policyengine_us.variables.gov.fcc.lifeline.is_lifeline_income_eligible import (
+    california_months,
+    entered,
+    lifeline_ratio,
+)
 
 
 class lifeline(Variable):
@@ -44,5 +52,24 @@ class lifeline(Variable):
         ks_supplement_amount = min_(phone_cost, ks_supplement * MONTHS_IN_YEAR)
         total_monthly_amount = federal_monthly_amount + tx_supplement
         max_amount = total_monthly_amount * MONTHS_IN_YEAR + ks_supplement_amount
+        ca = p.states.ca.fcc.lifeline
+        if ca.in_effect and (state_code == "CA").any():
+            override = entered(spm_unit, "is_lifeline_eligible", period) | entered(
+                spm_unit, "is_lifeline_income_eligible", period
+            )
+            if not override.all():
+                ratio, supplied = lifeline_ratio(spm_unit, period)
+                months = california_months(
+                    spm_unit, period, parameters, ratio, supplied
+                )
+                state_only = (
+                    (months > 0)
+                    & ~override
+                    & (ratio > np.float32(p.fcc.lifeline.fpg_limit))
+                )
+                if state_only.any():
+                    state_only &= ~categorically_eligible(spm_unit, period, parameters)
+                    # State-only eligibility does not confer the federal Tribal supplement.
+                    max_amount = where(state_only, months * ca.max_amount, max_amount)
         phone_broadband_cost = add(spm_unit, period, ["phone_cost", "broadband_cost"])
         return min_(phone_broadband_cost, max_amount)
