@@ -2203,8 +2203,9 @@
     hi_child_care_subsidies: [7_200, 0]
     hi_ccap_family_size: [2, 2]
 
-# Only the parent entries of the children in care count. Three people with
-# $3,200 pay 4%: 12 x ($600 - $128) = $5,664.
+# Only the possible second-parent check ignores this older child's blank
+# slot. A sibling outside care can still identify a parent or account for
+# an unassigned child count. Three people pay 4%: 12 x ($600 - $128) = $5,664.
 - name: Older child without care has an empty parent entry
   period: 2026
   absolute_error_margin: 0.01
@@ -2333,3 +2334,85 @@
       home: {members: [parent, aunt, child], state_code: HI}
   output:
     hi_ccap_activity_eligible: {2026-01: false}
+
+# Both resident parents count. The idle parent fails the activity test.
+- name: One listed parent and an idle second parent named by the child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tax_unit_role_input: HEAD, person_id: 11,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40, hi_ccap_is_family_unit_member: true}
+      second: {age: 31, tax_unit_role_input: HEAD, person_id: 12}
+      child: {age: 4, tax_unit_role_input: DEPENDENT, person_id: 13, immigration_status: CITIZEN,
+        is_in_k12_school: false, childcare_hours_per_week: 30, hi_ccap_provider_category: REGISTERED_FAMILY,
+        parent_1_id: 11, parent_2_id: 12}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [second]}
+    spm_units:
+      unit:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home: {members: [parent, second, child], state_code: HI}
+  output:
+    hi_child_care_subsidies: 0
+    hi_ccap_family_size: 3
+    hi_ccap_activity_eligible: {2026-01: false}
+
+# 10 x 52 / 12 < 87. Exhibit I and II give 12 x max($334 - 9% x $4,800, 0).
+- name: One listed parent and a second named parent working ten hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tax_unit_role_input: HEAD, person_id: 11,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40, hi_ccap_is_family_unit_member: true}
+      second: {age: 31, tax_unit_role_input: HEAD, person_id: 12,
+        employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 10}
+      child: {age: 4, tax_unit_role_input: DEPENDENT, person_id: 13, immigration_status: CITIZEN,
+        is_in_k12_school: false, childcare_hours_per_week: 30, hi_ccap_provider_category: REGISTERED_FAMILY,
+        parent_1_id: 11, parent_2_id: 12}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [second]}
+    spm_units:
+      unit:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home: {members: [parent, second, child], state_code: HI}
+  output:
+    hi_child_care_subsidies: 0
+    hi_ccap_family_size: 3
+    hi_ccap_countable_income: {2026-01: 4_800}
+    hi_ccap_authorized_activity_hours: {2026-01: 43.3333}
+
+# No second link. The entered size of one gives 12 x ($600 - 9% x $3,200).
+- name: One listed parent and a blank second ID
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tax_unit_role_input: HEAD, person_id: 11,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40, hi_ccap_is_family_unit_member: true}
+      second: {age: 31, tax_unit_role_input: HEAD, person_id: 12}
+      child: {age: 4, tax_unit_role_input: DEPENDENT, person_id: 13, immigration_status: CITIZEN,
+        is_in_k12_school: false, childcare_hours_per_week: 30, hi_ccap_provider_category: REGISTERED_FAMILY,
+        parent_1_id: 11}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [second]}
+    spm_units:
+      unit:
+        members: [parent, second, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home: {members: [parent, second, child], state_code: HI}
+  output:
+    hi_child_care_subsidies: 3_744
+    hi_ccap_family_size: 1
