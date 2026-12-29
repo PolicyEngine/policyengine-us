@@ -48,6 +48,7 @@ def election_earnings(tax_unit, period, election_year, parameters):
                 parameters,
                 person("irs_gross_income", period),
                 parameters(period).gov.irs.income.exemption.amount,
+                includes_care_benefits=True,
             )
             identified = related & (below[head] ^ below[spouse])
             relative = where(below[head], head, spouse)
