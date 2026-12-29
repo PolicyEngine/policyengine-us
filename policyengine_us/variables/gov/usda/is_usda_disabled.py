@@ -28,7 +28,8 @@ class is_usda_disabled(Variable):
             return qualifies
 
         supplements = parameters(period).gov.usda.state_supplement_programs
+        # Round to cents, so that a remainder of the subtraction isn't a payment.
         receives_supplement = np.logical_or.reduce(
-            [add(person, period, [program]) > 0 for program in supplements]
+            [np.round(add(person, period, [program]), 2) > 0 for program in supplements]
         )
         return qualifies | (blind_or_disabled & receives_supplement)

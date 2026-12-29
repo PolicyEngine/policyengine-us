@@ -133,6 +133,48 @@
     is_usda_disabled: [true, true]
     snap: [2_622, 2_622]
 
+- name: A Pennsylvania pension exactly at the supplement limit
+  period: 2026
+  input:
+    state_code: PA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_433.20  # 12 * ($994 + $22.10 + $20)
+  output:
+    ssi: 0
+    is_usda_disabled: false
+
+# Nebraska's early Medicaid work rule reads SNAP, and Indiana's supplement reads
+# Medicaid enrollment. The two homes can be in one calculation.
+- name: An Indiana resident beside a Nebraska renewal with January SNAP entered
+  period: 2026
+  input:
+    people:
+      nebraska_adult:
+        age: 40
+        employment_income: 5_000
+        is_snap_workfare_participant: true
+        medicaid_community_engagement_review: {2026-07: RENEWAL}
+      resident:
+        age: 45
+        meets_ssi_disability_criteria: true
+        pension_income: 18_000
+    tax_units: &two_homes
+      first: {members: [nebraska_adult]}
+      second: {members: [resident]}
+    spm_units:
+      first: {members: [nebraska_adult], snap: {2026-01: 200}}
+      second: {members: [resident]}
+    families: *two_homes
+    marital_units: *two_homes
+    households:
+      first: {members: [nebraska_adult], state_code: NE}
+      second: {members: [resident], state_code: IN}
+  output:
+    is_medicaid_work_requirement_in_effect: [true, false]
+    is_usda_disabled: [false, false]
+
 - name: A supplement based on age alone does not establish disability
   period: 2026
   absolute_error_margin: 0.01
