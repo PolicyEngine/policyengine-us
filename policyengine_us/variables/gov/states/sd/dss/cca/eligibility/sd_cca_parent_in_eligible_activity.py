@@ -24,6 +24,7 @@ class sd_cca_parent_in_eligible_activity(Variable):
         # BEES Section 10.1.1 converts weekly hours with a 4.3 factor and
         # rounds the result up to the next whole monthly hour.
         converted = weekly_hours * p.weekly_to_monthly_factor
+        stored_monthly_hours = np.ceil(converted)
         boundary = p.monthly_hours - 1
         candidate = (converted > boundary) & (converted <= p.monthly_hours)
         # From the August 2026 manual, resolve only a possible extra
@@ -62,11 +63,13 @@ class sd_cca_parent_in_eligible_activity(Variable):
         # federal minimum wage, converted with the 4.3 factor); as a
         # simplification, reported work hours stand in for that derivation, so
         # a caretaker whose reported hours fall short of the income-derived
-        # hours does not qualify through this path.
+        # hours does not qualify through this path. Keep the stored hours
+        # here because the manual derives hours from net income rather
+        # than the original weekly entry.
         self_employment_income = person("self_employment_income", period)
-        meets_self_employment_requirement = (monthly_hours >= p.monthly_hours) & (
-            self_employment_income >= p.monthly_hours * min_wage
-        )
+        meets_self_employment_requirement = (
+            stored_monthly_hours >= p.monthly_hours
+        ) & (self_employment_income >= p.monthly_hours * min_wage)
         # Full-time students meet the 12-semester-credit-hour minimum; the
         # combined 80-hour work-plus-school path and positive TANF activity
         # hours are represented through the CCDF activity-test fallback.

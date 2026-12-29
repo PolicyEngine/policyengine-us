@@ -6,7 +6,7 @@
 # Sections 7.1, 8.3.1, and 10.1.1; ARSD 67:47:01:03.01).
 # Monthly hours are ceil(weekly hours x 4.3), so 18.4 weekly hours ->
 # ceil(79.12) = 80 meets the bar and 18.3 -> ceil(78.69) = 79 does not.
-# Use the original unchanged weekly entry to distinguish 79 from 80 hours.
+# Only wages use the original unchanged entry to distinguish 79 from 80 hours.
 
 - name: Case 1, employed parent meeting the hours and wage requirements.
   period: 2027-01
@@ -231,6 +231,8 @@
   output:
     sd_cca_parent_in_eligible_activity: [false, true, false, true]
 
+# BEES 10.1.1 derives hours from net income. Both earn $12,000 / 12
+# = $1,000 per month, above 80 x $7.25 = $580.
 - name: self_employment_income at weekly hours 18.372093, 18.372094
   period: 2026-09
   input:
@@ -256,7 +258,7 @@
         members: [worker1]
         state_code: {2026: SD}
   output:
-    sd_cca_parent_in_eligible_activity: [false, true]
+    sd_cca_parent_in_eligible_activity: [true, true]
 
 # With excess or zero assets, $69/week gives $299 per month.
 # An eligible four-year-old adds $250/week, reaching the $800 bill.
@@ -399,3 +401,315 @@
   output:
     sd_cca_copay: [0, 0, 0, 0]
     sd_cca: [299, 800, 299, 800]
+
+# BEES 10.1.1. Net income at $580 a month establishes 80 hours.
+# The stored-hours proxy still excludes 18.3. At 18.372093 the wage
+# route fails, so mixed earners need qualifying net income.
+# At 18.7 x 4.3 the stored hours round up to 81. The floor stays $580.
+- name: September self-employment floor and mixed income
+  period: 2026-09
+  input:
+    state_code: {2026: [SD, SD, SD, SD, SD, SD, SD, SD]}
+    age: {2026: [35, 35, 35, 35, 35, 35, 35, 35]}
+    weekly_hours_worked: {2026: [18.372093, 18.372093, 18.372093, 18.372094, 18.3, 18.372093, 18.372093, 18.7]}
+    self_employment_income: {2026: [6959.88, 6960, 6960.12, 12000, 12000, 12000, 3000, 6960]}
+    employment_income: {2026: [0, 0, 0, 0, 0, 12000, 12000, 0]}
+  output:
+    sd_cca_parent_in_eligible_activity: [false, true, true, true, false, true, false, true]
+
+# The $309 bill is below both ceilings. The protected infant alone
+# receives $69 x 52/12 = $299 after July, so 7 x $800 + 5 x $299 = $7,095.
+
+- name: Identical hours in separate self-employed and wage households
+  period: 2026
+  input:
+    people:
+      adult0:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        self_employment_income: 14000
+        weekly_hours_worked: 18.372093
+      child0:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 18
+      adult3:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        employment_income: 19200
+        weekly_hours_worked: 18.372093
+      child3:
+        age: 4
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+      infant3:
+        age: 0.5
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 1
+        receives_or_needs_protective_services: true
+        sd_cca_protective_services_asset_waiver_approved: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      return0:
+        members: [adult0, child0]
+      return3:
+        members: [adult3, child3, infant3]
+    spm_units:
+      unit0:
+        members: [adult0, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 3708
+      unit3:
+        members: [adult3, child3, infant3]
+        spm_unit_assets: 1000001
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+    households:
+      home0:
+        members: [adult0, child0]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      home3:
+        members: [adult3, child3, infant3]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca: [3708, 7095]
+
+- name: Net earnings cover twelve months at $309
+  period: 2026
+  input:
+    people:
+      adult0:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        self_employment_income: 14000
+        weekly_hours_worked: 18.372093
+      child0:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 18
+    tax_units:
+      return0:
+        members: [adult0, child0]
+    spm_units:
+      unit0:
+        members: [adult0, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 3708
+    households:
+      home0:
+        members: [adult0, child0]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca: 3708
+
+- name: Wages leave only protective care after July
+  period: 2026
+  input:
+    people:
+      adult3:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        employment_income: 19200
+        weekly_hours_worked: 18.372093
+      child3:
+        age: 4
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+      infant3:
+        age: 0.5
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 1
+        receives_or_needs_protective_services: true
+        sd_cca_protective_services_asset_waiver_approved: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      return3:
+        members: [adult3, child3, infant3]
+    spm_units:
+      unit3:
+        members: [adult3, child3, infant3]
+        spm_unit_assets: 1000001
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+    households:
+      home3:
+        members: [adult3, child3, infant3]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca: {2026: 7095, 2026-07: 800, 2026-08: 299}
+
+- name: Net earnings preserve both children at $800 all year
+  period: 2026
+  input:
+    people:
+      adult1:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        self_employment_income: 19200
+        weekly_hours_worked: 18.372093
+      child1:
+        age: 4
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+      infant1:
+        age: 0.5
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 1
+        receives_or_needs_protective_services: true
+        sd_cca_protective_services_asset_waiver_approved: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      return1:
+        members: [adult1, child1, infant1]
+    spm_units:
+      unit1:
+        members: [adult1, child1, infant1]
+        spm_unit_assets: 1000001
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+    households:
+      home1:
+        members: [adult1, child1, infant1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca: {2026: 9600, 2026-07: 800, 2026-08: 800, 2026-12: 800}
+
+# $52,000 x 0.96 / 12 = $4,160. Fees leave 2 x $281 + 10 x $286.
+
+- name: Net earnings keep the family fee after July
+  period: 2026
+  input:
+    people:
+      adult2:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        self_employment_income: 52000
+        weekly_hours_worked: 18.372093
+      child2:
+        age: 4
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 18
+      infant2:
+        age: 0.5
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 1
+        receives_or_needs_protective_services: true
+    tax_units:
+      return2:
+        members: [adult2, child2, infant2]
+    spm_units:
+      unit2:
+        members: [adult2, child2, infant2]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home2:
+        members: [adult2, child2, infant2]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca: 3422
+
+# The wage earner has only 79 monthly hours from August, leaving 7 x $309.
+
+- name: Wages cover seven months at $309
+  period: 2026
+  input:
+    people:
+      adult4:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        employment_income: 14000
+        weekly_hours_worked: 18.372093
+      child4:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 18
+    tax_units:
+      return4:
+        members: [adult4, child4]
+    spm_units:
+      unit4:
+        members: [adult4, child4]
+        spm_unit_pre_subsidy_childcare_expenses: 3708
+    households:
+      home4:
+        members: [adult4, child4]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca: {2026: 2163, 2026-07: 309, 2026-08: 0, 2026-12: 0}
+
+- name: Each parent on a joint return must qualify
+  period: 2026
+  input:
+    people:
+      adult5:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        self_employment_income: 14000
+        weekly_hours_worked: 18.372093
+      spouse5:
+        age: 35
+        is_tax_unit_spouse: true
+        is_tax_unit_head_or_spouse: true
+        employment_income: 14000
+        weekly_hours_worked: 18.372093
+      child5:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 18
+    tax_units:
+      return5:
+        members: [adult5, child5, spouse5]
+    spm_units:
+      unit5:
+        members: [adult5, child5, spouse5]
+        spm_unit_pre_subsidy_childcare_expenses: 3708
+    households:
+      home5:
+        members: [adult5, child5, spouse5]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca: {2026: 2163, 2026-07: 309, 2026-08: 0, 2026-12: 0}
