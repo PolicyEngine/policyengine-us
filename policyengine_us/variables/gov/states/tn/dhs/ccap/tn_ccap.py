@@ -69,7 +69,7 @@ def has_possible_caretaker(person, year):
         spouse |= (possible_head & partner[member]) | (partner & possible_head[member])
         parent = (member == first) | (member == second)
         caretaker = adult[member] & (capable[member] | unknown_parent)
-        found |= other & ~spouse & (parent | caretaker)
+        found |= other & (parent | (~spouse & caretaker))
     return found
 
 
