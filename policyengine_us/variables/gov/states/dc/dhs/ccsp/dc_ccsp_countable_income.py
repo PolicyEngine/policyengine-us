@@ -6,8 +6,14 @@ from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_acti
     children_in_care,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
 )
+
+# A named parent and another adult this many years apart aren't taken for the
+# two parents of one child. This is an assumption about missing entries.
+CO_PARENT_AGE_GAP = 16
 
 
 # OSSE manual and sliding fee scale for the plan beginning October 2024.
@@ -36,7 +42,56 @@ def family_members(spm_unit, period):
     has_children = person("own_children_in_household", period.this_year) > 0
     partner = person("is_unmarried_partner_of_household_head", period.this_year)
     parents |= has_children & (partner | person.spm_unit.any(outside))
-    return ~settled | child | parents | _spouse_of(person, period, parents)
+    members = child | parents | _spouse_of(person, period, parents)
+    unnamed = _may_be_the_unnamed_parent(person, period, members)
+    return ~settled | person.spm_unit.any(unnamed) | members
+
+
+def _may_be_the_unnamed_parent(person, period, members):
+    """Adults who may be the second parent of a child who names only one.
+
+    The same entries describe a couple with a common child and a parent whose
+    partner isn't the other parent. So the whole unit counts until an entry
+    tells: the child's second parent ID, also one that names somebody who
+    lives elsewhere, or parent IDs that make the two adults parent and child
+    or siblings.
+    """
+    year = period.this_year
+    child = children_in_care(person, period)
+    first, second = co_resident_parent_indices(person, period)
+    first_id = person("parent_1_id", year)
+    second_id = person("parent_2_id", year)
+    named = np.maximum(first, second)
+    one_blank = child & (named >= 0) & ((first_id == 0) | (second_id == 0))
+    if not one_blank.any():
+        return np.zeros(person.count, dtype=bool)
+    age = np.floor(person("age", year))
+    unit = person.spm_unit.reference_entity.members_entity_id
+    adult = ~members & ~person("is_tax_unit_dependent", period)
+    result = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        share_first = (first_id[member] != 0) & (
+            (first_id[member] == first_id[named])
+            | (first_id[member] == second_id[named])
+        )
+        share_second = (second_id[member] != 0) & (
+            (second_id[member] == first_id[named])
+            | (second_id[member] == second_id[named])
+        )
+        own_parent = (first[named] == member) | (second[named] == member)
+        own_child = (first[member] == named) | (second[member] == named)
+        related = share_first | share_second | own_parent | own_child
+        possible = (
+            one_blank
+            & (member >= 0)
+            & adult[member]
+            & (unit[member] == unit)
+            & (age[member] - age >= PARENT_AGE_GAP)
+            & (np.abs(age[member] - age[named]) < CO_PARENT_AGE_GAP)
+            & ~related
+        )
+        result[member[possible]] = True
+    return result
 
 
 def annual_family_income(spm_unit, period, members, sources):
