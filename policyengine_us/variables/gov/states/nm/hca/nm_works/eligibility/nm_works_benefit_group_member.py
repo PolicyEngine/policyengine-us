@@ -91,7 +91,10 @@ class nm_works_benefit_group_member(Variable):
             cash = add(
                 person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
             )
-            known_cash = unit("spm_unit_cash_assets", year) == unit.sum(cash)
+            unit_cash = unit("spm_unit_cash_assets", year).astype(np.float64)
+            known_cash = np.rint(unit_cash * 100) == unit.sum(
+                np.rint(cash.astype(np.float64) * 100)
+            )
             no_support = no_parental_support(person, period, cash)
             outside = ~unresolved & known_cash & (outside | (undocumented & no_support))
         pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
