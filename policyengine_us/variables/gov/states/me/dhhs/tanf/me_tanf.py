@@ -38,7 +38,8 @@ class me_tanf(Variable):
             "me_tanf_child_support_assignment_met", period
         ) & spm_unit("me_tanf_aspire_requirement_met", period)
         qualifies_for_allowance = (
-            (shelter_costs > 0)
+            spm_unit.any(spm_unit.members("me_tanf_is_assistance_unit_member", period))
+            & (shelter_costs > 0)
             & (
                 shelter_costs
                 >= housing_test_income * p.special_need_housing.income_share

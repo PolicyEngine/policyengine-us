@@ -66,3 +66,195 @@
     # Sam and Lee subtract $600 - ($13,000 - $12,000) / 2 = $100.
     wi_unemployment_compensation_subtraction: [0, 100, 0, 100]
     wi_unemployment_spouse_residence: [true, false, true, false]
+
+- name: A spouse's no overrides a shared home for the blank second return
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 12_589, unemployment_compensation: 9_250}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: false
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+    families:
+      first: {members: [alex, sam]}
+    spm_units:
+      first: {members: [alex, sam]}
+    households:
+      first: {members: [alex, sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [false, false]
+    # Box B: 9,250 - (21,839 - 12,000) / 2 = 4,330.50.
+    wi_unemployment_compensation_subtraction: [1_250, 4_330.50]
+    # Sam's taxable income is 21,839 - 4,330.50 - 11,495 - 700.
+    wi_income_tax: [0, 185.97]
+
+- name: A spouse's no also fills a blank first return
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 12_589, unemployment_compensation: 9_250}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: false
+    families:
+      first: {members: [alex, sam]}
+    spm_units:
+      first: {members: [alex, sam]}
+    households:
+      first: {members: [alex, sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [false, false]
+    # Box B: 9,250 - (21,839 - 12,000) / 2 = 4,330.50.
+    wi_unemployment_compensation_subtraction: [1_250, 4_330.50]
+    # Sam's taxable income is 21,839 - 4,330.50 - 11,495 - 700.
+    wi_income_tax: [0, 185.97]
+
+- name: A spouse's yes applies across homes
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 6_000, unemployment_compensation: 8_000}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: true
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+    families:
+      first: {members: [alex]}
+      second: {members: [sam]}
+    spm_units:
+      first: {members: [alex]}
+      second: {members: [sam]}
+    households:
+      first: {members: [alex], state_code: WI}
+      second: {members: [sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [true, true]
+    # Box B: 8,000 - 14,000 / 2 = 1,000.
+    wi_unemployment_compensation_subtraction: [0, 1_000]
+
+- name: Each spouse keeps their own conflicting answer
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 12_589, unemployment_compensation: 9_250}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: false
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: true
+    families:
+      first: {members: [alex, sam]}
+    spm_units:
+      first: {members: [alex, sam]}
+    households:
+      first: {members: [alex, sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [false, true]
+    # Box B: 2,000 - 1,500 / 2 = 1,250. Half of 21,839 exceeds 9,250.
+    wi_unemployment_compensation_subtraction: [1_250, 0]
+
+- name: A decree prevents carrying over the other spouse's yes
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 12_589, unemployment_compensation: 9_250, is_separated: true, is_separated_under_decree: true}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: true
+      second:
+        members: [sam]
+        filing_status: SINGLE
+    families:
+      first: {members: [alex, sam]}
+    spm_units:
+      first: {members: [alex, sam]}
+    households:
+      first: {members: [alex, sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [true, false]
+    # Box B: 9,250 - (21,839 - 12,000) / 2 = 4,330.50.
+    wi_unemployment_compensation_subtraction: [0, 4_330.50]
+
+- name: One couple's no leaves the other couple's shared-home inference intact
+  period: 2026
+  input:
+    people:
+      a: {age: 42}
+      b: {age: 36, taxable_unemployment_compensation: 8_000}
+      c: {age: 42}
+      d: {age: 36, taxable_unemployment_compensation: 8_000}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, wi_unemployment_lived_with_spouse: false}
+      b: {members: [b], filing_status: SEPARATE, adjusted_gross_income: 14_000}
+      c: {members: [c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE, adjusted_gross_income: 14_000}
+    households:
+      first: {members: [a, b], state_code: WI}
+      second: {members: [c, d], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [false, false, true, true]
+    # Box B subtracts half of 2,000 for B and half of 14,000 for D from 8,000.
+    wi_unemployment_compensation_subtraction: [0, 7_000, 0, 1_000]
+
+- name: Joint and single returns keep their ordinary unemployment bases
+  period: 2026
+  input:
+    people:
+      a: {age: 42}
+      b: {age: 36, taxable_unemployment_compensation: 8_000}
+      c: {age: 36, taxable_unemployment_compensation: 8_000}
+    marital_units:
+      couple: {members: [a, b]}
+      single: {members: [c]}
+    tax_units:
+      joint: {members: [a, b], filing_status: JOINT, adjusted_gross_income: 25_500}
+      single: {members: [c], filing_status: SINGLE, adjusted_gross_income: 14_000}
+    households:
+      first: {members: [a, b], state_code: WI}
+      second: {members: [c], state_code: WI}
+  output:
+    # 8,000 less half the excess over 18,000 joint or 12,000 single.
+    wi_unemployment_compensation_subtraction: [4_250, 7_000]

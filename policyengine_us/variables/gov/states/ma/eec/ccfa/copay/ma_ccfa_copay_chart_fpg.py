@@ -14,6 +14,6 @@ class ma_ccfa_copay_chart_fpg(Variable):
     reference = "https://www.mass.gov/doc/fy27-parent-fee-chart/download"
 
     def formula(spm_unit, period, parameters):
-        size = min_(spm_unit("ma_ccfa_family_size", period.this_year), 12)
+        size = min_(spm_unit("ma_ccfa_family_size_in_month", period), 12)
         fpg = ccfa_monthly_fpg(spm_unit, period, parameters, size)
         return np.floor(fpg + 0.5)
