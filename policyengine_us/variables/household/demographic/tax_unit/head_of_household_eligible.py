@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person.is_parent_or_grandparent_of_filer_or_spouse import (
     parent_of_filer_or_spouse,
 )
+from policyengine_us.variables.household.demographic.tax_unit.surviving_spouse_eligible import (
+    relationship_to_head,
+)
 
 
 class head_of_household_eligible(Variable):
@@ -63,13 +66,17 @@ class head_of_household_eligible(Variable):
         # IRC 7703(b)(1) needs a child in the home for more than half the year,
         # and 7703(b)(3) needs the spouse out of the household for the last
         # six months.
-        # Keep the existing ordinary-age proxy for the narrower 152(f)(1)
-        # relationship required by 7703(b), even when disability waives age.
+        # Preserve the ordinary-age condition even when disability waives age.
         resident_child = (
             is_qualifying_child
             & person("is_qualifying_child_dependent", period)
             & lived_with_filer
         )
+        # IRC 152(c)(2) includes siblings, but 7703(b) requires a child
+        # under 152(f)(1). Unknown links leave the existing inference intact.
+        if is_separated.any():
+            _, other_relative = relationship_to_head(person, period)
+            resident_child &= ~other_relative
         treated_unmarried_qualifies = tax_unit.sum(resident_child) > 0
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
         surviving_spouse = tax_unit("surviving_spouse_eligible", period)

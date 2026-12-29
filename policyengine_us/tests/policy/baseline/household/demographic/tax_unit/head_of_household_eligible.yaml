@@ -1400,3 +1400,48 @@
     # 65,000 - 15,750 = 49,250. Table 3: 5,578.50 + 22% x (49,250 - 48,475).
     # As a head of household the filer had 4,625.
     income_tax_before_credits: 5_749
+
+- name: A separated filer cannot qualify under IRC 7703(b) through a younger sibling
+  period: 2026
+  input: &separated_sibling
+    people: &siblings
+      a: &adult {person_id: 1, parent_1_id: 99, age: 35, is_separated: true, employment_income: 6_000, unemployment_compensation: 9_000}
+      b: {person_id: 2, age: 38, is_separated: true}
+      child: &young {person_id: 3, parent_1_id: 99, age: 8, is_related_to_head_or_spouse: true}
+    marital_units:
+      couple: {members: [a, b]}
+      child: {members: [child]}
+    tax_units:
+      a: {members: [a, child], eitc_spouses_lived_apart_last_six_months: true}
+      b: {members: [b], wi_unemployment_lived_with_spouse: true}
+    households:
+      a: {members: [a, child], state_code: WI}
+      b: {members: [b], state_code: WI}
+  output:
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+
+- name: A child naming the separated filer takes priority over a shared parent ID
+  period: 2026
+  input:
+    <<: *separated_sibling
+    people:
+      <<: *siblings
+      child: {<<: *young, parent_2_id: 1}
+  output:
+    head_of_household_eligible: [true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+
+- name: An unmarried filer can qualify through a younger sibling under IRC 2(b)
+  period: 2026
+  input:
+    people:
+      a: {<<: *adult, is_separated: false}
+      child: *young
+    tax_units:
+      a: {members: [a, child]}
+    households:
+      a: {members: [a, child], state_code: WI}
+  output:
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
