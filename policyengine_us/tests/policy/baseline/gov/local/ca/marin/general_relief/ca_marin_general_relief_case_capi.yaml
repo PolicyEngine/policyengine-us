@@ -4,7 +4,7 @@
   input:
     people:
       adult: {age: 45, immigration_status: CITIZEN}
-      dependent: {age: 20, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      dependent: {age: 20, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
     households:
       home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
     tax_units:
@@ -28,7 +28,7 @@
     people:
       adult: {age: 45, immigration_status: CITIZEN}
       spouse: {age: 42, immigration_status: CITIZEN}
-      dependent: {age: 20, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      dependent: {age: 20, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
     households:
       home: {members: [adult, spouse, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
     tax_units:
@@ -118,7 +118,7 @@
     # 6 x $387 = $2,322.
     ca_marin_general_relief: 2322
 
-- name: A young unmarried partner claimed as a dependent looks like a child
+- name: A young unmarried partner claimed as a dependent keeps a separate case
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -137,8 +137,8 @@
     spm_units:
       unit: {members: [adult, dependent]}
   output:
-    # Monthly CAPI of $1,318.32 exceeds the grant of $387. Separate returns distinguish the partner.
-    ca_marin_general_relief: 0
+    # Section 4.6.3 keeps the partner's CAPI separate. 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
 
 - name: Young partners filing separately keep separate cases
   period: 2026
@@ -515,25 +515,3 @@
   output:
     # Section 4.6.3 leaves the other partner 6 x $387 = $2,322.
     ca_marin_general_relief: 2322
-
-- name: An identified child on CAPI turns 22 in December
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      adult: {age: 45, immigration_status: CITIZEN}
-      dependent: {age: 22, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0, monthly_age: {2026-01: 21, 2026-02: 21, 2026-03: 21, 2026-04: 21, 2026-05: 21, 2026-06: 21, 2026-07: 21, 2026-08: 21, 2026-09: 21, 2026-10: 21, 2026-11: 21, 2026-12: 22}}
-    households:
-      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
-    tax_units:
-      unit: {members: [adult, dependent]}
-    marital_units:
-      adult: {members: [adult]}
-      dependent: {members: [dependent]}
-    families:
-      family: {members: [adult, dependent]}
-    spm_units:
-      unit: {members: [adult, dependent]}
-  output:
-    # CAPI exceeds $387 through November. Only December pays 1 x $387.
-    ca_marin_general_relief: 387

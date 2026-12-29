@@ -136,8 +136,10 @@
       together: {members: [first, partner]}
       separate: {members: [other]}
   output:
-    # First gets (6 - 6) x $387. Partner and other each get 6 x $387.
-    ca_marin_general_relief: [2322, 2322]
+    # Six earlier months expire from July on. First gets 6 x $387 from July
+    # through December and partner gets 6 x $387 from January through June.
+    # Together 12 x $387 = $4,644. Other still gets 6 x $387 = $2,322.
+    ca_marin_general_relief: [4644, 2322]
 
 - name: Four months before January expire from September through December
   period: 2026
