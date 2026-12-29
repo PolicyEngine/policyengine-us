@@ -140,3 +140,15 @@
     in_ssp_sapn_eligible: true
     # $52 personal needs allowance - $30 reduced SSI - $0 other income.
     in_ssp_sapn: 22
+
+- name: Case 7, Indiana personal needs supplement with full institutional SSI.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    in_ssp_sapn_eligible: true
+    ssi: 30
+    ssi_countable_income_monthly: 0
+  output:
+    # POMS SI CHI01401.001, $52 allowance less $30 federal SSI.
+    in_ssp_sapn: 22
